@@ -1,5 +1,17 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Library cards: Setup on cards switch, default off (feat/card-setup-toggle, built, NOT device-tested)
+- Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library
+  covers for cleaner pictures? Checked main: rememberCardChips (LabArt.kt, since 504d62982 11-14, in 3.2.1 + 3.2.2)
+  always shows them; only Card size Small hid them. User 14:5x EST: "yes add the card toggle, default off".
+- 2d174fb5: LabArt.cardSetup (lab_art pref card_setup, default false); rememberCardChips returns none when off; switch
+  in the Library view sheet ("Setup on cards", ✓ when on) and Settings (MenuEntry cardsetup, toggle, after Card size).
+  Home's big tile chips unchanged. New strings English only (strings_lab.xml already out of date since 11-13: check
+  says OUT OF DATE before this change; not regenerated here).
+- CI: CI Build (artifacts only) 46183484522 dispatched, headSha 2d174fb5 asserted.
+- Next: CI green -> stage pubg APK -> ASK before install -> FIT check: Library cards without chips by default, switch
+  on in the view sheet -> chips back, Settings row toggles too. Merge = user word.
+
 ## 2026-11-28 — Exit screen shows the save backup / cloud upload message MERGED to main (--no-ff of feat/exit-screen-save-hint, code 46c6f331)
 - Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main
   1ac360e7: launch hero still shows ui.hint (cyan line under the pips, PreloaderOverlay ~263); the neon exit screen

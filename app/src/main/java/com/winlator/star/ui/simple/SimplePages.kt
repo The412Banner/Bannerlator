@@ -332,7 +332,7 @@ internal fun SimpleAppearancePage(onBack: () -> Unit) {
             actions = LabArt.SIZES.map { (v, l) -> MenuAction(mark(L(l), v == LabArt.cardSize), { LabArt.chooseCardSize(v) }) },
         ),
         MenuEntry(
-            "cardlabels", L("Card labels"), L("What Library cards show besides the art and name"), trailing = LabArt.labelsSummary(),
+            "cardlabels", L("Card labels"), L("What Library cards show over the art"), trailing = LabArt.labelsSummary(),
             icon = Icons.Filled.Tune, onA = { labelsOpen = true },
         ),
         MenuEntry(

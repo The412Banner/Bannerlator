@@ -109,7 +109,7 @@ internal fun labSetupChipsKeyed(context: Context, s: Shortcut): List<Pair<String
     )
 }
 
-/** Card labels: which labels Library cards show (the name always does). Stays open while ticking; B closes. */
+/** Card labels: which labels Library cards show over the art. Stays open while ticking; B closes. */
 @Composable
 internal fun LabCardLabelsSheet(onDismiss: () -> Unit) {
     val on = LabArt.cardLabels
@@ -118,7 +118,8 @@ internal fun LabCardLabelsSheet(onDismiss: () -> Unit) {
         L("Card labels"),
         listOf(
             MenuAction(mark(L("All"), LabArt.LABELS.all { it.first in on }), { LabArt.chooseLabels(LabArt.LABELS.map { it.first }.toSet()) }),
-            MenuAction(mark(L("Name only"), on.isEmpty()), { LabArt.chooseLabels(emptySet()) }),
+            MenuAction(mark(L("Name only"), on == setOf(LabArt.LABEL_NAME)), { LabArt.chooseLabels(setOf(LabArt.LABEL_NAME)) }),
+            MenuAction(mark(L("None"), on.isEmpty()), { LabArt.chooseLabels(emptySet()) }),
         ) + LabArt.LABELS.map { (k, l) -> MenuAction(mark(L(l), k in on), { LabArt.toggleLabel(k) }) },
         onDismiss = onDismiss,
     ) { a -> a.run() }

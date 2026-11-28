@@ -27,7 +27,7 @@
 - Not tested: details card with cover, failure card, Cancel tap, Linux session rows, icon-only shortcut, hint line.
 - Merged 13:0x EST on the user's word ("merge it"): --no-ff over a9aea781 (main had only a PROGRESS_LOG commit since
   the branch point b2e29a05); app tree == tested 50ada72b. Backup refs/backup/20261128/main-before-neon-launch-screen.
-  No release. Branch kept.
+  Main CI 46173511910 GREEN x4 (headSha 1c263c17c, 13:11 EST). No release. Branch kept.
 - Open/Next: test the details card, failure card, Cancel and a Linux session launch on a later build.
 
 ## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes MERGED to main (--no-ff b2e29a05)

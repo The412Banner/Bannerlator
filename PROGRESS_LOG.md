@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Exit screen shows the save backup / cloud upload message (feat/exit-screen-save-hint, built, NOT device-tested)
+- Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main
+  1ac360e7: launch hero still shows ui.hint (cyan line under the pips, PreloaderOverlay ~263); the neon exit screen
+  (ae6ebb3c5, 11-27, on main only, not in 3.2.2) drew only "Exiting..." and dropped ui.hint, so "Backing up your
+  saves..." (set on every exit, XServerDisplayActivity ~6027), Xbox upload, Steam cloud upload summary and Ubisoft
+  diagnostics messages vanished at exit (3.2.2's centered shutdown screen showed them). User: "yes do option 2"
+  (a second smaller line, launch-screen style).
+- 46c6f331: ExitScreen(message, since, art, hint): hint = cyan 0xFF5FE3FF line under the bar inside the card (12 units,
+  shrunk to 9.5 to fit 440 units, then ellipsis), PreloaderOverlay passes ui.hint. exit() calls cancelLaunchTimers()
+  before the closing screens (a pending 15 s / 90 s slow-launch hint could otherwise land on the exit screen when the
+  game is left before it drew).
+- CI: CI Build (artifacts only) 46181658936 dispatched 14:4x EST, headSha 46c6f331 asserted.
+- Next: CI green -> stage pubg APK -> ask before install -> FIT: DiRT Showdown exit (custom store -> "Backing up your
+  saves..." under the bar), screencaps during exit; FATAL check. Merge = user word.
+
 ## 2026-11-28 — Exit screen over the game's cover art MERGED to main (--no-ff of feat/exit-screen-art, code 246eb6d9)
 - Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch
   also"; plan given (same cover as the launch screen, dimmed evenly; no art = black as now); user: "yes do it".

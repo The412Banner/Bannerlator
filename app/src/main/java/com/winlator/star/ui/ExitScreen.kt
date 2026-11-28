@@ -1,12 +1,9 @@
 package com.winlator.star.ui
 
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas as NativeCanvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
@@ -40,12 +37,10 @@ import kotlin.math.min
 private const val ART_W = 511f
 private const val ART_H = 253f
 
-private const val PINK = 0xFFFF2BD6.toInt()
-private const val VIOLET = 0xFF9A3BFF.toInt()
-private const val BLUE = 0xFF3D6BFF.toInt()
-private const val CYAN = 0xFF23D9FF.toInt()
-private const val ICE = 0xFFCDEBFF.toInt()
-private const val SKY = 0xFF79B4FF.toInt()
+private const val PINK = NEON_PINK
+private const val VIOLET = NEON_VIOLET
+private const val BLUE = NEON_BLUE
+private const val CYAN = NEON_CYAN
 
 /**
  * Bar position for [elapsedMs] since the exit began. How long the Wine shutdown takes is not known, so the bar
@@ -85,24 +80,6 @@ fun ExitScreen(message: String, since: Long) {
     }
 }
 
-private fun hGradient(x0: Float, x1: Float, vararg colors: Int): Shader =
-    LinearGradient(x0, 0f, if (x1 > x0) x1 else x0 + 1f, 0f, colors, null, Shader.TileMode.CLAMP)
-
-private fun vGradient(y0: Float, y1: Float, vararg colors: Int): Shader =
-    LinearGradient(0f, y0, 0f, if (y1 > y0) y1 else y0 + 1f, colors, null, Shader.TileMode.CLAMP)
-
-/** Draws [block] twice: a soft blurred pass for the neon glow, then the crisp shape. */
-private inline fun glow(p: Paint, radius: Float, glowAlpha: Int, block: () -> Unit) {
-    if (radius > 0f) {
-        p.maskFilter = BlurMaskFilter(radius, BlurMaskFilter.Blur.NORMAL)
-        p.alpha = glowAlpha
-        block()
-        p.maskFilter = null
-    }
-    p.alpha = 255
-    block()
-}
-
 private fun drawExitArt(
     cv: NativeCanvas, u: Float, p: Paint, path: Path,
     titleFace: Typeface, textFace: Typeface, message: String, progress: Float,
@@ -111,95 +88,13 @@ private fun drawExitArt(
     val w = s(ART_W)
     val h = s(ART_H)
 
-    // --- Card ---
-    val card = RectF(s(7f), s(7f), w - s(7f), h - s(7f))
-    val radius = s(15f)
-    p.reset(); p.isAntiAlias = true
-    p.style = Paint.Style.FILL
-    p.shader = vGradient(card.top, card.bottom, 0xFF0E0C1C.toInt(), 0xFF07070F.toInt(), 0xFF05050A.toInt())
-    cv.drawRoundRect(card, radius, radius, p)
+    // --- Card: frame, glowing edge and corner brackets (NeonArt) ---
+    drawNeonFrame(cv, RectF(s(7f), s(7f), w - s(7f), h - s(7f)), u, p, path)
 
-    // Thin frame, pink on the left to cyan on the right, with a soft glow.
-    p.style = Paint.Style.STROKE
-    p.shader = hGradient(card.left, card.right, PINK, VIOLET, BLUE, CYAN)
-    p.strokeWidth = s(1.6f)
-    glow(p, s(5f), 150) { cv.drawRoundRect(card, radius, radius, p) }
-
-    // Corner brackets: thick chamfered strokes, pink corners on the left, cyan on the right.
-    p.strokeWidth = s(3.6f)
-    p.strokeCap = Paint.Cap.ROUND
-    p.strokeJoin = Paint.Join.ROUND
-    val cut = s(13f); val longArm = s(96f); val shortArm = s(46f)
-    fun bracket(x: Float, y: Float, dx: Float, dy: Float, color: Int) {
-        path.reset()
-        path.moveTo(x, y + dy * shortArm)
-        path.lineTo(x, y + dy * cut)
-        path.lineTo(x + dx * cut, y)
-        path.lineTo(x + dx * longArm, y)
-        p.shader = null
-        p.color = color
-        glow(p, s(6f), 200) { cv.drawPath(path, p) }
-    }
-    bracket(card.left, card.top, 1f, 1f, PINK)
-    bracket(card.left, card.bottom, 1f, -1f, PINK)
-    bracket(card.right, card.top, -1f, 1f, CYAN)
-    bracket(card.right, card.bottom, -1f, -1f, CYAN)
-
-    // --- Gamepad mark (left of the name) ---
-    val cx = s(153f); val cy = s(105f)
-    p.style = Paint.Style.FILL
-    p.strokeCap = Paint.Cap.ROUND
-    fun chevron(sign: Float, top: Int, bottom: Int) {
-        path.reset()
-        path.moveTo(cx + sign * s(24f), cy - s(32f))
-        path.lineTo(cx + sign * s(49f), cy)
-        path.lineTo(cx + sign * s(24f), cy + s(32f))
-        path.lineTo(cx + sign * s(11f), cy + s(32f))
-        path.lineTo(cx + sign * s(35f), cy)
-        path.lineTo(cx + sign * s(11f), cy - s(32f))
-        path.close()
-        p.shader = vGradient(cy - s(32f), cy + s(32f), top, bottom)
-        glow(p, s(5f), 170) { cv.drawPath(path, p) }
-    }
-    chevron(-1f, PINK, VIOLET)
-    chevron(1f, ICE, SKY)
-    // Controller body outline.
-    p.style = Paint.Style.STROKE
-    p.strokeWidth = s(3f)
-    p.shader = hGradient(cx - s(28f), cx + s(28f), CYAN, BLUE)
-    val pad = RectF(cx - s(28f), cy - s(15f), cx + s(28f), cy + s(15f))
-    glow(p, s(4f), 170) { cv.drawRoundRect(pad, s(15f), s(15f), p) }
-    // D-pad.
-    p.shader = null
-    p.color = CYAN
-    p.strokeWidth = s(3.4f)
-    glow(p, s(3f), 160) {
-        cv.drawLine(cx - s(19.5f), cy, cx - s(6.5f), cy, p)
-        cv.drawLine(cx - s(13f), cy - s(6.5f), cx - s(13f), cy + s(6.5f), p)
-    }
-    // Face buttons.
-    p.color = PINK
-    p.strokeWidth = s(1.7f)
-    glow(p, s(2.5f), 160) {
-        cv.drawCircle(cx + s(13f), cy - s(5.5f), s(2.6f), p)
-        cv.drawCircle(cx + s(19f), cy, s(2.6f), p)
-        cv.drawCircle(cx + s(13f), cy + s(5.5f), s(2.6f), p)
-        cv.drawCircle(cx + s(7f), cy, s(2.6f), p)
-    }
-
-    // --- Name ---
-    val name = "Bannerlator"
-    p.style = Paint.Style.FILL
-    p.typeface = titleFace
-    p.textAlign = Paint.Align.LEFT
-    p.textSize = s(40f)
-    p.textSize *= s(214f) / max(1f, p.measureText(name))
-    val nameX = s(212f)
-    val nameW = p.measureText(name)
-    val fm = p.fontMetrics
-    val nameBase = cy - (fm.ascent + fm.descent) / 2f
-    p.shader = hGradient(nameX, nameX + nameW, PINK, 0xFFC63BFF.toInt(), 0xFF6A5BFF.toInt(), 0xFF2F8CFF.toInt())
-    glow(p, s(5f), 140) { cv.drawText(name, nameX, nameBase, p) }
+    // --- Gamepad mark and name ---
+    val cy = s(105f)
+    drawGamepadMark(cv, u, p, path, s(153f), cy)
+    drawWordmark(cv, u, p, titleFace, s(212f), cy, s(214f))
 
     // --- Message ---
     p.shader = null

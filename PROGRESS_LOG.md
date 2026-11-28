@@ -1,6 +1,12 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes (feat/file-manager-at-start 6eb05b0b, feat/dark-container-default c22e0676 stacked on it; device-proven on FIT, NOT merged)
+## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes MERGED to main (--no-ff b2e29a05)
+- Merged 12:3x EST on the user's word ("merge it all"): --no-ff of feat/dark-container-default (contains
+  feat/file-manager-at-start) over eec25ed5; main had only docs/mali-reports + PROGRESS_LOG since the branch point,
+  app tree == tested c22e0676 (git diff empty for app/). Backup refs/backup/20261128/main-before-dark-default.
+  Main CI 46170571241 GREEN x4. No release. Branches kept.
+
+### Before the merge (feat branches, device-proven on FIT)
 - Why: user asked for "Open the file manager at start" as a setting (off by default), dark theme containers on by
   default, and Notepad/tooltips to follow the dark theme.
 - 6eb05b0b: container setting "Open the file manager at start" (extra openFileManager, off -> rundll32 instead of

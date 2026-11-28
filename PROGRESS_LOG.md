@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Lab translations: Card labels texts in 32 languages (feat/lab-translations-1128, built, NOT device-tested)
+## 2026-11-28 — Lab translations: Card labels texts in 32 languages MERGED to main (--no-ff of feat/lab-translations-1128)
 - Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".
 - Found: values/strings_lab.xml not regenerated since 11-13 (lab_strings.py check: OUT OF DATE); 3589 English strings
   now, every language 1704 untranslated (English fallback). Today's Card labels work added only 9 new texts.
@@ -10,7 +10,19 @@
   15 translations whose English is no longer in an L() call (checked: removed or now plain Text without L()).
   Each language now 1894 of 3589. JSON sources: session scratchpad i18n/*.json.
 - CI: CI Build (artifacts only) 46188868304 dispatched, headSha 5184d0a5 asserted.
-- Open: the ~1695 older untranslated texts (since 11-13) = a separate, larger job (user decision).
+- CI 46188868304 GREEN x4 (5184d0a5); main CI 46188504347 (Card labels merge a12bdb0f) GREEN x4.
+- User 16:0x EST: "merge it when the build passes and finish the rest also". Merged 16:1x EST: main 13327962 = --no-ff
+  of feat/lab-translations-1128 over a009ebf2 (main unmoved); tree == 5184d0a5 + log (diff 0 outside PROGRESS_LOG).
+  Main CI 46189767894 (headSha 13327962) running.
+- MISTAKE (logged openly): the backup-ref push `git push origin $M:refs/backup/...` failed in zsh ($M:r = zsh "root"
+  modifier mangled the refspec) and the chained commands merged + pushed main anyway, so main moved BEFORE the backup
+  ref existed. Fixed right after: refs/backup/20261128/main-before-lab-translations = a009ebf2 (full SHA looked up,
+  ls-remote verified; = the merge's first parent, nothing lost). A first retry used a full SHA typed from memory
+  (wrong, rejected, harmless). LESSON: quote refspecs as "${M}:refs/..." in zsh, use `git rev-parse` for full SHAs,
+  and stop the chain (&&) if the backup ref is not on the remote before merging.
+- Backlog (the 1695 older untranslated texts): 16 background agents x 2 languages write JSON to
+  /root/src/dl/lab-i18n-backlog/out/ (kit: missing.json + 4 chunks, glossary-<lang>.json, validate.py, BRIEF.md);
+  then fill on a new branch, check, CI, merge.
 
 ## 2026-11-28 — Library cards: Card labels popup MERGED to main (--no-ff of feat/card-setup-toggle, code afcc01ae)
 - 15:1x EST user (screenshot 15:07: cards still show the container): "make that a small popup menu for users to select

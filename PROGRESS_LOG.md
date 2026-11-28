@@ -1,5 +1,24 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Game Controller Tester 3.00 in the container pattern (fix/game-controller-tester-3, CI running)
+- Why: the bundled Start-menu tester was POW Games' Game Controller Tester 2.13 NoAds (exe == GameConTest213NoAds.zip,
+  bundled since 1.5 in 2da43213). User ~16:0x EST: "I want it updated with /storage/emulated/0/Download/GameConTest3.zip",
+  then "go" on the plan.
+- Source: FIT /sdcard/Download/GameConTest3.zip (sha256 b1b4a225...): 16 files, GameConTest.exe PE32 "3.00", every 2.13
+  file name + new ru.loc. NoAds build or not: asked, not answered yet (no ad strings found in either exe).
+- Built a3992cc0 on fix/game-controller-tester-3 (off main a009ebf2): template repacked on the FIT = 15 old files
+  deleted, 16 appended (owner 10250, mode 0640, gnu format); manifest diff: other 220 entries byte-identical, the 16
+  new hashes == the zip, zstd -19 round trip OK; 84,079,796 -> 84,107,767 B. PATTERN_CONTENT_VERSION 9 -> 10 so existing
+  containers re-extract the template on their next launch. No cleanup helper (no file dropped or renamed);
+  wine_startmenu.json:49 unchanged.
+- CI: CI Build (artifacts only) 46190018452 dispatched 16:08 EST, headSha a3992cc0 asserted.
+- Next: CI green -> stage -> ASK before install -> FIT: launch an EXISTING container once; check C:\Game Controller Test
+  = 3.00 files + ru.loc (sha), container patternVersion 10, Start menu opens 3.00, pad seen, logcat FATAL/crash.
+  Merge + release = user word. Licence note from the 11-28 audit (paid app, no stated redistribution right) still
+  stands; user chose to update.
+- Mistake (no harm): first log commit attempt ran under zsh, which read "$B:PROGRESS_LOG.md" / "$C:refs/..." as path
+  modifiers and built an empty log; the push was rejected, main untouched. Plumbing commands now run under bash.
+
 ## 2026-11-28 — Lab translations: Card labels texts in 32 languages MERGED to main (--no-ff of feat/lab-translations-1128)
 - Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".
 - Found: values/strings_lab.xml not regenerated since 11-13 (lab_strings.py check: OUT OF DATE); 3589 English strings

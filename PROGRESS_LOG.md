@@ -10,8 +10,15 @@
   card unchanged. PreloaderUi.stepRows + planLinuxSession (activity calls it when gamescopeMode). NeonArt.kt =
   frame/mark/wordmark moved out of ExitScreen.kt (same drawing). Icon-only shortcuts now get the neon ground
   (icon shows in the details card) instead of the icon stretched full screen.
-- Open/Next: CI, stage pubg APK, ask before install, device check (cover game, no-cover container, Linux session,
-  failure card, exit screen unchanged), merge = user word.
+- CI: CI Build (artifacts only) 46171923146 GREEN x4 12:52 EST (headSha fc26a1a4). Staged
+  /sdcard/Download/Bannerlator-neon-launch-50ada72b.apk (pubg, sha256 5823c71f8b80c6be..., host == device).
+- User 12:5x EST: "Yes, install it" (install in place + I launch to look).
+- RESUME POINT (before install/launch): FIT has BL pubg c22e0676 (= main dark-default) until the install; plan =
+  pm install -r the staged APK, verify installed hash, launch DiRT Showdown (container 1, custom cover) and the
+  container 1 desktop "DD P11-12.8 Arm" (no cover), screencap each phase, Cancel launch, logcat FATAL check,
+  Termux back to front. Screenshots -> /sdcard/Download/Bannerlator-neon-launch-test/.
+- Open/Next: device check (cover game, no-cover container, Linux session, failure card, exit screen unchanged),
+  merge = user word.
 
 ## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes (feat/file-manager-at-start 6eb05b0b, feat/dark-container-default c22e0676 stacked on it; device-proven on FIT, NOT merged)
 - Why: user asked for "Open the file manager at start" as a setting (off by default), dark theme containers on by

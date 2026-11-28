@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Neon launch screen, design 4+7 (feat/neon-launch-screen 50ada72bb, CI pending, NOT device-tested)
+## 2026-11-28 — Neon launch screen, design 4+7 (feat/neon-launch-screen 50ada72bb, CI green, device-proven on FIT, NOT merged)
 - Why: user 03:02 EST screenshots: new neon exit screen vs the launch screen, which still showed the old
   splash_logo (PreloaderOverlay.kt fallback for games without cover/icon). 12 HTML mockups + 4/7/mix page made
   (/sdcard/Download/Bannerlator-launch-screen-4-7-mix.html); user 12:3x EST: "4 + 7 , do it".
@@ -17,8 +17,15 @@
   pm install -r the staged APK, verify installed hash, launch DiRT Showdown (container 1, custom cover) and the
   container 1 desktop "DD P11-12.8 Arm" (no cover), screencap each phase, Cancel launch, logcat FATAL check,
   Termux back to front. Screenshots -> /sdcard/Download/Bannerlator-neon-launch-test/.
-- Open/Next: device check (cover game, no-cover container, Linux session, failure card, exit screen unchanged),
-  merge = user word.
+- Device test (FIT, pubg 50ada72b installed 12:54:43 EST, installed sha256 == staged 5823c71f...):
+  container 1 desktop "DD P11-12.8 Arm" (no cover): neon ground + big mark, NeonLogo, checklist 4 done + wait row
+  spinning, 4 pips, Cancel pill = mockup; desktop up after ~4 s. DiRT Showdown (custom cover, no details): cover
+  darkened from the left, meta + chips, checklist, pips, Cancel = mockup; details card hidden (no details) as
+  intended; game window up after ~3 s, so my Cancel tap hit the game (Cancel NOT tested). Exit via in-game menu
+  (user, 12:56 EST): exit screen screenshot = same as before the NeonArt move. BL exited 12:56:18 with code 0;
+  crash buffer empty, no FATAL. Screens in /sdcard/Download/Bannerlator-neon-launch-test/ (a-*, b-*, d-01).
+- Not tested: details card with cover, failure card, Cancel tap, Linux session rows, icon-only shortcut, hint line.
+- Open/Next: merge = user word (backup ref first).
 
 ## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes (feat/file-manager-at-start 6eb05b0b, feat/dark-container-default c22e0676 stacked on it; device-proven on FIT, NOT merged)
 - Why: user asked for "Open the file manager at start" as a setting (off by default), dark theme containers on by

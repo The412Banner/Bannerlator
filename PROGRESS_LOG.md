@@ -1,6 +1,20 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Library cards: Setup on cards switch, default off (feat/card-setup-toggle, built, NOT device-tested)
+## 2026-11-28 — Library cards: Card labels popup (feat/card-setup-toggle, built, NOT device-tested)
+- 15:1x EST user (screenshot 15:07: cards still show the container): "make that a small popup menu for users to select
+  each component or label on game cards on or off so it can be just the game art and name or all selected"; plan
+  given (9 labels, All / Name only, defaults Store + SD + Container on, setup chips off); user: "yes do it with those
+  defaults".
+- 97bffb6b: LabArt.cardLabels (pref card_labels string set; replaces cardSetup/card_setup); LabBadged hides store / SD
+  badges per label; labCardLine hides the container (Xbox "Not installed · Stream" always); rememberCardChips filters
+  labSetupChipsKeyed by label (own summary of Android/Linux entries shows with any setup label). LabCardLabelsSheet =
+  SimpleActionSheet kept open (A ticks, B closes): All, Name only, then the 9 labels; opened from the Library view
+  sheet ("Card labels") and Settings > Appearance row "Card labels" (trailing All / Name only / n of 9).
+- CI: CI Build (artifacts only) 46185205946 dispatched, headSha 97bffb6b asserted.
+- Next: CI green -> stage -> ASK before install -> FIT: defaults (badges + container, no setup), Name only, All,
+  single ticks, Settings row; restore the user's state after. Merge = user word.
+
+## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library
   covers for cleaner pictures? Checked main: rememberCardChips (LabArt.kt, since 504d62982 11-14, in 3.2.1 + 3.2.2)
   always shows them; only Card size Small hid them. User 14:5x EST: "yes add the card toggle, default off".

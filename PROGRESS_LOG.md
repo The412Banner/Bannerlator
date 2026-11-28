@@ -17,6 +17,14 @@
   (sha256 11dcba8e..., host == device). User 15:2x EST: "install it and test it". RESUME POINT (before install + app
   open): user prefs card_size=s, no card_labels (default); test at Medium, then restore Small + default labels.
   No game launch, no background jobs.
+- Device test (FIT portrait, 97bffb6b installed 15:24:55 EST, installed sha256 == staged 11dcba8e): view sheet shows
+  "Card labels"; popup = All / Name only / 9 labels, defaults Store + SD card + Container ticked; stays open while
+  ticking. Name only -> cards = art + name only; All -> badges + SD + container + driver + DXVK (these games have no
+  renderer/FG/VKD3D/translator values); mix (Name only, then Store + DXVK) -> store badge + DXVK chip only. Settings >
+  Appearance row "Card labels" shows "2 of 9". Opening the popup from Settings: 2nd tap done, screenshot came out white
+  (mid-animation?), then Telegram was in front at ~15:27 = the user switched apps -> stopped, no more taps, Termux NOT
+  forced over the user's app. No FATAL, crash buffer empty. Shots /sdcard/Download/Bannerlator-card-labels-test/.
+  NOT restored yet: prefs now card_size=m, card_labels={store,dxvk} (user had Small + default labels).
 
 ## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library

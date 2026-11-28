@@ -25,6 +25,11 @@
   (mid-animation?), then Telegram was in front at ~15:27 = the user switched apps -> stopped, no more taps, Termux NOT
   forced over the user's app. No FATAL, crash buffer empty. Shots /sdcard/Download/Bannerlator-card-labels-test/.
   NOT restored yet: prefs now card_size=m, card_labels={store,dxvk} (user had Small + default labels).
+- 15:3x EST user: "add a none option". afcc01ae: Name becomes a label (LABEL_NAME, default on); quick choices All /
+  Name only / None (None = nothing over the art: LabCaption returns before its shade when no name/line/chips/Linux
+  status); Library grid passes name to cover/wide/icon cards, Home's cards keep names; Settings row All / Name only /
+  None / n of 10. CI 46186682478 dispatched, headSha afcc01ae asserted. Note: a saved set without "name" (only the
+  FIT's test prefs {store,dxvk}) hides names after this update -> restore the user's prefs in the next test.
 
 ## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library

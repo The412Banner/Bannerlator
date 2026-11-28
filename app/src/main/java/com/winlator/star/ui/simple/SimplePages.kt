@@ -271,6 +271,7 @@ internal fun SimpleAppearancePage(onBack: () -> Unit) {
     val fontScale by AppThemeState.fontScale.collectAsState()
     var orientation by remember { mutableStateOf(AppOrientation.mode(context)) }
     var accentOpen by remember { mutableStateOf(false) }
+    var labelsOpen by remember { mutableStateOf(false) }
     fun mark(label: String, on: Boolean) = if (on) "$label  ✓" else label
 
     val style = when {
@@ -331,6 +332,10 @@ internal fun SimpleAppearancePage(onBack: () -> Unit) {
             actions = LabArt.SIZES.map { (v, l) -> MenuAction(mark(L(l), v == LabArt.cardSize), { LabArt.chooseCardSize(v) }) },
         ),
         MenuEntry(
+            "cardlabels", L("Card labels"), L("What Library cards show over the art"), trailing = LabArt.labelsSummary(),
+            icon = Icons.Filled.Tune, onA = { labelsOpen = true },
+        ),
+        MenuEntry(
             "orientation", L("Orientation"), L("The app's own screens; games keep theirs"), trailing = orientations.firstOrNull { it.first == orientation }?.second,
             icon = Icons.Filled.ScreenRotation,
             actions = orientations.map { (m, l) ->
@@ -367,6 +372,7 @@ internal fun SimpleAppearancePage(onBack: () -> Unit) {
         ),
         onBack = onBack,
     )
+    if (labelsOpen) LabCardLabelsSheet { labelsOpen = false }
     if (accentOpen) {
         OutlinedAlertDialog(
             onDismissRequest = { accentOpen = false },

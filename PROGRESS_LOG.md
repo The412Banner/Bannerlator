@@ -1,5 +1,70 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Library cards: Card labels popup (feat/card-setup-toggle, built, NOT device-tested)
+- 15:1x EST user (screenshot 15:07: cards still show the container): "make that a small popup menu for users to select
+  each component or label on game cards on or off so it can be just the game art and name or all selected"; plan
+  given (9 labels, All / Name only, defaults Store + SD + Container on, setup chips off); user: "yes do it with those
+  defaults".
+- 97bffb6b: LabArt.cardLabels (pref card_labels string set; replaces cardSetup/card_setup); LabBadged hides store / SD
+  badges per label; labCardLine hides the container (Xbox "Not installed · Stream" always); rememberCardChips filters
+  labSetupChipsKeyed by label (own summary of Android/Linux entries shows with any setup label). LabCardLabelsSheet =
+  SimpleActionSheet kept open (A ticks, B closes): All, Name only, then the 9 labels; opened from the Library view
+  sheet ("Card labels") and Settings > Appearance row "Card labels" (trailing All / Name only / n of 9).
+- CI: CI Build (artifacts only) 46185205946 dispatched, headSha 97bffb6b asserted.
+- Next: CI green -> stage -> ASK before install -> FIT: defaults (badges + container, no setup), Name only, All,
+  single ticks, Settings row; restore the user's state after. Merge = user word.
+- CI 46185205946 GREEN x4 (only old SimplePages warnings). Staged /sdcard/Download/Bannerlator-card-labels-97bffb6b.apk
+  (sha256 11dcba8e..., host == device). User 15:2x EST: "install it and test it". RESUME POINT (before install + app
+  open): user prefs card_size=s, no card_labels (default); test at Medium, then restore Small + default labels.
+  No game launch, no background jobs.
+- Device test (FIT portrait, 97bffb6b installed 15:24:55 EST, installed sha256 == staged 11dcba8e): view sheet shows
+  "Card labels"; popup = All / Name only / 9 labels, defaults Store + SD card + Container ticked; stays open while
+  ticking. Name only -> cards = art + name only; All -> badges + SD + container + driver + DXVK (these games have no
+  renderer/FG/VKD3D/translator values); mix (Name only, then Store + DXVK) -> store badge + DXVK chip only. Settings >
+  Appearance row "Card labels" shows "2 of 9". Opening the popup from Settings: 2nd tap done, screenshot came out white
+  (mid-animation?), then Telegram was in front at ~15:27 = the user switched apps -> stopped, no more taps, Termux NOT
+  forced over the user's app. No FATAL, crash buffer empty. Shots /sdcard/Download/Bannerlator-card-labels-test/.
+  NOT restored yet: prefs now card_size=m, card_labels={store,dxvk} (user had Small + default labels).
+- 15:3x EST user: "add a none option". afcc01ae: Name becomes a label (LABEL_NAME, default on); quick choices All /
+  Name only / None (None = nothing over the art: LabCaption returns before its shade when no name/line/chips/Linux
+  status); Library grid passes name to cover/wide/icon cards, Home's cards keep names; Settings row All / Name only /
+  None / n of 10. CI 46186682478 dispatched, headSha afcc01ae asserted. Note: a saved set without "name" (only the
+  FIT's test prefs {store,dxvk}) hides names after this update -> restore the user's prefs in the next test.
+- CI 46186682478 GREEN x4 (only old SimplePages warnings). Staged /sdcard/Download/Bannerlator-card-labels-afcc01ae.apk
+  (sha256 3be55c81..., host == device). User: "install it when ready and test it"; user was in Bannerlator at 15:40 ->
+  waited for Termux in front (15:46). RESUME POINT (before install + app open): user's own prefs card_size=m,
+  card_labels={store,sd}; after the test set {name,store,sd} + Medium. No game launch, no background jobs.
+- Device test (FIT portrait, afcc01ae installed 15:46:55 EST, installed sha256 == staged 3be55c81): popup = All / Name only /
+  None / Name / 9 labels (list scrolls); Name unticked at first (saved set had no "name", as expected). None -> art
+  only, no name, no badges, no shade; Name only -> names only; Settings row "Name only"; popup opened FROM the Settings
+  row (2 taps) works; set the user's choice there: Name + Store + SD card -> row "3 of 10", Library cards = name +
+  store/SD badges, no container. Final prefs card_size=m, card_labels={name,store,sd}. No FATAL, crash buffer empty.
+  Shots /sdcard/Download/Bannerlator-card-labels-test/ (24 none, 25 name only, 27 settings popup, 29-30 final).
+
+## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
+- Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library
+  covers for cleaner pictures? Checked main: rememberCardChips (LabArt.kt, since 504d62982 11-14, in 3.2.1 + 3.2.2)
+  always shows them; only Card size Small hid them. User 14:5x EST: "yes add the card toggle, default off".
+- 2d174fb5: LabArt.cardSetup (lab_art pref card_setup, default false); rememberCardChips returns none when off; switch
+  in the Library view sheet ("Setup on cards", ✓ when on) and Settings (MenuEntry cardsetup, toggle, after Card size).
+  Home's big tile chips unchanged. New strings English only (strings_lab.xml already out of date since 11-13: check
+  says OUT OF DATE before this change; not regenerated here).
+- CI: CI Build (artifacts only) 46183484522 dispatched, headSha 2d174fb5 asserted.
+- Next: CI green -> stage pubg APK -> ASK before install -> FIT check: Library cards without chips by default, switch
+  on in the view sheet -> chips back, Settings row toggles too. Merge = user word.
+- CI 46183484522 GREEN x4 (pubg log: only old SimplePages warnings, lines 208/462/543). Staged
+  /sdcard/Download/Bannerlator-card-setup-2d174fb5.apk (sha256 5e98e064..., host == device). User: "install it when
+  ready and test it". RESUME POINT (before install + app open): FIT prefs lab_art card_size=s (Small hides chips anyway)
+  -> test at Medium, then restore Small + Setup on cards off. No game launch, no background jobs.
+- Device test (FIT portrait, 2d174fb5 installed 15:04:35 EST, installed sha256 == staged): Library opened at Small (no
+  chips anyway). View sheet lists "Setup on cards" unchecked; Card size -> Medium: cards show name + container only (no
+  driver/DXVK) = default off works; view sheet -> Setup on cards: driver ("Banners-AIO ...") + DXVK chips back on
+  every card; Settings > Appearance > Look: "Setup on cards" row under Card size shows ON (follows the sheet); the
+  Settings switch needs a 2nd tap (first tap selects the row, same as other rows in this list, e.g. Theme and colours)
+  -> off, lab_art card_setup=false. Restored user's Card size Small; final prefs card_size=s, card_setup=false. No
+  FATAL, crash buffer empty. Shots /sdcard/Download/Bannerlator-card-setup-test/ (3-medium-off, 5-medium-on,
+  9-theme2, 13-settings-off2). User was on the device at 15:06 (system screenshot) -> stopped, Termux back.
+
 ## 2026-11-28 — Exit screen shows the save backup / cloud upload message MERGED to main (--no-ff of feat/exit-screen-save-hint, code 46c6f331)
 - Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main
   1ac360e7: launch hero still shows ui.hint (cyan line under the pips, PreloaderOverlay ~263); the neon exit screen

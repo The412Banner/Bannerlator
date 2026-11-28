@@ -101,6 +101,26 @@ internal object LabArt {
     val CARDS = listOf(COVERS to T("Covers"), WIDE to T("Wide covers"), ICONS to T("Icons"))
     val SIZES = listOf("s" to T("Small"), "m" to T("Medium"), "l" to T("Large"))
 
+    // Library card labels (the Card labels popup): which of these a card shows over its art.
+    const val LABEL_NAME = "name"
+    const val LABEL_STORE = "store"
+    const val LABEL_SD = "sd"
+    const val LABEL_CONTAINER = "container"
+    const val LABEL_DRIVER = "driver"
+    const val LABEL_DXVK = "dxvk"
+    const val LABEL_RENDERER = "renderer"
+    const val LABEL_FRAMEGEN = "framegen"
+    const val LABEL_VKD3D = "vkd3d"
+    const val LABEL_BACKEND = "backend"
+    val LABELS = listOf(
+        LABEL_NAME to T("Name"), LABEL_STORE to T("Store"), LABEL_SD to T("SD card"), LABEL_CONTAINER to T("Container"),
+        LABEL_DRIVER to T("Driver"), LABEL_DXVK to T("DXVK"), LABEL_RENDERER to T("Renderer"),
+        LABEL_FRAMEGEN to T("Frame generation"), LABEL_VKD3D to T("VKD3D"), LABEL_BACKEND to T("Translator"),
+    )
+    /** The setup labels (driver, DXVK ...): an Android game's or the Linux runtime's own summary shows with any of them. */
+    val SETUP_LABELS = setOf(LABEL_DRIVER, LABEL_DXVK, LABEL_RENDERER, LABEL_FRAMEGEN, LABEL_VKD3D, LABEL_BACKEND)
+    val DEFAULT_LABELS = setOf(LABEL_NAME, LABEL_STORE, LABEL_SD, LABEL_CONTAINER)
+
     // ── app-wide (Appearance) ──
     private var prefs: SharedPreferences? = null
     var mode by mutableStateOf(ART); private set
@@ -110,6 +130,7 @@ internal object LabArt {
     var grid by mutableStateOf(false); private set
     var cards by mutableStateOf(COVERS); private set
     var cardSize by mutableStateOf("m"); private set
+    var cardLabels by mutableStateOf(DEFAULT_LABELS); private set
 
     fun init(context: Context) {
         val p = context.getSharedPreferences("lab_art", Context.MODE_PRIVATE)
@@ -121,6 +142,7 @@ internal object LabArt {
         grid = p.getBoolean("grid", false)
         cards = p.getString("cards", COVERS)?.takeIf { v -> CARDS.any { it.first == v } } ?: COVERS
         cardSize = p.getString("card_size", "m")?.takeIf { v -> SIZES.any { it.first == v } } ?: "m"
+        cardLabels = p.getStringSet("card_labels", null)?.filter { k -> LABELS.any { it.first == k } }?.toSet() ?: DEFAULT_LABELS
         // Steam's published art (PICS) comes first for linked games: load its on-device mirror off the main thread, and read the
         // art again once it is there and whenever the engine refreshes it.
         val app = context.applicationContext
@@ -142,6 +164,16 @@ internal object LabArt {
     fun chooseGrid(v: Boolean) { grid = v; prefs?.edit()?.putBoolean("grid", v)?.apply() }
     fun chooseCards(v: String) { cards = v; prefs?.edit()?.putString("cards", v)?.apply() }
     fun chooseCardSize(v: String) { cardSize = v; prefs?.edit()?.putString("card_size", v)?.apply() }
+    fun chooseLabels(v: Set<String>) { cardLabels = v; prefs?.edit()?.putStringSet("card_labels", HashSet(v))?.apply() }
+    fun toggleLabel(k: String) = chooseLabels(if (k in cardLabels) cardLabels - k else cardLabels + k)
+    fun shows(k: String): Boolean = k in cardLabels
+    /** Card labels' short state for its Settings row: All, Name only, None, or how many of them. */
+    fun labelsSummary(): String = when {
+        cardLabels.isEmpty() -> L("None")
+        cardLabels == setOf(LABEL_NAME) -> L("Name only")
+        LABELS.all { it.first in cardLabels } -> L("All")
+        else -> L("%1\$d of %2\$d", cardLabels.size, LABELS.size)
+    }
 
     fun label(list: List<Pair<String, String>>, v: String): String = L(list.firstOrNull { it.first == v }?.second ?: v)
 
@@ -440,17 +472,20 @@ internal fun labCardMin(style: String, size: String): Dp = when (style) {
 }
 
 /**
- * A card's name over the bottom of its picture, with [line] (its container) and the Linux runtime's state under it, and
- * the game's setup [chips] (the Library's cards; at most two lines of them).
+ * A card's name (unless [name] is off) over the bottom of its picture, with [line] (its container) and the Linux runtime's
+ * state under it, and the game's setup [chips] (the Library's cards; at most two lines of them). Nothing at all, not even
+ * the shade, when none of these is left.
  */
 @Composable
-private fun BoxScope.LabCaption(s: Shortcut, line: String?, nameLines: Int = 2, chips: List<String> = emptyList()) {
+private fun BoxScope.LabCaption(s: Shortcut, line: String?, nameLines: Int = 2, chips: List<String> = emptyList(), name: Boolean = true) {
+    val linux = remember(s.file.path) { LinuxShortcuts.isLinuxEntry(s) }
+    if (!name && line == null && chips.isEmpty() && !linux) return
     Column(
         Modifier.align(Alignment.BottomStart).fillMaxWidth()
             .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f))))
             .padding(start = 10.dp, end = 10.dp, top = 22.dp, bottom = 9.dp),
     ) {
-        Text(LabTitles.of(s), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = nameLines, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
+        if (name) Text(LabTitles.of(s), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = nameLines, overflow = TextOverflow.Ellipsis, lineHeight = 15.sp)
         if (line != null) Text(line, color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         LabRuntimeStatus(s)
         if (chips.isNotEmpty()) LabCardChips(chips, Color.White, Color.White.copy(alpha = 0.16f), Modifier.padding(top = 4.dp))
@@ -477,40 +512,42 @@ private fun LabCardChips(chips: List<String>, ink: Color, fill: Color, modifier:
 
 /**
  * The game's setup for its Library card, read off the main thread: the chips Home shows (driver, DXVK, renderer,
- * frame generation, VKD3D, x86 backend — Classic's list card values), without the container the card already names.
- * None on small cards.
+ * frame generation, VKD3D, x86 backend — Classic's list card values), without the container the card already names,
+ * and only the ones Card labels has on. None on small cards.
  */
 @Composable
 private fun rememberCardChips(s: Shortcut): List<String> {
     if (LabArt.cardSize == "s") return emptyList()
     val context = androidx.compose.ui.platform.LocalContext.current
     val tick = LabArt.tick
-    val chips by androidx.compose.runtime.produceState(emptyList<String>(), s.file.path, tick) {
+    val keyed by androidx.compose.runtime.produceState(emptyList<Pair<String, String>>(), s.file.path, tick) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { labSetupChips(context, s) }.getOrDefault(emptyList())
-        }.filter { it != s.container?.name }
+            runCatching { labSetupChipsKeyed(context, s) }.getOrDefault(emptyList())
+        }
     }
-    return chips
+    val on = LabArt.cardLabels
+    val anySetup = on.any { it in LabArt.SETUP_LABELS }
+    return keyed.filter { (k, _) -> if (k == LABEL_OWN_SETUP) anySetup else k != LabArt.LABEL_CONTAINER && k in on }.map { it.second }
 }
 
 /** A game's wide cover (its pick, Steam's header, else the cover cropped), with its name (and [line], [chips]) over the bottom when [title]. */
 @Composable
-internal fun LabWideCard(s: Shortcut, modifier: Modifier, title: Boolean, line: String? = null, chips: List<String> = emptyList()) {
+internal fun LabWideCard(s: Shortcut, modifier: Modifier, title: Boolean, line: String? = null, chips: List<String> = emptyList(), name: Boolean = true) {
     val tick = LabArt.tick
     val pics = remember(s.file.path, tick) { LabArt.models(s, "wide").map { LabArt.Pic(it) } }
     Box(modifier.clip(SimpleShape).background(Color(0xFF20242E))) {
         LabPicture(pics, Modifier.fillMaxSize(), onNone = { SimpleCover(s, Modifier.fillMaxSize(), title = false) })
         // A wide card is short: with the container line the name keeps to one.
-        if (title) LabCaption(s, line, nameLines = if (line != null || chips.isNotEmpty()) 1 else 2, chips = chips)
+        if (title) LabCaption(s, line, nameLines = if (line != null || chips.isNotEmpty()) 1 else 2, chips = chips, name = name)
     }
 }
 
 /** A game's cover (Simple's) with its name and [line] (and [chips]) over the bottom. */
 @Composable
-internal fun LabCoverCard(s: Shortcut, modifier: Modifier, line: String?, chips: List<String> = emptyList()) {
+internal fun LabCoverCard(s: Shortcut, modifier: Modifier, line: String?, chips: List<String> = emptyList(), name: Boolean = true) {
     Box(modifier.clip(SimpleShape)) {
         SimpleCover(s, Modifier.fillMaxSize(), title = false)
-        LabCaption(s, line, chips = chips)
+        LabCaption(s, line, chips = chips, name = name)
     }
 }
 
@@ -544,10 +581,10 @@ internal fun LabBadged(s: Shortcut, modifier: Modifier, picked: Boolean? = null,
         content(Modifier.fillMaxSize())
         // Two pills (EPIC + EOS, STEAM + EA) need about 80 dp, more beside the selection mark.
         val compact = maxWidth < 84.dp || (picked != null && maxWidth < 120.dp)
-        Box(Modifier.align(Alignment.TopStart).padding(6.dp)) { LabStoreBadges(s, compact) }
+        if (LabArt.shows(LabArt.LABEL_STORE)) Box(Modifier.align(Alignment.TopStart).padding(6.dp)) { LabStoreBadges(s, compact) }
         // On a removable drive (an SD card, USB): Classic's SD mark, top right (under the pick mark while picking).
         val sd = remember(s.file.path) { runCatching { WinePath.isOnRemovableStorage(s.container, s.path) }.getOrDefault(false) }
-        if (sd) LabSdBadge(Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (picked != null) 36.dp else 6.dp))
+        if (sd && LabArt.shows(LabArt.LABEL_SD)) LabSdBadge(Modifier.align(Alignment.TopEnd).padding(end = 6.dp, top = if (picked != null) 36.dp else 6.dp))
         if (picked != null) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -598,11 +635,11 @@ private fun LabStoreBadges(s: Shortcut, compact: Boolean) {
 
 /** An icon card: the icon and the name (and [line], [chips]) under it, with the store pills over the icon when [badges]. */
 @Composable
-internal fun LabIconCard(s: Shortcut, modifier: Modifier, iconModifier: Modifier, badges: Boolean = false, line: String? = null, picked: Boolean? = null, chips: List<String> = emptyList()) {
+internal fun LabIconCard(s: Shortcut, modifier: Modifier, iconModifier: Modifier, badges: Boolean = false, line: String? = null, picked: Boolean? = null, chips: List<String> = emptyList(), name: Boolean = true) {
     Column(modifier.padding(4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (badges) LabBadged(s, iconModifier, picked) { LabIcon(s, it) } else LabIcon(s, iconModifier)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(LabTitles.of(s), color = SimpleInk, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, lineHeight = 14.sp)
+            if (name) Text(LabTitles.of(s), color = SimpleInk, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, lineHeight = 14.sp)
             if (line != null) Text(line, color = SimpleMuted, fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             LabRuntimeStatus(s, color = SimpleMuted)
             if (chips.isNotEmpty()) LabCardChips(chips, SimpleInk, SimpleCard, Modifier.padding(top = 3.dp))
@@ -617,13 +654,14 @@ internal fun LabIconCard(s: Shortcut, modifier: Modifier, iconModifier: Modifier
 @Composable
 internal fun LabGridCard(s: Shortcut, modifier: Modifier, line: String? = null, picked: Boolean? = null) {
     val chips = rememberCardChips(s)
+    val name = LabArt.shows(LabArt.LABEL_NAME)
     // A thin outline round each game's art, so it stands apart from the page's backdrop (user 11-15); the focus ring is drawn over it.
     val outline = SimpleStrong.copy(alpha = 0.35f)
     when (LabArt.cards) {
-        LabArt.WIDE -> LabBadged(s, modifier.aspectRatio(460f / 215f).border(1.dp, outline, SimpleShape), picked) { LabWideCard(s, it, title = true, line = line, chips = chips) }
+        LabArt.WIDE -> LabBadged(s, modifier.aspectRatio(460f / 215f).border(1.dp, outline, SimpleShape), picked) { LabWideCard(s, it, title = true, line = line, chips = chips, name = name) }
         // Small icons have no room for a second line.
-        LabArt.ICONS -> LabIconCard(s, modifier, Modifier.fillMaxWidth().aspectRatio(1f).border(1.dp, outline, RoundedCornerShape(18)), badges = true, line = line.takeIf { LabArt.cardSize != "s" }, picked = picked, chips = chips)
-        else -> LabBadged(s, modifier.aspectRatio(3f / 4f).border(1.dp, outline, SimpleShape), picked) { LabCoverCard(s, it, line, chips = chips) }
+        LabArt.ICONS -> LabIconCard(s, modifier, Modifier.fillMaxWidth().aspectRatio(1f).border(1.dp, outline, RoundedCornerShape(18)), badges = true, line = line.takeIf { LabArt.cardSize != "s" }, picked = picked, chips = chips, name = name)
+        else -> LabBadged(s, modifier.aspectRatio(3f / 4f).border(1.dp, outline, SimpleShape), picked) { LabCoverCard(s, it, line, chips = chips, name = name) }
     }
 }
 

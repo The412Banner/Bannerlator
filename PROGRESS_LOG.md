@@ -1,5 +1,25 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — PR #674 (Abu) v3 re-review + device test, follow-up posted; main build on FIT + Elite; Wine v19 handed to the Elite
+- PR #674 "Downloads: list the games found in a Steam library folder" (MGamer404), new head cd927ff8 (11-25) answering our
+  11-24 review. User: "yes check it and test it, we will make translations if needed after merge".
+  - Test branch review/pr674-v3 5149a489 = main efec4bce + --no-ff cd927ff8 (no conflicts); CI 46198111323 GREEN x4. PR adds 3
+    new L() strings (translate after merge).
+  - Code: A (copy switching), B (found persisted / no ghosts), C (setting display-only) and the small items fixed. Independent
+    code review (high) found 5+4 more; verified: manifest deleted before the keep-folder decision (DownloadActions.kt:272/286,
+    also Steam tab + game page), Remove keeps shortcuts that then launch without save sync/achievements (resolver
+    XServerDisplayActivity.java:7311/7386), duplicate-Home filter misses single-backslash .desktop paths and Steam's .url
+    shortcuts, plus small items (composition-time file reads SteamLibraryTab.kt:1167, label flicker, afterLibraryAdded, removeTerminal).
+  - Device test FIT (pubg 5149a489, 17:55 EST): placeholder games in the "Windows Steam" library (/storage/7B7F-E3AA/bannerlator/
+    windows_steam): fake FlatOut copy ignored (A), Portal found -> Remove kept files + stays removed after restart, setting on/off
+    display only (C), HL2 deleted while closed -> no ghost (B), redist left out, 5-field registry migration lossless, no FATAL.
+    Cleanup: placeholders deleted, BL prefs/dbs restored from backup, main 64662ee1 reinstalled 18:03 EST; SD backups deleted (user).
+  - Follow-up posted 18:13 EST (user "post it"): https://github.com/The412Banner/Bannerlator/pull/674#issuecomment-7247286280
+    (fix 1 before merge, confirm 2, 3-4 optional). Waiting for Abu.
+- Installed main 64662ee1 (CI 46192889865 pubg, sha 03d40332): FIT 17:33:40 EST, Elite 18:27:44 EST (over 3.2.2).
+- Wine layers: user wants all BL layers brought up to date with DroidDeck-Proton 11-14.1 since v18 -> handed to the Elite
+  session (claude-memory handoff-elite-wine-layers-v19). No release.
+
 ## 2026-11-28 — Lab translations backlog: remaining 1695 texts in all 32 languages MERGED to main
 - Why: user 16:0x EST "merge it when the build passes and finish the rest also" (the ~1695 texts untranslated since
   11-13); later "merge it when the build passes".

@@ -18,6 +18,11 @@
   Showdown (container 1, custom cover) via am start shortcut_path, exit with the in-game menu, screencaps of the exit
   screen -> /sdcard/Download/Bannerlator-exit-art-test/; then container 1 desktop (no cover) exit; logcat FATAL check;
   Termux back after each step. No background jobs.
+- Device test (FIT, 246eb6d9): DiRT Showdown launched 14:14:23 EST, game up in ~6 s; in-game menu opened (Back); the
+  user tapped Exit game ~14:15 after the game's SAVING notice; exit screen (user screenshot 14:15:27, my screencap
+  same) = DiRT cover full screen, dimmed, neon card + "Exiting..." + bar on top, readable. BL exit code 0, crash buffer
+  empty, no FATAL. Shots /sdcard/Download/Bannerlator-exit-art-test/. Not tested: no-cover exit (container desktop),
+  unchanged path (art null). Merge = user word.
 - Next: CI green -> fastdl pubg artifact -> stage /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk + sha
   (host == device) -> ASK user before install -> FIT test: DiRT Showdown (cover) exit + container 1 desktop
   (no cover) exit, logcat FATAL check. Merge = user word (backup ref first).

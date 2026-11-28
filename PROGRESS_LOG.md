@@ -31,6 +31,17 @@
   desktop (am start ... XServerDisplayActivity --display 0 --ei container_id 1), check the folder (16 files, exe
   1767c0c8..., ru.loc) + .container patternVersion "10", open Start menu > Game Controller Test, check title 3.00 + pad,
   close normally, Termux back, logcat FATAL/crash check. No background jobs.
+- Installed a3992cc0 pubg 16:20:29 EST (pm install -r; installed base.apk sha256 == staged 3abbd600). lab_art prefs
+  kept (card_size=m, card_labels={name,store,sd}).
+- DEVICE TEST PASSED (FIT, 16:21:51-16:22:24 EST; harness = temp shortcut outside Desktop, launched with
+  --ei container_id 1, deleted after): existing container xuser-1 went "9" -> "10" on this launch; C:\Game Controller
+  Test = the 16 zip files (sha == zip, exe 1767c0c8 = 3.00, ru.loc new) + the 2 vkd3d caches untouched; Start Menu
+  Game Controller Test.lnk still -> C:/Game Controller Test/GameConTest.exe. Tester window up (shot1/shot2), shows
+  "SDL Generic HID Gamepad 0" (bannerin slot 0 attached 16:21:53). Normal close: Alt+F4 -> tester exited in 7 s, BL
+  session closed by itself (VM exit 0), Termux in front. Logcat: 0 FATAL / Fatal signal, crash buffer empty. Results
+  /sdcard/Download/Bannerlator-gct3-test/. No root-owned files left in app data. Not tested: opening it by tapping the
+  Start menu (entry unchanged), a container created fresh on this build.
+- Next: merge = user word (--no-ff, backup ref first); release = user word. Open: NoAds question.
 
 ## 2026-11-28 — Lab translations: Card labels texts in 32 languages MERGED to main (--no-ff of feat/lab-translations-1128)
 - Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".

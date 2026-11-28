@@ -1,5 +1,33 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Exit screen shows the save backup / cloud upload message (feat/exit-screen-save-hint, built, NOT device-tested)
+- Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main
+  1ac360e7: launch hero still shows ui.hint (cyan line under the pips, PreloaderOverlay ~263); the neon exit screen
+  (ae6ebb3c5, 11-27, on main only, not in 3.2.2) drew only "Exiting..." and dropped ui.hint, so "Backing up your
+  saves..." (set on every exit, XServerDisplayActivity ~6027), Xbox upload, Steam cloud upload summary and Ubisoft
+  diagnostics messages vanished at exit (3.2.2's centered shutdown screen showed them). User: "yes do option 2"
+  (a second smaller line, launch-screen style).
+- 46c6f331: ExitScreen(message, since, art, hint): hint = cyan 0xFF5FE3FF line under the bar inside the card (12 units,
+  shrunk to 9.5 to fit 440 units, then ellipsis), PreloaderOverlay passes ui.hint. exit() calls cancelLaunchTimers()
+  before the closing screens (a pending 15 s / 90 s slow-launch hint could otherwise land on the exit screen when the
+  game is left before it drew).
+- CI: CI Build (artifacts only) 46181658936 dispatched 14:4x EST, headSha 46c6f331 asserted.
+- Next: CI green -> stage pubg APK -> ask before install -> FIT: DiRT Showdown exit (custom store -> "Backing up your
+  saves..." under the bar), screencaps during exit; FATAL check. Merge = user word.
+- 14:4x EST (earlier written as "15:0x", wrong; device clock showed 14:41) CI 46181658936 GREEN x4 (pubg log: no warnings in changed files). Staged
+  /sdcard/Download/Bannerlator-exit-hint-46c6f331.apk (pubg, sha256 76ec4e46..., host == device). User: "install it
+  when ready and test it". RESUME POINT (before install + launch): FIT BL = 246eb6d9 until the install; plan = pm
+  install -r, verify installed hash, launch DiRT Showdown (container 1, am start shortcut_path), wait for the game,
+  in-game menu (Back) -> Exit game tap, screencap loop during exit -> /sdcard/Download/Bannerlator-exit-hint-test/,
+  FATAL check, Termux back. No background jobs.
+- Device test (FIT, 46c6f331 installed 14:41:59 EST, installed sha256 == staged 76ec4e46): DiRT Showdown launched
+  14:42:11, title screen; in-game menu (Back) -> Exit game -> NEW to me: Bannerlator asks "Exit the game?" (in the
+  first art test the user tapped it). Brought the session back (am start, singleTask, no onNewIntent = same task) and
+  tapped Exit game 14:44:10: exit screen with DiRT cover, "Exiting..." + bar, then "Backing up your saves..." in cyan
+  under the bar (frame 5-exit-05.png, 14:44:13); BH_SAVE_SYNC auto-vault 82 files, VM exit 0, crash buffer empty, no
+  FATAL, wineserver gone. Exit took ~3 s. Shots /sdcard/Download/Bannerlator-exit-hint-test/. Not tested: Steam cloud /
+  Xbox upload messages (other games), long-message shrink/ellipsis, slow-launch timer cancel.
+
 ## 2026-11-28 — Exit screen over the game's cover art MERGED to main (--no-ff of feat/exit-screen-art, code 246eb6d9)
 - Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch
   also"; plan given (same cover as the launch screen, dimmed evenly; no art = black as now); user: "yes do it".

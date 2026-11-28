@@ -15,6 +15,14 @@
   /sdcard/Download/Bannerlator-card-setup-2d174fb5.apk (sha256 5e98e064..., host == device). User: "install it when
   ready and test it". RESUME POINT (before install + app open): FIT prefs lab_art card_size=s (Small hides chips anyway)
   -> test at Medium, then restore Small + Setup on cards off. No game launch, no background jobs.
+- Device test (FIT portrait, 2d174fb5 installed 15:04:35 EST, installed sha256 == staged): Library opened at Small (no
+  chips anyway). View sheet lists "Setup on cards" unchecked; Card size -> Medium: cards show name + container only (no
+  driver/DXVK) = default off works; view sheet -> Setup on cards: driver ("Banners-AIO ...") + DXVK chips back on
+  every card; Settings > Appearance > Look: "Setup on cards" row under Card size shows ON (follows the sheet); the
+  Settings switch needs a 2nd tap (first tap selects the row, same as other rows in this list, e.g. Theme and colours)
+  -> off, lab_art card_setup=false. Restored user's Card size Small; final prefs card_size=s, card_setup=false. No
+  FATAL, crash buffer empty. Shots /sdcard/Download/Bannerlator-card-setup-test/ (3-medium-off, 5-medium-on,
+  9-theme2, 13-settings-off2). User was on the device at 15:06 (system screenshot) -> stopped, Termux back.
 
 ## 2026-11-28 — Exit screen shows the save backup / cloud upload message MERGED to main (--no-ff of feat/exit-screen-save-hint, code 46c6f331)
 - Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main

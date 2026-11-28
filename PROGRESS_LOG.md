@@ -30,6 +30,10 @@
   status); Library grid passes name to cover/wide/icon cards, Home's cards keep names; Settings row All / Name only /
   None / n of 10. CI 46186682478 dispatched, headSha afcc01ae asserted. Note: a saved set without "name" (only the
   FIT's test prefs {store,dxvk}) hides names after this update -> restore the user's prefs in the next test.
+- CI 46186682478 GREEN x4 (only old SimplePages warnings). Staged /sdcard/Download/Bannerlator-card-labels-afcc01ae.apk
+  (sha256 3be55c81..., host == device). User: "install it when ready and test it"; user was in Bannerlator at 15:40 ->
+  waited for Termux in front (15:46). RESUME POINT (before install + app open): user's own prefs card_size=m,
+  card_labels={store,sd}; after the test set {name,store,sd} + Medium. No game launch, no background jobs.
 
 ## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library

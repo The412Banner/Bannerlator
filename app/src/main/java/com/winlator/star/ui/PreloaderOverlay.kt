@@ -125,7 +125,7 @@ fun PreloaderOverlay() {
     if (ui.centered) {
         val message = ui.tailLabel.ifEmpty { ui.title }
         if (ui.exitSince > 0L) {
-            ExitScreen(message, ui.exitSince)
+            ExitScreen(message, ui.exitSince, ui.coverArt)
         } else if (ui.linuxSteam) {
             val elapsed = if (ui.closingSince > 0L) closingClock(ui.closingSince) else ui.elapsed
             LinuxSteamStatus(message, ui.hint, elapsed, ui.percent)

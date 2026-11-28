@@ -5961,7 +5961,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
             com.winlator.star.core.PreloaderState.showLinuxSteamClosing(
                     getString(R.string.linux_steam_closing), getString(R.string.linux_steam_closing_hint));
         } else {
-            com.winlator.star.core.PreloaderState.showExit(getString(R.string.exit_screen_exiting));
+            // The same cover the launch screen showed (shortcut.getCoverArt(), see the launch at preloaderDialog.show).
+            com.winlator.star.core.PreloaderState.showExit(getString(R.string.exit_screen_exiting),
+                    shortcut != null ? shortcut.getCoverArt() : null);
         }
         final Runnable teardown = new Runnable() {
             @Override

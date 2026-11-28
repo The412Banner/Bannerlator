@@ -1,5 +1,34 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Exit screen over the game's cover art (feat/exit-screen-art, built, NOT device-tested)
+- Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch
+  also"; plan given (same cover as the launch screen, dimmed evenly; no art = black as now); user: "yes do it".
+- Found: PreloaderState.showExit built a fresh PreloaderUi without coverArt; the activity's shortcut still holds the
+  launch cover at exit (shortcut.getCoverArt(), XServerDisplayActivity launch ~3357), never recycled or cleared.
+- 246eb6d9: showExit(title, coverArt) (single-arg form removed, no other caller); activity passes
+  shortcut.getCoverArt() (null without a shortcut); ExitScreen(message, since, art): art full screen (Crop),
+  Ground 0.50 dim + vertical black gradient (top 0.35, bottom 0.45), card fill 0.90 over art (1.0 without).
+  Icon-only shortcuts + container desktop = no cover = black ground as before; Linux Steam closing unchanged.
+- CI: CI Build (artifacts only) 46178394375 dispatched 13:54 EST, headSha 246eb6d9 asserted.
+- 14:0x EST CI 46178394375 GREEN x4 (pubg log: no warnings in changed files). Staged
+  /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk (pubg, sha256 c81fd9b7..., host == device). User: "install it
+  when ready" -> INSTALLED 14:03:54 EST (pm install -r Success, installed base.apk sha256 == staged). Launch test next
+  (ask the user first).
+- 14:1x EST user: "yes launch it and test". RESUME POINT (before launch): FIT = BL 246eb6d9 installed; I launch DiRT
+  Showdown (container 1, custom cover) via am start shortcut_path, exit with the in-game menu, screencaps of the exit
+  screen -> /sdcard/Download/Bannerlator-exit-art-test/; then container 1 desktop (no cover) exit; logcat FATAL check;
+  Termux back after each step. No background jobs.
+- Device test (FIT, 246eb6d9): DiRT Showdown launched 14:14:23 EST, game up in ~6 s; in-game menu opened (Back); the
+  user tapped Exit game ~14:15 after the game's SAVING notice; exit screen (user screenshot 14:15:27, my screencap
+  same) = DiRT cover full screen, dimmed, neon card + "Exiting..." + bar on top, readable. BL exit code 0, crash buffer
+  empty, no FATAL. Shots /sdcard/Download/Bannerlator-exit-art-test/. Not tested: no-cover exit (container desktop),
+  unchanged path (art null). Merge = user word.
+- Next: CI green -> fastdl pubg artifact -> stage /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk + sha
+  (host == device) -> ASK user before install -> FIT test: DiRT Showdown (cover) exit + container 1 desktop
+  (no cover) exit, logcat FATAL check. Merge = user word (backup ref first).
+- RESUME: worktree /root/src/Bannerlator-wt/exit-screen-art, branch pushed; check run 46178394375 with
+  gh run view 46178394375 -R The412Banner/Bannerlator --json conclusion,jobs.
+
 ## 2026-11-28 — Neon launch screen, design 4+7 MERGED to main (--no-ff of feat/neon-launch-screen, code 50ada72bb)
 - Why: user 03:02 EST screenshots: new neon exit screen vs the launch screen, which still showed the old
   splash_logo (PreloaderOverlay.kt fallback for games without cover/icon). 12 HTML mockups + 4/7/mix page made

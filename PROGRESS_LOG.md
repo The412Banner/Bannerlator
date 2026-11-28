@@ -1,5 +1,18 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Neon launch screen, design 4+7 (feat/neon-launch-screen 50ada72bb, CI pending, NOT device-tested)
+- Why: user 03:02 EST screenshots: new neon exit screen vs the launch screen, which still showed the old
+  splash_logo (PreloaderOverlay.kt fallback for games without cover/icon). 12 HTML mockups + 4/7/mix page made
+  (/sdcard/Download/Bannerlator-launch-screen-4-7-mix.html); user 12:3x EST: "4 + 7 , do it".
+- 50ada72bb: PreloaderOverlay hero rewritten: cover art darkened from the left (no cover -> neon ground + big
+  gamepad mark), NeonLogo top left, details card in the neon frame top right, bottom-left column = fitted Sora
+  name, spec chips, checklist of steps (done/current/todo + wait row), neon step bar, hint, neon Cancel; failure
+  card unchanged. PreloaderUi.stepRows + planLinuxSession (activity calls it when gamescopeMode). NeonArt.kt =
+  frame/mark/wordmark moved out of ExitScreen.kt (same drawing). Icon-only shortcuts now get the neon ground
+  (icon shows in the details card) instead of the icon stretched full screen.
+- Open/Next: CI, stage pubg APK, ask before install, device check (cover game, no-cover container, Linux session,
+  failure card, exit screen unchanged), merge = user word.
+
 ## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes (feat/file-manager-at-start 6eb05b0b, feat/dark-container-default c22e0676 stacked on it; device-proven on FIT, NOT merged)
 - Why: user asked for "Open the file manager at start" as a setting (off by default), dark theme containers on by
   default, and Notepad/tooltips to follow the dark theme.

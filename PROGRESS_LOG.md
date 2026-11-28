@@ -13,6 +13,10 @@
 - CI: CI Build (artifacts only) 46185205946 dispatched, headSha 97bffb6b asserted.
 - Next: CI green -> stage -> ASK before install -> FIT: defaults (badges + container, no setup), Name only, All,
   single ticks, Settings row; restore the user's state after. Merge = user word.
+- CI 46185205946 GREEN x4 (only old SimplePages warnings). Staged /sdcard/Download/Bannerlator-card-labels-97bffb6b.apk
+  (sha256 11dcba8e..., host == device). User 15:2x EST: "install it and test it". RESUME POINT (before install + app
+  open): user prefs card_size=s, no card_labels (default); test at Medium, then restore Small + default labels.
+  No game launch, no background jobs.
 
 ## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library

@@ -48,6 +48,9 @@
   byte-for-byte the FIT-tested ones; main's other change since a009ebf2 = lab translations (13327962, CI-green).
 - Main CI 46191581195 GREEN x4 (headSha 8bda7e9a, 0 failed steps), 16:35 EST. No release (user word). Branch kept
   (delete = user word). Open: NoAds question.
+- User 16:3x EST: "delete the branch". fix/game-controller-tester-3 backed up to
+  refs/backup/20261128/fix-game-controller-tester-3 (= a3992cc0, tip verified inside main), then deleted on GitHub and
+  locally (worktree Bannerlator-wt-gct3 removed). Remaining: release (user word), NoAds question.
 
 ## 2026-11-28 — Lab translations: Card labels texts in 32 languages MERGED to main (--no-ff of feat/lab-translations-1128)
 - Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".

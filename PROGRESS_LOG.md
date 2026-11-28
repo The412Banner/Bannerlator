@@ -14,6 +14,10 @@
   /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk (pubg, sha256 c81fd9b7..., host == device). User: "install it
   when ready" -> INSTALLED 14:03:54 EST (pm install -r Success, installed base.apk sha256 == staged). Launch test next
   (ask the user first).
+- 14:1x EST user: "yes launch it and test". RESUME POINT (before launch): FIT = BL 246eb6d9 installed; I launch DiRT
+  Showdown (container 1, custom cover) via am start shortcut_path, exit with the in-game menu, screencaps of the exit
+  screen -> /sdcard/Download/Bannerlator-exit-art-test/; then container 1 desktop (no cover) exit; logcat FATAL check;
+  Termux back after each step. No background jobs.
 - Next: CI green -> fastdl pubg artifact -> stage /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk + sha
   (host == device) -> ASK user before install -> FIT test: DiRT Showdown (cover) exit + container 1 desktop
   (no cover) exit, logcat FATAL check. Merge = user word (backup ref first).

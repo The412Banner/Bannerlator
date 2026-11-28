@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Exit screen shows the save backup / cloud upload message (feat/exit-screen-save-hint, built, NOT device-tested)
+## 2026-11-28 — Exit screen shows the save backup / cloud upload message MERGED to main (--no-ff of feat/exit-screen-save-hint, code 46c6f331)
 - Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main
   1ac360e7: launch hero still shows ui.hint (cyan line under the pips, PreloaderOverlay ~263); the neon exit screen
   (ae6ebb3c5, 11-27, on main only, not in 3.2.2) drew only "Exiting..." and dropped ui.hint, so "Backing up your
@@ -27,6 +27,10 @@
   under the bar (frame 5-exit-05.png, 14:44:13); BH_SAVE_SYNC auto-vault 82 files, VM exit 0, crash buffer empty, no
   FATAL, wineserver gone. Exit took ~3 s. Shots /sdcard/Download/Bannerlator-exit-hint-test/. Not tested: Steam cloud /
   Xbox upload messages (other games), long-message shrink/ellipsis, slow-launch timer cancel.
+- Merged 14:5x EST on the user's word ("merge it"): main d9b1684c = --no-ff of feat/exit-screen-save-hint over 1ac360e7
+  (main unmoved since the branch point); app tree == tested 46c6f331 (diff 0 outside PROGRESS_LOG). Backup
+  refs/backup/20261128/main-before-exit-screen-save-hint = 1ac360e7. Main CI 46183237423 (headSha d9b1684c) running.
+  Also: the cover-art merge's main CI 46180936804 (a8c84e5b) finished GREEN x4. No release. Branch kept.
 
 ## 2026-11-28 — Exit screen over the game's cover art MERGED to main (--no-ff of feat/exit-screen-art, code 246eb6d9)
 - Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch

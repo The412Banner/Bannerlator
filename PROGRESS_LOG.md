@@ -1,5 +1,21 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Exit screen over the game's cover art (feat/exit-screen-art, built, NOT device-tested)
+- Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch
+  also"; plan given (same cover as the launch screen, dimmed evenly; no art = black as now); user: "yes do it".
+- Found: PreloaderState.showExit built a fresh PreloaderUi without coverArt; the activity's shortcut still holds the
+  launch cover at exit (shortcut.getCoverArt(), XServerDisplayActivity launch ~3357), never recycled or cleared.
+- 246eb6d9: showExit(title, coverArt) (single-arg form removed, no other caller); activity passes
+  shortcut.getCoverArt() (null without a shortcut); ExitScreen(message, since, art): art full screen (Crop),
+  Ground 0.50 dim + vertical black gradient (top 0.35, bottom 0.45), card fill 0.90 over art (1.0 without).
+  Icon-only shortcuts + container desktop = no cover = black ground as before; Linux Steam closing unchanged.
+- CI: CI Build (artifacts only) 46178394375 dispatched 13:54 EST, headSha 246eb6d9 asserted.
+- Next: CI green -> fastdl pubg artifact -> stage /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk + sha
+  (host == device) -> ASK user before install -> FIT test: DiRT Showdown (cover) exit + container 1 desktop
+  (no cover) exit, logcat FATAL check. Merge = user word (backup ref first).
+- RESUME: worktree /root/src/Bannerlator-wt/exit-screen-art, branch pushed; check run 46178394375 with
+  gh run view 46178394375 -R The412Banner/Bannerlator --json conclusion,jobs.
+
 ## 2026-11-28 — Neon launch screen, design 4+7 MERGED to main (--no-ff of feat/neon-launch-screen, code 50ada72bb)
 - Why: user 03:02 EST screenshots: new neon exit screen vs the launch screen, which still showed the old
   splash_logo (PreloaderOverlay.kt fallback for games without cover/icon). 12 HTML mockups + 4/7/mix page made

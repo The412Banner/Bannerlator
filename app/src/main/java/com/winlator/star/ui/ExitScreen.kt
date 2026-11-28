@@ -1,5 +1,6 @@
 package com.winlator.star.ui
 
+import android.graphics.Bitmap
 import android.graphics.Canvas as NativeCanvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -7,7 +8,9 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.os.SystemClock
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,9 +24,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.res.ResourcesCompat
@@ -42,6 +48,8 @@ private const val VIOLET = NEON_VIOLET
 private const val BLUE = NEON_BLUE
 private const val CYAN = NEON_CYAN
 
+private val Ground = Color(0xFF030307)
+
 /**
  * Bar position for [elapsedMs] since the exit began. How long the Wine shutdown takes is not known, so the bar
  * runs quickly to about 90 % and then creeps towards 98 %; the screen goes away when the session closes.
@@ -53,9 +61,12 @@ internal fun exitProgress(elapsedMs: Long): Float {
     return (fast + creep).coerceIn(0f, 0.98f)
 }
 
-/** Full-screen exit screen: the neon card centred on black, the bar filling while the session closes. */
+/**
+ * Full-screen exit screen: the neon card centred on black, the bar filling while the session closes. With [art]
+ * (the cover the launch screen showed) the card sits on that cover, dimmed.
+ */
 @Composable
-fun ExitScreen(message: String, since: Long) {
+fun ExitScreen(message: String, since: Long, art: Bitmap? = null) {
     val context = LocalContext.current
     val titleFace = remember { ResourcesCompat.getFont(context, R.font.sora_extrabold) ?: Typeface.DEFAULT_BOLD }
     val textFace = remember { ResourcesCompat.getFont(context, R.font.nunito_sans_semibold) ?: Typeface.DEFAULT }
@@ -66,30 +77,53 @@ fun ExitScreen(message: String, since: Long) {
         while (true) withFrameMillis { now = SystemClock.elapsedRealtime() }
     }
     val progress = exitProgress(now - (if (since > 0L) since else now))
+    // Kept across the per-frame recompositions the bar causes.
+    val artImage = remember(art) { art?.asImageBitmap() }
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize().background(Color(0xFF030307)),
+        modifier = Modifier.fillMaxSize().background(Ground),
         contentAlignment = Alignment.Center,
     ) {
+        if (artImage != null) {
+            // The card is centred, so the cover is dimmed evenly, a little more at the top and bottom.
+            Image(
+                bitmap = artImage,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            Box(Modifier.fillMaxSize().background(Ground.copy(alpha = 0.50f)))
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        0.0f to Color.Black.copy(alpha = 0.35f),
+                        0.30f to Color.Black.copy(alpha = 0f),
+                        0.70f to Color.Black.copy(alpha = 0f),
+                        1.0f to Color.Black.copy(alpha = 0.45f),
+                    )
+                ),
+            )
+        }
         // About three quarters of the width in landscape, limited by the height; the artwork's shape.
         val cardWidth = min(maxWidth.value * 0.76f, maxHeight.value * 0.86f * ART_W / ART_H)
         Canvas(Modifier.width(cardWidth.dp).aspectRatio(ART_W / ART_H)) {
             val u = size.width / ART_W
-            drawIntoCanvas { drawExitArt(it.nativeCanvas, u, paint, path, titleFace, textFace, message, progress) }
+            val cardFill = if (artImage != null) 0.90f else 1f
+            drawIntoCanvas { drawExitArt(it.nativeCanvas, u, paint, path, titleFace, textFace, message, progress, cardFill) }
         }
     }
 }
 
 private fun drawExitArt(
     cv: NativeCanvas, u: Float, p: Paint, path: Path,
-    titleFace: Typeface, textFace: Typeface, message: String, progress: Float,
+    titleFace: Typeface, textFace: Typeface, message: String, progress: Float, cardFill: Float,
 ) {
     fun s(v: Float) = v * u
     val w = s(ART_W)
     val h = s(ART_H)
 
     // --- Card: frame, glowing edge and corner brackets (NeonArt) ---
-    drawNeonFrame(cv, RectF(s(7f), s(7f), w - s(7f), h - s(7f)), u, p, path)
+    drawNeonFrame(cv, RectF(s(7f), s(7f), w - s(7f), h - s(7f)), u, p, path, cardFill)
 
     // --- Gamepad mark and name ---
     val cy = s(105f)

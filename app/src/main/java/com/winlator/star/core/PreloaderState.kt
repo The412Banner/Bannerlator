@@ -125,10 +125,13 @@ object PreloaderState {
             linuxSteam = true, hint = hint, closingSince = SystemClock.elapsedRealtime())
     }
 
-    /** The game session's exit screen (ExitScreen): [title] under the name, a bar filling from now. */
-    @JvmStatic fun showExit(title: String?) {
-        _ui.value = PreloaderUi(title = "", tailLabel = title ?: "", phase = Phase.GUEST, centered = true,
-            exitSince = SystemClock.elapsedRealtime())
+    /**
+     * The game session's exit screen (ExitScreen): [title] under the name, a bar filling from now, over [coverArt]
+     * (the cover the launch screen showed; null = the plain black ground).
+     */
+    @JvmStatic fun showExit(title: String?, coverArt: Bitmap?) {
+        _ui.value = PreloaderUi(title = "", tailLabel = title ?: "", coverArt = coverArt, phase = Phase.GUEST,
+            centered = true, exitSince = SystemClock.elapsedRealtime())
     }
 
     /**

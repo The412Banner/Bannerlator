@@ -1,5 +1,35 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Neon launch screen, design 4+7 MERGED to main (--no-ff of feat/neon-launch-screen, code 50ada72bb)
+- Why: user 03:02 EST screenshots: new neon exit screen vs the launch screen, which still showed the old
+  splash_logo (PreloaderOverlay.kt fallback for games without cover/icon). 12 HTML mockups + 4/7/mix page made
+  (/sdcard/Download/Bannerlator-launch-screen-4-7-mix.html); user 12:3x EST: "4 + 7 , do it".
+- 50ada72bb: PreloaderOverlay hero rewritten: cover art darkened from the left (no cover -> neon ground + big
+  gamepad mark), NeonLogo top left, details card in the neon frame top right, bottom-left column = fitted Sora
+  name, spec chips, checklist of steps (done/current/todo + wait row), neon step bar, hint, neon Cancel; failure
+  card unchanged. PreloaderUi.stepRows + planLinuxSession (activity calls it when gamescopeMode). NeonArt.kt =
+  frame/mark/wordmark moved out of ExitScreen.kt (same drawing). Icon-only shortcuts now get the neon ground
+  (icon shows in the details card) instead of the icon stretched full screen.
+- CI: CI Build (artifacts only) 46171923146 GREEN x4 12:52 EST (headSha fc26a1a4). Staged
+  /sdcard/Download/Bannerlator-neon-launch-50ada72b.apk (pubg, sha256 5823c71f8b80c6be..., host == device).
+- User 12:5x EST: "Yes, install it" (install in place + I launch to look).
+- RESUME POINT (before install/launch): FIT has BL pubg c22e0676 (= main dark-default) until the install; plan =
+  pm install -r the staged APK, verify installed hash, launch DiRT Showdown (container 1, custom cover) and the
+  container 1 desktop "DD P11-12.8 Arm" (no cover), screencap each phase, Cancel launch, logcat FATAL check,
+  Termux back to front. Screenshots -> /sdcard/Download/Bannerlator-neon-launch-test/.
+- Device test (FIT, pubg 50ada72b installed 12:54:43 EST, installed sha256 == staged 5823c71f...):
+  container 1 desktop "DD P11-12.8 Arm" (no cover): neon ground + big mark, NeonLogo, checklist 4 done + wait row
+  spinning, 4 pips, Cancel pill = mockup; desktop up after ~4 s. DiRT Showdown (custom cover, no details): cover
+  darkened from the left, meta + chips, checklist, pips, Cancel = mockup; details card hidden (no details) as
+  intended; game window up after ~3 s, so my Cancel tap hit the game (Cancel NOT tested). Exit via in-game menu
+  (user, 12:56 EST): exit screen screenshot = same as before the NeonArt move. BL exited 12:56:18 with code 0;
+  crash buffer empty, no FATAL. Screens in /sdcard/Download/Bannerlator-neon-launch-test/ (a-*, b-*, d-01).
+- Not tested: details card with cover, failure card, Cancel tap, Linux session rows, icon-only shortcut, hint line.
+- Merged 13:0x EST on the user's word ("merge it"): --no-ff over a9aea781 (main had only a PROGRESS_LOG commit since
+  the branch point b2e29a05); app tree == tested 50ada72b. Backup refs/backup/20261128/main-before-neon-launch-screen.
+  No release. Branch kept.
+- Open/Next: test the details card, failure card, Cancel and a Linux session launch on a later build.
+
 ## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes MERGED to main (--no-ff b2e29a05)
 - Merged 12:3x EST on the user's word ("merge it all"): --no-ff of feat/dark-container-default (contains
   feat/file-manager-at-start) over eec25ed5; main had only docs/mali-reports + PROGRESS_LOG since the branch point,

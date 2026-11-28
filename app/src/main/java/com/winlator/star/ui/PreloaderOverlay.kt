@@ -1,18 +1,27 @@
 package com.winlator.star.ui
 
 import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,10 +45,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,15 +60,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.winlator.star.R
@@ -69,6 +86,9 @@ import com.winlator.star.core.Failure
 import com.winlator.star.core.Phase
 import com.winlator.star.core.PreloaderDetails
 import com.winlator.star.core.PreloaderState
+import com.winlator.star.core.PreloaderUi
+import com.winlator.star.ui.deck.NunitoSansFamily
+import com.winlator.star.ui.deck.SoraFamily
 import com.winlator.star.ui.screens.SpecChipRows
 import kotlinx.coroutines.delay
 
@@ -78,10 +98,22 @@ private val HeroText = Color(0xFFF3F5F8)
 private val HeroTextDim = Color(0xFFB6BCC6)
 private val HeroAccent = Color(0xFF4C8DFF)
 
+// The launch screen's ground, the exit screen's black.
+private val Ink = Color(0xFF030307)
+private val HintCyan = Color(0xFF5FE3FF)
+private val NeonBorder = Brush.horizontalGradient(
+    listOf(Color(NEON_PINK), Color(NEON_VIOLET), Color(NEON_BLUE), Color(NEON_CYAN)),
+)
+
+// Checklist and step-bar colours, row by row: the exit screen's pink-to-cyan run; the wait row repeats cyan.
+private val StepColors = intArrayOf(NEON_PINK, NEON_VIOLET, NEON_BLUE, NEON_CYAN, NEON_CYAN)
+private fun stepColor(i: Int): Int = StepColors.getOrElse(i) { NEON_CYAN }
+
 /**
- * Full-bleed "game hero" launch overlay. The shortcut's cover art fills the screen behind a dark
- * scrim gradient; the game name sits above a stepped progress readout (determinate bar for the
- * measurable app-side setup, an indeterminate spinner for the guest-boot tail) and a failure card.
+ * Full-bleed launch screen in the exit screen's neon style. The cover art fills the screen, darkened from the left
+ * (a game with no cover gets the dark neon ground and the big gamepad mark); the logo sits top left, the details
+ * card top right. Bottom left: the game name and component spec, the launch steps as a checklist (done, current,
+ * still to come), the step bar, the not-frozen hint and Cancel launch; a failure card replaces the steps.
  * Shows/hides based on PreloaderState.ui. Place at the top of the host Compose hierarchy.
  */
 @Composable
@@ -103,201 +135,406 @@ fun PreloaderOverlay() {
         return
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        // --- Background: cover art, or a branded dark fallback with the logo centered. ---
-        val cover = ui.coverArt ?: ui.icon
-        if (cover != null) {
+    val art = ui.coverArt
+    Box(modifier = Modifier.fillMaxSize().background(Ink)) {
+        // --- Background: the cover art darkened from the left (the text side), or the neon ground. ---
+        if (art != null) {
             Image(
-                bitmap = cover.asImageBitmap(),
+                bitmap = art.asImageBitmap(),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
-        } else {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color(0xFF0A0B0D)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.splash_logo),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(140.dp)
-                        .clip(RoundedCornerShape(20.dp)),
-                )
-            }
-        }
-
-        // --- Scrim: darken the top a touch and heavily at the bottom for legible text. ---
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0.0f to Color.Black.copy(alpha = 0.55f),
-                        0.35f to Color.Black.copy(alpha = 0.35f),
-                        0.72f to Color.Black.copy(alpha = 0.78f),
-                        1.0f to Color.Black.copy(alpha = 0.94f),
+                Modifier.fillMaxSize().background(
+                    Brush.horizontalGradient(
+                        0.0f to Ink.copy(alpha = 0.94f),
+                        0.40f to Ink.copy(alpha = 0.86f),
+                        0.70f to Ink.copy(alpha = 0.38f),
+                        1.0f to Ink.copy(alpha = 0.22f),
                     )
                 ),
-        )
-
-        val insets = Modifier.windowInsetsPadding(WindowInsets.safeDrawing)
-
-        // --- Right-side game details panel: cover + name + genres/year/metacritic + description.
-        // Shown only when the launched shortcut has accumulated details (graceful no-op otherwise) and
-        // never over the failure card. Anchored top-right so it clears the bottom-left hero text.
-        val details = ui.details
-        AnimatedVisibility(
-            visible = ui.phase != Phase.FAILED && details != null && details.hasAny,
-            modifier = insets.align(Alignment.TopEnd).padding(horizontal = 24.dp, vertical = 28.dp),
-        ) {
-            if (details != null) GameDetailsPanel(details, ui.title, ui.coverArt ?: ui.icon)
+            )
+            Box(
+                Modifier.fillMaxSize().background(
+                    Brush.verticalGradient(
+                        0.0f to Color.Black.copy(alpha = 0.35f),
+                        0.28f to Color.Black.copy(alpha = 0f),
+                        0.72f to Color.Black.copy(alpha = 0f),
+                        1.0f to Color.Black.copy(alpha = 0.55f),
+                    )
+                ),
+            )
+        } else {
+            Box(Modifier.fillMaxSize().neonGlows())
         }
 
-        // --- Hero content: game name + stepped progress, anchored low. ---
-        Column(
-            modifier = insets
-                .align(Alignment.BottomStart)
-                .fillMaxWidth()
-                .padding(horizontal = 28.dp, vertical = 32.dp),
-        ) {
-            if (ui.title.isNotEmpty()) {
-                Text(
-                    text = ui.title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = HeroText,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                // Component spec, mirrored 1:1 from the game card: the "container · resolution" meta
-                // line, then the same two chip rows (renderer · DXVK · frame-gen / driver · VKD3D ·
-                // backend) via the shared SpecChipRows.
-                val spec = ui.spec
-                if (spec != null) {
-                    if (spec.meta.isNotEmpty()) {
-                        Spacer(Modifier.height(5.dp))
-                        Text(
-                            text = spec.meta,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = HeroTextDim,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    SpecChipRows(
-                        rendererLabel = spec.rendererLabel,
-                        dxvkVersion = spec.dxvkVersion,
-                        frameGenLabel = spec.frameGenLabel,
-                        driverLabel = spec.driverLabel,
-                        vkd3dVersion = spec.vkd3dVersion,
-                        backendLabel = spec.backendLabel,
-                        eosEnabled = spec.eosEnabled,
+        BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            // Landscape with room for a second column: details card on the right, or the big mark.
+            val wide = maxWidth >= 600.dp && maxWidth > maxHeight
+            val details = ui.details
+            val showDetails = wide && ui.phase != Phase.FAILED && details != null && details.hasAny
+            val detailsWidth = minOf(300.dp, maxWidth * 0.33f)
+            val columnWidth = if (wide) {
+                minOf(492.dp, maxWidth - 28.dp - (if (showDetails) detailsWidth + 50.dp else 0.dp))
+            } else {
+                maxWidth - 56.dp
+            }
+            val showLogo = maxHeight >= 420.dp
+            // Read here: the nested Box/Column scopes below cannot reach maxWidth/maxHeight.
+            val markHeight = minOf(167.dp, maxHeight * 0.34f)
+            val detailsMaxHeight = maxOf(maxHeight - 52.dp, 0.dp)
+            val columnMaxHeight = maxOf(maxHeight - (if (showLogo) 64.dp else 20.dp) - 28.dp, 0.dp)
+
+            if (art == null && wide && !showDetails) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(0.47f),
+                ) {
+                    NeonMark(markHeight)
+                }
+            }
+            if (showLogo) {
+                NeonLogo(25.dp, Modifier.align(Alignment.TopStart).padding(start = 28.dp, top = 20.dp))
+            }
+
+            // --- Right-side game details card. Only when the shortcut has details, never over the failure card. ---
+            AnimatedVisibility(
+                visible = showDetails,
+                modifier = Modifier.align(Alignment.TopEnd).padding(top = 26.dp, end = 26.dp),
+            ) {
+                if (details != null) {
+                    GameDetailsPanel(
+                        details, ui.title, art ?: ui.icon,
+                        Modifier.width(detailsWidth).heightIn(max = detailsMaxHeight),
                     )
                 }
-                Spacer(Modifier.height(18.dp))
             }
 
-            when (ui.phase) {
-                Phase.SETUP -> SetupProgress(ui.stepIndex, ui.stepTotal, ui.stepLabel)
-                Phase.GUEST -> GuestProgress(ui.tailLabel)
-                Phase.FAILED -> FailureCard(ui.failure)
-            }
-
-            // Not-frozen reassurance line (SETUP/GUEST only; the failure card is self-contained).
-            if (ui.phase != Phase.FAILED) {
-                AnimatedVisibility(visible = ui.hint != null) {
-                    Column {
-                        Spacer(Modifier.height(14.dp))
-                        Text(
-                            text = ui.hint ?: "",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = HeroAccent,
+            // --- Name, spec, checklist, step bar, hint and Cancel, anchored bottom left. Scrolls (from the bottom)
+            // only when a short screen cannot fit it all. ---
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(start = 28.dp, bottom = 28.dp)
+                    .width(maxOf(columnWidth, 0.dp))
+                    .heightIn(max = columnMaxHeight)
+                    .verticalScroll(rememberScrollState(), reverseScrolling = true),
+            ) {
+                if (ui.title.isNotEmpty()) {
+                    FitTitle(ui.title)
+                    // Component spec, mirrored 1:1 from the game card: the "container · resolution" meta
+                    // line, then the same two chip rows (renderer · DXVK · frame-gen / driver · VKD3D ·
+                    // backend) via the shared SpecChipRows.
+                    val spec = ui.spec
+                    if (spec != null) {
+                        if (spec.meta.isNotEmpty()) {
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                text = spec.meta,
+                                fontFamily = NunitoSansFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 13.sp,
+                                color = HeroTextDim,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        SpecChipRows(
+                            rendererLabel = spec.rendererLabel,
+                            dxvkVersion = spec.dxvkVersion,
+                            frameGenLabel = spec.frameGenLabel,
+                            driverLabel = spec.driverLabel,
+                            vkd3dVersion = spec.vkd3dVersion,
+                            backendLabel = spec.backendLabel,
+                            eosEnabled = spec.eosEnabled,
                         )
                     }
+                    Spacer(Modifier.height(16.dp))
                 }
-                // Cancel launch — aborts the launch and tears down the game/container so the user is
-                // never stuck on the launch screen. Only during a real launch (not the shutdown message).
-                if (ui.cancellable) {
-                Spacer(Modifier.height(18.dp))
-                OutlinedButton(
-                    onClick = { PreloaderState.onCancel?.run() },
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = HeroText),
-                    border = BorderStroke(1.dp, HeroText.copy(alpha = 0.45f)),
-                ) {
-                    Text("Cancel launch")
-                }
+
+                if (ui.phase == Phase.FAILED) {
+                    FailureCard(ui.failure)
+                } else {
+                    LaunchChecklist(ui)
+                    Spacer(Modifier.height(13.dp))
+                    NeonPips(ui.stepIndex, ui.stepTotal, allDone = ui.phase == Phase.GUEST)
+                    // Not-frozen reassurance line.
+                    AnimatedVisibility(visible = ui.hint != null) {
+                        Column {
+                            Spacer(Modifier.height(11.dp))
+                            Text(
+                                text = ui.hint ?: "",
+                                fontFamily = NunitoSansFamily,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                color = HintCyan,
+                                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.9f), Offset.Zero, 10f)),
+                            )
+                        }
+                    }
+                    // Cancel launch — aborts the launch and tears down the game/container so the user is
+                    // never stuck on the launch screen. Only during a real launch (not the shutdown message).
+                    if (ui.cancellable) {
+                        Spacer(Modifier.height(15.dp))
+                        NeonCancelButton { PreloaderState.onCancel?.run() }
+                    }
                 }
             }
         }
     }
 }
 
-@Composable
-private fun SetupProgress(stepIndex: Int, stepTotal: Int, stepLabel: String) {
-    // Stage row: uppercase mono label on the left, "N / M" counter on the right.
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (stepLabel.isNotEmpty()) {
-            Text(
-                text = stepLabel.trimEnd('…', '.', ' ').uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.4.sp,
-                color = HeroText.copy(alpha = 0.9f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-        }
-        if (stepTotal > 0 && stepIndex > 0) {
-            Spacer(Modifier.width(12.dp))
-            Text(
-                text = "$stepIndex / $stepTotal",
-                style = MaterialTheme.typography.labelMedium,
-                fontFamily = FontFamily.Monospace,
-                color = HeroAccent,
+/** The no-cover ground: the exit screen's black with a faint pink glow top left and a cyan one bottom right. */
+private fun Modifier.neonGlows(): Modifier = drawBehind {
+    drawRect(Ink)
+    fun glowAt(cx: Float, cy: Float, rx: Float, ry: Float, color: Color) {
+        val c = Offset(cx, cy)
+        scale(scaleX = 1f, scaleY = ry / rx, pivot = c) {
+            drawCircle(
+                Brush.radialGradient(0f to color, 1f to color.copy(alpha = 0f), center = c, radius = rx),
+                radius = rx,
+                center = c,
             )
         }
     }
-    Spacer(Modifier.height(11.dp))
-    StepPips(stepIndex, stepTotal)
+    val w = size.width
+    val h = size.height
+    if (w <= 0f || h <= 0f) return@drawBehind
+    glowAt(w * 0.14f, h * 0.18f, w * 0.42f, h * 0.35f, Color(0x1AFF2BD6))
+    glowAt(w * 0.86f, h * 0.86f, w * 0.42f, h * 0.385f, Color(0x1A23D9FF))
 }
 
-/** Discrete step segments: done = solid accent, current = pulsing accent, pending = faint. */
+/** The game name in Sora ExtraBold: 30 sp, shrunk (down to 22 sp) to fit one line, then wrapped to two. */
 @Composable
-private fun StepPips(stepIndex: Int, stepTotal: Int) {
+private fun FitTitle(title: String) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measurer = rememberTextMeasurer()
+        val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
+        val base = TextStyle(fontFamily = SoraFamily, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp)
+        val fontSize = remember(title, widthPx) {
+            val w = measurer.measure(title, base, softWrap = false, maxLines = 1).size.width
+            if (w <= 0 || w <= widthPx) 30f else maxOf(22f, 30f * widthPx / w)
+        }
+        Text(
+            text = title,
+            style = base.copy(fontSize = fontSize.sp, lineHeight = (fontSize * 1.15f).sp),
+            color = Color.White,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+private enum class StepState { DONE, CURRENT, TODO }
+
+/**
+ * Every launch step with the wait for the game as the last row: done steps ticked in their colour, the current one
+ * spinning with its live label, the rest faint. Planned names come from [PreloaderUi.stepRows].
+ */
+@Composable
+private fun LaunchChecklist(ui: PreloaderUi) {
+    val guest = ui.phase == Phase.GUEST
+    Column(verticalArrangement = Arrangement.spacedBy(7.5.dp)) {
+        for (i in 0..ui.stepTotal) {
+            val n = i + 1
+            val tail = n > ui.stepTotal
+            val planned = ui.stepRows.getOrNull(i).orEmpty()
+            val state = when {
+                tail -> if (guest) StepState.CURRENT else StepState.TODO
+                guest || n < ui.stepIndex -> StepState.DONE
+                n == ui.stepIndex -> StepState.CURRENT
+                else -> StepState.TODO
+            }
+            val label = when {
+                tail && guest -> ui.tailLabel.ifEmpty { planned }
+                !tail && state == StepState.CURRENT -> ui.stepLabel.ifEmpty { planned }
+                else -> planned
+            }
+            if (label.isNotEmpty()) ChecklistRow(label, state, stepColor(i))
+        }
+    }
+}
+
+@Composable
+private fun ChecklistRow(label: String, state: StepState, color: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (state == StepState.CURRENT) NeonSpinner(18.5.dp) else StepDot(state == StepState.DONE, color, 18.5.dp)
+        Spacer(Modifier.width(9.5.dp))
+        val glowPx = with(LocalDensity.current) { 6.5.dp.toPx() }
+        Text(
+            text = label,
+            fontFamily = NunitoSansFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            color = when (state) {
+                StepState.DONE -> Color(0xB3F1F3F8)
+                StepState.CURRENT -> Color.White
+                StepState.TODO -> Color(0x4DF1F3F8)
+            },
+            style = if (state == StepState.CURRENT) {
+                TextStyle(shadow = Shadow(Color(0xBF9A3BFF), Offset.Zero, glowPx))
+            } else TextStyle.Default,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/** A finished step (a glowing dot in the step's colour with a white tick) or one still to come (a faint ring). */
+@Composable
+private fun StepDot(done: Boolean, color: Int, diameter: Dp) {
+    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val path = remember { Path() }
+    Canvas(Modifier.size(diameter)) {
+        val d = size.minDimension
+        val c = d / 2f
+        drawIntoCanvas {
+            val cv = it.nativeCanvas
+            paint.reset(); paint.isAntiAlias = true
+            if (done) {
+                paint.style = Paint.Style.FILL
+                paint.color = color
+                glow(paint, d * 0.18f, 200) { cv.drawCircle(c, c, c, paint) }
+                // The tick, in a 24-unit box filling 60 % of the dot.
+                val k = d * 0.6f / 24f
+                val o = d * 0.2f
+                path.reset()
+                path.moveTo(o + 5f * k, o + 12.5f * k)
+                path.lineTo(o + 9.5f * k, o + 17f * k)
+                path.lineTo(o + 19f * k, o + 7.5f * k)
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = 3.2f * k
+                paint.strokeCap = Paint.Cap.ROUND
+                paint.strokeJoin = Paint.Join.ROUND
+                paint.color = 0xFFFFFFFF.toInt()
+                cv.drawPath(path, paint)
+            } else {
+                val stroke = d * 0.075f
+                paint.style = Paint.Style.STROKE
+                paint.strokeWidth = stroke
+                paint.color = 0x2EFFFFFF
+                cv.drawCircle(c, c, c - stroke / 2f, paint)
+            }
+        }
+    }
+}
+
+/** The current step's spinner: a pink-to-cyan arc turning once a second over a faint ring. */
+@Composable
+private fun NeonSpinner(diameter: Dp) {
+    val transition = rememberInfiniteTransition(label = "spin")
+    val angle by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(1000, easing = LinearEasing)),
+        label = "spinAngle",
+    )
+    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    Canvas(Modifier.size(diameter)) {
+        val d = size.minDimension
+        val k = d / 48f
+        val c = d / 2f
+        val r = 18f * k
+        drawIntoCanvas {
+            val cv = it.nativeCanvas
+            paint.reset(); paint.isAntiAlias = true
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 5f * k
+            paint.color = 0x1FFFFFFF
+            cv.drawCircle(c, c, r, paint)
+            cv.save()
+            cv.rotate(angle, c, c)
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.shader = LinearGradient(0f, 0f, d, d, NEON_PINK, NEON_CYAN, Shader.TileMode.CLAMP)
+            val oval = RectF(c - r, c - r, c + r, c + r)
+            glow(paint, 2.5f * k, 180) { cv.drawArc(oval, -90f, 140f, false, paint) }
+            cv.restore()
+        }
+    }
+}
+
+/** The step bar: one segment per step in the checklist's colours; done glow, the current one pulses. */
+@Composable
+private fun NeonPips(stepIndex: Int, stepTotal: Int, allDone: Boolean) {
     val transition = rememberInfiniteTransition(label = "pips")
     val pulse by transition.animateFloat(
         initialValue = 0.35f,
-        targetValue = 0.9f,
-        animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
         label = "pipPulse",
     )
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        for (i in 1..stepTotal) {
-            val color = when {
-                i < stepIndex -> HeroAccent
-                i == stepIndex -> HeroAccent.copy(alpha = pulse)
-                else -> Color.White.copy(alpha = 0.14f)
+    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    Canvas(Modifier.fillMaxWidth().height(10.dp)) {
+        if (stepTotal <= 0) return@Canvas
+        val gap = 5.5.dp.toPx()
+        val h = 4.6.dp.toPx()
+        val w = (size.width - gap * (stepTotal - 1)) / stepTotal
+        if (w <= 0f) return@Canvas
+        val top = (size.height - h) / 2f
+        val blur = BlurMaskFilter(4.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+        drawIntoCanvas {
+            val cv = it.nativeCanvas
+            for (i in 0 until stepTotal) {
+                val n = i + 1
+                val left = i * (w + gap)
+                val r = RectF(left, top, left + w, top + h)
+                paint.reset(); paint.isAntiAlias = true
+                paint.style = Paint.Style.FILL
+                val done = allDone || n < stepIndex
+                val current = !allDone && n == stepIndex
+                if (done || current) {
+                    val a = if (current) pulse else 1f
+                    paint.color = stepColor(i)
+                    paint.maskFilter = blur
+                    paint.alpha = (200 * a).toInt()
+                    cv.drawRoundRect(r, h / 2f, h / 2f, paint)
+                    paint.maskFilter = null
+                    paint.alpha = (255 * a).toInt()
+                    cv.drawRoundRect(r, h / 2f, h / 2f, paint)
+                } else {
+                    paint.color = 0x1FFFFFFF
+                    cv.drawRoundRect(r, h / 2f, h / 2f, paint)
+                }
             }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(3.dp))
-                    .background(color),
-            )
         }
+    }
+}
+
+/** Cancel launch as a dark pill with the pink-to-cyan edge and a soft violet glow. */
+@Composable
+private fun NeonCancelButton(onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
+    val glowPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .height(39.dp)
+            .drawBehind {
+                drawIntoCanvas {
+                    glowPaint.reset(); glowPaint.isAntiAlias = true
+                    glowPaint.style = Paint.Style.STROKE
+                    glowPaint.strokeWidth = 1.5.dp.toPx()
+                    glowPaint.color = 0x739A3BFF
+                    glowPaint.maskFilter = BlurMaskFilter(7.dp.toPx(), BlurMaskFilter.Blur.NORMAL)
+                    val rad = size.height / 2f
+                    it.nativeCanvas.drawRoundRect(0f, 0f, size.width, size.height, rad, rad, glowPaint)
+                }
+            }
+            .clip(shape)
+            .background(Color(0xFF07070E))
+            .border(1.4.dp, NeonBorder, shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 21.dp),
+    ) {
+        Text(
+            text = "Cancel launch",
+            fontFamily = NunitoSansFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            color = HeroText,
+        )
     }
 }
 
@@ -467,81 +704,80 @@ private fun StatusReadout(
 }
 
 /**
- * Right-side details card for the launch hero: a crisp small cover, the game name, a genres line, a
- * release-year + metacritic row, then the short description. Sits on a translucent dark surface so it
- * reads over any cover art. Width-capped and height-scrollable so long descriptions never overflow.
+ * Right-side details card for the launch screen, in the exit card's neon frame: a small cover, the game name, a
+ * release-year + Metacritic row, the genres, then the short description. Height-capped and scrollable so long
+ * descriptions never overflow.
  */
 @Composable
-private fun GameDetailsPanel(details: PreloaderDetails, title: String, cover: Bitmap?) {
-    Surface(
-        color = Color.Black.copy(alpha = 0.42f),
-        shape = RoundedCornerShape(16.dp),
-        border = BorderStroke(0.5.dp, Color.White.copy(alpha = 0.14f)),
+private fun GameDetailsPanel(details: PreloaderDetails, title: String, cover: Bitmap?, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .neonFrame(0.53.dp, fillAlpha = 0.84f)
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 15.dp),
+        verticalArrangement = Arrangement.spacedBy(6.5.dp),
     ) {
-        Column(
-            modifier = Modifier
-                .widthIn(max = 320.dp)
-                .fillMaxWidth(0.42f)
-                .heightIn(max = 360.dp)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-        ) {
-            if (cover != null) {
-                Image(
-                    bitmap = cover.asImageBitmap(),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(width = 92.dp, height = 138.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                )
-                Spacer(Modifier.height(12.dp))
-            }
-            if (title.isNotEmpty()) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = HeroText,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            // Release year · Metacritic pill.
-            if (!details.releaseYear.isNullOrEmpty() || details.metacritic != null) {
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (!details.releaseYear.isNullOrEmpty()) {
-                        Text(
-                            text = details.releaseYear,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = HeroTextDim,
-                        )
-                        if (details.metacritic != null) Spacer(Modifier.width(10.dp))
-                    }
-                    details.metacritic?.let { MetacriticPill(it) }
+        if (cover != null) {
+            Image(
+                bitmap = cover.asImageBitmap(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .size(width = 79.dp, height = 118.dp)
+                    .clip(RoundedCornerShape(6.5.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(6.5.dp)),
+            )
+        }
+        if (title.isNotEmpty()) {
+            Text(
+                text = title,
+                fontFamily = SoraFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 17.sp,
+                lineHeight = 20.sp,
+                color = HeroText,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        // Release year · Metacritic pill.
+        if (!details.releaseYear.isNullOrEmpty() || details.metacritic != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!details.releaseYear.isNullOrEmpty()) {
+                    Text(
+                        text = details.releaseYear,
+                        fontFamily = NunitoSansFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp,
+                        color = HeroTextDim,
+                    )
+                    if (details.metacritic != null) Spacer(Modifier.width(7.5.dp))
                 }
+                details.metacritic?.let { MetacriticPill(it) }
             }
-            if (details.genres.isNotEmpty()) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = details.genres.joinToString(" · "),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = HeroAccent,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            if (!details.description.isNullOrBlank()) {
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = details.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = HeroTextDim,
-                    maxLines = 8,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+        }
+        if (details.genres.isNotEmpty()) {
+            Text(
+                text = details.genres.joinToString(" · "),
+                fontFamily = NunitoSansFamily,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 11.sp,
+                color = Color(NEON_CYAN),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (!details.description.isNullOrBlank()) {
+            Text(
+                text = details.description,
+                fontFamily = NunitoSansFamily,
+                fontWeight = FontWeight.Normal,
+                fontSize = 11.sp,
+                lineHeight = 16.sp,
+                color = HeroTextDim,
+                maxLines = 8,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }
@@ -557,30 +793,12 @@ private fun MetacriticPill(score: Int) {
     Surface(color = bg, shape = RoundedCornerShape(4.dp)) {
         Text(
             text = score.toString(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
+            fontFamily = NunitoSansFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 10.sp,
             color = Color.White,
-            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+            modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
         )
-    }
-}
-
-@Composable
-private fun GuestProgress(tailLabel: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        CircularProgressIndicator(
-            color = HeroAccent,
-            strokeWidth = 2.5.dp,
-            modifier = Modifier.size(20.dp),
-        )
-        if (tailLabel.isNotEmpty()) {
-            Spacer(Modifier.width(14.dp))
-            Text(
-                text = tailLabel,
-                style = MaterialTheme.typography.bodyMedium,
-                color = HeroText,
-            )
-        }
     }
 }
 

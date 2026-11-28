@@ -41,6 +41,11 @@ public class PreloaderDialog {
         activity.runOnUiThread(() -> show(textResId));
     }
 
+    // Linux session launch: its own checklist rows (see PreloaderState.planLinuxSession).
+    public synchronized void planLinuxSession() {
+        PreloaderState.planLinuxSession();
+    }
+
     // Determinate step bar (1..total). Safe to call from any thread.
     public synchronized void step(int index, String label) {
         PreloaderState.step(index, label);

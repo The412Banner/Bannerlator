@@ -3358,6 +3358,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 com.winlator.star.ui.screens.LaunchSpecBuilderKt.buildLaunchSpec(shortcut, this),
                 com.winlator.star.ui.screens.LaunchSpecBuilderKt.buildLaunchDetails(shortcut));
         }
+        if (gamescopeMode) preloaderDialog.planLinuxSession();
         preloaderDialog.step(1, "Preparing container…");
 
         // TV render resolution (v2): when launching with an external display connected, honor the TV

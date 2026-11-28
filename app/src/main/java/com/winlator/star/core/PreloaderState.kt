@@ -46,6 +46,18 @@ data class PreloaderUi(
     val linuxSteam: Boolean = false,   // centered screen: the Linux Steam session's black page with the entry's art
     val closingSince: Long = 0L,       // Linux page: elapsedRealtime when the close began; > 0 = closing, the page runs its own clock
     val exitSince: Long = 0L,          // game exit screen (neon card + filling bar): elapsedRealtime when the exit began; > 0 = exiting
+    // The launch checklist: one name per step (1..stepTotal), then the wait for the game. Rows not reached yet show
+    // these planned names, null hides a row the launch skips, and [PreloaderState.step] keeps the name a step began with.
+    val stepRows: List<String?> = emptyList(),
+)
+
+// The Windows launch's steps as XServerDisplayActivity names them (step 1..4, then the enterGuest line).
+private fun windowsRows(title: String?): List<String?> = listOf(
+    "Preparing container…",
+    "Preparing Wine & graphics driver…",
+    "Building environment…",
+    "Launching Windows…",
+    "Waiting for ${title ?: ""} to render…",
 )
 
 /**
@@ -66,24 +78,25 @@ object PreloaderState {
 
     /** Begin a game launch: title + shortcut icon + cover art, determinate SETUP phase. */
     @JvmStatic fun show(title: String?, icon: Bitmap?, coverArt: Bitmap?) {
-        _ui.value = PreloaderUi(title = title ?: "", icon = icon, coverArt = coverArt, cancellable = true)
+        _ui.value = PreloaderUi(title = title ?: "", icon = icon, coverArt = coverArt, cancellable = true,
+            stepRows = windowsRows(title))
     }
 
     /** Begin a game launch with the card-mirrored component spec under the title. */
     @JvmStatic fun show(title: String?, icon: Bitmap?, coverArt: Bitmap?, spec: PreloaderSpec?) {
         _ui.value = PreloaderUi(title = title ?: "", icon = icon, coverArt = coverArt,
-            spec = spec, cancellable = true)
+            spec = spec, cancellable = true, stepRows = windowsRows(title))
     }
 
     /** Begin a game launch with the component spec + accumulated game details (right-side panel). */
     @JvmStatic fun show(title: String?, icon: Bitmap?, coverArt: Bitmap?, spec: PreloaderSpec?, details: PreloaderDetails?) {
         _ui.value = PreloaderUi(title = title ?: "", icon = icon, coverArt = coverArt,
-            spec = spec, details = details, cancellable = true)
+            spec = spec, details = details, cancellable = true, stepRows = windowsRows(title))
     }
 
     /** Begin a launch with only a shortcut icon (no cover art). */
     @JvmStatic fun show(title: String?, icon: Bitmap?) {
-        _ui.value = PreloaderUi(title = title ?: "", icon = icon, cancellable = true)
+        _ui.value = PreloaderUi(title = title ?: "", icon = icon, cancellable = true, stepRows = windowsRows(title))
     }
 
     /**
@@ -118,10 +131,28 @@ object PreloaderState {
             exitSince = SystemClock.elapsedRealtime())
     }
 
+    /**
+     * The Linux session's launch: container, Linux runtime, then the session (no Wine environment step); its own
+     * loading screen takes over after step 4, so there is no wait-for-the-game row.
+     */
+    @JvmStatic fun planLinuxSession() {
+        _ui.update { cur ->
+            cur?.copy(stepRows = listOf("Preparing container…", "Preparing the Linux runtime…", null, "Launching Linux session…", null))
+        }
+    }
+
     /** Advance the determinate bar to [index]/stepTotal with [label]. */
     @JvmStatic fun step(index: Int, label: String) {
         val cur = _ui.value ?: PreloaderUi(title = "")
-        _ui.value = cur.copy(stepIndex = index, stepLabel = label, phase = Phase.SETUP, failure = null)
+        // A new step's first label names its checklist row; later labels within the step (the Xbox checks in
+        // step 2) only change the current line.
+        val rows = if (index >= 1 && index > cur.stepIndex) {
+            val list = cur.stepRows.toMutableList()
+            while (list.size < index) list.add(null)
+            list[index - 1] = label
+            list
+        } else cur.stepRows
+        _ui.value = cur.copy(stepIndex = index, stepLabel = label, phase = Phase.SETUP, failure = null, stepRows = rows)
     }
 
     /** Switch to the indeterminate spinner for the unmeasurable guest-boot tail. */

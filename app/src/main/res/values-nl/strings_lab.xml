@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Start meteen met de opgeslagen keuzes. Zet uit om het startmenu weer te zien.</string>
     <string name="lab_0086410b">Brede covers</string>
     <string name="lab_00aad2e4">DLL\'s uit gamemap verkiezen</string>
-    <string name="lab_00d53383">Maak eerst een profiel (tabblad Op scherm).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">CPU-governor en frequentievergrendelingen, vrij geheugen, de temperatuurbewaking (klassieke Instellingen › Prestaties) en Lossless.dll importeren voor framegeneratie.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Uit verbergt het in Inhoud; de container- en gamebladen houden het.</string>
     <string name="lab_16a69772">Zoeken…</string>
     <string name="lab_16c90680">Positie van de afbeelding</string>
+    <string name="lab_16ca79ef">Driver</string>
     <string name="lab_16d40373">Audiodriver</string>
     <string name="lab_16ff819d">Verversingssnelheid</string>
     <string name="lab_1777bbf2">Handmatig</string>
     <string name="lab_177847bc">Niets om te kopiëren</string>
+    <string name="lab_1790e03b">Vertaler</string>
     <string name="lab_17a0dfae">Offline</string>
     <string name="lab_17c41d91">Screenshot</string>
     <string name="lab_17e8622b">SurfaceFlinger geeft gameframes rechtstreeks aan de compositor van Android. Het kan sneller zijn, maar op sommige apparaten geeft het een zwart scherm of verkeerde kleuren. Schakel dan terug naar Vulkan of OpenGL.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Achtergrondkleur</string>
     <string name="lab_1bfc578f">Chatmeldingen</string>
     <string name="lab_1bfe2edd">DXVK-framerate-limiet</string>
+    <string name="lab_1c185435">Wat bibliotheekkaarten over de afbeelding tonen</string>
     <string name="lab_1c1bbbd3">Aangepast voor deze game. Resetten laat hem weer zijn container volgen. </string>
     <string name="lab_1c205491">Controller: laat de gamepad trillen. Apparaat: laat de handheld/telefoon trillen (op sommige apparaten, bijv. AYANEO, stuurt het systeem dit toch naar de gamepad). Beide / Uit: zoals de naam zegt.</string>
     <string name="lab_1c33c293">Instellingen</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">nieuwe containers</string>
     <string name="lab_2166d8ab">Back-up of herstel van alle appgegevens</string>
     <string name="lab_21e9b52f">Inhoud of driver kiezen</string>
-    <string name="lab_21ede2b8">%1$s blijft geïnstalleerd, dus je kunt terug.</string>
     <string name="lab_21feab48">Knoppen opnieuw toewijzen en elke invoer testen</string>
     <string name="lab_22270e04">Storage-image-pad</string>
     <string name="lab_2246a8bd">Wisselen</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Aanraken</string>
     <string name="lab_37ad98ec">Keuzes voor CPU-cores gelden tot het programma opnieuw start.</string>
     <string name="lab_37b97721">De eigen driver van Qualcomm kan geen Wayland-frames op het scherm zetten, dus het scherm gebruikt een meegeleverde Turnip</string>
-    <string name="lab_37c2b051">Back-upformaat</string>
     <string name="lab_37f22874">Elk station heeft een eigen letter nodig</string>
     <string name="lab_3822fc21">Opgeslagen</string>
     <string name="lab_3855543c">Exporteren (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan-nabewerkingseffect (vkBasalt)</string>
     <string name="lab_51b2c294">Een kopie van %1$s maken, met games en instellingen?</string>
     <string name="lab_51bac044">Annuleren</string>
-    <string name="lab_51e25097">%1$s installeren…</string>
     <string name="lab_51effc3d">Bewaard</string>
     <string name="lab_51fdfe54">Geëxporteerd naar %1$s</string>
     <string name="lab_52023fb7">Geen containerback-ups in Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Trilling en bewegingsrichten.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Linksboven</string>
-    <string name="lab_58749370">%1$s is niet meer geïnstalleerd, dus dit kan niet worden teruggedraaid.</string>
     <string name="lab_58a426c9">Uit voor deze game zolang framegeneratie draait. </string>
     <string name="lab_5946d9c6">App-instelling gebruiken (%1$s)</string>
     <string name="lab_594a913b">Asynchrone shaders</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Downloaden en laag bijwerken naar %1$s</string>
     <string name="lab_59db09f5">Live log</string>
     <string name="lab_5a596cd0">Opgeslagen in de container zodra je hier op Opslaan drukt, net als in de klassieke editor.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Waar het scherm Componenten naar downloads zoekt.</string>
     <string name="lab_5ac7d266">VKD3D-versie</string>
     <string name="lab_5b2be317">Niveau</string>
+    <string name="lab_5b527e70">Kaartlabels</string>
     <string name="lab_5be6d6c1">Goldberg (offline)</string>
     <string name="lab_5be8962f">Beide</string>
     <string name="lab_5c2357bd">Bibliotheek · 1 game</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Startargumenten</string>
     <string name="lab_5df5834f">Proton-componenten</string>
     <string name="lab_5e190a08">Sla je wijzigingen eerst op of verwerp ze.</string>
+    <string name="lab_5e1c1c9a">Alleen naam</string>
     <string name="lab_5e4af947">Vast 60/s</string>
     <string name="lab_5eb87a8b">Starten</string>
     <string name="lab_5ecf04b0">Weergave</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Installeer runtimes en bibliotheken in de container, en kies de DLL\'s van Wine of van Microsoft.</string>
     <string name="lab_845439e4">De extensies van een Qualcomm-driver zijn pas bekend als de game start.</string>
     <string name="lab_84a0335e">Adapterprofiel</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · opgeslagen</string>
     <string name="lab_8521db60">Snelmenu</string>
     <string name="lab_85379d71">%1$s herstellen…</string>
     <string name="lab_85486938">Logs en diagnostiek</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Op de Nightlies</string>
     <string name="lab_8ce1bc2a">Knoppen</string>
     <string name="lab_8d04c8e0">Controllers</string>
-    <string name="lab_8d5acd32">GameHub-compatibele .zip (standaard)</string>
     <string name="lab_8d6a7747">Naam en opstartopties voor alleen deze game.</string>
     <string name="lab_8dc9c516">PanVK-aanpassingen in de Wayland-adapter: verbergt present_id, present_wait en dynamic_rendering, plus twee sync-workarounds. Standaard aan met een PanVK-driver.</string>
     <string name="lab_8df575ef">Vereist de Vulkan-schermrenderer (Grafisch) of Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Licht</string>
     <string name="lab_aaf410b8">Niet aangemeld</string>
     <string name="lab_ab00bfda">Steam-games</string>
-    <string name="lab_ab20a9e4">De laag wordt eerst gedownload.</string>
     <string name="lab_ab2ea144">DirectX 12 via Vulkan. Geen zet DirectX 12 uit.</string>
     <string name="lab_ab612af4">Temp.</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Je winkels</string>
     <string name="lab_b73987a8">Systeemstandaard</string>
     <string name="lab_b739e60c">Trilling</string>
-    <string name="lab_b759a7ac">Voor welke tool is deze back-up?</string>
     <string name="lab_b7636944">Gebruikt als afstemmen uit staat.</string>
     <string name="lab_b7c337c7">Typ het als breedte x hoogte, bijv. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12-functieniveau</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Afbeelding kiezen…</string>
     <string name="lab_be45a0e0">Niets gevonden · niet gekoppeld aan Steam</string>
     <string name="lab_be638831">Vergrootglas, vensters, logs en actieve programma\'s.</string>
-    <string name="lab_be80b01d">%1$s verbergen? Standaardrepository\'s herstellen toont hem weer.</string>
-    <string name="lab_be8d2116">Sluit eerst alles wat erin draait.</string>
-    <string name="lab_be906409">Winlator-eigen .zip</string>
     <string name="lab_be998b7c">Elk frame synchroniseren</string>
     <string name="lab_be9a2a59">Twee keer Terug opent Snelle toegang</string>
     <string name="lab_be9d8c7a">Opstartopties</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput-games kunnen de controller zien</string>
     <string name="lab_c50cc4b0">BGRA (normaal)</string>
     <string name="lab_c512c6a9">Kleuren</string>
+    <string name="lab_c54a3a55">%1$d van %2$d</string>
     <string name="lab_c5573507">Toevoegen</string>
     <string name="lab_c57bb429">De GPU vastzetten op zijn hoogste kloksnelheid</string>
     <string name="lab_c5a39a8d">XInput uitschakelen</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Boven of Onder houdt de andere helft vrij voor schermbediening.</string>
     <string name="lab_cc9e753f">Componenten bekijken en installeren</string>
     <string name="lab_cc9f0c95">Interne opslag tonen</string>
-    <string name="lab_ccb4b062">De laag wordt eerst gedownload (%1$s).</string>
     <string name="lab_cce939fc">Snelle OpenGL</string>
     <string name="lab_cd871c13">Als Steam Deck melden (deck_emu)</string>
     <string name="lab_cdc70ec3">Videodecoder</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Activeringsknop</string>
     <string name="lab_cee114bd">Systeem</string>
     <string name="lab_cf22495d">Automatisch downloaden uit GOG-cloud bij starten</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Volledig scherm</string>
     <string name="lab_cf608a0d">DirectAudio gebruiken</string>
     <string name="lab_cf6c6955">Deze game heeft nog geen logo. Kies er een onder Logo om het hier te zien.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Controleren welke geïnstalleerde drivers de game kunnen tonen…</string>
     <string name="lab_d870ae5e">Deze driver laadde niet op deze GPU: de systeemdriver beantwoordde de controle in plaats daarvan.</string>
     <string name="lab_d8e06406">Scherm</string>
-    <string name="lab_d8e601e7">Sommige games bewaren savegames elders (de installatiemap, het register, Steam Cloud). Controleer een back-up voordat je iets verwijdert.</string>
     <string name="lab_d8e621c2">Station toevoegen</string>
     <string name="lab_d90a905b">Glas</string>
     <string name="lab_d91754f0">Geen vermelding.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Aan / uit en vermenigvuldiger (staat bij elke start uit)</string>
     <string name="lab_ece230ca">Links/rechts omkeren</string>
     <string name="lab_eceff1aa">Beide getallen moeten even zijn.</string>
+    <string name="lab_ed090ce5">SD-kaart</string>
     <string name="lab_ed16e94d">CPU-grafiek</string>
     <string name="lab_ed2977d0">Paars</string>
     <string name="lab_ed37937b">Statistieken</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX-versie</string>
     <string name="lab_fbd4f98b">GPU-naam die games zien</string>
     <string name="lab_fbf2e44f">De FPS- en temperatuurweergave op het scherm.</string>
-    <string name="lab_fbfb437a">%1$s gaat van %2$s naar %3$s. Games, savegames, snelkoppelingen en instellingen blijven behouden.</string>
     <string name="lab_fd1310b6">Knop X</string>
     <string name="lab_fd5460f8">Kleur</string>
     <string name="lab_fdc15162">Niet geladen</string>

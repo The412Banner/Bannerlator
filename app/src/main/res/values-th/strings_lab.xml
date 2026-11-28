@@ -11,7 +11,6 @@
     <string name="lab_007bf585">เริ่มทันทีด้วยตัวเลือกที่บันทึกไว้ ปิดเพื่อให้เห็นเมนูเปิดเกมอีกครั้ง</string>
     <string name="lab_0086410b">ภาพปกแนวกว้าง</string>
     <string name="lab_00aad2e4">ใช้ DLL ในโฟลเดอร์เกมก่อน</string>
-    <string name="lab_00d53383">สร้างโปรไฟล์ก่อน (แท็บบนหน้าจอ)</string>
     <string name="lab_00e9bd4e">แรปเปอร์</string>
     <string name="lab_00ef3163">CPU governor และการล็อกความถี่ หน่วยความจำว่าง ตัวเฝ้าระวังอุณหภูมิ (การตั้งค่า Classic › ประสิทธิภาพ) และการนำเข้า Lossless.dll สำหรับการสร้างเฟรม</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">ปิด: ซ่อนใน เนื้อหา แต่หน้าคอนเทนเนอร์และหน้าเกมยังแสดงอยู่</string>
     <string name="lab_16a69772">กำลังค้นหา…</string>
     <string name="lab_16c90680">ตำแหน่งภาพ</string>
+    <string name="lab_16ca79ef">ไดรเวอร์</string>
     <string name="lab_16d40373">ไดรเวอร์เสียง</string>
     <string name="lab_16ff819d">อัตรารีเฟรช</string>
     <string name="lab_1777bbf2">กำหนดเอง</string>
     <string name="lab_177847bc">ไม่มีอะไรให้คัดลอก</string>
+    <string name="lab_1790e03b">ตัวแปล</string>
     <string name="lab_17a0dfae">ออฟไลน์</string>
     <string name="lab_17c41d91">ภาพหน้าจอ</string>
     <string name="lab_17e8622b">SurfaceFlinger ส่งเฟรมเกมตรงไปยังคอมโพสิเตอร์ของ Android อาจเร็วกว่า แต่บางอุปกรณ์จะแสดงจอดำหรือสีผิด หากเป็นเช่นนั้นให้สลับกลับไปใช้ Vulkan หรือ OpenGL</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">สีพื้นหลัง</string>
     <string name="lab_1bfc578f">การแจ้งเตือนแชท</string>
     <string name="lab_1bfe2edd">จำกัดอัตราเฟรม DXVK</string>
+    <string name="lab_1c185435">สิ่งที่การ์ดในไลบรารีแสดงบนภาพ</string>
     <string name="lab_1c1bbbd3">ปรับแต่งสำหรับเกมนี้ รีเซ็ตเพื่อกลับไปตามคอนเทนเนอร์ของเกม </string>
     <string name="lab_1c205491">คอนโทรลเลอร์: สั่นที่จอย อุปกรณ์: สั่นที่เครื่องพกพา/โทรศัพท์ (บางเครื่อง เช่น AYANEO ระบบจะส่งไปที่จอยอยู่ดี) ทั้งสองข้าง / ปิด: ตามชื่อ</string>
     <string name="lab_1c33c293">การตั้งค่า</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">คอนเทนเนอร์ใหม่</string>
     <string name="lab_2166d8ab">สำรองหรือคืนค่าข้อมูลแอปทั้งหมด</string>
     <string name="lab_21e9b52f">เลือกเนื้อหาหรือไดรเวอร์</string>
-    <string name="lab_21ede2b8">%1$s ยังติดตั้งอยู่ จึงย้อนกลับได้</string>
     <string name="lab_21feab48">แมปปุ่มใหม่และตรวจสอบทุกอินพุต</string>
     <string name="lab_22270e04">เส้นทาง storage image</string>
     <string name="lab_2246a8bd">สลับเปิด/ปิด</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">การสัมผัส</string>
     <string name="lab_37ad98ec">คอร์ CPU ที่เลือกจะคงอยู่จนกว่าโปรแกรมจะรีสตาร์ต</string>
     <string name="lab_37b97721">ไดรเวอร์ของ Qualcomm เองแสดงเฟรม Wayland บนหน้าจอไม่ได้ หน้าจอจึงใช้ Turnip ที่มากับแอป</string>
-    <string name="lab_37c2b051">รูปแบบข้อมูลสำรอง</string>
     <string name="lab_37f22874">แต่ละไดรฟ์ต้องมีอักษรของตัวเอง</string>
     <string name="lab_3822fc21">บันทึกแล้ว</string>
     <string name="lab_3855543c">ส่งออก (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">โพสต์เอฟเฟกต์ Vulkan (vkBasalt)</string>
     <string name="lab_51b2c294">ทำสำเนา %1$s พร้อมเกมและการตั้งค่าไหม</string>
     <string name="lab_51bac044">ยกเลิก</string>
-    <string name="lab_51e25097">กำลังติดตั้ง %1$s…</string>
     <string name="lab_51effc3d">บันทึกไว้</string>
     <string name="lab_51fdfe54">ส่งออกไปยัง %1$s แล้ว</string>
     <string name="lab_52023fb7">ไม่มีข้อมูลสำรองคอนเทนเนอร์ใน Downloads/Winlator/Backups/Containers</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">การสั่นและการเล็งด้วยไจโร</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">ซ้ายบน</string>
-    <string name="lab_58749370">%1$s ไม่ได้ติดตั้งอยู่แล้ว จึงย้อนกลับไม่ได้</string>
     <string name="lab_58a426c9">ปิดสำหรับเกมนี้ขณะการสร้างเฟรมทำงาน </string>
     <string name="lab_5946d9c6">ใช้การตั้งค่าแอป (%1$s)</string>
     <string name="lab_594a913b">เชดเดอร์แบบ async</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">ดาวน์โหลดและอัปเดตเลเยอร์เป็น %1$s</string>
     <string name="lab_59db09f5">ล็อกสด</string>
     <string name="lab_5a596cd0">บันทึกลงคอนเทนเนอร์ทันทีที่คุณกด บันทึก ที่นี่ เหมือนในตัวแก้ไขแบบ Classic</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">แหล่งที่หน้าคอมโพเนนต์ใช้ค้นหาไฟล์ดาวน์โหลด</string>
     <string name="lab_5ac7d266">เวอร์ชัน VKD3D</string>
     <string name="lab_5b2be317">ระดับ</string>
+    <string name="lab_5b527e70">ป้ายบนการ์ด</string>
     <string name="lab_5be6d6c1">Goldberg (ออฟไลน์)</string>
     <string name="lab_5be8962f">ทั้งสองข้าง</string>
     <string name="lab_5c2357bd">ไลบรารี · 1 เกม</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">อาร์กิวเมนต์การรัน</string>
     <string name="lab_5df5834f">คอมโพเนนต์ Proton</string>
     <string name="lab_5e190a08">บันทึกหรือยกเลิกการเปลี่ยนแปลงก่อน</string>
+    <string name="lab_5e1c1c9a">ชื่อเท่านั้น</string>
     <string name="lab_5e4af947">คงที่ 60/วิ</string>
     <string name="lab_5eb87a8b">เริ่ม</string>
     <string name="lab_5ecf04b0">View</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">ติดตั้งรันไทม์และไลบรารีลงในคอนเทนเนอร์ และเลือก DLL ของ Wine หรือของ Microsoft</string>
     <string name="lab_845439e4">ส่วนขยายของไดรเวอร์ Qualcomm จะรู้ได้ก็ต่อเมื่อเกมเริ่มแล้ว</string>
     <string name="lab_84a0335e">โปรไฟล์อะแดปเตอร์</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · บันทึกแล้ว</string>
     <string name="lab_8521db60">เมนูด่วน</string>
     <string name="lab_85379d71">กำลังคืนค่า %1$s…</string>
     <string name="lab_85486938">ล็อกและการวินิจฉัย</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">บน Nightlies</string>
     <string name="lab_8ce1bc2a">ปุ่ม</string>
     <string name="lab_8d04c8e0">คอนโทรลเลอร์</string>
-    <string name="lab_8d5acd32">.zip ที่เข้ากันได้กับ GameHub (ค่าเริ่มต้น)</string>
     <string name="lab_8d6a7747">ชื่อและตัวเลือกการเปิดเฉพาะเกมนี้</string>
     <string name="lab_8dc9c516">การปรับแต่ง PanVK ในอะแดปเตอร์ Wayland: ซ่อน present_id, present_wait และ dynamic_rendering พร้อมวิธีแก้ปัญหาการซิงค์สองแบบ เปิดเป็นค่าเริ่มต้นเมื่อใช้ไดรเวอร์ PanVK</string>
     <string name="lab_8df575ef">ต้องใช้เรนเดอเรอร์หน้าจอ Vulkan (กราฟิก) หรือ Wayland</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">สว่าง</string>
     <string name="lab_aaf410b8">ยังไม่ได้ลงชื่อเข้าใช้</string>
     <string name="lab_ab00bfda">เกม Steam</string>
-    <string name="lab_ab20a9e4">จะดาวน์โหลดเลเยอร์ก่อน</string>
     <string name="lab_ab2ea144">DirectX 12 ผ่าน Vulkan ไม่มี: ปิด DirectX 12</string>
     <string name="lab_ab612af4">อุณหภูมิ</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">สโตร์ของคุณ</string>
     <string name="lab_b73987a8">ค่าเริ่มต้นของระบบ</string>
     <string name="lab_b739e60c">การสั่น</string>
-    <string name="lab_b759a7ac">ข้อมูลสำรองนี้สำหรับเครื่องมือใด</string>
     <string name="lab_b7636944">ใช้เมื่อปิดการปรับตาม FPS</string>
     <string name="lab_b7c337c7">พิมพ์เป็น กว้าง x สูง เช่น 1600x900</string>
     <string name="lab_b7d4edb2">ระดับฟีเจอร์ DirectX 12</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">เลือกรูปภาพ…</string>
     <string name="lab_be45a0e0">ไม่พบ · ไม่ได้ลิงก์กับ Steam</string>
     <string name="lab_be638831">แว่นขยาย หน้าต่าง ล็อก และโปรแกรมที่กำลังทำงาน</string>
-    <string name="lab_be80b01d">ซ่อน %1$s ไหม คืนค่ารีโพสิทอรีเริ่มต้นจะแสดงกลับมาอีกครั้ง</string>
-    <string name="lab_be8d2116">ปิดทุกอย่างที่กำลังทำงานอยู่ในนั้นก่อน</string>
-    <string name="lab_be906409">.zip แบบดั้งเดิมของ Winlator</string>
     <string name="lab_be998b7c">ซิงค์ทุกเฟรม</string>
     <string name="lab_be9a2a59">กด Back สองครั้งเพื่อเปิด Quick Access</string>
     <string name="lab_be9d8c7a">ตัวเลือกการเปิด</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">เกม DirectInput มองเห็นคอนโทรลเลอร์ได้</string>
     <string name="lab_c50cc4b0">BGRA (ปกติ)</string>
     <string name="lab_c512c6a9">สี</string>
+    <string name="lab_c54a3a55">%1$d จาก %2$d</string>
     <string name="lab_c5573507">เพิ่ม</string>
     <string name="lab_c57bb429">ล็อก GPU ไว้ที่คล็อกสูงสุด</string>
     <string name="lab_c5a39a8d">ปิด XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">บนหรือล่าง: เว้นอีกครึ่งไว้สำหรับปุ่มควบคุมบนหน้าจอ</string>
     <string name="lab_cc9e753f">เรียกดูและติดตั้งคอมโพเนนต์</string>
     <string name="lab_cc9f0c95">แสดงพื้นที่จัดเก็บภายใน</string>
-    <string name="lab_ccb4b062">จะดาวน์โหลดเลเยอร์ก่อน (%1$s)</string>
     <string name="lab_cce939fc">OpenGL แบบเร็ว</string>
     <string name="lab_cd871c13">รายงานเป็น Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">ตัวถอดรหัสวิดีโอ</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">ปุ่มเปิดใช้งาน</string>
     <string name="lab_cee114bd">ระบบ</string>
     <string name="lab_cf22495d">ดาวน์โหลดจากคลาวด์ GOG อัตโนมัติเมื่อเปิด</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">โหมดเต็มหน้าจอ</string>
     <string name="lab_cf608a0d">ใช้ DirectAudio</string>
     <string name="lab_cf6c6955">เกมนี้ยังไม่มีโลโก้ เลือกโลโก้ในหัวข้อโลโก้เพื่อดูที่นี่</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">กำลังตรวจว่าไดรเวอร์ที่ติดตั้งตัวไหนแสดงเกมได้…</string>
     <string name="lab_d870ae5e">ไดรเวอร์นี้ไม่ได้โหลดบน GPU นี้: ไดรเวอร์ระบบตอบการตรวจแทน</string>
     <string name="lab_d8e06406">หน้าจอ</string>
-    <string name="lab_d8e601e7">บางเกมเก็บเซฟไว้ที่อื่น (โฟลเดอร์ติดตั้ง รีจิสทรี Steam Cloud) ตรวจสอบข้อมูลสำรองก่อนลบสิ่งใด</string>
     <string name="lab_d8e621c2">เพิ่มไดรฟ์</string>
     <string name="lab_d90a905b">กระจก</string>
     <string name="lab_d91754f0">ไม่มีรายการ</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">เปิด / ปิด และตัวคูณ (เริ่มแบบปิดทุกครั้งที่เปิดเกม)</string>
     <string name="lab_ece230ca">กลับซ้าย/ขวา</string>
     <string name="lab_eceff1aa">ตัวเลขทั้งสองต้องเป็นเลขคู่</string>
+    <string name="lab_ed090ce5">การ์ด SD</string>
     <string name="lab_ed16e94d">กราฟ CPU</string>
     <string name="lab_ed2977d0">ม่วง</string>
     <string name="lab_ed37937b">ตัวชี้วัด</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">เวอร์ชัน DirectX</string>
     <string name="lab_fbd4f98b">ชื่อ GPU ที่เกมเห็น</string>
     <string name="lab_fbf2e44f">ค่า FPS และอุณหภูมิบนหน้าจอ</string>
-    <string name="lab_fbfb437a">%1$s จะเปลี่ยนจาก %2$s เป็น %3$s เกม เซฟเกม ทางลัด และการตั้งค่าจะยังอยู่</string>
     <string name="lab_fd1310b6">ปุ่ม X</string>
     <string name="lab_fd5460f8">สี</string>
     <string name="lab_fdc15162">ยังไม่ได้โหลด</string>

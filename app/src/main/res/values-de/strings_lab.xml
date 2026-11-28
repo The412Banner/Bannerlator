@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Sofort mit der gespeicherten Auswahl starten. Schalte es aus, um das Startmenü wieder zu sehen.</string>
     <string name="lab_0086410b">Breite Cover</string>
     <string name="lab_00aad2e4">DLLs aus dem Spielordner bevorzugen</string>
-    <string name="lab_00d53383">Erstelle zuerst ein Profil (Tab Bildschirmsteuerung).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">CPU-Governor und Frequenzsperren, freier Speicher, der Temperaturwächter (Classic-Einstellungen › Leistung) und der Import von Lossless.dll für die Frame-Generierung.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Aus blendet es unter Inhalte aus; die Container- und Spielseiten behalten es.</string>
     <string name="lab_16a69772">Suche läuft…</string>
     <string name="lab_16c90680">Bildposition</string>
+    <string name="lab_16ca79ef">Treiber</string>
     <string name="lab_16d40373">Audiotreiber</string>
     <string name="lab_16ff819d">Bildwiederholrate</string>
     <string name="lab_1777bbf2">Manuell</string>
     <string name="lab_177847bc">Nichts zu kopieren</string>
+    <string name="lab_1790e03b">Übersetzer</string>
     <string name="lab_17a0dfae">Offline</string>
     <string name="lab_17c41d91">Screenshot</string>
     <string name="lab_17e8622b">SurfaceFlinger übergibt die Frames des Spiels direkt an den Compositor von Android. Das kann schneller sein, zeigt auf manchen Geräten aber einen schwarzen Bildschirm oder falsche Farben. Wechsle in dem Fall zurück zu Vulkan oder OpenGL.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Hintergrundfarbe</string>
     <string name="lab_1bfc578f">Chat-Benachrichtigungen</string>
     <string name="lab_1bfe2edd">DXVK-Bildratenlimit</string>
+    <string name="lab_1c185435">Was Bibliothekskarten über dem Bild zeigen</string>
     <string name="lab_1c1bbbd3">Für dieses Spiel angepasst. Zurücksetzen lässt es wieder seinem Container folgen. </string>
     <string name="lab_1c205491">Controller: Das Gamepad vibriert. Gerät: Der Handheld bzw. das Handy vibriert (auf manchen Geräten, z. B. AYANEO, leitet das System dies trotzdem an das Gamepad weiter). Beide / Aus: wie benannt.</string>
     <string name="lab_1c33c293">Einstellungen</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">neue Container</string>
     <string name="lab_2166d8ab">Alle App-Daten sichern oder wiederherstellen</string>
     <string name="lab_21e9b52f">Inhalt oder Treiber auswählen</string>
-    <string name="lab_21ede2b8">%1$s bleibt installiert, du kannst also zurückwechseln.</string>
     <string name="lab_21feab48">Tasten neu belegen und jede Eingabe prüfen</string>
     <string name="lab_22270e04">Storage-Image-Pfad</string>
     <string name="lab_2246a8bd">Umschalten</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Touch</string>
     <string name="lab_37ad98ec">Die Auswahl der CPU-Kerne gilt, bis das Programm neu startet.</string>
     <string name="lab_37b97721">Der eigene Treiber von Qualcomm kann keine Wayland-Frames auf den Bildschirm bringen, daher nutzt der Bildschirm einen mitgelieferten Turnip</string>
-    <string name="lab_37c2b051">Sicherungsformat</string>
     <string name="lab_37f22874">Jedes Laufwerk braucht einen eigenen Buchstaben</string>
     <string name="lab_3822fc21">Gespeichert</string>
     <string name="lab_3855543c">Exportieren (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan-Nacheffekt (vkBasalt)</string>
     <string name="lab_51b2c294">Kopie von %1$s mit Spielen und Einstellungen erstellen?</string>
     <string name="lab_51bac044">Abbrechen</string>
-    <string name="lab_51e25097">%1$s wird installiert…</string>
     <string name="lab_51effc3d">Gespeichert</string>
     <string name="lab_51fdfe54">Exportiert nach %1$s</string>
     <string name="lab_52023fb7">Keine Container-Sicherungen in Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Vibration und Gyro-Zielen.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Oben links</string>
-    <string name="lab_58749370">%1$s ist nicht mehr installiert, daher lässt sich das nicht rückgängig machen.</string>
     <string name="lab_58a426c9">Für dieses Spiel aus, solange die Frame-Generierung läuft. </string>
     <string name="lab_5946d9c6">App-Einstellung verwenden (%1$s)</string>
     <string name="lab_594a913b">Asynchrone Shader</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Herunterladen und Layer auf %1$s aktualisieren</string>
     <string name="lab_59db09f5">Live-Log</string>
     <string name="lab_5a596cd0">Wird im Container gespeichert, sobald du hier auf Speichern drückst, wie im klassischen Editor.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Wo der Komponenten-Bildschirm nach Downloads sucht.</string>
     <string name="lab_5ac7d266">VKD3D-Version</string>
     <string name="lab_5b2be317">Stufe</string>
+    <string name="lab_5b527e70">Kartenbeschriftungen</string>
     <string name="lab_5be6d6c1">Goldberg (offline)</string>
     <string name="lab_5be8962f">Beide</string>
     <string name="lab_5c2357bd">Bibliothek · 1 Spiel</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Startargumente</string>
     <string name="lab_5df5834f">Proton-Komponenten</string>
     <string name="lab_5e190a08">Speichere oder verwirf zuerst deine Änderungen.</string>
+    <string name="lab_5e1c1c9a">Nur Name</string>
     <string name="lab_5e4af947">Fest 60/s</string>
     <string name="lab_5eb87a8b">Starten</string>
     <string name="lab_5ecf04b0">Ansicht</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Laufzeiten und Bibliotheken im Container installieren und zwischen den DLLs von Wine oder Microsoft wählen.</string>
     <string name="lab_845439e4">Die Erweiterungen eines Qualcomm-Treibers sind erst bekannt, wenn das Spiel startet.</string>
     <string name="lab_84a0335e">Adapterprofil</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · gespeichert</string>
     <string name="lab_8521db60">Schnellmenü</string>
     <string name="lab_85379d71">%1$s wird wiederhergestellt…</string>
     <string name="lab_85486938">Logs &amp; Diagnose</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">In den Nightlies</string>
     <string name="lab_8ce1bc2a">Tasten</string>
     <string name="lab_8d04c8e0">Controller</string>
-    <string name="lab_8d5acd32">GameHub-kompatible .zip (Standard)</string>
     <string name="lab_8d6a7747">Name und Startoptionen nur für dieses Spiel.</string>
     <string name="lab_8dc9c516">PanVK-Anpassungen im Wayland-Adapter: blendet present_id, present_wait und dynamic_rendering aus, dazu zwei Sync-Workarounds. Mit einem PanVK-Treiber standardmäßig an.</string>
     <string name="lab_8df575ef">Erfordert den Vulkan-Bildschirm-Renderer (Grafik) oder Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Hell</string>
     <string name="lab_aaf410b8">Nicht angemeldet</string>
     <string name="lab_ab00bfda">Steam-Spiele</string>
-    <string name="lab_ab20a9e4">Der Layer wird zuerst heruntergeladen.</string>
     <string name="lab_ab2ea144">DirectX 12 über Vulkan. Keine schaltet DirectX 12 ab.</string>
     <string name="lab_ab612af4">Temp.</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Deine Stores</string>
     <string name="lab_b73987a8">Systemstandard</string>
     <string name="lab_b739e60c">Vibration</string>
-    <string name="lab_b759a7ac">Für welches Tool ist diese Sicherung?</string>
     <string name="lab_b7636944">Gilt, solange die Anpassung aus ist.</string>
     <string name="lab_b7c337c7">Gib sie als Breite x Höhe ein, z. B. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX-12-Feature-Level</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Bild auswählen…</string>
     <string name="lab_be45a0e0">Nichts gefunden · nicht mit Steam verknüpft</string>
     <string name="lab_be638831">Lupe, Fenster, Logs und laufende Programme.</string>
-    <string name="lab_be80b01d">%1$s ausblenden? \"Standard-Repositorys wiederherstellen\" zeigt es wieder an.</string>
-    <string name="lab_be8d2116">Beende zuerst alles, was darin läuft.</string>
-    <string name="lab_be906409">Winlator-eigene .zip</string>
     <string name="lab_be998b7c">Jeden Frame synchronisieren</string>
     <string name="lab_be9a2a59">Doppelt Zurück öffnet Schnellzugriff</string>
     <string name="lab_be9d8c7a">Startoptionen</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput-Spiele sehen den Controller</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Farben</string>
+    <string name="lab_c54a3a55">%1$d von %2$d</string>
     <string name="lab_c5573507">Hinzufügen</string>
     <string name="lab_c57bb429">GPU auf ihren höchsten Takt festsetzen</string>
     <string name="lab_c5a39a8d">XInput deaktivieren</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Oben oder Unten hält die andere Hälfte für die Bildschirmsteuerung frei.</string>
     <string name="lab_cc9e753f">Komponenten durchsuchen &amp; installieren</string>
     <string name="lab_cc9f0c95">Internen Speicher anzeigen</string>
-    <string name="lab_ccb4b062">Der Layer wird zuerst heruntergeladen (%1$s).</string>
     <string name="lab_cce939fc">Schnelles OpenGL</string>
     <string name="lab_cd871c13">Als Steam Deck ausgeben (deck_emu)</string>
     <string name="lab_cdc70ec3">Videodecoder</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Aktivierungstaste</string>
     <string name="lab_cee114bd">System</string>
     <string name="lab_cf22495d">Beim Start automatisch aus der GOG-Cloud laden</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Vollbildmodus</string>
     <string name="lab_cf608a0d">DirectAudio verwenden</string>
     <string name="lab_cf6c6955">Dieses Spiel hat noch kein Logo. Wähle eines unter Logo, um es hier zu sehen.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Es wird geprüft, welche installierten Treiber das Spiel anzeigen können…</string>
     <string name="lab_d870ae5e">Dieser Treiber wurde auf dieser GPU nicht geladen: Stattdessen hat der Systemtreiber auf die Prüfung geantwortet.</string>
     <string name="lab_d8e06406">Bildschirm</string>
-    <string name="lab_d8e601e7">Manche Spiele speichern Spielstände woanders (im Installationsordner, in der Registry, in der Steam Cloud). Prüfe eine Sicherung, bevor du etwas löschst.</string>
     <string name="lab_d8e621c2">Laufwerk hinzufügen</string>
     <string name="lab_d90a905b">Glas</string>
     <string name="lab_d91754f0">Kein Eintrag.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">An / Aus und Multiplikator (bei jedem Start aus)</string>
     <string name="lab_ece230ca">Links/rechts invertieren</string>
     <string name="lab_eceff1aa">Beide Zahlen müssen gerade sein.</string>
+    <string name="lab_ed090ce5">SD-Karte</string>
     <string name="lab_ed16e94d">CPU-Diagramm</string>
     <string name="lab_ed2977d0">Lila</string>
     <string name="lab_ed37937b">Messwerte</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX-Version</string>
     <string name="lab_fbd4f98b">GPU-Name für Spiele</string>
     <string name="lab_fbf2e44f">Die FPS- und Temperaturanzeige auf dem Bildschirm.</string>
-    <string name="lab_fbfb437a">%1$s wechselt von %2$s zu %3$s. Spiele, Spielstände, Verknüpfungen und Einstellungen bleiben erhalten.</string>
     <string name="lab_fd1310b6">Taste X</string>
     <string name="lab_fd5460f8">Farbe</string>
     <string name="lab_fdc15162">Nicht geladen</string>

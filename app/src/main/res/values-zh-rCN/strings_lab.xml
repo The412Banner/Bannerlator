@@ -11,7 +11,6 @@
     <string name="lab_007bf585">直接使用已保存的选择启动。关闭后会再次显示启动菜单。</string>
     <string name="lab_0086410b">宽封面</string>
     <string name="lab_00aad2e4">优先使用游戏文件夹中的 DLL</string>
-    <string name="lab_00d53383">请先创建配置文件（“屏幕按键”标签页）。</string>
     <string name="lab_00e9bd4e">封装层</string>
     <string name="lab_00ef3163">CPU 调速器和频率锁定、释放内存、温度监控（Classic 设置 › 性能），以及导入用于帧生成的 Lossless.dll。</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">关闭后会在“内容”中隐藏；容器和游戏设置页中仍会保留。</string>
     <string name="lab_16a69772">正在搜索…</string>
     <string name="lab_16c90680">画面位置</string>
+    <string name="lab_16ca79ef">驱动</string>
     <string name="lab_16d40373">音频驱动</string>
     <string name="lab_16ff819d">刷新率</string>
     <string name="lab_1777bbf2">手动</string>
     <string name="lab_177847bc">没有可复制的内容</string>
+    <string name="lab_1790e03b">转译器</string>
     <string name="lab_17a0dfae">离线</string>
     <string name="lab_17c41d91">截图</string>
     <string name="lab_17e8622b">SurfaceFlinger 会将游戏画面直接交给 Android 的合成器。它可能更快，但在部分设备上会显示黑屏或颜色错误。如出现这种情况，请切换回 Vulkan 或 OpenGL。</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">背景颜色</string>
     <string name="lab_1bfc578f">聊天通知</string>
     <string name="lab_1bfe2edd">DXVK 帧率上限</string>
+    <string name="lab_1c185435">游戏库卡片在图片上显示的内容</string>
     <string name="lab_1c1bbbd3">已为此游戏自定义。重置后将重新跟随其容器。</string>
     <string name="lab_1c205491">手柄：让手柄震动。设备：让掌机/手机本体震动（在部分设备上，如 AYANEO，系统仍会将其转给手柄）。两者 / 关闭：顾名思义。</string>
     <string name="lab_1c33c293">设置</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">新容器</string>
     <string name="lab_2166d8ab">备份或还原所有应用数据</string>
     <string name="lab_21e9b52f">选择内容或驱动</string>
-    <string name="lab_21ede2b8">%1$s 会保持安装，因此可以回退。</string>
     <string name="lab_21feab48">重新映射按键并检查所有输入</string>
     <string name="lab_22270e04">存储镜像路径</string>
     <string name="lab_2246a8bd">切换</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">触摸</string>
     <string name="lab_37ad98ec">CPU 核心选择会保持到程序重新启动为止。</string>
     <string name="lab_37b97721">Qualcomm 自带的驱动无法将 Wayland 画面输出到屏幕，因此屏幕显示使用内置的 Turnip</string>
-    <string name="lab_37c2b051">备份格式</string>
     <string name="lab_37f22874">每个驱动器都需要不同的盘符</string>
     <string name="lab_3822fc21">已保存</string>
     <string name="lab_3855543c">导出（.icpx）</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan 后处理效果（vkBasalt）</string>
     <string name="lab_51b2c294">复制 %1$s 及其游戏和设置？</string>
     <string name="lab_51bac044">取消</string>
-    <string name="lab_51e25097">正在安装 %1$s…</string>
     <string name="lab_51effc3d">已存储</string>
     <string name="lab_51fdfe54">已导出到 %1$s</string>
     <string name="lab_52023fb7">Downloads/Winlator/Backups/Containers 中没有容器备份。</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">震动和体感瞄准。</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">左上</string>
-    <string name="lab_58749370">%1$s 已不再安装，因此无法回退。</string>
     <string name="lab_58a426c9">帧生成运行时，此游戏会关闭此项。</string>
     <string name="lab_5946d9c6">使用应用设置（%1$s）</string>
     <string name="lab_594a913b">异步着色器</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">下载并将层更新到 %1$s</string>
     <string name="lab_59db09f5">实时日志</string>
     <string name="lab_5a596cd0">在此按“保存”后会立即保存到容器，与 Classic 编辑器相同。</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">“组件”界面查找下载的位置。</string>
     <string name="lab_5ac7d266">VKD3D 版本</string>
     <string name="lab_5b2be317">强度</string>
+    <string name="lab_5b527e70">卡片标签</string>
     <string name="lab_5be6d6c1">Goldberg（离线）</string>
     <string name="lab_5be8962f">两侧</string>
     <string name="lab_5c2357bd">游戏库 · 1 个游戏</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">执行参数</string>
     <string name="lab_5df5834f">Proton 组件</string>
     <string name="lab_5e190a08">请先保存或放弃更改。</string>
+    <string name="lab_5e1c1c9a">仅名称</string>
     <string name="lab_5e4af947">固定 60 次/秒</string>
     <string name="lab_5eb87a8b">启动</string>
     <string name="lab_5ecf04b0">视图</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">将运行库和库安装到容器中，并选择使用 Wine 还是 Microsoft 的 DLL。</string>
     <string name="lab_845439e4">Qualcomm 驱动的扩展要等游戏启动后才能得知。</string>
     <string name="lab_84a0335e">适配层配置</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · 已保存</string>
     <string name="lab_8521db60">快捷菜单</string>
     <string name="lab_85379d71">正在还原 %1$s…</string>
     <string name="lab_85486938">日志与诊断</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">在 Nightlies 上</string>
     <string name="lab_8ce1bc2a">按键</string>
     <string name="lab_8d04c8e0">控制器</string>
-    <string name="lab_8d5acd32">兼容 GameHub 的 .zip（默认）</string>
     <string name="lab_8d6a7747">仅此游戏的名称和启动选项。</string>
     <string name="lab_8dc9c516">Wayland 适配层中的 PanVK 调整：隐藏 present_id、present_wait 和 dynamic_rendering，并加入两项同步变通方案。使用 PanVK 驱动时默认开启。</string>
     <string name="lab_8df575ef">需要 Vulkan 屏幕渲染器（图形）或 Wayland。</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">浅色</string>
     <string name="lab_aaf410b8">未登录</string>
     <string name="lab_ab00bfda">Steam 游戏</string>
-    <string name="lab_ab20a9e4">会先下载该层。</string>
     <string name="lab_ab2ea144">通过 Vulkan 运行 DirectX 12。“无”会关闭 DirectX 12。</string>
     <string name="lab_ab612af4">温度</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">我的商店</string>
     <string name="lab_b73987a8">系统默认</string>
     <string name="lab_b739e60c">震动</string>
-    <string name="lab_b759a7ac">此备份用于哪个工具？</string>
     <string name="lab_b7636944">匹配关闭时使用。</string>
     <string name="lab_b7c337c7">以“宽x高”的格式输入，例如 1600x900。</string>
     <string name="lab_b7d4edb2">DirectX 12 功能级别</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">选择图片…</string>
     <string name="lab_be45a0e0">未找到 · 未关联 Steam</string>
     <string name="lab_be638831">放大镜、窗口、日志和运行中的程序。</string>
-    <string name="lab_be80b01d">隐藏 %1$s？“还原默认仓库”可让它重新显示。</string>
-    <string name="lab_be8d2116">请先关闭其中正在运行的所有程序。</string>
-    <string name="lab_be906409">Winlator 原生 .zip</string>
     <string name="lab_be998b7c">每帧同步</string>
     <string name="lab_be9a2a59">按两次返回打开快速访问</string>
     <string name="lab_be9d8c7a">启动选项</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput 游戏可识别手柄</string>
     <string name="lab_c50cc4b0">BGRA（正常）</string>
     <string name="lab_c512c6a9">颜色</string>
+    <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">添加</string>
     <string name="lab_c57bb429">将 GPU 锁定在最高频率</string>
     <string name="lab_c5a39a8d">禁用 XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">选择“置顶”或“置底”可将另一半屏幕留给屏幕按键。</string>
     <string name="lab_cc9e753f">浏览并安装组件</string>
     <string name="lab_cc9f0c95">显示内部存储</string>
-    <string name="lab_ccb4b062">会先下载该层（%1$s）。</string>
     <string name="lab_cce939fc">快速 OpenGL</string>
     <string name="lab_cd871c13">报告为 Steam Deck（deck_emu）</string>
     <string name="lab_cdc70ec3">视频解码器</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">激活按键</string>
     <string name="lab_cee114bd">系统</string>
     <string name="lab_cf22495d">启动时从 GOG 云自动下载</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">全屏模式</string>
     <string name="lab_cf608a0d">使用 DirectAudio</string>
     <string name="lab_cf6c6955">此游戏还没有标志。在“标志”中选择一个即可在此处显示。</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">正在检查哪些已安装的驱动可以显示游戏…</string>
     <string name="lab_d870ae5e">此驱动未能在此 GPU 上加载：响应检查的是系统驱动。</string>
     <string name="lab_d8e06406">屏幕</string>
-    <string name="lab_d8e601e7">有些游戏会把存档放在别处（安装文件夹、注册表、Steam 云）。删除任何内容前请先检查备份。</string>
     <string name="lab_d8e621c2">添加驱动器</string>
     <string name="lab_d90a905b">玻璃</string>
     <string name="lab_d91754f0">没有条目。</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">开 / 关和倍数（每次启动时默认关闭）</string>
     <string name="lab_ece230ca">反转左右</string>
     <string name="lab_eceff1aa">两个数字都必须是偶数。</string>
+    <string name="lab_ed090ce5">SD 卡</string>
     <string name="lab_ed16e94d">CPU 图表</string>
     <string name="lab_ed2977d0">紫色</string>
     <string name="lab_ed37937b">指标</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX 版本</string>
     <string name="lab_fbd4f98b">游戏识别的 GPU 名称</string>
     <string name="lab_fbf2e44f">屏幕上的 FPS 和温度显示。</string>
-    <string name="lab_fbfb437a">%1$s 将从 %2$s 切换到 %3$s。游戏、存档、快捷方式和设置都会保留。</string>
     <string name="lab_fd1310b6">X 键</string>
     <string name="lab_fd5460f8">颜色</string>
     <string name="lab_fdc15162">未加载</string>

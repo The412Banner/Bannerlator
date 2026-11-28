@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Εκκίνηση αμέσως με τις αποθηκευμένες επιλογές. Απενεργοποιήστε το για να βλέπετε ξανά το μενού εκκίνησης.</string>
     <string name="lab_0086410b">Φαρδιά εξώφυλλα</string>
     <string name="lab_00aad2e4">Προτίμηση DLL από τον φάκελο του παιχνιδιού</string>
-    <string name="lab_00d53383">Δημιουργήστε πρώτα ένα προφίλ (καρτέλα Στην οθόνη).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">Governor και κλείδωμα συχνοτήτων CPU, ελεύθερη μνήμη, επιτήρηση θερμοκρασίας (κλασικές Ρυθμίσεις › Απόδοση) και εισαγωγή του Lossless.dll για δημιουργία καρέ.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Το Ανενεργό το κρύβει στα Περιεχόμενα. Τα φύλλα κοντέινερ και παιχνιδιού το κρατούν.</string>
     <string name="lab_16a69772">Αναζήτηση…</string>
     <string name="lab_16c90680">Θέση εικόνας</string>
+    <string name="lab_16ca79ef">Πρόγραμμα οδήγησης</string>
     <string name="lab_16d40373">Πρόγραμμα οδήγησης ήχου</string>
     <string name="lab_16ff819d">Ρυθμός ανανέωσης</string>
     <string name="lab_1777bbf2">Μη αυτόματο</string>
     <string name="lab_177847bc">Τίποτα για αντιγραφή</string>
+    <string name="lab_1790e03b">Μεταφραστής</string>
     <string name="lab_17a0dfae">Εκτός σύνδεσης</string>
     <string name="lab_17c41d91">Στιγμιότυπο οθόνης</string>
     <string name="lab_17e8622b">Το SurfaceFlinger δίνει τα καρέ του παιχνιδιού απευθείας στον compositor του Android. Μπορεί να είναι ταχύτερο, αλλά σε ορισμένες συσκευές δείχνει μαύρη οθόνη ή λάθος χρώματα. Αν συμβεί αυτό, επιστρέψτε σε Vulkan ή OpenGL.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Χρώμα φόντου</string>
     <string name="lab_1bfc578f">Ειδοποιήσεις συνομιλίας</string>
     <string name="lab_1bfe2edd">Όριο καρέ DXVK</string>
+    <string name="lab_1c185435">Τι δείχνουν οι κάρτες βιβλιοθήκης πάνω από την εικόνα</string>
     <string name="lab_1c1bbbd3">Προσαρμοσμένο για αυτό το παιχνίδι. Η Επαναφορά το κάνει να ακολουθεί ξανά το κοντέινερ του. </string>
     <string name="lab_1c205491">Χειριστήριο: δονείται το gamepad. Συσκευή: δονείται η φορητή συσκευή/το τηλέφωνο (σε ορισμένες συσκευές, π.χ. AYANEO, το σύστημα το στέλνει ούτως ή άλλως στο gamepad). Και τα δύο / Ανενεργό: όπως λέει το όνομα.</string>
     <string name="lab_1c33c293">Ρυθμίσεις</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">νέα κοντέινερ</string>
     <string name="lab_2166d8ab">Αντίγραφο ασφαλείας ή επαναφορά όλων των δεδομένων της εφαρμογής</string>
     <string name="lab_21e9b52f">Επιλογή περιεχομένου ή προγράμματος οδήγησης</string>
-    <string name="lab_21ede2b8">Το %1$s παραμένει εγκατεστημένο, οπότε μπορείτε να επιστρέψετε.</string>
     <string name="lab_21feab48">Αλλαγή αντιστοίχισης κουμπιών και έλεγχος κάθε εισόδου</string>
     <string name="lab_22270e04">Διαδρομή εικόνας αποθηκευτικού χώρου</string>
     <string name="lab_2246a8bd">Εναλλαγή</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Αφή</string>
     <string name="lab_37ad98ec">Οι επιλογές πυρήνων CPU ισχύουν μέχρι την επανεκκίνηση του προγράμματος.</string>
     <string name="lab_37b97721">Το πρόγραμμα οδήγησης της ίδιας της Qualcomm δεν μπορεί να βγάλει καρέ Wayland στην οθόνη, οπότε η οθόνη χρησιμοποιεί ένα ενσωματωμένο Turnip</string>
-    <string name="lab_37c2b051">Μορφή αντιγράφου ασφαλείας</string>
     <string name="lab_37f22874">Κάθε μονάδα χρειάζεται δικό της γράμμα</string>
     <string name="lab_3822fc21">Αποθηκεύτηκε</string>
     <string name="lab_3855543c">Εξαγωγή (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Εφέ μετεπεξεργασίας Vulkan (vkBasalt)</string>
     <string name="lab_51b2c294">Δημιουργία αντιγράφου του %1$s, με τα παιχνίδια και τις ρυθμίσεις του;</string>
     <string name="lab_51bac044">Ακύρωση</string>
-    <string name="lab_51e25097">Εγκατάσταση %1$s…</string>
     <string name="lab_51effc3d">Αποθηκευμένο</string>
     <string name="lab_51fdfe54">Εξήχθη στο %1$s</string>
     <string name="lab_52023fb7">Δεν υπάρχουν αντίγραφα κοντέινερ στο Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Δόνηση και στόχευση με κίνηση.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Πάνω αριστερά</string>
-    <string name="lab_58749370">Το %1$s δεν είναι πλέον εγκατεστημένο, οπότε αυτό δεν μπορεί να αναιρεθεί.</string>
     <string name="lab_58a426c9">Ανενεργό για αυτό το παιχνίδι όσο τρέχει η δημιουργία καρέ. </string>
     <string name="lab_5946d9c6">Χρήση ρύθμισης εφαρμογής (%1$s)</string>
     <string name="lab_594a913b">Ασύγχρονοι shader</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Λήψη και ενημέρωση επιπέδου σε %1$s</string>
     <string name="lab_59db09f5">Ζωντανό αρχείο καταγραφής</string>
     <string name="lab_5a596cd0">Αποθηκεύεται στο κοντέινερ μόλις πατήσετε Αποθήκευση εδώ, όπως στον κλασικό επεξεργαστή.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Πού αναζητά λήψεις η οθόνη Στοιχεία.</string>
     <string name="lab_5ac7d266">Έκδοση VKD3D</string>
     <string name="lab_5b2be317">Επίπεδο</string>
+    <string name="lab_5b527e70">Ετικέτες καρτών</string>
     <string name="lab_5be6d6c1">Goldberg (offline)</string>
     <string name="lab_5be8962f">Και τα δύο</string>
     <string name="lab_5c2357bd">Βιβλιοθήκη · 1 παιχνίδι</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Ορίσματα εκτέλεσης</string>
     <string name="lab_5df5834f">Στοιχεία Proton</string>
     <string name="lab_5e190a08">Αποθηκεύστε ή απορρίψτε πρώτα τις αλλαγές.</string>
+    <string name="lab_5e1c1c9a">Μόνο όνομα</string>
     <string name="lab_5e4af947">Σταθερό 60/s</string>
     <string name="lab_5eb87a8b">Έναρξη</string>
     <string name="lab_5ecf04b0">View</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Εγκατάσταση runtime και βιβλιοθηκών στο κοντέινερ και επιλογή DLL του Wine ή της Microsoft.</string>
     <string name="lab_845439e4">Οι επεκτάσεις ενός προγράμματος οδήγησης Qualcomm γίνονται γνωστές μόνο όταν ξεκινήσει το παιχνίδι.</string>
     <string name="lab_84a0335e">Προφίλ προσαρμογέα</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · αποθηκεύτηκε</string>
     <string name="lab_8521db60">Γρήγορο μενού</string>
     <string name="lab_85379d71">Επαναφορά του %1$s…</string>
     <string name="lab_85486938">Αρχεία καταγραφής και διαγνωστικά</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Στα Nightlies</string>
     <string name="lab_8ce1bc2a">Κουμπιά</string>
     <string name="lab_8d04c8e0">Χειριστήρια</string>
-    <string name="lab_8d5acd32">.zip συμβατό με GameHub (προεπιλογή)</string>
     <string name="lab_8d6a7747">Όνομα και επιλογές εκκίνησης μόνο για αυτό το παιχνίδι.</string>
     <string name="lab_8dc9c516">Τροποποιήσεις PanVK στον προσαρμογέα Wayland: κρύβει τα present_id, present_wait και dynamic_rendering, καθώς και δύο λύσεις παράκαμψης για συγχρονισμό. Ενεργό από προεπιλογή με πρόγραμμα οδήγησης PanVK.</string>
     <string name="lab_8df575ef">Χρειάζεται τον Vulkan renderer οθόνης (Γραφικά) ή Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Ανοιχτό</string>
     <string name="lab_aaf410b8">Δεν έχετε συνδεθεί</string>
     <string name="lab_ab00bfda">Παιχνίδια Steam</string>
-    <string name="lab_ab20a9e4">Πρώτα γίνεται λήψη του επιπέδου.</string>
     <string name="lab_ab2ea144">DirectX 12 μέσω Vulkan. Το Κανένα απενεργοποιεί το DirectX 12.</string>
     <string name="lab_ab612af4">Θερμ.</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Τα καταστήματά σας</string>
     <string name="lab_b73987a8">Προεπιλογή συστήματος</string>
     <string name="lab_b739e60c">Δόνηση</string>
-    <string name="lab_b759a7ac">Για ποιο εργαλείο είναι αυτό το αντίγραφο ασφαλείας;</string>
     <string name="lab_b7636944">Χρησιμοποιείται όταν το ταίριασμα είναι ανενεργό.</string>
     <string name="lab_b7c337c7">Πληκτρολογήστε το ως πλάτος x ύψος, π.χ. 1600x900.</string>
     <string name="lab_b7d4edb2">Επίπεδο λειτουργιών DirectX 12</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Επιλογή εικόνας…</string>
     <string name="lab_be45a0e0">Δεν βρέθηκε · χωρίς σύνδεση με το Steam</string>
     <string name="lab_be638831">Μεγεθυντικός φακός, παράθυρα, αρχεία καταγραφής και προγράμματα σε εκτέλεση.</string>
-    <string name="lab_be80b01d">Απόκρυψη του %1$s; Η «Επαναφορά προεπιλεγμένων αποθετηρίων» το εμφανίζει ξανά.</string>
-    <string name="lab_be8d2116">Κλείστε πρώτα ό,τι εκτελείται σε αυτό.</string>
-    <string name="lab_be906409">Εγγενές .zip του Winlator</string>
     <string name="lab_be998b7c">Συγχρονισμός σε κάθε καρέ</string>
     <string name="lab_be9a2a59">Διπλό Πίσω ανοίγει τη Γρήγορη πρόσβαση</string>
     <string name="lab_be9d8c7a">Επιλογές εκκίνησης</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">Τα παιχνίδια DirectInput βλέπουν το χειριστήριο</string>
     <string name="lab_c50cc4b0">BGRA (κανονικό)</string>
     <string name="lab_c512c6a9">Χρώματα</string>
+    <string name="lab_c54a3a55">%1$d από %2$d</string>
     <string name="lab_c5573507">Προσθήκη</string>
     <string name="lab_c57bb429">Κλείδωμα της GPU στη μέγιστη συχνότητά της</string>
     <string name="lab_c5a39a8d">Απενεργοποίηση XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Το Πάνω ή το Κάτω αφήνει το άλλο μισό ελεύθερο για τα χειριστήρια οθόνης.</string>
     <string name="lab_cc9e753f">Περιήγηση και εγκατάσταση στοιχείων</string>
     <string name="lab_cc9f0c95">Εμφάνιση εσωτερικού χώρου αποθήκευσης</string>
-    <string name="lab_ccb4b062">Πρώτα γίνεται λήψη του επιπέδου (%1$s).</string>
     <string name="lab_cce939fc">Γρήγορο OpenGL</string>
     <string name="lab_cd871c13">Αναφορά ως Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">Αποκωδικοποιητής βίντεο</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Κουμπί ενεργοποίησης</string>
     <string name="lab_cee114bd">Συστήματος</string>
     <string name="lab_cf22495d">Αυτόματη λήψη από το cloud του GOG κατά την εκκίνηση</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Λειτουργία πλήρους οθόνης</string>
     <string name="lab_cf608a0d">Χρήση DirectAudio</string>
     <string name="lab_cf6c6955">Αυτό το παιχνίδι δεν έχει ακόμα λογότυπο. Επιλέξτε ένα στο Λογότυπο για να το δείτε εδώ.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Έλεγχος ποια εγκατεστημένα προγράμματα οδήγησης μπορούν να εμφανίσουν το παιχνίδι…</string>
     <string name="lab_d870ae5e">Αυτό το πρόγραμμα οδήγησης δεν φορτώθηκε σε αυτή την GPU: στον έλεγχο απάντησε στη θέση του το πρόγραμμα οδήγησης του συστήματος.</string>
     <string name="lab_d8e06406">Οθόνη</string>
-    <string name="lab_d8e601e7">Ορισμένα παιχνίδια κρατούν τις αποθηκεύσεις αλλού (στον φάκελο εγκατάστασης, στο μητρώο, στο Steam Cloud). Ελέγξτε ένα αντίγραφο ασφαλείας πριν διαγράψετε οτιδήποτε.</string>
     <string name="lab_d8e621c2">Προσθήκη μονάδας δίσκου</string>
     <string name="lab_d90a905b">Γυάλινα</string>
     <string name="lab_d91754f0">Καμία καταχώριση.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Ενεργό / ανενεργό και πολλαπλασιαστής (ξεκινά ανενεργό σε κάθε εκκίνηση)</string>
     <string name="lab_ece230ca">Αντιστροφή αριστερά/δεξιά</string>
     <string name="lab_eceff1aa">Και οι δύο αριθμοί πρέπει να είναι ζυγοί.</string>
+    <string name="lab_ed090ce5">Κάρτα SD</string>
     <string name="lab_ed16e94d">Γράφημα CPU</string>
     <string name="lab_ed2977d0">Μωβ</string>
     <string name="lab_ed37937b">Μετρήσεις</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">Έκδοση DirectX</string>
     <string name="lab_fbd4f98b">Όνομα GPU που βλέπουν τα παιχνίδια</string>
     <string name="lab_fbf2e44f">Η ένδειξη FPS και θερμοκρασίας στην οθόνη.</string>
-    <string name="lab_fbfb437a">Το %1$s μεταβαίνει από το %2$s στο %3$s. Τα παιχνίδια, οι αποθηκεύσεις, οι συντομεύσεις και οι ρυθμίσεις διατηρούνται.</string>
     <string name="lab_fd1310b6">Κουμπί X</string>
     <string name="lab_fd5460f8">Χρώμα</string>
     <string name="lab_fdc15162">Δεν φορτώθηκε</string>

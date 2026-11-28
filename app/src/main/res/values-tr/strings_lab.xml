@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Kayıtlı seçimlerle hemen başlat. Başlatma menüsünü yeniden görmek için kapatın.</string>
     <string name="lab_0086410b">Geniş kapaklar</string>
     <string name="lab_00aad2e4">Oyun klasöründeki DLL\'leri tercih et</string>
-    <string name="lab_00d53383">Önce bir profil oluşturun (Ekranda sekmesi).</string>
     <string name="lab_00e9bd4e">Sarmalayıcı</string>
     <string name="lab_00ef3163">CPU yöneticisi ve frekans kilitleri, boş bellek, sıcaklık bekçisi (klasik Ayarlar › Performans) ve kare oluşturma için Lossless.dll içe aktarma.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Kapalı, onu İçerikler\'de gizler; konteyner ve oyun sayfalarında kalır.</string>
     <string name="lab_16a69772">Aranıyor…</string>
     <string name="lab_16c90680">Görüntü konumu</string>
+    <string name="lab_16ca79ef">Sürücü</string>
     <string name="lab_16d40373">Ses sürücüsü</string>
     <string name="lab_16ff819d">Yenileme hızı</string>
     <string name="lab_1777bbf2">Manuel</string>
     <string name="lab_177847bc">Kopyalanacak bir şey yok</string>
+    <string name="lab_1790e03b">Çevirici</string>
     <string name="lab_17a0dfae">Çevrimdışı</string>
     <string name="lab_17c41d91">Ekran görüntüsü</string>
     <string name="lab_17e8622b">SurfaceFlinger oyun karelerini doğrudan Android\'in birleştiricisine verir. Daha hızlı olabilir, ancak bazı cihazlarda siyah ekran veya yanlış renkler gösterir. Böyle olursa Vulkan veya OpenGL\'e geri dönün.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Arka plan rengi</string>
     <string name="lab_1bfc578f">Sohbet bildirimleri</string>
     <string name="lab_1bfe2edd">DXVK kare hızı sınırı</string>
+    <string name="lab_1c185435">Kütüphane kartlarının görselin üzerinde gösterdikleri</string>
     <string name="lab_1c1bbbd3">Bu oyun için özelleştirildi. Sıfırla, yeniden konteynerini izlemesini sağlar. </string>
     <string name="lab_1c205491">Kumanda: oyun kumandasını titreştirir. Cihaz: el konsolunu/telefonu titreştirir (bazı cihazlarda, örn. AYANEO, sistem bunu yine de kumandaya yönlendirir). Her ikisi / Kapalı: adından da anlaşılacağı gibi.</string>
     <string name="lab_1c33c293">Ayarlar</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">yeni konteynerler</string>
     <string name="lab_2166d8ab">Tüm uygulama verilerini yedekle veya geri yükle</string>
     <string name="lab_21e9b52f">İçerik veya sürücü seçin</string>
-    <string name="lab_21ede2b8">%1$s yüklü kalır, böylece geri dönebilirsiniz.</string>
     <string name="lab_21feab48">Düğmeleri yeniden ata ve tüm girişleri test et</string>
     <string name="lab_22270e04">Depolama görseli yolu</string>
     <string name="lab_2246a8bd">Aç/kapat</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Dokunma</string>
     <string name="lab_37ad98ec">CPU çekirdeği seçimleri program yeniden başlayana kadar geçerlidir.</string>
     <string name="lab_37b97721">Qualcomm\'un kendi sürücüsü Wayland karelerini ekrana veremez, bu yüzden ekran yerleşik bir Turnip kullanır</string>
-    <string name="lab_37c2b051">Yedek biçimi</string>
     <string name="lab_37f22874">Her diskin kendi harfi olmalı</string>
     <string name="lab_3822fc21">Kaydedildi</string>
     <string name="lab_3855543c">Dışa aktar (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan son işlem efekti (vkBasalt)</string>
     <string name="lab_51b2c294">%1$s, oyunları ve ayarlarıyla birlikte kopyalansın mı?</string>
     <string name="lab_51bac044">İptal</string>
-    <string name="lab_51e25097">%1$s yükleniyor…</string>
     <string name="lab_51effc3d">Saklandı</string>
     <string name="lab_51fdfe54">Dışa aktarıldı: %1$s</string>
     <string name="lab_52023fb7">Downloads/Winlator/Backups/Containers içinde konteyner yedeği yok.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Titreşim ve hareketle nişan.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Sol üst</string>
-    <string name="lab_58749370">%1$s artık yüklü değil, bu yüzden geri alınamaz.</string>
     <string name="lab_58a426c9">Kare oluşturma çalışırken bu oyun için kapalı. </string>
     <string name="lab_5946d9c6">Uygulama ayarını kullan (%1$s)</string>
     <string name="lab_594a913b">Eşzamansız gölgelendiriciler</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">İndir ve katmanı %1$s sürümüne güncelle</string>
     <string name="lab_59db09f5">Canlı günlük</string>
     <string name="lab_5a596cd0">Burada Kaydet\'e bastığınız anda konteynere kaydedilir, klasik düzenleyicideki gibi.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Bileşenler ekranının indirmeleri nerede aradığı.</string>
     <string name="lab_5ac7d266">VKD3D sürümü</string>
     <string name="lab_5b2be317">Seviye</string>
+    <string name="lab_5b527e70">Kart etiketleri</string>
     <string name="lab_5be6d6c1">Goldberg (çevrimdışı)</string>
     <string name="lab_5be8962f">Her ikisi</string>
     <string name="lab_5c2357bd">Kütüphane · 1 oyun</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Çalıştırma argümanları</string>
     <string name="lab_5df5834f">Proton bileşenleri</string>
     <string name="lab_5e190a08">Önce değişikliklerinizi kaydedin veya atın.</string>
+    <string name="lab_5e1c1c9a">Yalnızca ad</string>
     <string name="lab_5e4af947">Sabit 60/sn</string>
     <string name="lab_5eb87a8b">Başlat</string>
     <string name="lab_5ecf04b0">Görünüm</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Konteynere çalışma zamanları ve kitaplıklar yükleyin, Wine\'ın veya Microsoft\'un DLL\'lerini seçin.</string>
     <string name="lab_845439e4">Bir Qualcomm sürücüsünün uzantıları ancak oyun başladığında bilinir.</string>
     <string name="lab_84a0335e">Bağdaştırıcı profili</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · kaydedildi</string>
     <string name="lab_8521db60">Hızlı menü</string>
     <string name="lab_85379d71">%1$s geri yükleniyor…</string>
     <string name="lab_85486938">Günlükler ve tanılama</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Nightlies\'ta</string>
     <string name="lab_8ce1bc2a">Düğmeler</string>
     <string name="lab_8d04c8e0">Kumandalar</string>
-    <string name="lab_8d5acd32">GameHub uyumlu .zip (varsayılan)</string>
     <string name="lab_8d6a7747">Yalnızca bu oyun için ad ve başlatma seçenekleri.</string>
     <string name="lab_8dc9c516">Wayland bağdaştırıcısında PanVK ayarları: present_id, present_wait ve dynamic_rendering\'i gizler, ayrıca iki eşitleme geçici çözümü. PanVK sürücüsüyle varsayılan olarak açık.</string>
     <string name="lab_8df575ef">Vulkan ekran işleyicisi (Grafik) veya Wayland gerekir.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Açık</string>
     <string name="lab_aaf410b8">Oturum açılmadı</string>
     <string name="lab_ab00bfda">Steam oyunları</string>
-    <string name="lab_ab20a9e4">Önce katman indirilir.</string>
     <string name="lab_ab2ea144">Vulkan üzerinden DirectX 12. Yok, DirectX 12\'yi kapatır.</string>
     <string name="lab_ab612af4">Sıcaklık</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Mağazalarınız</string>
     <string name="lab_b73987a8">Sistem varsayılanı</string>
     <string name="lab_b739e60c">Titreşim</string>
-    <string name="lab_b759a7ac">Bu yedek hangi araç için?</string>
     <string name="lab_b7636944">Eşleme kapalıyken kullanılır.</string>
     <string name="lab_b7c337c7">Genişlik x yükseklik olarak yazın, örn. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12 özellik düzeyi</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Görsel seç…</string>
     <string name="lab_be45a0e0">Bulunamadı · Steam\'e bağlı değil</string>
     <string name="lab_be638831">Büyüteç, pencereler, günlükler ve çalışan programlar.</string>
-    <string name="lab_be80b01d">%1$s gizlensin mi? Varsayılan depoları geri yükle onu yeniden gösterir.</string>
-    <string name="lab_be8d2116">Önce içinde çalışan her şeyi kapatın.</string>
-    <string name="lab_be906409">Winlator\'a özgü .zip</string>
     <string name="lab_be998b7c">Her karede eşitle</string>
     <string name="lab_be9a2a59">Çift Geri, Hızlı Erişim\'i açar</string>
     <string name="lab_be9d8c7a">Başlatma seçenekleri</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput oyunları kumandayı görebilir</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Renkler</string>
+    <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">Ekle</string>
     <string name="lab_c57bb429">GPU\'yu en yüksek saat hızına kilitle</string>
     <string name="lab_c5a39a8d">XInput\'u devre dışı bırak</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Üst veya Alt, diğer yarıyı ekran kontrolleri için boş bırakır.</string>
     <string name="lab_cc9e753f">Bileşenlere göz at ve yükle</string>
     <string name="lab_cc9f0c95">Dahili depolamayı göster</string>
-    <string name="lab_ccb4b062">Önce katman indirilir (%1$s).</string>
     <string name="lab_cce939fc">Hızlı OpenGL</string>
     <string name="lab_cd871c13">Steam Deck olarak bildir (deck_emu)</string>
     <string name="lab_cdc70ec3">Video kod çözücü</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Etkinleştirme düğmesi</string>
     <string name="lab_cee114bd">Sistem</string>
     <string name="lab_cf22495d">Başlatırken GOG bulutundan otomatik indir</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Tam ekran modu</string>
     <string name="lab_cf608a0d">DirectAudio kullan</string>
     <string name="lab_cf6c6955">Bu oyunun henüz logosu yok. Burada görmek için Logo bölümünden bir tane seçin.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Yüklü sürücülerden hangilerinin oyunu gösterebileceği denetleniyor…</string>
     <string name="lab_d870ae5e">Bu sürücü bu GPU\'da yüklenmedi: denetime onun yerine sistem sürücüsü yanıt verdi.</string>
     <string name="lab_d8e06406">Ekran</string>
-    <string name="lab_d8e601e7">Bazı oyunlar kayıtlarını başka yerlerde tutar (kurulum klasörü, kayıt defteri, Steam Cloud). Bir şey silmeden önce yedeği kontrol edin.</string>
     <string name="lab_d8e621c2">Disk ekle</string>
     <string name="lab_d90a905b">Cam</string>
     <string name="lab_d91754f0">Girdi yok.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Açık / kapalı ve çarpan (her başlatmada kapalı başlar)</string>
     <string name="lab_ece230ca">Sol/sağı ters çevir</string>
     <string name="lab_eceff1aa">İki sayı da çift olmalı.</string>
+    <string name="lab_ed090ce5">SD kart</string>
     <string name="lab_ed16e94d">CPU grafiği</string>
     <string name="lab_ed2977d0">Mor</string>
     <string name="lab_ed37937b">Metrikler</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX sürümü</string>
     <string name="lab_fbd4f98b">Oyunların gördüğü GPU adı</string>
     <string name="lab_fbf2e44f">Ekrandaki FPS ve sıcaklık göstergesi.</string>
-    <string name="lab_fbfb437a">%1$s, %2$s sürümünden %3$s sürümüne geçer. Oyunlar, kayıtlar, kısayollar ve ayarlar korunur.</string>
     <string name="lab_fd1310b6">X düğmesi</string>
     <string name="lab_fd5460f8">Renk</string>
     <string name="lab_fdc15162">Yüklenmedi</string>

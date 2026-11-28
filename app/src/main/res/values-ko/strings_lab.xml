@@ -11,7 +11,6 @@
     <string name="lab_007bf585">저장된 선택으로 바로 시작합니다. 실행 메뉴를 다시 보려면 끄세요.</string>
     <string name="lab_0086410b">와이드 커버</string>
     <string name="lab_00aad2e4">게임 폴더 DLL 우선</string>
-    <string name="lab_00d53383">먼저 프로필을 만드세요 (온스크린 탭).</string>
     <string name="lab_00e9bd4e">래퍼</string>
     <string name="lab_00ef3163">CPU 거버너 및 주파수 고정, 메모리 확보, 온도 감시(Classic 설정 › 성능), 프레임 생성용 Lossless.dll 가져오기.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">끄면 콘텐츠에서 숨겨집니다. 컨테이너와 게임 설정 화면에는 계속 표시됩니다.</string>
     <string name="lab_16a69772">검색 중…</string>
     <string name="lab_16c90680">화면 위치</string>
+    <string name="lab_16ca79ef">드라이버</string>
     <string name="lab_16d40373">오디오 드라이버</string>
     <string name="lab_16ff819d">주사율</string>
     <string name="lab_1777bbf2">수동</string>
     <string name="lab_177847bc">복사할 항목 없음</string>
+    <string name="lab_1790e03b">변환기</string>
     <string name="lab_17a0dfae">오프라인</string>
     <string name="lab_17c41d91">스크린샷</string>
     <string name="lab_17e8622b">SurfaceFlinger는 게임 프레임을 Android 컴포지터에 바로 넘깁니다. 더 빠를 수 있지만 일부 기기에서는 검은 화면이나 잘못된 색이 나옵니다. 그럴 때는 Vulkan이나 OpenGL로 되돌리세요.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">배경 색상</string>
     <string name="lab_1bfc578f">채팅 알림</string>
     <string name="lab_1bfe2edd">DXVK 프레임 속도 제한</string>
+    <string name="lab_1c185435">라이브러리 카드에서 이미지 위에 표시할 항목</string>
     <string name="lab_1c1bbbd3">이 게임에 맞게 변경됨. 초기화하면 다시 컨테이너를 따릅니다. </string>
     <string name="lab_1c205491">컨트롤러: 게임패드를 진동시킵니다. 기기: 휴대용 기기/휴대폰 본체를 진동시킵니다(AYANEO 등 일부 기기에서는 시스템이 게임패드로 전달합니다). 둘 다 / 끔: 이름 그대로입니다.</string>
     <string name="lab_1c33c293">설정</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">새 컨테이너</string>
     <string name="lab_2166d8ab">모든 앱 데이터 백업 또는 복원</string>
     <string name="lab_21e9b52f">콘텐츠 또는 드라이버 선택</string>
-    <string name="lab_21ede2b8">%1$s은(는) 설치된 채로 남으므로 되돌릴 수 있습니다.</string>
     <string name="lab_21feab48">버튼 재매핑 및 모든 입력 확인</string>
     <string name="lab_22270e04">저장소 이미지 경로</string>
     <string name="lab_2246a8bd">토글</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">터치</string>
     <string name="lab_37ad98ec">CPU 코어 선택은 프로그램을 다시 시작할 때까지 유지됩니다.</string>
     <string name="lab_37b97721">Qualcomm 자체 드라이버는 Wayland 프레임을 화면에 표시할 수 없으므로 화면에는 번들된 Turnip을 사용합니다</string>
-    <string name="lab_37c2b051">백업 형식</string>
     <string name="lab_37f22874">드라이브마다 다른 문자가 필요합니다</string>
     <string name="lab_3822fc21">저장됨</string>
     <string name="lab_3855543c">내보내기 (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan 후처리 효과 (vkBasalt)</string>
     <string name="lab_51b2c294">%1$s을(를) 게임과 설정까지 복사할까요?</string>
     <string name="lab_51bac044">취소</string>
-    <string name="lab_51e25097">%1$s 설치 중…</string>
     <string name="lab_51effc3d">저장됨</string>
     <string name="lab_51fdfe54">%1$s(으)로 내보냄</string>
     <string name="lab_52023fb7">Downloads/Winlator/Backups/Containers에 컨테이너 백업이 없습니다.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">진동 및 모션 조준.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">왼쪽 위</string>
-    <string name="lab_58749370">%1$s이(가) 더 이상 설치되어 있지 않아 되돌릴 수 없습니다.</string>
     <string name="lab_58a426c9">프레임 생성 중에는 이 게임에서 꺼짐. </string>
     <string name="lab_5946d9c6">앱 설정 사용(%1$s)</string>
     <string name="lab_594a913b">비동기 셰이더</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">다운로드 후 레이어를 %1$s(으)로 업데이트</string>
     <string name="lab_59db09f5">실시간 로그</string>
     <string name="lab_5a596cd0">여기서 저장을 누르면 바로 컨테이너에 저장됩니다(Classic 편집기와 같음).</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">구성 요소 화면이 다운로드를 찾는 위치.</string>
     <string name="lab_5ac7d266">VKD3D 버전</string>
     <string name="lab_5b2be317">수준</string>
+    <string name="lab_5b527e70">카드 라벨</string>
     <string name="lab_5be6d6c1">Goldberg (오프라인)</string>
     <string name="lab_5be8962f">양쪽</string>
     <string name="lab_5c2357bd">라이브러리 · 게임 1개</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">실행 인수</string>
     <string name="lab_5df5834f">Proton 구성 요소</string>
     <string name="lab_5e190a08">먼저 변경 사항을 저장하거나 취소하세요.</string>
+    <string name="lab_5e1c1c9a">이름만</string>
     <string name="lab_5e4af947">고정 초당 60회</string>
     <string name="lab_5eb87a8b">시작</string>
     <string name="lab_5ecf04b0">보기</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">런타임과 라이브러리를 컨테이너에 설치하고, Wine 또는 Microsoft DLL을 선택합니다.</string>
     <string name="lab_845439e4">Qualcomm 드라이버의 확장 기능은 게임이 시작된 후에야 알 수 있습니다.</string>
     <string name="lab_84a0335e">어댑터 프로필</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · 저장됨</string>
     <string name="lab_8521db60">빠른 메뉴</string>
     <string name="lab_85379d71">%1$s 복원 중…</string>
     <string name="lab_85486938">로그 및 진단</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Nightlies에서</string>
     <string name="lab_8ce1bc2a">버튼</string>
     <string name="lab_8d04c8e0">컨트롤러</string>
-    <string name="lab_8d5acd32">GameHub 호환 .zip (기본값)</string>
     <string name="lab_8d6a7747">이 게임의 이름과 실행 옵션.</string>
     <string name="lab_8dc9c516">Wayland 어댑터의 PanVK 조정: present_id, present_wait, dynamic_rendering을 숨기고 두 가지 동기화 우회책을 적용합니다. PanVK 드라이버에서는 기본적으로 켜져 있습니다.</string>
     <string name="lab_8df575ef">Vulkan 화면 렌더러(그래픽) 또는 Wayland가 필요합니다.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">라이트</string>
     <string name="lab_aaf410b8">로그인 안 됨</string>
     <string name="lab_ab00bfda">Steam 게임</string>
-    <string name="lab_ab20a9e4">레이어를 먼저 다운로드합니다.</string>
     <string name="lab_ab2ea144">Vulkan을 통한 DirectX 12. \'없음\'은 DirectX 12를 끕니다.</string>
     <string name="lab_ab612af4">온도</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">내 스토어</string>
     <string name="lab_b73987a8">시스템 기본값</string>
     <string name="lab_b739e60c">진동</string>
-    <string name="lab_b759a7ac">이 백업은 어떤 도구용인가요?</string>
     <string name="lab_b7636944">맞춤이 꺼져 있을 때 사용됩니다.</string>
     <string name="lab_b7c337c7">너비 x 높이 형식으로 입력하세요(예: 1600x900).</string>
     <string name="lab_b7d4edb2">DirectX 12 기능 수준</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">이미지 선택…</string>
     <string name="lab_be45a0e0">찾지 못함 · Steam에 연결되지 않음</string>
     <string name="lab_be638831">돋보기, 창, 로그, 실행 중인 프로그램.</string>
-    <string name="lab_be80b01d">%1$s을(를) 숨길까요? 기본 리포지토리 복원으로 다시 표시할 수 있습니다.</string>
-    <string name="lab_be8d2116">먼저 그 안에서 실행 중인 것을 모두 닫으세요.</string>
-    <string name="lab_be906409">Winlator 네이티브 .zip</string>
     <string name="lab_be998b7c">매 프레임 동기화</string>
     <string name="lab_be9a2a59">뒤로 두 번 눌러 빠른 액세스 열기</string>
     <string name="lab_be9d8c7a">실행 옵션</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput 게임에서 컨트롤러 인식</string>
     <string name="lab_c50cc4b0">BGRA (일반)</string>
     <string name="lab_c512c6a9">색상</string>
+    <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">추가</string>
     <string name="lab_c57bb429">GPU를 최고 클럭으로 고정</string>
     <string name="lab_c5a39a8d">XInput 비활성화</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">위 또는 아래로 두면 나머지 절반을 화면 컨트롤용으로 비워 둡니다.</string>
     <string name="lab_cc9e753f">구성 요소 찾아보기 및 설치</string>
     <string name="lab_cc9f0c95">내부 저장소 표시</string>
-    <string name="lab_ccb4b062">레이어를 먼저 다운로드합니다(%1$s).</string>
     <string name="lab_cce939fc">빠른 OpenGL</string>
     <string name="lab_cd871c13">Steam Deck으로 보고 (deck_emu)</string>
     <string name="lab_cdc70ec3">비디오 디코더</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">활성화 버튼</string>
     <string name="lab_cee114bd">시스템</string>
     <string name="lab_cf22495d">실행 시 GOG 클라우드에서 자동 다운로드</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">전체 화면 모드</string>
     <string name="lab_cf608a0d">DirectAudio 사용</string>
     <string name="lab_cf6c6955">이 게임에는 아직 로고가 없습니다. \'로고\'에서 선택하면 여기에 표시됩니다.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">설치된 드라이버 중 게임을 표시할 수 있는 드라이버를 확인하는 중…</string>
     <string name="lab_d870ae5e">이 드라이버가 이 GPU에서 로드되지 않았습니다. 대신 시스템 드라이버가 확인에 응답했습니다.</string>
     <string name="lab_d8e06406">화면</string>
-    <string name="lab_d8e601e7">일부 게임은 세이브를 다른 곳(설치 폴더, 레지스트리, Steam 클라우드)에 보관합니다. 무엇이든 삭제하기 전에 백업을 확인하세요.</string>
     <string name="lab_d8e621c2">드라이브 추가</string>
     <string name="lab_d90a905b">유리</string>
     <string name="lab_d91754f0">항목이 없습니다.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">켜기 / 끄기와 배율(실행할 때마다 꺼진 상태로 시작)</string>
     <string name="lab_ece230ca">좌우 반전</string>
     <string name="lab_eceff1aa">두 숫자 모두 짝수여야 합니다.</string>
+    <string name="lab_ed090ce5">SD 카드</string>
     <string name="lab_ed16e94d">CPU 그래프</string>
     <string name="lab_ed2977d0">보라색</string>
     <string name="lab_ed37937b">지표</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX 버전</string>
     <string name="lab_fbd4f98b">게임에 보이는 GPU 이름</string>
     <string name="lab_fbf2e44f">화면의 FPS 및 온도 표시.</string>
-    <string name="lab_fbfb437a">%1$s이(가) %2$s에서 %3$s(으)로 바뀝니다. 게임, 세이브, 바로가기, 설정은 유지됩니다.</string>
     <string name="lab_fd1310b6">X 버튼</string>
     <string name="lab_fd5460f8">색상</string>
     <string name="lab_fdc15162">로드 안 됨</string>

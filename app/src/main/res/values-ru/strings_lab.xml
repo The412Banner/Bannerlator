@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Запускать сразу с сохранённым выбором. Выключите, чтобы снова видеть меню запуска.</string>
     <string name="lab_0086410b">Широкие обложки</string>
     <string name="lab_00aad2e4">Предпочитать DLL из папки игры</string>
-    <string name="lab_00d53383">Сначала создайте профиль (вкладка «На экране»).</string>
     <string name="lab_00e9bd4e">Обёртка</string>
     <string name="lab_00ef3163">Регулятор CPU и фиксация частот, свободная память, контроль температуры (классические настройки › Производительность) и импорт Lossless.dll для генерации кадров.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s ГБ</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">«Выкл.» скрывает его в разделе «Контент»; в окнах контейнера и игры он остаётся.</string>
     <string name="lab_16a69772">Поиск…</string>
     <string name="lab_16c90680">Положение изображения</string>
+    <string name="lab_16ca79ef">Драйвер</string>
     <string name="lab_16d40373">Аудиодрайвер</string>
     <string name="lab_16ff819d">Частота обновления</string>
     <string name="lab_1777bbf2">Вручную</string>
     <string name="lab_177847bc">Нечего копировать</string>
+    <string name="lab_1790e03b">Транслятор</string>
     <string name="lab_17a0dfae">Офлайн</string>
     <string name="lab_17c41d91">Скриншот</string>
     <string name="lab_17e8622b">SurfaceFlinger передаёт кадры игры напрямую композитору Android. Это может быть быстрее, но на некоторых устройствах даёт чёрный экран или неправильные цвета. В таком случае вернитесь к Vulkan или OpenGL.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Цвет фона</string>
     <string name="lab_1bfc578f">Уведомления чата</string>
     <string name="lab_1bfe2edd">Лимит частоты кадров DXVK</string>
+    <string name="lab_1c185435">Что показывают карточки библиотеки поверх изображения</string>
     <string name="lab_1c1bbbd3">Изменено для этой игры. Сброс снова привяжет её к контейнеру. </string>
     <string name="lab_1c205491">Контроллер: вибрирует геймпад. Устройство: вибрирует консоль/телефон (на некоторых устройствах, напр. AYANEO, система всё равно передаёт это на геймпад). Оба / Выкл.: как следует из названия.</string>
     <string name="lab_1c33c293">Настройки</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">новые контейнеры</string>
     <string name="lab_2166d8ab">Резервное копирование и восстановление всех данных приложения</string>
     <string name="lab_21e9b52f">Выберите контент или драйвер</string>
-    <string name="lab_21ede2b8">%1$s остаётся установленным, поэтому можно откатиться.</string>
     <string name="lab_21feab48">Переназначение кнопок и проверка ввода</string>
     <string name="lab_22270e04">Путь к образу хранилища</string>
     <string name="lab_2246a8bd">Переключение</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Сенсорный ввод</string>
     <string name="lab_37ad98ec">Выбор ядер CPU действует до перезапуска программы.</string>
     <string name="lab_37b97721">Собственный драйвер Qualcomm не может выводить кадры Wayland на экран, поэтому для экрана используется встроенный Turnip</string>
-    <string name="lab_37c2b051">Формат копии</string>
     <string name="lab_37f22874">У каждого диска должна быть своя буква</string>
     <string name="lab_3822fc21">Сохранено</string>
     <string name="lab_3855543c">Экспорт (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Постэффект Vulkan (vkBasalt)</string>
     <string name="lab_51b2c294">Создать копию %1$s с играми и настройками?</string>
     <string name="lab_51bac044">Отмена</string>
-    <string name="lab_51e25097">Установка %1$s…</string>
     <string name="lab_51effc3d">Сохранено</string>
     <string name="lab_51fdfe54">Экспортировано в %1$s</string>
     <string name="lab_52023fb7">Нет резервных копий контейнеров в Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Вибрация и гироприцел.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Сверху слева</string>
-    <string name="lab_58749370">%1$s больше не установлен, поэтому откат невозможен.</string>
     <string name="lab_58a426c9">Выключено для этой игры, пока работает генерация кадров. </string>
     <string name="lab_5946d9c6">Как в приложении (%1$s)</string>
     <string name="lab_594a913b">Асинхронные шейдеры</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Скачать и обновить слой до %1$s</string>
     <string name="lab_59db09f5">Журнал в реальном времени</string>
     <string name="lab_5a596cd0">Сохраняется в контейнер, как только вы нажмёте здесь «Сохранить», как в классическом редакторе.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Где экран «Компоненты» ищет загрузки.</string>
     <string name="lab_5ac7d266">Версия VKD3D</string>
     <string name="lab_5b2be317">Уровень</string>
+    <string name="lab_5b527e70">Подписи карточек</string>
     <string name="lab_5be6d6c1">Goldberg (офлайн)</string>
     <string name="lab_5be8962f">Оба</string>
     <string name="lab_5c2357bd">Библиотека · 1 игра</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Аргументы запуска</string>
     <string name="lab_5df5834f">Компоненты Proton</string>
     <string name="lab_5e190a08">Сначала сохраните или отмените изменения.</string>
+    <string name="lab_5e1c1c9a">Только название</string>
     <string name="lab_5e4af947">Фикс. 60/с</string>
     <string name="lab_5eb87a8b">Запустить</string>
     <string name="lab_5ecf04b0">Вид</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Установка сред выполнения и библиотек в контейнер и выбор DLL от Wine или Microsoft.</string>
     <string name="lab_845439e4">Расширения драйвера Qualcomm становятся известны только после запуска игры.</string>
     <string name="lab_84a0335e">Профиль адаптера</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f МБ · сохранено</string>
     <string name="lab_8521db60">Быстрое меню</string>
     <string name="lab_85379d71">Восстановление %1$s…</string>
     <string name="lab_85486938">Журналы и диагностика</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">В Nightlies</string>
     <string name="lab_8ce1bc2a">Кнопки</string>
     <string name="lab_8d04c8e0">Контроллеры</string>
-    <string name="lab_8d5acd32">.zip, совместимый с GameHub (по умолчанию)</string>
     <string name="lab_8d6a7747">Название и параметры запуска только для этой игры.</string>
     <string name="lab_8dc9c516">Настройки PanVK в адаптере Wayland: скрывает present_id, present_wait и dynamic_rendering, плюс два обходных решения для синхронизации. Включено по умолчанию с драйвером PanVK.</string>
     <string name="lab_8df575ef">Нужен экранный рендерер Vulkan (Графика) или Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Светлый</string>
     <string name="lab_aaf410b8">Вход не выполнен</string>
     <string name="lab_ab00bfda">Игры Steam</string>
-    <string name="lab_ab20a9e4">Сначала будет скачан слой.</string>
     <string name="lab_ab2ea144">DirectX 12 через Vulkan. «Нет» отключает DirectX 12.</string>
     <string name="lab_ab612af4">Темп.</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Ваши магазины</string>
     <string name="lab_b73987a8">Как в системе</string>
     <string name="lab_b739e60c">Вибрация</string>
-    <string name="lab_b759a7ac">Для какого инструмента эта копия?</string>
     <string name="lab_b7636944">Используется, когда подстройка выключена.</string>
     <string name="lab_b7c337c7">Введите в виде ширина x высота, напр. 1600x900.</string>
     <string name="lab_b7d4edb2">Уровень функций DirectX 12</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Выбрать изображение…</string>
     <string name="lab_be45a0e0">Не найдено · нет привязки к Steam</string>
     <string name="lab_be638831">Лупа, окна, журналы и запущенные программы.</string>
-    <string name="lab_be80b01d">Скрыть %1$s? «Восстановить репозитории по умолчанию» снова покажет его.</string>
-    <string name="lab_be8d2116">Сначала закройте всё, что в нём запущено.</string>
-    <string name="lab_be906409">.zip в формате Winlator</string>
     <string name="lab_be998b7c">Синхронизация каждого кадра</string>
     <string name="lab_be9a2a59">Двойное «Назад» открывает быстрый доступ</string>
     <string name="lab_be9d8c7a">Параметры запуска</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">Игры с DirectInput видят контроллер</string>
     <string name="lab_c50cc4b0">BGRA (обычный)</string>
     <string name="lab_c512c6a9">Цвета</string>
+    <string name="lab_c54a3a55">%1$d из %2$d</string>
     <string name="lab_c5573507">Добавить</string>
     <string name="lab_c57bb429">Зафиксировать GPU на максимальной частоте</string>
     <string name="lab_c5a39a8d">Отключить XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">«Сверху» или «Снизу» оставляет другую половину свободной для экранного управления.</string>
     <string name="lab_cc9e753f">Обзор и установка компонентов</string>
     <string name="lab_cc9f0c95">Показывать внутреннюю память</string>
-    <string name="lab_ccb4b062">Сначала будет скачан слой (%1$s).</string>
     <string name="lab_cce939fc">Быстрый OpenGL</string>
     <string name="lab_cd871c13">Выдавать себя за Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">Видеодекодер</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Кнопка активации</string>
     <string name="lab_cee114bd">Системные</string>
     <string name="lab_cf22495d">Автозагрузка из облака GOG при запуске</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Полноэкранный режим</string>
     <string name="lab_cf608a0d">Использовать DirectAudio</string>
     <string name="lab_cf6c6955">У этой игры пока нет логотипа. Выберите его в разделе «Логотип», чтобы увидеть здесь.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Проверка, какие установленные драйверы могут показать игру…</string>
     <string name="lab_d870ae5e">Этот драйвер не загрузился на этом GPU: вместо него на проверку ответил системный драйвер.</string>
     <string name="lab_d8e06406">Экран</string>
-    <string name="lab_d8e601e7">Некоторые игры хранят сохранения в других местах (папка установки, реестр, Steam Cloud). Проверьте копию, прежде чем что-либо удалять.</string>
     <string name="lab_d8e621c2">Добавить диск</string>
     <string name="lab_d90a905b">Стеклянные</string>
     <string name="lab_d91754f0">Нет записи.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Вкл./выкл. и множитель (при каждом запуске выключено)</string>
     <string name="lab_ece230ca">Инверсия влево/вправо</string>
     <string name="lab_eceff1aa">Оба числа должны быть чётными.</string>
+    <string name="lab_ed090ce5">SD-карта</string>
     <string name="lab_ed16e94d">График CPU</string>
     <string name="lab_ed2977d0">Фиолетовый</string>
     <string name="lab_ed37937b">Показатели</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">Версия DirectX</string>
     <string name="lab_fbd4f98b">Имя GPU, видимое играм</string>
     <string name="lab_fbf2e44f">Показ FPS и температуры на экране.</string>
-    <string name="lab_fbfb437a">%1$s переходит с %2$s на %3$s. Игры, сохранения, ярлыки и настройки сохраняются.</string>
     <string name="lab_fd1310b6">Кнопка X</string>
     <string name="lab_fd5460f8">Цвет</string>
     <string name="lab_fdc15162">Не загружен</string>

@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Pornește imediat cu alegerile salvate. Dezactivează ca să vezi din nou meniul de lansare.</string>
     <string name="lab_0086410b">Coperți late</string>
     <string name="lab_00aad2e4">Preferă DLL-urile din folderul jocului</string>
-    <string name="lab_00d53383">Creează mai întâi un profil (fila Pe ecran).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">Guvernatorul CPU și blocarea frecvențelor, memoria liberă, supravegherea temperaturii (setările Classic › Performanță) și importul Lossless.dll pentru generarea de cadre.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Dezactivat îl ascunde în Conținut; paginile containerului și ale jocului îl păstrează.</string>
     <string name="lab_16a69772">Se caută…</string>
     <string name="lab_16c90680">Poziția imaginii</string>
+    <string name="lab_16ca79ef">Driver</string>
     <string name="lab_16d40373">Driver audio</string>
     <string name="lab_16ff819d">Rată de reîmprospătare</string>
     <string name="lab_1777bbf2">Manual</string>
     <string name="lab_177847bc">Nimic de copiat</string>
+    <string name="lab_1790e03b">Translator</string>
     <string name="lab_17a0dfae">Offline</string>
     <string name="lab_17c41d91">Captură de ecran</string>
     <string name="lab_17e8622b">SurfaceFlinger trimite cadrele jocului direct compozitorului Android. Poate fi mai rapid, dar pe unele dispozitive afișează un ecran negru sau culori greșite. Dacă se întâmplă asta, revino la Vulkan sau OpenGL.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Culoare de fundal</string>
     <string name="lab_1bfc578f">Notificări de chat</string>
     <string name="lab_1bfe2edd">Limită cadre DXVK</string>
+    <string name="lab_1c185435">Ce afișează cardurile bibliotecii peste imagine</string>
     <string name="lab_1c1bbbd3">Personalizat pentru acest joc. Resetarea îl face să urmeze din nou containerul. </string>
     <string name="lab_1c205491">Controller: vibrează gamepadul. Dispozitiv: vibrează consola portabilă/telefonul (pe unele dispozitive, de ex. AYANEO, sistemul trimite oricum vibrația la gamepad). Ambele / Dezactivat: după cum spune numele.</string>
     <string name="lab_1c33c293">Setări</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">containerele noi</string>
     <string name="lab_2166d8ab">Fă backup sau restaurează toate datele aplicației</string>
     <string name="lab_21e9b52f">Selectează conținut sau driver</string>
-    <string name="lab_21ede2b8">%1$s rămâne instalat, deci poți reveni.</string>
     <string name="lab_21feab48">Remapează butoanele și verifică fiecare intrare</string>
     <string name="lab_22270e04">Cale imagine de stocare</string>
     <string name="lab_2246a8bd">Comutare</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Atingere</string>
     <string name="lab_37ad98ec">Nucleele CPU alese rămân valabile până la repornirea programului.</string>
     <string name="lab_37b97721">Driverul propriu Qualcomm nu poate afișa cadrele Wayland pe ecran, așa că ecranul folosește un Turnip inclus</string>
-    <string name="lab_37c2b051">Formatul backupului</string>
     <string name="lab_37f22874">Fiecare unitate are nevoie de propria literă</string>
     <string name="lab_3822fc21">Salvat</string>
     <string name="lab_3855543c">Exportă (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Post-efect Vulkan (vkBasalt)</string>
     <string name="lab_51b2c294">Faci o copie a %1$s, cu jocurile și setările lui?</string>
     <string name="lab_51bac044">Anulează</string>
-    <string name="lab_51e25097">Se instalează %1$s…</string>
     <string name="lab_51effc3d">Salvat</string>
     <string name="lab_51fdfe54">Exportat în %1$s</string>
     <string name="lab_52023fb7">Niciun backup de container în Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Vibrații și țintire prin mișcare.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Stânga sus</string>
-    <string name="lab_58749370">%1$s nu mai este instalat, deci nu se poate reveni.</string>
     <string name="lab_58a426c9">Dezactivat pentru acest joc cât timp rulează generarea de cadre. </string>
     <string name="lab_5946d9c6">Folosește setarea aplicației (%1$s)</string>
     <string name="lab_594a913b">Shadere asincrone</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Descarcă și actualizează stratul la %1$s</string>
     <string name="lab_59db09f5">Jurnal live</string>
     <string name="lab_5a596cd0">Salvat în container imediat ce apeși Salvează aici, ca în editorul Classic.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Unde caută ecranul Componente descărcări.</string>
     <string name="lab_5ac7d266">Versiune VKD3D</string>
     <string name="lab_5b2be317">Nivel</string>
+    <string name="lab_5b527e70">Etichete carduri</string>
     <string name="lab_5be6d6c1">Goldberg (offline)</string>
     <string name="lab_5be8962f">Ambele</string>
     <string name="lab_5c2357bd">Bibliotecă · 1 joc</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Argumente de lansare</string>
     <string name="lab_5df5834f">Componente Proton</string>
     <string name="lab_5e190a08">Salvează sau renunță mai întâi la modificări.</string>
+    <string name="lab_5e1c1c9a">Doar numele</string>
     <string name="lab_5e4af947">Fix 60/s</string>
     <string name="lab_5eb87a8b">Pornește</string>
     <string name="lab_5ecf04b0">View</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Instalează medii de execuție și biblioteci în container și alege DLL-urile Wine sau Microsoft.</string>
     <string name="lab_845439e4">Extensiile unui driver Qualcomm se cunosc doar după pornirea jocului.</string>
     <string name="lab_84a0335e">Profilul adaptorului</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · salvat</string>
     <string name="lab_8521db60">Meniu rapid</string>
     <string name="lab_85379d71">Se restaurează %1$s…</string>
     <string name="lab_85486938">Jurnale și diagnosticare</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Pe Nightlies</string>
     <string name="lab_8ce1bc2a">Butoane</string>
     <string name="lab_8d04c8e0">Controllere</string>
-    <string name="lab_8d5acd32">.zip compatibil GameHub (implicit)</string>
     <string name="lab_8d6a7747">Numele și opțiunile de lansare doar pentru acest joc.</string>
     <string name="lab_8dc9c516">Ajustări PanVK în adaptorul Wayland: ascunde present_id, present_wait și dynamic_rendering, plus două soluții de ocolire pentru sincronizare. Activat implicit cu un driver PanVK.</string>
     <string name="lab_8df575ef">Necesită rendererul de ecran Vulkan (Grafică) sau Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Luminoasă</string>
     <string name="lab_aaf410b8">Neconectat</string>
     <string name="lab_ab00bfda">Jocuri Steam</string>
-    <string name="lab_ab20a9e4">Mai întâi se descarcă stratul.</string>
     <string name="lab_ab2ea144">DirectX 12 prin Vulkan. Niciuna dezactivează DirectX 12.</string>
     <string name="lab_ab612af4">Temp.</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Magazinele tale</string>
     <string name="lab_b73987a8">Cea implicită a sistemului</string>
     <string name="lab_b739e60c">Vibrații</string>
-    <string name="lab_b759a7ac">Pentru ce instrument este acest backup?</string>
     <string name="lab_b7636944">Folosit cât potrivirea este dezactivată.</string>
     <string name="lab_b7c337c7">Scrie-o ca lățime x înălțime, de ex. 1600x900.</string>
     <string name="lab_b7d4edb2">Nivel de funcții DirectX 12</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Alege o imagine…</string>
     <string name="lab_be45a0e0">Nimic găsit · nelegat de Steam</string>
     <string name="lab_be638831">Lupă, ferestre, jurnale și programe în execuție.</string>
-    <string name="lab_be80b01d">Ascunzi %1$s? Restaurează depozitele implicite îl afișează din nou.</string>
-    <string name="lab_be8d2116">Închide mai întâi tot ce rulează în el.</string>
-    <string name="lab_be906409">.zip nativ Winlator</string>
     <string name="lab_be998b7c">Sincronizează fiecare cadru</string>
     <string name="lab_be9a2a59">Dublu Înapoi deschide Acces rapid</string>
     <string name="lab_be9d8c7a">Opțiuni de lansare</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">Jocurile DirectInput văd controllerul</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Culori</string>
+    <string name="lab_c54a3a55">%1$d din %2$d</string>
     <string name="lab_c5573507">Adaugă</string>
     <string name="lab_c57bb429">Blochează GPU-ul la frecvența maximă</string>
     <string name="lab_c5a39a8d">Dezactivează XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Sus sau Jos lasă cealaltă jumătate liberă pentru comenzile pe ecran.</string>
     <string name="lab_cc9e753f">Răsfoiește și instalează componente</string>
     <string name="lab_cc9f0c95">Afișează stocarea internă</string>
-    <string name="lab_ccb4b062">Mai întâi se descarcă stratul (%1$s).</string>
     <string name="lab_cce939fc">OpenGL rapid</string>
     <string name="lab_cd871c13">Raportează un Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">Decodor video</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Buton de activare</string>
     <string name="lab_cee114bd">Sistem</string>
     <string name="lab_cf22495d">Descarcă automat din cloud-ul GOG la lansare</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Mod ecran complet</string>
     <string name="lab_cf608a0d">Folosește DirectAudio</string>
     <string name="lab_cf6c6955">Acest joc nu are încă un logo. Alege unul la Logo ca să-l vezi aici.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Se verifică ce drivere instalate pot afișa jocul…</string>
     <string name="lab_d870ae5e">Acest driver nu s-a încărcat pe acest GPU: în locul lui a răspuns la verificare driverul de sistem.</string>
     <string name="lab_d8e06406">Ecran</string>
-    <string name="lab_d8e601e7">Unele jocuri țin salvările în altă parte (folderul de instalare, registrul, Steam Cloud). Verifică un backup înainte să ștergi ceva.</string>
     <string name="lab_d8e621c2">Adaugă o unitate</string>
     <string name="lab_d90a905b">Sticlă</string>
     <string name="lab_d91754f0">Nicio intrare.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Activat / dezactivat și multiplicator (pornește dezactivat la fiecare lansare)</string>
     <string name="lab_ece230ca">Inversează stânga/dreapta</string>
     <string name="lab_eceff1aa">Ambele numere trebuie să fie pare.</string>
+    <string name="lab_ed090ce5">Card SD</string>
     <string name="lab_ed16e94d">Grafic CPU</string>
     <string name="lab_ed2977d0">Mov</string>
     <string name="lab_ed37937b">Metrici</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">Versiune DirectX</string>
     <string name="lab_fbd4f98b">Numele GPU văzut de jocuri</string>
     <string name="lab_fbf2e44f">Afișajul FPS și al temperaturii pe ecran.</string>
-    <string name="lab_fbfb437a">%1$s trece de la %2$s la %3$s. Jocurile, salvările, scurtăturile și setările se păstrează.</string>
     <string name="lab_fd1310b6">Butonul X</string>
     <string name="lab_fd5460f8">Culoare</string>
     <string name="lab_fdc15162">Neîncărcat</string>

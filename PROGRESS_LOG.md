@@ -14,6 +14,12 @@
 - CI: CI Build (artifacts only) 46181658936 dispatched 14:4x EST, headSha 46c6f331 asserted.
 - Next: CI green -> stage pubg APK -> ask before install -> FIT: DiRT Showdown exit (custom store -> "Backing up your
   saves..." under the bar), screencaps during exit; FATAL check. Merge = user word.
+- 15:0x EST CI 46181658936 GREEN x4 (pubg log: no warnings in changed files). Staged
+  /sdcard/Download/Bannerlator-exit-hint-46c6f331.apk (pubg, sha256 76ec4e46..., host == device). User: "install it
+  when ready and test it". RESUME POINT (before install + launch): FIT BL = 246eb6d9 until the install; plan = pm
+  install -r, verify installed hash, launch DiRT Showdown (container 1, am start shortcut_path), wait for the game,
+  in-game menu (Back) -> Exit game tap, screencap loop during exit -> /sdcard/Download/Bannerlator-exit-hint-test/,
+  FATAL check, Termux back. No background jobs.
 
 ## 2026-11-28 — Exit screen over the game's cover art MERGED to main (--no-ff of feat/exit-screen-art, code 246eb6d9)
 - Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch

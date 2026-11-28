@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Library cards: Card labels popup (feat/card-setup-toggle, built, NOT device-tested)
+## 2026-11-28 — Library cards: Card labels popup MERGED to main (--no-ff of feat/card-setup-toggle, code afcc01ae)
 - 15:1x EST user (screenshot 15:07: cards still show the container): "make that a small popup menu for users to select
   each component or label on game cards on or off so it can be just the game art and name or all selected"; plan
   given (9 labels, All / Name only, defaults Store + SD + Container on, setup chips off); user: "yes do it with those
@@ -40,6 +40,10 @@
   row (2 taps) works; set the user's choice there: Name + Store + SD card -> row "3 of 10", Library cards = name +
   store/SD badges, no container. Final prefs card_size=m, card_labels={name,store,sd}. No FATAL, crash buffer empty.
   Shots /sdcard/Download/Bannerlator-card-labels-test/ (24 none, 25 name only, 27 settings popup, 29-30 final).
+- Merged 15:5x EST on the user's word ("merge it"): main a12bdb0f = --no-ff of feat/card-setup-toggle over 7a2518df (main
+  unmoved); app tree == tested afcc01ae (diff 0 outside PROGRESS_LOG). Backup refs/backup/20261128/main-before-card-labels
+  = 7a2518df. Main CI 46188504347 (headSha a12bdb0f) running. Also: save-message merge main CI 46183237423 (d9b1684c)
+  GREEN x4. No release. Next (user): translations on a new branch.
 
 ## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library

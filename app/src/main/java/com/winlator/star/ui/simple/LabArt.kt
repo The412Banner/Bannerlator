@@ -110,6 +110,8 @@ internal object LabArt {
     var grid by mutableStateOf(false); private set
     var cards by mutableStateOf(COVERS); private set
     var cardSize by mutableStateOf("m"); private set
+    // The game's setup (driver, DXVK ...) under the name on Library cards; off = art, name and container only.
+    var cardSetup by mutableStateOf(false); private set
 
     fun init(context: Context) {
         val p = context.getSharedPreferences("lab_art", Context.MODE_PRIVATE)
@@ -121,6 +123,7 @@ internal object LabArt {
         grid = p.getBoolean("grid", false)
         cards = p.getString("cards", COVERS)?.takeIf { v -> CARDS.any { it.first == v } } ?: COVERS
         cardSize = p.getString("card_size", "m")?.takeIf { v -> SIZES.any { it.first == v } } ?: "m"
+        cardSetup = p.getBoolean("card_setup", false)
         // Steam's published art (PICS) comes first for linked games: load its on-device mirror off the main thread, and read the
         // art again once it is there and whenever the engine refreshes it.
         val app = context.applicationContext
@@ -142,6 +145,7 @@ internal object LabArt {
     fun chooseGrid(v: Boolean) { grid = v; prefs?.edit()?.putBoolean("grid", v)?.apply() }
     fun chooseCards(v: String) { cards = v; prefs?.edit()?.putString("cards", v)?.apply() }
     fun chooseCardSize(v: String) { cardSize = v; prefs?.edit()?.putString("card_size", v)?.apply() }
+    fun chooseCardSetup(v: Boolean) { cardSetup = v; prefs?.edit()?.putBoolean("card_setup", v)?.apply() }
 
     fun label(list: List<Pair<String, String>>, v: String): String = L(list.firstOrNull { it.first == v }?.second ?: v)
 
@@ -478,11 +482,11 @@ private fun LabCardChips(chips: List<String>, ink: Color, fill: Color, modifier:
 /**
  * The game's setup for its Library card, read off the main thread: the chips Home shows (driver, DXVK, renderer,
  * frame generation, VKD3D, x86 backend — Classic's list card values), without the container the card already names.
- * None on small cards.
+ * None on small cards, or when Setup on cards is off.
  */
 @Composable
 private fun rememberCardChips(s: Shortcut): List<String> {
-    if (LabArt.cardSize == "s") return emptyList()
+    if (LabArt.cardSize == "s" || !LabArt.cardSetup) return emptyList()
     val context = androidx.compose.ui.platform.LocalContext.current
     val tick = LabArt.tick
     val chips by androidx.compose.runtime.produceState(emptyList<String>(), s.file.path, tick) {

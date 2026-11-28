@@ -331,6 +331,10 @@ internal fun SimpleAppearancePage(onBack: () -> Unit) {
             actions = LabArt.SIZES.map { (v, l) -> MenuAction(mark(L(l), v == LabArt.cardSize), { LabArt.chooseCardSize(v) }) },
         ),
         MenuEntry(
+            "cardsetup", L("Setup on cards"), L("Driver, DXVK and more under each game's name in Library"), icon = Icons.Filled.Tune,
+            toggle = LabArt.cardSetup, onA = { LabArt.chooseCardSetup(!LabArt.cardSetup) },
+        ),
+        MenuEntry(
             "orientation", L("Orientation"), L("The app's own screens; games keep theirs"), trailing = orientations.firstOrNull { it.first == orientation }?.second,
             icon = Icons.Filled.ScreenRotation,
             actions = orientations.map { (m, l) ->

@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Lab translations backlog: remaining 1695 texts in all 32 languages (feat/lab-translations-backlog, built)
+## 2026-11-28 — Lab translations backlog: remaining 1695 texts in all 32 languages MERGED to main
 - Why: user 16:0x EST "merge it when the build passes and finish the rest also" (the ~1695 texts untranslated since
   11-13); later "merge it when the build passes".
 - How: kit /root/src/dl/lab-i18n-backlog (missing.json in 4 chunks, glossary-<lang>.json from each language's existing
@@ -13,6 +13,11 @@
   language 3589 of 3589, 0 skipped; check up to date; 54240 lines added, 0 removed.
 - CI: CI Build (artifacts only) 46192036715 dispatched, headSha aef0bb20 asserted. Merge after green (backup ref first,
   && after ls-remote check). NOT device-tested (FIT in English).
+- CI 46192036715 GREEN x4 (aef0bb20). Merged 16:5x EST (user: "merge it when the build passes"): backup
+  refs/backup/20261128/main-before-lab-translations-backlog = 6885f777 created and ls-remote VERIFIED before the merge
+  (&&-chained); main 64662ee1 = --no-ff over 6885f777 (main had 2 PROGRESS_LOG commits from root-4b since the branch
+  base 8bda7e9a; auto-merged, no conflict); app tree == tested aef0bb20 (diff 0 outside PROGRESS_LOG); lab_strings.py
+  check on the merge: 3589 strings, up to date. Main CI 46192889865 (headSha 64662ee1) running. No release.
 
 ## 2026-11-28 — Game Controller Tester 3.00 in the container pattern (fix/game-controller-tester-3, CI running)
 - Why: the bundled Start-menu tester was POW Games' Game Controller Tester 2.13 NoAds (exe == GameConTest213NoAds.zip,

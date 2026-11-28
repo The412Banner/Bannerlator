@@ -10,6 +10,10 @@
   Ground 0.50 dim + vertical black gradient (top 0.35, bottom 0.45), card fill 0.90 over art (1.0 without).
   Icon-only shortcuts + container desktop = no cover = black ground as before; Linux Steam closing unchanged.
 - CI: CI Build (artifacts only) 46178394375 dispatched 13:54 EST, headSha 246eb6d9 asserted.
+- 14:0x EST CI 46178394375 GREEN x4 (pubg log: no warnings in changed files). Staged
+  /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk (pubg, sha256 c81fd9b7..., host == device). User: "install it
+  when ready" -> INSTALLED 14:03:54 EST (pm install -r Success, installed base.apk sha256 == staged). Launch test next
+  (ask the user first).
 - Next: CI green -> fastdl pubg artifact -> stage /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk + sha
   (host == device) -> ASK user before install -> FIT test: DiRT Showdown (cover) exit + container 1 desktop
   (no cover) exit, logcat FATAL check. Merge = user word (backup ref first).

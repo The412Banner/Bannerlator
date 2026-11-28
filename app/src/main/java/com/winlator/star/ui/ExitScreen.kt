@@ -49,6 +49,8 @@ private const val BLUE = NEON_BLUE
 private const val CYAN = NEON_CYAN
 
 private val Ground = Color(0xFF030307)
+// The launch screen's hint colour (PreloaderOverlay HintCyan).
+private const val HINT_CYAN = 0xFF5FE3FF.toInt()
 
 /**
  * Bar position for [elapsedMs] since the exit began. How long the Wine shutdown takes is not known, so the bar
@@ -63,10 +65,11 @@ internal fun exitProgress(elapsedMs: Long): Float {
 
 /**
  * Full-screen exit screen: the neon card centred on black, the bar filling while the session closes. With [art]
- * (the cover the launch screen showed) the card sits on that cover, dimmed.
+ * (the cover the launch screen showed) the card sits on that cover, dimmed. [hint] (save backup / cloud upload
+ * progress) is a smaller cyan line under the bar.
  */
 @Composable
-fun ExitScreen(message: String, since: Long, art: Bitmap? = null) {
+fun ExitScreen(message: String, since: Long, art: Bitmap? = null, hint: String? = null) {
     val context = LocalContext.current
     val titleFace = remember { ResourcesCompat.getFont(context, R.font.sora_extrabold) ?: Typeface.DEFAULT_BOLD }
     val textFace = remember { ResourcesCompat.getFont(context, R.font.nunito_sans_semibold) ?: Typeface.DEFAULT }
@@ -109,14 +112,16 @@ fun ExitScreen(message: String, since: Long, art: Bitmap? = null) {
         Canvas(Modifier.width(cardWidth.dp).aspectRatio(ART_W / ART_H)) {
             val u = size.width / ART_W
             val cardFill = if (artImage != null) 0.90f else 1f
-            drawIntoCanvas { drawExitArt(it.nativeCanvas, u, paint, path, titleFace, textFace, message, progress, cardFill) }
+            drawIntoCanvas {
+                drawExitArt(it.nativeCanvas, u, paint, path, titleFace, textFace, message, progress, cardFill, hint)
+            }
         }
     }
 }
 
 private fun drawExitArt(
     cv: NativeCanvas, u: Float, p: Paint, path: Path,
-    titleFace: Typeface, textFace: Typeface, message: String, progress: Float, cardFill: Float,
+    titleFace: Typeface, textFace: Typeface, message: String, progress: Float, cardFill: Float, hint: String?,
 ) {
     fun s(v: Float) = v * u
     val w = s(ART_W)
@@ -168,5 +173,24 @@ private fun drawExitArt(
     p.shader = null
     p.color = 0xFFB8F4FF.toInt()
     glow(p, s(5f), 200) { cv.drawCircle(fill.right - innerH / 2f, fill.centerY(), innerH * 0.32f, p) }
+
+    // --- Hint under the bar: shrunk to fit one line (down to 9.5 units), then cut with an ellipsis ---
+    if (!hint.isNullOrBlank()) {
+        p.color = HINT_CYAN
+        p.typeface = textFace
+        p.textAlign = Paint.Align.CENTER
+        val maxW = s(440f)
+        var size = s(12f)
+        p.textSize = size
+        while (p.measureText(hint) > maxW && size > s(9.5f)) {
+            size -= s(0.5f)
+            p.textSize = size
+        }
+        val text = if (p.measureText(hint) <= maxW) hint
+            else hint.substring(0, p.breakText(hint, true, maxW - p.measureText("…"), null)).trimEnd() + "…"
+        val hfm = p.fontMetrics
+        val hintBase = s(231f) - (hfm.ascent + hfm.descent) / 2f
+        glow(p, s(3f), 80) { cv.drawText(text, w / 2f, hintBase, p) }
+    }
     p.reset()
 }

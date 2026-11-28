@@ -5953,6 +5953,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (ubisoftDiagReportOn) com.winlator.star.store.UbisoftDiag.stopSampler();
         // Stop the session foreground service (also removes its ongoing notification).
         stopService(new Intent(this, com.winlator.star.core.GameSessionForegroundService.class));
+        // A launch hint timer still pending (exit before the game drew) would land on the exit/closing screen.
+        cancelLaunchTimers();
         if (gamescopeMode) {
             // The Linux loading watcher stops here and not only in onDestroy.
             // Left running, it rewrote this screen every half second with the session log's last startup milestone, its start hints and a clock counted from the launch.

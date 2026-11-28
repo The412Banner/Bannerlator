@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Khởi động ngay với các lựa chọn đã lưu. Tắt để thấy lại menu khởi chạy.</string>
     <string name="lab_0086410b">Ảnh bìa ngang</string>
     <string name="lab_00aad2e4">Ưu tiên DLL trong thư mục game</string>
-    <string name="lab_00d53383">Hãy tạo hồ sơ trước (tab Nút ảo).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">Khóa governor và tần số CPU, giải phóng bộ nhớ, giám sát nhiệt độ (Thiết lập Classic › Hiệu năng) và nhập Lossless.dll cho tạo khung hình.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Tắt sẽ ẩn nó trong Nội dung; bảng thiết lập container và game vẫn giữ.</string>
     <string name="lab_16a69772">Đang tìm…</string>
     <string name="lab_16c90680">Vị trí ảnh</string>
+    <string name="lab_16ca79ef">Driver</string>
     <string name="lab_16d40373">Driver âm thanh</string>
     <string name="lab_16ff819d">Tốc độ làm mới</string>
     <string name="lab_1777bbf2">Thủ công</string>
     <string name="lab_177847bc">Không có gì để sao chép</string>
+    <string name="lab_1790e03b">Trình dịch</string>
     <string name="lab_17a0dfae">Ngoại tuyến</string>
     <string name="lab_17c41d91">Ảnh chụp màn hình</string>
     <string name="lab_17e8622b">SurfaceFlinger đưa khung hình game thẳng tới compositor của Android. Có thể nhanh hơn, nhưng trên một số thiết bị sẽ ra màn hình đen hoặc sai màu. Khi đó hãy chuyển về Vulkan hoặc OpenGL.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Màu nền</string>
     <string name="lab_1bfc578f">Thông báo trò chuyện</string>
     <string name="lab_1bfe2edd">Giới hạn tốc độ khung hình DXVK</string>
+    <string name="lab_1c185435">Những gì thẻ Thư viện hiển thị trên ảnh</string>
     <string name="lab_1c1bbbd3">Tùy chỉnh cho game này. Đặt lại để theo container trở lại. </string>
     <string name="lab_1c205491">Tay cầm: rung tay cầm. Thiết bị: rung máy cầm tay/điện thoại (trên một số thiết bị như AYANEO, hệ thống vẫn chuyển rung sang tay cầm). Cả hai / Tắt: đúng như tên gọi.</string>
     <string name="lab_1c33c293">Thiết lập</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">container mới</string>
     <string name="lab_2166d8ab">Sao lưu hoặc khôi phục toàn bộ dữ liệu ứng dụng</string>
     <string name="lab_21e9b52f">Chọn nội dung hoặc driver</string>
-    <string name="lab_21ede2b8">%1$s vẫn được cài, nên bạn có thể quay lại.</string>
     <string name="lab_21feab48">Gán lại nút và kiểm tra mọi đầu vào</string>
     <string name="lab_22270e04">Đường dẫn storage image</string>
     <string name="lab_2246a8bd">Bật/tắt</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Chạm</string>
     <string name="lab_37ad98ec">Lựa chọn lõi CPU giữ nguyên đến khi chương trình khởi động lại.</string>
     <string name="lab_37b97721">Driver gốc của Qualcomm không thể đưa khung hình Wayland lên màn hình, nên màn hình dùng Turnip đi kèm</string>
-    <string name="lab_37c2b051">Định dạng sao lưu</string>
     <string name="lab_37f22874">Mỗi ổ đĩa cần một ký tự riêng</string>
     <string name="lab_3822fc21">Đã lưu</string>
     <string name="lab_3855543c">Xuất (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Hiệu ứng hậu kỳ Vulkan (vkBasalt)</string>
     <string name="lab_51b2c294">Tạo bản sao của %1$s, kèm game và thiết lập?</string>
     <string name="lab_51bac044">Hủy</string>
-    <string name="lab_51e25097">Đang cài %1$s…</string>
     <string name="lab_51effc3d">Đã lưu</string>
     <string name="lab_51fdfe54">Đã xuất sang %1$s</string>
     <string name="lab_52023fb7">Không có bản sao lưu container trong Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Rung và ngắm bằng gyro.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Trên bên trái</string>
-    <string name="lab_58749370">%1$s không còn được cài, nên không thể quay lại.</string>
     <string name="lab_58a426c9">Tắt cho game này khi đang tạo khung hình. </string>
     <string name="lab_5946d9c6">Dùng thiết lập ứng dụng (%1$s)</string>
     <string name="lab_594a913b">Shader bất đồng bộ</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Tải xuống và cập nhật lớp lên %1$s</string>
     <string name="lab_59db09f5">Log trực tiếp</string>
     <string name="lab_5a596cd0">Được lưu vào container ngay khi bạn bấm Lưu ở đây, như trong trình sửa Classic.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Nơi màn hình Thành phần tìm bản tải xuống.</string>
     <string name="lab_5ac7d266">Phiên bản VKD3D</string>
     <string name="lab_5b2be317">Mức</string>
+    <string name="lab_5b527e70">Nhãn thẻ</string>
     <string name="lab_5be6d6c1">Goldberg (ngoại tuyến)</string>
     <string name="lab_5be8962f">Cả hai</string>
     <string name="lab_5c2357bd">Thư viện · 1 game</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Tham số chạy</string>
     <string name="lab_5df5834f">Thành phần Proton</string>
     <string name="lab_5e190a08">Hãy lưu hoặc hủy thay đổi trước.</string>
+    <string name="lab_5e1c1c9a">Chỉ tên</string>
     <string name="lab_5e4af947">Cố định 60/giây</string>
     <string name="lab_5eb87a8b">Bắt đầu</string>
     <string name="lab_5ecf04b0">View</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Cài runtime và thư viện vào container, và chọn DLL của Wine hay của Microsoft.</string>
     <string name="lab_845439e4">Chỉ biết được các extension của driver Qualcomm sau khi game khởi động.</string>
     <string name="lab_84a0335e">Hồ sơ adapter</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · đã lưu</string>
     <string name="lab_8521db60">Menu nhanh</string>
     <string name="lab_85379d71">Đang khôi phục %1$s…</string>
     <string name="lab_85486938">Log và chẩn đoán</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Trên Nightlies</string>
     <string name="lab_8ce1bc2a">Nút</string>
     <string name="lab_8d04c8e0">Tay cầm</string>
-    <string name="lab_8d5acd32">.zip tương thích GameHub (mặc định)</string>
     <string name="lab_8d6a7747">Tên và tùy chọn khởi chạy cho riêng game này.</string>
     <string name="lab_8dc9c516">Tinh chỉnh PanVK trong adapter Wayland: ẩn present_id, present_wait và dynamic_rendering, kèm hai cách khắc phục đồng bộ. Bật theo mặc định với driver PanVK.</string>
     <string name="lab_8df575ef">Cần Renderer màn hình Vulkan (Đồ họa) hoặc Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Sáng</string>
     <string name="lab_aaf410b8">Chưa đăng nhập</string>
     <string name="lab_ab00bfda">Game Steam</string>
-    <string name="lab_ab20a9e4">Lớp sẽ được tải xuống trước.</string>
     <string name="lab_ab2ea144">DirectX 12 qua Vulkan. Không sẽ tắt DirectX 12.</string>
     <string name="lab_ab612af4">Nhiệt độ</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Cửa hàng của bạn</string>
     <string name="lab_b73987a8">Theo hệ thống</string>
     <string name="lab_b739e60c">Rung</string>
-    <string name="lab_b759a7ac">Bản sao lưu này dành cho công cụ nào?</string>
     <string name="lab_b7636944">Dùng khi tắt khớp tần số.</string>
     <string name="lab_b7c337c7">Nhập dạng rộng x cao, ví dụ 1600x900.</string>
     <string name="lab_b7d4edb2">Cấp tính năng DirectX 12</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Chọn ảnh…</string>
     <string name="lab_be45a0e0">Không tìm thấy · chưa liên kết với Steam</string>
     <string name="lab_be638831">Kính lúp, cửa sổ, log và chương trình đang chạy.</string>
-    <string name="lab_be80b01d">Ẩn %1$s? Khôi phục kho mặc định sẽ hiện lại kho này.</string>
-    <string name="lab_be8d2116">Hãy đóng mọi thứ đang chạy trong đó trước.</string>
-    <string name="lab_be906409">.zip gốc của Winlator</string>
     <string name="lab_be998b7c">Đồng bộ mỗi khung hình</string>
     <string name="lab_be9a2a59">Nhấn Back hai lần mở Quick Access</string>
     <string name="lab_be9d8c7a">Tùy chọn khởi chạy</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">Game DirectInput nhận được tay cầm</string>
     <string name="lab_c50cc4b0">BGRA (bình thường)</string>
     <string name="lab_c512c6a9">Màu sắc</string>
+    <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">Thêm</string>
     <string name="lab_c57bb429">Khóa GPU ở xung nhịp cao nhất</string>
     <string name="lab_c5a39a8d">Tắt XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Trên hoặc Dưới để nửa còn lại trống cho điều khiển trên màn hình.</string>
     <string name="lab_cc9e753f">Duyệt và cài thành phần</string>
     <string name="lab_cc9f0c95">Hiện bộ nhớ trong</string>
-    <string name="lab_ccb4b062">Lớp sẽ được tải xuống trước (%1$s).</string>
     <string name="lab_cce939fc">OpenGL nhanh</string>
     <string name="lab_cd871c13">Báo là Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">Bộ giải mã video</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Nút kích hoạt</string>
     <string name="lab_cee114bd">Hệ thống</string>
     <string name="lab_cf22495d">Tự tải từ đám mây GOG khi khởi chạy</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Chế độ toàn màn hình</string>
     <string name="lab_cf608a0d">Dùng DirectAudio</string>
     <string name="lab_cf6c6955">Game này chưa có logo. Chọn logo trong mục Logo để xem ở đây.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Đang kiểm tra driver đã cài nào có thể hiển thị game…</string>
     <string name="lab_d870ae5e">Driver này không nạp được trên GPU này: driver hệ thống đã trả lời kiểm tra thay nó.</string>
     <string name="lab_d8e06406">Màn hình</string>
-    <string name="lab_d8e601e7">Một số game lưu ở nơi khác (thư mục cài đặt, registry, Steam Cloud). Hãy kiểm tra bản sao lưu trước khi xóa bất cứ thứ gì.</string>
     <string name="lab_d8e621c2">Thêm ổ đĩa</string>
     <string name="lab_d90a905b">Kính</string>
     <string name="lab_d91754f0">Không có mục nào.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Bật / tắt và hệ số nhân (bắt đầu ở trạng thái tắt mỗi lần khởi chạy)</string>
     <string name="lab_ece230ca">Đảo trái/phải</string>
     <string name="lab_eceff1aa">Cả hai số phải là số chẵn.</string>
+    <string name="lab_ed090ce5">Thẻ SD</string>
     <string name="lab_ed16e94d">Biểu đồ CPU</string>
     <string name="lab_ed2977d0">Tím</string>
     <string name="lab_ed37937b">Chỉ số</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">Phiên bản DirectX</string>
     <string name="lab_fbd4f98b">Tên GPU mà game thấy</string>
     <string name="lab_fbf2e44f">Chỉ số FPS và nhiệt độ trên màn hình.</string>
-    <string name="lab_fbfb437a">%1$s chuyển từ %2$s sang %3$s. Game, bản lưu, lối tắt và thiết lập được giữ nguyên.</string>
     <string name="lab_fd1310b6">Nút X</string>
     <string name="lab_fd5460f8">Màu</string>
     <string name="lab_fdc15162">Chưa nạp</string>

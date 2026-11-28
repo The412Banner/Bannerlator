@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Starta direkt med de sparade valen. Stäng av för att se startmenyn igen.</string>
     <string name="lab_0086410b">Breda omslag</string>
     <string name="lab_00aad2e4">Föredra DLL-filer i spelmappen</string>
-    <string name="lab_00d53383">Skapa en profil först (fliken På skärmen).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">CPU-regulator och frekvenslås, ledigt minne, temperaturvakten (klassiska Inställningar › Prestanda) och import av Lossless.dll för bildgenerering.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Av döljer den i Innehåll; container- och spelbladen behåller den.</string>
     <string name="lab_16a69772">Söker…</string>
     <string name="lab_16c90680">Bildens position</string>
+    <string name="lab_16ca79ef">Drivrutin</string>
     <string name="lab_16d40373">Ljuddrivrutin</string>
     <string name="lab_16ff819d">Uppdateringsfrekvens</string>
     <string name="lab_1777bbf2">Manuell</string>
     <string name="lab_177847bc">Inget att kopiera</string>
+    <string name="lab_1790e03b">Översättare</string>
     <string name="lab_17a0dfae">Offline</string>
     <string name="lab_17c41d91">Skärmbild</string>
     <string name="lab_17e8622b">SurfaceFlinger lämnar spelets bildrutor direkt till Androids kompositor. Det kan vara snabbare, men på vissa enheter visas en svart skärm eller fel färger. Byt tillbaka till Vulkan eller OpenGL om det händer.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Bakgrundsfärg</string>
     <string name="lab_1bfc578f">Chattaviseringar</string>
     <string name="lab_1bfe2edd">DXVK-bildfrekvenstak</string>
+    <string name="lab_1c185435">Vad bibliotekskorten visar ovanpå bilden</string>
     <string name="lab_1c1bbbd3">Anpassad för detta spel. Återställ gör att den följer sin container igen. </string>
     <string name="lab_1c205491">Handkontroll: vibrerar handkontrollen. Enhet: vibrerar den handhållna enheten/telefonen (på vissa enheter, t.ex. AYANEO, skickar systemet ändå detta till handkontrollen). Båda / Av: som namnen säger.</string>
     <string name="lab_1c33c293">Inställningar</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">nya containrar</string>
     <string name="lab_2166d8ab">Säkerhetskopiera eller återställ all appdata</string>
     <string name="lab_21e9b52f">Välj innehåll eller drivrutin</string>
-    <string name="lab_21ede2b8">%1$s förblir installerad, så du kan återgå.</string>
     <string name="lab_21feab48">Mappa om knappar och kontrollera varje inmatning</string>
     <string name="lab_22270e04">Storage image-väg</string>
     <string name="lab_2246a8bd">Växla</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Pekskärm</string>
     <string name="lab_37ad98ec">Val av CPU-kärnor gäller tills programmet startas om.</string>
     <string name="lab_37b97721">Qualcomms egen drivrutin kan inte visa Wayland-bildrutor på skärmen, så skärmen använder en medföljande Turnip</string>
-    <string name="lab_37c2b051">Säkerhetskopieformat</string>
     <string name="lab_37f22874">Varje enhet behöver en egen bokstav</string>
     <string name="lab_3822fc21">Sparad</string>
     <string name="lab_3855543c">Exportera (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan-efterbehandlingseffekt (vkBasalt)</string>
     <string name="lab_51b2c294">Skapa en kopia av %1$s, med dess spel och inställningar?</string>
     <string name="lab_51bac044">Avbryt</string>
-    <string name="lab_51e25097">Installerar %1$s…</string>
     <string name="lab_51effc3d">Sparad</string>
     <string name="lab_51fdfe54">Exporterad till %1$s</string>
     <string name="lab_52023fb7">Inga containersäkerhetskopior i Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Vibration och rörelsesikte.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Uppe till vänster</string>
-    <string name="lab_58749370">%1$s är inte längre installerad, så det går inte att återgå.</string>
     <string name="lab_58a426c9">Av för detta spel medan bildgenerering körs. </string>
     <string name="lab_5946d9c6">Använd appens inställning (%1$s)</string>
     <string name="lab_594a913b">Asynkrona shaders</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Ladda ned och uppdatera lagret till %1$s</string>
     <string name="lab_59db09f5">Livelogg</string>
     <string name="lab_5a596cd0">Sparas i containern så fort du trycker på Spara här, som i den klassiska redigeraren.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Var skärmen Komponenter letar efter nedladdningar.</string>
     <string name="lab_5ac7d266">VKD3D-version</string>
     <string name="lab_5b2be317">Nivå</string>
+    <string name="lab_5b527e70">Kortetiketter</string>
     <string name="lab_5be6d6c1">Goldberg (offline)</string>
     <string name="lab_5be8962f">Båda</string>
     <string name="lab_5c2357bd">Bibliotek · 1 spel</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Startargument</string>
     <string name="lab_5df5834f">Proton-komponenter</string>
     <string name="lab_5e190a08">Spara eller ignorera dina ändringar först.</string>
+    <string name="lab_5e1c1c9a">Bara namn</string>
     <string name="lab_5e4af947">Fast 60/s</string>
     <string name="lab_5eb87a8b">Starta</string>
     <string name="lab_5ecf04b0">Visa</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Installera körmiljöer och bibliotek i containern, och välj Wines eller Microsofts DLL:er.</string>
     <string name="lab_845439e4">En Qualcomm-drivrutins tillägg är kända först när spelet startar.</string>
     <string name="lab_84a0335e">Adapterprofil</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · sparad</string>
     <string name="lab_8521db60">Snabbmeny</string>
     <string name="lab_85379d71">Återställer %1$s…</string>
     <string name="lab_85486938">Loggar och diagnostik</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">På Nightlies</string>
     <string name="lab_8ce1bc2a">Knappar</string>
     <string name="lab_8d04c8e0">Handkontroller</string>
-    <string name="lab_8d5acd32">GameHub-kompatibel .zip (standard)</string>
     <string name="lab_8d6a7747">Namn och startalternativ för just detta spel.</string>
     <string name="lab_8dc9c516">PanVK-justeringar i Wayland-adaptern: döljer present_id, present_wait och dynamic_rendering, plus två lösningar för synkronisering. På som standard med en PanVK-drivrutin.</string>
     <string name="lab_8df575ef">Kräver Vulkan-skärmrenderaren (Grafik) eller Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Ljus</string>
     <string name="lab_aaf410b8">Inte inloggad</string>
     <string name="lab_ab00bfda">Steam-spel</string>
-    <string name="lab_ab20a9e4">Lagret laddas ned först.</string>
     <string name="lab_ab2ea144">DirectX 12 via Vulkan. Ingen stänger av DirectX 12.</string>
     <string name="lab_ab612af4">Temp</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Dina butiker</string>
     <string name="lab_b73987a8">Systemstandard</string>
     <string name="lab_b739e60c">Vibration</string>
-    <string name="lab_b759a7ac">Vilket verktyg är säkerhetskopian till för?</string>
     <string name="lab_b7636944">Används när matchning är av.</string>
     <string name="lab_b7c337c7">Skriv det som bredd x höjd, t.ex. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12-funktionsnivå</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Välj bild…</string>
     <string name="lab_be45a0e0">Inget hittat · inte länkat till Steam</string>
     <string name="lab_be638831">Förstoringsglas, fönster, loggar och program som körs.</string>
-    <string name="lab_be80b01d">Dölj %1$s? Återställ standardförråd visar det igen.</string>
-    <string name="lab_be8d2116">Stäng allt som körs i den först.</string>
-    <string name="lab_be906409">Winlators egen .zip</string>
     <string name="lab_be998b7c">Synkronisera varje bildruta</string>
     <string name="lab_be9a2a59">Dubbeltryck på Bakåt öppnar Snabbåtkomst</string>
     <string name="lab_be9d8c7a">Startalternativ</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput-spel kan se handkontrollen</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Färger</string>
+    <string name="lab_c54a3a55">%1$d av %2$d</string>
     <string name="lab_c5573507">Lägg till</string>
     <string name="lab_c57bb429">Lås GPU:n på högsta klockfrekvens</string>
     <string name="lab_c5a39a8d">Inaktivera XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Överst eller Nederst håller den andra halvan fri för skärmkontroller.</string>
     <string name="lab_cc9e753f">Bläddra bland och installera komponenter</string>
     <string name="lab_cc9f0c95">Visa intern lagring</string>
-    <string name="lab_ccb4b062">Lagret laddas ned först (%1$s).</string>
     <string name="lab_cce939fc">Snabb OpenGL</string>
     <string name="lab_cd871c13">Rapportera en Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">Videoavkodare</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Aktiveringsknapp</string>
     <string name="lab_cee114bd">System</string>
     <string name="lab_cf22495d">Ladda ned automatiskt från GOG-molnet vid start</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Helskärmsläge</string>
     <string name="lab_cf608a0d">Använd DirectAudio</string>
     <string name="lab_cf6c6955">Det här spelet har ingen logotyp än. Välj en under Logotyp för att se den här.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Kontrollerar vilka installerade drivrutiner som kan visa spelet…</string>
     <string name="lab_d870ae5e">Denna drivrutin lästes inte in på denna GPU: systemdrivrutinen svarade på kontrollen i stället.</string>
     <string name="lab_d8e06406">Skärm</string>
-    <string name="lab_d8e601e7">Vissa spel sparar på andra ställen (installationsmappen, registret, Steam Cloud). Kontrollera en säkerhetskopia innan du tar bort något.</string>
     <string name="lab_d8e621c2">Lägg till enhet</string>
     <string name="lab_d90a905b">Glas</string>
     <string name="lab_d91754f0">Ingen post.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">På / av och multiplikator (börjar av vid varje start)</string>
     <string name="lab_ece230ca">Invertera vänster/höger</string>
     <string name="lab_eceff1aa">Båda talen måste vara jämna.</string>
+    <string name="lab_ed090ce5">SD-kort</string>
     <string name="lab_ed16e94d">CPU-graf</string>
     <string name="lab_ed2977d0">Lila</string>
     <string name="lab_ed37937b">Mätvärden</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX-version</string>
     <string name="lab_fbd4f98b">GPU-namn som spel ser</string>
     <string name="lab_fbf2e44f">FPS- och temperaturvisningen på skärmen.</string>
-    <string name="lab_fbfb437a">%1$s flyttas från %2$s till %3$s. Spel, sparfiler, genvägar och inställningar behålls.</string>
     <string name="lab_fd1310b6">Knapp X</string>
     <string name="lab_fd5460f8">Färg</string>
     <string name="lab_fdc15162">Inte inläst</string>

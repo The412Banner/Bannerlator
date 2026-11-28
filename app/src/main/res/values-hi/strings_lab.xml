@@ -11,7 +11,6 @@
     <string name="lab_007bf585">सेव किए गए चुनाव के साथ तुरंत शुरू करें। लॉन्च मेन्यू फिर देखने के लिए बंद करें।</string>
     <string name="lab_0086410b">चौड़े कवर</string>
     <string name="lab_00aad2e4">गेम फ़ोल्डर की DLL को प्राथमिकता दें</string>
-    <string name="lab_00d53383">पहले प्रोफ़ाइल बनाएं (ऑन-स्क्रीन टैब)।</string>
     <string name="lab_00e9bd4e">रैपर</string>
     <string name="lab_00ef3163">CPU गवर्नर और फ़्रीक्वेंसी लॉक, फ़्री मेमोरी, तापमान वॉचडॉग (क्लासिक सेटिंग › परफ़ॉर्मेंस), और फ़्रेम जनरेशन के लिए Lossless.dll इंपोर्ट करना।</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">बंद करने पर यह कंटेंट में छिप जाता है; कंटेनर और गेम शीट में बना रहता है।</string>
     <string name="lab_16a69772">सर्च हो रहा है…</string>
     <string name="lab_16c90680">चित्र की स्थिति</string>
+    <string name="lab_16ca79ef">ड्राइवर</string>
     <string name="lab_16d40373">ऑडियो ड्राइवर</string>
     <string name="lab_16ff819d">रिफ्रेश रेट</string>
     <string name="lab_1777bbf2">मैनुअल</string>
     <string name="lab_177847bc">कॉपी करने को कुछ नहीं</string>
+    <string name="lab_1790e03b">ट्रांसलेटर</string>
     <string name="lab_17a0dfae">ऑफ़लाइन</string>
     <string name="lab_17c41d91">स्क्रीनशॉट</string>
     <string name="lab_17e8622b">SurfaceFlinger गेम के फ़्रेम सीधे Android के कंपोज़िटर को देता है। यह तेज़ हो सकता है, पर कुछ डिवाइस पर काली स्क्रीन या गलत रंग दिखते हैं। ऐसा हो तो Vulkan या OpenGL पर वापस जाएं।</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">बैकग्राउंड रंग</string>
     <string name="lab_1bfc578f">चैट नोटिफ़िकेशन</string>
     <string name="lab_1bfe2edd">DXVK फ़्रेम दर सीमा</string>
+    <string name="lab_1c185435">लाइब्रेरी कार्ड चित्र के ऊपर क्या दिखाते हैं</string>
     <string name="lab_1c1bbbd3">इस गेम के लिए कस्टमाइज़। रीसेट करने पर यह फिर से अपने कंटेनर के अनुसार चलेगा। </string>
     <string name="lab_1c205491">कंट्रोलर: गेमपैड वाइब्रेट होता है। डिवाइस: हैंडहेल्ड/फ़ोन वाइब्रेट होता है (कुछ डिवाइस, जैसे AYANEO, पर सिस्टम इसे फिर भी गेमपैड पर भेजता है)। दोनों / बंद: जैसा नाम है।</string>
     <string name="lab_1c33c293">सेटिंग</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">नए कंटेनर</string>
     <string name="lab_2166d8ab">सारे ऐप डेटा का बैकअप लें या रीस्टोर करें</string>
     <string name="lab_21e9b52f">कंटेंट या ड्राइवर चुनें</string>
-    <string name="lab_21ede2b8">%1$s इंस्टॉल रहेगा, इसलिए आप वापस जा सकते हैं।</string>
     <string name="lab_21feab48">बटन रीमैप करें और हर इनपुट जांचें</string>
     <string name="lab_22270e04">स्टोरेज इमेज पाथ</string>
     <string name="lab_2246a8bd">टॉगल</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">टच</string>
     <string name="lab_37ad98ec">CPU कोर के चुनाव प्रोग्राम दोबारा शुरू होने तक बने रहते हैं।</string>
     <string name="lab_37b97721">Qualcomm का अपना ड्राइवर Wayland फ़्रेम स्क्रीन पर नहीं दिखा सकता, इसलिए स्क्रीन साथ में आया Turnip इस्तेमाल करती है</string>
-    <string name="lab_37c2b051">बैकअप फ़ॉर्मैट</string>
     <string name="lab_37f22874">हर ड्राइव का अपना अक्षर होना चाहिए</string>
     <string name="lab_3822fc21">सेव हुई</string>
     <string name="lab_3855543c">निर्यात (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan पोस्ट-इफ़ेक्ट (vkBasalt)</string>
     <string name="lab_51b2c294">%1$s की कॉपी उसके गेम और सेटिंग के साथ बनाएं?</string>
     <string name="lab_51bac044">रद्द करें</string>
-    <string name="lab_51e25097">%1$s इंस्टॉल हो रहा है…</string>
     <string name="lab_51effc3d">सेव है</string>
     <string name="lab_51fdfe54">%1$s में निर्यात हुआ</string>
     <string name="lab_52023fb7">Downloads/Winlator/Backups/Containers में कोई कंटेनर बैकअप नहीं है।</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">वाइब्रेशन और मोशन एम।</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">ऊपर बाएं</string>
-    <string name="lab_58749370">%1$s अब इंस्टॉल नहीं है, इसलिए इसे वापस नहीं किया जा सकता।</string>
     <string name="lab_58a426c9">फ़्रेम जनरेशन चलने के दौरान इस गेम के लिए बंद। </string>
     <string name="lab_5946d9c6">ऐप सेटिंग इस्तेमाल करें (%1$s)</string>
     <string name="lab_594a913b">एसिंक शेडर</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">डाउनलोड करें और लेयर को %1$s पर अपडेट करें</string>
     <string name="lab_59db09f5">लाइव लॉग</string>
     <string name="lab_5a596cd0">यहां सेव दबाते ही कंटेनर में सेव हो जाता है, क्लासिक एडिटर की तरह।</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">कॉम्पोनेंट स्क्रीन डाउनलोड कहां खोजती है।</string>
     <string name="lab_5ac7d266">VKD3D संस्करण</string>
     <string name="lab_5b2be317">लेवल</string>
+    <string name="lab_5b527e70">कार्ड लेबल</string>
     <string name="lab_5be6d6c1">Goldberg (ऑफ़लाइन)</string>
     <string name="lab_5be8962f">दोनों</string>
     <string name="lab_5c2357bd">लाइब्रेरी · 1 गेम</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">लॉन्च आर्ग्युमेंट</string>
     <string name="lab_5df5834f">Proton कॉम्पोनेंट</string>
     <string name="lab_5e190a08">पहले अपने बदलाव सेव करें या छोड़ें।</string>
+    <string name="lab_5e1c1c9a">केवल नाम</string>
     <string name="lab_5e4af947">फ़िक्स्ड 60/s</string>
     <string name="lab_5eb87a8b">शुरू करें</string>
     <string name="lab_5ecf04b0">View</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">कंटेनर में रनटाइम और लाइब्रेरी इंस्टॉल करें, और Wine या Microsoft की DLL चुनें।</string>
     <string name="lab_845439e4">Qualcomm ड्राइवर के एक्सटेंशन गेम शुरू होने के बाद ही पता चलते हैं।</string>
     <string name="lab_84a0335e">एडैप्टर प्रोफ़ाइल</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · सेव हुआ</string>
     <string name="lab_8521db60">क्विक मेन्यू</string>
     <string name="lab_85379d71">%1$s रीस्टोर हो रहा है…</string>
     <string name="lab_85486938">लॉग और डायग्नोस्टिक्स</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Nightlies पर</string>
     <string name="lab_8ce1bc2a">बटन</string>
     <string name="lab_8d04c8e0">कंट्रोलर</string>
-    <string name="lab_8d5acd32">GameHub-संगत .zip (डिफ़ॉल्ट)</string>
     <string name="lab_8d6a7747">सिर्फ़ इस गेम का नाम और लॉन्च विकल्प।</string>
     <string name="lab_8dc9c516">Wayland एडैप्टर में PanVK बदलाव: present_id, present_wait और dynamic_rendering छिपाता है, साथ में सिंक के दो वर्कअराउंड। PanVK ड्राइवर के साथ डिफ़ॉल्ट रूप से चालू।</string>
     <string name="lab_8df575ef">Vulkan स्क्रीन रेंडरर (ग्राफ़िक्स) या Wayland चाहिए।</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">हल्का</string>
     <string name="lab_aaf410b8">साइन इन नहीं है</string>
     <string name="lab_ab00bfda">Steam गेम</string>
-    <string name="lab_ab20a9e4">पहले लेयर डाउनलोड होगी।</string>
     <string name="lab_ab2ea144">Vulkan के ज़रिए DirectX 12। कोई नहीं चुनने पर DirectX 12 बंद हो जाता है।</string>
     <string name="lab_ab612af4">तापमान</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">आपके स्टोर</string>
     <string name="lab_b73987a8">सिस्टम डिफ़ॉल्ट</string>
     <string name="lab_b739e60c">वाइब्रेशन</string>
-    <string name="lab_b759a7ac">यह बैकअप किस टूल के लिए है?</string>
     <string name="lab_b7636944">मिलान बंद होने पर इस्तेमाल होता है।</string>
     <string name="lab_b7c337c7">इसे चौड़ाई x ऊंचाई के रूप में लिखें, जैसे 1600x900।</string>
     <string name="lab_b7d4edb2">DirectX 12 फ़ीचर लेवल</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">इमेज चुनें…</string>
     <string name="lab_be45a0e0">कुछ नहीं मिला · Steam से लिंक नहीं</string>
     <string name="lab_be638831">मैग्निफ़ायर, विंडो, लॉग और चल रहे प्रोग्राम।</string>
-    <string name="lab_be80b01d">%1$s छिपाएं? डिफ़ॉल्ट रिपॉज़िटरी वापस लाएं से यह फिर दिखेगी।</string>
-    <string name="lab_be8d2116">पहले इसमें चल रही हर चीज़ बंद करें।</string>
-    <string name="lab_be906409">Winlator-नेटिव .zip</string>
     <string name="lab_be998b7c">हर फ़्रेम सिंक करें</string>
     <string name="lab_be9a2a59">डबल Back से क्विक एक्सेस खोलें</string>
     <string name="lab_be9d8c7a">लॉन्च विकल्प</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInput गेम कंट्रोलर देख सकते हैं</string>
     <string name="lab_c50cc4b0">BGRA (सामान्य)</string>
     <string name="lab_c512c6a9">रंग</string>
+    <string name="lab_c54a3a55">%2$d में से %1$d</string>
     <string name="lab_c5573507">जोड़ें</string>
     <string name="lab_c57bb429">GPU को उसकी सबसे ऊंची क्लॉक पर लॉक करें</string>
     <string name="lab_c5a39a8d">XInput बंद करें</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">ऊपर या नीचे चुनने पर दूसरा आधा हिस्सा ऑन-स्क्रीन कंट्रोल के लिए खाली रहता है।</string>
     <string name="lab_cc9e753f">कॉम्पोनेंट ब्राउज़ और इंस्टॉल करें</string>
     <string name="lab_cc9f0c95">इंटरनल स्टोरेज दिखाएं</string>
-    <string name="lab_ccb4b062">पहले लेयर डाउनलोड होगी (%1$s)।</string>
     <string name="lab_cce939fc">तेज़ OpenGL</string>
     <string name="lab_cd871c13">Steam Deck के रूप में रिपोर्ट करें (deck_emu)</string>
     <string name="lab_cdc70ec3">वीडियो डिकोडर</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">एक्टिवेटर बटन</string>
     <string name="lab_cee114bd">सिस्टम</string>
     <string name="lab_cf22495d">लॉन्च पर GOG क्लाउड से ऑटो-डाउनलोड</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">फ़ुलस्क्रीन मोड</string>
     <string name="lab_cf608a0d">DirectAudio इस्तेमाल करें</string>
     <string name="lab_cf6c6955">इस गेम का अभी कोई लोगो नहीं है। उसे यहां देखने के लिए लोगो में से एक चुनें।</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">जांच हो रही है कि कौन-से इंस्टॉल ड्राइवर गेम दिखा सकते हैं…</string>
     <string name="lab_d870ae5e">यह ड्राइवर इस GPU पर लोड नहीं हुआ: जांच का जवाब इसकी जगह सिस्टम ड्राइवर ने दिया।</string>
     <string name="lab_d8e06406">स्क्रीन</string>
-    <string name="lab_d8e601e7">कुछ गेम सेव कहीं और रखते हैं (इंस्टॉल फ़ोल्डर, रजिस्ट्री, Steam Cloud)। कुछ भी डिलीट करने से पहले बैकअप जांच लें।</string>
     <string name="lab_d8e621c2">ड्राइव जोड़ें</string>
     <string name="lab_d90a905b">ग्लास</string>
     <string name="lab_d91754f0">कोई एंट्री नहीं।</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">चालू / बंद और मल्टीप्लायर (हर लॉन्च पर बंद से शुरू)</string>
     <string name="lab_ece230ca">बाएं/दाएं उलटें</string>
     <string name="lab_eceff1aa">दोनों संख्याएं सम होनी चाहिए।</string>
+    <string name="lab_ed090ce5">SD कार्ड</string>
     <string name="lab_ed16e94d">CPU ग्राफ़</string>
     <string name="lab_ed2977d0">बैंगनी</string>
     <string name="lab_ed37937b">मेट्रिक्स</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX संस्करण</string>
     <string name="lab_fbd4f98b">गेम को दिखने वाला GPU नाम</string>
     <string name="lab_fbf2e44f">स्क्रीन पर FPS और तापमान रीडआउट।</string>
-    <string name="lab_fbfb437a">%1$s, %2$s से %3$s पर जाएगा। गेम, सेव, शॉर्टकट और सेटिंग बनी रहेंगी।</string>
     <string name="lab_fd1310b6">बटन X</string>
     <string name="lab_fd5460f8">रंग</string>
     <string name="lab_fdc15162">लोड नहीं हुआ</string>

@@ -11,7 +11,6 @@
     <string name="lab_007bf585">Langsung mulai dengan pilihan tersimpan. Nonaktifkan untuk melihat menu peluncuran lagi.</string>
     <string name="lab_0086410b">Sampul lebar</string>
     <string name="lab_00aad2e4">Utamakan DLL di folder game</string>
-    <string name="lab_00d53383">Buat profil dulu (tab Di layar).</string>
     <string name="lab_00e9bd4e">Wrapper</string>
     <string name="lab_00ef3163">Governor CPU dan kunci frekuensi, memori bebas, pengawas suhu (Setelan Classic › Performa), dan impor Lossless.dll untuk frame generation.</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">Nonaktif menyembunyikannya di Konten; lembar container dan game tetap menampilkannya.</string>
     <string name="lab_16a69772">Mencari…</string>
     <string name="lab_16c90680">Posisi gambar</string>
+    <string name="lab_16ca79ef">Driver</string>
     <string name="lab_16d40373">Driver Audio</string>
     <string name="lab_16ff819d">Kecepatan refresh</string>
     <string name="lab_1777bbf2">Manual</string>
     <string name="lab_177847bc">Tidak ada yang bisa disalin</string>
+    <string name="lab_1790e03b">Penerjemah</string>
     <string name="lab_17a0dfae">Offline</string>
     <string name="lab_17c41d91">Tangkapan layar</string>
     <string name="lab_17e8622b">SurfaceFlinger menyerahkan frame game langsung ke compositor Android. Bisa lebih cepat, tapi di beberapa perangkat menampilkan layar hitam atau warna yang salah. Kembali ke Vulkan atau OpenGL jika itu terjadi.</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">Warna Latar</string>
     <string name="lab_1bfc578f">Notifikasi obrolan</string>
     <string name="lab_1bfe2edd">Batas frame rate DXVK</string>
+    <string name="lab_1c185435">Apa yang ditampilkan kartu Pustaka di atas gambar</string>
     <string name="lab_1c1bbbd3">Disesuaikan untuk game ini. Setel ulang membuatnya kembali mengikuti container-nya. </string>
     <string name="lab_1c205491">Pengontrol: menggetarkan gamepad. Perangkat: menggetarkan handheld/ponsel (di beberapa perangkat, mis. AYANEO, sistem tetap mengarahkannya ke gamepad). Keduanya / Nonaktif: sesuai namanya.</string>
     <string name="lab_1c33c293">Setelan</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">container baru</string>
     <string name="lab_2166d8ab">Cadangkan atau pulihkan semua data aplikasi</string>
     <string name="lab_21e9b52f">Pilih konten atau driver</string>
-    <string name="lab_21ede2b8">%1$s tetap terinstal, jadi Anda bisa kembali.</string>
     <string name="lab_21feab48">Petakan ulang tombol dan periksa setiap input</string>
     <string name="lab_22270e04">Jalur storage image</string>
     <string name="lab_2246a8bd">Alihkan</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">Sentuhan</string>
     <string name="lab_37ad98ec">Pilihan core CPU berlaku sampai program dimulai ulang.</string>
     <string name="lab_37b97721">Driver Qualcomm sendiri tidak bisa menampilkan frame Wayland di layar, jadi layar memakai Turnip bawaan</string>
-    <string name="lab_37c2b051">Format cadangan</string>
     <string name="lab_37f22874">Setiap drive butuh huruf sendiri</string>
     <string name="lab_3822fc21">Tersimpan</string>
     <string name="lab_3855543c">Ekspor (.icpx)</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Efek pasca Vulkan (vkBasalt)</string>
     <string name="lab_51b2c294">Buat salinan %1$s, beserta game dan setelannya?</string>
     <string name="lab_51bac044">Batal</string>
-    <string name="lab_51e25097">Menginstal %1$s…</string>
     <string name="lab_51effc3d">Tersimpan</string>
     <string name="lab_51fdfe54">Diekspor ke %1$s</string>
     <string name="lab_52023fb7">Tidak ada cadangan container di Downloads/Winlator/Backups/Containers.</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">Getaran dan bidik gerak.</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">Kiri atas</string>
-    <string name="lab_58749370">%1$s sudah tidak terinstal, jadi ini tidak bisa dikembalikan.</string>
     <string name="lab_58a426c9">Nonaktif untuk game ini selama frame generation berjalan. </string>
     <string name="lab_5946d9c6">Gunakan setelan aplikasi (%1$s)</string>
     <string name="lab_594a913b">Shader async</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">Unduh dan perbarui layer ke %1$s</string>
     <string name="lab_59db09f5">Log langsung</string>
     <string name="lab_5a596cd0">Disimpan ke container begitu Anda menekan Simpan di sini, seperti di editor classic.</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">Tempat layar Komponen mencari unduhan.</string>
     <string name="lab_5ac7d266">Versi VKD3D</string>
     <string name="lab_5b2be317">Level</string>
+    <string name="lab_5b527e70">Label kartu</string>
     <string name="lab_5be6d6c1">Goldberg (offline)</string>
     <string name="lab_5be8962f">Keduanya</string>
     <string name="lab_5c2357bd">Pustaka · 1 game</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">Argumen Eksekusi</string>
     <string name="lab_5df5834f">Komponen Proton</string>
     <string name="lab_5e190a08">Simpan atau buang perubahan dulu.</string>
+    <string name="lab_5e1c1c9a">Nama saja</string>
     <string name="lab_5e4af947">Tetap 60/dtk</string>
     <string name="lab_5eb87a8b">Mulai</string>
     <string name="lab_5ecf04b0">View</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">Instal runtime dan library ke container, dan pilih DLL milik Wine atau Microsoft.</string>
     <string name="lab_845439e4">Ekstensi driver Qualcomm baru diketahui setelah game dimulai.</string>
     <string name="lab_84a0335e">Profil adapter</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · tersimpan</string>
     <string name="lab_8521db60">Menu cepat</string>
     <string name="lab_85379d71">Memulihkan %1$s…</string>
     <string name="lab_85486938">Log &amp; diagnostik</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Di Nightlies</string>
     <string name="lab_8ce1bc2a">Tombol</string>
     <string name="lab_8d04c8e0">Pengontrol</string>
-    <string name="lab_8d5acd32">.zip kompatibel GameHub (default)</string>
     <string name="lab_8d6a7747">Nama dan opsi peluncuran khusus untuk game ini.</string>
     <string name="lab_8dc9c516">Penyesuaian PanVK di adapter Wayland: menyembunyikan present_id, present_wait, dan dynamic_rendering, plus dua solusi sinkronisasi. Aktif secara default dengan driver PanVK.</string>
     <string name="lab_8df575ef">Memerlukan renderer layar Vulkan (Grafis) atau Wayland.</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">Terang</string>
     <string name="lab_aaf410b8">Belum masuk</string>
     <string name="lab_ab00bfda">Gim Steam</string>
-    <string name="lab_ab20a9e4">Layer diunduh terlebih dahulu.</string>
     <string name="lab_ab2ea144">DirectX 12 lewat Vulkan. Pilihan Tidak ada menonaktifkan DirectX 12.</string>
     <string name="lab_ab612af4">Suhu</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">Toko Anda</string>
     <string name="lab_b73987a8">Default sistem</string>
     <string name="lab_b739e60c">Getaran</string>
-    <string name="lab_b759a7ac">Cadangan ini untuk alat apa?</string>
     <string name="lab_b7636944">Dipakai saat penyamaan nonaktif.</string>
     <string name="lab_b7c337c7">Ketik sebagai lebar x tinggi, mis. 1600x900.</string>
     <string name="lab_b7d4edb2">Feature level DirectX 12</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">Pilih gambar…</string>
     <string name="lab_be45a0e0">Tidak ditemukan · tidak tertaut ke Steam</string>
     <string name="lab_be638831">Kaca pembesar, jendela, log, dan program yang berjalan.</string>
-    <string name="lab_be80b01d">Sembunyikan %1$s? Pulihkan repositori default akan menampilkannya lagi.</string>
-    <string name="lab_be8d2116">Tutup dulu semua yang berjalan di dalamnya.</string>
-    <string name="lab_be906409">.zip native Winlator</string>
     <string name="lab_be998b7c">Sinkronkan setiap frame</string>
     <string name="lab_be9a2a59">Back dua kali membuka Quick Access</string>
     <string name="lab_be9d8c7a">Opsi peluncuran</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">Game DirectInput dapat melihat pengontrol</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Warna</string>
+    <string name="lab_c54a3a55">%1$d dari %2$d</string>
     <string name="lab_c5573507">Tambah</string>
     <string name="lab_c57bb429">Kunci GPU di clock tertinggi</string>
     <string name="lab_c5a39a8d">Nonaktifkan XInput</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">Atas atau Bawah menyisakan separuh lainnya untuk kontrol di layar.</string>
     <string name="lab_cc9e753f">Telusuri &amp; instal komponen</string>
     <string name="lab_cc9f0c95">Tampilkan penyimpanan internal</string>
-    <string name="lab_ccb4b062">Layer diunduh terlebih dahulu (%1$s).</string>
     <string name="lab_cce939fc">OpenGL Cepat</string>
     <string name="lab_cd871c13">Laporkan sebagai Steam Deck (deck_emu)</string>
     <string name="lab_cdc70ec3">Dekoder video</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">Tombol Aktivasi</string>
     <string name="lab_cee114bd">Sistem</string>
     <string name="lab_cf22495d">Unduh otomatis dari cloud GOG saat diluncurkan</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">Mode Layar Penuh</string>
     <string name="lab_cf608a0d">Gunakan DirectAudio</string>
     <string name="lab_cf6c6955">Game ini belum punya logo. Pilih satu di Logo untuk melihatnya di sini.</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">Memeriksa driver terinstal yang bisa menampilkan game…</string>
     <string name="lab_d870ae5e">Driver ini tidak dimuat di GPU ini: yang menjawab pemeriksaan justru driver sistem.</string>
     <string name="lab_d8e06406">Layar</string>
-    <string name="lab_d8e601e7">Beberapa game menyimpan save di tempat lain (folder instalasi, registry, Steam Cloud). Periksa cadangan sebelum Anda menghapus apa pun.</string>
     <string name="lab_d8e621c2">Tambah drive</string>
     <string name="lab_d90a905b">Kaca</string>
     <string name="lab_d91754f0">Tidak ada entri.</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">Aktif / nonaktif dan pengali (selalu nonaktif di awal setiap peluncuran)</string>
     <string name="lab_ece230ca">Balik kiri/kanan</string>
     <string name="lab_eceff1aa">Kedua angka harus genap.</string>
+    <string name="lab_ed090ce5">Kartu SD</string>
     <string name="lab_ed16e94d">Grafik CPU</string>
     <string name="lab_ed2977d0">Ungu</string>
     <string name="lab_ed37937b">Metrik</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">Versi DirectX</string>
     <string name="lab_fbd4f98b">Nama GPU yang dilihat game</string>
     <string name="lab_fbf2e44f">Tampilan FPS dan suhu di layar.</string>
-    <string name="lab_fbfb437a">%1$s berpindah dari %2$s ke %3$s. Game, save, pintasan, dan setelan tetap ada.</string>
     <string name="lab_fd1310b6">Tombol X</string>
     <string name="lab_fd5460f8">Warna</string>
     <string name="lab_fdc15162">Tidak dimuat</string>

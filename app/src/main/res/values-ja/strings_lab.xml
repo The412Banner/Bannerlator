@@ -11,7 +11,6 @@
     <string name="lab_007bf585">保存した選択ですぐに起動します。起動メニューを再び表示するにはオフにしてください。</string>
     <string name="lab_0086410b">ワイドカバー</string>
     <string name="lab_00aad2e4">ゲームフォルダーの DLL を優先</string>
-    <string name="lab_00d53383">先にプロファイルを作成してください（オンスクリーンタブ）。</string>
     <string name="lab_00e9bd4e">ラッパー</string>
     <string name="lab_00ef3163">CPU ガバナーと周波数の固定、メモリの解放、温度監視（Classic の設定 › パフォーマンス）、フレーム生成用 Lossless.dll のインポート。</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
@@ -174,10 +173,12 @@
     <string name="lab_1689f76a">オフにするとコンテンツでは非表示になります。コンテナとゲームの設定画面には残ります。</string>
     <string name="lab_16a69772">検索中…</string>
     <string name="lab_16c90680">画面の位置</string>
+    <string name="lab_16ca79ef">ドライバー</string>
     <string name="lab_16d40373">オーディオドライバー</string>
     <string name="lab_16ff819d">リフレッシュレート</string>
     <string name="lab_1777bbf2">手動</string>
     <string name="lab_177847bc">コピーするものがありません</string>
+    <string name="lab_1790e03b">トランスレーター</string>
     <string name="lab_17a0dfae">オフライン</string>
     <string name="lab_17c41d91">スクリーンショット</string>
     <string name="lab_17e8622b">SurfaceFlinger はゲームのフレームを Android のコンポジターに直接渡します。高速になることがありますが、一部のデバイスでは画面が真っ黒になったり色がおかしくなったりします。その場合は Vulkan か OpenGL に戻してください。</string>
@@ -222,6 +223,7 @@
     <string name="lab_1bfb31a3">背景色</string>
     <string name="lab_1bfc578f">チャット通知</string>
     <string name="lab_1bfe2edd">DXVK フレームレート上限</string>
+    <string name="lab_1c185435">ライブラリのカードで画像の上に表示するもの</string>
     <string name="lab_1c1bbbd3">このゲーム用にカスタマイズ済み。リセットすると再びコンテナに従います。 </string>
     <string name="lab_1c205491">コントローラー: ゲームパッドを振動させます。デバイス: 携帯機/スマートフォン本体を振動させます（AYANEO など一部のデバイスでは、システムがゲームパッドに振り分けます）。両方 / オフ: 名前のとおりです。</string>
     <string name="lab_1c33c293">設定</string>
@@ -272,7 +274,6 @@
     <string name="lab_2149e1f2">新規コンテナ</string>
     <string name="lab_2166d8ab">すべてのアプリデータをバックアップまたは復元</string>
     <string name="lab_21e9b52f">コンテンツまたはドライバーを選択</string>
-    <string name="lab_21ede2b8">%1$sはインストールされたままなので、元に戻せます。</string>
     <string name="lab_21feab48">ボタンを再割り当てし、すべての入力を確認</string>
     <string name="lab_22270e04">ストレージイメージのパス</string>
     <string name="lab_2246a8bd">切り替え</string>
@@ -442,7 +443,6 @@
     <string name="lab_377702f6">タッチ</string>
     <string name="lab_37ad98ec">CPU コアの選択は、プログラムを再起動するまで有効です。</string>
     <string name="lab_37b97721">Qualcomm 純正ドライバーは Wayland のフレームを画面に表示できないため、画面表示には同梱の Turnip を使います</string>
-    <string name="lab_37c2b051">バックアップ形式</string>
     <string name="lab_37f22874">ドライブごとに別の文字が必要です</string>
     <string name="lab_3822fc21">保存済み</string>
     <string name="lab_3855543c">エクスポート（.icpx）</string>
@@ -638,7 +638,6 @@
     <string name="lab_51a6725d">Vulkan ポストエフェクト（vkBasalt）</string>
     <string name="lab_51b2c294">%1$sをゲームと設定ごとコピーしますか？</string>
     <string name="lab_51bac044">キャンセル</string>
-    <string name="lab_51e25097">%1$sをインストール中…</string>
     <string name="lab_51effc3d">保存済み</string>
     <string name="lab_51fdfe54">%1$sにエクスポートしました</string>
     <string name="lab_52023fb7">Downloads/Winlator/Backups/Containers にコンテナのバックアップがありません。</string>
@@ -685,7 +684,6 @@
     <string name="lab_58627009">振動とモーションエイム。</string>
     <string name="lab_586f37a0">DXVK + VKD3D</string>
     <string name="lab_587004e8">左上</string>
-    <string name="lab_58749370">%1$sはもうインストールされていないため、元に戻せません。</string>
     <string name="lab_58a426c9">フレーム生成中、このゲームではオフ。 </string>
     <string name="lab_5946d9c6">アプリの設定を使用（%1$s）</string>
     <string name="lab_594a913b">非同期シェーダー</string>
@@ -694,9 +692,11 @@
     <string name="lab_5996c8c7">ダウンロードしてレイヤーを%1$sに更新</string>
     <string name="lab_59db09f5">ライブログ</string>
     <string name="lab_5a596cd0">ここで保存を押すとすぐにコンテナに保存されます（Classic のエディターと同じ）。</string>
+    <string name="lab_5a720db4">DXVK</string>
     <string name="lab_5aa9e082">コンポーネント画面がダウンロードを探す場所。</string>
     <string name="lab_5ac7d266">VKD3D バージョン</string>
     <string name="lab_5b2be317">レベル</string>
+    <string name="lab_5b527e70">カードのラベル</string>
     <string name="lab_5be6d6c1">Goldberg（オフライン）</string>
     <string name="lab_5be8962f">両方</string>
     <string name="lab_5c2357bd">ライブラリ · 1本</string>
@@ -723,6 +723,7 @@
     <string name="lab_5de20660">実行引数</string>
     <string name="lab_5df5834f">Proton コンポーネント</string>
     <string name="lab_5e190a08">先に変更を保存または破棄してください。</string>
+    <string name="lab_5e1c1c9a">名前のみ</string>
     <string name="lab_5e4af947">固定 60回/秒</string>
     <string name="lab_5eb87a8b">開始</string>
     <string name="lab_5ecf04b0">ビュー</string>
@@ -997,7 +998,6 @@
     <string name="lab_8429d942">ランタイムやライブラリをコンテナにインストールし、Wine と Microsoft のどちらの DLL を使うかを選びます。</string>
     <string name="lab_845439e4">Qualcomm ドライバーの拡張機能は、ゲームが起動するまでわかりません。</string>
     <string name="lab_84a0335e">アダプタープロファイル</string>
-    <string name="lab_84cba1d0" formatted="false">%.1f MB · 保存済み</string>
     <string name="lab_8521db60">クイックメニュー</string>
     <string name="lab_85379d71">%1$sを復元中…</string>
     <string name="lab_85486938">ログと診断</string>
@@ -1075,7 +1075,6 @@
     <string name="lab_8cab17b3">Nightlies 上</string>
     <string name="lab_8ce1bc2a">ボタン</string>
     <string name="lab_8d04c8e0">コントローラー</string>
-    <string name="lab_8d5acd32">GameHub 互換 .zip（デフォルト）</string>
     <string name="lab_8d6a7747">このゲームの名前と起動オプション。</string>
     <string name="lab_8dc9c516">Wayland アダプターでの PanVK 向け調整: present_id、present_wait、dynamic_rendering を隠し、2 つの同期の回避策を適用します。PanVK ドライバーではデフォルトでオン。</string>
     <string name="lab_8df575ef">Vulkan 画面レンダラー（グラフィックス）または Wayland が必要です。</string>
@@ -1280,7 +1279,6 @@
     <string name="lab_aadb73f3">ライト</string>
     <string name="lab_aaf410b8">サインインしていません</string>
     <string name="lab_ab00bfda">Steam ゲーム</string>
-    <string name="lab_ab20a9e4">先にレイヤーをダウンロードします。</string>
     <string name="lab_ab2ea144">DirectX 12 を Vulkan で実行します。「なし」で DirectX 12 をオフにします。</string>
     <string name="lab_ab612af4">温度</string>
     <string name="lab_ab74f1bc">DLL</string>
@@ -1373,7 +1371,6 @@
     <string name="lab_b736f934">マイストア</string>
     <string name="lab_b73987a8">システムのデフォルト</string>
     <string name="lab_b739e60c">振動</string>
-    <string name="lab_b759a7ac">このバックアップはどのツール用ですか？</string>
     <string name="lab_b7636944">「合わせる」がオフのときに使用。</string>
     <string name="lab_b7c337c7">幅 x 高さの形式で入力してください（例: 1600x900）。</string>
     <string name="lab_b7d4edb2">DirectX 12 機能レベル</string>
@@ -1411,9 +1408,6 @@
     <string name="lab_be12d609">画像を選択…</string>
     <string name="lab_be45a0e0">見つかりません · Steam にリンクされていません</string>
     <string name="lab_be638831">拡大鏡、ウィンドウ、ログ、実行中のプログラム。</string>
-    <string name="lab_be80b01d">%1$sを非表示にしますか？「デフォルトのリポジトリを復元」で再表示できます。</string>
-    <string name="lab_be8d2116">先に、その中で実行中のものをすべて閉じてください。</string>
-    <string name="lab_be906409">Winlator ネイティブ .zip</string>
     <string name="lab_be998b7c">毎フレーム同期</string>
     <string name="lab_be9a2a59">戻るを2回押してクイックアクセスを開く</string>
     <string name="lab_be9d8c7a">起動オプション</string>
@@ -1468,6 +1462,7 @@
     <string name="lab_c4e8a148">DirectInputゲームでコントローラーを認識</string>
     <string name="lab_c50cc4b0">BGRA（通常）</string>
     <string name="lab_c512c6a9">色</string>
+    <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">追加</string>
     <string name="lab_c57bb429">GPU を最大クロックに固定</string>
     <string name="lab_c5a39a8d">XInputを無効化</string>
@@ -1528,7 +1523,6 @@
     <string name="lab_cc7362b0">上または下にすると、残り半分をオンスクリーンコントロール用に空けておけます。</string>
     <string name="lab_cc9e753f">コンポーネントを探してインストール</string>
     <string name="lab_cc9f0c95">内部ストレージを表示</string>
-    <string name="lab_ccb4b062">先にレイヤーをダウンロードします（%1$s）。</string>
     <string name="lab_cce939fc">高速 OpenGL</string>
     <string name="lab_cd871c13">Steam Deck として報告（deck_emu）</string>
     <string name="lab_cdc70ec3">動画デコーダー</string>
@@ -1548,6 +1542,7 @@
     <string name="lab_cebe4eee">有効化ボタン</string>
     <string name="lab_cee114bd">システム</string>
     <string name="lab_cf22495d">起動時に GOG クラウドから自動ダウンロード</string>
+    <string name="lab_cf2dd7ef">VKD3D</string>
     <string name="lab_cf4ce884">フルスクリーンモード</string>
     <string name="lab_cf608a0d">DirectAudio を使用</string>
     <string name="lab_cf6c6955">このゲームにはまだロゴがありません。「ロゴ」で選ぶとここに表示されます。</string>
@@ -1621,7 +1616,6 @@
     <string name="lab_d834a1cf">インストール済みのどのドライバーでゲームを表示できるか確認中…</string>
     <string name="lab_d870ae5e">このドライバーはこの GPU で読み込まれませんでした。代わりにシステムのドライバーが確認に応答しました。</string>
     <string name="lab_d8e06406">画面</string>
-    <string name="lab_d8e601e7">セーブデータを別の場所（インストールフォルダー、レジストリ、Steam クラウド）に保存するゲームもあります。何かを削除する前にバックアップを確認してください。</string>
     <string name="lab_d8e621c2">ドライブを追加</string>
     <string name="lab_d90a905b">ガラス</string>
     <string name="lab_d91754f0">エントリーがありません。</string>
@@ -1761,6 +1755,7 @@
     <string name="lab_ecd620dd">オン / オフと倍率（起動のたびにオフから開始）</string>
     <string name="lab_ece230ca">左右を反転</string>
     <string name="lab_eceff1aa">両方の数値を偶数にしてください。</string>
+    <string name="lab_ed090ce5">SDカード</string>
     <string name="lab_ed16e94d">CPU グラフ</string>
     <string name="lab_ed2977d0">パープル</string>
     <string name="lab_ed37937b">指標</string>
@@ -1879,7 +1874,6 @@
     <string name="lab_fb9ee719">DirectX バージョン</string>
     <string name="lab_fbd4f98b">ゲームから見える GPU 名</string>
     <string name="lab_fbf2e44f">画面上の FPS と温度の表示。</string>
-    <string name="lab_fbfb437a">%1$sを%2$sから%3$sに移行します。ゲーム、セーブデータ、ショートカット、設定はそのまま残ります。</string>
     <string name="lab_fd1310b6">X ボタン</string>
     <string name="lab_fd5460f8">色</string>
     <string name="lab_fdc15162">未読み込み</string>

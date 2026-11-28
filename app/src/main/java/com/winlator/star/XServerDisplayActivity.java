@@ -9091,12 +9091,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         String desktopTheme = container.getDesktopTheme();
         WineThemeManager.ThemeInfo themeInfo = new WineThemeManager.ThemeInfo(desktopTheme);
-        boolean themeChanged = !(desktopTheme+","+xServer.screenInfo).equals(container.getExtra("desktopTheme"));
+        String appliedTheme = desktopTheme+","+xServer.screenInfo+",r"+WineThemeManager.REVISION;
+        boolean themeChanged = !appliedTheme.equals(container.getExtra("desktopTheme"));
         // Also regenerate when the source wallpaper is newer than this container's cached bmp, so a
         // GLOBAL wallpaper changed while editing another container still propagates here on launch.
         if (themeChanged || WineThemeManager.wallpaperNeedsRegen(this, themeInfo, container.id)) {
             WineThemeManager.apply(this, themeInfo, xServer.screenInfo, container.id);
-            container.putExtra("desktopTheme", desktopTheme+","+xServer.screenInfo);
+            container.putExtra("desktopTheme", appliedTheme);
             containerDataChanged = true;
         }
 
@@ -16765,8 +16766,13 @@ return true;
             if (envVars.has("EXTRA_EXEC_ARGS")) {
                 args += " " + envVars.get("EXTRA_EXEC_ARGS");
                 envVars.remove("EXTRA_EXEC_ARGS"); // Remove the key after use
-            } else {
+            } else if ("1".equals(container.getExtra("openFileManager", "0"))) {
                 args += "\"wfm.exe\"";
+            } else {
+                // The container's "Open the file manager at start" is off (the default): winhandler.exe
+                // still needs a program, and starts wfm.exe when it gets none, so it gets rundll32.exe,
+                // which exits at once without a window when it has no arguments.
+                args += "\"rundll32.exe\"";
             }
         }
         // Epic Online Services (EOS) Phase 1: for Epic-origin shortcuts with EOS auth

@@ -9019,7 +9019,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     //                deleted from existing containers via removeClassicAio() (2026-10-21).
     //          "9" = AIO Graphics Test 2.3.1 (+ its CursorTest.exe) in drive_c/AIO Graphics Test v2
     //                (2026-11-24).
-    private static final String PATTERN_CONTENT_VERSION = "9";
+    //          "10" = Game Controller Tester 3.00 (POW Games) in drive_c/Game Controller Test, replacing
+    //                 2.13: same file names plus ru.loc, so nothing is left to delete (2026-11-28).
+    private static final String PATTERN_CONTENT_VERSION = "10";
 
     private void setupWineSystemFiles() {
         String appVersion = String.valueOf(AppUtils.getVersionCode(this));

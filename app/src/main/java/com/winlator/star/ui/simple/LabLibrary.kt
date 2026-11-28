@@ -88,25 +88,50 @@ internal object LabLibrary {
  * on Wayland), frame generation, VKD3D, x86 backend. Classic's list card and the launch screen read the same values
  * (buildLaunchSpec). Android games and the Linux runtime have none of these: their own summary.
  */
-internal fun labSetupChips(context: Context, s: Shortcut): List<String> {
-    val own = { setupSummary(s).split(" · ").filter { it.isNotBlank() } }
+internal fun labSetupChips(context: Context, s: Shortcut): List<String> = labSetupChipsKeyed(context, s).map { it.second }
+
+/** Key of an Android game's or the Linux runtime's own summary chips (not one Card labels entry). */
+internal const val LABEL_OWN_SETUP = "own"
+
+/** [labSetupChips] with each chip's Card labels key (LabArt.LABEL_*; [LABEL_OWN_SETUP] for an own summary). */
+internal fun labSetupChipsKeyed(context: Context, s: Shortcut): List<Pair<String, String>> {
+    val own = { setupSummary(s).split(" · ").filter { it.isNotBlank() }.map { LABEL_OWN_SETUP to it } }
     if (AndroidGames.packageOf(s) != null || LinuxShortcuts.isLinuxEntry(s)) return own()
     val spec = runCatching { buildLaunchSpec(s, context) }.getOrNull() ?: return own()
     return listOfNotNull(
-        s.container?.name?.takeIf { it.isNotBlank() },
-        spec.driverLabel.takeIf { it.isNotBlank() },
-        spec.dxvkVersion.takeIf { it.isNotBlank() }?.let { "DXVK $it" },
-        spec.rendererLabel.takeIf { it.isNotBlank() },
-        spec.frameGenLabel.takeIf { it.isNotBlank() },
-        spec.vkd3dVersion.takeIf { it.isNotBlank() }?.let { "VKD3D $it" },
-        spec.backendLabel.takeIf { it.isNotBlank() },
+        s.container?.name?.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_CONTAINER to it },
+        spec.driverLabel.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_DRIVER to it },
+        spec.dxvkVersion.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_DXVK to "DXVK $it" },
+        spec.rendererLabel.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_RENDERER to it },
+        spec.frameGenLabel.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_FRAMEGEN to it },
+        spec.vkd3dVersion.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_VKD3D to "VKD3D $it" },
+        spec.backendLabel.takeIf { it.isNotBlank() }?.let { LabArt.LABEL_BACKEND to it },
     )
 }
 
-/** The short line under a Library card's name, as Classic's grid tile has it: the container; an Xbox game not downloaded yet says so. */
+/** Card labels: which labels Library cards show (the name always does). Stays open while ticking; B closes. */
+@Composable
+internal fun LabCardLabelsSheet(onDismiss: () -> Unit) {
+    val on = LabArt.cardLabels
+    fun mark(label: String, v: Boolean) = if (v) "$label  ✓" else label
+    SimpleActionSheet(
+        L("Card labels"),
+        listOf(
+            MenuAction(mark(L("All"), LabArt.LABELS.all { it.first in on }), { LabArt.chooseLabels(LabArt.LABELS.map { it.first }.toSet()) }),
+            MenuAction(mark(L("Name only"), on.isEmpty()), { LabArt.chooseLabels(emptySet()) }),
+        ) + LabArt.LABELS.map { (k, l) -> MenuAction(mark(L(l), k in on), { LabArt.toggleLabel(k) }) },
+        onDismiss = onDismiss,
+    ) { a -> a.run() }
+}
+
+/**
+ * The short line under a Library card's name, as Classic's grid tile has it: the container (when Card labels shows it);
+ * an Xbox game not downloaded yet says so either way.
+ */
 internal fun labCardLine(s: Shortcut): String? = when {
     XboxCloudShortcuts.isNotInstalled(s) -> L("Not installed · Stream")
     AndroidGames.isAndroidEntry(s) -> null
+    !LabArt.shows(LabArt.LABEL_CONTAINER) -> null
     else -> s.container?.name?.takeIf { it.isNotBlank() }
 }
 

@@ -219,14 +219,15 @@ internal fun LabLibraryPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel
                 stores.map { v -> MenuAction(mark(LabLibrary.filterLabel(v), v == filter), { LabLibrary.chooseFilter(v) }) },
             onDismiss = { sheet = null },
         ) { a -> sheet = null; a.run() }
-        // Appearance › Library cards, Card size and Setup on cards, one press away.
+        // Appearance › Library cards, Card size and Card labels, one press away.
         "view" -> SimpleActionSheet(
             L("Library cards"),
             LabArt.CARDS.map { (v, l) -> MenuAction(mark(L(l), LabArt.cards == v), { LabArt.chooseCards(v) }) } +
                 LabArt.SIZES.map { (v, l) -> MenuAction(mark(L("Card size · %1\$s", L(l)), LabArt.cardSize == v), { LabArt.chooseCardSize(v) }) } +
-                MenuAction(mark(L("Setup on cards"), LabArt.cardSetup), { LabArt.chooseCardSetup(!LabArt.cardSetup) }),
+                MenuAction(L("Card labels"), { sheet = "labels" }),
             onDismiss = { sheet = null },
         ) { a -> sheet = null; a.run() }
+        "labels" -> LabCardLabelsSheet { sheet = null }
     }
     if (confirmRemove) {
         // As Classic's Remove selected: one question for all of them, then vm.remove for each (only the shortcuts go).

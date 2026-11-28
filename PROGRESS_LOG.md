@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-11-28 — Exit screen over the game's cover art (feat/exit-screen-art, built, NOT device-tested)
+## 2026-11-28 — Exit screen over the game's cover art MERGED to main (--no-ff of feat/exit-screen-art, code 246eb6d9)
 - Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch
   also"; plan given (same cover as the launch screen, dimmed evenly; no art = black as now); user: "yes do it".
 - Found: PreloaderState.showExit built a fresh PreloaderUi without coverArt; the activity's shortcut still holds the
@@ -23,6 +23,10 @@
   same) = DiRT cover full screen, dimmed, neon card + "Exiting..." + bar on top, readable. BL exit code 0, crash buffer
   empty, no FATAL. Shots /sdcard/Download/Bannerlator-exit-art-test/. Not tested: no-cover exit (container desktop),
   unchanged path (art null). Merge = user word.
+- Merged 14:2x EST on the user's word ("merge it"): main a8c84e5b = --no-ff of feat/exit-screen-art over ecd59468 (main
+  had not moved since the branch point); app tree == tested 246eb6d9 (diff 0 outside PROGRESS_LOG). Backup
+  refs/backup/20261128/main-before-exit-screen-art = ecd59468. Main CI 46180936804 (headSha a8c84e5b) running. No
+  release. Branch kept (delete = user word).
 - Next: CI green -> fastdl pubg artifact -> stage /sdcard/Download/Bannerlator-exit-art-246eb6d9.apk + sha
   (host == device) -> ASK user before install -> FIT test: DiRT Showdown (cover) exit + container 1 desktop
   (no cover) exit, logcat FATAL check. Merge = user word (backup ref first).

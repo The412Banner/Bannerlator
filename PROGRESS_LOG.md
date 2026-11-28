@@ -14,12 +14,19 @@
 - CI: CI Build (artifacts only) 46181658936 dispatched 14:4x EST, headSha 46c6f331 asserted.
 - Next: CI green -> stage pubg APK -> ask before install -> FIT: DiRT Showdown exit (custom store -> "Backing up your
   saves..." under the bar), screencaps during exit; FATAL check. Merge = user word.
-- 15:0x EST CI 46181658936 GREEN x4 (pubg log: no warnings in changed files). Staged
+- 14:4x EST (earlier written as "15:0x", wrong; device clock showed 14:41) CI 46181658936 GREEN x4 (pubg log: no warnings in changed files). Staged
   /sdcard/Download/Bannerlator-exit-hint-46c6f331.apk (pubg, sha256 76ec4e46..., host == device). User: "install it
   when ready and test it". RESUME POINT (before install + launch): FIT BL = 246eb6d9 until the install; plan = pm
   install -r, verify installed hash, launch DiRT Showdown (container 1, am start shortcut_path), wait for the game,
   in-game menu (Back) -> Exit game tap, screencap loop during exit -> /sdcard/Download/Bannerlator-exit-hint-test/,
   FATAL check, Termux back. No background jobs.
+- Device test (FIT, 46c6f331 installed 14:41:59 EST, installed sha256 == staged 76ec4e46): DiRT Showdown launched
+  14:42:11, title screen; in-game menu (Back) -> Exit game -> NEW to me: Bannerlator asks "Exit the game?" (in the
+  first art test the user tapped it). Brought the session back (am start, singleTask, no onNewIntent = same task) and
+  tapped Exit game 14:44:10: exit screen with DiRT cover, "Exiting..." + bar, then "Backing up your saves..." in cyan
+  under the bar (frame 5-exit-05.png, 14:44:13); BH_SAVE_SYNC auto-vault 82 files, VM exit 0, crash buffer empty, no
+  FATAL, wineserver gone. Exit took ~3 s. Shots /sdcard/Download/Bannerlator-exit-hint-test/. Not tested: Steam cloud /
+  Xbox upload messages (other games), long-message shrink/ellipsis, slow-launch timer cancel.
 
 ## 2026-11-28 — Exit screen over the game's cover art MERGED to main (--no-ff of feat/exit-screen-art, code 246eb6d9)
 - Why: user 13:4x EST: "game exit screen, can we show game art in the background if it was present on launch

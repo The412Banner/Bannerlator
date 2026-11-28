@@ -1,5 +1,21 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Dark Windows colours by default + file manager setting + AkelPad/tooltip fixes (feat/file-manager-at-start 6eb05b0b, feat/dark-container-default c22e0676 stacked on it; device-proven on FIT, NOT merged)
+- Why: user asked for "Open the file manager at start" as a setting (off by default), dark theme containers on by
+  default, and Notepad/tooltips to follow the dark theme.
+- 6eb05b0b: container setting "Open the file manager at start" (extra openFileManager, off -> rundll32 instead of
+  wfm.exe); Lab + Classic editors, SettingsRegistry windows.openFileManager.
+- 36d6d9e1: WineThemeManager.DEFAULT_DESKTOP_THEME = DARK (new containers; existing keep their theme).
+- 26ef6455: Dark writes AkelPad's Options "Colors" (AECOLORS, current line = page colour: AkelPad derives its
+  current-line colour from COLOR_HIGHLIGHT for a white page -> light bar on dark); Light removes it.
+- c22e0676: dark InfoWindow 255 -> 43 (tooltips were white text on white); WineThemeManager.REVISION = 2 stored in
+  the applied-theme key (",r2") so every container re-applies its colours once at the next launch.
+- CI: CI Build (artifacts only) 46132659160 GREEN (4 variants). Installed pubg on FIT 12:16 EST (user OK),
+  /sdcard/Download/Bannerlator-dark-default-c22e0676.apk sha256 76713914..., installed hash verified.
+- Device test 12:17-12:21 EST: container 1 launched with Light colours in user.reg + DARK container -> BL wrote dark
+  colours, InfoWindow 43, AkelPad blob, key ",r2"; no wfm window at start; AkelPad dark, tooltips dark; 0 FATAL.
+- Open/Next: merge both branches = user word (Wine win10 side lives in proton-wine staging/.../win10).
+
 ## 2026-11-27 — Session notification says "Bannerlator" instead of "Winlator" MERGED to main (fast-forward)
 - User 19:0x EST "yes change to bannerlator", 19:4x EST "merge". main was c9a5c40f2 -> fast-forward to d8e0e6c10 + this
   log. Backup ref refs/backup/20261127/main-before-notification-text.

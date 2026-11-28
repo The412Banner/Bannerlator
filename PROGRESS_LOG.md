@@ -1,5 +1,19 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Lab translations backlog: remaining 1695 texts in all 32 languages (feat/lab-translations-backlog, built)
+- Why: user 16:0x EST "merge it when the build passes and finish the rest also" (the ~1695 texts untranslated since
+  11-13); later "merge it when the build passes".
+- How: kit /root/src/dl/lab-i18n-backlog (missing.json in 4 chunks, glossary-<lang>.json from each language's existing
+  translations, BRIEF.md, validate.py); 16 background agents x 2 languages wrote out/<lang>-1..4.json (16:05-16:4x EST).
+  My checks: validate.py 32/32 (1695/1695, 0 token mismatches, 0 extra); identical-to-English entries = product
+  names/codes/units or words the language uses as-is; no Vietnamese-only letters outside vi; cross-language overlaps
+  only sibling languages (es/es-419, zh-HK/zh-TW 479 differ, pt/pt-PT, in/ms, da/nb); two agents collided once in a
+  shared scratchpad build.py (sv/fi part 1 rewritten 16:11, re-written by the sv/fi agent 16:27) -> sv/fi checked, correct.
+- aef0bb20 (off main 8bda7e9a = root-4b Game Controller Tester merge; no new strings): lab_strings.py fill x32 -> every
+  language 3589 of 3589, 0 skipped; check up to date; 54240 lines added, 0 removed.
+- CI: CI Build (artifacts only) 46192036715 dispatched, headSha aef0bb20 asserted. Merge after green (backup ref first,
+  && after ls-remote check). NOT device-tested (FIT in English).
+
 ## 2026-11-28 — Game Controller Tester 3.00 in the container pattern (fix/game-controller-tester-3, CI running)
 - Why: the bundled Start-menu tester was POW Games' Game Controller Tester 2.13 NoAds (exe == GameConTest213NoAds.zip,
   bundled since 1.5 in 2da43213). User ~16:0x EST: "I want it updated with /storage/emulated/0/Download/GameConTest3.zip",

@@ -1,5 +1,17 @@
 # Star-Compose — Progress Log
 
+## 2026-11-28 — Lab translations: Card labels texts in 32 languages (feat/lab-translations-1128, built, NOT device-tested)
+- Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".
+- Found: values/strings_lab.xml not regenerated since 11-13 (lab_strings.py check: OUT OF DATE); 3589 English strings
+  now, every language 1704 untranslated (English fallback). Today's Card labels work added only 9 new texts.
+- 5184d0a5: lab_strings.py extract (English list up to date) + fill for the 9 texts (Card labels, Name only, SD card,
+  Driver, DXVK, VKD3D, Translator, %1$d of %2$d, What Library cards show over the art) in all 32 languages, wording
+  matched to each language's existing Library cards / Name / Graphics driver / translator-presets terms. fill dropped
+  15 translations whose English is no longer in an L() call (checked: removed or now plain Text without L()).
+  Each language now 1894 of 3589. JSON sources: session scratchpad i18n/*.json.
+- CI: CI Build (artifacts only) 46188868304 dispatched, headSha 5184d0a5 asserted.
+- Open: the ~1695 older untranslated texts (since 11-13) = a separate, larger job (user decision).
+
 ## 2026-11-28 — Library cards: Card labels popup MERGED to main (--no-ff of feat/card-setup-toggle, code afcc01ae)
 - 15:1x EST user (screenshot 15:07: cards still show the container): "make that a small popup menu for users to select
   each component or label on game cards on or off so it can be just the game art and name or all selected"; plan

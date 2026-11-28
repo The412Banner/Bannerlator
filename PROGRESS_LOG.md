@@ -42,6 +42,12 @@
   /sdcard/Download/Bannerlator-gct3-test/. No root-owned files left in app data. Not tested: opening it by tapping the
   Start menu (entry unchanged), a container created fresh on this build.
 - Next: merge = user word (--no-ff, backup ref first); release = user word. Open: NoAds question.
+- User ~16:2x EST: "merge it". MERGED to main 8bda7e9a (--no-ff of fix/game-controller-tester-3 a3992cc0 onto main
+  92458853; backup refs/backup/20261128/main-before-game-controller-tester-3 = 92458853). Merge diff vs main == the
+  topic diff (same blobs: tzst 1becb92b, XServerDisplayActivity.java 0d310d7d), so the template and version bump are
+  byte-for-byte the FIT-tested ones; main's other change since a009ebf2 = lab translations (13327962, CI-green).
+- Main CI 46191581195 GREEN x4 (headSha 8bda7e9a, 0 failed steps), 16:35 EST. No release (user word). Branch kept
+  (delete = user word). Open: NoAds question.
 
 ## 2026-11-28 — Lab translations: Card labels texts in 32 languages MERGED to main (--no-ff of feat/lab-translations-1128)
 - Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".

@@ -18,6 +18,19 @@
   stands; user chose to update.
 - Mistake (no harm): first log commit attempt ran under zsh, which read "$B:PROGRESS_LOG.md" / "$C:refs/..." as path
   modifiers and built an empty log; the push was rejected, main untouched. Plumbing commands now run under bash.
+- CI 46190018452 GREEN x4 (headSha a3992cc0; 60 skipped steps = cache hits / main-only saves). pubg APK (FIT runs
+  com.tencent.ig) via fastdl, assets/container_pattern_common.tzst in the APK == the repacked one (808c7905...).
+  Staged /sdcard/Download/Bannerlator-gct3-a3992cc0.apk, sha256 3abbd600... host == device. User 16:1x EST: "install
+  and test when done". Peers: root-0d ok (its afcc01ae card-labels build = main code, user prefs card_size=m,
+  card_labels={name,store,sd} must stay; pm install -r keeps data); root-ca asked, no reply (idle, not on the device).
+- Before install: FIT BL 3.2.2 vc109 (afcc01ae card-labels test build, installed 15:46:55 EST); one container xuser-1
+  "DD P11-12.8 Arm" (Proton-11.0-14.1-arm64ec-18), patternVersion "9", tester folder = 15 x 2.13 files (exe abaf64f1)
+  + 2 vkd3d-proton.cache files. Backup: /sdcard/Download/Bannerlator-backup/gct-2.13-xuser1-20261128/ (folder +
+  dot-container.json).
+- RESUME POINT (before install + launch): installing a3992cc0 pubg with pm install -r; then open the container 1
+  desktop (am start ... XServerDisplayActivity --display 0 --ei container_id 1), check the folder (16 files, exe
+  1767c0c8..., ru.loc) + .container patternVersion "10", open Start menu > Game Controller Test, check title 3.00 + pad,
+  close normally, Termux back, logcat FATAL/crash check. No background jobs.
 
 ## 2026-11-28 — Lab translations: Card labels texts in 32 languages MERGED to main (--no-ff of feat/lab-translations-1128)
 - Why: user 15:5x EST, after the Card labels merge: "do translations now on a new branch after merge".

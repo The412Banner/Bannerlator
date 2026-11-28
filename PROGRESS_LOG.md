@@ -11,6 +11,10 @@
 - CI: CI Build (artifacts only) 46183484522 dispatched, headSha 2d174fb5 asserted.
 - Next: CI green -> stage pubg APK -> ASK before install -> FIT check: Library cards without chips by default, switch
   on in the view sheet -> chips back, Settings row toggles too. Merge = user word.
+- CI 46183484522 GREEN x4 (pubg log: only old SimplePages warnings, lines 208/462/543). Staged
+  /sdcard/Download/Bannerlator-card-setup-2d174fb5.apk (sha256 5e98e064..., host == device). User: "install it when
+  ready and test it". RESUME POINT (before install + app open): FIT prefs lab_art card_size=s (Small hides chips anyway)
+  -> test at Medium, then restore Small + Setup on cards off. No game launch, no background jobs.
 
 ## 2026-11-28 — Exit screen shows the save backup / cloud upload message MERGED to main (--no-ff of feat/exit-screen-save-hint, code 46c6f331)
 - Why: user 14:3x EST asked whether cloud/local save messages still show on launch and exit screens. Checked main

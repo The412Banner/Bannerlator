@@ -34,6 +34,12 @@
   (sha256 3be55c81..., host == device). User: "install it when ready and test it"; user was in Bannerlator at 15:40 ->
   waited for Termux in front (15:46). RESUME POINT (before install + app open): user's own prefs card_size=m,
   card_labels={store,sd}; after the test set {name,store,sd} + Medium. No game launch, no background jobs.
+- Device test (FIT portrait, afcc01ae installed 15:46:55 EST, installed sha256 == staged 3be55c81): popup = All / Name only /
+  None / Name / 9 labels (list scrolls); Name unticked at first (saved set had no "name", as expected). None -> art
+  only, no name, no badges, no shade; Name only -> names only; Settings row "Name only"; popup opened FROM the Settings
+  row (2 taps) works; set the user's choice there: Name + Store + SD card -> row "3 of 10", Library cards = name +
+  store/SD badges, no container. Final prefs card_size=m, card_labels={name,store,sd}. No FATAL, crash buffer empty.
+  Shots /sdcard/Download/Bannerlator-card-labels-test/ (24 none, 25 name only, 27 settings popup, 29-30 final).
 
 ## (superseded by the Card labels popup above) Library cards: Setup on cards switch, default off
 - Why: user relayed a question (Blinkz, with a Library screenshot): turn off the driver + DXVK lines on the Library

@@ -102,11 +102,16 @@ class DownloadControlLogicTest {
         assertEquals(ShortcutRemoval.BY_ID_ONLY, shortcutRemovalFor(ok = true, folderKept = true, imported = false))
     }
 
-    @Test fun shortcuts_noneGoWhenTheDeleteFailedOrTheGameIsImported() {
+    @Test fun shortcuts_noneGoWhenTheDeleteFailed() {
         assertEquals(ShortcutRemoval.NONE, shortcutRemovalFor(ok = false, folderKept = false, imported = false))
         assertEquals(ShortcutRemoval.NONE, shortcutRemovalFor(ok = false, folderKept = true, imported = false))
-        assertEquals(ShortcutRemoval.NONE, shortcutRemovalFor(ok = true, folderKept = false, imported = true))
-        assertEquals(ShortcutRemoval.NONE, shortcutRemovalFor(ok = true, folderKept = true, imported = true))
+        assertEquals(ShortcutRemoval.NONE, shortcutRemovalFor(ok = false, folderKept = false, imported = true))
+        assertEquals(ShortcutRemoval.NONE, shortcutRemovalFor(ok = false, folderKept = true, imported = true))
+    }
+
+    @Test fun shortcuts_anImportedGameLosesOnlyItsTaggedShortcuts() {
+        assertEquals(ShortcutRemoval.BY_ID_ONLY, shortcutRemovalFor(ok = true, folderKept = false, imported = true))
+        assertEquals(ShortcutRemoval.BY_ID_ONLY, shortcutRemovalFor(ok = true, folderKept = true, imported = true))
     }
 
     @Test fun epicCancel_installedGameIsRestored_whateverWasChosen() {

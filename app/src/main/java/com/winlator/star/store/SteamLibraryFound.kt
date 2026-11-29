@@ -521,8 +521,9 @@ object SteamLibraryFound {
                 if (SteamLibraryImport.isHiddenFromDownloads(app, appId)) continue
                 // A game being downloaded or queued is not a found game yet: its download owns the card until it is installed.
                 if (appId in busyIds || DownloadRegistry.isActive("${Store.STEAM}:$appId") || DownloadQueue.isQueued(appId)) {
-                    // An update/verify must keep the record: without it isFoundInstallDir becomes false and the Windows Steam
-                    // client's Home shortcut comes back until the next scan. A fresh download has no record and stays out.
+                    // An update/verify must keep the record: without it ContainerManager no longer knows the Windows Steam client's
+                    // Home shortcut is this game's and can list it beside Bannerlator's own until the next scan. A fresh download
+                    // has no record and stays out.
                     remembered.firstOrNull { it.appId == appId }?.let { out[appId] = it }
                     continue
                 }
@@ -712,61 +713,9 @@ object SteamLibraryFound {
     @JvmStatic
     fun record(ctx: Context, appId: Int): Game? = games(ctx).firstOrNull { it.appId == appId }
 
-    /**
-     * True when [dir] is the install folder of a game [games] currently lists. ContainerManager uses this to hide an untagged
-     * Windows-Steam-client shortcut only while Downloads actually lists that game; a shortcut for a folder that is not listed
-     * (an unregistered library, an old Add-EXE into an unlisted folder) stays visible. The dirs come from a cached parse
-     * ([foundInstallDirs]) because ContainerManager asks this once per shortcut. Never throws.
-     */
+    /** [path] in the form the found records' folders are compared in (ContainerManager's shortcut check): `/` separators, no trailing one, lower case. */
     @JvmStatic
-    fun isFoundInstallDir(ctx: Context, dir: File?): Boolean {
-        if (dir == null) return false
-        val path = normPath(dir.absolutePath)
-        return try {
-            foundInstallDirs(ctx).contains(path)
-        } catch (t: Throwable) {
-            Log.w(TAG, "found-folder check for ${dir.absolutePath} failed: ${t.message}")
-            false
-        }
-    }
-
-    /** [foundInstallDirs]'s last parse: the raw pref text and the normalized dirs it held. Volatile: read from any thread. */
-    @Volatile private var foundDirsRaw: String? = null
-    @Volatile private var foundDirs: Set<String> = emptySet()
-
-    /** Paired update of the two cache fields, so a reader never sees one value's text beside another value's set. */
-    private val foundDirsLock = Any()
-
-    /**
-     * The normalized install dirs [games] lists. ContainerManager calls [isFoundInstallDir] once per shortcut, so the JSON is
-     * parsed once per pref value and the set reused, instead of re-parsing it for every entry.
-     */
-    private fun foundInstallDirs(ctx: Context): Set<String> {
-        val raw = prefs(ctx).getString(KEY, "") ?: ""
-        if (foundDirsRaw == raw) return foundDirs
-        synchronized(foundDirsLock) {
-            if (foundDirsRaw == raw) return foundDirs
-            val parsed = try {
-                val out = HashSet<String>()
-                if (raw.isNotBlank()) {
-                    val arr = JSONArray(raw)
-                    for (i in 0 until arr.length()) {
-                        val o = arr.optJSONObject(i) ?: continue
-                        val id = o.optInt("id", 0)
-                        val dir = o.optString("dir", "")
-                        if (id != 0 && dir.isNotBlank()) out.add(normPath(dir))
-                    }
-                }
-                out
-            } catch (t: Throwable) {
-                Log.w(TAG, "found list unreadable: ${t.message}")
-                HashSet()
-            }
-            foundDirs = parsed
-            foundDirsRaw = raw
-            return parsed
-        }
-    }
+    fun installDirKey(path: String): String = normPath(path)
 
     /** Drops [appId]'s record, so the game is not listed (nor re-seeded) again until another scan finds it. Never throws. */
     @JvmStatic

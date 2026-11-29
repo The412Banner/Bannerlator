@@ -388,14 +388,20 @@ public class ContainerManager {
         } catch (Exception e) {
             Log.w("ContainerManager", "could not move Android games out of containers", e);
         }
-        // The found records are parsed once for this load: the rungameid checks below ask this set, not
-        // SteamLibraryFound.record() (which re-parses the whole found JSON on every call). The path checks
-        // keep SteamLibraryFound.isFoundInstallDir, which has its own cache.
+        // The found records are parsed once for this load: the rungameid checks below ask foundIds and the
+        // folder checks ask foundIdByDir, not SteamLibraryFound.record() (which re-parses the whole found JSON
+        // on every call).
         java.util.Set<Integer> foundIds = new java.util.HashSet<>();
+        java.util.Map<String, Integer> foundIdByDir = new java.util.HashMap<>();
         try {
-            for (SteamLibraryFound.Game g : SteamLibraryFound.games(context)) foundIds.add(g.getAppId());
+            for (SteamLibraryFound.Game g : SteamLibraryFound.games(context)) {
+                foundIds.add(g.getAppId());
+                foundIdByDir.put(SteamLibraryFound.installDirKey(g.getInstallDir()), g.getAppId());
+            }
         } catch (Exception e) {
         }
+        // Windows Steam client shortcuts of found games, decided once every container is read (see below).
+        ArrayList<ClientGameEntry> clientEntries = new ArrayList<>();
         for (Container container : snapshotContainers()) {
             File desktopDir = container.getDesktopDir();
             ArrayList<File> files = new ArrayList<>();
@@ -409,16 +415,12 @@ public class ContainerManager {
                         // shortcuts via winemenubuilder; those are not games — never auto-import them.
                         String base = fileName.substring(0, fileName.length() - 4);
                         if (VENDOR_CLIENT_LNK.contains(base)) continue;
-                        // A game installed by the Windows Steam client: it is listed in Downloads from the library records, and
-                        // its desktop shortcut would add a second, custom entry to the Home.
-                        if (isWindowsSteamGameEntry(container, file, foundIds)) continue;
-                        String filePath = file.getPath();
-                        File desktopFile = new File(filePath.substring(0, filePath.lastIndexOf(".")) + ".desktop");
-                        if (!desktopFile.exists()) {
-                            MSLink.createDesktopFile(file, context);
-                            Shortcut shortcut = loadShortcutOrNull(container, desktopFile);
-                            if (shortcut != null) shortcuts.add(shortcut);
+                        int clientFoundId = windowsSteamGameEntryAppId(container, file, foundIds, foundIdByDir);
+                        if (clientFoundId > 0) {
+                            clientEntries.add(new ClientGameEntry(container, file, clientFoundId));
+                            continue;
                         }
+                        addLnkEntry(container, file, shortcuts);
                     }
                     else if (fileName.endsWith(".desktop")) {
                         // winemenubuilder writes its own .desktop entries (no .lnk sibling here — the
@@ -426,11 +428,36 @@ public class ContainerManager {
                         // installs, and it rewrites them on every client start. Those are launchers,
                         // not games — keep them out of the Games grid.
                         if (isVendorClientDesktopEntry(file)) continue;
-                        if (isWindowsSteamGameEntry(container, file, foundIds)) continue;
+                        int clientFoundId = windowsSteamGameEntryAppId(container, file, foundIds, foundIdByDir);
+                        if (clientFoundId > 0) {
+                            clientEntries.add(new ClientGameEntry(container, file, clientFoundId));
+                            continue;
+                        }
                         Shortcut shortcut = loadShortcutOrNull(container, file);
                         if (shortcut != null) shortcuts.add(shortcut);
                     }
                 }
+            }
+        }
+        // A found game's Windows Steam client shortcut is a duplicate only when one of Bannerlator's own shortcuts
+        // (Add to games, a store install) already shows that game: then it stays hidden. Otherwise it is that game's
+        // only card on the Home / Library grids (Lab has no Downloads list), so it is listed.
+        java.util.Set<Integer> ownSteamIds = new java.util.HashSet<>();
+        for (Shortcut s : shortcuts) {
+            String id = s.getExtra("steamAppId");
+            if (id == null || id.trim().isEmpty()) continue;
+            try {
+                ownSteamIds.add(Integer.parseInt(id.trim()));
+            } catch (NumberFormatException e) {
+            }
+        }
+        for (ClientGameEntry entry : clientEntries) {
+            if (ownSteamIds.contains(entry.appId)) continue;
+            if (entry.file.getName().endsWith(".lnk")) {
+                addLnkEntry(entry.container, entry.file, shortcuts);
+            } else {
+                Shortcut shortcut = loadShortcutOrNull(entry.container, entry.file);
+                if (shortcut != null) shortcuts.add(shortcut);
             }
         }
 
@@ -467,6 +494,29 @@ public class ContainerManager {
 
         shortcuts.sort(Comparator.comparing(a -> a.name));
         return shortcuts;
+    }
+
+    /** A Windows Steam client shortcut ([file], in [container]'s desktop) of the found game [appId]. */
+    private static final class ClientGameEntry {
+        final Container container;
+        final File file;
+        final int appId;
+
+        ClientGameEntry(Container container, File file, int appId) {
+            this.container = container;
+            this.file = file;
+            this.appId = appId;
+        }
+    }
+
+    /** A desktop .lnk becomes a shortcut through its .desktop sibling, written here when it is missing (an existing sibling is listed on its own). */
+    private void addLnkEntry(Container container, File lnk, ArrayList<Shortcut> shortcuts) {
+        String filePath = lnk.getPath();
+        File desktopFile = new File(filePath.substring(0, filePath.lastIndexOf(".")) + ".desktop");
+        if (desktopFile.exists()) return;
+        MSLink.createDesktopFile(lnk, context);
+        Shortcut shortcut = loadShortcutOrNull(container, desktopFile);
+        if (shortcut != null) shortcuts.add(shortcut);
     }
 
     /**
@@ -517,50 +567,48 @@ public class ContainerManager {
     }
 
     /**
-     * True for a Windows Steam client's desktop shortcut to a game that Downloads already lists as a found install:
-     * the game would otherwise appear twice on the Home, once from this entry and once as the Downloads "found" card.
-     * The entry is hidden only when a current SteamLibraryFound record names its game folder: an untagged Add-EXE
-     * shortcut made before storeSource tagging, and a game in a library that is not configured, therefore stay —
-     * unless that folder is listed too. Anything whose target cannot be resolved stays. Steam's own client shortcut
-     * does not run from `steamapps/common` and is never hidden.
-     * [foundIds] is the once-per-load set of appIds from SteamLibraryFound's records, so the `steam://rungameid`
-     * checks don't re-parse the whole found JSON for every entry.
+     * The appId of the found game when [desktopOrLnk] is a Windows Steam client's desktop shortcut to a game that
+     * Downloads lists as a found install, else 0. loadShortcuts hides such an entry only while one of Bannerlator's own
+     * shortcuts shows the same game. It counts only when a current SteamLibraryFound record names its game folder (or
+     * its `steam://rungameid` id): an untagged Add-EXE shortcut made before storeSource tagging, and a game in a library
+     * that is not configured, therefore give 0 — unless that folder is listed too. Anything whose target cannot be
+     * resolved gives 0. Steam's own client shortcut does not run from `steamapps/common` and gives 0.
+     * [foundIds] / [foundIdByDir] are the once-per-load appIds and folders (keyed by SteamLibraryFound.installDirKey)
+     * of SteamLibraryFound's records, so the checks don't re-parse the whole found JSON for every entry.
      */
-    private boolean isWindowsSteamGameEntry(Container container, File desktopOrLnk, java.util.Set<Integer> foundIds) {
+    private int windowsSteamGameEntryAppId(Container container, File desktopOrLnk, java.util.Set<Integer> foundIds,
+                                           java.util.Map<String, Integer> foundIdByDir) {
         String name = desktopOrLnk.getName();
         if (name.endsWith(".lnk")) {
             try {
                 String target = MSLink.parseFilePath(desktopOrLnk);
-                if (target == null || target.isEmpty()) return false;
+                if (target == null || target.isEmpty()) return 0;
                 // A client shortcut may point at the game's steam:// URL rather than at its exe.
                 int rungameId = steamRungameIdOf(target);
-                if (rungameId > 0) return foundIds.contains(rungameId);
+                if (rungameId > 0) return foundIds.contains(rungameId) ? rungameId : 0;
                 String lower = target.toLowerCase(java.util.Locale.ROOT);
-                if (!lower.contains("steamapps\\common\\") && !lower.contains("steamapps/common/")) return false;
+                if (!lower.contains("steamapps\\common\\") && !lower.contains("steamapps/common/")) return 0;
                 File host = target.startsWith("/") ? new File(target) : WinePath.INSTANCE.resolveAndroidPath(container, target);
-                if (host == null) return false;
+                if (host == null) return 0;
                 String installDir = SteamInstallPaths.installDirOf(host.getAbsolutePath());
-                if (installDir == null) return false;
-                return SteamLibraryFound.isFoundInstallDir(context, new File(installDir));
+                if (installDir == null) return 0;
+                return foundIdByDir.getOrDefault(SteamLibraryFound.installDirKey(new File(installDir).getAbsolutePath()), 0);
             } catch (Exception e) {
-                return false;
+                return 0;
             }
         }
         try {
             String text = FileUtils.readString(desktopOrLnk);
-            if (text == null) return false;
+            if (text == null) return 0;
             // The app's own shortcuts carry their store, which isVendorClientDesktopEntry also tests: they are never
             // the client's copy.
-            if (text.contains("storeSource=") || text.contains("steamAppId=")) return false;
+            if (text.contains("storeSource=") || text.contains("steamAppId=")) return 0;
             // A Windows Steam client's game shortcut is a .url (or a .desktop) whose URL is steam://rungameid/<id>.
             // Resolve the id against the found records; a real client .url may reach this method even though
             // loadShortcuts only lists .lnk/.desktop entries.
-            if (name.endsWith(".url")) {
-                int rungameId = steamRungameIdOf(text);
-                return rungameId > 0 && foundIds.contains(rungameId);
-            }
             int rungameId = steamRungameIdOf(text);
-            if (rungameId > 0) return foundIds.contains(rungameId);
+            if (name.endsWith(".url")) return rungameId > 0 && foundIds.contains(rungameId) ? rungameId : 0;
+            if (rungameId > 0) return foundIds.contains(rungameId) ? rungameId : 0;
             for (String line : text.split("\n")) {
                 String l = line.trim();
                 if (!l.startsWith("Exec=")) continue;
@@ -580,12 +628,13 @@ public class ContainerManager {
                 if (host == null) continue;
                 String installDir = SteamInstallPaths.installDirOf(host.getAbsolutePath());
                 if (installDir == null) continue;
-                if (SteamLibraryFound.isFoundInstallDir(context, new File(installDir))) return true;
+                int id = foundIdByDir.getOrDefault(SteamLibraryFound.installDirKey(new File(installDir).getAbsolutePath()), 0);
+                if (id > 0) return id;
             }
         } catch (Exception e) {
-            return false;
+            return 0;
         }
-        return false;
+        return 0;
     }
 
     /**

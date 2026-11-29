@@ -363,27 +363,6 @@
                     android:text="Big Picture Mode" />
             </FrameLayout>
 
-            <!-- Found games (Steam library folders): same preference as Lab / Deck settings -->
-            <FrameLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout style="@style/FieldSet.Dark" android:orientation="vertical">
-
-                    <CheckBox
-                        android:id="@+id/CBShowUninstalledFound"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="left|center"
-                        android:text="@string/settings_show_uninstalled_found" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/TVFoundGames"
-                    style="@style/FieldSetLabel"
-                    android:text="@string/settings_found_games" />
-            </FrameLayout>
-
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">

@@ -704,6 +704,22 @@ fun SettingsScreen(onSaved: () -> Unit = {}) {
             )
             if (showSteamLibraries) SteamLibraryManagerDialog(onDismiss = { showSteamLibraries = false })
             Spacer(Modifier.height(12.dp))
+            // ── Show games uninstalled from Bannerlator again: the same preference as the Lab / Deck toggle
+            //    (AppSettingsRegistry), written immediately like it — switching on clears the re-hidden set,
+            //    and either way the libraries are scanned again.
+            var showUninstalledFound by remember {
+                mutableStateOf(com.winlator.star.store.SteamPrefs.isShowUninstalledFoundEnabled(context))
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = showUninstalledFound, onCheckedChange = { on ->
+                    showUninstalledFound = on
+                    if (on) com.winlator.star.store.SteamLibraryImport.clearRehidden(context)
+                    com.winlator.star.store.SteamPrefs.setShowUninstalledFoundEnabled(context, on)
+                    com.winlator.star.store.SteamLibraryFound.scanAsync(context)
+                })
+                Text(stringResource(R.string.settings_show_uninstalled_found), color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
+            }
+            Spacer(Modifier.height(12.dp))
             // ── Steam connection region (store/SteamRegion) — written immediately; consumed by the
             //    Rust engine's CM pick, JavaSteam's CM pick (next app start), the download CDN
             //    preference and the in-game genuine client's CM seed.

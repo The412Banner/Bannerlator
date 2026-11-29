@@ -1663,7 +1663,6 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="dll_emulator">32bit Emulator</string>
     <string name="open_with_android_browser">Open Android Browser in Wine</string>
     <string name="share_android_clipboard">Share Android Clipboard with Wine</string>
-    <string name="settings_found_games">Found games</string>
     <string name="settings_show_uninstalled_found">Show games uninstalled from Bannerlator again</string>
     <string name="ddraw_wrapper">DDraw Wrapper</string>
     <string name="fexcore_version">FEXCore Version</string>

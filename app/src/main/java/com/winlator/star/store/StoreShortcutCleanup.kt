@@ -45,8 +45,8 @@ internal object StoreShortcutCleanup {
 
     /**
      * For a store screen's uninstall that deleted the game folder with [StoreInstallLocations.safeDelete]: [gone] = the folder is gone;
-     * [refused] = it was kept on purpose (not a game folder of that store, e.g. the user's own imported folder), so the shortcuts whose
-     * exes are in it stay. A failed delete removes none.
+     * [refused] = it was kept on purpose (not a game folder of that store, e.g. the user's own imported folder): the shortcuts tagged
+     * with the game's id go, while untagged / other-client ones (whose exes are in it) stay. A failed delete removes none.
      */
     fun afterDelete(ctx: Context, store: Store, id: String, installPath: String?, gone: Boolean, refused: Boolean) =
         remove(ctx, store, id, installPath, shortcutRemovalFor(gone || refused, refused, imported = false))

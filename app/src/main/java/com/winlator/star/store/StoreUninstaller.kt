@@ -42,32 +42,35 @@ object StoreUninstaller {
      * @param mark store-specific DB bookkeeping (e.g. markUninstalled); runs on the worker thread.
      * @param onResult invoked on the MAIN thread; `true` = dir fully removed (or nothing to remove).
      * @param keepFolder asked on the worker thread; `true` = another game uses this folder, so it is NOT
-     *   deleted (the result still counts as success: this game's own record and manifest are gone).
+     *   deleted (the result still counts as success: this game's own record is gone).
      */
     fun run(installDir: String?, mark: () -> Unit, keepFolder: (() -> Boolean)? = null, onResult: (Boolean) -> Unit) {
-        runReporting(installDir, mark, keepFolder) { ok, _ -> onResult(ok) }
+        runReporting(installDir, { mark() }, keepFolder) { ok, _ -> onResult(ok) }
     }
 
     /**
      * Like [run], but [onResult] also learns whether the folder was KEPT (a library container, or one another game uses) rather than
-     * deleted, so a caller can tell "this game's files are gone" from "its folder still stands" (e.g. to leave shortcuts that point
-     * into a folder that is still there).
+     * deleted, so a caller can tell "this game's files are gone" from "its folder still stands" (e.g. to remove only the shortcuts
+     * tagged with its own id). The keep decision is made BEFORE [mark], which learns it ([mark]'s `kept` argument): a caller can
+     * then leave the manifest (and anything else that lives in the folder) alone when the folder stays.
+     * @param mark store-specific DB bookkeeping (e.g. markUninstalled); runs on the worker thread and is told whether the folder will
+     *   be kept.
      * @param onResult invoked on the MAIN thread with `(ok, kept)`; `ok` = dir fully removed, kept, or nothing to remove.
      */
     fun runReporting(
         installDir: String?,
-        mark: () -> Unit,
+        mark: (kept: Boolean) -> Unit,
         keepFolder: (() -> Boolean)? = null,
         onResult: (ok: Boolean, kept: Boolean) -> Unit,
     ) {
         Thread {
-            mark()
             val dir = installDir?.takeIf { it.isNotEmpty() }?.let { File(it) }
             // Never delete a folder that holds games (steamapps, steamapps/common, steam_games), only a game's own.
             val keep = try {
                 dir != null && (SteamInstallPaths.isLibraryContainer(dir) ||
                     File(dir, SteamInstallPaths.ADOPTED_MARKER).exists() || keepFolder?.invoke() == true)
             } catch (_: Throwable) { false }
+            mark(keep)
             val ok = if (keep) {
                 true
             } else if (dir != null && dir.exists()) {

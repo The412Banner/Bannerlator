@@ -33,13 +33,13 @@ internal fun pausedStatusText(pct: Int, sizePart: String, error: String?): Strin
 internal enum class ShortcutRemoval { ALL, BY_ID_ONLY, NONE }
 
 /**
- * Which shortcuts of an uninstalled game go with it. Nothing when the delete failed (not [ok]) or the game was [imported] from another
- * Steam client. When the folder was kept for another game ([folderKept]) it still holds the exes that game's shortcuts run, so only the
- * shortcuts tagged with this game's own store id go; otherwise also the ones whose exe lies in the removed install folder.
+ * Which shortcuts of an uninstalled game go with it. Nothing when the delete failed (not [ok]). When [imported] the folder is another
+ * Steam client's and stayed, and when it was [folderKept] for another game it still holds the exes that game's shortcuts run: in both
+ * cases only the shortcuts tagged with this game's own store id go; otherwise also the ones whose exe lies in the removed install folder.
  */
 internal fun shortcutRemovalFor(ok: Boolean, folderKept: Boolean, imported: Boolean): ShortcutRemoval = when {
-    !ok || imported -> ShortcutRemoval.NONE
-    folderKept -> ShortcutRemoval.BY_ID_ONLY
+    !ok -> ShortcutRemoval.NONE
+    imported || folderKept -> ShortcutRemoval.BY_ID_ONLY
     else -> ShortcutRemoval.ALL
 }
 

@@ -16,9 +16,13 @@ import com.winlator.star.core.Callback;
 import com.winlator.star.core.FileUtils;
 import com.winlator.star.core.MSLink;
 import com.winlator.star.core.OnExtractFileListener;
+import com.winlator.star.core.StringUtils;
 import com.winlator.star.core.TarCompressorUtils;
 import com.winlator.star.core.WineInfo;
+import com.winlator.star.core.WinePath;
 import com.winlator.star.core.WineRegistryEditor;
+import com.winlator.star.store.SteamInstallPaths;
+import com.winlator.star.store.SteamLibraryFound;
 import com.winlator.star.xenvironment.ImageFs;
 
 import java.util.Arrays;
@@ -384,6 +388,14 @@ public class ContainerManager {
         } catch (Exception e) {
             Log.w("ContainerManager", "could not move Android games out of containers", e);
         }
+        // The found records are parsed once for this load: the rungameid checks below ask this set, not
+        // SteamLibraryFound.record() (which re-parses the whole found JSON on every call). The path checks
+        // keep SteamLibraryFound.isFoundInstallDir, which has its own cache.
+        java.util.Set<Integer> foundIds = new java.util.HashSet<>();
+        try {
+            for (SteamLibraryFound.Game g : SteamLibraryFound.games(context)) foundIds.add(g.getAppId());
+        } catch (Exception e) {
+        }
         for (Container container : snapshotContainers()) {
             File desktopDir = container.getDesktopDir();
             ArrayList<File> files = new ArrayList<>();
@@ -397,6 +409,9 @@ public class ContainerManager {
                         // shortcuts via winemenubuilder; those are not games — never auto-import them.
                         String base = fileName.substring(0, fileName.length() - 4);
                         if (VENDOR_CLIENT_LNK.contains(base)) continue;
+                        // A game installed by the Windows Steam client: it is listed in Downloads from the library records, and
+                        // its desktop shortcut would add a second, custom entry to the Home.
+                        if (isWindowsSteamGameEntry(container, file, foundIds)) continue;
                         String filePath = file.getPath();
                         File desktopFile = new File(filePath.substring(0, filePath.lastIndexOf(".")) + ".desktop");
                         if (!desktopFile.exists()) {
@@ -411,6 +426,7 @@ public class ContainerManager {
                         // installs, and it rewrites them on every client start. Those are launchers,
                         // not games — keep them out of the Games grid.
                         if (isVendorClientDesktopEntry(file)) continue;
+                        if (isWindowsSteamGameEntry(container, file, foundIds)) continue;
                         Shortcut shortcut = loadShortcutOrNull(container, file);
                         if (shortcut != null) shortcuts.add(shortcut);
                     }
@@ -474,6 +490,103 @@ public class ContainerManager {
             "ealauncher.exe", "eadesktop.exe", "eaapp.exe", "eabackgroundservice.exe", "eaapprecovery.exe",
             "eaerrorreporter.exe", "link2ea.exe", "origin.exe", "originwebhelperservice.exe",
             "upc.exe", "uplay.exe", "ubisoftconnect.exe", "ubisoftconnectinstaller.exe"));
+
+    /** A Windows Steam client's game shortcut URL: `steam://rungameid/<id>`, case and stray whitespace tolerant. */
+    private static final java.util.regex.Pattern STEAM_RUNGAMEID = java.util.regex.Pattern.compile(
+            "steam\\s*:\\s*//\\s*rungameid\\s*/\\s*(\\d+)", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** The appId of the first `steam://rungameid/<id>` in [text], or 0 when there is none. */
+    private static int steamRungameIdOf(String text) {
+        if (text == null) return 0;
+        java.util.regex.Matcher m = STEAM_RUNGAMEID.matcher(text);
+        if (!m.find()) return 0;
+        try {
+            return Integer.parseInt(m.group(1));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    /**
+     * True when [path] carries a `steamapps/common/` pair: backslashes are normalized and runs of separators
+     * collapsed first, so a raw Windows path, a doubled (escaped) Exec line and a host path all match.
+     */
+    private static boolean hasSteamappsCommon(String path) {
+        return path != null && path.replace('\\', '/').replaceAll("/{2,}", "/")
+                .toLowerCase(java.util.Locale.ROOT).contains("steamapps/common/");
+    }
+
+    /**
+     * True for a Windows Steam client's desktop shortcut to a game that Downloads already lists as a found install:
+     * the game would otherwise appear twice on the Home, once from this entry and once as the Downloads "found" card.
+     * The entry is hidden only when a current SteamLibraryFound record names its game folder: an untagged Add-EXE
+     * shortcut made before storeSource tagging, and a game in a library that is not configured, therefore stay —
+     * unless that folder is listed too. Anything whose target cannot be resolved stays. Steam's own client shortcut
+     * does not run from `steamapps/common` and is never hidden.
+     * [foundIds] is the once-per-load set of appIds from SteamLibraryFound's records, so the `steam://rungameid`
+     * checks don't re-parse the whole found JSON for every entry.
+     */
+    private boolean isWindowsSteamGameEntry(Container container, File desktopOrLnk, java.util.Set<Integer> foundIds) {
+        String name = desktopOrLnk.getName();
+        if (name.endsWith(".lnk")) {
+            try {
+                String target = MSLink.parseFilePath(desktopOrLnk);
+                if (target == null || target.isEmpty()) return false;
+                // A client shortcut may point at the game's steam:// URL rather than at its exe.
+                int rungameId = steamRungameIdOf(target);
+                if (rungameId > 0) return foundIds.contains(rungameId);
+                String lower = target.toLowerCase(java.util.Locale.ROOT);
+                if (!lower.contains("steamapps\\common\\") && !lower.contains("steamapps/common/")) return false;
+                File host = target.startsWith("/") ? new File(target) : WinePath.INSTANCE.resolveAndroidPath(container, target);
+                if (host == null) return false;
+                String installDir = SteamInstallPaths.installDirOf(host.getAbsolutePath());
+                if (installDir == null) return false;
+                return SteamLibraryFound.isFoundInstallDir(context, new File(installDir));
+            } catch (Exception e) {
+                return false;
+            }
+        }
+        try {
+            String text = FileUtils.readString(desktopOrLnk);
+            if (text == null) return false;
+            // The app's own shortcuts carry their store, which isVendorClientDesktopEntry also tests: they are never
+            // the client's copy.
+            if (text.contains("storeSource=") || text.contains("steamAppId=")) return false;
+            // A Windows Steam client's game shortcut is a .url (or a .desktop) whose URL is steam://rungameid/<id>.
+            // Resolve the id against the found records; a real client .url may reach this method even though
+            // loadShortcuts only lists .lnk/.desktop entries.
+            if (name.endsWith(".url")) {
+                int rungameId = steamRungameIdOf(text);
+                return rungameId > 0 && foundIds.contains(rungameId);
+            }
+            int rungameId = steamRungameIdOf(text);
+            if (rungameId > 0) return foundIds.contains(rungameId);
+            for (String line : text.split("\n")) {
+                String l = line.trim();
+                if (!l.startsWith("Exec=")) continue;
+                String exec = l.substring("Exec=".length());
+                // winemenubuilder prefixes the Windows path with its Wine command; keep only the path (and its args).
+                int wine = exec.lastIndexOf("wine ");
+                if (wine >= 0) exec = exec.substring(wine + "wine ".length());
+                exec = exec.trim();
+                // A raw path keeps single backslashes that StringUtils.unescape would eat, while an escaped line
+                // doubles them: check both forms (doubled separators too) and resolve the one that matched.
+                String path;
+                String unescaped = StringUtils.unescape(exec).trim();
+                if (hasSteamappsCommon(unescaped)) path = unescaped;
+                else if (hasSteamappsCommon(exec)) path = exec;
+                else continue;
+                File host = path.startsWith("/") ? new File(path) : WinePath.INSTANCE.resolveAndroidPath(container, path);
+                if (host == null) continue;
+                String installDir = SteamInstallPaths.installDirOf(host.getAbsolutePath());
+                if (installDir == null) continue;
+                if (SteamLibraryFound.isFoundInstallDir(context, new File(installDir))) return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+        return false;
+    }
 
     /**
      * True for a Desktop .desktop entry that a store client (EA Desktop / Origin / Ubisoft Connect) dropped

@@ -306,6 +306,11 @@ public class SettingsFragment extends Fragment {
         final CheckBox cbShareClipboard = view.findViewById(R.id.CBShareAndroidClipboard);
         cbShareClipboard.setChecked(preferences.getBoolean("share_android_clipboard", false));
 
+        // Same preference as Lab / Deck "Show games uninstalled from Bannerlator again" (AppSettingsRegistry).
+        final CheckBox cbShowUninstalledFound = view.findViewById(R.id.CBShowUninstalledFound);
+        final boolean showUninstalledFoundWas = com.winlator.star.store.SteamPrefs.INSTANCE.isShowUninstalledFoundEnabled(context);
+        cbShowUninstalledFound.setChecked(showUninstalledFoundWas);
+
         final EditText etDownloadableContentsURL = view.findViewById(R.id.ETDownloadableContentsURL);
         etDownloadableContentsURL.setText(preferences.getString("downloadable_contents_url", ContentsManager.REMOTE_PROFILES));
 
@@ -342,6 +347,15 @@ public class SettingsFragment extends Fragment {
             editor.putBoolean("enable_file_provider", cbEnableFileProvider.isChecked());
             editor.putBoolean("open_with_android_browser", cbOpenInBrowser.isChecked());
             editor.putBoolean("share_android_clipboard", cbShareClipboard.isChecked());
+
+            // Only a change does anything, as in Lab / Deck: switching it on starts a fresh round (games removed again
+            // while it is on stay hidden), and either way the libraries are scanned again.
+            boolean showUninstalledFound = cbShowUninstalledFound.isChecked();
+            if (showUninstalledFound != showUninstalledFoundWas) {
+                if (showUninstalledFound) com.winlator.star.store.SteamLibraryImport.clearRehidden(context);
+                com.winlator.star.store.SteamPrefs.INSTANCE.setShowUninstalledFoundEnabled(context, showUninstalledFound);
+                com.winlator.star.store.SteamLibraryFound.scanAsync(context);
+            }
 
             editor.putString("downloadable_contents_url", etDownloadableContentsURL.getText().toString());
 

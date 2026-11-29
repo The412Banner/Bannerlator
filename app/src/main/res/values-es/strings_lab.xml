@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto lee los umbrales térmicos de tu propio dispositivo. Manual fija el punto rojo de cada sensor; el ámbar queda justo por debajo.</string>
     <string name="lab_4b716bd9">No necesita app</string>
     <string name="lab_4b9295e7">Solo GPU Mali; en otras GPU no cambia nada.</string>
+    <string name="lab_4b97b842">Juegos encontrados</string>
     <string name="lab_4ba1e410">Sin versión PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Seguir al sistema</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Temp. del SoC</string>
     <string name="lab_a1a4be42">Extraer todo</string>
     <string name="lab_a1c4719e">Nombre del canal</string>
+    <string name="lab_a1cda49b">Si está activado, un juego que has quitado de Bannerlator pero que sigue instalado en otro cliente de Steam vuelve a aparecer en Descargas. Si lo vuelves a quitar, se oculta hasta que desactives y actives de nuevo esta opción. Desactivado por defecto.</string>
     <string name="lab_a1d3674a">Controles de rendimiento con root</string>
     <string name="lab_a1edd479">BCn a ASTC</string>
     <string name="lab_a20a0b8e">Probando la red...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Copiar al otro panel</string>
     <string name="lab_cd2c2d70">ERROR: no se pudo eliminar — %1$s</string>
     <string name="lab_cd871c13">Identificarse como Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Volver a mostrar los juegos desinstalados de Bannerlator</string>
     <string name="lab_cd9fc7ac">Añadir carpeta de juegos</string>
     <string name="lab_cdc70ec3">Decodificador de vídeo</string>
     <string name="lab_cdd2a2ad">¿Prefieres gestionar tú los archivos? «Archivo de configuración personalizado» apunta a cualquier .conf (la forma integrada de usar DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Portada desenfocada</string>
     <string name="lab_d653f990">Traductor x86 para código de 32 bits</string>
     <string name="lab_d66ce0a1">Las tiendas de juegos están ocultas. Activa Mostrar tiendas de juegos en Ajustes › Apariencia para verlas aquí.</string>
+    <string name="lab_d6802719">Portadas, juegos encontrados y el banco de sonidos MIDI predeterminado.</string>
     <string name="lab_d6d3fe68">Elige un paquete de componentes (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Descargas de VEGAS</string>
     <string name="lab_d6f80a78">Buscando coincidencias con «%1$s»…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Depurar un bloqueo de win-fg</string>
     <string name="lab_e469ed92">No se pudo conectar</string>
     <string name="lab_e474e7e7">Ratón y cursor</string>
-    <string name="lab_e49009b6">Portadas y el banco de sonidos MIDI predeterminado.</string>
     <string name="lab_e49b2303">Más componentes (%1$s)</string>
     <string name="lab_e4a36730">Buscando…</string>
     <string name="lab_e4c3c2c2">Actualmente jugador %1$s</string>

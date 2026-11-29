@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto lukee laitteesi omat lämpörajat. Manuaalinen asettaa punaisen rajan anturikohtaisesti; meripihka on hieman sen alapuolella.</string>
     <string name="lab_4b716bd9">Sovellusta ei tarvita</string>
     <string name="lab_4b9295e7">Vain Mali-GPU:t; muilla GPU:illa mikään ei muutu.</string>
+    <string name="lab_4b97b842">Löydetyt pelit</string>
     <string name="lab_4ba1e410">Ei PC:lle</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Seuraa järjestelmää</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC-lämpö</string>
     <string name="lab_a1a4be42">Pura kaikki</string>
     <string name="lab_a1c4719e">Kanavan nimi</string>
+    <string name="lab_a1cda49b">Kun tämä on päällä, peli, jonka poistit Bannerlatorista mutta joka on yhä toisen Steam-asiakkaan asentama, näkyy taas Latauksissa. Jos poistat sen uudelleen, se pysyy piilossa, kunnes kytket tämän pois päältä ja takaisin päälle. Oletuksena pois päältä.</string>
     <string name="lab_a1d3674a">Rootin suorituskykysäätimet</string>
     <string name="lab_a1edd479">BCn ASTC:ksi</string>
     <string name="lab_a20a0b8e">Testataan verkkoa...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Kopioi toiseen ruutuun</string>
     <string name="lab_cd2c2d70">VIRHE: Poisto epäonnistui — %1$s</string>
     <string name="lab_cd871c13">Ilmoita Steam Deckiksi (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Näytä Bannerlatorista poistetut pelit uudelleen</string>
     <string name="lab_cd9fc7ac">Lisää pelikansio</string>
     <string name="lab_cdc70ec3">Videodekooderi</string>
     <string name="lab_cdd2a2ad">Hallitsetko mieluummin tiedostoja itse? ”Mukautettu asetustiedosto” osoittaa mihin tahansa .conf-tiedostoon (sisäänrakennettu tapa käyttää DXVK_CONFIG_FILE-muuttujaa). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Kansikuva, sumennettu</string>
     <string name="lab_d653f990">x86-kääntäjä 32-bittiselle koodille</string>
     <string name="lab_d66ce0a1">Pelikaupat on piilotettu. Ota Näytä pelikaupat käyttöön kohdassa Asetukset › Ulkoasu, niin ne näkyvät tässä.</string>
+    <string name="lab_d6802719">Kansikuvat, löydetyt pelit ja oletusarvoinen MIDI-äänipankki.</string>
     <string name="lab_d6d3fe68">Valitse komponenttipaketti (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS-lataukset</string>
     <string name="lab_d6f80a78">Etsitään vastinetta: ”%1$s”…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Selvitä win-fg-jumiutuminen</string>
     <string name="lab_e469ed92">Yhdistäminen epäonnistui</string>
     <string name="lab_e474e7e7">Hiiri ja osoitin</string>
-    <string name="lab_e49009b6">Kansikuvat ja oletusarvoinen MIDI-äänipankki.</string>
     <string name="lab_e49b2303">Lisää komponentteja (%1$s)</string>
     <string name="lab_e4a36730">Etsitään…</string>
     <string name="lab_e4c3c2c2">Tällä hetkellä pelaaja %1$s</string>

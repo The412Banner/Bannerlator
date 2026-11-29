@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto čte vlastní teplotní limity zařízení. Manuální nastaví červenou hranici pro každý senzor; ambrová je těsně pod ní.</string>
     <string name="lab_4b716bd9">Aplikace není potřeba</string>
     <string name="lab_4b9295e7">Jen GPU Mali; na jiných GPU se nic nemění.</string>
+    <string name="lab_4b97b842">Nalezené hry</string>
     <string name="lab_4ba1e410">Není pro PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Podle systému</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Teplota SoC</string>
     <string name="lab_a1a4be42">Rozbalit vše</string>
     <string name="lab_a1c4719e">Název kanálu</string>
+    <string name="lab_a1cda49b">Když je zapnuto, hra, kterou jste odebrali z Bannerlatoru, ale kterou má stále nainstalovanou jiný klient Steam, se znovu objeví ve Stažených. Opětovné odebrání ji skryje, dokud toto nastavení nevypnete a znovu nezapnete. Ve výchozím stavu vypnuto.</string>
     <string name="lab_a1d3674a">Ovládání výkonu s rootem</string>
     <string name="lab_a1edd479">BCn na ASTC</string>
     <string name="lab_a20a0b8e">Testování sítě...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Kopírovat do druhého panelu</string>
     <string name="lab_cd2c2d70">CHYBA: smazání selhalo — %1$s</string>
     <string name="lab_cd871c13">Hlásit Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Znovu zobrazit hry odinstalované z Bannerlatoru</string>
     <string name="lab_cd9fc7ac">Přidat složku her</string>
     <string name="lab_cdc70ec3">Dekodér videa</string>
     <string name="lab_cdd2a2ad">Raději spravujete soubory sami? „Vlastní konfigurační soubor“ ukazuje na libovolný .conf (vestavěný způsob DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Obal, rozmazaný</string>
     <string name="lab_d653f990">Překladač x86 pro 32bitový kód</string>
     <string name="lab_d66ce0a1">Herní obchody jsou skryté. Zapněte Zobrazit herní obchody v Nastavení › Vzhled, aby se zde zobrazily.</string>
+    <string name="lab_d6802719">Obaly her, nalezené hry a výchozí zvuková banka MIDI.</string>
     <string name="lab_d6d3fe68">Vybrat balíček komponenty (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Stahování VEGAS</string>
     <string name="lab_d6f80a78">Hledání shody „%1$s“…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Ladit zamrznutí win-fg</string>
     <string name="lab_e469ed92">Připojení selhalo</string>
     <string name="lab_e474e7e7">Myš a kurzor</string>
-    <string name="lab_e49009b6">Obaly her a výchozí zvuková banka MIDI.</string>
     <string name="lab_e49b2303">Další komponenty (%1$s)</string>
     <string name="lab_e4a36730">Prohledávání…</string>
     <string name="lab_e4c3c2c2">Aktuálně hráč %1$s</string>

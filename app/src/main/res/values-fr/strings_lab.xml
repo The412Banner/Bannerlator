@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto lit les seuils thermiques de votre appareil. Manuel définit le seuil rouge par capteur ; l\'ambre se situe juste en dessous.</string>
     <string name="lab_4b716bd9">Aucune app nécessaire</string>
     <string name="lab_4b9295e7">GPU Mali uniquement ; rien ne change sur les autres GPU.</string>
+    <string name="lab_4b97b842">Jeux trouvés</string>
     <string name="lab_4ba1e410">Pas de version PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Suivre le système</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Temp. SoC</string>
     <string name="lab_a1a4be42">Tout extraire</string>
     <string name="lab_a1c4719e">Nom du canal</string>
+    <string name="lab_a1cda49b">Activé, un jeu que vous avez retiré de Bannerlator mais qui est encore installé par un autre client Steam réapparaît dans Téléchargements. Le retirer à nouveau le masque jusqu\'à ce que vous désactiviez puis réactiviez cette option. Désactivé par défaut.</string>
     <string name="lab_a1d3674a">Contrôles de performance root</string>
     <string name="lab_a1edd479">BCn vers ASTC</string>
     <string name="lab_a20a0b8e">Test du réseau...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Copier vers l\'autre volet</string>
     <string name="lab_cd2c2d70">ERREUR : échec de la suppression — %1$s</string>
     <string name="lab_cd871c13">Se déclarer comme Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Réafficher les jeux désinstallés de Bannerlator</string>
     <string name="lab_cd9fc7ac">Ajouter un dossier de jeux</string>
     <string name="lab_cdc70ec3">Décodeur vidéo</string>
     <string name="lab_cdd2a2ad">Vous préférez gérer les fichiers vous-même ? « Fichier de config personnalisé » pointe vers n\'importe quel .conf (la manière intégrée de faire DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Jaquette floutée</string>
     <string name="lab_d653f990">Traducteur x86 pour le code 32 bits</string>
     <string name="lab_d66ce0a1">Les boutiques de jeux sont masquées. Activez Afficher les boutiques de jeux dans Paramètres › Apparence pour les lister ici.</string>
+    <string name="lab_d6802719">Jaquettes, jeux trouvés et banque de sons MIDI par défaut.</string>
     <string name="lab_d6d3fe68">Choisir un paquet de composants (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Téléchargements VEGAS</string>
     <string name="lab_d6f80a78">Correspondance « %1$s »…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Déboguer un blocage win-fg</string>
     <string name="lab_e469ed92">Échec de la connexion</string>
     <string name="lab_e474e7e7">Souris et curseur</string>
-    <string name="lab_e49009b6">Jaquettes et banque de sons MIDI par défaut.</string>
     <string name="lab_e49b2303">Plus de composants (%1$s)</string>
     <string name="lab_e4a36730">Analyse…</string>
     <string name="lab_e4c3c2c2">Actuellement joueur %1$s</string>

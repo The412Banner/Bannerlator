@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto citește pragurile termice proprii ale dispozitivului. Manual setează pragul roșu pentru fiecare senzor; cel chihlimbariu stă chiar sub el.</string>
     <string name="lab_4b716bd9">Nu necesită aplicație</string>
     <string name="lab_4b9295e7">Doar GPU-uri Mali; pe alte GPU-uri nu se schimbă nimic.</string>
+    <string name="lab_4b97b842">Jocuri găsite</string>
     <string name="lab_4ba1e410">Nu există pe PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Urmează sistemul</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Temp. SoC</string>
     <string name="lab_a1a4be42">Extrage tot</string>
     <string name="lab_a1c4719e">Nume canal</string>
+    <string name="lab_a1cda49b">Când este activat, un joc pe care l-ai eliminat din Bannerlator, dar care este încă instalat de alt client Steam, apare din nou în Descărcări. Dacă îl elimini din nou, rămâne ascuns până când dezactivezi și reactivezi această opțiune. Dezactivat implicit.</string>
     <string name="lab_a1d3674a">Comenzi de performanță root</string>
     <string name="lab_a1edd479">BCn în ASTC</string>
     <string name="lab_a20a0b8e">Se testează rețeaua...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Copiază în celălalt panou</string>
     <string name="lab_cd2c2d70">EROARE: Ștergerea a eșuat — %1$s</string>
     <string name="lab_cd871c13">Raportează un Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Afișează din nou jocurile dezinstalate din Bannerlator</string>
     <string name="lab_cd9fc7ac">Adaugă folder de jocuri</string>
     <string name="lab_cdc70ec3">Decodor video</string>
     <string name="lab_cdd2a2ad">Preferi să gestionezi singur fișierele? „Fișier de configurare personalizat” indică orice .conf (metoda integrată de a folosi DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Copertă, estompată</string>
     <string name="lab_d653f990">Translator x86 pentru cod pe 32 de biți</string>
     <string name="lab_d66ce0a1">Magazinele de jocuri sunt ascunse. Activează Arată magazinele de jocuri în Setări › Aspect pentru a le lista aici.</string>
+    <string name="lab_d6802719">Coperți, jocuri găsite și banca de sunete MIDI implicită.</string>
     <string name="lab_d6d3fe68">Alege un pachet de componente (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Descărcări VEGAS</string>
     <string name="lab_d6f80a78">Se potrivește „%1$s”…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Depanează o blocare win-fg</string>
     <string name="lab_e469ed92">Conectarea a eșuat</string>
     <string name="lab_e474e7e7">Mouse și cursor</string>
-    <string name="lab_e49009b6">Coperți și banca de sunete MIDI implicită.</string>
     <string name="lab_e49b2303">Mai multe componente (%1$s)</string>
     <string name="lab_e4a36730">Se scanează…</string>
     <string name="lab_e4c3c2c2">Acum: jucătorul %1$s</string>

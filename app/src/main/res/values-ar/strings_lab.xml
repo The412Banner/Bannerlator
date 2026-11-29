@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">يقرأ «تلقائي» نقاط الحد الحراري الخاصة بجهازك. يضبط «يدوي» النقطة الحمراء لكل مستشعر؛ وتقع النقطة الكهرمانية أسفلها مباشرةً.</string>
     <string name="lab_4b716bd9">لا حاجة إلى تطبيق</string>
     <string name="lab_4b9295e7">لوحدات GPU من Mali فقط؛ لا يتغير شيء على وحدات GPU الأخرى.</string>
+    <string name="lab_4b97b842">الألعاب المكتشفة</string>
     <string name="lab_4ba1e410">غير متوفرة للكمبيوتر</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">اتباع النظام</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">حرارة SoC</string>
     <string name="lab_a1a4be42">استخراج الكل</string>
     <string name="lab_a1c4719e">اسم القناة</string>
+    <string name="lab_a1cda49b">عند التشغيل، تظهر في التنزيلات مجددًا اللعبة التي أزلتها من Bannerlator ولا تزال مثبتة بواسطة عميل Steam آخر. إزالتها مرة أخرى تخفيها حتى توقف هذا الخيار ثم تشغّله. متوقف افتراضيًا.</string>
     <string name="lab_a1d3674a">عناصر تحكم الأداء عبر الجذر</string>
     <string name="lab_a1edd479">من BCn إلى ASTC</string>
     <string name="lab_a20a0b8e">جارٍ اختبار الشبكة...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">نسخ إلى الجزء الآخر</string>
     <string name="lab_cd2c2d70">خطأ: فشل الحذف — %1$s</string>
     <string name="lab_cd871c13">التعريف كـ Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">إظهار الألعاب المُزالة من Bannerlator مرة أخرى</string>
     <string name="lab_cd9fc7ac">إضافة مجلد ألعاب</string>
     <string name="lab_cdc70ec3">مفكّك ترميز الفيديو</string>
     <string name="lab_cdd2a2ad">تفضّل إدارة الملفات بنفسك؟ \"ملف إعدادات مخصص\" يشير إلى أي ملف .conf (الطريقة المدمجة لاستخدام DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">الغلاف مموّهًا</string>
     <string name="lab_d653f990">مترجم x86 للكود 32 بت</string>
     <string name="lab_d66ce0a1">متاجر الألعاب مخفية. فعّل إظهار متاجر الألعاب في الإعدادات › المظهر لعرضها هنا.</string>
+    <string name="lab_d6802719">صور الأغلفة والألعاب المكتشفة وبنك أصوات MIDI الافتراضي.</string>
     <string name="lab_d6d3fe68">اختر حزمة مكوّن (-linux .wcp)</string>
     <string name="lab_d6e9ce39">تنزيلات VEGAS</string>
     <string name="lab_d6f80a78">جارٍ مطابقة \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">تصحيح تجمّد win-fg</string>
     <string name="lab_e469ed92">فشل الاتصال</string>
     <string name="lab_e474e7e7">الفأرة والمؤشر</string>
-    <string name="lab_e49009b6">صور الأغلفة وبنك أصوات MIDI الافتراضي.</string>
     <string name="lab_e49b2303">مكوّنات أخرى (%1$s)</string>
     <string name="lab_e4a36730">جارٍ الفحص…</string>
     <string name="lab_e4c3c2c2">حاليًا اللاعب %1$s</string>

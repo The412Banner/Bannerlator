@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto legge le soglie termiche del tuo dispositivo. Manuale imposta la soglia rossa per ogni sensore; l\'ambra sta appena sotto.</string>
     <string name="lab_4b716bd9">Nessuna app necessaria</string>
     <string name="lab_4b9295e7">Solo GPU Mali; sulle altre GPU non cambia nulla.</string>
+    <string name="lab_4b97b842">Giochi trovati</string>
     <string name="lab_4ba1e410">Non per PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Segui il sistema</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Temp. SoC</string>
     <string name="lab_a1a4be42">Estrai tutto</string>
     <string name="lab_a1c4719e">Nome del canale</string>
+    <string name="lab_a1cda49b">Se attivo, un gioco che hai rimosso da Bannerlator ma che è ancora installato da un altro client Steam ricompare in Download. Se lo rimuovi di nuovo, resta nascosto finché non disattivi e riattivi questa opzione. Disattivato per impostazione predefinita.</string>
     <string name="lab_a1d3674a">Controlli prestazioni root</string>
     <string name="lab_a1edd479">Da BCn ad ASTC</string>
     <string name="lab_a20a0b8e">Test della rete...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Copia nell\'altro riquadro</string>
     <string name="lab_cd2c2d70">ERRORE: eliminazione non riuscita — %1$s</string>
     <string name="lab_cd871c13">Dichiararsi come Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Mostra di nuovo i giochi disinstallati da Bannerlator</string>
     <string name="lab_cd9fc7ac">Aggiungi cartella giochi</string>
     <string name="lab_cdc70ec3">Decoder video</string>
     <string name="lab_cdd2a2ad">Preferisci gestire i file da solo? «File di configurazione personalizzato» punta a qualsiasi .conf (il modo integrato di usare DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Copertina sfocata</string>
     <string name="lab_d653f990">Traduttore x86 per codice a 32 bit</string>
     <string name="lab_d66ce0a1">I negozi di giochi sono nascosti. Attiva Mostra negozi di giochi in Impostazioni › Aspetto per elencarli qui.</string>
+    <string name="lab_d6802719">Copertine, giochi trovati e banco suoni MIDI predefinito.</string>
     <string name="lab_d6d3fe68">Scegli un pacchetto di componenti (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Download VEGAS</string>
     <string name="lab_d6f80a78">Corrispondenza «%1$s»…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Esegui il debug di un blocco win-fg</string>
     <string name="lab_e469ed92">Connessione non riuscita</string>
     <string name="lab_e474e7e7">Mouse e cursore</string>
-    <string name="lab_e49009b6">Copertine e banco suoni MIDI predefinito.</string>
     <string name="lab_e49b2303">Altri componenti (%1$s)</string>
     <string name="lab_e4a36730">Scansione…</string>
     <string name="lab_e4c3c2c2">Attualmente giocatore %1$s</string>

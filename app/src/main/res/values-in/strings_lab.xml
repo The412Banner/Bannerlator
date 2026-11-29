@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Otomatis membaca titik batas suhu (thermal trip point) perangkat Anda. Manual mengatur titik merah per sensor; ambar berada tepat di bawahnya.</string>
     <string name="lab_4b716bd9">Tidak perlu aplikasi</string>
     <string name="lab_4b9295e7">Hanya GPU Mali; tidak ada yang berubah di GPU lain.</string>
+    <string name="lab_4b97b842">Game yang ditemukan</string>
     <string name="lab_4ba1e410">Tidak ada di PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Ikuti sistem</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Suhu SoC</string>
     <string name="lab_a1a4be42">Ekstrak semua</string>
     <string name="lab_a1c4719e">Nama saluran</string>
+    <string name="lab_a1cda49b">Jika aktif, game yang Anda hapus dari Bannerlator tetapi masih terinstal oleh klien Steam lain akan muncul lagi di Unduhan. Menghapusnya lagi akan menyembunyikannya sampai Anda mematikan lalu menyalakan opsi ini. Nonaktif secara default.</string>
     <string name="lab_a1d3674a">Kontrol performa root</string>
     <string name="lab_a1edd479">BCn ke ASTC</string>
     <string name="lab_a20a0b8e">Mengetes jaringan...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Salin ke panel lain</string>
     <string name="lab_cd2c2d70">ERROR: Gagal menghapus — %1$s</string>
     <string name="lab_cd871c13">Laporkan sebagai Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Tampilkan lagi game yang dihapus dari Bannerlator</string>
     <string name="lab_cd9fc7ac">Tambah folder game</string>
     <string name="lab_cdc70ec3">Dekoder video</string>
     <string name="lab_cdd2a2ad">Lebih suka mengelola file sendiri? \"File konfigurasi kustom\" mengarah ke .conf apa pun (cara bawaan untuk DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Sampul, diburamkan</string>
     <string name="lab_d653f990">Penerjemah x86 untuk kode 32-bit</string>
     <string name="lab_d66ce0a1">Toko game disembunyikan. Aktifkan Tampilkan toko game di Setelan › Tampilan untuk menampilkannya di sini.</string>
+    <string name="lab_d6802719">Sampul game, game yang ditemukan, dan sound bank MIDI default.</string>
     <string name="lab_d6d3fe68">Pilih paket komponen (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Unduhan VEGAS</string>
     <string name="lab_d6f80a78">Mencocokkan \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Debug macet win-fg</string>
     <string name="lab_e469ed92">Gagal terhubung</string>
     <string name="lab_e474e7e7">Mouse &amp; kursor</string>
-    <string name="lab_e49009b6">Sampul game dan sound bank MIDI default.</string>
     <string name="lab_e49b2303">Komponen lain (%1$s)</string>
     <string name="lab_e4a36730">Memindai…</string>
     <string name="lab_e4c3c2c2">Saat ini Pemain %1$s</string>

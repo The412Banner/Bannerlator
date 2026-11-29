@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">ऑटो आपके डिवाइस के अपने थर्मल ट्रिप पॉइंट पढ़ता है। मैनुअल में हर सेंसर का लाल पॉइंट आप तय करते हैं; एम्बर उससे ठीक नीचे रहता है।</string>
     <string name="lab_4b716bd9">ऐप की ज़रूरत नहीं</string>
     <string name="lab_4b9295e7">सिर्फ़ Mali GPU; दूसरे GPU पर कुछ नहीं बदलता।</string>
+    <string name="lab_4b97b842">मिले हुए गेम</string>
     <string name="lab_4ba1e410">PC पर नहीं</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">सिस्टम के अनुसार</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC तापमान</string>
     <string name="lab_a1a4be42">सभी एक्सट्रैक्ट करें</string>
     <string name="lab_a1c4719e">चैनल का नाम</string>
+    <string name="lab_a1cda49b">चालू होने पर, जो गेम आपने Bannerlator से हटाया था लेकिन जो अब भी किसी दूसरे Steam क्लाइंट से इंस्टॉल है, वह डाउनलोड में फिर से दिखता है। उसे फिर से हटाने पर वह तब तक छिपा रहता है जब तक आप इसे बंद करके फिर चालू नहीं करते। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="lab_a1d3674a">Root परफ़ॉर्मेंस कंट्रोल</string>
     <string name="lab_a1edd479">BCn से ASTC</string>
     <string name="lab_a20a0b8e">नेटवर्क टेस्ट हो रहा है...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">दूसरे पेन में कॉपी करें</string>
     <string name="lab_cd2c2d70">एरर: हटाना विफल — %1$s</string>
     <string name="lab_cd871c13">Steam Deck के रूप में रिपोर्ट करें (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Bannerlator से अनइंस्टॉल किए गए गेम फिर से दिखाएं</string>
     <string name="lab_cd9fc7ac">गेम फ़ोल्डर जोड़ें</string>
     <string name="lab_cdc70ec3">वीडियो डिकोडर</string>
     <string name="lab_cdd2a2ad">फ़ाइलें खुद संभालना पसंद है? \"कस्टम कॉन्फ़िग फ़ाइल\" किसी भी .conf की ओर इशारा करती है (DXVK_CONFIG_FILE का बिल्ट-इन तरीका)। </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">धुंधला कवर</string>
     <string name="lab_d653f990">32-बिट कोड के लिए x86 ट्रांसलेटर</string>
     <string name="lab_d66ce0a1">गेम स्टोर छिपे हैं। उन्हें यहां दिखाने के लिए सेटिंग › रूप-रंग में गेम स्टोर दिखाएं चालू करें।</string>
+    <string name="lab_d6802719">कवर आर्ट, मिले हुए गेम और डिफ़ॉल्ट MIDI साउंड बैंक।</string>
     <string name="lab_d6d3fe68">कॉम्पोनेंट पैकेज चुनें (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS डाउनलोड</string>
     <string name="lab_d6f80a78">\"%1$s\" मिलाया जा रहा है…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">win-fg फ़्रीज़ डीबग करें</string>
     <string name="lab_e469ed92">कनेक्ट नहीं हो सका</string>
     <string name="lab_e474e7e7">माउस और कर्सर</string>
-    <string name="lab_e49009b6">कवर आर्ट और डिफ़ॉल्ट MIDI साउंड बैंक।</string>
     <string name="lab_e49b2303">और कॉम्पोनेंट (%1$s)</string>
     <string name="lab_e4a36730">स्कैन हो रहा है…</string>
     <string name="lab_e4c3c2c2">अभी प्लेयर %1$s</string>

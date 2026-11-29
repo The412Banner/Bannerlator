@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">자동은 기기 자체의 온도 임계값을 읽습니다. 수동은 센서별로 빨간색 기준을 정하며, 호박색은 그 바로 아래입니다.</string>
     <string name="lab_4b716bd9">앱 필요 없음</string>
     <string name="lab_4b9295e7">Mali GPU 전용. 다른 GPU에서는 아무것도 바뀌지 않습니다.</string>
+    <string name="lab_4b97b842">찾은 게임</string>
     <string name="lab_4ba1e410">PC 버전 없음</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">시스템 설정 따르기</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC 온도</string>
     <string name="lab_a1a4be42">모두 압축 풀기</string>
     <string name="lab_a1c4719e">채널 이름</string>
+    <string name="lab_a1cda49b">켜면 Bannerlator에서 제거했지만 다른 Steam 클라이언트에 여전히 설치되어 있는 게임이 다운로드에 다시 표시됩니다. 다시 제거하면 이 설정을 껐다가 다시 켤 때까지 숨겨집니다. 기본값은 꺼짐입니다.</string>
     <string name="lab_a1d3674a">루트 성능 컨트롤</string>
     <string name="lab_a1edd479">BCn을 ASTC로</string>
     <string name="lab_a20a0b8e">네트워크 테스트 중...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">다른 창으로 복사</string>
     <string name="lab_cd2c2d70">오류: 삭제 실패 — %1$s</string>
     <string name="lab_cd871c13">Steam Deck으로 보고 (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Bannerlator에서 제거한 게임 다시 표시</string>
     <string name="lab_cd9fc7ac">게임 폴더 추가</string>
     <string name="lab_cdc70ec3">비디오 디코더</string>
     <string name="lab_cdd2a2ad">파일을 직접 관리하고 싶으신가요? \"사용자 지정 구성 파일\"은 어떤 .conf든 지정할 수 있습니다 (DXVK_CONFIG_FILE의 내장 방식). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">흐리게 한 커버</string>
     <string name="lab_d653f990">32비트 코드용 x86 변환기</string>
     <string name="lab_d66ce0a1">게임 스토어가 숨겨져 있습니다. 여기에 표시하려면 설정 › 모양에서 게임 스토어 표시를 켜세요.</string>
+    <string name="lab_d6802719">커버 아트, 찾은 게임, 기본 MIDI 사운드 뱅크.</string>
     <string name="lab_d6d3fe68">구성 요소 패키지 선택(-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS 다운로드</string>
     <string name="lab_d6f80a78">\"%1$s\" 일치 항목 찾는 중…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">win-fg 멈춤 디버그</string>
     <string name="lab_e469ed92">연결 실패</string>
     <string name="lab_e474e7e7">마우스 및 커서</string>
-    <string name="lab_e49009b6">커버 아트와 기본 MIDI 사운드 뱅크.</string>
     <string name="lab_e49b2303">추가 구성 요소 (%1$s)</string>
     <string name="lab_e4a36730">검색 중…</string>
     <string name="lab_e4c3c2c2">현재 플레이어 %1$s</string>

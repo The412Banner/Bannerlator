@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">“自动”读取设备自身的温控触发点。“手动”为每个传感器设置变红温度，琥珀色警示点略低于此值。</string>
     <string name="lab_4b716bd9">无需应用</string>
     <string name="lab_4b9295e7">仅限 Mali GPU；其他 GPU 不受影响。</string>
+    <string name="lab_4b97b842">找到的游戏</string>
     <string name="lab_4ba1e410">无 PC 版</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">跟随系统</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC 温度</string>
     <string name="lab_a1a4be42">全部解压</string>
     <string name="lab_a1c4719e">通道名称</string>
+    <string name="lab_a1cda49b">开启后，你从 Bannerlator 移除但仍由其他 Steam 客户端安装的游戏会重新出现在下载中。再次移除会将其隐藏，直到你关闭并重新开启此选项。默认关闭。</string>
     <string name="lab_a1d3674a">root 性能控制</string>
     <string name="lab_a1edd479">BCn 转 ASTC</string>
     <string name="lab_a20a0b8e">正在测试网络...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">复制到另一窗格</string>
     <string name="lab_cd2c2d70">错误：删除失败——%1$s</string>
     <string name="lab_cd871c13">报告为 Steam Deck（deck_emu）</string>
+    <string name="lab_cd8cbbaf">重新显示已从 Bannerlator 卸载的游戏</string>
     <string name="lab_cd9fc7ac">添加游戏文件夹</string>
     <string name="lab_cdc70ec3">视频解码器</string>
     <string name="lab_cdd2a2ad">想自己管理文件？“自定义配置文件”可指向任意 .conf（内置的 DXVK_CONFIG_FILE 实现方式）。</string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">封面（模糊）</string>
     <string name="lab_d653f990">32 位代码的 x86 转译器</string>
     <string name="lab_d66ce0a1">游戏商店已隐藏。在“设置 › 外观”中开启“显示游戏商店”即可在此列出。</string>
+    <string name="lab_d6802719">封面、找到的游戏和默认 MIDI 音色库。</string>
     <string name="lab_d6d3fe68">选择组件包（-linux .wcp）</string>
     <string name="lab_d6e9ce39">VEGAS 下载</string>
     <string name="lab_d6f80a78">正在匹配“%1$s”…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">调试 win-fg 卡死</string>
     <string name="lab_e469ed92">连接失败</string>
     <string name="lab_e474e7e7">鼠标与光标</string>
-    <string name="lab_e49009b6">封面和默认 MIDI 音色库。</string>
     <string name="lab_e49b2303">更多组件（%1$s）</string>
     <string name="lab_e4a36730">正在扫描…</string>
     <string name="lab_e4c3c2c2">当前为玩家 %1$s</string>

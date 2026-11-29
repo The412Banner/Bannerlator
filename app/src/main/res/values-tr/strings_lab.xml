@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Otomatik, cihazınızın kendi termal eşiklerini okur. Manuel, her sensör için kırmızı eşiği belirler; kehribar eşik hemen altındadır.</string>
     <string name="lab_4b716bd9">Uygulama gerekmez</string>
     <string name="lab_4b9295e7">Yalnızca Mali GPU\'lar; diğer GPU\'larda hiçbir şey değişmez.</string>
+    <string name="lab_4b97b842">Bulunan oyunlar</string>
     <string name="lab_4ba1e410">PC\'de yok</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Sistemi izle</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC sıcaklığı</string>
     <string name="lab_a1a4be42">Tümünü çıkar</string>
     <string name="lab_a1c4719e">Kanal adı</string>
+    <string name="lab_a1cda49b">Açık olduğunda, Bannerlator\'dan kaldırdığınız ancak başka bir Steam istemcisi tarafından hâlâ yüklü olan bir oyun İndirilenler\'de yeniden görünür. Tekrar kaldırmak, bu ayarı kapatıp yeniden açana kadar onu gizler. Varsayılan olarak kapalı.</string>
     <string name="lab_a1d3674a">Root performans kontrolleri</string>
     <string name="lab_a1edd479">BCn\'den ASTC\'ye</string>
     <string name="lab_a20a0b8e">Ağ test ediliyor...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Diğer bölmeye kopyala</string>
     <string name="lab_cd2c2d70">HATA: Silinemedi — %1$s</string>
     <string name="lab_cd871c13">Steam Deck olarak bildir (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Bannerlator\'dan kaldırılan oyunları yeniden göster</string>
     <string name="lab_cd9fc7ac">Oyun klasörü ekle</string>
     <string name="lab_cdc70ec3">Video kod çözücü</string>
     <string name="lab_cdd2a2ad">Dosyaları kendiniz yönetmeyi mi tercih edersiniz? \"Özel yapılandırma dosyası\" herhangi bir .conf dosyasını gösterir (DXVK_CONFIG_FILE\'ın yerleşik yolu). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Bulanık kapak</string>
     <string name="lab_d653f990">32 bit kod için x86 çevirici</string>
     <string name="lab_d66ce0a1">Oyun mağazaları gizli. Burada listelemek için Ayarlar › Görünüm\'de Oyun mağazalarını göster\'i açın.</string>
+    <string name="lab_d6802719">Kapak görselleri, bulunan oyunlar ve varsayılan MIDI ses bankası.</string>
     <string name="lab_d6d3fe68">Bir bileşen paketi seçin (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS indirmeleri</string>
     <string name="lab_d6f80a78">\"%1$s\" eşleştiriliyor…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Bir win-fg donmasında hata ayıkla</string>
     <string name="lab_e469ed92">Bağlanılamadı</string>
     <string name="lab_e474e7e7">Fare ve imleç</string>
-    <string name="lab_e49009b6">Kapak görselleri ve varsayılan MIDI ses bankası.</string>
     <string name="lab_e49b2303">Diğer bileşenler (%1$s)</string>
     <string name="lab_e4a36730">Taranıyor…</string>
     <string name="lab_e4c3c2c2">Şu an: Oyuncu %1$s</string>

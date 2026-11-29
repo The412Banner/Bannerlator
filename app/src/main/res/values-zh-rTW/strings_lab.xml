@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">「自動」會讀取裝置本身的溫控觸發點。「手動」可為每個感應器設定變紅溫度，琥珀色警示點略低於此值。</string>
     <string name="lab_4b716bd9">不需要應用程式</string>
     <string name="lab_4b9295e7">僅限 Mali GPU；其他 GPU 不會有任何變化。</string>
+    <string name="lab_4b97b842">找到的遊戲</string>
     <string name="lab_4ba1e410">無 PC 版</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">跟隨系統</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC 溫度</string>
     <string name="lab_a1a4be42">全部解壓縮</string>
     <string name="lab_a1c4719e">頻道名稱</string>
+    <string name="lab_a1cda49b">開啟後，你從 Bannerlator 移除但仍由其他 Steam 用戶端安裝的遊戲會重新出現在下載中。再次移除會將其隱藏，直到你關閉並重新開啟此選項。預設關閉。</string>
     <string name="lab_a1d3674a">root 效能控制</string>
     <string name="lab_a1edd479">BCn 轉 ASTC</string>
     <string name="lab_a20a0b8e">正在測試網路...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">複製到另一個窗格</string>
     <string name="lab_cd2c2d70">錯誤：刪除失敗 — %1$s</string>
     <string name="lab_cd871c13">回報為 Steam Deck（deck_emu）</string>
+    <string name="lab_cd8cbbaf">重新顯示已從 Bannerlator 解除安裝的遊戲</string>
     <string name="lab_cd9fc7ac">新增遊戲資料夾</string>
     <string name="lab_cdc70ec3">視訊解碼器</string>
     <string name="lab_cdd2a2ad">偏好自己管理檔案？「自訂組態檔」可指向任何 .conf（內建的 DXVK_CONFIG_FILE 作法）。</string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">封面（模糊）</string>
     <string name="lab_d653f990">32 位元程式碼的 x86 轉譯器</string>
     <string name="lab_d66ce0a1">遊戲商店已隱藏。請在「設定 › 外觀」中開啟「顯示遊戲商店」，即可在此列出。</string>
+    <string name="lab_d6802719">封面、找到的遊戲和預設 MIDI 音色庫。</string>
     <string name="lab_d6d3fe68">選擇元件套件（-linux .wcp）</string>
     <string name="lab_d6e9ce39">VEGAS 下載</string>
     <string name="lab_d6f80a78">正在比對「%1$s」…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">偵錯 win-fg 凍結</string>
     <string name="lab_e469ed92">連線失敗</string>
     <string name="lab_e474e7e7">滑鼠與游標</string>
-    <string name="lab_e49009b6">封面和預設 MIDI 音色庫。</string>
     <string name="lab_e49b2303">更多元件（%1$s）</string>
     <string name="lab_e4a36730">正在掃描…</string>
     <string name="lab_e4c3c2c2">目前為玩家 %1$s</string>

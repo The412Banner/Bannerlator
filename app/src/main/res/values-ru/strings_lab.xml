@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">«Авто» берёт пороги перегрева из самого устройства. «Вручную» задаёт красный порог для каждого датчика; янтарный — чуть ниже него.</string>
     <string name="lab_4b716bd9">Приложение не нужно</string>
     <string name="lab_4b9295e7">Только для GPU Mali; на других GPU ничего не меняется.</string>
+    <string name="lab_4b97b842">Найденные игры</string>
     <string name="lab_4ba1e410">Нет на ПК</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Как в системе</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Темп. SoC</string>
     <string name="lab_a1a4be42">Извлечь всё</string>
     <string name="lab_a1c4719e">Название канала</string>
+    <string name="lab_a1cda49b">Если включено, игра, которую вы удалили из Bannerlator, но которая всё ещё установлена другим клиентом Steam, снова появляется в Загрузках. Повторное удаление скрывает её, пока вы не выключите и снова не включите этот параметр. По умолчанию выключено.</string>
     <string name="lab_a1d3674a">Root-настройки производительности</string>
     <string name="lab_a1edd479">BCn в ASTC</string>
     <string name="lab_a20a0b8e">Проверка сети...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Копировать в другую панель</string>
     <string name="lab_cd2c2d70">ОШИБКА: не удалось удалить — %1$s</string>
     <string name="lab_cd871c13">Выдавать себя за Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Снова показывать игры, удалённые из Bannerlator</string>
     <string name="lab_cd9fc7ac">Добавить папку с играми</string>
     <string name="lab_cdc70ec3">Видеодекодер</string>
     <string name="lab_cdd2a2ad">Предпочитаете управлять файлами сами? «Свой файл конфигурации» указывает на любой .conf (встроенный способ задать DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Размытая обложка</string>
     <string name="lab_d653f990">Транслятор x86 для 32-битного кода</string>
     <string name="lab_d66ce0a1">Магазины игр скрыты. Включите «Показывать магазины игр» в Настройки › Внешний вид, чтобы они появились здесь.</string>
+    <string name="lab_d6802719">Обложки, найденные игры и звуковой банк MIDI по умолчанию.</string>
     <string name="lab_d6d3fe68">Выберите пакет компонентов (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Загрузки VEGAS</string>
     <string name="lab_d6f80a78">Поиск соответствия «%1$s»…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Отладка зависания win-fg</string>
     <string name="lab_e469ed92">Не удалось подключиться</string>
     <string name="lab_e474e7e7">Мышь и курсор</string>
-    <string name="lab_e49009b6">Обложки и звуковой банк MIDI по умолчанию.</string>
     <string name="lab_e49b2303">Другие компоненты (%1$s)</string>
     <string name="lab_e4a36730">Сканирование…</string>
     <string name="lab_e4c3c2c2">Сейчас игрок %1$s</string>

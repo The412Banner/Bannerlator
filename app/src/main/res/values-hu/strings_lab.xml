@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Az Automatikus az eszköz saját hőmérsékleti határpontjait olvassa be. A Manuális szenzoronként állítja be a piros pontot; a borostyán közvetlenül alatta van.</string>
     <string name="lab_4b716bd9">Nem kell alkalmazás</string>
     <string name="lab_4b9295e7">Csak Mali GPU-k; más GPU-kon semmi sem változik.</string>
+    <string name="lab_4b97b842">Megtalált játékok</string>
     <string name="lab_4ba1e410">Nincs PC-s változat</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Rendszer szerint</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC hőmérséklet</string>
     <string name="lab_a1a4be42">Összes kibontása</string>
     <string name="lab_a1c4719e">Csatorna neve</string>
+    <string name="lab_a1cda49b">Ha be van kapcsolva, a Bannerlatorból eltávolított, de egy másik Steam-kliens által még telepített játék ismét megjelenik a Letöltések között. Ha újra eltávolítod, rejtve marad, amíg ki- és újra be nem kapcsolod ezt a beállítást. Alapértelmezés szerint ki.</string>
     <string name="lab_a1d3674a">Root teljesítményvezérlők</string>
     <string name="lab_a1edd479">BCn-ből ASTC</string>
     <string name="lab_a20a0b8e">Hálózat tesztelése...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Másolás a másik panelre</string>
     <string name="lab_cd2c2d70">HIBA: a törlés sikertelen — %1$s</string>
     <string name="lab_cd871c13">Steam Deck jelentése (deck_emu)</string>
+    <string name="lab_cd8cbbaf">A Bannerlatorból eltávolított játékok újbóli megjelenítése</string>
     <string name="lab_cd9fc7ac">Játékmappa hozzáadása</string>
     <string name="lab_cdc70ec3">Videódekóder</string>
     <string name="lab_cdd2a2ad">Inkább magad kezelnéd a fájlokat? Az „Egyéni konfigurációs fájl” bármelyik .conf fájlra mutathat (a DXVK_CONFIG_FILE beépített megoldása). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Borító, elmosva</string>
     <string name="lab_d653f990">x86-fordító 32 bites kódhoz</string>
     <string name="lab_d66ce0a1">A játékáruházak rejtve vannak. Kapcsold be a Játékáruházak megjelenítése opciót a Beállítások › Megjelenés menüben, hogy itt listázódjanak.</string>
+    <string name="lab_d6802719">Borítóképek, megtalált játékok és az alapértelmezett MIDI-hangbank.</string>
     <string name="lab_d6d3fe68">Válasszon összetevőcsomagot (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS-letöltések</string>
     <string name="lab_d6f80a78">Egyeztetés: „%1$s”…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Win-fg lefagyás hibakeresése</string>
     <string name="lab_e469ed92">A csatlakozás sikertelen</string>
     <string name="lab_e474e7e7">Egér és kurzor</string>
-    <string name="lab_e49009b6">Borítóképek és az alapértelmezett MIDI-hangbank.</string>
     <string name="lab_e49b2303">További összetevők (%1$s)</string>
     <string name="lab_e4a36730">Keresés…</string>
     <string name="lab_e4c3c2c2">Jelenleg %1$s. játékos</string>

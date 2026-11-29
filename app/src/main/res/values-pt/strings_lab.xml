@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto lê os limites térmicos do próprio aparelho. Manual define o ponto vermelho de cada sensor; o âmbar fica logo abaixo.</string>
     <string name="lab_4b716bd9">Não precisa de app</string>
     <string name="lab_4b9295e7">Só GPUs Mali; nada muda em outras GPUs.</string>
+    <string name="lab_4b97b842">Jogos encontrados</string>
     <string name="lab_4ba1e410">Sem versão para PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Seguir o sistema</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Temp. do SoC</string>
     <string name="lab_a1a4be42">Extrair tudo</string>
     <string name="lab_a1c4719e">Nome do canal</string>
+    <string name="lab_a1cda49b">Quando ativado, um jogo que você removeu do Bannerlator, mas que ainda está instalado por outro cliente Steam, volta a aparecer em Downloads. Removê-lo de novo o oculta até você desativar e ativar esta opção outra vez. Desativado por padrão.</string>
     <string name="lab_a1d3674a">Controles de desempenho root</string>
     <string name="lab_a1edd479">BCn para ASTC</string>
     <string name="lab_a20a0b8e">Testando a rede...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Copiar para o outro painel</string>
     <string name="lab_cd2c2d70">ERRO: falha ao excluir — %1$s</string>
     <string name="lab_cd871c13">Identificar como Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Mostrar de novo os jogos desinstalados do Bannerlator</string>
     <string name="lab_cd9fc7ac">Adicionar pasta de jogos</string>
     <string name="lab_cdc70ec3">Decodificador de vídeo</string>
     <string name="lab_cdd2a2ad">Prefere gerenciar os arquivos você mesmo? \"Arquivo de configuração personalizado\" aponta para qualquer .conf (o jeito integrado de usar DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Capa desfocada</string>
     <string name="lab_d653f990">Tradutor x86 para código de 32 bits</string>
     <string name="lab_d66ce0a1">As lojas de jogos estão ocultas. Ative Mostrar lojas de jogos em Configurações › Aparência para listá-las aqui.</string>
+    <string name="lab_d6802719">Capas, jogos encontrados e o banco de sons MIDI padrão.</string>
     <string name="lab_d6d3fe68">Escolha um pacote de componente (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Downloads do VEGAS</string>
     <string name="lab_d6f80a78">Procurando \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Depurar um travamento do win-fg</string>
     <string name="lab_e469ed92">Falha ao conectar</string>
     <string name="lab_e474e7e7">Mouse e cursor</string>
-    <string name="lab_e49009b6">Capas e o banco de sons MIDI padrão.</string>
     <string name="lab_e49b2303">Mais componentes (%1$s)</string>
     <string name="lab_e4a36730">Procurando…</string>
     <string name="lab_e4c3c2c2">Atualmente Jogador %1$s</string>

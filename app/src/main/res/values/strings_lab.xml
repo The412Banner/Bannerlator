@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto reads your device\'s own thermal trip points. Manual sets the red point per sensor; amber sits just below it.</string>
     <string name="lab_4b716bd9">No app needed</string>
     <string name="lab_4b9295e7">Mali GPUs only; nothing changes on other GPUs.</string>
+    <string name="lab_4b97b842">Found games</string>
     <string name="lab_4ba1e410">Not on PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Follow system</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC temp</string>
     <string name="lab_a1a4be42">Extract all</string>
     <string name="lab_a1c4719e">Channel name</string>
+    <string name="lab_a1cda49b">When on, a game you removed from Bannerlator but that is still installed by another Steam client appears in Downloads again. Removing one again hides it until you switch this off and on. Off by default.</string>
     <string name="lab_a1d3674a">Root performance controls</string>
     <string name="lab_a1edd479">BCn to ASTC</string>
     <string name="lab_a20a0b8e">Testing network...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Copy to the other pane</string>
     <string name="lab_cd2c2d70">ERROR: Failed to delete — %1$s</string>
     <string name="lab_cd871c13">Report a Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Show games uninstalled from Bannerlator again</string>
     <string name="lab_cd9fc7ac">Add games folder</string>
     <string name="lab_cdc70ec3">Video decoder</string>
     <string name="lab_cdd2a2ad">Prefer managing files yourself? \"Custom config file\" points at any .conf (the built-in way of doing DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Cover, blurred</string>
     <string name="lab_d653f990">x86 translator for 32-bit code</string>
     <string name="lab_d66ce0a1">Game stores are hidden. Turn on Show game stores in Settings › Appearance to list them here.</string>
+    <string name="lab_d6802719">Cover art, found games and the default MIDI sound bank.</string>
     <string name="lab_d6d3fe68">Choose a component package (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS downloads</string>
     <string name="lab_d6f80a78">Matching \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Debug a win-fg freeze</string>
     <string name="lab_e469ed92">Failed to connect</string>
     <string name="lab_e474e7e7">Mouse &amp; cursor</string>
-    <string name="lab_e49009b6">Cover art and the default MIDI sound bank.</string>
     <string name="lab_e49b2303">More components (%1$s)</string>
     <string name="lab_e4a36730">Scanning…</string>
     <string name="lab_e4c3c2c2">Currently Player %1$s</string>

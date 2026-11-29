@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">自動はデバイス自身のサーマルしきい値を読み取ります。手動ではセンサーごとに赤の温度を設定し、アンバーはそのすぐ下になります。</string>
     <string name="lab_4b716bd9">アプリ不要</string>
     <string name="lab_4b9295e7">Mali GPU のみ。他の GPU では何も変わりません。</string>
+    <string name="lab_4b97b842">見つかったゲーム</string>
     <string name="lab_4ba1e410">PC版なし</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">システムに従う</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC 温度</string>
     <string name="lab_a1a4be42">すべて展開</string>
     <string name="lab_a1c4719e">チャンネル名</string>
+    <string name="lab_a1cda49b">オンにすると、Bannerlator から削除したものの別の Steam クライアントでまだインストールされているゲームが、ダウンロードに再び表示されます。もう一度削除すると、この設定をオフにしてからオンに戻すまで非表示になります。既定ではオフです。</string>
     <string name="lab_a1d3674a">root のパフォーマンス操作</string>
     <string name="lab_a1edd479">BCn を ASTC に変換</string>
     <string name="lab_a20a0b8e">ネットワークをテスト中...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">もう一方のペインにコピー</string>
     <string name="lab_cd2c2d70">エラー: 削除に失敗しました — %1$s</string>
     <string name="lab_cd871c13">Steam Deck として報告（deck_emu）</string>
+    <string name="lab_cd8cbbaf">Bannerlator からアンインストールしたゲームを再表示</string>
     <string name="lab_cd9fc7ac">ゲームフォルダーを追加</string>
     <string name="lab_cdc70ec3">動画デコーダー</string>
     <string name="lab_cdd2a2ad">ファイルを自分で管理したいですか？「カスタム設定ファイル」は任意の .conf を指定できます（DXVK_CONFIG_FILE を内蔵の方法で行うもの）。</string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">カバー（ぼかし）</string>
     <string name="lab_d653f990">32ビットコード用 x86 トランスレーター</string>
     <string name="lab_d66ce0a1">ゲームストアは非表示です。「設定 › 外観」で「ゲームストアを表示」をオンにするとここに表示されます。</string>
+    <string name="lab_d6802719">カバーアート、見つかったゲーム、デフォルトの MIDI サウンドバンク。</string>
     <string name="lab_d6d3fe68">コンポーネントパッケージ（-linux .wcp）を選択</string>
     <string name="lab_d6e9ce39">VEGAS のダウンロード</string>
     <string name="lab_d6f80a78">「%1$s」を照合中…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">win-fg のフリーズをデバッグ</string>
     <string name="lab_e469ed92">接続に失敗しました</string>
     <string name="lab_e474e7e7">マウスとカーソル</string>
-    <string name="lab_e49009b6">カバーアートとデフォルトの MIDI サウンドバンク。</string>
     <string name="lab_e49b2303">その他のコンポーネント（%1$s）</string>
     <string name="lab_e4a36730">スキャン中…</string>
     <string name="lab_e4c3c2c2">現在プレイヤー%1$s</string>

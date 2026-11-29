@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Авто чете собствените температурни прагове на устройството. Ръчно задава червената граница за всеки сензор; кехлибарената е точно под нея.</string>
     <string name="lab_4b716bd9">Не е нужно приложение</string>
     <string name="lab_4b9295e7">Само за Mali GPU; при други GPU нищо не се променя.</string>
+    <string name="lab_4b97b842">Намерени игри</string>
     <string name="lab_4ba1e410">Няма версия за PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Като системата</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Темп. на SoC</string>
     <string name="lab_a1a4be42">Извлечи всичко</string>
     <string name="lab_a1c4719e">Име на канала</string>
+    <string name="lab_a1cda49b">Когато е включено, игра, която сте премахнали от Bannerlator, но все още е инсталирана от друг Steam клиент, отново се появява в Изтеглени. Повторното ѝ премахване я скрива, докато не изключите и включите тази настройка. Изключено по подразбиране.</string>
     <string name="lab_a1d3674a">Функции за производителност с root</string>
     <string name="lab_a1edd479">BCn към ASTC</string>
     <string name="lab_a20a0b8e">Тестване на мрежата...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Копирай в другия панел</string>
     <string name="lab_cd2c2d70">ГРЕШКА: Изтриването е неуспешно — %1$s</string>
     <string name="lab_cd871c13">Отчитай Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Показвай отново игрите, деинсталирани от Bannerlator</string>
     <string name="lab_cd9fc7ac">Добави папка с игри</string>
     <string name="lab_cdc70ec3">Видео декодер</string>
     <string name="lab_cdd2a2ad">Предпочитате сами да управлявате файловете? „Персонализиран конфигурационен файл“ сочи към всеки .conf (вграденият начин за DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Замъглена корица</string>
     <string name="lab_d653f990">x86 транслатор за 32-битов код</string>
     <string name="lab_d66ce0a1">Магазините за игри са скрити. Включете „Показвай магазините за игри“ в Настройки › Външен вид, за да се показват тук.</string>
+    <string name="lab_d6802719">Обложки, намерени игри и стандартната MIDI звукова банка.</string>
     <string name="lab_d6d3fe68">Избор на пакет с компоненти (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Изтегляния на VEGAS</string>
     <string name="lab_d6f80a78">Съпоставяне на „%1$s“…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Отстраняване на замръзване на win-fg</string>
     <string name="lab_e469ed92">Неуспешно свързване</string>
     <string name="lab_e474e7e7">Мишка и курсор</string>
-    <string name="lab_e49009b6">Обложки и стандартната MIDI звукова банка.</string>
     <string name="lab_e49b2303">Още компоненти (%1$s)</string>
     <string name="lab_e4a36730">Сканиране…</string>
     <string name="lab_e4c3c2c2">В момента Играч %1$s</string>

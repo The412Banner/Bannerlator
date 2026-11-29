@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">อัตโนมัติจะอ่านจุดตัดความร้อนของอุปกรณ์เอง กำหนดเองจะตั้งจุดสีแดงแยกตามเซ็นเซอร์ ส่วนสีอำพันจะอยู่ต่ำกว่านั้นเล็กน้อย</string>
     <string name="lab_4b716bd9">ไม่ต้องใช้แอป</string>
     <string name="lab_4b9295e7">เฉพาะ GPU Mali เท่านั้น ไม่มีอะไรเปลี่ยนบน GPU อื่น</string>
+    <string name="lab_4b97b842">เกมที่พบ</string>
     <string name="lab_4ba1e410">ไม่มีบน PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">ตามระบบ</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">อุณหภูมิ SoC</string>
     <string name="lab_a1a4be42">แตกไฟล์ทั้งหมด</string>
     <string name="lab_a1c4719e">ชื่อช่อง</string>
+    <string name="lab_a1cda49b">เมื่อเปิด เกมที่คุณลบออกจาก Bannerlator แต่ยังติดตั้งอยู่โดยไคลเอนต์ Steam อื่นจะกลับมาแสดงในดาวน์โหลด หากลบอีกครั้ง เกมจะถูกซ่อนจนกว่าคุณจะปิดแล้วเปิดตัวเลือกนี้ใหม่ ปิดเป็นค่าเริ่มต้น</string>
     <string name="lab_a1d3674a">การควบคุมประสิทธิภาพแบบรูท</string>
     <string name="lab_a1edd479">BCn เป็น ASTC</string>
     <string name="lab_a20a0b8e">กำลังทดสอบเครือข่าย...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">คัดลอกไปอีกแผง</string>
     <string name="lab_cd2c2d70">ข้อผิดพลาด: ลบไม่สำเร็จ — %1$s</string>
     <string name="lab_cd871c13">รายงานเป็น Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">แสดงเกมที่ถอนการติดตั้งจาก Bannerlator อีกครั้ง</string>
     <string name="lab_cd9fc7ac">เพิ่มโฟลเดอร์เกม</string>
     <string name="lab_cdc70ec3">ตัวถอดรหัสวิดีโอ</string>
     <string name="lab_cdd2a2ad">อยากจัดการไฟล์เอง? \"ไฟล์การตั้งค่ากำหนดเอง\" ชี้ไปที่ .conf ใดก็ได้ (วิธีในตัวแทน DXVK_CONFIG_FILE) </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">ภาพปกแบบเบลอ</string>
     <string name="lab_d653f990">ตัวแปล x86 สำหรับโค้ด 32 บิต</string>
     <string name="lab_d66ce0a1">สโตร์เกมถูกซ่อนอยู่ เปิด แสดงสโตร์เกม ใน การตั้งค่า › รูปลักษณ์ เพื่อแสดงในรายการนี้</string>
+    <string name="lab_d6802719">ภาพปก เกมที่พบ และซาวด์แบงก์ MIDI เริ่มต้น</string>
     <string name="lab_d6d3fe68">เลือกแพ็กเกจคอมโพเนนต์ (-linux .wcp)</string>
     <string name="lab_d6e9ce39">ดาวน์โหลด VEGAS</string>
     <string name="lab_d6f80a78">กำลังจับคู่ \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">ดีบักอาการค้างของ win-fg</string>
     <string name="lab_e469ed92">เชื่อมต่อไม่สำเร็จ</string>
     <string name="lab_e474e7e7">เมาส์และเคอร์เซอร์</string>
-    <string name="lab_e49009b6">ภาพปกและซาวด์แบงก์ MIDI เริ่มต้น</string>
     <string name="lab_e49b2303">คอมโพเนนต์เพิ่มเติม (%1$s)</string>
     <string name="lab_e4a36730">กำลังสแกน…</string>
     <string name="lab_e4c3c2c2">ตอนนี้เป็นผู้เล่น %1$s</string>

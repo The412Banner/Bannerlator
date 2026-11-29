@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto leest de eigen temperatuurdrempels van je apparaat. Handmatig stelt het rode punt per sensor in; amber ligt er net onder.</string>
     <string name="lab_4b716bd9">Geen app nodig</string>
     <string name="lab_4b9295e7">Alleen Mali-GPU\'s; op andere GPU\'s verandert er niets.</string>
+    <string name="lab_4b97b842">Gevonden games</string>
     <string name="lab_4ba1e410">Niet op pc</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Systeem volgen</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC-temperatuur</string>
     <string name="lab_a1a4be42">Alles uitpakken</string>
     <string name="lab_a1c4719e">Kanaalnaam</string>
+    <string name="lab_a1cda49b">Als dit aan staat, verschijnt een game die je uit Bannerlator hebt verwijderd maar die nog door een andere Steam-client is geïnstalleerd, weer in Downloads. Verwijder je hem opnieuw, dan blijft hij verborgen tot je dit uit- en weer aanzet. Standaard uit.</string>
     <string name="lab_a1d3674a">Root-prestatiebediening</string>
     <string name="lab_a1edd479">BCn naar ASTC</string>
     <string name="lab_a20a0b8e">Netwerk testen...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Naar het andere paneel kopiëren</string>
     <string name="lab_cd2c2d70">FOUT: verwijderen mislukt — %1$s</string>
     <string name="lab_cd871c13">Als Steam Deck melden (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Uit Bannerlator verwijderde games weer tonen</string>
     <string name="lab_cd9fc7ac">Gamemap toevoegen</string>
     <string name="lab_cdc70ec3">Videodecoder</string>
     <string name="lab_cdd2a2ad">Beheer je bestanden liever zelf? “Eigen configuratiebestand” wijst naar elke .conf (de ingebouwde manier van DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Cover, vervaagd</string>
     <string name="lab_d653f990">x86-vertaler voor 32-bit code</string>
     <string name="lab_d66ce0a1">Gamewinkels zijn verborgen. Zet “Gamewinkels tonen” aan in Instellingen › Uiterlijk om ze hier te tonen.</string>
+    <string name="lab_d6802719">Hoesafbeeldingen, gevonden games en de standaard-MIDI-geluidsbank.</string>
     <string name="lab_d6d3fe68">Kies een componentpakket (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS-downloads</string>
     <string name="lab_d6f80a78">Zoeken naar “%1$s”…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Een win-fg-bevriezing debuggen</string>
     <string name="lab_e469ed92">Verbinden mislukt</string>
     <string name="lab_e474e7e7">Muis en cursor</string>
-    <string name="lab_e49009b6">Hoesafbeeldingen en de standaard-MIDI-geluidsbank.</string>
     <string name="lab_e49b2303">Meer componenten (%1$s)</string>
     <string name="lab_e4a36730">Scannen…</string>
     <string name="lab_e4c3c2c2">Nu Speler %1$s</string>

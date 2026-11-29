@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto membaca titik picu terma peranti anda sendiri. Manual menetapkan titik merah bagi setiap sensor; ambar terletak betul-betul di bawahnya.</string>
     <string name="lab_4b716bd9">Tidak perlu apl</string>
     <string name="lab_4b9295e7">GPU Mali sahaja; tiada perubahan pada GPU lain.</string>
+    <string name="lab_4b97b842">Permainan yang ditemui</string>
     <string name="lab_4ba1e410">Tiada pada PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Ikut sistem</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Suhu SoC</string>
     <string name="lab_a1a4be42">Ekstrak semua</string>
     <string name="lab_a1c4719e">Nama saluran</string>
+    <string name="lab_a1cda49b">Apabila dihidupkan, permainan yang anda alih keluar daripada Bannerlator tetapi masih dipasang oleh klien Steam lain akan muncul semula dalam Muat turun. Mengalih keluarnya sekali lagi akan menyembunyikannya sehingga anda mematikan dan menghidupkan semula tetapan ini. Dimatikan secara lalai.</string>
     <string name="lab_a1d3674a">Kawalan prestasi root</string>
     <string name="lab_a1edd479">BCn ke ASTC</string>
     <string name="lab_a20a0b8e">Menguji rangkaian...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Salin ke anak tetingkap lain</string>
     <string name="lab_cd2c2d70">RALAT: Gagal memadam — %1$s</string>
     <string name="lab_cd871c13">Laporkan sebagai Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Tunjukkan semula permainan yang dinyahpasang daripada Bannerlator</string>
     <string name="lab_cd9fc7ac">Tambah folder permainan</string>
     <string name="lab_cdc70ec3">Penyahkod video</string>
     <string name="lab_cdd2a2ad">Lebih suka mengurus fail sendiri? \"Fail konfigurasi tersuai\" menghala ke mana-mana .conf (cara terbina dalam untuk DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Kulit, dikaburkan</string>
     <string name="lab_d653f990">Penterjemah x86 untuk kod 32-bit</string>
     <string name="lab_d66ce0a1">Kedai permainan disembunyikan. Hidupkan Papar kedai permainan dalam Tetapan › Penampilan untuk menyenaraikannya di sini.</string>
+    <string name="lab_d6802719">Seni muka depan, permainan yang ditemui dan bank bunyi MIDI lalai.</string>
     <string name="lab_d6d3fe68">Pilih pakej komponen (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Muat turun VEGAS</string>
     <string name="lab_d6f80a78">Memadankan \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Nyahpepijat pembekuan win-fg</string>
     <string name="lab_e469ed92">Gagal menyambung</string>
     <string name="lab_e474e7e7">Tetikus &amp; kursor</string>
-    <string name="lab_e49009b6">Seni muka depan dan bank bunyi MIDI lalai.</string>
     <string name="lab_e49b2303">Lebih banyak komponen (%1$s)</string>
     <string name="lab_e4a36730">Mengimbas…</string>
     <string name="lab_e4c3c2c2">Kini Pemain %1$s</string>

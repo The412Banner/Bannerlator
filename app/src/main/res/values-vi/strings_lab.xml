@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Tự động đọc các ngưỡng nhiệt của chính thiết bị. Thủ công đặt ngưỡng đỏ cho từng cảm biến; ngưỡng hổ phách nằm ngay dưới đó.</string>
     <string name="lab_4b716bd9">Không cần ứng dụng</string>
     <string name="lab_4b9295e7">Chỉ GPU Mali; không có gì thay đổi trên GPU khác.</string>
+    <string name="lab_4b97b842">Trò chơi tìm thấy</string>
     <string name="lab_4ba1e410">Không có trên PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Theo hệ thống</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">Nhiệt độ SoC</string>
     <string name="lab_a1a4be42">Giải nén tất cả</string>
     <string name="lab_a1c4719e">Tên kênh</string>
+    <string name="lab_a1cda49b">Khi bật, trò chơi bạn đã gỡ khỏi Bannerlator nhưng vẫn được một ứng dụng Steam khác cài đặt sẽ xuất hiện lại trong Tải xuống. Gỡ lại lần nữa sẽ ẩn trò chơi cho đến khi bạn tắt rồi bật lại tùy chọn này. Mặc định tắt.</string>
     <string name="lab_a1d3674a">Điều khiển hiệu năng bằng root</string>
     <string name="lab_a1edd479">BCn sang ASTC</string>
     <string name="lab_a20a0b8e">Đang kiểm tra mạng...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Sao chép sang khung kia</string>
     <string name="lab_cd2c2d70">LỖI: Xóa thất bại — %1$s</string>
     <string name="lab_cd871c13">Báo là Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Hiện lại các trò chơi đã gỡ khỏi Bannerlator</string>
     <string name="lab_cd9fc7ac">Thêm thư mục game</string>
     <string name="lab_cdc70ec3">Bộ giải mã video</string>
     <string name="lab_cdd2a2ad">Muốn tự quản lý tệp? \"Tệp cấu hình tùy chỉnh\" trỏ tới bất kỳ tệp .conf nào (cách tích hợp để dùng DXVK_CONFIG_FILE). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Ảnh bìa làm mờ</string>
     <string name="lab_d653f990">Trình dịch x86 cho mã 32-bit</string>
     <string name="lab_d66ce0a1">Cửa hàng game đang bị ẩn. Bật Hiện cửa hàng game trong Thiết lập › Giao diện để liệt kê chúng ở đây.</string>
+    <string name="lab_d6802719">Ảnh bìa, trò chơi tìm thấy và soundbank MIDI mặc định.</string>
     <string name="lab_d6d3fe68">Chọn một gói thành phần (-linux .wcp)</string>
     <string name="lab_d6e9ce39">Tải xuống VEGAS</string>
     <string name="lab_d6f80a78">Đang khớp \"%1$s\"…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Gỡ lỗi treo win-fg</string>
     <string name="lab_e469ed92">Kết nối thất bại</string>
     <string name="lab_e474e7e7">Chuột và con trỏ</string>
-    <string name="lab_e49009b6">Ảnh bìa và soundbank MIDI mặc định.</string>
     <string name="lab_e49b2303">Thêm thành phần (%1$s)</string>
     <string name="lab_e4a36730">Đang quét…</string>
     <string name="lab_e4c3c2c2">Hiện là Người chơi %1$s</string>

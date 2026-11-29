@@ -1061,6 +1061,7 @@
     <string name="lab_4b5def37">Auto leser enhetens egne temperaturgrenser. Manuell angir det røde punktet per sensor; amber ligger like under.</string>
     <string name="lab_4b716bd9">Krever ingen app</string>
     <string name="lab_4b9295e7">Bare Mali-GPU-er; ingenting endres på andre GPU-er.</string>
+    <string name="lab_4b97b842">Funnede spill</string>
     <string name="lab_4ba1e410">Ikke på PC</string>
     <string name="lab_4bae05ec">Tab</string>
     <string name="lab_4bb244c4">Følg systemet</string>
@@ -2268,6 +2269,7 @@
     <string name="lab_a16f1a50">SoC-temp</string>
     <string name="lab_a1a4be42">Pakk ut alle</string>
     <string name="lab_a1c4719e">Kanalnavn</string>
+    <string name="lab_a1cda49b">Når dette er på, vises et spill du har fjernet fra Bannerlator, men som fortsatt er installert av en annen Steam-klient, igjen under Nedlastinger. Fjerner du det igjen, skjules det til du slår dette av og på. Av som standard.</string>
     <string name="lab_a1d3674a">Root-ytelseskontroller</string>
     <string name="lab_a1edd479">BCn til ASTC</string>
     <string name="lab_a20a0b8e">Tester nettverk...</string>
@@ -2887,6 +2889,7 @@
     <string name="lab_cd22df6d">Kopier til den andre ruten</string>
     <string name="lab_cd2c2d70">FEIL: Kunne ikke slette — %1$s</string>
     <string name="lab_cd871c13">Rapporter en Steam Deck (deck_emu)</string>
+    <string name="lab_cd8cbbaf">Vis spill avinstallert fra Bannerlator igjen</string>
     <string name="lab_cd9fc7ac">Legg til spillmappe</string>
     <string name="lab_cdc70ec3">Videodekoder</string>
     <string name="lab_cdd2a2ad">Vil du heller håndtere filene selv? «Egendefinert konfigurasjonsfil» peker på en hvilken som helst .conf (den innebygde måten å bruke DXVK_CONFIG_FILE på). </string>
@@ -3015,6 +3018,7 @@
     <string name="lab_d620ef74">Omslag, uskarpt</string>
     <string name="lab_d653f990">x86-oversetter for 32-biters kode</string>
     <string name="lab_d66ce0a1">Spillbutikker er skjult. Slå på Vis spillbutikker under Innstillinger › Utseende for å vise dem her.</string>
+    <string name="lab_d6802719">Omslagsbilder, funnede spill og standard MIDI-lydbank.</string>
     <string name="lab_d6d3fe68">Velg en komponentpakke (-linux .wcp)</string>
     <string name="lab_d6e9ce39">VEGAS-nedlastinger</string>
     <string name="lab_d6f80a78">Søker treff for «%1$s»…</string>
@@ -3214,7 +3218,6 @@
     <string name="lab_e41557f8">Feilsøk et win-fg-heng</string>
     <string name="lab_e469ed92">Kunne ikke koble til</string>
     <string name="lab_e474e7e7">Mus og peker</string>
-    <string name="lab_e49009b6">Omslagsbilder og standard MIDI-lydbank.</string>
     <string name="lab_e49b2303">Flere komponenter (%1$s)</string>
     <string name="lab_e4a36730">Skanner…</string>
     <string name="lab_e4c3c2c2">For øyeblikket Spiller %1$s</string>

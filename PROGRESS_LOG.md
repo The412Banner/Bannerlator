@@ -1,5 +1,21 @@
 # Star-Compose — Progress Log
 
+## 2026-11-29 — PR #674 (Abu) v4 MERGED to main (ad594eb9) after Elite device test; follow-up fix branch next
+- Why: user 2026-11-29 (Elite session): "yes merge it and start the fix on a new branch off main".
+- PR #674 v4 = Abu's squashed head 91412602 (on main a18a6f87, 0 behind, MERGEABLE, PR CI 46228656895 GREEN x4). My v3 -> v4
+  interdiff check: all 4 review points fixed in code (keep decided before mark is safe: folderSharedWithOtherGame skips the own
+  appId; runScan still imports; leftover-shortcut fallback only accepts an existing folder; small items done).
+- Device test (Pocket FIT Elite, Lab + XMB, PR build 91412602, user OK'd install): found placeholder game shows with "Remove";
+  Remove keeps files + appmanifest, deletes the tagged shortcut, keeps the other client's; new setting present in Lab and XMB
+  (shared registry) and works; XMB Remove two-step + no Details on found cards; Counter-Strike launch from Lab and XMB (account
+  check off the main thread) and clean exit; 0 crashes. One XMB launch stalled once inside SteamLite (retry 10 s, not the PR).
+  Elite restored afterwards (main 64662ee1 reinstalled, prefs/dbs/shortcuts == backup, placeholder deleted).
+- Merge: backup refs/backup/20261129/main-before-pr674 = a18a6f87; --no-ff merge ad594eb9 (tree == tested 91412602); GitHub
+  marks #674 MERGED; main CI 46300273568 running.
+- Open (follow-up branch off main): (1) the Home duplicate filter hides another client's shortcut once a game is found, but no
+  home grid lists found games -> in Lab the game drops out of the Library; fix = hide only when Bannerlator has its own shortcut
+  for that game; (2) the new setting is not in Classic settings; (3) translate the PR's new Lab texts (32 languages).
+
 ## 2026-11-28 — PR #674 (Abu) v3 re-review + device test, follow-up posted; main build on FIT + Elite; Wine v19 handed to the Elite
 - PR #674 "Downloads: list the games found in a Steam library folder" (MGamer404), new head cd927ff8 (11-25) answering our
   11-24 review. User: "yes check it and test it, we will make translations if needed after merge".

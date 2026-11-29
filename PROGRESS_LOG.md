@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
+- Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
+- release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.
+  Published 16:34:14 EST; tag 3.3.0 -> d17f859d (== main == built); "Bannerlator 3.3.0", not draft / not prerelease, Latest.
+- Assets: 4 APKs (~607.5 MB each) + update.json (vc110, 5 highlights, 32 patches; every flavor's apk / size / sha256 ==
+  the release asset); manifest branch update.json + update-pre.json = 3.3.0 / 110 / 32 patches; Bannerlator-updates 3.3.0 =
+  32 .bldp; body 18090 chars; og:description "Bannerlator 3.3.0 / Run Windows apps and games on Android ...".
+- Backup refs/backup/20261129/main-before-3.3.0 = e3825c59. Open (user word): delete tmp/size-3.3.0 (cf360395),
+  release/3.3.0 and worktrees.
+
 ## 2026-11-29 — 3.3.0 CUT (user "cut it")
 - Main e3825c59 checked unchanged; backup refs/backup/20261129/main-before-3.3.0 = e3825c59; main fast-forwarded to this
   release/3.3.0 head; release.yml dispatched (tag 3.3.0, title "Bannerlator 3.3.0", number 3.3.0, make_prerelease false).

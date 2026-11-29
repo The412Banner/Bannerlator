@@ -1,5 +1,19 @@
 # Star-Compose — Progress Log
 
+## 2026-11-29 — fix/found-games-lab-library: found games stay in Lab's Library; Classic setting; translations (CI running)
+- Why: user 2026-11-29 "yes merge it and start the fix on a new branch off main" (after PR #674 merge ad594eb9).
+- Built (off main 30de59ad):
+  - d2857d45 Home grids: a found game's Windows Steam client shortcut is listed unless one of Bannerlator's own
+    shortcuts (steamAppId) shows the same game (ContainerManager.loadShortcuts sets them aside, decides after all
+    containers are read; check returns the found appId; SteamLibraryFound.installDirKey added, unused
+    isFoundInstallDir + cache removed).
+  - 08115e13 Classic settings: "Found games" box with "Show games uninstalled from Bannerlator again" (same pref; on
+    Confirm a change clears the re-hidden set when switched on and rescans, like Lab / Deck).
+  - b76fd133 Lab translations: the PR's 4 new texts in all 32 languages (3592/3592 each; 32 files +4/-1).
+- CI: workflow_dispatch build-artifacts 46301182563 (headSha b76fd133) running.
+- Device test: NOT yet (plan: Elite, Portal placeholder; Lab Library keeps the client shortcut; XMB Add to games hides
+  it; Classic checkbox; restore). Install = ask the user. Merge = user word.
+
 ## 2026-11-29 — PR #674 (Abu) v4 MERGED to main (ad594eb9) after Elite device test; follow-up fix branch next
 - Why: user 2026-11-29 (Elite session): "yes merge it and start the fix on a new branch off main".
 - PR #674 v4 = Abu's squashed head 91412602 (on main a18a6f87, 0 behind, MERGEABLE, PR CI 46228656895 GREEN x4). My v3 -> v4

@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-11-29 — 3.3.0 STABLE PREP DONE on release/3.3.0 (awaiting "cut it"; nothing tagged or published)
+- Why: user 2026-11-29 (Elite session) "prep 3.2.3 release", then "make it 3.3.0".
+- release/3.3.0 off main e3825c59 (PR #674 merge ad594eb9 + found-games fix 3d15ada8; main CI 46304017124 GREEN x4):
+  810d3c31 versionCode 109 -> 110, versionName 3.3.0; 0f9f7e88 docs/releases/3.3.0.md + README (version row, contents,
+  3.3.0 section, credits: MGamer404 #674, POW Games Game Controller Tester); 695664a5 size line.
+- RC build: CI 46306606332 (810d3c31) GREEN x4 (artifacts Bannerlator-3.3.0-rc-810d3c31-*).
+- Update size (tmp/size-3.3.0 cf360395, run 46307568999, byte-exact rebuild): 3.2.2 -> 3.3.0 patch 119.1 MB, 3.2.1 -> 3.3.0
+  122.1 MB, full APK 607.5 MB (pubg and standard); bigger than code-only because container_pattern_common changed (GCT 3.00).
+- Notes dry run: release-notes-check 46308025648 (695664a5) GREEN: "stable 3.3.0: layout OK, 35 changes since 3.2.2
+  appended", 5 update highlights; local scripts/release_notes.py: body 18017 chars, no TODO.
+- Cut (on "cut it"): main must still be e3825c59; backup refs/backup/<date>/main-before-3.3.0; cut-note log commit; FF main
+  to release/3.3.0; release.yml (tag 3.3.0, title "Bannerlator 3.3.0", number 3.3.0, make_prerelease false); verify tag ==
+  built commit, Latest, 4 APKs + update.json, manifest vc110, Bannerlator-updates patches, og:description; log on main.
+  Delete tmp/size-3.3.0 after the release on the user's word.
+
 ## 2026-11-29 — fix/found-games-lab-library MERGED to main (3d15ada8); test builds deleted
 - Why: user 2026-11-29 "merge it to main and delete the test builds".
 - Merge: backup refs/backup/20261129/main-before-found-games-lab-library = 30de59ad; --no-ff merge 3d15ada8 of the branch head

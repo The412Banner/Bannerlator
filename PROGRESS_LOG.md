@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-11-29 — fix/found-games-lab-library MERGED to main (3d15ada8); test builds deleted
+- Why: user 2026-11-29 "merge it to main and delete the test builds".
+- Merge: backup refs/backup/20261129/main-before-found-games-lab-library = 30de59ad; --no-ff merge 3d15ada8 of the branch head
+  932e2f91 (code == device-tested 6e3456c3, only PROGRESS_LOG after it); merged tree == branch tree; main CI 46304017124 started.
+- What it brings (detail in the branch entry below): found games keep their Windows Steam client shortcut on the Home /
+  Library grids unless Bannerlator has its own shortcut for that game; Classic settings checkbox for "Show games
+  uninstalled from Bannerlator again"; PR #674 Lab texts in all 32 languages.
+- Elite: the three test APKs (PR #674 v4, found-games b76fd133 / 6e3456c3) deleted from Download; the restore copy
+  Bannerlator-main-64662ee1.apk kept. Branch fix/found-games-lab-library kept (delete = user word). No release.
+
 ## 2026-11-29 — fix/found-games-lab-library: found games stay in Lab's Library; Classic setting; translations (CI green, DEVICE-PROVEN Elite)
 - Why: user 2026-11-29 "yes merge it and start the fix on a new branch off main" (after PR #674 merge ad594eb9).
 - Built (off main 30de59ad):

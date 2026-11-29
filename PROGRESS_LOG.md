@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-11-29 — 3.3.0 CUT (user "cut it")
+- Main e3825c59 checked unchanged; backup refs/backup/20261129/main-before-3.3.0 = e3825c59; main fast-forwarded to this
+  release/3.3.0 head; release.yml dispatched (tag 3.3.0, title "Bannerlator 3.3.0", number 3.3.0, make_prerelease false).
+  Verification follows on main.
+
 ## 2026-11-29 — 3.3.0 STABLE PREP DONE on release/3.3.0 (awaiting "cut it"; nothing tagged or published)
 - Why: user 2026-11-29 (Elite session) "prep 3.2.3 release", then "make it 3.3.0".
 - release/3.3.0 off main e3825c59 (PR #674 merge ad594eb9 + found-games fix 3d15ada8; main CI 46304017124 GREEN x4):

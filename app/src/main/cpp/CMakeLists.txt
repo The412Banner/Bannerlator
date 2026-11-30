@@ -354,5 +354,5 @@ target_link_libraries(deviceinfo dl)
 # Embedded Wayland compositor (experimental parallel runtime) — see waylandcomp/CMakeLists.txt.
 add_subdirectory(waylandcomp)
 
-# proot: the Linux runtime container (gamescope sessions); see proot/CMakeLists.txt.
-add_subdirectory(proot)
+# proot is not built here: the Linux runtime carries its own (tools/linuxfs/prebuilt/proot/README.md);
+# the old tree in proot/ could not exec on current Android.

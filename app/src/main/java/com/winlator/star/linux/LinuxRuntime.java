@@ -18,9 +18,7 @@ import java.util.List;
 /**
  * The glibc arm64 rootfs at {@code files/linuxfs} and the proot invocation that runs a program in
  * it as this app's own uid. It is a second runtime beside the Wine imagefs, not a container: no
- * Wine, no box64, no FEX. proot is packaged as {@code libproot.so} so the installer places it, with
- * its loader, in the native library directory — the only place an app on targetSdk 28 may execute
- * a file from.
+ * Wine, no box64, no FEX. proot and its loader come with the runtime (opt/android-host), not the apk.
  *
  * <p>Ported from WinNative's gamescope runtime (GPL-3.0).
  */
@@ -51,38 +49,29 @@ public final class LinuxRuntime {
     private static final String HOST_DIR = "opt/android-host";
 
     /**
-     * proot, preferred from the installed runtime and falling back to the copy in the apk.
+     * proot from the installed runtime.
      *
      * <p>It is an Android binary rather than part of the rootfs — it is what creates the rootfs —
      * but it travels in the runtime tarball so that reinstalling the app cannot replace the one
-     * binary everything else depends on, and so a device with no working packaged proot can still
-     * run the runtime.
+     * binary everything else depends on. The apk no longer carries a copy: the old in-tree build
+     * (app/src/main/cpp/proot) could not exec on current Android (tools/linuxfs/prebuilt/proot/README.md).
+     * A runtime without it counts as not installed ({@link #isInstalled}).
      */
     public static File prootBinary(Context context) {
-        File shipped = new File(rootDir(context), HOST_DIR + "/proot");
-        if (shipped.isFile()) return shipped;
-        return new File(context.getApplicationInfo().nativeLibraryDir, "libproot.so");
+        return new File(rootDir(context), HOST_DIR + "/proot");
     }
 
     public static File prootLoader(Context context) {
-        File shipped = new File(rootDir(context), HOST_DIR + "/loader");
-        if (shipped.isFile()) return shipped;
-        return new File(context.getApplicationInfo().nativeLibraryDir, "libproot-loader.so");
+        return new File(rootDir(context), HOST_DIR + "/loader");
     }
 
-    /**
-     * Whether this proot takes {@code -i uid:gid}, i.e. whether it is the runtime's own build.
-     *
-     * <p>Asked of the binary that was chosen rather than of the device, so a runtime that arrives
-     * without its host directory, or is still downloading, falls back to the apk copy and is given
-     * the option list that copy actually has.
-     */
+    /** Whether this proot takes {@code -i uid:gid}, i.e. whether it is the runtime's own build. */
     static boolean emulatesIdentityByOption(Context context, File proot) {
         File shipped = new File(rootDir(context), HOST_DIR + "/proot");
         return shipped.isFile() && shipped.getPath().equals(proot.getPath());
     }
 
-    /** proot links against libtalloc, which sits beside it; empty when the apk copy is in use. */
+    /** proot links against libtalloc, which sits beside it; empty when the runtime has no proot. */
     public static String prootLibraryPath(Context context) {
         File dir = new File(rootDir(context), HOST_DIR);
         return new File(dir, "proot").isFile() ? dir.getPath() : "";

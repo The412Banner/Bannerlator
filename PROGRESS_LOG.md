@@ -1,5 +1,31 @@
 # Star-Compose — Progress Log
 
+## 2026-11-30 — fix/av-false-positives: fewer antivirus triggers (branch, CI pending, NOT device-tested)
+- Why: VirusTotal on 3.3.0 standard (7a8c5ee1…) = 7/54 (AhnLab PUP/Android.Win32Agent, BitDefenderFalx
+  Android.Riskware.TestKey.rA, Elastic ML, Fortinet W32/PossibleThreat, SentinelOne Static AI, Trellix Artemis, Varist
+  W64/AEi); inner files flagged 1 engine each: classes5.dex, lib/arm64-v8a/libproot.so, bannerin-xinput arm64x
+  xinput1_2/1_3/1_4.dll. User 2026-11-30 (Elite session): "do 1, 2 and 3 on a fix branch off main".
+- Built (off main 03c7d1cc):
+  6e0be8d1 drop junixsocket-common/native-common (unused: 0 org.newsclub refs outside its own dex) -> removes lib/*Windows10*
+  junixsocket DLLs (ARM64 + x64), 2 macOS .dylib, AIX .a, IBM i .srvpgm from the apk.
+  f7258726 stop building app/src/main/cpp/proot (cpp/CMakeLists.txt) and drop LinuxRuntime's apk fallback: the runtime's
+  own proot (opt/android-host, in every runtime since 3.1.3-pre1) is the one used; without it the runtime counts as not
+  installed (launch gate XServerDisplayActivity isInstalled). Source tree app/src/main/cpp/proot left in place (unbuilt).
+  83a13a54 VERSIONINFO (CompanyName The412Banner, ProductName Bannerlator) in all 18 BANNERIN-XInput DLLs (file version =
+  the Wine builtin each replaces, dlls/<name>/version.rc) + bxsaveup.exe (1.0.0.0, bxsaveup.rc); build.sh fails a DLL
+  without it; _build.yml checks bxsaveup.
+- Local proof (bylaws llvm-mingw 20250920 aarch64 on the Elite): unchanged build.sh = all 18 DLLs byte-identical to the
+  3.3.0 apk's; with the change every section (.text/.data/.rdata/.pdata/.tls/.reloc) identical except new .rsrc (ARM64X:
+  load-config DynamicValueRelocTableSection index 7 -> 8 + header data dirs = bookkeeping); exports/imports identical;
+  disassembly identical. bxsaveup: sections == 3.3.0's, only .rsrc new.
+- Upgrade path: prefixes record every installed sha (BannerinXInput addSha) -> 3.3.0 copies are replaced; a 3.3.0 DLL a
+  user copied into a game folder by hand now counts as the game's own (that name gets Wine builtin, as before Direct XInput).
+- Not done (user's word): pack Windows files into a bundle; own signing key. winhandler.exe / wfm.exe / DirectAudio .drv
+  are checked-in prebuilts (no label).
+- Next: push, CI build-artifacts (assert headSha) + bannerin-xinput.yml Wine test; device test (Linux runtime desktop +
+  Steam session, controller with Direct XInput in x64/x86 games, Xbox save sync); VirusTotal upload of the test APK.
+- Resume: worktree /root/src/Bannerlator-wt/av-fp (sparse checkout disabled for this worktree only).
+
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

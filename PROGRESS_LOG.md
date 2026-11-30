@@ -53,6 +53,12 @@
   md5 f64864e1 -> be722122. BUNDLED_WINHANDLER_VERSION 2-stripped-versioninfo (staging compares bytes anyway).
   Container template (container_pattern_common.tzst) keeps the old copy (bake-windows-exes.yml not run; launch staging
   replaces it in every container). NOT device-tested.
+- CI round 3 (63f1c7d8) GREEN: build-artifacts 46530501079 (4/4 flavors; skipped = main-only cache saves/cached parts).
+  Standard APK checked: 1680 files, 0 junixsocket / 0 libproot, assets/winhandler.exe md5 be722122 (= 8be5f52a), PE entries
+  43, 23 with VERSIONINFO (18 XInput + bxsaveup + winhandler + wfm/libnghttp2/winhttp already had one); unlabelled = 14
+  DirectAudio .drv, nvapi(64).dll, 4 xbox/windows runtime dlls. STAGED 2026-11-30 18:02 EST
+  /sdcard/Download/Bannerlator-av-fp-63f1c7d8-standard.apk sha256 ac599d2f62dbdc4bba94a5e826ac856907e03be46c3338e280e2988111d02f84
+  (host == staged == device via rootsh), media-scanned. User uploads to VirusTotal (round 2). NOT installed, NOT device-tested.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

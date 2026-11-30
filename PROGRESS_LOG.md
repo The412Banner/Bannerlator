@@ -25,6 +25,10 @@
 - Next: push, CI build-artifacts (assert headSha) + bannerin-xinput.yml Wine test; device test (Linux runtime desktop +
   Steam session, controller with Direct XInput in x64/x86 games, Xbox save sync); VirusTotal upload of the test APK.
 - Resume: worktree /root/src/Bannerlator-wt/av-fp (sparse checkout disabled for this worktree only).
+- CI round 1 (dd1e58c7) FAILED: build-artifacts 46524949276 (all 4 flavors) + BANNERIN-XInput 46524954346 at the new
+  VERSIONINFO check: `llvm-readobj | grep -q` under pipefail -> "LLVM ERROR: IO failure on output stream: Broken pipe" on the
+  longer ARM64X listing (passed locally by timing). Fixed by reading the output into a variable first (as the script's
+  other checks do); 3 local runs OK, DLLs unchanged. Lesson: no `| grep -q` under pipefail on long outputs.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

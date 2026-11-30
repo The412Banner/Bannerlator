@@ -29,6 +29,12 @@
   VERSIONINFO check: `llvm-readobj | grep -q` under pipefail -> "LLVM ERROR: IO failure on output stream: Broken pipe" on the
   longer ARM64X listing (passed locally by timing). Fixed by reading the output into a variable first (as the script's
   other checks do); 3 local runs OK, DLLs unchanged. Lesson: no `| grep -q` under pipefail on long outputs.
+- CI round 2 (95ec0a02) GREEN: build-artifacts 46525593729 (4/4 flavors; skipped steps = main-only cache saves/cached
+  parts) + BANNERIN-XInput 46525598612 (dlls, host x2, wine, wine-arm64ec all success).
+- Artifact standard APK checked: 1680 files (3.3.0: 1709), 0 junixsocket / 0 non-arm64 lib/ / 0 libproot, 19/19 own PE
+  files with VERSIONINFO (xinput1_3 = The412Banner 9.15.779.0), PE entries 43 (was 45), signer still AOSP testkey A4:0D:A8:0A.
+  STAGED 2026-11-30 17:30 EST /sdcard/Download/Bannerlator-av-fp-95ec0a02-standard.apk sha256 4609ae95... (host == staged ==
+  device via rootsh), media-scanned. User uploads it to VirusTotal; NOT installed, NOT device-tested.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

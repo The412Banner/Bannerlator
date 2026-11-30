@@ -59,6 +59,11 @@
   DirectAudio .drv, nvapi(64).dll, 4 xbox/windows runtime dlls. STAGED 2026-11-30 18:02 EST
   /sdcard/Download/Bannerlator-av-fp-63f1c7d8-standard.apk sha256 ac599d2f62dbdc4bba94a5e826ac856907e03be46c3338e280e2988111d02f84
   (host == staged == device via rootsh), media-scanned. User uploads to VirusTotal (round 2). NOT installed, NOT device-tested.
+- VirusTotal round 3 (63f1c7d8, uploaded 18:04 EST, read via the API): 4/52 = AhnLab PUP/Android.Win32Agent, BitDefenderFalx
+  TestKey.rA, Fortinet W32/PossibleThreat, Sophos Mal/Generic-S. Elastic, SentinelOne, Trellix ENS, Varist scanned it and
+  reported clean (Trellix Artemis = winhandler.exe md5, gone). Fortinet + Sophos timed out on round 2 (not new). 3.3.0
+  re-scan 18:06 EST = 6/49. 12-15 engines time out per scan of this 578 MB APK, so counts swing between runs. Inner files:
+  arm64x xinput1_3.dll + xinputuap.dll 1/67 each (DeepInstinct ML "MALICIOUS"). NOT device-tested.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

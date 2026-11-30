@@ -719,8 +719,11 @@ jobs:
     - name: Build the Xbox save uploader into assets
       run: |
         set -euo pipefail
-        "$HOME/.cache/llvm-mingw-bylaws-20250920/bin/x86_64-w64-mingw32-clang" -std=gnu11 -O2 -Wall -Wextra -Werror -s \
-          -o app/src/main/assets/xbox/bxsaveup.exe app/src/main/cpp/xbox-saveup/bxsaveup.c
+        MINGW="$HOME/.cache/llvm-mingw-bylaws-20250920/bin"
+        "$MINGW/x86_64-w64-mingw32-windres" app/src/main/cpp/xbox-saveup/bxsaveup.rc -O coff -o "$RUNNER_TEMP/bxsaveup-ver.o"
+        "$MINGW/x86_64-w64-mingw32-clang" -std=gnu11 -O2 -Wall -Wextra -Werror -s \
+          -o app/src/main/assets/xbox/bxsaveup.exe app/src/main/cpp/xbox-saveup/bxsaveup.c "$RUNNER_TEMP/bxsaveup-ver.o"
+        "$MINGW/llvm-readobj" --coff-resources app/src/main/assets/xbox/bxsaveup.exe | grep -q 'Type: VERSIONINFO (ID 16)'
         ls -l app/src/main/assets/xbox/bxsaveup.exe
 
     - name: Restore Galaxy Performance SDK jar (optional, from secret)

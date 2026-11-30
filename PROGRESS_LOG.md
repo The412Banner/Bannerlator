@@ -44,6 +44,15 @@
   ShellExecute = remote-agent profile (likely also AhnLab Win32Agent / Varist W64; unproven), unstripped .debug_* sections,
   no VERSIONINFO. Next candidate: rebuild winhandler.exe from app/src/main/cpp/winlator/winhandler.c in CI (stripped +
   VERSIONINFO) or fix 4 bundle; user decision.
+- 2026-11-30 ~18:0x EST user "yes do number 1, can it be done safe and simply?" -> NOT rebuilt from source (assets
+  winhandler.exe = Winlator prebuilt + 2-byte SW_SHOW patch d672c29c; our winhandler.c has the never-built 52783e8b
+  thread-affinity change, so a rebuild would change behaviour). Instead 8be5f52a: llvm-objcopy --strip-all (7 DWARF
+  sections + 1525-symbol COFF table; 61376 -> 19456 B) + tools/pe-version/add_versioninfo.py (appends .rsrc VERSIONINFO
+  "Winlator by brunodev85; Bannerlator changes by The412Banner", recomputes PE checksum; old stored checksum predated the
+  byte patch, -8). Verified: all 10 loaded sections same VA/size/flags/bytes, entry/base/subsystem/dllchars/imports same;
+  md5 f64864e1 -> be722122. BUNDLED_WINHANDLER_VERSION 2-stripped-versioninfo (staging compares bytes anyway).
+  Container template (container_pattern_common.tzst) keeps the old copy (bake-windows-exes.yml not run; launch staging
+  replaces it in every container). NOT device-tested.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

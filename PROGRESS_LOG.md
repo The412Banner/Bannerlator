@@ -35,6 +35,15 @@
   files with VERSIONINFO (xinput1_3 = The412Banner 9.15.779.0), PE entries 43 (was 45), signer still AOSP testkey A4:0D:A8:0A.
   STAGED 2026-11-30 17:30 EST /sdcard/Download/Bannerlator-av-fp-95ec0a02-standard.apk sha256 4609ae95... (host == staged ==
   device via rootsh), media-scanned. User uploads it to VirusTotal; NOT installed, NOT device-tested.
+- VirusTotal of the test APK (user screenshots 17:39 EST): 6/50 (3.3.0: 7/54). Same 6 labels and IDs as 3.3.0: AhnLab
+  PUP/Android.Win32Agent.1309290, BitDefenderFalx TestKey.rA, Elastic ML, SentinelOne Static AI, Trellix Artemis!F64864E1B929,
+  Varist W64/AEi.5E902B25. Fortinet absent from the list (4 fewer engines reported) = cleared OR not reported, unknown.
+  Tags: contains-macho gone (junixsocket .dylib). Bundled files list top rows all 0 detections (was 5 flagged).
+  FOUND: Artemis!F64864E1B929 = md5 prefix of assets/winhandler.exe (f64864e1b929efe8..., checked-in prebuilt, d672c29c
+  2026-10-05, unchanged): UDP 7946/7947 command listener + Toolhelp32/TerminateProcess + keybd_event/mouse_event +
+  ShellExecute = remote-agent profile (likely also AhnLab Win32Agent / Varist W64; unproven), unstripped .debug_* sections,
+  no VERSIONINFO. Next candidate: rebuild winhandler.exe from app/src/main/cpp/winlator/winhandler.c in CI (stripped +
+  VERSIONINFO) or fix 4 bundle; user decision.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

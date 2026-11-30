@@ -181,7 +181,7 @@ compare_exports() { # compare_exports <label> <file> <def> <view>
 }
 
 check_dll() { # check_dll <arch> <dll name> <file> <def>
-  local arch="$1" name="$2" f="$3" def="$4" fmts fmt hyb machine lc imports bad
+  local arch="$1" name="$2" f="$3" def="$4" fmts fmt hyb machine lc imports bad res
   fmts="$(llvm-readobj --file-headers "$f" | sed -n 's/^ *Format: //p')"
   fmt="$(sed -n 1p <<<"$fmts")"
   hyb="$(sed -n 2p <<<"$fmts")"
@@ -208,7 +208,8 @@ check_dll() { # check_dll <arch> <dll name> <file> <def>
   bad="$(grep -vxE 'kernel32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
   [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32 and the C runtime are allowed)"
   grep -aq 'BANNERIN-XInput' "$f" || die "$arch/$name.dll lacks its BANNERIN-XInput marker"
-  llvm-readobj --coff-resources "$f" | grep -q 'Type: VERSIONINFO (ID 16)' || die "$arch/$name.dll has no VERSIONINFO resource"
+  res="$(llvm-readobj --coff-resources "$f")"
+  grep -q 'Type: VERSIONINFO (ID 16)' <<<"$res" || die "$arch/$name.dll has no VERSIONINFO resource"
   printf '     %-7s %-15s %6d bytes  %-24s imports: %s\n' "$arch" "$name.dll" "$(stat -c %s "$f")" "$fmt" "$(echo $imports)"
 }
 

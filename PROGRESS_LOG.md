@@ -64,6 +64,12 @@
   reported clean (Trellix Artemis = winhandler.exe md5, gone). Fortinet + Sophos timed out on round 2 (not new). 3.3.0
   re-scan 18:06 EST = 6/49. 12-15 engines time out per scan of this 578 MB APK, so counts swing between runs. Inner files:
   arm64x xinput1_3.dll + xinputuap.dll 1/67 each (DeepInstinct ML "MALICIOUS"). NOT device-tested.
+- VirusTotal per-file scan of all 43 PE files in the 63f1c7d8 APK (user: "upload the windows files one by one"; vtscan
+  batch, 19:06 EST, none timed out): 33 clean (Xbox runtime dlls, nvapi/nvapi64, wfm.exe, bxsaveup.exe, 7 aarch64
+  DirectAudio .drv, 16 of 18 XInput). Flagged: all 7 i386 DirectAudio .drv (Symantec ML.Attribute.HighConfidence); the two
+  wine10 i386 .drv also Cynet + TrendMicro-HouseCall Trojan.Win32.VSX.PE04CAN; DeepInstinct ML on arm64x xinput1_3/xinputuap
+  and winhandler.exe. AhnLab-V3, Fortinet, Sophos and BitDefender report every one of the 43 files clean, so their flags on
+  the APK are about the package as a whole (Windows files inside an Android app, test key), not one file.
 
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").

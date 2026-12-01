@@ -12,7 +12,8 @@
 - FEX-2508 stays downloadable (winlator-contents catalog: FEX-2508, fexcore_2508.1 -> Nightlies FexCore release).
 - CI 46728622301 (123ad085a) GREEN 4/4 (signing step success). pubg APK has only fexcore-2609-unix(+unixlib).tzst.
   STAGED /sdcard/Download/Bannerlator-drop-fex2508-123ad085-pubg.apk sha256 cd2b1511 (host == device). Install = user yes.
-  Auto VT scan run 46730963213 running.
+  Auto VT scan run 46730963213: standard APK (sha 10ed0682) 0/50, AhnLab-V3 ANSWERED undetected (also Symantec, Ikarus,
+  BitDefenderFalx); DrWeb/Google/Fortinet/Sophos timed out (14 timeouts).
 - Device test plan (Elite, after yes): container-1 runs nightly FEX-2611+99 and no game has a per-game FEX, so: back up
   FlatOut.desktop, add fexcoreVersion=2508 to its Extra Data, install, launch FlatOut -> expect logcat "FEXCore 2508 not
   available, using 2609-unix", desktop file rewritten to 2609-unix, game runs, no FATAL; then restore the backup.

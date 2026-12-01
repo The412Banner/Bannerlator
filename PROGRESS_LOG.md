@@ -25,7 +25,17 @@
   com.tencent.ig/com.winlator.star.XServerDisplayActivity --ei container_id 1 --es shortcut_path "<DiRT Showdown.desktop>"'.
   After the test: restore the DiRT .desktop from the backup (drops fexcoreVersion), Termux back (termux-restore).
   Peers root-57/root-52 told to hold; send "done" after. Background: Symantec gcc run 46727889974 (exp branch).
-- Next: device test; merge = user word.
+- DEVICE TEST 2026-12-01 15:01-15:03 EST (Elite) — PASSED, DEVICE-PROVEN: pm install -r Success, installed base.apk sha
+  cd2b1511 == staged, firstInstallTime unchanged (2026-11-13). DiRT Showdown .desktop + fexcoreVersion=2508, launch:
+  logcat "W FEXCore 2508 not available, using 2609-unix", "fexcoreVersion in use: 2609-unix", "FEX unixlib reconcile:
+  2609-unix -> copied .so"; .desktop rewritten to fexcoreVersion=2609-unix; container-1 own setting untouched (nightly
+  FEX-2611+99), its applied stamp now 2609-unix (the next normal launch re-applies the nightly). Game ran (showdown.exe
+  ~980 MB, menu at ~195 fps, screenshot in the backup folder). Ended the game process -> BL session exited cleanly (0),
+  Termux back (same pid). No FATAL lines. DiRT .desktop restored from backup (sha b2e2cbdd == backup).
+  DiRT "New Profile" screen = normal: this copy never had a profile (only hardwaresettings + benchmarks).
+- Not tested: classic UI spinner, game settings dialog showing the switched value before a launch, an installed FEX-2508
+  component being picked instead of the default.
+- Next: merge = user word (backup ref first).
 - Resume: worktree /root/src/Bannerlator-wt/drop-fex2508 (sparse; git add --sparse).
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users

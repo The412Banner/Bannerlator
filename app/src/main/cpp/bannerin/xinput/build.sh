@@ -205,8 +205,8 @@ check_dll() { # check_dll <arch> <dll name> <file> <def>
   compare_exports "$arch/$name.dll" "$f" "$name" main
   [ "$arch" != arm64x ] || compare_exports "$arch/$name.dll (EC view)" "$f" "$name" hybrid
   imports="$(llvm-readobj --coff-imports "$f" | sed -n 's/^ *Name: //p' | tr 'A-Z' 'a-z' | sort -u)"
-  bad="$(grep -vxE 'kernel32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
-  [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32 and the C runtime are allowed)"
+  bad="$(grep -vxE 'kernel32\.dll|ws2_32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
+  [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32, ws2_32 and the C runtime are allowed)"
   grep -aq 'BANNERIN-XInput' "$f" || die "$arch/$name.dll lacks its BANNERIN-XInput marker"
   res="$(llvm-readobj --coff-resources "$f")"
   grep -q 'Type: VERSIONINFO (ID 16)' <<<"$res" || die "$arch/$name.dll has no VERSIONINFO resource"
@@ -217,7 +217,7 @@ check_dll() { # check_dll <arch> <dll name> <file> <def>
 # import libraries, compiler-rt), as absolute paths: the native view of an ARM64X image needs its own.
 native_link_inputs() { # native_link_inputs <tmpdir>
   printf 'int x;\n' > "$1/empty.c"
-  aarch64-w64-mingw32-clang -shared -o "$1/empty.dll" "$1/empty.c" -### 2>&1 | python3 -c '
+  aarch64-w64-mingw32-clang -shared -o "$1/empty.dll" "$1/empty.c" -lws2_32 -### 2>&1 | python3 -c '
 import os, shlex, sys
 line = [l for l in sys.stdin.read().splitlines() if "ld.lld" in l or "lld-link" in l]
 if not line:
@@ -246,7 +246,7 @@ link_arm64x() { # link_arm64x <out> <def> <ec obj> <native obj> <native inputs f
   local nat=()
   mapfile -t nat <"$5"
   arm64ec-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,-marm64xpe "-Wl,--Xlink=-defarm64native:$2" \
-    -o "$1" "$3" "$6" "$4" "$7" "$8" "$2" "${nat[@]}" -lkernel32
+    -o "$1" "$3" "$6" "$4" "$7" "$8" "$2" "${nat[@]}" -lws2_32 -lkernel32
 }
 
 CFLAGS_COMMON="-std=gnu11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I$HERE/src"
@@ -279,7 +279,7 @@ dlls() {
       def="$(def_for "$arch" "$name" "$tmp")"
       local kill=""; [ "$arch" = i386 ] && kill="-Wl,--kill-at"
       "$cc" -shared -s -Wl,--no-insert-timestamp $kill -o "$out/$arch/$name.dll" "$tmp/xinput-$arch.o" \
-        "$(version_res "$arch" "$name" "$tmp")" "$def" -lkernel32
+        "$(version_res "$arch" "$name" "$tmp")" "$def" -lws2_32 -lkernel32
       check_dll "$arch" "$name" "$out/$arch/$name.dll" "$def"
     done
   done

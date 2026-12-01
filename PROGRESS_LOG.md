@@ -12,7 +12,17 @@
   3. exp-drweb-search.yml (run 46694390568): continues the classes5.dex search from round 9 (219 classes,
      tools/exp/drweb/needed-after-r9.json) on the current dex; waits for the VirusTotal daily quota reset
      (00:05 UTC 12-02); state artifact drweb-search-state lets a rerun continue.
-- Results: pending.
+- Results (12-01, EST):
+  - Symantec (run 46694391033): our 32-bit driver 1/68 and the signed copy 1/69 (signing does not help); Ubuntu's
+    gcc-built 32-bit winepulse 0/69 and winealsa 0/67 -> the clang (llvm-mingw) build is the likely trigger.
+  - AhnLab rounds 1-4 (46694390574, 46697561680, 46699198936, 46701039494): the flag follows the packed archives ->
+    the "other packs" group -> FEX + WoWBox64 -> assets/fexcore/fexcore-2508.tzst. Its libarm64ecfex.dll alone:
+    6/69. FEX 2609-unix (default) copy clean. Smaller copies also drew Google/Ikarus/Sophos/Fortinet/Dr.Web that
+    time out on the full APK.
+  - Confirm (run 46703529082): full APK without fexcore-2508 = 0/45, AhnLab-V3 answered undetected.
+  - Dr.Web search: waits for the quota reset (run 46694390568).
+- Open (user word): drop the bundled FEX 2508 (+ fallback/migration; FEX-2508 stays downloadable from the catalog);
+  gcc build test of the 32-bit DirectAudio driver.
 - Resume: gh run view <id> --log; reruns continue from the newest state artifact (Dr.Web).
 
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)

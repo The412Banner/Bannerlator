@@ -1,0 +1,71 @@
+name: VirusTotal key test (experiment)
+
+# One-off experiment on this branch only (not on main): does the public AOSP test key drive the AhnLab /
+# Fortinet flags? Takes the fix/av-all standard APK (build run 46627471496, VT 2/46 with the test key),
+# drops its signature, signs it (v1) with a throwaway key made on the runner, and scans it.
+on:
+  push:
+    branches: [exp/vt-key-test]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+
+jobs:
+  newkey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: tools/ci
+
+    - name: Re-sign the test APK with a throwaway key
+      run: |
+        set -euo pipefail
+        gh run download 46627471496 -R "$GITHUB_REPOSITORY" -n Bannerlator-1.0-test-standard -D apk
+        ls -l apk; sha256sum apk/*.apk
+        python3 -I - <<'PY'
+        import shutil, zipfile
+        src = "apk/Bannerlator-1.0-test-standard.apk"; dst = "Bannerlator-newkey-scanonly.apk"
+        sig = {"META-INF/CERT.SF", "META-INF/CERT.RSA", "META-INF/MANIFEST.MF"}
+        with zipfile.ZipFile(src) as z, zipfile.ZipFile(dst, "w", allowZip64=True) as out:
+            for i in z.infolist():
+                if i.filename in sig:
+                    continue
+                zi = zipfile.ZipInfo(i.filename, date_time=i.date_time)
+                zi.compress_type = i.compress_type
+                zi.external_attr = i.external_attr
+                with z.open(i) as a, out.open(zi, "w", force_zip64=i.file_size > 0x7FFFFFFF) as b:
+                    shutil.copyfileobj(a, b, 1 << 20)
+        PY
+        J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
+        P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
+        "$J/keytool" -genkeypair -keystore k.p12 -storetype PKCS12 -alias scantest -keyalg RSA -keysize 2048 \
+          -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P"
+        "$J/jarsigner" -keystore k.p12 -storetype PKCS12 -storepass "$P" -sigalg SHA256withRSA -digestalg SHA-256 \
+          Bannerlator-newkey-scanonly.apk scantest
+        "$J/jarsigner" -verify Bannerlator-newkey-scanonly.apk | tail -1
+        "$J/keytool" -printcert -jarfile Bannerlator-newkey-scanonly.apk | grep -m1 'SHA256:'
+        rm -f k.p12
+
+    - name: Scan it on VirusTotal
+      run: |
+        set -euo pipefail
+        mkdir -p report
+        python3 -I tools/ci/virustotal_scan.py Bannerlator-newkey-scanonly.apk report/virustotal.json report/summary.md
+        { echo "Throwaway key instead of the AOSP test key (same APK otherwise as build 46627471496)"; echo; cat report/summary.md; } >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: vt-key-test-report
+        path: report/
+        if-no-files-found: ignore

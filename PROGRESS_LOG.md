@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — 3.3.1 pre-release check: controller in a game (main e8350938b, Elite)
+- Why: user asked if a small 3.3.1 fix release (own signing key + AV cleanup + FEX 2508 drop + desktop fix) is ready;
+  the BANNERIN-XInput ws2_32 change (df4edf731) and winhandler.exe from source (1f567b2b5) were never pad-tested on a
+  device. User 2026-12-01 ~15:5x EST: "yes do the controller check".
+- Build on the Elite: fix/drop-bundled-fex2508 123ad085 (installed 15:01 EST; app code == main e8350938b).
+- Test: launch DiRT Showdown (32-bit, XInput), the user drives menus/race with the built-in pad (buttons, sticks,
+  triggers, rumble), then exits; I check logcat (FATAL, input), the mapped xinput DLL, vibrator state.
+- RESUME: if the session dies, Termux pid before launch is in scratchpad termux-pid.txt; restore with
+  /root/.claude/kits/termux-restore/termux-restore.sh restore <pid>; game ends with kill of showdown.exe.
 ## 2026-12-01 — feat/release-vt-all-apks: releases scan all 4 APKs on VirusTotal (MERGED main, NOT run on a real release)
 - Why: user 2026-12-01 ~15:2x EST "yes scan all 4 apks on releases" (release.yml's VirusTotal job scanned only the standard APK).
 - Built: release.yml virustotal job loops standard/pubg/antutu/ludashi in ONE job (group "virustotal" keeps one pending

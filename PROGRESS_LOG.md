@@ -1,5 +1,18 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — fix/drop-bundled-fex2508: stop bundling FEX 2508 (VirusTotal AhnLab) (branch, CI pending, NOT device-tested)
+- Why: VirusTotal source tests on exp/vt-source-tests (log there): AhnLab-V3 (PUP/Android.Win32Agent) comes from
+  assets/fexcore/fexcore-2508.tzst; its libarm64ecfex.dll alone is 6/69. Full own-key APK without it = 0/45 with AhnLab
+  answering clean (run 46703529082). User 2026-12-01 14:3x EST: "yes do both" (drop 2508 + gcc driver test).
+- Built 73ed1abd1: asset deleted; arrays.xml fexcore_version_entries = 2609-unix only; FEXCoreManager.resolveVersion()
+  (bundled list -> installed component -> for removed 2508 an installed FEX whose name holds 2508 -> DefaultVersion
+  2609-unix); launcher uses it and saves the resolved version back to the shortcut extra / container setting that
+  named the missing build; container settings, game settings dialog and the classic spinner show the resolved one.
+  Any other missing version (removed component) also falls back to the default now (before: stamped, nothing extracted).
+- FEX-2508 stays downloadable (winlator-contents catalog: FEX-2508, fexcore_2508.1 -> Nightlies FexCore release).
+- Next: CI build, VT check, device test (a container/game set to 2508 -> launches on 2609-unix, settings show it);
+  merge = user word.
+- Resume: worktree /root/src/Bannerlator-wt/drop-fex2508 (sparse; git add --sparse).
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users
   uninstalling. Tests on exp/vt-key-test: throwaway key alone 1/51 (run 46652866602), test key rotated to a throwaway

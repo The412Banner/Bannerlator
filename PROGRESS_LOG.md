@@ -79,6 +79,11 @@
   played, loaded, FileVersion read). Here: 12 .drv from the release zips, version.txt x3 -> 1.4.1 (installDriver then
   replaces 1.4.0 copies), known-builds.txt comment only (unixlib hashes unchanged = still 1.4.0). linux-wine11 set
   untouched. CI + device test (pubg flavor on the Elite) next.
+- CI build-artifacts 46552541430 (headSha 2043c35e asserted) GREEN 4/4 (skipped = main-only cache saves/cached parts).
+  pubg APK checked: package com.tencent.ig, signer AOSP testkey A4:0D:A8:0A (== the installed app's), version.txt x3
+  1.4.1, all 18 DirectAudio files == the v1.4.1 release, 0 junixsocket / 0 libproot, winhandler.exe md5 be722122.
+  STAGED 2026-11-30 20:35 EST /sdcard/Download/Bannerlator-av-fp-2043c35e-pubg.apk sha256
+  a394b1fc8920dd586aadc137fd0ec2b32d159091b6a850a94d42c842a6a9690a (host == staged == device). Install = user's yes.
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

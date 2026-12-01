@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-01 — fix/drop-bundled-fex2508: stop bundling FEX 2508 (VirusTotal AhnLab) (branch, CI pending, NOT device-tested)
+## 2026-12-01 — fix/drop-bundled-fex2508: stop bundling FEX 2508 (VirusTotal AhnLab) (MERGED main, DEVICE-PROVEN Elite)
 - Why: VirusTotal source tests on exp/vt-source-tests (log there): AhnLab-V3 (PUP/Android.Win32Agent) comes from
   assets/fexcore/fexcore-2508.tzst; its libarm64ecfex.dll alone is 6/69. Full own-key APK without it = 0/45 with AhnLab
   answering clean (run 46703529082). User 2026-12-01 14:3x EST: "yes do both" (drop 2508 + gcc driver test).
@@ -35,7 +35,9 @@
   DiRT "New Profile" screen = normal: this copy never had a profile (only hardwaresettings + benchmarks).
 - Not tested: classic UI spinner, game settings dialog showing the switched value before a launch, an installed FEX-2508
   component being picked instead of the default.
-- Next: merge = user word (backup ref first).
+- MERGED 2026-12-01 ~15:1x EST (user "merge to main"): backup refs/backup/20261201/main-before-drop-fex2508 = dad280f5d;
+  fast-forward main to this branch (code 73ed1abd1 + log commits; code tree == tested build 123ad085a, only
+  PROGRESS_LOG.md differs). No release. Branch kept (delete = user word).
 - Resume: worktree /root/src/Bannerlator-wt/drop-fex2508 (sparse; git add --sparse).
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users

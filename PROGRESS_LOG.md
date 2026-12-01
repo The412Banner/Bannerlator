@@ -1,5 +1,17 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — fix/av-all: every antivirus fix together on latest main (test build, CI running, NOT device-tested)
+- Why: user 2026-12-01 ~05:3x EST "make a build with them all together off latest merged main and install here and
+  on the fit, save to memory".
+- Built: branch fix/av-all off main f7f635748 (main = 03c7d1cc + c1186962 file manager at start default on) +
+  --no-ff merge of fix/av-source-fixes a53c1db3 (which contains fix/av-false-positives) = b281d75b. Only conflict:
+  PROGRESS_LOG.md (both entries kept). patch-id check: the fixes' diff on main == their diff on 03c7d1cc
+  (effb56e1c6c2), main's diff on the fixes == alone (2b10cbaab288).
+- CI: CI Build (artifacts only) 46627471496, headSha b281d75b asserted.
+- Install plan: both devices run com.tencent.ig (pubg) 3.3.0 vc110 (Elite: av-fp 2043c35e 11-30 21:45; FIT: main
+  file-manager build 12-01 05:28 by a FIT session) -> stage pubg APK in /sdcard/Download on both (hash), install
+  (user asked), check installed hash.
+- Not in it yet: classes5.dex fix (search running, round 3 in /root/vt-reports/bisect-r3.log).
 ## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, NOT device-tested)
 - 05:2x EST CI 46624776586 GREEN x4 (0 failed steps; skipped = cache/main-only as usual). User "merge to main": backup
   refs/backup/20261201/main-before-file-manager-default-on = 03c7d1cc, main fast-forwarded to d706e2ce (app/ == c1186962).

@@ -5,6 +5,9 @@
   refs/backup/20261201/main-before-file-manager-default-on = 03c7d1cc, main fast-forwarded to d706e2ce (app/ == c1186962).
   pubg APK staged /sdcard/Download/Bannerlator-fm-default-on-c1186962.apk sha256 e4e58e26 (host == device, vc110);
   user "install also" -> FIT install next (rollback = main 64662ee1 build, sha 03d40332). Not released.
+- 05:28 EST INSTALLED FIT (installed base.apk sha e4e58e26 == staged, vc110 3.3.0); crash buffer: no BL entries.
+  Container-2 openFileManager "1", container 1 no key (= on). RESUME: user opens Container-2 -> check controller.txt
+  "Session length" + wine_debug argv[4]="wfm.exe"; then the off warning in Lab + Classic.
 - Why: user 04:2x EST "after the last update, wine 9.2 type containers are not launching and immediately close".
   FIT pubg BL (main 64662ee1, has 6eb05b0b) Container-2 = Wine-9.20-x86_64 (Box64) opened without a game: session
   8 s (controller.txt), app EXIT_SELF code 0 at 04:18:05 + 04:19:02 EST (not a crash); wine_debug.log start line

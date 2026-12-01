@@ -1017,7 +1017,7 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
 
         // FEXCore version (list is arch-agnostic, but the profile's saved value is arch-specific).
         loadFEXCoreVersions()
-        selectedFEXCoreVersion = archSeed?.getFEXCoreVersion() ?: DefaultVersion.FEXCORE
+        selectedFEXCoreVersion = FEXCoreManager.resolveVersion(context, contentsManager, archSeed?.getFEXCoreVersion())
 
         // x86-64 translator + Box64EC version (installed components only).
         selectedEmulator64 = identifierToDisplay(archSeed?.emulator64 ?: Container.DEFAULT_EMULATOR64, emulator64Entries)

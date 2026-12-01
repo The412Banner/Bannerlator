@@ -168,7 +168,6 @@
     </string-array>
     <string-array name="fexcore_version_entries">
         <item>2609-unix</item>
-        <item>2508</item>
     </string-array>
     <string-array name="desktop_theme_entries">
         <item>Light</item>

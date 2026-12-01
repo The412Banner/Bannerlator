@@ -154,6 +154,23 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
             fexcoreVersion = shortcut.getExtra("fexcoreVersion", shortcut.container.getFEXCoreVersion());
         }
 
+        // A saved FEXCore build that is no longer there (the bundled 2508 left the APK, or a removed
+        // component) would otherwise stamp the container without extracting anything. Use the
+        // resolved version and save it where it was set, so the settings show what runs.
+        String wantedFex = fexcoreVersion;
+        fexcoreVersion = FEXCoreManager.resolveVersion(context, contentsManager, wantedFex);
+        if (wantedFex != null && !fexcoreVersion.equals(wantedFex)) {
+            Log.w("GuestProgramLauncherComponent", "FEXCore " + wantedFex + " not available, using " + fexcoreVersion);
+            if (shortcut != null && shortcut.hasExtra("fexcoreVersion") && wantedFex.equals(shortcut.getExtra("fexcoreVersion"))) {
+                shortcut.putExtra("fexcoreVersion", fexcoreVersion);
+                shortcut.saveData();
+            }
+            if (wantedFex.equals(container.getFEXCoreVersion())) {
+                container.setFEXCoreVersion(fexcoreVersion);
+                containerDataChanged = true;
+            }
+        }
+
         Log.d("GuestProgramLauncherComponent", "box64Version in use: " + wowbox64Version);
         Log.d("GuestProgramLauncherComponent", "fexcoreVersion in use: " + fexcoreVersion);
 

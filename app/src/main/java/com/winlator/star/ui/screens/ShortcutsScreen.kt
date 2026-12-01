@@ -274,6 +274,7 @@ import com.winlator.star.core.WineInfo
 import com.winlator.star.core.WinePath
 import com.winlator.star.core.WineUtils
 import com.winlator.star.util.InAppFilePicker
+import com.winlator.star.fexcore.FEXCoreManager
 import com.winlator.star.fexcore.FEXCorePreset
 import com.winlator.star.fexcore.FEXCorePresetManager
 import com.winlator.star.inputcontrols.ControlsProfile
@@ -6280,6 +6281,9 @@ internal fun ShortcutSettingsDialogScreen(
             val arm64ec = wineInfo.isArm64EC()
 
             val (b64Arr, fexList, ecList) = translatorVersionLists(context, cm, arm64ec)
+            // A saved FEX build that is gone (the bundled 2508 left the APK) shows as the one the launch uses.
+            val savedFex = shortcut.getExtra("fexcoreVersion", shortcut.container.getFEXCoreVersion()) ?: ""
+            val usableFex = FEXCoreManager.resolveVersion(context, cm, savedFex)
             val b64Presets = Box64PresetManager.getPresets("box64", context)
             val fexPresets = FEXCorePresetManager.getPresets(context)
             val ecInstalled = ecList.isNotEmpty()
@@ -6296,6 +6300,7 @@ internal fun ShortcutSettingsDialogScreen(
                 archLoaded = true
                 box64Versions = b64Arr
                 fexCoreVersions = fexList
+                if (selectedFexCoreVersion == savedFex) selectedFexCoreVersion = usableFex
                 box64Presets = b64Presets
                 fexCorePresets = fexPresets
                 controlsProfiles = profiles

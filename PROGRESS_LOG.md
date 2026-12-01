@@ -71,6 +71,14 @@
   and winhandler.exe. AhnLab-V3, Fortinet, Sophos and BitDefender report every one of the 43 files clean, so their flags on
   the APK are about the package as a whole (Windows files inside an Android app, test key), not one file.
 
+- DirectAudio 1.4.1 bundled (user 2026-11-30 "2" = merge + release DirectAudio v1.4.1 + update Bannerlator): per-file
+  VirusTotal flagged the 7 i386 winedirectaudio.drv (Symantec; Wine 10 also Cynet + TrendMicro-HouseCall); Wine's own
+  i386 winepulse.drv gets the same three. The412Banner/directaudio v1.4.1 (tag -> 8c55b13, run 46551630580) = v1.4.0
+  + VERSIONINFO on the i386 PE (code identical, unixlibs byte-identical; builds pinned to the v1.4.0 Wine commits);
+  clears Cynet only. Labelled i386 driver device-proven before the release (Elite swap test, 32-bit tone program:
+  played, loaded, FileVersion read). Here: 12 .drv from the release zips, version.txt x3 -> 1.4.1 (installDriver then
+  replaces 1.4.0 copies), known-builds.txt comment only (unixlib hashes unchanged = still 1.4.0). linux-wine11 set
+  untouched. CI + device test (pubg flavor on the Elite) next.
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

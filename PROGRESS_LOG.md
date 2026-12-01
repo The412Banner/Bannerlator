@@ -1,6 +1,11 @@
 # Star-Compose — Progress Log
 
 ## 2026-12-01 — exp/vt-source-tests: where the last VirusTotal flags come from (experiment branch, NOT for merge)
+- SYMANTEC ROUND 2 (run 46727889974, e116681c3; user "yes do both" 14:3x EST): DirectAudio v1.4.1 on proton-wine 763bbcd5
+  built twice, same strip + version resource: clang (i386_TARGET i686-windows) 3ffb11f5 = 1/69 Symantec
+  ML.Attribute.HighConfidence; mingw-w64 gcc (i386_CC i686-w64-mingw32-gcc, GCC 13) 90841d53 = 1/69 Symantec, same label;
+  released copy 5363e30d 1/68 Symantec. -> the COMPILER IS NOT THE CAUSE (hypothesis disproven). Still open: what in our
+  32-bit driver/tree differs from Ubuntu's clean winepulse.drv. Note: the full APK scans show Symantec undetected.
 - Why: user "how do we fix it at the source so nothing is flagged" -> "yes start those tests on github". Left after the
   own key: AhnLab-V3 on the APK, Dr.Web on classes5.dex, Symantec on the 32-bit DirectAudio drivers.
 - Built 34d3816b1 (off main dad280f5d): tools/exp/vt_batch.py (uploads all files, polls together, keeps a quota

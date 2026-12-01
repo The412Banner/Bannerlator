@@ -135,6 +135,14 @@ count, procs, _, _ = list_processes()
 note = [p for p in procs if p["name"].lower() == "notepad.exe"]
 check("affinity by name", bool(note) and note[0]["affinity"] == 1, [p["affinity"] for p in note])
 
+# Affinity by pid (the Task Manager's way): notepad -> mask 2.
+if note:
+    send(packet(bytes([RC_AFFINITY]), struct.pack("<iii", 9, note[0]["pid"], 2), b"\0"))
+    time.sleep(1)
+    count, procs, _, _ = list_processes()
+    note = [p for p in procs if p["name"].lower() == "notepad.exe"]
+check("affinity by pid", bool(note) and note[0]["affinity"] == 2, [p["affinity"] for p in note])
+
 # Mouse move with cursor feedback.
 drain()
 send(packet(bytes([RC_MOUSE]), struct.pack("<ii", 10, 0x0001), struct.pack("<hhh", 7, 5, 0), b"\x01"))

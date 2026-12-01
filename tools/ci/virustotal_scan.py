@@ -3,7 +3,8 @@
 
     virustotal_scan.py FILE REPORT.json SUMMARY.md
 
-The key comes from $VT_API_KEY (the repo secret). A file VirusTotal already scanned in the last
+The key comes from $VT_API_KEY (the repo secret). Times are shown in $VT_TZ (default America/New_York)
+with UTC beside them. A file VirusTotal already scanned in the last
 $VT_REUSE_HOURS hours (default 24) is not uploaded again. Files over 32 MB go through an upload URL
 (up to 650 MB). The public API allows 4 requests a minute; requests here are at least 15.5 s apart
 and a 429 answer is retried. SUMMARY.md is a Markdown block for $GITHUB_STEP_SUMMARY: score, the
@@ -18,6 +19,8 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 API = "https://www.virustotal.com/api/v3"
 MIN_GAP = 15.5
@@ -117,7 +120,9 @@ def main():
     answered = stats.get("malicious", 0) + stats.get("suspicious", 0) + stats.get("undetected", 0) + stats.get("harmless", 0)
     not_counted = {k: v for k, v in stats.items() if k not in ("malicious", "suspicious", "undetected", "harmless") and v}
     link = f"https://www.virustotal.com/gui/file/{sha}"
-    when = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(attr.get("last_analysis_date", 0)))
+    ts = attr.get("last_analysis_date", 0)
+    tz = ZoneInfo(os.environ.get("VT_TZ", "America/New_York"))  # the maintainer's time zone
+    when = datetime.fromtimestamp(ts, tz).strftime("%Y-%m-%d %H:%M %Z") + time.strftime(" (%H:%M UTC)", time.gmtime(ts))
     label = attr.get("popular_threat_classification", {}).get("suggested_threat_label")
 
     report = {"file": name, "sha256": sha, "size": size, "scan_date": when, "flagged_count": len(flagged),

@@ -2,7 +2,8 @@ name: VirusTotal scan
 
 # After every successful "CI Build (artifacts only)" run, the standard APK artifact is uploaded from
 # the runner to VirusTotal and the result (score, flagging engines, link) is shown in this run's
-# summary and kept as an artifact. Uses the VT_API_KEY repo secret (public API: 4 requests/min,
+# summary, kept as an artifact, and set as a "VirusTotal (standard APK)" commit status on the built
+# commit (next to its build checks, linking the report). Release builds are scanned by release.yml. Uses the VT_API_KEY repo secret (public API: 4 requests/min,
 # 500/day); one scan at a time (concurrency group). Skipped when the secret is not set (forks).
 # workflow_run only fires for this file on the default branch; workflow_dispatch scans any build run.
 on:
@@ -23,6 +24,7 @@ on:
 permissions:
   actions: read
   contents: read
+  statuses: write
 
 concurrency:
   group: virustotal
@@ -43,7 +45,7 @@ jobs:
       FLAVOR: ${{ inputs.flavor || 'standard' }}
       EVENT_RUN: ${{ github.event.workflow_run.id }}
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
       with:
         sparse-checkout: tools/ci
 
@@ -66,6 +68,7 @@ jobs:
         gh run view "$RUN" -R "$GITHUB_REPOSITORY" --json headBranch,headSha,displayTitle \
           -q '"build run '"$RUN"': \(.headBranch) \(.headSha[0:8]) \(.displayTitle)"'
         echo "run=$RUN" >> "$GITHUB_OUTPUT"
+        echo "sha=$(gh run view "$RUN" -R "$GITHUB_REPOSITORY" --json headSha -q .headSha)" >> "$GITHUB_OUTPUT"
         echo "skip=0" >> "$GITHUB_OUTPUT"
 
     - name: Download the APK artifact
@@ -90,7 +93,11 @@ jobs:
           cat report/summary.md
         } >> "$GITHUB_STEP_SUMMARY"
 
-    - uses: actions/upload-artifact@v4
+    - name: Link the result on the built commit
+      if: steps.pick.outputs.skip == '0'
+      run: python3 -I tools/ci/virustotal_publish.py status report/virustotal.json "${{ steps.pick.outputs.sha }}" "$FLAVOR APK"
+
+    - uses: actions/upload-artifact@v7
       if: always() && steps.pick.outputs.skip == '0'
       with:
         name: virustotal-report

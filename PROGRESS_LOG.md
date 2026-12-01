@@ -25,6 +25,19 @@
   each 0 -> the flag needs classes from several pieces. Round 2 (leave one piece out) queued.
 - VT queue (/root/vt-reports): xinput-ws2-batch.log (18 new DLLs), bisect-r2.log, winhandler-src-batch.log.
 - Open: VT results; CI results; then APK build + device test (user's test list on the installed av-fp build first).
+- 05:0x EST CI: BANNERIN-XInput 46621406552 GREEN (dlls, host x2, wine, wine-arm64ec = rumble datagrams under Wine
+  x86_64 + Hangover arm64ec); bannerin check 46621406730 GREEN. CI winhandler.exe md5 5ff7d753 == local build.
+  winhandler.yml: run 46621406742 + 46622701331 failed on MY workflow (wineserver -k under bash -e; then absolute
+  checks); fixed 5feec21b + 1f214fcc (compare-only, by-pid affinity check). Run 46623480111 (1f214fcc) GREEN: old
+  be722122 vs new = identical on every check (init, list 11 procs, /affinity 3 on child, args "one two", by-pid
+  affinity, mouse + cursor feedback 654,517, keys, bring-to-front by name + bogus handle, exec, kill first match,
+  exit request). SAME IN OLD: affinity BY NAME does not apply under Wine 9 on the runner for both builds
+  (pre-existing; used by the in-game cores rows XServerDisplayActivity:18705) -> check on the device.
+  Neither build exits by itself on the runner (Wine services have newer pids) - same for both.
+- 05:0x EST VT of the 18 new XInput DLLs (df4edf73 code, local build): ALL 0 (58-68 engines); DeepInstinct
+  scanned arm64x xinput1_3 + xinputuap = undetected (were DeepInstinct MALICIOUS). Fix 2 VT-proven.
+- MY MISTAKE: queued VT jobs waited with `pgrep -f <script name>`, which matched my own waiter's command line ->
+  round 2 + winhandler scan stalled ~15 min. Killed, rerun as one sequential chain (scratchpad bisect/chain.sh).
 - Resume: worktree av-src; scripts in scratchpad bisect/ (asm.sh, round*.sh, queue-*.sh).
 ## 2026-11-30 — fix/av-false-positives: fewer antivirus triggers (branch, CI pending, NOT device-tested)
 - Why: VirusTotal on 3.3.0 standard (7a8c5ee1…) = 7/54 (AhnLab PUP/Android.Win32Agent, BitDefenderFalx

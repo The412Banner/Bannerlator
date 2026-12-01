@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — antivirus fixes MERGED to main (fix/av-all -> main 0c4dbcf50)
+- Why: user 2026-12-01 ~07:2x EST "add the fixes to main to clear those 3" (main build scanned 5/48: AhnLab, BitDefenderFalx,
+  Elastic, SentinelOne, Varist; the fix build 2/46).
+- Merge: backup refs/backup/20261201/main-before-av-fixes = c07c5221b; --no-ff 0c4dbcf50 (only conflict PROGRESS_LOG, both
+  sides kept, a duplicate file-manager heading removed). app/ in main == installed test build b281d75b (0 files differ);
+  only the VirusTotal CI files (already on main) differ.
+- Proof level at merge: CI green (46627471496 + XInput Wine tests + winhandler A/B); device: DiRT Showdown (32-bit) pad +
+  rumble + DirectAudio 1.4.1 on the av-fp build; the av-all build (rebuilt winhandler, new XInput) is installed on Elite +
+  FIT but NOT device-tested (user's test list A1/A3/B/C open). User merged before those tests; no release.
+- Check: main build 46647373039 dispatched (headSha 0c4dbcf50), automatic VirusTotal scan follows.
 ## 2026-12-01 — feat/ci-virustotal-links: VirusTotal link on commits + release pages, local time (MERGED main e27c562d5)
 - Why: user "yes add all of it" (release page VT link, link next to the build checkmark, local time, Node 20 warning).
 - Built: tools/ci/virustotal_publish.py (status = "VirusTotal (<label>)" commit status linking the report; release-note =

@@ -1,0 +1,39 @@
+name: Make the signing lineage (one-off)
+
+# TEMPORARY, this branch only: creates keystore/bannerlator.lineage, the proof that the AOSP test key
+# hands over to the Bannerlator key (secrets BANNERLATOR_KEYSTORE_B64 / _PASSWORD). The test key loses
+# the rollback capability, so test-key-only APKs can no longer update a rotated install. The lineage
+# holds certificates and signatures only (no private keys); it is committed and this file removed.
+on:
+  push:
+    branches: [feat/own-signing-key]
+    paths: ['.github/workflows/make-lineage.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  lineage:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: keystore
+    - name: Create the lineage
+      env:
+        KS_B64: ${{ secrets.BANNERLATOR_KEYSTORE_B64 }}
+        KS_PASS: ${{ secrets.BANNERLATOR_KEYSTORE_PASSWORD }}
+      run: |
+        set -euo pipefail
+        BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; "$BT/apksigner" version
+        printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/bl.p12"
+        "$BT/apksigner" rotate --out bannerlator.lineage \
+          --old-signer --ks keystore/testkey.p12 --ks-key-alias testkey --ks-pass pass:android --set-rollback false \
+          --new-signer --ks "$RUNNER_TEMP/bl.p12" --ks-key-alias bannerlator --ks-pass env:KS_PASS
+        rm -f "$RUNNER_TEMP/bl.p12"
+        "$BT/apksigner" lineage --in bannerlator.lineage --print-certs -v | grep -E "DN|certificate SHA-256|capability"
+        sha256sum bannerlator.lineage
+    - uses: actions/upload-artifact@v7
+      with:
+        name: bannerlator-lineage
+        path: bannerlator.lineage

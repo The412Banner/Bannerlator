@@ -9,10 +9,6 @@ on:
   workflow_run:
     workflows: ["CI Build (artifacts only)"]
     types: [completed]
-  # TEMPORARY for the first test on the feature branch (workflow_dispatch needs the file on main); removed before merge.
-  push:
-    branches: [feat/ci-virustotal]
-    paths: ['.github/workflows/virustotal.yml', 'tools/ci/virustotal_scan.py']
   workflow_dispatch:
     inputs:
       run_id:
@@ -35,7 +31,7 @@ concurrency:
 jobs:
   scan:
     if: >-
-      github.event_name == 'workflow_dispatch' || github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04

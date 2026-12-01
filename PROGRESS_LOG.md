@@ -87,6 +87,9 @@
 - VirusTotal round 4 (standard APK 2043c35e, sha256 b08f613f..., uploaded by vtscan 20:54 EST): 2/47 = AhnLab
   PUP/Android.Win32Agent + BitDefenderFalx TestKey. Fortinet, Sophos and Trellix TIMED OUT (19 timeouts), so not
   cleared; Elastic, SentinelOne, Varist, Symantec Mobile Insight clean again (consistent since round 3).
+- INSTALLED on the Elite 2026-11-30 21:45:46 EST (user: "yes install it"): pm install Success, com.tencent.ig 3.3.0
+  vc110, installed base.apk sha256 a394b1fc... == staged. Before: 3.2.2 vc109 (dev). Next: DirectAudio launch test
+  (32-bit tone program in Container-1, Proton 11.0-14.1 v19) to see installDriver put 1.4.1 in place.
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

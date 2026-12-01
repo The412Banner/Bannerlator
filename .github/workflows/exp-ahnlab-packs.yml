@@ -50,14 +50,21 @@ jobs:
         import json, sys, zipfile
         names = [n for n in zipfile.ZipFile(sys.argv[1]).namelist()
                  if n.startswith("assets/") and n.endswith((".tzst", ".tar.zst"))]
+        # round 3 (round 2 = run 46697561680: only the "other packs" group kept AhnLab): split that group,
+        # the imagefs, container pattern and Windows DLL packs are dropped from every copy
         def group(n):
-            if n == "assets/imagefs.tar.zst": return "1-imagefs"
-            if n == "assets/container_pattern_common.tzst": return "2-container-pattern"
-            if n.split("/")[1] in ("wincomponents", "dxwrapper", "ddrawrapper"): return "3-windows-dll-packs"
-            return "4-other-packs"
+            d = n.split("/")
+            if n in ("assets/imagefs.tar.zst", "assets/container_pattern_common.tzst") or \
+               d[1] in ("wincomponents", "dxwrapper", "ddrawrapper"):
+                return None
+            if d[1] in ("fexcore", "wowbox64"): return "4a-fex-wowbox64"
+            if d[-1] in ("zink_dlls.tzst", "input_dlls.tzst", "layers.tzst"): return "4b-zink-input-layers"
+            if d[1] == "graphics_driver": return "4c-graphics-drivers"
+            return "4d-box64-ffmpeg-pulse"
         groups = {}
         for n in names:
-            groups.setdefault(group(n), []).append(n)
+            if group(n):
+                groups.setdefault(group(n), []).append(n)
         for g, v in sorted(groups.items()):
             print(g, len(v), v)
         json.dump({g: [n for n in names if group(n) != g] for g in groups}, open("drop.json", "w"))
@@ -76,7 +83,7 @@ jobs:
 
     - name: Scan them on VirusTotal
       env:
-        VT_TITLE: "AhnLab packs test (one group of packed archives kept per copy)"
+        VT_TITLE: "AhnLab packs test round 3 (one part of the other-packs group kept per copy)"
       run: |
         set -euo pipefail
         mkdir -p report

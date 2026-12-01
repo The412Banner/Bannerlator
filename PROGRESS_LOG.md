@@ -1,5 +1,31 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — fix/av-source-fixes: antivirus fixes at the source (branch off fix/av-false-positives, CI running, NOT device-tested)
+- Why: VT round 4 (2/47) inner-file flags, 1 engine each: DeepInstinct on winhandler.exe + ARM64X
+  xinput1_3/xinputuap (sister xinput1_1/1_2/1_4/9_1_0 = same code, clean -> edge score), Dr.Web on classes5.dex,
+  Symantec on the DirectAudio i386 drivers (same flag on Wine's own winepulse.drv -> report only). User
+  2026-12-01: "start 1 2 4 on a new branch" (1 winhandler from source, 2 XInput import, 4 classes5.dex search).
+- Built (worktree /root/src/Bannerlator-wt/av-src, off 6c916e50):
+  df4edf73 XInput: ws2_32 linked normally (was LoadLibraryW + GetProcAddress of WSAStartup/socket/ioctlsocket/
+  sendto/WSAGetLastError, xinput.c net_once); socket still made on first rumble; build.sh import check allows
+  ws2_32 (ARM64X native view gets the native import lib via native_link_inputs). Local build OK, all checks pass.
+  1f567b2b winhandler.exe from source: the repo's winhandler.c (Ludashi decompile copy, never built) differed from
+  the shipped Winlator binary (bring-to-front, task list, EXEC show mode, quoted args, never exits). Rewritten
+  from the binary's disassembly (it kept function symbols: getProcessIdByName, killProcess, isApplicationWindow,
+  getProcesses, bringToFront, handleConnection, startServer, serverTask, handleChildProcesses, main; jump table
+  for codes 0-12). build-winhandler.sh (llvm-mingw, deterministic md5 5ff7d753 local x2), _build.yml builds it
+  into assets (asset removed from git, .gitignore), bake-windows-exes.yml builds first,
+  BUNDLED_WINHANDLER_VERSION 3-source-built, tools/pe-version removed. NEW winhandler.yml: Wine A/B session
+  (test/winhandler_ab.py = app side of the protocol) old be722122 vs new, fails on any difference.
+  Commit mix-up fixed: first push had the asset deletion in the XInput commit + a .pyc; split + force-with-lease
+  (backup refs/backup/20261201/av-source-fixes-before-split = b79a5527, pushed).
+- CI (headSha 1f567b2b): BANNERIN-XInput 46621406552, bannerin check 46621406730, winhandler 46621406742.
+- classes5.dex search (step 4): baksmali/smali 2.5.2 (/root/tools/smali), smali dir scratchpad smali5 (9095
+  classes). Round 1: reassembled whole dex = DrWeb still flags (method valid); store/ui/core/top-level/rest pieces
+  each 0 -> the flag needs classes from several pieces. Round 2 (leave one piece out) queued.
+- VT queue (/root/vt-reports): xinput-ws2-batch.log (18 new DLLs), bisect-r2.log, winhandler-src-batch.log.
+- Open: VT results; CI results; then APK build + device test (user's test list on the installed av-fp build first).
+- Resume: worktree av-src; scripts in scratchpad bisect/ (asm.sh, round*.sh, queue-*.sh).
 ## 2026-11-30 — fix/av-false-positives: fewer antivirus triggers (branch, CI pending, NOT device-tested)
 - Why: VirusTotal on 3.3.0 standard (7a8c5ee1…) = 7/54 (AhnLab PUP/Android.Win32Agent, BitDefenderFalx
   Android.Riskware.TestKey.rA, Elastic ML, Fortinet W32/PossibleThreat, SentinelOne Static AI, Trellix Artemis, Varist

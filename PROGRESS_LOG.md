@@ -1,5 +1,19 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — feat/ci-virustotal: VirusTotal scan after every build (MERGED main 59b0b3c3c)
+- Why: user 2026-12-01 "can we add virustotal upload and scan automatically to build on github to avoid uploading
+  using wifi" -> "yes set it up" -> "merge the virustotal scan to main".
+- Built: .github/workflows/virustotal.yml (workflow_run after "CI Build (artifacts only)" success, same-repo runs only;
+  workflow_dispatch with run_id + flavor; concurrency group virustotal) + tools/ci/virustotal_scan.py (API v3, upload URL
+  >32 MB, reuses a scan <24 h, 15.5 s gap, 429 retry, key via curl stdin). Repo secret VT_API_KEY set 2026-12-01
+  10:42 UTC from the Elite's key file (never printed).
+- Test: run 46630037968 (temporary push trigger, dropped before merge in 0d6ec4f09) scanned fix/av-all build 46627471496
+  standard APK: upload 37 s, scan 243 s, 2/46 (AhnLab Win32Agent, BitDefenderFalx TestKey), summary + virustotal-report
+  artifact; user viewed it on the phone (screenshot 06:22 EST).
+- Merge: backup refs/backup/20261201/main-before-ci-virustotal = f76ac9b36; --no-ff 59b0b3c3c, diff == branch (patch-id
+  f844f5437234), only the 2 files.
+- Not covered yet: release builds (release.yml) are not scanned and release notes get no VT link; the link shows on the
+  VT run's page, not on the build run or commit. Summary time is UTC (user wants local time). Offered as follow-up.
 ## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, DEVICE-PROVEN FIT)
 - 05:30-05:37 EST DEVICE-PROVEN on FIT (installed e4e58e26): Lab warning shown (user screenshot 05:30, Container-2 settings;
   Cancel kept "1"). Container-2 (Wine 9.20): argv[4] wfm.exe, Wine alive until the app closed the session (3x "X connection

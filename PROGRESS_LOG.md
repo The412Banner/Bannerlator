@@ -1,5 +1,27 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (branch, DEVICE-PROVEN Elite, NOT merged)
+- Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users
+  uninstalling. Tests on exp/vt-key-test: throwaway key alone 1/51 (run 46652866602), test key rotated to a throwaway
+  key 1/46 (run 46656124648): BitDefender clean both times; AhnLab stays (not the key, not loose PE files: packed-PE
+  copy was 3/52 incl. AhnLab + Fortinet).
+- Key: PKCS12 alias bannerlator, RSA 4096, CN=Bannerlator, O=The412Banner, valid to 2109, cert SHA-256 163f18d1...7d30.
+  Kept by the user (SD cards of the Elite + FIT, Documents/Bannerlator-signing-key.zip and Bannerlator-signing-key/)
+  and as repo secrets BANNERLATOR_KEYSTORE_B64 / BANNERLATOR_KEYSTORE_PASSWORD. Never committed.
+- Built d79526733: keystore/bannerlator.lineage (sha256 9e29f4be; test key -> Bannerlator key, test key without the
+  rollback capability; made by one-off run 46658576128); _build.yml re-signs each flavor after "Rename APK" (apksigner:
+  test key + Bannerlator key + lineage, --rotation-min-sdk-version 28; alignment + v3-signer checks; forks without the
+  secrets keep the test key with a warning); build-artifacts.yml + release.yml pass the secrets.
+- CI 46658804900 GREEN 4/4 (signing step success each flavor; pubg: v2 + v3 verified, V3.0 signer CN=Bannerlator).
+  Automatic VirusTotal 46659831445: 1/48, only AhnLab; BitDefenderFalx undetected.
+- DEVICE TEST 2026-12-01 09:02 EST (Elite, user "yes install it"): /sdcard/Download/Bannerlator-ownkey-d7952673-pubg.apk
+  sha256 dbe7ea01 installed with pm install -r over the test-key av-all build: Success; firstInstallTime unchanged
+  (2026-11-13), signatures [d7f1f224] -> [8d88600f], past signatures [d7f1f224 flags 17, 8d88600f flags 17]; container
+  count 1, 8 desktop shortcuts, 33 shared_prefs files, main prefs md5 d5ba70d6 unchanged, data 10G. Old test-key APK
+  (av-all b281d75b) then REFUSED: INSTALL_FAILED_UPDATE_INCOMPATIBLE; installed app unchanged. App not launched.
+- Open: FIT handoff test (Android 14); merge = user word; once merged every CI build is own-key signed and devices
+  with it refuse test-key-only APKs (other sessions' old branches: rebuild on main, never uninstall). Android 9-12
+  untested (Android docs: rotation "not recommended for Android 12 and earlier").
 ## 2026-12-01 — antivirus fixes MERGED to main (fix/av-all -> main 0c4dbcf50)
 - Why: user 2026-12-01 ~07:2x EST "add the fixes to main to clear those 3" (main build scanned 5/48: AhnLab, BitDefenderFalx,
   Elastic, SentinelOne, Varist; the fix build 2/46).

@@ -1,5 +1,22 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (CI running, NOT device-tested)
+- Why: user 04:2x EST "after the last update, wine 9.2 type containers are not launching and immediately close".
+  FIT pubg BL (main 64662ee1, has 6eb05b0b) Container-2 = Wine-9.20-x86_64 (Box64) opened without a game: session
+  8 s (controller.txt), app EXIT_SELF code 0 at 04:18:05 + 04:19:02 EST (not a crash); wine_debug.log start line
+  `winhandler.exe "rundll32.exe"`. Cause = 6eb05b0b (11-28, default OFF -> rundll32 placeholder exits at once; Wine 9.20's
+  desktop then ends). 6eb05b0b was tested only on Container 1 (Proton 14.1), which stays open (why: not verified).
+  Game shortcuts unaffected. Also in 3.3.0.
+- User decision: default ON again (not a new helper; rundll32.exe itself untouched) + warning when toggled off, new branch off main.
+- Built c1186962 (off main 03c7d1cc): XServerDisplayActivity off only when extra openFileManager == "0" (default "1");
+  ContainerDetailViewModel default true, stores "0" only when off (same as autoCloseOnExit). Old "off" containers had no
+  key -> now ON (3.2.2 behaviour). Lab: windows.openFileManager Confirm on "0" (existing Confirm, like SurfaceFlinger);
+  Classic ContainerDetailScreen: OutlinedAlertDialog before turning off. 3 new Lab texts in all 32 languages
+  (lab_strings.py check OK, missing = 0 for all 32).
+- CI build-artifacts 46624776586 (headSha c1186962 asserted), label fm-default-on-c1186962.
+- Open: CI result; stage pubg APK + user yes to install; device test (Container-2 opens desktop + wfm; Proton 14.1 container
+  same; turn off -> warning shown both UIs); merge = user word.
+
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

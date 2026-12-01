@@ -10,8 +10,13 @@
   named the missing build; container settings, game settings dialog and the classic spinner show the resolved one.
   Any other missing version (removed component) also falls back to the default now (before: stamped, nothing extracted).
 - FEX-2508 stays downloadable (winlator-contents catalog: FEX-2508, fexcore_2508.1 -> Nightlies FexCore release).
-- Next: CI build, VT check, device test (a container/game set to 2508 -> launches on 2609-unix, settings show it);
-  merge = user word.
+- CI 46728622301 (123ad085a) GREEN 4/4 (signing step success). pubg APK has only fexcore-2609-unix(+unixlib).tzst.
+  STAGED /sdcard/Download/Bannerlator-drop-fex2508-123ad085-pubg.apk sha256 cd2b1511 (host == device). Install = user yes.
+  Auto VT scan run 46730963213 running.
+- Device test plan (Elite, after yes): container-1 runs nightly FEX-2611+99 and no game has a per-game FEX, so: back up
+  FlatOut.desktop, add fexcoreVersion=2508 to its Extra Data, install, launch FlatOut -> expect logcat "FEXCore 2508 not
+  available, using 2609-unix", desktop file rewritten to 2609-unix, game runs, no FATAL; then restore the backup.
+- Next: VT result, device test; merge = user word.
 - Resume: worktree /root/src/Bannerlator-wt/drop-fex2508 (sparse; git add --sparse).
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users

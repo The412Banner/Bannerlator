@@ -7,6 +7,10 @@
 - Build on the Elite: fix/drop-bundled-fex2508 123ad085 (installed 15:01 EST; app code == main e8350938b).
 - Test: launch DiRT Showdown (32-bit, XInput), the user drives menus/race with the built-in pad (buttons, sticks,
   triggers, rumble), then exits; I check logcat (FATAL, input), the mapped xinput DLL, vibrator state.
+- 16:3x EST user: copy the FIT's DiRT save + settings first. DiRT (ElAmigos) progress = drive_c/ProgramData/Steam/elamigos/201700,
+  graphics = Documents/My Games/DiRT Showdown/hardwaresettings. FIT copy applied to Elite container-1 (owner + SELinux label
+  fixed). The Elite had its own ignored save (uppercase names, 11-27); backup /sdcard/Download/Bannerlator-backup/
+  dirt-transfer-20261201/elite-before.tar.
 - RESUME: if the session dies, Termux pid before launch is in scratchpad termux-pid.txt; restore with
   /root/.claude/kits/termux-restore/termux-restore.sh restore <pid>; game ends with kill of showdown.exe.
 ## 2026-12-01 — feat/release-vt-all-apks: releases scan all 4 APKs on VirusTotal (MERGED main, NOT run on a real release)

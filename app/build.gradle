@@ -292,8 +292,6 @@ dependencies {
     implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'com.github.bumptech.glide:glide:4.11.0'
     implementation 'com.caverock:androidsvg-aar:1.4'
-    implementation 'com.kohlschutter.junixsocket:junixsocket-common:2.6.0'
-    implementation 'com.kohlschutter.junixsocket:junixsocket-native-common:2.6.0'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.11.0'
 
     // topjohnwu libsu — the ONLY su-invoking dependency in the app. Used exclusively by

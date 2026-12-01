@@ -27,8 +27,8 @@
  *   to the same per-slot vibration path the evdev force-feedback rumble uses. Only changes are
  *   sent (a stop at once, other changes at most every 8 ms; the next XInput call flushes a held
  *   one), plus a refresh every 1.5 s while a motor runs, because the app's vibration is a one-shot
- *   of 3 s: if the game dies mid-rumble, the motor stops by itself. Winsock is loaded on the first
- *   rumble only; a game that never rumbles never touches it.
+ *   of 3 s: if the game dies mid-rumble, the motor stops by itself. ws2_32.dll is a normal import;
+ *   WSAStartup and the socket happen on the first rumble only.
  *
  * MODES (live, from the slot files' control block; format minor 5, see bxi_core.h)
  *   The app writes xinput_mode / xinput_flags into the control block of every slot file; this DLL
@@ -538,49 +538,32 @@ static int slot_read(bxi_slot *s, uint32_t w[BXI_COPY_WORDS]) {
 /* ---------------------------------------------------------------------------------------------- */
 /* rumble */
 
-typedef int(WSAAPI *wsastartup_fn)(WORD, LPWSADATA);
-typedef SOCKET(WSAAPI *socket_fn)(int, int, int);
-typedef int(WSAAPI *ioctlsocket_fn)(SOCKET, long, u_long *);
-typedef int(WSAAPI *sendto_fn)(SOCKET, const char *, int, int, const struct sockaddr *, int);
-typedef int(WSAAPI *wsaerror_fn)(void);
-
+/* ws2_32 is a normal import (resolved by the loader); the socket itself is still made on the first rumble
+ * or mode status. */
 static INIT_ONCE g_net_init = INIT_ONCE_STATIC_INIT;
 static SOCKET g_sock = INVALID_SOCKET;
-static sendto_fn g_sendto;
-static wsaerror_fn g_wsaerror;
 static struct sockaddr_in g_dst;
 static volatile LONG g_send_failures;
 static volatile LONG g_send_fail_tick;
 
 static BOOL CALLBACK net_once(PINIT_ONCE once, PVOID param, PVOID *ctx) {
     (void)once; (void)param; (void)ctx;
-    HMODULE ws = LoadLibraryW(L"ws2_32.dll");
-    if (!ws) {
-        bxi_log("rumble: ws2_32.dll not available, rumble off");
-        return TRUE;
-    }
-    wsastartup_fn startup = (wsastartup_fn)(void (*)(void))GetProcAddress(ws, "WSAStartup");
-    socket_fn mksock = (socket_fn)(void (*)(void))GetProcAddress(ws, "socket");
-    ioctlsocket_fn ioctl_p = (ioctlsocket_fn)(void (*)(void))GetProcAddress(ws, "ioctlsocket");
-    sendto_fn sendto_p = (sendto_fn)(void (*)(void))GetProcAddress(ws, "sendto");
-    g_wsaerror = (wsaerror_fn)(void (*)(void))GetProcAddress(ws, "WSAGetLastError");
     WSADATA wd;
-    if (!startup || !mksock || !ioctl_p || !sendto_p || startup(MAKEWORD(2, 2), &wd) != 0) {
+    if (WSAStartup(MAKEWORD(2, 2), &wd) != 0) {
         bxi_log("rumble: winsock unusable, rumble off");
         return TRUE;
     }
-    SOCKET s = mksock(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
     if (s == INVALID_SOCKET) {
         bxi_log("rumble: no UDP socket, rumble off");
         return TRUE;
     }
     u_long nb = 1;
-    ioctl_p(s, (long)FIONBIO, &nb);
+    ioctlsocket(s, (long)FIONBIO, &nb);
     memset(&g_dst, 0, sizeof g_dst);
     g_dst.sin_family = AF_INET;
     g_dst.sin_port = (u_short)(((g_rumble_port & 0xffu) << 8) | ((g_rumble_port >> 8) & 0xffu));
     g_dst.sin_addr.s_addr = 0x0100007fu; /* 127.0.0.1, network order */
-    g_sendto = sendto_p;
     g_sock = s;
     bxi_log("winsock loaded for the first rumble or mode status (%s, %s), datagrams to 127.0.0.1:%u", g_dllname,
             BXI_BUILD, g_rumble_port);
@@ -596,9 +579,9 @@ static int rumble_send(uint32_t slot, WORD l, WORD r) {
         (unsigned char)(l & 0xff), (unsigned char)(l >> 8), (unsigned char)(r & 0xff), (unsigned char)(r >> 8),
         (unsigned char)(BXI_RUMBLE_DURATION_MS & 0xff), (unsigned char)(BXI_RUMBLE_DURATION_MS >> 8),
     };
-    if (g_sendto(g_sock, (const char *)p, (int)sizeof p, 0, (const struct sockaddr *)&g_dst, (int)sizeof g_dst) != SOCKET_ERROR)
+    if (sendto(g_sock, (const char *)p, (int)sizeof p, 0, (const struct sockaddr *)&g_dst, (int)sizeof g_dst) != SOCKET_ERROR)
         return 1;
-    int err = g_wsaerror ? g_wsaerror() : -1;
+    int err = WSAGetLastError();
     LONG n = InterlockedIncrement(&g_send_failures);
     DWORD t = GetTickCount(), last = (DWORD)__atomic_load_n(&g_send_fail_tick, __ATOMIC_RELAXED);
     if (n == 1 || t - last >= 10000u) {
@@ -1245,8 +1228,8 @@ static void send_status(const ctl_job *j) {
         (unsigned char)j->flags, (unsigned char)(j->flags >> 8), (unsigned char)(j->flags >> 16), (unsigned char)(j->flags >> 24),
         (unsigned char)pid, (unsigned char)(pid >> 8), (unsigned char)(pid >> 16), (unsigned char)(pid >> 24), build,
     };
-    if (g_sendto(g_sock, (const char *)p, (int)sizeof p, 0, (const struct sockaddr *)&g_dst, (int)sizeof g_dst) == SOCKET_ERROR)
-        bxi_log("status: sendto failed, WSAGetLastError %d", g_wsaerror ? g_wsaerror() : -1);
+    if (sendto(g_sock, (const char *)p, (int)sizeof p, 0, (const struct sockaddr *)&g_dst, (int)sizeof g_dst) == SOCKET_ERROR)
+        bxi_log("status: sendto failed, WSAGetLastError %d", WSAGetLastError());
 }
 
 static const char *mode_name(int m) {

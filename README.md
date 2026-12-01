@@ -725,7 +725,7 @@ Source, releases & issues: **[github.com/The412Banner/banner-file-manager](https
 <summary><b>📥 Builds & distribution</b></summary>
 
 - **Three build flavors** with distinct package IDs — *standard*, *PuBG*, and *Ludashi*.
-- **Optimized release builds** (not debug) for a smoother Compose UI, AOSP-testkey signed so updates install over previous installs.
+- **Optimized release builds** (not debug) for a smoother Compose UI, signed with the Bannerlator key with a hand-over from the old AOSP test key, so updates still install over previous installs (Android 9+).
 - **In-app updater** — **Settings → Updates** checks GitHub for a newer release and installs the correct **flavor APK** for you, with **notify-on-update** and an opt-in **include-prereleases** (beta channel) toggle.
 - Continuous **GitHub Actions** action builds and tagged stable releases.
 

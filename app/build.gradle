@@ -108,6 +108,10 @@ android {
         // publicly-known key so every build shares ONE signature — new releases/updates
         // install over a previously installed version instead of forcing an uninstall.
         // Signed with v1 (JAR) + v2 + v3 for broadest installer/OS compatibility.
+        // Since 2026-12 CI (.github/workflows/_build.yml) re-signs every APK with the Bannerlator
+        // key (CN=Bannerlator, O=The412Banner) plus keystore/bannerlator.lineage, the hand-over from
+        // this test key (Android 9+): test-key installs update without uninstalling, and test-key-only
+        // APKs (like a local build of this config) can no longer update an install of a CI build.
         testkey {
             storeFile file("${rootDir}/keystore/testkey.p12")
             storeType "PKCS12"

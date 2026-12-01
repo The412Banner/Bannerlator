@@ -1,0 +1,96 @@
+name: winhandler
+
+# winhandler.exe (app/src/main/cpp/winlator/winhandler.c), built from source since 2026-12 in place of
+# the prebuilt Winlator binary. This builds it (build-winhandler.sh) and runs the same scripted session
+# (test/winhandler_ab.py, the app's side of the UDP protocol) under Wine on x86_64 against BOTH the
+# source build and the prebuilt binary Bannerlator shipped before (git 8be5f52a: md5 be722122, the
+# f64864e1 code without debug info), then compares what each answered. Any difference between the two
+# fails the job; a check that fails for both is printed as SAME IN OLD (Wine on the runner, not the port).
+on:
+  push:
+    paths:
+      - 'app/src/main/cpp/winlator/winhandler.c'
+      - 'app/src/main/cpp/winlator/winhandler.rc'
+      - 'app/src/main/cpp/winlator/build-winhandler.sh'
+      - 'app/src/main/cpp/winlator/test/winhandler_ab.py'
+      - '.github/workflows/winhandler.yml'
+  workflow_dispatch:
+
+jobs:
+  ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Cache llvm-mingw
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/llvm-mingw-bylaws-20250920
+        key: llvm-mingw-bylaws-20250920-ubuntu-22.04-x86_64
+
+    - name: Build winhandler.exe from source; take the old prebuilt one from git
+      run: |
+        set -euo pipefail
+        mkdir -p out/new out/old
+        app/src/main/cpp/winlator/build-winhandler.sh out/new/winhandler.exe
+        git show 8be5f52a:app/src/main/assets/winhandler.exe > out/old/winhandler.exe
+        echo "old md5 $(md5sum out/old/winhandler.exe | cut -c1-32)"
+        test "$(md5sum out/old/winhandler.exe | cut -c1-8)" = be722122
+
+    - name: Install Wine + Xvfb
+      run: |
+        set -euo pipefail
+        sudo apt-get update -qq
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends wine wine64 xvfb xauth >/dev/null
+        wine --version
+
+    - name: Same session against both builds
+      run: |
+        set -uo pipefail
+        export WINEPREFIX="$HOME/.wine-wh" WINEDEBUG=-all
+        xvfb-run -a sh -c 'WINEDLLOVERRIDES="mscoree,mshtml=" wine wineboot -i; wineserver -w' >/tmp/wineboot.log 2>&1 \
+          || { echo "wineboot failed"; tail -20 /tmp/wineboot.log; exit 1; }
+        rc=0
+        for b in old new; do
+          echo "::group::$b"
+          wineserver -k 2>/dev/null || true; sleep 1
+          xvfb-run -a timeout 300 python3 -I app/src/main/cpp/winlator/test/winhandler_ab.py wine \
+            "out/$b/winhandler.exe" "out/$b.json" || echo "$b: some checks failed (compared below)"
+          [ -s "out/$b.json" ] || { echo "$b: no report"; rc=1; }
+          wineserver -k 2>/dev/null || true
+          echo "::endgroup::"
+        done
+        python3 -I - out/old.json out/new.json <<'PY' || rc=1
+        import json, sys
+        old, new = (json.load(open(p)) for p in sys.argv[1:3])
+        diff = []
+        for k in sorted(set(old["checks"]) | set(new["checks"])):
+            o, n = old["checks"].get(k, {}).get("ok"), new["checks"].get(k, {}).get("ok")
+            if o != n:
+                diff.append(f"check {k}: old {o} new {n}")
+            elif not n:
+                print(f"SAME IN OLD: check {k} fails for both builds (old detail {old['checks'][k]['detail']}, "
+                      f"new {new['checks'][k]['detail']})")
+        for k in ("args_file", "cursor"):
+            if old.get(k) != new.get(k):
+                diff.append(f"{k}: old {old.get(k)!r} new {new.get(k)!r}")
+        o, n = old.get("self_exit_seconds"), new.get("self_exit_seconds")
+        if (o is None) != (n is None) or (o is not None and abs(o - n) > 2.5):
+            diff.append(f"self exit seconds: old {o} new {n}")
+        print("self exit seconds: old", o, "new", n)
+        print("processes (old):", old.get("processes_first"))
+        print("processes (new):", new.get("processes_first"))
+        for d in diff:
+            print("DIFF", d)
+        sys.exit(1 if diff else 0)
+        PY
+        exit $rc
+
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: winhandler-ab
+        path: out/

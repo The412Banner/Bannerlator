@@ -1,525 +1,424 @@
 /*
- * winhandler.c for Winlator copetrol and process management.
+ * winhandler.exe: the helper Bannerlator starts as the first program of a Wine session (x86_64).
+ *
+ * It starts the game (or wfm.exe), keeps the processes started after it on the chosen CPU cores, and
+ * answers the app's requests (WinHandler.java) over UDP on 127.0.0.1: it listens on 7946, announces
+ * itself with INIT to 7947, and replies to whoever sent the request. Every packet is 64 bytes. It exits
+ * about 2 s after the last process started after it is gone.
+ *
+ * This re-implements the prebuilt winhandler.exe from Winlator (brunodev85) that Bannerlator shipped
+ * until 2026-12 (app/src/main/assets/winhandler.exe md5 f64864e1, its bring-to-front ShowWindow changed
+ * from SW_RESTORE to SW_SHOW in d672c29c), written from that binary: same requests, packet layout,
+ * argument handling and lifetime. Built by build-winhandler.sh (.github/workflows/_build.yml).
  */
-
-#ifndef _WIN32_WINNT
-#define _WIN32_WINNT 0x0600
-#endif
-
+#define WIN32_LEAN_AND_MEAN
+#include <winsock2.h>
+#include <windows.h>
 #include <psapi.h>
-#include <stdio.h>
+#include <shellapi.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 #include <tlhelp32.h>
-#include <windows.h>
-#include <winsock2.h>
-
 
 #define SERVER_PORT 7946
 #define CLIENT_PORT 7947
-#define BUFFER_SIZE 64
+#define PACKET_SIZE 64
 
-#define RC_EXIT 0
-#define RC_INIT 1
-#define RC_EXEC 2
-#define RC_KILL_PROCESS 3
-#define RC_LIST_PROCESSES 4
-#define RC_GET_PROCESS 5
-#define RC_SET_PROCESS_AFFINITY 6
-#define RC_MOUSE_EVENT 7
-#define RC_GET_GAMEPAD                                                         \
-  8 // Unimplemented, our gamepad implementation doesnt depend on winhandler
-#define RC_GET_GAMEPAD_STATE                                                   \
-  9 // Unimplemented, our gamepad implementation doesnt depend on winhandler
-#define RC_RELEASE_GAMEPAD                                                     \
-  10 // Unimplemented, our gamepad implementation doesnt depend on winhandler
-#define RC_KEYBOARD_EVENT 11
-#define RC_BRING_TO_FRONT 12
-#define RC_CURSOR_POS_FEEDBACK 13
-
-#pragma pack(push, 1)
-typedef struct {
-  BYTE code;
-  DWORD padding;
-  WORD numProcesses;
-  WORD index;
-  DWORD pid;
-  DWORD64 memory;
-  DWORD affinity;
-  BYTE isWow64;
-  char name[32];
-} ProcessPacket;
-#pragma pack(pop)
-
-SOCKET sock;
-struct sockaddr_in clientAddr;
-int clientAddrLen = sizeof(clientAddr);
-volatile BOOL running = TRUE;
-
-typedef struct PidNode {
-  DWORD pid;
-  struct PidNode *next;
-} PidNode;
-
-PidNode *seenPidsHead = NULL;
-
-void addSeenPid(DWORD pid) {
-  PidNode *newNode = (PidNode *)malloc(sizeof(PidNode));
-  newNode->pid = pid;
-  newNode->next = seenPidsHead;
-  seenPidsHead = newNode;
-}
-
-BOOL isPidSeen(DWORD pid) {
-  PidNode *current = seenPidsHead;
-  while (current) {
-    if (current->pid == pid)
-      return TRUE;
-    current = current->next;
-  }
-  return FALSE;
-}
-
-void sendCursorFeedback() {
-  POINT ptr;
-  if (GetCursorPos(&ptr)) {
-    BYTE buffer[5];
-    buffer[0] = RC_CURSOR_POS_FEEDBACK;
-    *(short *)(buffer + 1) = (short)ptr.x;
-    *(short *)(buffer + 3) = (short)ptr.y;
-    sendto(sock, (const char *)buffer, 5, 0, (struct sockaddr *)&clientAddr,
-           clientAddrLen);
-  }
-}
-
-void handleListProcesses() {
-  HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-  if (hSnap == INVALID_HANDLE_VALUE)
-    return;
-
-  PROCESSENTRY32 pe32;
-  pe32.dwSize = sizeof(PROCESSENTRY32);
-
-  int count = 0;
-  if (Process32First(hSnap, &pe32)) {
-    do {
-      count++;
-    } while (Process32Next(hSnap, &pe32));
-  }
-
-  if (count == 0) {
-    CloseHandle(hSnap);
-    return;
-  }
-
-  Process32First(hSnap, &pe32);
-  int index = 0;
-  do {
-
-    ProcessPacket packet;
-    ZeroMemory(&packet, sizeof(packet));
-    packet.code = RC_GET_PROCESS;
-    packet.numProcesses = (WORD)count;
-    packet.index = (WORD)index;
-    packet.pid = pe32.th32ProcessID;
-    strncpy(packet.name, pe32.szExeFile, 31);
-    packet.name[31] = '\0';
-
-    HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
-                                  FALSE, pe32.th32ProcessID);
-    if (hProcess) {
-      PROCESS_MEMORY_COUNTERS pmc;
-      if (GetProcessMemoryInfo(hProcess, &pmc, sizeof(pmc))) {
-        packet.memory = pmc.WorkingSetSize;
-      }
-
-      DWORD_PTR procAffinity, sysAffinity;
-      if (GetProcessAffinityMask(hProcess, &procAffinity, &sysAffinity)) {
-        packet.affinity = (DWORD)procAffinity;
-      }
-
-      BOOL isWow64 = FALSE;
-      IsWow64Process(hProcess, &isWow64);
-      packet.isWow64 = (BYTE)isWow64;
-
-      CloseHandle(hProcess);
-    }
-
-    sendto(sock, (const char *)&packet, sizeof(packet), 0,
-           (struct sockaddr *)&clientAddr, clientAddrLen);
-    index++;
-  } while (Process32Next(hSnap, &pe32) && index < count);
-
-  CloseHandle(hSnap);
-}
-
-void handleExec(const char *payload, int len) {
-
-  if (len < 8)
-    return;
-  int filenameLen = *(int *)(payload);
-  int paramsLen = *(int *)(payload + 4);
-
-  if (len < 8 + filenameLen)
-    return;
-
-  char *filename = (char *)malloc(filenameLen + 1);
-  char *params = (char *)malloc(paramsLen + 1);
-
-  if (filename) {
-    memcpy(filename, payload + 8, filenameLen);
-    filename[filenameLen] = '\0';
-  }
-
-  if (params) {
-    memcpy(params, payload + 8 + filenameLen, paramsLen);
-    params[paramsLen] = '\0';
-  }
-
-  ShellExecuteA(NULL, "open", filename, params, NULL, SW_SHOW);
-
-  if (filename)
-    free(filename);
-  if (params)
-    free(params);
-}
-
-void handleKillProcess(const char *payload, int len) {
-
-  int nameLen = *(int *)payload;
-  char *name = (char *)malloc(nameLen + 1);
-  memcpy(name, payload + 4, nameLen);
-  name[nameLen] = '\0';
-
-  HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-  if (hSnap != INVALID_HANDLE_VALUE) {
-    PROCESSENTRY32 pe32;
-    pe32.dwSize = sizeof(PROCESSENTRY32);
-    if (Process32First(hSnap, &pe32)) {
-      do {
-        if (_stricmp(pe32.szExeFile, name) == 0) {
-          HANDLE hProcess =
-              OpenProcess(PROCESS_TERMINATE, FALSE, pe32.th32ProcessID);
-          if (hProcess) {
-            TerminateProcess(hProcess, 1);
-            CloseHandle(hProcess);
-          }
-        }
-      } while (Process32Next(hSnap, &pe32));
-    }
-    CloseHandle(hSnap);
-  }
-  free(name);
-}
-
-// SetProcessAffinityMask alone leaves the process-affinity record unreliable under wow64/FEX: the
-// mask doesn't stick, so some existing threads (and any spawned later) stay on all cores. Pin every
-// current thread of the process explicitly so the whole process actually honors the chosen cores.
-void applyAffinityToThreads(DWORD pid, DWORD_PTR mask) {
-  HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
-  if (hSnap == INVALID_HANDLE_VALUE)
-    return;
-
-  THREADENTRY32 te32;
-  te32.dwSize = sizeof(THREADENTRY32);
-  if (Thread32First(hSnap, &te32)) {
-    do {
-      if (te32.th32OwnerProcessID == pid) {
-        HANDLE hThread = OpenThread(THREAD_SET_INFORMATION, FALSE, te32.th32ThreadID);
-        if (hThread) {
-          SetThreadAffinityMask(hThread, mask);
-          CloseHandle(hThread);
-        }
-      }
-    } while (Thread32Next(hSnap, &te32));
-  }
-  CloseHandle(hSnap);
-}
-
-void applyAffinityToProcess(DWORD pid, DWORD_PTR mask) {
-  HANDLE hProcess = OpenProcess(PROCESS_SET_INFORMATION, FALSE, pid);
-  if (hProcess) {
-    SetProcessAffinityMask(hProcess, mask);
-    CloseHandle(hProcess);
-  }
-  applyAffinityToThreads(pid, mask);
-}
-
-void handleSetAffinity(const char *buffer, int len) {
-
-  int pid = *(int *)(buffer + 5);
-  int mask = *(int *)(buffer + 9);
-
-  if (pid != 0) {
-    applyAffinityToProcess((DWORD)pid, (DWORD_PTR)mask);
-  } else {
-    int nameLen = (unsigned char)buffer[13];
-    char *name = (char *)malloc(nameLen + 1);
-    memcpy(name, buffer + 14, nameLen);
-    name[nameLen] = '\0';
-
-    HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (hSnap != INVALID_HANDLE_VALUE) {
-      PROCESSENTRY32 pe32;
-      pe32.dwSize = sizeof(PROCESSENTRY32);
-      if (Process32First(hSnap, &pe32)) {
-        do {
-          if (_stricmp(pe32.szExeFile, name) == 0) {
-            applyAffinityToProcess(pe32.th32ProcessID, (DWORD_PTR)mask);
-          }
-        } while (Process32Next(hSnap, &pe32));
-      }
-      CloseHandle(hSnap);
-    }
-    free(name);
-  }
-}
-
-struct FindWindowData {
-  DWORD pid;
-  HWND hWnd;
+enum {
+  RC_EXIT = 0,
+  RC_INIT = 1,
+  RC_EXEC = 2,
+  RC_KILL_PROCESS = 3,
+  RC_LIST_PROCESSES = 4,
+  RC_GET_PROCESS = 5,
+  RC_SET_PROCESS_AFFINITY = 6,
+  RC_MOUSE_EVENT = 7,
+  RC_KEYBOARD_EVENT = 11,
+  RC_BRING_TO_FRONT = 12,
+  RC_CURSOR_POS_FEEDBACK = 13,
 };
 
-BOOL CALLBACK EnumWindowsProc(HWND hWnd, LPARAM lParam) {
-  struct FindWindowData *data = (struct FindWindowData *)lParam;
-  DWORD currPid = 0;
-  GetWindowThreadProcessId(hWnd, &currPid);
-  if (currPid == data->pid && IsWindowVisible(hWnd) &&
-      GetWindow(hWnd, GW_OWNER) == NULL) {
-    data->hWnd = hWnd;
-    return FALSE; // Stop
-  }
-  return TRUE;
+static SOCKET server_sock = INVALID_SOCKET;
+
+static int32_t rd32(const unsigned char *p) { int32_t v; memcpy(&v, p, 4); return v; }
+static int16_t rd16(const unsigned char *p) { int16_t v; memcpy(&v, p, 2); return v; }
+static int64_t rd64(const unsigned char *p) { int64_t v; memcpy(&v, p, 8); return v; }
+static void wr32(unsigned char *p, uint32_t v) { memcpy(p, &v, 4); }
+static void wr16(unsigned char *p, uint16_t v) { memcpy(p, &v, 2); }
+static void wr64(unsigned char *p, uint64_t v) { memcpy(p, &v, 8); }
+
+/* A NUL-terminated copy of n bytes at p[off], or NULL when they are not all inside the packet. */
+static char *packet_string(const unsigned char *p, int off, int n) {
+  if (n < 0 || off < 0 || off + n > PACKET_SIZE) return NULL;
+  char *s = malloc((size_t)n + 1);
+  if (!s) return NULL;
+  memcpy(s, p + off, (size_t)n);
+  s[n] = '\0';
+  return s;
 }
 
-void handleBringToFront(const char *buffer, int len) {
-  int nameLen = *(int *)(buffer + 1);
-  char *name = (char *)malloc(nameLen + 1);
-  memcpy(name, buffer + 5, nameLen);
-  name[nameLen] = '\0';
+static void send_packet(const unsigned char *pkt, const struct sockaddr_in *to, int to_len) {
+  sendto(server_sock, (const char *)pkt, PACKET_SIZE, 0, (const struct sockaddr *)to, to_len);
+}
 
+/* First process whose exe name matches (case-insensitive); 0 when none. */
+static DWORD pid_by_name(const char *name) {
   DWORD pid = 0;
-  HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-  if (hSnap != INVALID_HANDLE_VALUE) {
-    PROCESSENTRY32 pe32;
-    pe32.dwSize = sizeof(PROCESSENTRY32);
-    if (Process32First(hSnap, &pe32)) {
-      do {
-        if (_stricmp(pe32.szExeFile, name) == 0) {
-          pid = pe32.th32ProcessID;
-          break;
-        }
-      } while (Process32Next(hSnap, &pe32));
-    }
-    CloseHandle(hSnap);
-  }
-
-  if (pid != 0) {
-    struct FindWindowData winData = {pid, NULL};
-    EnumWindows(EnumWindowsProc, (LPARAM)&winData);
-    if (winData.hWnd) {
-      if (IsIconic(winData.hWnd))
-        ShowWindow(winData.hWnd, SW_RESTORE);
-      else
-        ShowWindow(winData.hWnd, SW_SHOW);
-      SetForegroundWindow(winData.hWnd);
-    }
-  }
-
-  free(name);
-}
-
-void handleInput(const char *buffer, int len) {
-  BYTE code = buffer[0];
-  if (code == RC_MOUSE_EVENT) {
-
-    int flags = *(int *)(buffer + 5);
-    short dx = *(short *)(buffer + 9);
-    short dy = *(short *)(buffer + 11);
-    short wheel = *(short *)(buffer + 13);
-    BYTE feedback = (BYTE)buffer[15];
-
-    mouse_event(flags, dx, dy, wheel, 0);
-    if (feedback)
-      sendCursorFeedback();
-  } else if (code == RC_KEYBOARD_EVENT) {
-
-    BYTE vkey = (BYTE)buffer[1];
-    int flags = *(int *)(buffer + 2);
-    keybd_event(vkey, 0, flags, 0);
-  }
-}
-
-DWORD WINAPI ServerThread(LPVOID lpParam) {
-  WSADATA wsaData;
-  if (WSAStartup(MAKEWORD(2, 2), &wsaData) != 0)
-    return 0;
-
-  sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
-  if (sock == INVALID_SOCKET) {
-    WSACleanup();
-    return 0;
-  }
-
-  struct sockaddr_in serverAddr;
-  serverAddr.sin_family = AF_INET;
-  serverAddr.sin_port = htons(SERVER_PORT);
-  serverAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
-
-  if (bind(sock, (struct sockaddr *)&serverAddr, sizeof(serverAddr)) ==
-      SOCKET_ERROR) {
-    closesocket(sock);
-    WSACleanup();
-    return 0;
-  }
-
-  clientAddr.sin_family = AF_INET;
-  clientAddr.sin_port = htons(CLIENT_PORT);
-  clientAddr.sin_addr.s_addr = inet_addr("127.0.0.1");
-
-  char initBuffer[64];
-  initBuffer[0] = RC_INIT;
-  sendto(sock, initBuffer, 1, 0, (struct sockaddr *)&clientAddr, clientAddrLen);
-
-  char buffer[BUFFER_SIZE];
-  while (running) {
-    struct sockaddr_in sender;
-    int senderLen = sizeof(sender);
-    int len = recvfrom(sock, buffer, BUFFER_SIZE, 0, (struct sockaddr *)&sender,
-                       &senderLen);
-
-    if (len > 0) {
-      BYTE command = buffer[0];
-
-      switch (command) {
-      case RC_EXIT:
-        running = FALSE;
-        ExitProcess(0);
-        break;
-      case RC_INIT:
-        break;
-      case RC_EXEC:
-        handleExec(buffer + 5, len - 5);
-      case RC_KILL_PROCESS:
-        handleKillProcess(buffer + 1, len - 1);
-        break;
-      case RC_LIST_PROCESSES:
-        handleListProcesses();
-        break;
-      case RC_SET_PROCESS_AFFINITY:
-        handleSetAffinity(buffer, len);
-        break;
-      case RC_MOUSE_EVENT:
-      case RC_KEYBOARD_EVENT:
-        handleInput(buffer, len);
-        break;
-      case RC_BRING_TO_FRONT:
-        handleBringToFront(buffer, len);
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if (snap == INVALID_HANDLE_VALUE) return 0;
+  PROCESSENTRY32 pe = {.dwSize = sizeof pe};
+  if (Process32First(snap, &pe)) {
+    do {
+      if (_stricmp(pe.szExeFile, name) == 0) {
+        pid = pe.th32ProcessID;
         break;
       }
+    } while (Process32Next(snap, &pe));
+  }
+  CloseHandle(snap);
+  return pid;
+}
+
+/* Ends the first process whose exe name matches exactly and can be opened. */
+static void kill_process(const char *name) {
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if (snap == INVALID_HANDLE_VALUE) return;
+  PROCESSENTRY32 pe = {.dwSize = sizeof pe};
+  if (Process32First(snap, &pe)) {
+    do {
+      if (strcmp(pe.szExeFile, name) != 0) continue;
+      HANDLE h = OpenProcess(PROCESS_TERMINATE, FALSE, pe.th32ProcessID);
+      if (h) {
+        TerminateProcess(h, 1);
+        CloseHandle(h);
+        break;
+      }
+    } while (Process32Next(snap, &pe));
+  }
+  CloseHandle(snap);
+}
+
+/* One process for the task list: the 55 bytes after the 9-byte header of an RC_GET_PROCESS packet. */
+typedef struct {
+  DWORD pid;
+  uint64_t memory; /* working set */
+  DWORD affinity;
+  BYTE wow64;
+  char name[32];
+} proc_info;
+
+/* The processes that can be opened for query + read (others are left out, and not counted). */
+static proc_info *list_processes(int *count) {
+  *count = 0;
+  HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if (snap == INVALID_HANDLE_VALUE) return NULL;
+  proc_info *list = NULL;
+  PROCESSENTRY32 pe = {.dwSize = sizeof pe};
+  if (Process32First(snap, &pe)) {
+    do {
+      HANDLE h = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pe.th32ProcessID);
+      if (!h) continue;
+      proc_info pi = {.pid = pe.th32ProcessID};
+      PROCESS_MEMORY_COUNTERS pmc = {0};
+      if (K32GetProcessMemoryInfo(h, &pmc, sizeof pmc)) pi.memory = pmc.WorkingSetSize;
+      DWORD_PTR proc_mask = 0, sys_mask = 0;
+      if (GetProcessAffinityMask(h, &proc_mask, &sys_mask)) pi.affinity = (DWORD)proc_mask;
+      BOOL wow64 = FALSE;
+      IsWow64Process(h, &wow64);
+      pi.wow64 = wow64 != 0;
+      memcpy(pi.name, pe.szExeFile, sizeof pi.name);
+      CloseHandle(h);
+      proc_info *grown = realloc(list, sizeof *list * (size_t)(*count + 1));
+      if (!grown) break;
+      list = grown;
+      list[(*count)++] = pi;
+    } while (Process32Next(snap, &pe));
+  }
+  CloseHandle(snap);
+  return list;
+}
+
+/* A top-level window a user would switch to: titled, visible, no parent or owner, not a tool window. */
+static BOOL is_application_window(HWND w) {
+  char title[256];
+  if (GetWindowTextA(w, title, sizeof title) == 0) return FALSE;
+  if (!IsWindowVisible(w)) return FALSE;
+  if (GetParent(w) || GetWindow(w, GW_OWNER)) return FALSE;
+  return (GetWindowLongW(w, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) == 0;
+}
+
+/* SW_SHOW, not SW_RESTORE: a restore un-maximizes a maximized window (Toy Story 2's mode-select window
+ * shrank to 0x0); SwitchToThisWindow still restores a minimized one. */
+static void bring_to_front(const char *name, int64_t hwnd) {
+  if (hwnd > 0) {
+    HWND w = (HWND)(intptr_t)hwnd;
+    ShowWindow(w, SW_SHOW);
+    SwitchToThisWindow(w, TRUE);
+    return;
+  }
+  DWORD pid = pid_by_name(name);
+  if (!pid) return;
+  HWND w = NULL;
+  while ((w = FindWindowExA(NULL, w, NULL, NULL)) != NULL) {
+    DWORD owner = 0;
+    if (!GetWindowThreadProcessId(w, &owner) || owner != pid) continue;
+    if (!is_application_window(w)) continue;
+    ShowWindow(w, SW_SHOW);
+    SwitchToThisWindow(w, TRUE);
+    return;
+  }
+}
+
+static void handle_request(const unsigned char *req, const struct sockaddr_in *from, int from_len) {
+  switch (req[0]) {
+  case RC_EXIT:
+    ExitProcess(0);
+    break;
+  case RC_EXEC: { /* [5] file length, [9] parameters length, [13] file, then parameters */
+    int file_len = rd32(req + 5), params_len = rd32(req + 9);
+    char *file = packet_string(req, 13, file_len);
+    char *params = file ? packet_string(req, 13 + file_len, params_len) : NULL;
+    if (file && params) ShellExecuteA(NULL, "open", file, params, NULL, SW_SHOWNORMAL);
+    free(file);
+    free(params);
+    break;
+  }
+  case RC_KILL_PROCESS: { /* [1] name length, [5] name */
+    char *name = packet_string(req, 5, rd32(req + 1));
+    if (name) kill_process(name);
+    free(name);
+    break;
+  }
+  case RC_LIST_PROCESSES: {
+    int count = 0;
+    proc_info *list = list_processes(&count);
+    for (int i = 0; i < count; i++) {
+      unsigned char pkt[PACKET_SIZE] = {0};
+      pkt[0] = RC_GET_PROCESS;
+      wr32(pkt + 1, PACKET_SIZE);
+      wr16(pkt + 5, (uint16_t)count);
+      wr16(pkt + 7, (uint16_t)i);
+      wr32(pkt + 9, list[i].pid);
+      wr64(pkt + 13, list[i].memory);
+      wr32(pkt + 21, list[i].affinity);
+      pkt[25] = list[i].wow64;
+      memcpy(pkt + 26, list[i].name, sizeof list[i].name);
+      if (sendto(server_sock, (const char *)pkt, PACKET_SIZE, 0, (const struct sockaddr *)from, from_len) ==
+          SOCKET_ERROR)
+        break;
+    }
+    free(list);
+    break;
+  }
+  case RC_SET_PROCESS_AFFINITY: { /* [5] pid (0 = by name), [9] mask, [13] name length, [14] name */
+    DWORD pid = (DWORD)rd32(req + 5);
+    DWORD mask = (DWORD)rd32(req + 9);
+    int name_len = (signed char)req[13];
+    if (pid == 0 && name_len > 0) {
+      char *name = packet_string(req, 14, name_len);
+      if (name) pid = pid_by_name(name);
+      free(name);
+    }
+    HANDLE h = OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_INFORMATION, FALSE, pid);
+    if (h) {
+      SetProcessAffinityMask(h, (DWORD_PTR)mask);
+      CloseHandle(h);
+    }
+    break;
+  }
+  case RC_MOUSE_EVENT: { /* [5] flags, [9] dx, [11] dy, [13] wheel data, [15] 1 = report the cursor */
+    mouse_event((DWORD)rd32(req + 5), (DWORD)(int)rd16(req + 9), (DWORD)(int)rd16(req + 11),
+                (DWORD)(int)rd16(req + 13), 0);
+    POINT pt;
+    if (req[15] == 1 && GetCursorPos(&pt)) {
+      unsigned char pkt[PACKET_SIZE] = {0};
+      pkt[0] = RC_CURSOR_POS_FEEDBACK;
+      wr16(pkt + 1, (uint16_t)pt.x);
+      wr16(pkt + 3, (uint16_t)pt.y);
+      send_packet(pkt, from, from_len);
+    }
+    break;
+  }
+  case RC_KEYBOARD_EVENT: /* [1] virtual key, [2] flags */
+    keybd_event(req[1], 0, (DWORD)rd32(req + 2), 0);
+    break;
+  case RC_BRING_TO_FRONT: { /* [1] name length, [5] name, then the window handle (0 = find by name) */
+    int name_len = rd32(req + 1);
+    char *name = packet_string(req, 5, name_len);
+    if (name) bring_to_front(name, 5 + name_len + 8 <= PACKET_SIZE ? rd64(req + 5 + name_len) : 0);
+    free(name);
+    break;
+  }
+  default:
+    break;
+  }
+}
+
+/* One server run: bind 127.0.0.1:7946, send INIT, answer requests until a receive fails. */
+static void run_server(void) {
+  WSADATA wsa;
+  if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) return;
+
+  struct sockaddr_in server = {0}, client = {0};
+  server.sin_family = AF_INET;
+  server.sin_port = htons(SERVER_PORT);
+  server.sin_addr.s_addr = inet_addr("127.0.0.1");
+  client.sin_family = AF_INET;
+  client.sin_port = htons(CLIENT_PORT);
+  client.sin_addr.s_addr = inet_addr("127.0.0.1");
+
+  if (server_sock != INVALID_SOCKET) {
+    closesocket(server_sock);
+    server_sock = INVALID_SOCKET;
+  }
+  server_sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+  if (server_sock == INVALID_SOCKET) {
+    WSACleanup();
+    return;
+  }
+  int reuse = 1;
+  if (setsockopt(server_sock, SOL_SOCKET, SO_REUSEADDR, (const char *)&reuse, sizeof reuse) != SOCKET_ERROR &&
+      bind(server_sock, (const struct sockaddr *)&server, sizeof server) != SOCKET_ERROR) {
+    int client_len = sizeof client;
+    unsigned char buf[PACKET_SIZE] = {RC_INIT};
+    while (sendto(server_sock, (const char *)buf, PACKET_SIZE, 0, (const struct sockaddr *)&client, client_len) ==
+           SOCKET_ERROR) {
+    }
+    for (;;) {
+      memset(buf, 0, sizeof buf);
+      if (recvfrom(server_sock, (char *)buf, PACKET_SIZE, 0, (struct sockaddr *)&client, &client_len) ==
+          SOCKET_ERROR)
+        break;
+      struct sockaddr_in from = client;
+      handle_request(buf, &from, client_len);
     }
   }
-
-  closesocket(sock);
+  closesocket(server_sock);
+  server_sock = INVALID_SOCKET;
   WSACleanup();
+}
+
+static DWORD WINAPI server_thread(LPVOID arg) {
+  (void)arg;
+  for (;;) {
+    run_server();
+    Sleep(100);
+  }
   return 0;
 }
 
-void handleChildProcesses(int affinityMask) {
-  if (affinityMask <= 0)
-    return;
-
-  DWORD myPid = GetCurrentProcessId();
-
-  while (running) {
-    HANDLE hSnap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    if (hSnap != INVALID_HANDLE_VALUE) {
-      PROCESSENTRY32 pe32;
-      pe32.dwSize = sizeof(PROCESSENTRY32);
-      if (Process32First(hSnap, &pe32)) {
-        do {
-          if (pe32.th32ProcessID > myPid) {
-            if (!isPidSeen(pe32.th32ProcessID)) {
-              HANDLE hProcess = OpenProcess(PROCESS_SET_INFORMATION, FALSE,
-                                            pe32.th32ProcessID);
-              if (hProcess) {
-                SetProcessAffinityMask(hProcess, affinityMask);
-                CloseHandle(hProcess);
-              }
-              addSeenPid(pe32.th32ProcessID);
-            }
-          }
-        } while (Process32Next(hSnap, &pe32));
-      }
-      CloseHandle(hSnap);
+/* Every second: processes newer than this one (pid > ours) get the affinity mask once each. Returns
+ * when two passes in a row found none of them, i.e. the game and everything it started are gone. */
+static void watch_child_processes(int affinity) {
+  DWORD self = GetCurrentProcessId();
+  DWORD *seen = NULL;
+  int nseen = 0, idle = 0;
+  for (;;) {
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32 pe = {.dwSize = sizeof pe};
+    if (snap == INVALID_HANDLE_VALUE || !Process32First(snap, &pe)) {
+      if (snap != INVALID_HANDLE_VALUE) CloseHandle(snap);
+      idle = 0;
+      Sleep(1000);
+      continue;
     }
+    int next_idle;
+    for (;;) {
+      DWORD pid = pe.th32ProcessID;
+      if (pid > self) {
+        if (affinity <= 0) { /* nothing to pin: only whether such a process exists matters */
+          idle = 0;
+          break;
+        }
+        idle = 0;
+        int known = 0;
+        for (int i = 0; i < nseen; i++)
+          if (seen[i] == pid) {
+            known = 1;
+            break;
+          }
+        if (!known) {
+          DWORD *grown = realloc(seen, sizeof *seen * (size_t)(nseen + 1));
+          if (grown) {
+            seen = grown;
+            seen[nseen++] = pid;
+          }
+          HANDLE h = OpenProcess(PROCESS_SET_INFORMATION | PROCESS_QUERY_INFORMATION, FALSE, pid);
+          if (h) {
+            SetProcessAffinityMask(h, (DWORD_PTR)(intptr_t)affinity);
+            CloseHandle(h);
+          }
+        }
+      }
+      if (!Process32Next(snap, &pe)) break;
+    }
+    CloseHandle(snap);
+    next_idle = idle + 1;
+    if (idle > 1) break;
     Sleep(1000);
+    idle = next_idle;
   }
+  free(seen);
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
-                   LPSTR lpCmdLine, int nCmdShow) {
+/* winhandler.exe [/affinity <hex mask>] [/dir <folder>] [program [args...]]: the options come in pairs
+ * before the program; with no program it starts wfm.exe. The arguments are passed on joined by single
+ * spaces, as the original did. */
+int main(int argc, char **argv) {
   int affinity = 0;
-  char *directory = NULL;
-  char *executable = "wfm.exe";
-  char *params = NULL;
-
-  // Utilize global __argc and __argv provided by MinGW/CRT
-  int argc = __argc;
-  char **argv = __argv;
-
-  // Parse loop (from decompiled logic)
-  int argIdx = 1;
-  while (argIdx < argc) {
-    if (strcmp(argv[argIdx], "/affinity") == 0) {
-      if (argIdx + 1 < argc) {
-        affinity = (int)strtol(argv[argIdx + 1], NULL, 16);
-        argIdx += 2;
+  const char *dir = NULL;
+  const char *program = "wfm.exe";
+  int args_from = argc;
+  /* At most argc / 2 option pairs; a pair's value may be argv[argc] (NULL), as in the original. */
+  for (int i = 1, pairs = 0; argc > 1;) {
+    if (strcmp(argv[i], "/affinity") == 0 || strcmp(argv[i], "/dir") == 0) {
+      const char *value = argv[i + 1];
+      if (argv[i][1] == 'a') {
+        if (value) affinity = (int)strtol(value, NULL, 16);
       } else {
-        argIdx++;
+        dir = value;
       }
-    } else if (strcmp(argv[argIdx], "/dir") == 0) {
-      if (argIdx + 1 < argc) {
-        directory = argv[argIdx + 1];
-        argIdx += 2;
-      } else {
-        argIdx++;
+      i += 2;
+      if (++pairs == argc / 2) {
+        args_from = i;
+        break;
       }
     } else {
-      executable = argv[argIdx];
-      argIdx++;
+      program = argv[i];
+      args_from = i + 1;
       break;
     }
   }
 
-  char execArgs[2048] = {0};
-  if (argIdx < argc) {
-    for (int i = argIdx; i < argc; i++) {
-      strcat(execArgs, "\"");
-      strcat(execArgs, argv[i]);
-      strcat(execArgs, "\" ");
+  char *params = NULL;
+  if (args_from < argc) {
+    size_t len = 0;
+    for (int k = args_from; k < argc; k++) len += strlen(argv[k]) + 1;
+    params = malloc(len);
+    if (params) {
+      char *p = params;
+      for (int k = args_from; k < argc; k++) {
+        if (k != args_from) *p++ = ' ';
+        size_t n = strlen(argv[k]);
+        memcpy(p, argv[k], n);
+        p += n;
+      }
+      *p = '\0';
     }
   }
 
+  CreateThread(NULL, 0, server_thread, NULL, 0, NULL);
+
   SHELLEXECUTEINFOA sei = {0};
-  sei.cbSize = sizeof(SHELLEXECUTEINFOA);
+  sei.cbSize = sizeof sei;
   sei.fMask = SEE_MASK_NOCLOSEPROCESS;
-  sei.lpFile = executable;
-  sei.lpParameters = execArgs[0] ? execArgs : NULL;
-  sei.lpDirectory = directory;
+  sei.lpFile = program;
+  sei.lpParameters = params;
+  sei.lpDirectory = dir;
   sei.nShow = SW_SHOW;
-
   ShellExecuteExA(&sei);
-  if (sei.hProcess)
-    CloseHandle(sei.hProcess);
 
-  HANDLE hThread = CreateThread(NULL, 0, ServerThread, NULL, 0, NULL);
-
-  if (affinity > 0) {
-    handleChildProcesses(affinity);
-  } else {
-    WaitForSingleObject(hThread, INFINITE);
-  }
-
+  watch_child_processes(affinity);
   return 0;
 }

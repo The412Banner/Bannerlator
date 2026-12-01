@@ -1,5 +1,6 @@
 # sha256 of each released DirectAudio unixlib (aarch64-unix/winedirectaudio.so) -> driver version.
 # From The412Banner/directaudio releases v1.2 .. v1.4.0. Used to tell which version a layer ships.
+# v1.4.1 changed only the i386 PE (version resource); its unixlibs are the v1.4.0 ones, so they stay listed as 1.4.0.
 0d484e12e86642415663c5e21a06c650951807bcfcf89e214ad778d4e80c626f 1.2
 1ee8581489d39e197fc73abd82cf6d19d84f1f8bc30e0a0819587b7295355ebe 1.2
 b91c15dcdaf747b90e3558e7eaac4f484280a46defec34b89dcc195a6cfd5ca6 1.2

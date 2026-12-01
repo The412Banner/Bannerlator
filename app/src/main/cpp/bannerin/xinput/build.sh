@@ -23,6 +23,10 @@
 # EC view, -defarm64native for the native view; each view gets its own CRT, the native one taken from
 # the toolchain's own aarch64 link line). An x64 game loads the EC view, a native ARM64 process (Wine's
 # own control.exe, explorer, ...) the ARM64 view; an ARM64EC-only image fails there with c000007b.
+#
+# Every DLL carries a VERSIONINFO resource (maker, product, version) with the file version of the
+# Wine builtin DLL it replaces (dlls/<name>/version.rc), so a program reading it sees the same
+# number as before; antivirus heuristics flag PE files with no version resource.
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -59,6 +63,9 @@ toolchain() {
   for t in x86_64 i686 arm64ec aarch64; do
     command -v "$t-w64-mingw32-clang" >/dev/null || die "llvm-mingw has no $t-w64-mingw32-clang"
   done
+  for t in x86_64 i686 aarch64; do
+    command -v "$t-w64-mingw32-windres" >/dev/null || die "llvm-mingw has no $t-w64-mingw32-windres"
+  done
   say "llvm-mingw $LLVM_MINGW_VER: $(x86_64-w64-mingw32-clang --version | head -1)"
 }
 
@@ -70,6 +77,56 @@ cc_for() {
     aarch64) echo aarch64-w64-mingw32-clang ;;
     *) die "unknown arch $1" ;;
   esac
+}
+
+windres_for() {
+  case "$1" in
+    x86_64) echo x86_64-w64-mingw32-windres ;;
+    i386) echo i686-w64-mingw32-windres ;;
+    arm64x) echo aarch64-w64-mingw32-windres ;;
+    *) die "unknown arch $1" ;;
+  esac
+}
+
+# File version of the Wine builtin each DLL replaces (dlls/<name>/version.rc).
+DLL_VERSIONS='xinput1_1:9,12,589,0 xinput1_2:9,14,701,0 xinput1_3:9,15,779,0 xinput1_4:6,3,9600,16384 xinput9_1_0:9,10,455,0 xinputuap:10,0,19041,746'
+
+version_res() { # version_res <arch> <dll> <tmpdir> -> path of a COFF object with the DLL's VERSIONINFO
+  local ver="" kv rc="$3/$2.rc" obj="$3/$2-ver-$1.o"
+  for kv in $DLL_VERSIONS; do [ "${kv%%:*}" = "$2" ] && ver="${kv#*:}"; done
+  [ -n "$ver" ] || die "no version for $2 in DLL_VERSIONS"
+  cat >"$rc" <<EOF
+1 VERSIONINFO
+FILEVERSION $ver
+PRODUCTVERSION $ver
+FILEFLAGSMASK 0x3f
+FILEFLAGS 0x0
+FILEOS 0x40004
+FILETYPE 0x2
+FILESUBTYPE 0x0
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904b0"
+    BEGIN
+      VALUE "CompanyName", "The412Banner"
+      VALUE "FileDescription", "BANNERIN-XInput controller API (Bannerlator)"
+      VALUE "FileVersion", "${ver//,/.}"
+      VALUE "InternalName", "$2"
+      VALUE "LegalCopyright", "Copyright (C) The412Banner. GPL-3.0"
+      VALUE "OriginalFilename", "$2.dll"
+      VALUE "ProductName", "Bannerlator"
+      VALUE "ProductVersion", "${ver//,/.}"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x409, 1200
+  END
+END
+EOF
+  "$(windres_for "$1")" "$rc" -O coff -o "$obj"
+  echo "$obj"
 }
 
 # Extra flags per arch. i386 gets SSE2 so the reader's full fence is mfence (see bxi_core.h).
@@ -124,7 +181,7 @@ compare_exports() { # compare_exports <label> <file> <def> <view>
 }
 
 check_dll() { # check_dll <arch> <dll name> <file> <def>
-  local arch="$1" name="$2" f="$3" def="$4" fmts fmt hyb machine lc imports bad
+  local arch="$1" name="$2" f="$3" def="$4" fmts fmt hyb machine lc imports bad res
   fmts="$(llvm-readobj --file-headers "$f" | sed -n 's/^ *Format: //p')"
   fmt="$(sed -n 1p <<<"$fmts")"
   hyb="$(sed -n 2p <<<"$fmts")"
@@ -148,9 +205,11 @@ check_dll() { # check_dll <arch> <dll name> <file> <def>
   compare_exports "$arch/$name.dll" "$f" "$name" main
   [ "$arch" != arm64x ] || compare_exports "$arch/$name.dll (EC view)" "$f" "$name" hybrid
   imports="$(llvm-readobj --coff-imports "$f" | sed -n 's/^ *Name: //p' | tr 'A-Z' 'a-z' | sort -u)"
-  bad="$(grep -vxE 'kernel32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
-  [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32 and the C runtime are allowed)"
+  bad="$(grep -vxE 'kernel32\.dll|ws2_32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
+  [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32, ws2_32 and the C runtime are allowed)"
   grep -aq 'BANNERIN-XInput' "$f" || die "$arch/$name.dll lacks its BANNERIN-XInput marker"
+  res="$(llvm-readobj --coff-resources "$f")"
+  grep -q 'Type: VERSIONINFO (ID 16)' <<<"$res" || die "$arch/$name.dll has no VERSIONINFO resource"
   printf '     %-7s %-15s %6d bytes  %-24s imports: %s\n' "$arch" "$name.dll" "$(stat -c %s "$f")" "$fmt" "$(echo $imports)"
 }
 
@@ -158,7 +217,7 @@ check_dll() { # check_dll <arch> <dll name> <file> <def>
 # import libraries, compiler-rt), as absolute paths: the native view of an ARM64X image needs its own.
 native_link_inputs() { # native_link_inputs <tmpdir>
   printf 'int x;\n' > "$1/empty.c"
-  aarch64-w64-mingw32-clang -shared -o "$1/empty.dll" "$1/empty.c" -### 2>&1 | python3 -c '
+  aarch64-w64-mingw32-clang -shared -o "$1/empty.dll" "$1/empty.c" -lws2_32 -### 2>&1 | python3 -c '
 import os, shlex, sys
 line = [l for l in sys.stdin.read().splitlines() if "ld.lld" in l or "lld-link" in l]
 if not line:
@@ -183,11 +242,11 @@ print("\n".join(p for p in out if not (p in seen or seen.add(p))))
 
 # notls-*.o (src/notls.c) come before the CRT so the image gets no TLS directory: an ARM64X image has
 # one for both views and it would list native ARM64 callbacks, which an x64 process runs as x86.
-link_arm64x() { # link_arm64x <out> <def> <ec obj> <native obj> <native inputs file> <ec notls obj> <native notls obj>
+link_arm64x() { # link_arm64x <out> <def> <ec obj> <native obj> <native inputs file> <ec notls obj> <native notls obj> <version res obj>
   local nat=()
   mapfile -t nat <"$5"
   arm64ec-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,-marm64xpe "-Wl,--Xlink=-defarm64native:$2" \
-    -o "$1" "$3" "$6" "$4" "$7" "$2" "${nat[@]}" -lkernel32
+    -o "$1" "$3" "$6" "$4" "$7" "$8" "$2" "${nat[@]}" -lws2_32 -lkernel32
 }
 
 CFLAGS_COMMON="-std=gnu11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I$HERE/src"
@@ -208,7 +267,7 @@ dlls() {
       say "native view links with: $(xargs -n1 basename <"$tmp/native-inputs" | tr '\n' ' ')"
       for name in $DLLS; do
         link_arm64x "$out/$arch/$name.dll" "$HERE/def/$name.def" "$tmp/xinput-arm64ec.o" "$tmp/xinput-aarch64.o" "$tmp/native-inputs" \
-          "$tmp/notls-arm64ec.o" "$tmp/notls-aarch64.o"
+          "$tmp/notls-arm64ec.o" "$tmp/notls-aarch64.o" "$(version_res "$arch" "$name" "$tmp")"
         check_dll "$arch" "$name" "$out/$arch/$name.dll" "$HERE/def/$name.def"
       done
       continue
@@ -219,7 +278,8 @@ dlls() {
     for name in $DLLS; do
       def="$(def_for "$arch" "$name" "$tmp")"
       local kill=""; [ "$arch" = i386 ] && kill="-Wl,--kill-at"
-      "$cc" -shared -s -Wl,--no-insert-timestamp $kill -o "$out/$arch/$name.dll" "$tmp/xinput-$arch.o" "$def" -lkernel32
+      "$cc" -shared -s -Wl,--no-insert-timestamp $kill -o "$out/$arch/$name.dll" "$tmp/xinput-$arch.o" \
+        "$(version_res "$arch" "$name" "$tmp")" "$def" -lws2_32 -lkernel32
       check_dll "$arch" "$name" "$out/$arch/$name.dll" "$def"
     done
   done

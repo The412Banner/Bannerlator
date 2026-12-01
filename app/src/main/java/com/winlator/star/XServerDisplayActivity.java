@@ -9258,7 +9258,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // un-maximized when the app brings it to the front. Toy Story 2 maximizes a "Screen Mode Select"
     // window it created at 0x0; the restore shrank it back to 0x0 and the game waited on an invisible
     // window (black screen on X11).
-    private static final String BUNDLED_WINHANDLER_VERSION = "1-no-unmaximize";
+    // Version 2: the same code with its debug sections and COFF symbol table removed (llvm-objcopy
+    // --strip-all; every loaded section byte-identical) and a VERSIONINFO resource added
+    // (md5 be722122…). Trellix flagged the old file by its md5.
+    // Version 3: built from source (app/src/main/cpp/winlator/winhandler.c, written from that binary: same
+    // requests, packets, arguments and lifetime, SW_SHOW kept) by _build.yml; winhandler.yml runs the
+    // same Wine session against the old binary and this build and compares them.
+    private static final String BUNDLED_WINHANDLER_VERSION = "3-source-built";
 
     // Stage the APK-bundled wfm.exe (the in-container file manager) into this container's
     // drive_c\windows, overwriting whatever the imagefs shipped. Previously wfm.exe lived only in the

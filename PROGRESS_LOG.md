@@ -26,6 +26,26 @@
   f844f5437234), only the 2 files.
 - Not covered yet: release builds (release.yml) are not scanned and release notes get no VT link; the link shows on the
   VT run's page, not on the build run or commit. Summary time is UTC (user wants local time). Offered as follow-up.
+## 2026-12-01 — fix/av-all: every antivirus fix together on latest main (test build, CI running, NOT device-tested)
+- Why: user 2026-12-01 ~05:3x EST "make a build with them all together off latest merged main and install here and
+  on the fit, save to memory".
+- Built: branch fix/av-all off main f7f635748 (main = 03c7d1cc + c1186962 file manager at start default on) +
+  --no-ff merge of fix/av-source-fixes a53c1db3 (which contains fix/av-false-positives) = b281d75b. Only conflict:
+  PROGRESS_LOG.md (both entries kept). patch-id check: the fixes' diff on main == their diff on 03c7d1cc
+  (effb56e1c6c2), main's diff on the fixes == alone (2b10cbaab288).
+- CI: CI Build (artifacts only) 46627471496, headSha b281d75b asserted.
+- Install plan: both devices run com.tencent.ig (pubg) 3.3.0 vc110 (Elite: av-fp 2043c35e 11-30 21:45; FIT: main
+  file-manager build 12-01 05:28 by a FIT session) -> stage pubg APK in /sdcard/Download on both (hash), install
+  (user asked), check installed hash.
+- Not in it yet: classes5.dex fix (search running, round 3 in /root/vt-reports/bisect-r3.log).
+- PAUSED 2026-12-01 05:50 EST (user losing Wi-Fi): CI 46627471496 GREEN 4/4; pubg APK d382a09b downloaded + checked (winhandler 5ff7d753, XInput ws2_32, DirectAudio 1.4.1, 0 junixsocket/libproot, 43 PE), not staged/installed yet. VT CI test on feat/ci-virustotal c84559b42.
+- INSTALLED 2026-12-01 06:04 EST (user "back on wifi, install it on both"): /sdcard/Download/Bannerlator-av-all-b281d75b-pubg.apk
+  sha256 d382a09b on host == Elite == FIT; pm install -r Success on both (Elite 06:04:53, FIT 06:04:57, vc110); installed
+  base.apk sha256 == staged on both; only the idle app process was running before; Termux in front on both.
+- VirusTotal (new CI scan, feat/ci-virustotal run 46630037968) of this build's standard APK: 2/46 = AhnLab
+  PUP/Android.Win32Agent + BitDefenderFalx TestKey; 17 engines timed out.
+- Open: user device tests (A1 x64 pad, A3 Direct XInput off, B Xbox saves, C Task Manager/cores/exit incl. by-name
+  cores check); merge = user word.
 ## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, DEVICE-PROVEN FIT)
 - 05:30-05:37 EST DEVICE-PROVEN on FIT (installed e4e58e26): Lab warning shown (user screenshot 05:30, Container-2 settings;
   Cancel kept "1"). Container-2 (Wine 9.20): argv[4] wfm.exe, Wine alive until the app closed the session (3x "X connection
@@ -56,6 +76,155 @@
 - Open: CI result; stage pubg APK + user yes to install; device test (Container-2 opens desktop + wfm; Proton 14.1 container
   same; turn off -> warning shown both UIs); merge = user word.
 
+## 2026-12-01 — fix/av-source-fixes: antivirus fixes at the source (branch off fix/av-false-positives, CI running, NOT device-tested)
+- Why: VT round 4 (2/47) inner-file flags, 1 engine each: DeepInstinct on winhandler.exe + ARM64X
+  xinput1_3/xinputuap (sister xinput1_1/1_2/1_4/9_1_0 = same code, clean -> edge score), Dr.Web on classes5.dex,
+  Symantec on the DirectAudio i386 drivers (same flag on Wine's own winepulse.drv -> report only). User
+  2026-12-01: "start 1 2 4 on a new branch" (1 winhandler from source, 2 XInput import, 4 classes5.dex search).
+- Built (worktree /root/src/Bannerlator-wt/av-src, off 6c916e50):
+  df4edf73 XInput: ws2_32 linked normally (was LoadLibraryW + GetProcAddress of WSAStartup/socket/ioctlsocket/
+  sendto/WSAGetLastError, xinput.c net_once); socket still made on first rumble; build.sh import check allows
+  ws2_32 (ARM64X native view gets the native import lib via native_link_inputs). Local build OK, all checks pass.
+  1f567b2b winhandler.exe from source: the repo's winhandler.c (Ludashi decompile copy, never built) differed from
+  the shipped Winlator binary (bring-to-front, task list, EXEC show mode, quoted args, never exits). Rewritten
+  from the binary's disassembly (it kept function symbols: getProcessIdByName, killProcess, isApplicationWindow,
+  getProcesses, bringToFront, handleConnection, startServer, serverTask, handleChildProcesses, main; jump table
+  for codes 0-12). build-winhandler.sh (llvm-mingw, deterministic md5 5ff7d753 local x2), _build.yml builds it
+  into assets (asset removed from git, .gitignore), bake-windows-exes.yml builds first,
+  BUNDLED_WINHANDLER_VERSION 3-source-built, tools/pe-version removed. NEW winhandler.yml: Wine A/B session
+  (test/winhandler_ab.py = app side of the protocol) old be722122 vs new, fails on any difference.
+  Commit mix-up fixed: first push had the asset deletion in the XInput commit + a .pyc; split + force-with-lease
+  (backup refs/backup/20261201/av-source-fixes-before-split = b79a5527, pushed).
+- CI (headSha 1f567b2b): BANNERIN-XInput 46621406552, bannerin check 46621406730, winhandler 46621406742.
+- classes5.dex search (step 4): baksmali/smali 2.5.2 (/root/tools/smali), smali dir scratchpad smali5 (9095
+  classes). Round 1: reassembled whole dex = DrWeb still flags (method valid); store/ui/core/top-level/rest pieces
+  each 0 -> the flag needs classes from several pieces. Round 2 (leave one piece out) queued.
+- VT queue (/root/vt-reports): xinput-ws2-batch.log (18 new DLLs), bisect-r2.log, winhandler-src-batch.log.
+- Open: VT results; CI results; then APK build + device test (user's test list on the installed av-fp build first).
+- 05:0x EST CI: BANNERIN-XInput 46621406552 GREEN (dlls, host x2, wine, wine-arm64ec = rumble datagrams under Wine
+  x86_64 + Hangover arm64ec); bannerin check 46621406730 GREEN. CI winhandler.exe md5 5ff7d753 == local build.
+  winhandler.yml: run 46621406742 + 46622701331 failed on MY workflow (wineserver -k under bash -e; then absolute
+  checks); fixed 5feec21b + 1f214fcc (compare-only, by-pid affinity check). Run 46623480111 (1f214fcc) GREEN: old
+  be722122 vs new = identical on every check (init, list 11 procs, /affinity 3 on child, args "one two", by-pid
+  affinity, mouse + cursor feedback 654,517, keys, bring-to-front by name + bogus handle, exec, kill first match,
+  exit request). SAME IN OLD: affinity BY NAME does not apply under Wine 9 on the runner for both builds
+  (pre-existing; used by the in-game cores rows XServerDisplayActivity:18705) -> check on the device.
+  Neither build exits by itself on the runner (Wine services have newer pids) - same for both.
+- 05:0x EST VT of the 18 new XInput DLLs (df4edf73 code, local build): ALL 0 (58-68 engines); DeepInstinct
+  scanned arm64x xinput1_3 + xinputuap = undetected (were DeepInstinct MALICIOUS). Fix 2 VT-proven.
+- MY MISTAKE: queued VT jobs waited with `pgrep -f <script name>`, which matched my own waiter's command line ->
+  round 2 + winhandler scan stalled ~15 min. Killed, rerun as one sequential chain (scratchpad bisect/chain.sh).
+- Resume: worktree av-src; scripts in scratchpad bisect/ (asm.sh, round*.sh, queue-*.sh).
+## 2026-11-30 — fix/av-false-positives: fewer antivirus triggers (branch, CI pending, NOT device-tested)
+- Why: VirusTotal on 3.3.0 standard (7a8c5ee1…) = 7/54 (AhnLab PUP/Android.Win32Agent, BitDefenderFalx
+  Android.Riskware.TestKey.rA, Elastic ML, Fortinet W32/PossibleThreat, SentinelOne Static AI, Trellix Artemis, Varist
+  W64/AEi); inner files flagged 1 engine each: classes5.dex, lib/arm64-v8a/libproot.so, bannerin-xinput arm64x
+  xinput1_2/1_3/1_4.dll. User 2026-11-30 (Elite session): "do 1, 2 and 3 on a fix branch off main".
+- Built (off main 03c7d1cc):
+  6e0be8d1 drop junixsocket-common/native-common (unused: 0 org.newsclub refs outside its own dex) -> removes lib/*Windows10*
+  junixsocket DLLs (ARM64 + x64), 2 macOS .dylib, AIX .a, IBM i .srvpgm from the apk.
+  f7258726 stop building app/src/main/cpp/proot (cpp/CMakeLists.txt) and drop LinuxRuntime's apk fallback: the runtime's
+  own proot (opt/android-host, in every runtime since 3.1.3-pre1) is the one used; without it the runtime counts as not
+  installed (launch gate XServerDisplayActivity isInstalled). Source tree app/src/main/cpp/proot left in place (unbuilt).
+  83a13a54 VERSIONINFO (CompanyName The412Banner, ProductName Bannerlator) in all 18 BANNERIN-XInput DLLs (file version =
+  the Wine builtin each replaces, dlls/<name>/version.rc) + bxsaveup.exe (1.0.0.0, bxsaveup.rc); build.sh fails a DLL
+  without it; _build.yml checks bxsaveup.
+- Local proof (bylaws llvm-mingw 20250920 aarch64 on the Elite): unchanged build.sh = all 18 DLLs byte-identical to the
+  3.3.0 apk's; with the change every section (.text/.data/.rdata/.pdata/.tls/.reloc) identical except new .rsrc (ARM64X:
+  load-config DynamicValueRelocTableSection index 7 -> 8 + header data dirs = bookkeeping); exports/imports identical;
+  disassembly identical. bxsaveup: sections == 3.3.0's, only .rsrc new.
+- Upgrade path: prefixes record every installed sha (BannerinXInput addSha) -> 3.3.0 copies are replaced; a 3.3.0 DLL a
+  user copied into a game folder by hand now counts as the game's own (that name gets Wine builtin, as before Direct XInput).
+- Not done (user's word): pack Windows files into a bundle; own signing key. winhandler.exe / wfm.exe / DirectAudio .drv
+  are checked-in prebuilts (no label).
+- Next: push, CI build-artifacts (assert headSha) + bannerin-xinput.yml Wine test; device test (Linux runtime desktop +
+  Steam session, controller with Direct XInput in x64/x86 games, Xbox save sync); VirusTotal upload of the test APK.
+- Resume: worktree /root/src/Bannerlator-wt/av-fp (sparse checkout disabled for this worktree only).
+- CI round 1 (dd1e58c7) FAILED: build-artifacts 46524949276 (all 4 flavors) + BANNERIN-XInput 46524954346 at the new
+  VERSIONINFO check: `llvm-readobj | grep -q` under pipefail -> "LLVM ERROR: IO failure on output stream: Broken pipe" on the
+  longer ARM64X listing (passed locally by timing). Fixed by reading the output into a variable first (as the script's
+  other checks do); 3 local runs OK, DLLs unchanged. Lesson: no `| grep -q` under pipefail on long outputs.
+- CI round 2 (95ec0a02) GREEN: build-artifacts 46525593729 (4/4 flavors; skipped steps = main-only cache saves/cached
+  parts) + BANNERIN-XInput 46525598612 (dlls, host x2, wine, wine-arm64ec all success).
+- Artifact standard APK checked: 1680 files (3.3.0: 1709), 0 junixsocket / 0 non-arm64 lib/ / 0 libproot, 19/19 own PE
+  files with VERSIONINFO (xinput1_3 = The412Banner 9.15.779.0), PE entries 43 (was 45), signer still AOSP testkey A4:0D:A8:0A.
+  STAGED 2026-11-30 17:30 EST /sdcard/Download/Bannerlator-av-fp-95ec0a02-standard.apk sha256 4609ae95... (host == staged ==
+  device via rootsh), media-scanned. User uploads it to VirusTotal; NOT installed, NOT device-tested.
+- VirusTotal of the test APK (user screenshots 17:39 EST): 6/50 (3.3.0: 7/54). Same 6 labels and IDs as 3.3.0: AhnLab
+  PUP/Android.Win32Agent.1309290, BitDefenderFalx TestKey.rA, Elastic ML, SentinelOne Static AI, Trellix Artemis!F64864E1B929,
+  Varist W64/AEi.5E902B25. Fortinet absent from the list (4 fewer engines reported) = cleared OR not reported, unknown.
+  Tags: contains-macho gone (junixsocket .dylib). Bundled files list top rows all 0 detections (was 5 flagged).
+  FOUND: Artemis!F64864E1B929 = md5 prefix of assets/winhandler.exe (f64864e1b929efe8..., checked-in prebuilt, d672c29c
+  2026-10-05, unchanged): UDP 7946/7947 command listener + Toolhelp32/TerminateProcess + keybd_event/mouse_event +
+  ShellExecute = remote-agent profile (likely also AhnLab Win32Agent / Varist W64; unproven), unstripped .debug_* sections,
+  no VERSIONINFO. Next candidate: rebuild winhandler.exe from app/src/main/cpp/winlator/winhandler.c in CI (stripped +
+  VERSIONINFO) or fix 4 bundle; user decision.
+- 2026-11-30 ~18:0x EST user "yes do number 1, can it be done safe and simply?" -> NOT rebuilt from source (assets
+  winhandler.exe = Winlator prebuilt + 2-byte SW_SHOW patch d672c29c; our winhandler.c has the never-built 52783e8b
+  thread-affinity change, so a rebuild would change behaviour). Instead 8be5f52a: llvm-objcopy --strip-all (7 DWARF
+  sections + 1525-symbol COFF table; 61376 -> 19456 B) + tools/pe-version/add_versioninfo.py (appends .rsrc VERSIONINFO
+  "Winlator by brunodev85; Bannerlator changes by The412Banner", recomputes PE checksum; old stored checksum predated the
+  byte patch, -8). Verified: all 10 loaded sections same VA/size/flags/bytes, entry/base/subsystem/dllchars/imports same;
+  md5 f64864e1 -> be722122. BUNDLED_WINHANDLER_VERSION 2-stripped-versioninfo (staging compares bytes anyway).
+  Container template (container_pattern_common.tzst) keeps the old copy (bake-windows-exes.yml not run; launch staging
+  replaces it in every container). NOT device-tested.
+- CI round 3 (63f1c7d8) GREEN: build-artifacts 46530501079 (4/4 flavors; skipped = main-only cache saves/cached parts).
+  Standard APK checked: 1680 files, 0 junixsocket / 0 libproot, assets/winhandler.exe md5 be722122 (= 8be5f52a), PE entries
+  43, 23 with VERSIONINFO (18 XInput + bxsaveup + winhandler + wfm/libnghttp2/winhttp already had one); unlabelled = 14
+  DirectAudio .drv, nvapi(64).dll, 4 xbox/windows runtime dlls. STAGED 2026-11-30 18:02 EST
+  /sdcard/Download/Bannerlator-av-fp-63f1c7d8-standard.apk sha256 ac599d2f62dbdc4bba94a5e826ac856907e03be46c3338e280e2988111d02f84
+  (host == staged == device via rootsh), media-scanned. User uploads to VirusTotal (round 2). NOT installed, NOT device-tested.
+- VirusTotal round 3 (63f1c7d8, uploaded 18:04 EST, read via the API): 4/52 = AhnLab PUP/Android.Win32Agent, BitDefenderFalx
+  TestKey.rA, Fortinet W32/PossibleThreat, Sophos Mal/Generic-S. Elastic, SentinelOne, Trellix ENS, Varist scanned it and
+  reported clean (Trellix Artemis = winhandler.exe md5, gone). Fortinet + Sophos timed out on round 2 (not new). 3.3.0
+  re-scan 18:06 EST = 6/49. 12-15 engines time out per scan of this 578 MB APK, so counts swing between runs. Inner files:
+  arm64x xinput1_3.dll + xinputuap.dll 1/67 each (DeepInstinct ML "MALICIOUS"). NOT device-tested.
+- VirusTotal per-file scan of all 43 PE files in the 63f1c7d8 APK (user: "upload the windows files one by one"; vtscan
+  batch, 19:06 EST, none timed out): 33 clean (Xbox runtime dlls, nvapi/nvapi64, wfm.exe, bxsaveup.exe, 7 aarch64
+  DirectAudio .drv, 16 of 18 XInput). Flagged: all 7 i386 DirectAudio .drv (Symantec ML.Attribute.HighConfidence); the two
+  wine10 i386 .drv also Cynet + TrendMicro-HouseCall Trojan.Win32.VSX.PE04CAN; DeepInstinct ML on arm64x xinput1_3/xinputuap
+  and winhandler.exe. AhnLab-V3, Fortinet, Sophos and BitDefender report every one of the 43 files clean, so their flags on
+  the APK are about the package as a whole (Windows files inside an Android app, test key), not one file.
+
+- DirectAudio 1.4.1 bundled (user 2026-11-30 "2" = merge + release DirectAudio v1.4.1 + update Bannerlator): per-file
+  VirusTotal flagged the 7 i386 winedirectaudio.drv (Symantec; Wine 10 also Cynet + TrendMicro-HouseCall); Wine's own
+  i386 winepulse.drv gets the same three. The412Banner/directaudio v1.4.1 (tag -> 8c55b13, run 46551630580) = v1.4.0
+  + VERSIONINFO on the i386 PE (code identical, unixlibs byte-identical; builds pinned to the v1.4.0 Wine commits);
+  clears Cynet only. Labelled i386 driver device-proven before the release (Elite swap test, 32-bit tone program:
+  played, loaded, FileVersion read). Here: 12 .drv from the release zips, version.txt x3 -> 1.4.1 (installDriver then
+  replaces 1.4.0 copies), known-builds.txt comment only (unixlib hashes unchanged = still 1.4.0). linux-wine11 set
+  untouched. CI + device test (pubg flavor on the Elite) next.
+- CI build-artifacts 46552541430 (headSha 2043c35e asserted) GREEN 4/4 (skipped = main-only cache saves/cached parts).
+  pubg APK checked: package com.tencent.ig, signer AOSP testkey A4:0D:A8:0A (== the installed app's), version.txt x3
+  1.4.1, all 18 DirectAudio files == the v1.4.1 release, 0 junixsocket / 0 libproot, winhandler.exe md5 be722122.
+  STAGED 2026-11-30 20:35 EST /sdcard/Download/Bannerlator-av-fp-2043c35e-pubg.apk sha256
+  a394b1fc8920dd586aadc137fd0ec2b32d159091b6a850a94d42c842a6a9690a (host == staged == device). Install = user's yes.
+- VirusTotal round 4 (standard APK 2043c35e, sha256 b08f613f..., uploaded by vtscan 20:54 EST): 2/47 = AhnLab
+  PUP/Android.Win32Agent + BitDefenderFalx TestKey. Fortinet, Sophos and Trellix TIMED OUT (19 timeouts), so not
+  cleared; Elastic, SentinelOne, Varist, Symantec Mobile Insight clean again (consistent since round 3).
+- INSTALLED on the Elite 2026-11-30 21:45:46 EST (user: "yes install it"): pm install Success, com.tencent.ig 3.3.0
+  vc110, installed base.apk sha256 a394b1fc... == staged. Before: 3.2.2 vc109 (dev). Next: DirectAudio launch test
+  (32-bit tone program in Container-1, Proton 11.0-14.1 v19) to see installDriver put 1.4.1 in place.
+- DEVICE TEST 21:46 EST PASSED (Elite, 3.3.0 vc110 = 2043c35e): launch of the 32-bit tone program -> logcat "DirectAudio:
+  installed bundled driver v1.4.1 (wine11/sdk28) -> 11.0-14.1-arm64ec-19"; layer marker wine11 1.4.0 -> wine11 1.4.1;
+  layer files == v1.4.1 release (i386 5363e30d, aarch64 3cd726a4, unixlib 89fc027a unchanged); result.txt: 32-bit,
+  played yes in 2043 ms, winedirectaudio.drv loaded, FileVersion 1.4.1.0; DirectAudio "open: buffer 576 frames";
+  crash buffer empty, no FATAL. Cleaned up (test files, log folder), Bannerlator stopped. Proven only for the Wine 11
+  set on 4 KB pages (sdk28); wine10 / systhread sets and sdk35 not device-tested (same code as 1.4.0 + label).
+  Still open on this branch (device test of the earlier av-fp changes): Linux runtime desktop + Steam session, Direct
+  XInput pad x64/x86, Xbox save sync, winhandler features. Merge = user word.
+- USER DECISION 2026-12-01 04:3x EST: "I'm not worried about the proot stuff, nobody uses it and droiddeck is it's
+  successor" -> the Linux runtime desktop + Steam session device test is DROPPED from the pre-merge list (f7258726 stays
+  on the branch untested on purpose). Still open before merge: Direct XInput pad x64/x86, Xbox save sync, winhandler
+  features; merge = user word. Proposed, not started: winhandler.exe built from source, XInput ws2_32 normal import,
+  classes5.dex Dr.Web search by split scans, Symantec report for the DirectAudio i386 drivers.
+- CHECKPOINT 2026-12-01 04:4x EST (user "install latest test build then and give me a list to test, then start 1 2 4 on a
+  new branch"): the latest test build IS the installed one (branch code == 2043c35e, only PROGRESS_LOG since; Elite
+  com.tencent.ig vc110 base.apk sha256 a394b1fc == staged), so no reinstall. USER now tests on the Elite: Direct XInput
+  pad x64 + x86 (on and off), Xbox save sync on exit (bxsaveup via winhandler EXEC), winhandler (Task Manager list /
+  Bring to Front / End Process / Processor Affinity / New Task, in-game cores, exit). I do no device actions meanwhile.
+  Parallel: new branch fix/av-source-fixes off this branch (worktree /root/src/Bannerlator-wt/av-src) for 1 winhandler.exe
+  from source, 2 XInput ws2_32 normal import, 4 classes5.dex Dr.Web split scans (vtscan).
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

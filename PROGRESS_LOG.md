@@ -1,5 +1,17 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — feat/ci-virustotal-links: VirusTotal link on commits + release pages, local time (MERGED main e27c562d5)
+- Why: user "yes add all of it" (release page VT link, link next to the build checkmark, local time, Node 20 warning).
+- Built: tools/ci/virustotal_publish.py (status = "VirusTotal (<label>)" commit status linking the report; release-note =
+  line on the release page between <!-- virustotal:start/end --> markers, a rescan replaces it); virustotal.yml sets the
+  status on the built commit (statuses: write), checkout/upload-artifact v7; release.yml new job "virustotal" after
+  "release" (published standard APK -> release page line + status on the release commit; continue-on-error, skipped
+  without VT_API_KEY, concurrency group virustotal); virustotal_scan.py shows America/New_York time + UTC.
+- Test: dispatch run 46640081722 (branch, build 46627471496): reused the 05:48 scan, summary "05:48 EST (10:48 UTC)",
+  status "VirusTotal (standard APK) | success | 2/46 engines flagged: AhnLab-V3, BitDefenderFalx" on b281d75b with the
+  report link; no Node 20 warning. Release-note logic unit-tested locally (add + replace); the release job itself
+  runs for the first time at the next release (NOT proven yet). The app reads update.json, not the release body.
+- Merge: backup refs/backup/20261201/main-before-ci-virustotal-links = 3e52e6fc8; fast-forward to e27c562d5.
 ## 2026-12-01 — feat/ci-virustotal: VirusTotal scan after every build (MERGED main 59b0b3c3c)
 - Why: user 2026-12-01 "can we add virustotal upload and scan automatically to build on github to avoid uploading
   using wifi" -> "yes set it up" -> "merge the virustotal scan to main".

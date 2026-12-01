@@ -103,6 +103,13 @@
   on the branch untested on purpose). Still open before merge: Direct XInput pad x64/x86, Xbox save sync, winhandler
   features; merge = user word. Proposed, not started: winhandler.exe built from source, XInput ws2_32 normal import,
   classes5.dex Dr.Web search by split scans, Symantec report for the DirectAudio i386 drivers.
+- CHECKPOINT 2026-12-01 04:4x EST (user "install latest test build then and give me a list to test, then start 1 2 4 on a
+  new branch"): the latest test build IS the installed one (branch code == 2043c35e, only PROGRESS_LOG since; Elite
+  com.tencent.ig vc110 base.apk sha256 a394b1fc == staged), so no reinstall. USER now tests on the Elite: Direct XInput
+  pad x64 + x86 (on and off), Xbox save sync on exit (bxsaveup via winhandler EXEC), winhandler (Task Manager list /
+  Bring to Front / End Process / Processor Affinity / New Task, in-game cores, exit). I do no device actions meanwhile.
+  Parallel: new branch fix/av-source-fixes off this branch (worktree /root/src/Bannerlator-wt/av-src) for 1 winhandler.exe
+  from source, 2 XInput ws2_32 normal import, 4 classes5.dex Dr.Web split scans (vtscan).
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

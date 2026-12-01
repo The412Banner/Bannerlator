@@ -37,3 +37,5 @@ jobs:
       # (empty otherwise). release.yml deliberately does NOT pass this, so public release
       # APKs stay free of the proprietary jar until redistribution is explicitly decided.
       GALAXY_PERF_SDK_JAR_B64: ${{ secrets.GALAXY_PERF_SDK_JAR_B64 }}
+      BANNERLATOR_KEYSTORE_B64: ${{ secrets.BANNERLATOR_KEYSTORE_B64 }}
+      BANNERLATOR_KEYSTORE_PASSWORD: ${{ secrets.BANNERLATOR_KEYSTORE_PASSWORD }}

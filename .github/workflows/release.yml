@@ -77,6 +77,10 @@ jobs:
     uses: ./.github/workflows/_build.yml
     with:
       release_number: ${{ inputs.release_number }}
+    secrets:
+      # Bannerlator release key (handoff from the AOSP test key); the Galaxy SDK jar stays out of releases.
+      BANNERLATOR_KEYSTORE_B64: ${{ secrets.BANNERLATOR_KEYSTORE_B64 }}
+      BANNERLATOR_KEYSTORE_PASSWORD: ${{ secrets.BANNERLATOR_KEYSTORE_PASSWORD }}
 
   # Phase 1b — small in-app updates. One job per flavor: a direct patch from each of the last
   # PATCH_FROM app releases (stable and pre) to the new APK, each one applied back and checked

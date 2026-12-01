@@ -98,6 +98,11 @@
   set on 4 KB pages (sdk28); wine10 / systhread sets and sdk35 not device-tested (same code as 1.4.0 + label).
   Still open on this branch (device test of the earlier av-fp changes): Linux runtime desktop + Steam session, Direct
   XInput pad x64/x86, Xbox save sync, winhandler features. Merge = user word.
+- USER DECISION 2026-12-01 04:3x EST: "I'm not worried about the proot stuff, nobody uses it and droiddeck is it's
+  successor" -> the Linux runtime desktop + Steam session device test is DROPPED from the pre-merge list (f7258726 stays
+  on the branch untested on purpose). Still open before merge: Direct XInput pad x64/x86, Xbox save sync, winhandler
+  features; merge = user word. Proposed, not started: winhandler.exe built from source, XInput ws2_32 normal import,
+  classes5.dex Dr.Web search by split scans, Symantec report for the DirectAudio i386 drivers.
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

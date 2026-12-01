@@ -18,7 +18,14 @@
   FlatOut.desktop, add fexcoreVersion=2508 to its Extra Data, install, launch FlatOut -> expect logcat "FEXCore 2508 not
   available, using 2609-unix", desktop file rewritten to 2609-unix, game runs, no FATAL; then restore the backup.
 - USER DECISION 2026-12-01 ~15:0x EST: "2508 can be removed from the app, we don't use it as a default anymore".
-- Next: device test (install = explicit user yes, not given yet); merge = user word.
+- USER 2026-12-01 ~15:1x EST: "yes install it here" (Elite). Test switched to DiRT Showdown (custom, Raw launch;
+  FlatOut starts through RealSteam). Backup /sdcard/Download/Bannerlator-backup/drop-fex2508-20261201/DiRT Showdown.desktop.
+- RESUME POINT (before install + launch): Elite runs own-key d79526733 (3.3.0 label) until the install; installing
+  /sdcard/Download/Bannerlator-drop-fex2508-123ad085-pubg.apk (sha cd2b1511). Launch: rootsh 'am start -n
+  com.tencent.ig/com.winlator.star.XServerDisplayActivity --ei container_id 1 --es shortcut_path "<DiRT Showdown.desktop>"'.
+  After the test: restore the DiRT .desktop from the backup (drops fexcoreVersion), Termux back (termux-restore).
+  Peers root-57/root-52 told to hold; send "done" after. Background: Symantec gcc run 46727889974 (exp branch).
+- Next: device test; merge = user word.
 - Resume: worktree /root/src/Bannerlator-wt/drop-fex2508 (sparse; git add --sparse).
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users

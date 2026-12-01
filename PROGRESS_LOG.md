@@ -11,7 +11,10 @@
 - PUBLISHED 2026-12-01 17:09 EST by release run 46751872304 (headSha ac47d9da1): tag 3.3.1 -> ac47d9da1 == main,
   Latest = 3.3.1, not a pre-release; assets 4 APKs (575.6 MB each) + update.json (versionCode 111, 3.3.1, 4 highlights,
   32 patches); Bannerlator-updates release 3.3.1 holds the patches: from 3.3.0 31.3 MB per flavor, from 3.2.2 117.3 MB.
-  VirusTotal job running (block added when all 4 scans finish).
+  VirusTotal job GREEN, block set 17:31 EST (4/4 results): standard 0/48 (84b80d6d), pubg 1/52 Sophos Mal/Generic-S
+  (2e655a7e), antutu 0/50 (5c64ebc2), ludashi 0/47 (4ee88d80); Sophos usually times out on the APK (only answered on
+  pubg); same label as on the container_pattern_common-only copy in the AhnLab round 2 test (lead, not checked).
+  The notes' "all four APKs scan clean" is now off by that one Sophos flag (edit = user word).
 ## 2026-12-01 — 3.3.1 pre-release check: controller in a game (main e8350938b, Elite) — PASSED
 - Why: user asked if a small 3.3.1 fix release (own signing key + AV cleanup + FEX 2508 drop + desktop fix) is ready;
   the BANNERIN-XInput ws2_32 change (df4edf731) and winhandler.exe from source (1f567b2b5) were never pad-tested on a

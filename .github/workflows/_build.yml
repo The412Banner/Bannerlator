@@ -713,6 +713,12 @@ jobs:
         test "$(ls app/src/main/assets/xbox/windows/*.dll | wc -l)" = 6
         ls -l app/src/main/jniLibs/arm64-v8a/libxodus_*.so app/src/main/assets/xbox app/src/main/assets/xbox/windows
 
+    # winhandler.exe (app/src/main/cpp/winlator/winhandler.c): the session helper staged into every container's
+    # drive_c\windows (stageBundledWinHandler). Built from source with the llvm-mingw cached above; the Wine
+    # A/B test against the old prebuilt binary is winhandler.yml.
+    - name: Build winhandler.exe into assets
+      run: app/src/main/cpp/winlator/build-winhandler.sh app/src/main/assets/winhandler.exe
+
     # bxsaveup.exe (app/src/main/cpp/xbox-saveup): uploads an Xbox game's pending container saves after the game
     # exited (store/xbox/XboxSaveSync on the shutdown screen). x86_64, like the Nexus modules it loads. Built
     # with the llvm-mingw cached for BANNERIN-XInput above; not under tools/xbox so the backend cache key is kept.

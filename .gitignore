@@ -56,3 +56,5 @@ art*/
 
 # Local Claude Code settings: per-machine, never committed.
 .claude/settings.local.json
+# winhandler.exe is built from app/src/main/cpp/winlator/winhandler.c by _build.yml, never committed.
+/app/src/main/assets/winhandler.exe

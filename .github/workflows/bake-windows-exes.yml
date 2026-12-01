@@ -1,6 +1,7 @@
 # Bake the app's bundled Windows exes into the container template, server-side.
 #
-# winhandler.exe and wfm.exe ship in app/src/main/assets and are staged into every container's
+# winhandler.exe (built from source here and in _build.yml) and wfm.exe ship in app/src/main/assets and
+# are staged into every container's
 # drive_c\windows at launch (stageBundledWindowsExe in XServerDisplayActivity). The template
 # app/src/main/assets/container_pattern_common.tzst (84 MB, in git) carries its own older copies, and
 # applyGeneralPatches extracts it over existing containers whenever PATTERN_CONTENT_VERSION changes.
@@ -28,6 +29,16 @@ jobs:
       with:
         ref: ${{ inputs.target_branch }}
         fetch-depth: 1
+
+    - name: Cache llvm-mingw
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/llvm-mingw-bylaws-20250920
+        key: llvm-mingw-bylaws-20250920-ubuntu-22.04-x86_64
+
+    # winhandler.exe is not in git: it is built from source like in the APK build (_build.yml).
+    - name: Build winhandler.exe into assets
+      run: app/src/main/cpp/winlator/build-winhandler.sh app/src/main/assets/winhandler.exe
 
     - name: Replace the exes inside the template
       run: |

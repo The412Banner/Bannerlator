@@ -12,6 +12,7 @@
   file-manager build 12-01 05:28 by a FIT session) -> stage pubg APK in /sdcard/Download on both (hash), install
   (user asked), check installed hash.
 - Not in it yet: classes5.dex fix (search running, round 3 in /root/vt-reports/bisect-r3.log).
+- PAUSED 2026-12-01 05:50 EST (user losing Wi-Fi): CI 46627471496 GREEN 4/4; pubg APK d382a09b downloaded + checked (winhandler 5ff7d753, XInput ws2_32, DirectAudio 1.4.1, 0 junixsocket/libproot, 43 PE), not staged/installed yet. VT CI test on feat/ci-virustotal c84559b42.
 ## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, NOT device-tested)
 - 05:2x EST CI 46624776586 GREEN x4 (0 failed steps; skipped = cache/main-only as usual). User "merge to main": backup
   refs/backup/20261201/main-before-file-manager-default-on = 03c7d1cc, main fast-forwarded to d706e2ce (app/ == c1186962).

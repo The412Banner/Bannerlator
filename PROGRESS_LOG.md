@@ -17,7 +17,8 @@
 - Device test plan (Elite, after yes): container-1 runs nightly FEX-2611+99 and no game has a per-game FEX, so: back up
   FlatOut.desktop, add fexcoreVersion=2508 to its Extra Data, install, launch FlatOut -> expect logcat "FEXCore 2508 not
   available, using 2609-unix", desktop file rewritten to 2609-unix, game runs, no FATAL; then restore the backup.
-- Next: VT result, device test; merge = user word.
+- USER DECISION 2026-12-01 ~15:0x EST: "2508 can be removed from the app, we don't use it as a default anymore".
+- Next: device test (install = explicit user yes, not given yet); merge = user word.
 - Resume: worktree /root/src/Bannerlator-wt/drop-fex2508 (sparse; git add --sparse).
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users

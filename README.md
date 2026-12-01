@@ -79,7 +79,7 @@ Before any **stable release** is published, all changes are **manually debugged 
 |---|---|
 | **App label** | `Bannerlator Bionic` (standard) · `Bannerlator Bionic PuBG` (pubg) · `Bannerlator Bionic Ludashi` (ludashi) · `Bannerlator Bionic AnTuTu` (antutu) |
 | **Packages** | `com.winlator.banner` (standard) · `com.tencent.ig` (pubg) · `com.ludashi.benchmark` (ludashi) · `com.antutu.ABenchMark` (antutu) |
-| **Version** | Bannerlator **V 3.3.0** — built from Star **marcescence** (`versionName 3.3.0`, `versionCode 110`) |
+| **Version** | Bannerlator **V 3.3.1** — built from Star **marcescence** (`versionName 3.3.1`, `versionCode 111`) |
 | **Android SDK** | `compileSdk 34` · `targetSdk 28` · `minSdk 26` (Android 8.0+) |
 | **Lineage** | Winlator → cmod → Bionic Nightly → Star Bionic → **marcescence** → **Bannerlator** |
 
@@ -111,6 +111,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🤖 AI Disclaimer](#-ai-disclaimer)
 - [ℹ️ Information](#ℹ️-information)
 - [🐛 Report a Mali GPU Issue](#-report-a-mali-gpu-game-issue)
+- [🔑 Own signing key & clean VirusTotal scans (3.3.1)](#-own-signing-key--clean-virustotal-scans-331)
 - [✨ Neon look, games from other Steam clients, card labels & Lab in 32 languages (3.3.0)](#-neon-look-games-from-other-steam-clients-card-labels--lab-in-32-languages-330)
 - [🖥️ Faster upscalers, frame gen in-game, Wine / Proton list & named cores (3.2.2)](#️-faster-upscalers-frame-gen-in-game-wine--proton-list--named-cores-322)
 - [🗄️ Network drives, Add to Games from a drive, NAS streaming (experimental) & Lab equal to Classic (3.2.1)](#️-network-drives-add-to-games-from-a-drive-nas-streaming-experimental--lab-equal-to-classic-321)
@@ -140,6 +141,19 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🙏 Credits](#-credits)
 - [⚖️ Disclaimer](#️-disclaimer)
 - [📄 License](#-license)
+
+---
+
+## 🔑 Own signing key & clean VirusTotal scans (3.3.1)
+
+**[3.3.1](https://github.com/The412Banner/Bannerlator/releases/tag/3.3.1) is a small fix release on top of 3.3.0:**
+
+- **Own signing key** — signed with Bannerlator's own key instead of Android's public test key; installs over 3.3.0 and keeps everything (Android then refuses builds signed only with the old test key — never uninstall to get around it).
+- **Clean on VirusTotal** — unused files removed, Bannerlator's Windows helpers labelled and built from source, the bundled FEX 2508 removed; every release page links a VirusTotal report for each APK.
+- **Containers without a game** — *Open the file manager at start* is on again by default, so a Wine 9.20 container no longer closes after 8 seconds.
+- **FEX 2508** — no longer bundled; containers and games set to it move to 2609, or to a downloaded FEX 2508.
+
+Full details are in the [release notes](docs/releases/3.3.1.md).
 
 ---
 

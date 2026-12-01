@@ -90,6 +90,14 @@
 - INSTALLED on the Elite 2026-11-30 21:45:46 EST (user: "yes install it"): pm install Success, com.tencent.ig 3.3.0
   vc110, installed base.apk sha256 a394b1fc... == staged. Before: 3.2.2 vc109 (dev). Next: DirectAudio launch test
   (32-bit tone program in Container-1, Proton 11.0-14.1 v19) to see installDriver put 1.4.1 in place.
+- DEVICE TEST 21:46 EST PASSED (Elite, 3.3.0 vc110 = 2043c35e): launch of the 32-bit tone program -> logcat "DirectAudio:
+  installed bundled driver v1.4.1 (wine11/sdk28) -> 11.0-14.1-arm64ec-19"; layer marker wine11 1.4.0 -> wine11 1.4.1;
+  layer files == v1.4.1 release (i386 5363e30d, aarch64 3cd726a4, unixlib 89fc027a unchanged); result.txt: 32-bit,
+  played yes in 2043 ms, winedirectaudio.drv loaded, FileVersion 1.4.1.0; DirectAudio "open: buffer 576 frames";
+  crash buffer empty, no FATAL. Cleaned up (test files, log folder), Bannerlator stopped. Proven only for the Wine 11
+  set on 4 KB pages (sdk28); wine10 / systhread sets and sdk35 not device-tested (same code as 1.4.0 + label).
+  Still open on this branch (device test of the earlier av-fp changes): Linux runtime desktop + Steam session, Direct
+  XInput pad x64/x86, Xbox save sync, winhandler features. Merge = user word.
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

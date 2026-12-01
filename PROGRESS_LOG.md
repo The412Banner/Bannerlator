@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-01 — 3.3.1 pre-release check: controller in a game (main e8350938b, Elite)
+## 2026-12-01 — 3.3.1 pre-release check: controller in a game (main e8350938b, Elite) — PASSED
 - Why: user asked if a small 3.3.1 fix release (own signing key + AV cleanup + FEX 2508 drop + desktop fix) is ready;
   the BANNERIN-XInput ws2_32 change (df4edf731) and winhandler.exe from source (1f567b2b5) were never pad-tested on a
   device. User 2026-12-01 ~15:5x EST: "yes do the controller check".
@@ -11,6 +11,10 @@
   graphics = Documents/My Games/DiRT Showdown/hardwaresettings. FIT copy applied to Elite container-1 (owner + SELinux label
   fixed). The Elite had its own ignored save (uppercase names, 11-27); backup /sdcard/Download/Bannerlator-backup/
   dirt-transfer-20261201/elite-before.tar.
+- RESULT 2026-12-01 16:32-16:34 EST — PASSED (DEVICE-PROVEN Elite): user "controller works fine". DiRT ran as
+  showdown_avx.exe; logcat BANNERIN-XInput slot 0 motors ON/off datagrams (rumble path through the ws2_32-import XInput
+  DLL works), WinHandlerTM GET_PROCESS polling (winhandler.exe from source answers), auto-vault on exit 65 files, process
+  exited cleanly (0), no FATAL, no stuck vibration. Two earlier launch attempts aborted by the gate (Discord / Chrome in front).
 - RESUME: if the session dies, Termux pid before launch is in scratchpad termux-pid.txt; restore with
   /root/.claude/kits/termux-restore/termux-restore.sh restore <pid>; game ends with kill of showdown.exe.
 ## 2026-12-01 — feat/release-vt-all-apks: releases scan all 4 APKs on VirusTotal (MERGED main, NOT run on a real release)

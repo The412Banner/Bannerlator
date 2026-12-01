@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — Release 3.3.1 (stable, cut in progress)
+- User 2026-12-01 ~16:4x EST: "cut it" (after the 3.3.1 controller check passed).
+- Commits: 504db6b5b versionCode 111 / versionName 3.3.1; 926110a73 docs/releases/3.3.1.md + README (version row, section).
+  Local notes dry run: layout OK, 12 changes since 3.3.0, 4 highlights, update line set.
+- Backup refs/backup/20261201/main-before-3.3.1 = 285d19bf0; main fast-forwarded to release/3.3.1; release.yml next
+  (tag 3.3.1, title "Bannerlator 3.3.1", number 3.3.1, not a pre-release).
+- VirusTotal: 439/500 daily requests used at 16:38 EST; the 4-APK release scan needs ~56 — if it runs short, re-run the
+  release run's virustotal job after the 19:00 EST reset (the block between the markers is replaced).
+- After: verify tag == built commit, 4 APKs + update.json + manifest + patches, notes, VirusTotal block.
 ## 2026-12-01 — 3.3.1 pre-release check: controller in a game (main e8350938b, Elite) — PASSED
 - Why: user asked if a small 3.3.1 fix release (own signing key + AV cleanup + FEX 2508 drop + desktop fix) is ready;
   the BANNERIN-XInput ws2_32 change (df4edf731) and winhandler.exe from source (1f567b2b5) were never pad-tested on a

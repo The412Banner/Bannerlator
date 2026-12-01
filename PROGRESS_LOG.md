@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (branch, DEVICE-PROVEN Elite, NOT merged)
+## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users
   uninstalling. Tests on exp/vt-key-test: throwaway key alone 1/51 (run 46652866602), test key rotated to a throwaway
   key 1/46 (run 46656124648): BitDefender clean both times; AhnLab stays (not the key, not loose PE files: packed-PE
@@ -19,7 +19,10 @@
   (2026-11-13), signatures [d7f1f224] -> [8d88600f], past signatures [d7f1f224 flags 17, 8d88600f flags 17]; container
   count 1, 8 desktop shortcuts, 33 shared_prefs files, main prefs md5 d5ba70d6 unchanged, data 10G. Old test-key APK
   (av-all b281d75b) then REFUSED: INSTALL_FAILED_UPDATE_INCOMPATIBLE; installed app unchanged. App not launched.
-- Open: FIT handoff test (Android 14); merge = user word; once merged every CI build is own-key signed and devices
+- MERGED 2026-12-01 ~09:1x EST (user "merge to main"): backup refs/backup/20261201/main-before-own-signing-key = 2563b99ca;
+  fast-forward to b39f19656 (= tested d79526733 + log). Docs commit bdb0b52db (build.gradle comment, README line).
+  From now on every CI build (artifacts + releases) is signed with the Bannerlator key.
+- Open: FIT handoff test (Android 14); once merged every CI build is own-key signed and devices
   with it refuse test-key-only APKs (other sessions' old branches: rebuild on main, never uninstall). Android 9-12
   untested (Android docs: rotation "not recommended for Android 12 and earlier").
 ## 2026-12-01 — antivirus fixes MERGED to main (fix/av-all -> main 0c4dbcf50)

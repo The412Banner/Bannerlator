@@ -1,6 +1,11 @@
 # Star-Compose — Progress Log
 
-## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, NOT device-tested)
+## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, DEVICE-PROVEN FIT)
+- 05:30-05:37 EST DEVICE-PROVEN on FIT (installed e4e58e26): Lab warning shown (user screenshot 05:30, Container-2 settings;
+  Cancel kept "1"). Container-2 (Wine 9.20): argv[4] wfm.exe, Wine alive until the app closed the session (3x "X connection
+  broken"; the 04:18/04:19 rundll32 runs had none = Wine quit by itself). Container 1 (Proton 14.1, Wayland): "bring to front:
+  wfm.exe", closed by the user. User: "both containers open with file manager". Crash buffer: 0 BL entries.
+  Still untested: Classic (Compose) container screen dialog. Not released.
 - 05:2x EST CI 46624776586 GREEN x4 (0 failed steps; skipped = cache/main-only as usual). User "merge to main": backup
   refs/backup/20261201/main-before-file-manager-default-on = 03c7d1cc, main fast-forwarded to d706e2ce (app/ == c1186962).
   pubg APK staged /sdcard/Download/Bannerlator-fm-default-on-c1186962.apk sha256 e4e58e26 (host == device, vc110);

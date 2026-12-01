@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — feat/release-vt-all-apks: releases scan all 4 APKs on VirusTotal (branch, NOT run on a real release)
+- Why: user 2026-12-01 ~15:2x EST "yes scan all 4 apks on releases" (release.yml's VirusTotal job scanned only the standard APK).
+- Built: release.yml virustotal job loops standard/pubg/antutu/ludashi in ONE job (group "virustotal" keeps one pending
+  run, so no matrix), each: download the release asset, virustotal_scan.py, commit status "VirusTotal (release TAG <f> APK)";
+  then virustotal_publish.py release-note TAG "<f> APK=report/<f>.json"... writes one block (one line per APK, missing
+  result = "no result") between the virustotal markers. timeout 60 -> 200 min; still continue-on-error, never fails the release.
+- Tested locally with a fake gh + fake scanner (scratchpad vtpub-test): old block replaced, 4 lines (2 results, 1 missing
+  asset, 1 failed scan), 2 commit statuses, exit 0. NOT run on GitHub (needs a real release; releases = user word).
+- Next: merge = user word; first real run = next release.
 ## 2026-12-01 — fix/drop-bundled-fex2508: stop bundling FEX 2508 (VirusTotal AhnLab) (MERGED main, DEVICE-PROVEN Elite)
 - Why: VirusTotal source tests on exp/vt-source-tests (log there): AhnLab-V3 (PUP/Android.Win32Agent) comes from
   assets/fexcore/fexcore-2508.tzst; its libarm64ecfex.dll alone is 6/69. Full own-key APK without it = 0/45 with AhnLab

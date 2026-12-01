@@ -336,15 +336,16 @@ jobs:
         echo "keeping patch releases $TAG and $STABLE"
         scripts/publish_patches.sh prune "$TAG" "$STABLE"
 
-  # VirusTotal: after the release is published, its standard APK is uploaded to VirusTotal; the result
-  # and the report link are added to the release page (between <!-- virustotal --> markers) and set as a
-  # commit status on the release commit (tools/ci/virustotal_scan.py + virustotal_publish.py). Never fails
-  # the release; skipped when the VT_API_KEY secret is not set.
+  # VirusTotal: after the release is published, each of its 4 APKs is uploaded to VirusTotal, one after
+  # another (one job: the "virustotal" group keeps only one pending run). The results and report links are
+  # added to the release page, one line per APK, between <!-- virustotal --> markers, and set as commit
+  # statuses on the release commit (tools/ci/virustotal_scan.py + virustotal_publish.py). Never fails the
+  # release; a flavor whose scan fails shows "no result". Skipped when the VT_API_KEY secret is not set.
   virustotal:
     needs: release
     runs-on: ubuntu-24.04
     continue-on-error: true
-    timeout-minutes: 60
+    timeout-minutes: 200
     concurrency:
       group: virustotal
       cancel-in-progress: false
@@ -361,13 +362,25 @@ jobs:
       with:
         sparse-checkout: tools/ci
 
-    - name: Scan the release's standard APK; put the result on the release page and the commit
+    - name: Scan the release's 4 APKs; put the results on the release page and the commit
       run: |
-        set -euo pipefail
+        set -uo pipefail
         if [ -z "$VT_API_KEY" ]; then echo "VT_API_KEY is not set: skipped"; exit 0; fi
-        gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "Bannerlator-$NUM-standard.apk" -D apk
         mkdir -p report
-        python3 -I tools/ci/virustotal_scan.py "apk/Bannerlator-$NUM-standard.apk" report/virustotal.json report/summary.md
-        cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
-        python3 -I tools/ci/virustotal_publish.py release-note report/virustotal.json "$TAG"
-        python3 -I tools/ci/virustotal_publish.py status report/virustotal.json "$GITHUB_SHA" "release $TAG standard APK"
+        items=()
+        for f in standard pubg antutu ludashi; do
+          apk="Bannerlator-$NUM-$f.apk"
+          items+=("$f APK=report/$f.json")
+          if ! gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$apk" -D apk; then
+            echo "::warning::$apk not on the release: no scan"; continue
+          fi
+          if python3 -I tools/ci/virustotal_scan.py "apk/$apk" "report/$f.json" "report/$f.md"; then
+            cat "report/$f.md" >> "$GITHUB_STEP_SUMMARY"
+            python3 -I tools/ci/virustotal_publish.py status "report/$f.json" "$GITHUB_SHA" "release $TAG $f APK" \
+              || echo "::warning::commit status for $f not set"
+          else
+            echo "::warning::VirusTotal scan of $apk did not finish"; rm -f "report/$f.json"
+          fi
+          rm -f "apk/$apk"
+        done
+        python3 -I tools/ci/virustotal_publish.py release-note "$TAG" "${items[@]}"

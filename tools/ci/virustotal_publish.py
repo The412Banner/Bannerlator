@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Puts a VirusTotal result (from virustotal_scan.py's REPORT.json) where people see it.
 
-    virustotal_publish.py status REPORT.json SHA [LABEL]   commit status "VirusTotal" on SHA, linking the report
-    virustotal_publish.py release-note REPORT.json TAG     a VirusTotal line on the release page of TAG
+    virustotal_publish.py status REPORT.json SHA [LABEL]          commit status "VirusTotal" on SHA, linking the report
+    virustotal_publish.py release-note TAG LABEL=REPORT.json...   a VirusTotal block on the release page of TAG,
+                                                                  one line per file (a missing REPORT = no result)
 
-Uses the gh CLI ($GH_TOKEN). The release line sits between <!-- virustotal:start/end --> markers, so a
+Uses the gh CLI ($GH_TOKEN). The release block sits between <!-- virustotal:start/end --> markers, so a
 second scan replaces it instead of adding another.
 """
 import json
@@ -24,8 +25,24 @@ def engines(report):
 
 
 def release_line(report, label):
-    return (f"**VirusTotal** ({label}, scanned {report['scan_date']}): {report['flagged_count']} / "
-            f"{report['answered']} engines flagged ({engines(report)}) · [full report]({report['link']})")
+    if report is None:
+        return f"- {label}: no result (see the release workflow's VirusTotal job)"
+    return (f"- {label}: {report['flagged_count']} / {report['answered']} engines flagged ({engines(report)}), "
+            f"scanned {report['scan_date']} · [full report]({report['link']})")
+
+
+def release_block(items):
+    """items = [(label, report or None)] -> the Markdown shown on the release page."""
+    return "\n".join(["**VirusTotal** (each APK of this release, uploaded after publishing):"]
+                     + [release_line(r, label) for label, r in items])
+
+
+def load(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return None
 
 
 def with_block(body, line):
@@ -38,20 +55,27 @@ def with_block(body, line):
 
 
 def main():
-    cmd, report_path, target = sys.argv[1:4]
-    report = json.load(open(report_path))
+    cmd, a, b = sys.argv[1:4]
     repo = os.environ["GITHUB_REPOSITORY"]
+    if cmd == "release-note":
+        tag = a
+        items = []
+        for arg in sys.argv[3:]:
+            label, _, path = arg.partition("=")
+            items.append((label, load(path)))
+        body = json.loads(gh("release", "view", tag, "-R", repo, "--json", "body"))["body"]
+        new = with_block(body, release_block(items))
+        gh("release", "edit", tag, "-R", repo, "--notes-file", "-", stdin=new)
+        print(f"release {tag}: VirusTotal block set ({sum(r is not None for _, r in items)}/{len(items)} results)")
+        return
+    report_path, target = a, b
+    report = json.load(open(report_path))
     if cmd == "status":
         label = sys.argv[4] if len(sys.argv) > 4 else "standard APK"
         desc = f"{report['flagged_count']}/{report['answered']} engines flagged: {engines(report)}"
         gh("api", "-X", "POST", f"repos/{repo}/statuses/{target}", "-f", "state=success",
            "-f", f"context=VirusTotal ({label})", "-f", f"description={desc[:139]}", "-f", f"target_url={report['link']}")
         print(f"status on {target[:12]}: {desc}")
-    elif cmd == "release-note":
-        body = json.loads(gh("release", "view", target, "-R", repo, "--json", "body"))["body"]
-        new = with_block(body, release_line(report, "standard APK"))
-        gh("release", "edit", target, "-R", repo, "--notes-file", "-", stdin=new)
-        print(f"release {target}: VirusTotal line set")
     else:
         sys.exit(f"unknown command {cmd}")
 

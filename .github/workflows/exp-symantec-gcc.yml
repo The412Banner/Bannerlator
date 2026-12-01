@@ -1,0 +1,171 @@
+name: Symantec 32-bit sound driver gcc build (experiment)
+
+# Branch exp/vt-source-tests only. Round 1 (run 46694391033): Symantec flags our 32-bit (i386)
+# DirectAudio driver, built with clang (llvm-mingw); Ubuntu's 32-bit Wine sound drivers, built with
+# mingw-w64 gcc, are clean, and a signature does not change it. This round builds the SAME source
+# twice - DirectAudio v1.4.1 on the Wine commit its wine11-arm64ec-sdk28 build pins - once unchanged
+# (clang) and once with only the 32-bit PE side compiled by mingw-w64 gcc. Both get the release
+# workflow's strip + version resource, then both are scanned. Scan only, nothing is released.
+on:
+  push:
+    branches: [exp/vt-source-tests]
+    paths:
+    - .github/workflows/exp-symantec-gcc.yml
+
+permissions:
+  contents: read
+
+env:
+  PROTON_SHA: 763bbcd55b618ed967b015c919022c82d74c5e88   # = directaudio ci.yml wine11-arm64ec-sdk28 pin
+  DA_TAG: directaudio-v1.4.1
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        cc: [clang, gcc]
+    steps:
+    - name: Free up disk space
+      run: |
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost "$AGENT_TOOLSDIRECTORY"
+        df -h | head -2
+
+    - uses: actions/checkout@v4
+      with:
+        repository: The412Banner/proton-wine
+        ref: ${{ env.PROTON_SHA }}
+        path: wine
+        submodules: recursive
+
+    - uses: actions/checkout@v4
+      with:
+        repository: The412Banner/directaudio
+        ref: ${{ env.DA_TAG }}
+        path: driver
+
+    - name: Overlay the driver source (as directaudio ci.yml, wine11)
+      run: |
+        set -e
+        test "$(git -C wine rev-parse HEAD)" = "$PROTON_SHA"
+        cp -v driver/directaudio.c driver/Makefile.in driver/da_relay_proto.h driver/da_aaudio_compat.h \
+          wine/dlls/winedirectaudio.drv/
+
+    - name: Set up build environment
+      run: |
+        sudo dpkg --add-architecture i386
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential git wget curl unzip flex bison gettext \
+          autoconf automake libtool pkg-config mingw-w64 \
+          gcc-multilib g++-multilib ccache libwayland-bin \
+          libfreetype6-dev libfreetype6-dev:i386 \
+          libpng-dev libpng-dev:i386 zlib1g-dev zlib1g-dev:i386
+        i686-w64-mingw32-gcc --version | head -1
+
+    - name: Toolchains (termuxfs, NDK r27d, llvm-mingw 20250920)
+      run: |
+        set -e
+        mkdir -p $HOME/termuxfs/aarch64 && cd $HOME/termuxfs/aarch64
+        wget -q https://github.com/GameNative/termux-on-gha/releases/download/build-20260218/termuxfs-aarch64.tar
+        tar -xf termuxfs-aarch64.tar && rm termuxfs-aarch64.tar
+        mkdir -p $HOME/Android/Sdk/ndk && cd $HOME/Android/Sdk/ndk
+        wget -q https://dl.google.com/android/repository/android-ndk-r27d-linux.zip
+        unzip -q android-ndk-r27d-linux.zip && rm android-ndk-r27d-linux.zip
+        mv android-ndk-r27d 27.3.13750724
+        mkdir -p $HOME/toolchains && cd $HOME/toolchains
+        wget -q https://github.com/bylaws/llvm-mingw/releases/download/20250920/llvm-mingw-20250920-ucrt-ubuntu-22.04-x86_64.tar.xz
+        tar -xf llvm-mingw-20250920-ucrt-ubuntu-22.04-x86_64.tar.xz && rm llvm-mingw-*.tar.xz
+
+    - name: Autogen + wine-tools + sysvshm
+      working-directory: wine
+      run: |
+        set -e
+        bash build-scripts/build-step0-autogen.sh
+        bash build-scripts/build-step0.sh
+        bash build-scripts/build-step-arm64ec.sh --build-sysvshm
+
+    - name: Configure + build the 32-bit driver (${{ matrix.cc }})
+      working-directory: wine
+      shell: bash
+      run: |
+        set -eo pipefail
+        if [ "${{ matrix.cc }}" = gcc ]; then
+          # --with-mingw=clang forces every PE arch to clang; drop it and name the compiler per arch:
+          # arm64ec/aarch64 stay on clang (llvm-mingw), only i386 moves to mingw-w64 gcc.
+          sed -i '/--with-mingw=clang/d' build-scripts/build-step-arm64ec.sh
+          export arm64ec_CC=clang aarch64_CC=clang i386_CC=i686-w64-mingw32-gcc i386_CFLAGS="-g0 -O2"
+        fi
+        source build-scripts/build-step-arm64ec.sh --configure
+        grep -E '^i386_(CC|CFLAGS|TARGET) ' Makefile
+        make -j"$(nproc)" dlls/winedirectaudio.drv/i386-windows/winedirectaudio.drv
+
+    - name: Strip + version resource (as the release workflow)
+      working-directory: wine
+      run: |
+        set -e
+        OUT="$GITHUB_WORKSPACE/out"; mkdir -p "$OUT"
+        F="$OUT/da-1.4.1-i386-${{ matrix.cc }}.drv"
+        cp -v dlls/winedirectaudio.drv/i386-windows/winedirectaudio.drv "$F"
+        "$HOME/Android/Sdk/ndk/27.3.13750724/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" --strip-all "$F"
+        V=1.4.1.0
+        sed -e "s/@VERSION_DOTS@/$V/g" -e "s/@VERSION_COMMAS@/$(echo "$V" | tr . ,)/g" \
+          "$GITHUB_WORKSPACE/driver/tools/pe-version/winedirectaudio.rc.in" > "$RUNNER_TEMP/da.rc"
+        "$HOME/toolchains/llvm-mingw-20250920-ucrt-ubuntu-22.04-x86_64/bin/i686-w64-mingw32-windres" \
+          "$RUNNER_TEMP/da.rc" -O res -o "$RUNNER_TEMP/da.res"
+        python3 "$GITHUB_WORKSPACE/driver/tools/pe-version/add_versioninfo.py" "$F" "$RUNNER_TEMP/da.res" "$RUNNER_TEMP/v.drv"
+        mv "$RUNNER_TEMP/v.drv" "$F"
+        ls -l "$OUT"; file "$OUT"/*
+        strings -a "$F" | grep -m3 -iE 'GCC|clang|mingw' || true
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: driver-${{ matrix.cc }}
+        path: out/
+
+  scan:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    concurrency:
+      group: virustotal
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      VT_RESERVE: "30"
+      VT_LOOKUP: "1"
+      VT_REUSE_HOURS: "72"
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: tools/exp
+
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: driver-*
+        merge-multiple: true
+        path: out
+
+    - name: Scan on VirusTotal
+      env:
+        VT_TITLE: "32-bit sound driver: same source, clang vs gcc (released 1.4.1 = Symantec only)"
+      run: |
+        set -euo pipefail
+        mkdir -p dl report
+        gh release download "$DA_TAG" -R The412Banner/directaudio -p '*wine11-arm64ec-sdk28*' -D dl
+        (cd dl && unzip -q -o ./*.zip)
+        cp "$(find dl -path '*i386-windows/winedirectaudio.drv' | head -1)" out/da-1.4.1-i386-release.drv
+        sha256sum out/*.drv
+        python3 -I tools/exp/vt_batch.py report/symantec-gcc.json report/summary.md out/*.drv
+        cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: symantec-gcc-report
+        path: |
+          report/
+          out/

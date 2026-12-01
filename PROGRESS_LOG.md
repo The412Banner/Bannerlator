@@ -110,6 +110,13 @@
   Bring to Front / End Process / Processor Affinity / New Task, in-game cores, exit). I do no device actions meanwhile.
   Parallel: new branch fix/av-source-fixes off this branch (worktree /root/src/Bannerlator-wt/av-src) for 1 winhandler.exe
   from source, 2 XInput ws2_32 normal import, 4 classes5.dex Dr.Web split scans (vtscan).
+- USER TEST 2026-12-01 ~05:15 EST (Elite, installed av-fp 2043c35e): "dirt showdown sound and controls still work
+  fine". Evidence (Documents/bannerlator/DiRT Showdown/controller.txt + wine_debug.log, session 40 s, ended 05:16:03):
+  32-bit game, BANNERIN-XInput 1.3 XINPUT1_3.dll (i386) loaded into showdown.exe, checklist 6 pass / 0 fail, 8 rumble
+  requests via Direct XInput; container audioDriver "directaudio" (shortcut has no override) on Proton
+  11.0-14.1-arm64ec-19 = the 32-bit DirectAudio 1.4.1 driver in a real game; clean exit + save vault snapshot.
+  -> test A2 (x86 pad + rumble) PASSED; sound PASSED. Still open: A1 x64 pad, A3 Direct XInput off, B Xbox saves,
+  C Task Manager / cores / exit.
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

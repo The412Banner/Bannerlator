@@ -1,0 +1,102 @@
+name: VirusTotal scan
+
+# After every successful "CI Build (artifacts only)" run, the standard APK artifact is uploaded from
+# the runner to VirusTotal and the result (score, flagging engines, link) is shown in this run's
+# summary and kept as an artifact. Uses the VT_API_KEY repo secret (public API: 4 requests/min,
+# 500/day); one scan at a time (concurrency group). Skipped when the secret is not set (forks).
+# workflow_run only fires for this file on the default branch; workflow_dispatch scans any build run.
+on:
+  workflow_run:
+    workflows: ["CI Build (artifacts only)"]
+    types: [completed]
+  # TEMPORARY for the first test on the feature branch (workflow_dispatch needs the file on main); removed before merge.
+  push:
+    branches: [feat/ci-virustotal]
+    paths: ['.github/workflows/virustotal.yml', 'tools/ci/virustotal_scan.py']
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'CI Build run id to scan (empty = newest successful one on the chosen branch, else anywhere)'
+        required: false
+        default: ''
+      flavor:
+        description: 'APK flavor to scan'
+        required: false
+        default: 'standard'
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      RUN_INPUT: ${{ inputs.run_id }}
+      FLAVOR: ${{ inputs.flavor || 'standard' }}
+      EVENT_RUN: ${{ github.event.workflow_run.id }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        sparse-checkout: tools/ci
+
+    - name: Pick the build run
+      id: pick
+      run: |
+        set -euo pipefail
+        if [ -z "$VT_API_KEY" ]; then echo "VT_API_KEY is not set: nothing to do"; echo "skip=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+        if [ -n "$EVENT_RUN" ]; then
+          RUN="$EVENT_RUN"
+        elif [ -n "$RUN_INPUT" ]; then
+          RUN="$RUN_INPUT"
+        else
+          RUN="$(gh run list -R "$GITHUB_REPOSITORY" --workflow "CI Build (artifacts only)" --branch "$GITHUB_REF_NAME" \
+            --status success --limit 1 --json databaseId -q '.[0].databaseId')"
+          [ -n "$RUN" ] || RUN="$(gh run list -R "$GITHUB_REPOSITORY" --workflow "CI Build (artifacts only)" \
+            --status success --limit 1 --json databaseId -q '.[0].databaseId')"
+        fi
+        [ -n "$RUN" ] || { echo "no successful build run found"; exit 1; }
+        gh run view "$RUN" -R "$GITHUB_REPOSITORY" --json headBranch,headSha,displayTitle \
+          -q '"build run '"$RUN"': \(.headBranch) \(.headSha[0:8]) \(.displayTitle)"'
+        echo "run=$RUN" >> "$GITHUB_OUTPUT"
+        echo "skip=0" >> "$GITHUB_OUTPUT"
+
+    - name: Download the APK artifact
+      if: steps.pick.outputs.skip == '0'
+      run: |
+        set -euo pipefail
+        gh run download "${{ steps.pick.outputs.run }}" -R "$GITHUB_REPOSITORY" -p "*-$FLAVOR" -D apk
+        APK="$(find apk -name '*.apk' | head -1)"
+        [ -n "$APK" ] || { echo "no $FLAVOR APK in run ${{ steps.pick.outputs.run }}"; exit 1; }
+        ls -l "$APK"
+        echo "APK=$APK" >> "$GITHUB_ENV"
+
+    - name: Upload to VirusTotal and wait for the result
+      if: steps.pick.outputs.skip == '0'
+      run: |
+        set -euo pipefail
+        mkdir -p report
+        python3 -I tools/ci/virustotal_scan.py "$APK" report/virustotal.json report/summary.md
+        {
+          echo "Build run: [${{ steps.pick.outputs.run }}](https://github.com/$GITHUB_REPOSITORY/actions/runs/${{ steps.pick.outputs.run }})"
+          echo
+          cat report/summary.md
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v4
+      if: always() && steps.pick.outputs.skip == '0'
+      with:
+        name: virustotal-report
+        path: report/
+        if-no-files-found: ignore

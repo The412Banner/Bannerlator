@@ -84,6 +84,9 @@
   1.4.1, all 18 DirectAudio files == the v1.4.1 release, 0 junixsocket / 0 libproot, winhandler.exe md5 be722122.
   STAGED 2026-11-30 20:35 EST /sdcard/Download/Bannerlator-av-fp-2043c35e-pubg.apk sha256
   a394b1fc8920dd586aadc137fd0ec2b32d159091b6a850a94d42c842a6a9690a (host == staged == device). Install = user's yes.
+- VirusTotal round 4 (standard APK 2043c35e, sha256 b08f613f..., uploaded by vtscan 20:54 EST): 2/47 = AhnLab
+  PUP/Android.Win32Agent + BitDefenderFalx TestKey. Fortinet, Sophos and Trellix TIMED OUT (19 timeouts), so not
+  cleared; Elastic, SentinelOne, Varist, Symantec Mobile Insight clean again (consistent since round 3).
 ## 2026-11-29 — 3.3.0 STABLE RELEASED + VERIFIED (Latest)
 - Why: user 2026-11-29 "cut it" (after "prep 3.2.3 release" -> "make it 3.3.0").
 - release.yml 46310165858 SUCCESS (headSha d17f859d asserted): notes, 4 builds, 4 patch jobs, release all green.

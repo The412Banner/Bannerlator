@@ -29,7 +29,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       VT_API_KEY: ${{ secrets.VT_API_KEY }}
       VT_RESERVE: "30"
-      VT_LOOKUP: "0"
+      VT_LOOKUP: "1"
     steps:
     - uses: actions/checkout@v7
       with:
@@ -50,17 +50,12 @@ jobs:
         import json, sys, zipfile
         names = [n for n in zipfile.ZipFile(sys.argv[1]).namelist()
                  if n.startswith("assets/") and n.endswith((".tzst", ".tar.zst"))]
-        # round 3 (round 2 = run 46697561680: only the "other packs" group kept AhnLab): split that group,
-        # the imagefs, container pattern and Windows DLL packs are dropped from every copy
+        # round 4 (round 3 = run 46699198936: only the FEX + WoWBox64 packs kept AhnLab, Fortinet, Google, Ikarus):
+        # one of those four archives per copy, everything else packed is dropped
+        keep4 = ("fexcore-2508.tzst", "fexcore-2609-unix-unixlib.tzst", "fexcore-2609-unix.tzst", "wowbox64-0.3.7.tzst")
         def group(n):
             d = n.split("/")
-            if n in ("assets/imagefs.tar.zst", "assets/container_pattern_common.tzst") or \
-               d[1] in ("wincomponents", "dxwrapper", "ddrawrapper"):
-                return None
-            if d[1] in ("fexcore", "wowbox64"): return "4a-fex-wowbox64"
-            if d[-1] in ("zink_dlls.tzst", "input_dlls.tzst", "layers.tzst"): return "4b-zink-input-layers"
-            if d[1] == "graphics_driver": return "4c-graphics-drivers"
-            return "4d-box64-ffmpeg-pulse"
+            return "5-" + d[-1].replace(".tzst", "") if d[-1] in keep4 else None
         groups = {}
         for n in names:
             if group(n):
@@ -83,11 +78,24 @@ jobs:
 
     - name: Scan them on VirusTotal
       env:
-        VT_TITLE: "AhnLab packs test round 3 (one part of the other-packs group kept per copy)"
+        VT_TITLE: "AhnLab packs test round 4 (one FEX/WoWBox64 archive per copy + the Windows files inside)"
       run: |
         set -euo pipefail
         mkdir -p report
-        python3 -I tools/exp/vt_batch.py report/ahnlab-packs.json report/summary.md out/*.apk
+        # the Windows files inside those four archives, scanned on their own as well
+        mkdir -p inner
+        for t in fexcore-2508 fexcore-2609-unix-unixlib fexcore-2609-unix; do
+          mkdir -p "x/$t"; unzip -o -q apk/*.apk "assets/fexcore/$t.tzst" -d x
+          tar --zstd -xf "x/assets/fexcore/$t.tzst" -C "x/$t"
+        done
+        mkdir -p x/wowbox64-0.3.7; unzip -o -q apk/*.apk assets/wowbox64/wowbox64-0.3.7.tzst -d x
+        tar --zstd -xf x/assets/wowbox64/wowbox64-0.3.7.tzst -C x/wowbox64-0.3.7
+        find x -path x/assets -prune -o -type f -print | xargs file | grep -E 'PE32|ELF' | sed 's/,.*//'
+        while IFS= read -r f; do
+          cp "$f" "inner/$(echo "${f#x/}" | tr '/' '_')"
+        done < <(find x -path x/assets -prune -o -type f \( -iname '*.dll' -o -iname '*.exe' \) -print)
+        ls -l inner
+        python3 -I tools/exp/vt_batch.py report/ahnlab-packs.json report/summary.md out/*.apk inner/*
         cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
 
     - uses: actions/upload-artifact@v7

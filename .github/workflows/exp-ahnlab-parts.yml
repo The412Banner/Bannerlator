@@ -1,0 +1,83 @@
+name: AhnLab APK parts test (experiment)
+
+# Branch exp/vt-source-tests only. AhnLab-V3 flags the whole APK (PUP/Android.Win32Agent.1309290) but none
+# of the Windows files inside on their own, and not because of the signing key (12-01 tests). This scans
+# scan-only copies of the current standard APK (build BUILD_RUN, main b39f19656 code) with parts taken
+# out, to see which part it reacts to. The copies are re-signed with a throwaway key; nothing is kept.
+on:
+  push:
+    branches: [exp/vt-source-tests]
+    paths:
+    - .github/workflows/exp-ahnlab-parts.yml
+    - tools/exp/vt_batch.py
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+
+env:
+  BUILD_RUN: "46658804900"
+
+jobs:
+  parts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      VT_RESERVE: "30"
+      VT_LOOKUP: "0"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: tools/exp
+
+    - name: Make the scan-only copies
+      run: |
+        set -euo pipefail
+        gh run download "$BUILD_RUN" -R "$GITHUB_REPOSITORY" -n Bannerlator-1.0-test-standard -D apk
+        SRC=$(ls apk/*.apk); ls -l "$SRC"
+        BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+        J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
+        P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
+        "$J/keytool" -genkeypair -keystore t.p12 -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 \
+          -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P" >/dev/null
+        mkdir -p out
+        make_copy() {  # name, zip -d patterns...
+          local name=$1; shift
+          cp "$SRC" tmp.apk
+          zip -q -d tmp.apk "$@"
+          "$BT/zipalign" -f -P 16 4 tmp.apk aligned.apk
+          "$BT/apksigner" sign --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" --in aligned.apk --out "out/$name.apk"
+          rm -f tmp.apk aligned.apk
+          echo "$name: $(du -m "out/$name.apk" | cut -f1) MB, $(unzip -l "out/$name.apk" | tail -1 | awk '{print $2}') entries"
+        }
+        # 1: no packed archives (45 assets/*.tzst + assets/imagefs.tar.zst), loose files kept
+        make_copy ahnlab-1-no-packs 'assets/*.tzst' 'assets/*.tar.zst'
+        # 2: no assets folder at all
+        make_copy ahnlab-2-no-assets 'assets/*'
+        # 3: no native libraries (lib/), assets kept
+        make_copy ahnlab-3-no-native 'lib/*'
+        # 4: code and resources only (no assets, no lib)
+        make_copy ahnlab-4-code-only 'assets/*' 'lib/*'
+        rm -f t.p12
+
+    - name: Scan them on VirusTotal
+      env:
+        VT_TITLE: "AhnLab parts test (the full APK of this build: 1/48, only AhnLab-V3)"
+      run: |
+        set -euo pipefail
+        mkdir -p report
+        python3 -I tools/exp/vt_batch.py report/ahnlab-parts.json report/summary.md out/*.apk
+        cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: ahnlab-parts-report
+        path: report/
+        if-no-files-found: ignore

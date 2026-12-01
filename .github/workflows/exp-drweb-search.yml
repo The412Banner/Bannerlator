@@ -1,0 +1,105 @@
+name: Dr.Web classes5.dex search (experiment)
+
+# Branch exp/vt-source-tests only. Continues the 12-01 search for what in classes5.dex makes Dr.Web say
+# "modification of Android.Locker.1503.origin" (219 classes left after round 9), on GitHub instead of the
+# phone. The day's VirusTotal quota (500 requests) was nearly used on 12-01, so the first two jobs only
+# wait for the reset (00:00 UTC). A later run continues from the state artifact of the newest run.
+on:
+  push:
+    branches: [exp/vt-source-tests]
+    paths:
+    - .github/workflows/exp-drweb-search.yml
+    - tools/exp/drweb/**
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: exp-drweb-search
+  cancel-in-progress: false
+
+env:
+  START_AFTER: "2026-12-02T00:05:00Z"   # past this time the waits are skipped
+  BUILD_RUN: "46658804900"              # main b39f19656 code, own-key build (classes5.dex = what users get)
+
+jobs:
+  wait1:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    steps:
+    - name: Wait for the VirusTotal quota reset (part 1)
+      run: |
+        left=$(( $(date -d "$START_AFTER" +%s) - $(date +%s) )); max=$(( 350 * 60 ))
+        [ "$left" -gt 0 ] || exit 0
+        [ "$left" -lt "$max" ] || left=$max
+        echo "sleeping $left s"; sleep "$left"
+
+  wait2:
+    needs: wait1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 358
+    steps:
+    - name: Wait for the VirusTotal quota reset (part 2)
+      run: |
+        left=$(( $(date -d "$START_AFTER" +%s) - $(date +%s) ))
+        [ "$left" -gt 0 ] || exit 0
+        echo "sleeping $left s"; sleep "$left"
+
+  search:
+    needs: wait2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      VT_RESERVE: "80"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: tools/exp
+
+    - name: Get classes5.dex and the smali tools
+      run: |
+        set -euo pipefail
+        echo "DEADLINE=$(( $(date +%s) + 330 * 60 ))" >> "$GITHUB_ENV"
+        gh run download "$BUILD_RUN" -R "$GITHUB_REPOSITORY" -n Bannerlator-1.0-test-standard -D apk
+        unzip -o -q apk/*.apk classes5.dex -d dex
+        sha256sum dex/classes5.dex
+        mkdir -p tools-smali
+        for j in smali-2.5.2.jar baksmali-2.5.2.jar; do
+          curl -sSfL -o "tools-smali/$j" "https://bitbucket.org/JesusFreke/smali/downloads/$j"
+        done
+        echo "9544299578b16f771d8aa8eaefe0d3718ca03478c16f3c356f2fcf1366bfb116  tools-smali/smali-2.5.2.jar
+        d3116248cce4f82ec5a31eb7f95ee75daff42ddf6eed0ab573973dc53fbad2e5  tools-smali/baksmali-2.5.2.jar" | sed 's/^ *//' | sha256sum -c
+        java -jar tools-smali/baksmali-2.5.2.jar d dex/classes5.dex -o smali5
+        find smali5 -name '*.smali' | wc -l
+
+    - name: Continue from the newest saved state (if any)
+      run: |
+        set -uo pipefail
+        mkdir -p state
+        for id in $(gh run list -R "$GITHUB_REPOSITORY" -w exp-drweb-search.yml -b "$GITHUB_REF_NAME" -L 20 \
+                      --json databaseId -q '.[].databaseId'); do
+          [ "$id" = "$GITHUB_RUN_ID" ] && continue
+          if gh run download "$id" -R "$GITHUB_REPOSITORY" -n drweb-search-state -D state 2>/dev/null; then
+            echo "state from run $id"; rm -rf state/work; break
+          fi
+        done
+        ls -la state
+
+    - name: Search
+      run: python3 -I tools/exp/drweb/ddmin.py smali5 state tools-smali/smali-2.5.2.jar
+
+    - name: Summary
+      if: always()
+      run: |
+        [ -f state/summary.md ] && cat state/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+        rm -rf state/work
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: drweb-search-state
+        path: state/
+        if-no-files-found: ignore

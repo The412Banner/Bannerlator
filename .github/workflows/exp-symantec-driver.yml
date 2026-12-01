@@ -1,0 +1,81 @@
+name: Symantec 32-bit sound driver test (experiment)
+
+# Branch exp/vt-source-tests only. Symantec flags every 32-bit (i386) DirectAudio driver
+# (ML.Attribute.HighConfidence), and also the 32-bit winepulse.drv of our own Proton layers, which is
+# built with the same clang (llvm-mingw) toolchain. Questions: (a) does a digital signature change it,
+# (b) are 32-bit Wine audio drivers built with the usual mingw-w64 gcc (Ubuntu's Wine) flagged too?
+# If (b) is clean, the next test is a gcc build of our driver.
+on:
+  push:
+    branches: [exp/vt-source-tests]
+    paths:
+    - .github/workflows/exp-symantec-driver.yml
+    - tools/exp/vt_batch.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+
+jobs:
+  driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      VT_RESERVE: "30"
+      VT_REUSE_HOURS: "72"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: tools/exp
+
+    - name: Get the drivers
+      run: |
+        set -euo pipefail
+        mkdir -p out dl
+        gh release download directaudio-v1.4.1 -R The412Banner/directaudio -p '*wine11-arm64ec-sdk28*' -D dl
+        (cd dl && unzip -q -o ./*.zip)
+        cp "$(find dl -path '*i386-windows/winedirectaudio.drv' | head -1)" out/sym-0-directaudio-1.4.1-release.drv
+        # signed copy: throwaway self-signed certificate, Authenticode, timestamped when the TSA answers
+        sudo apt-get install -y -qq osslsigncode >/dev/null
+        openssl req -x509 -newkey rsa:2048 -keyout k.pem -out c.pem -days 3650 -nodes \
+          -subj "/CN=The412Banner DirectAudio (test)" 2>/dev/null
+        osslsigncode sign -certs c.pem -key k.pem -n "DirectAudio" -i https://github.com/The412Banner/directaudio \
+          -ts http://timestamp.digicert.com -in out/sym-0-directaudio-1.4.1-release.drv \
+          -out out/sym-1-directaudio-1.4.1-signed.drv \
+        || osslsigncode sign -certs c.pem -key k.pem -n "DirectAudio" -i https://github.com/The412Banner/directaudio \
+          -in out/sym-0-directaudio-1.4.1-release.drv -out out/sym-1-directaudio-1.4.1-signed.drv
+        rm -f k.pem c.pem
+        # Ubuntu 24.04's own Wine (32-bit PE files built with mingw-w64 gcc)
+        sudo dpkg --add-architecture i386
+        sudo apt-get update -qq
+        (cd dl && apt-get download libwine:i386)
+        dpkg-deb -x dl/libwine_*_i386.deb dl/libwine
+        for d in winepulse winealsa; do
+          cp "$(find dl/libwine -path "*i386-windows/$d.drv" | head -1)" "out/sym-2-ubuntu-gcc-$d.drv"
+        done
+        ls -l out; file out/* || true
+        strings -a out/sym-2-ubuntu-gcc-winepulse.drv | grep -m3 -iE 'GCC|mingw' || true
+        strings -a out/sym-0-directaudio-1.4.1-release.drv | grep -m3 -iE 'clang|GCC|mingw' || true
+
+    - name: Scan them on VirusTotal
+      env:
+        VT_TITLE: "32-bit sound driver test (the released 1.4.1 driver: Symantec only)"
+      run: |
+        set -euo pipefail
+        mkdir -p report
+        python3 -I tools/exp/vt_batch.py report/symantec-driver.json report/summary.md out/*.drv
+        cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: symantec-driver-report
+        path: |
+          report/
+          out/
+        if-no-files-found: ignore

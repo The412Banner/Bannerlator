@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-12-01 — exp/vt-source-tests: where the last VirusTotal flags come from (experiment branch, NOT for merge)
+- Why: user "how do we fix it at the source so nothing is flagged" -> "yes start those tests on github". Left after the
+  own key: AhnLab-V3 on the APK, Dr.Web on classes5.dex, Symantec on the 32-bit DirectAudio drivers.
+- Built 34d3816b1 (off main dad280f5d): tools/exp/vt_batch.py (uploads all files, polls together, keeps a quota
+  reserve; key only from the VT_API_KEY secret) + three push-triggered workflows:
+  1. exp-ahnlab-parts.yml (run 46694390574): the standard APK of build 46658804900 with parts removed
+     (no .tzst/.tar.zst packs / no assets / no lib / code only), re-signed with a throwaway key.
+  2. exp-symantec-driver.yml (run 46694391033): DirectAudio 1.4.1 32-bit driver as released, the same signed
+     (self-signed Authenticode), and Ubuntu 24.04's gcc-built 32-bit winepulse/winealsa.drv as controls.
+  3. exp-drweb-search.yml (run 46694390568): continues the classes5.dex search from round 9 (219 classes,
+     tools/exp/drweb/needed-after-r9.json) on the current dex; waits for the VirusTotal daily quota reset
+     (00:05 UTC 12-02); state artifact drweb-search-state lets a rerun continue.
+- Results: pending.
+- Resume: gh run view <id> --log; reruns continue from the newest state artifact (Dr.Web).
+
 ## 2026-12-01 — feat/own-signing-key: own release key with a handoff from the AOSP test key (MERGED main b39f19656, DEVICE-PROVEN Elite)
 - Why: VirusTotal BitDefenderFalx flags Riskware.TestKey (public AOSP test key); user wants an own key WITHOUT users
   uninstalling. Tests on exp/vt-key-test: throwaway key alone 1/51 (run 46652866602), test key rotated to a throwaway

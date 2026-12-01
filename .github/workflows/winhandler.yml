@@ -51,14 +51,15 @@ jobs:
       run: |
         set -uo pipefail
         export WINEPREFIX="$HOME/.wine-wh" WINEDEBUG=-all
-        xvfb-run -a sh -c 'WINEDLLOVERRIDES="mscoree,mshtml=" wine wineboot -i; wineserver -w' >/tmp/wineboot.log 2>&1
+        xvfb-run -a sh -c 'WINEDLLOVERRIDES="mscoree,mshtml=" wine wineboot -i; wineserver -w' >/tmp/wineboot.log 2>&1 \
+          || { echo "wineboot failed"; tail -20 /tmp/wineboot.log; exit 1; }
         rc=0
         for b in old new; do
           echo "::group::$b"
-          wineserver -k 2>/dev/null; sleep 1
+          wineserver -k 2>/dev/null || true; sleep 1
           xvfb-run -a timeout 300 python3 -I app/src/main/cpp/winlator/test/winhandler_ab.py wine \
             "out/$b/winhandler.exe" "out/$b.json" || { echo "$b: checks failed"; rc=1; }
-          wineserver -k 2>/dev/null
+          wineserver -k 2>/dev/null || true
           echo "::endgroup::"
         done
         python3 -I - out/old.json out/new.json <<'PY' || rc=1

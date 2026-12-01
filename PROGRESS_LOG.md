@@ -13,6 +13,13 @@
   (user asked), check installed hash.
 - Not in it yet: classes5.dex fix (search running, round 3 in /root/vt-reports/bisect-r3.log).
 - PAUSED 2026-12-01 05:50 EST (user losing Wi-Fi): CI 46627471496 GREEN 4/4; pubg APK d382a09b downloaded + checked (winhandler 5ff7d753, XInput ws2_32, DirectAudio 1.4.1, 0 junixsocket/libproot, 43 PE), not staged/installed yet. VT CI test on feat/ci-virustotal c84559b42.
+- INSTALLED 2026-12-01 06:04 EST (user "back on wifi, install it on both"): /sdcard/Download/Bannerlator-av-all-b281d75b-pubg.apk
+  sha256 d382a09b on host == Elite == FIT; pm install -r Success on both (Elite 06:04:53, FIT 06:04:57, vc110); installed
+  base.apk sha256 == staged on both; only the idle app process was running before; Termux in front on both.
+- VirusTotal (new CI scan, feat/ci-virustotal run 46630037968) of this build's standard APK: 2/46 = AhnLab
+  PUP/Android.Win32Agent + BitDefenderFalx TestKey; 17 engines timed out.
+- Open: user device tests (A1 x64 pad, A3 Direct XInput off, B Xbox saves, C Task Manager/cores/exit incl. by-name
+  cores check); merge = user word.
 ## 2026-12-01 — fix/file-manager-default-on: file manager at start ON by default + warning when off (MERGED main d706e2ce, NOT device-tested)
 - 05:2x EST CI 46624776586 GREEN x4 (0 failed steps; skipped = cache/main-only as usual). User "merge to main": backup
   refs/backup/20261201/main-before-file-manager-default-on = 03c7d1cc, main fast-forwarded to d706e2ce (app/ == c1186962).

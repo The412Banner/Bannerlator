@@ -1,0 +1,91 @@
+name: AhnLab packs test (experiment)
+
+# Branch exp/vt-source-tests only. Run 46694390574: AhnLab-V3 is gone when the packed archives
+# (assets/*.tzst + assets/imagefs.tar.zst) are taken out, and stays when only lib/ is taken out.
+# This round puts back ONE group of archives at a time (everything else of the APK kept) to see which
+# group AhnLab reacts to. Scan-only copies, re-signed with a throwaway key.
+on:
+  push:
+    branches: [exp/vt-source-tests]
+    paths:
+    - .github/workflows/exp-ahnlab-packs.yml
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+
+env:
+  BUILD_RUN: "46658804900"
+
+jobs:
+  packs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      VT_RESERVE: "30"
+      VT_LOOKUP: "0"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: tools/exp
+
+    - name: Make the scan-only copies
+      run: |
+        set -euo pipefail
+        gh run download "$BUILD_RUN" -R "$GITHUB_REPOSITORY" -n Bannerlator-1.0-test-standard -D apk
+        SRC=$(ls apk/*.apk)
+        BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+        J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
+        P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
+        "$J/keytool" -genkeypair -keystore t.p12 -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 \
+          -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P" >/dev/null
+        # group -> archives; each copy keeps one group and drops the others
+        python3 -I - "$SRC" <<'EOF'
+        import json, sys, zipfile
+        names = [n for n in zipfile.ZipFile(sys.argv[1]).namelist()
+                 if n.startswith("assets/") and n.endswith((".tzst", ".tar.zst"))]
+        def group(n):
+            if n == "assets/imagefs.tar.zst": return "1-imagefs"
+            if n == "assets/container_pattern_common.tzst": return "2-container-pattern"
+            if n.split("/")[1] in ("wincomponents", "dxwrapper", "ddrawrapper"): return "3-windows-dll-packs"
+            return "4-other-packs"
+        groups = {}
+        for n in names:
+            groups.setdefault(group(n), []).append(n)
+        for g, v in sorted(groups.items()):
+            print(g, len(v), v)
+        json.dump({g: [n for n in names if group(n) != g] for g in groups}, open("drop.json", "w"))
+        EOF
+        mkdir -p out
+        for g in $(python3 -I -c 'import json; print(" ".join(sorted(json.load(open("drop.json")))))'); do
+          cp "$SRC" tmp.apk
+          python3 -I -c 'import json,sys; print("\n".join(json.load(open("drop.json"))[sys.argv[1]]))' "$g" > drop.txt
+          zip -q -d tmp.apk -@ < drop.txt
+          "$BT/zipalign" -f -P 16 4 tmp.apk aligned.apk
+          "$BT/apksigner" sign --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" --in aligned.apk --out "out/ahnlab-only-$g.apk"
+          rm -f tmp.apk aligned.apk
+          echo "ahnlab-only-$g: $(du -m "out/ahnlab-only-$g.apk" | cut -f1) MB"
+        done
+        rm -f t.p12
+
+    - name: Scan them on VirusTotal
+      env:
+        VT_TITLE: "AhnLab packs test (one group of packed archives kept per copy)"
+      run: |
+        set -euo pipefail
+        mkdir -p report
+        python3 -I tools/exp/vt_batch.py report/ahnlab-packs.json report/summary.md out/*.apk
+        cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: ahnlab-packs-report
+        path: report/
+        if-no-files-found: ignore

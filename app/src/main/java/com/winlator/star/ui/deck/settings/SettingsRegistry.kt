@@ -1609,6 +1609,13 @@ internal object SettingsRegistry {
             control = { _, _ -> Control.Toggle },
             vm = vmBool({ it.openFileManager }, { vm, v -> vm.openFileManager = v }),
             showInGame = false,
+            confirm = { v ->
+                if (v == "0") Confirm(
+                    T("Turn off the file manager at start?"),
+                    T("Older Wine versions can close straight away when the container starts without a game and the file manager is off. Turn it back on if a container closes at start."),
+                    T("Turn off anyway"),
+                ) else null
+            },
         ),
         SettingDef(
             id = "windows.runAsAdmin", category = "windows", group = T("System"), level = ADVANCED,

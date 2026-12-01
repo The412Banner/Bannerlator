@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU governor and frequency locks, free memory, the temperature watchdog (classic Settings › Performance), and importing Lossless.dll for frame generation.</string>
     <string name="lab_01127ccf">or pick %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Turn off anyway</string>
     <string name="lab_01286421">Username</string>
     <string name="lab_012f7524">On, but this screen has no HDR10: Android tone-maps the picture for it. The game keeps the HDR it was offered until it closes.</string>
     <string name="lab_0134b985">DX wrapper settings</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Sets the power, GPU and root switches above for this game in one go. The profile itself isn\'t kept.</string>
     <string name="lab_1f93cd32">Battery</string>
     <string name="lab_1fa2be88">Steadier frame pacing and a cooler device. Set the limit in-game from the side menu.</string>
+    <string name="lab_1fb462fe">Older Wine versions can close straight away when the container starts without a game and the file manager is off. Turn it back on if a container closes at start.</string>
     <string name="lab_1fb686b0">Games launched from the client. All cores lets Android place the work itself.</string>
     <string name="lab_1fccd93f">Auto starts low and grows the buffer only if it hears crackle. Fine-tune below.</string>
     <string name="lab_1fce7b6a">Select all</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">A colour as #RRGGBB, e.g. #1E88E5</string>
     <string name="lab_8907b290">Browse files</string>
     <string name="lab_892b7b55">Wide cover</string>
+    <string name="lab_89368653">Turn off the file manager at start?</string>
     <string name="lab_89383c9c">New %1$s containers will use it</string>
     <string name="lab_8946594d">%1$s picked</string>
     <string name="lab_894660d9">Force-closes background apps to free real memory. Won\'t touch your game or system.</string>

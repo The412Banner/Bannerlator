@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU governor และการล็อกความถี่ หน่วยความจำว่าง ตัวเฝ้าระวังอุณหภูมิ (การตั้งค่า Classic › ประสิทธิภาพ) และการนำเข้า Lossless.dll สำหรับการสร้างเฟรม</string>
     <string name="lab_01127ccf">หรือเลือก %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">ปิดเลย</string>
     <string name="lab_01286421">ชื่อผู้ใช้</string>
     <string name="lab_012f7524">เปิด แต่หน้าจอนี้ไม่มี HDR10: Android ทำโทนแมปภาพให้ เกมจะใช้ HDR ที่ได้รับไว้จนกว่าจะปิด</string>
     <string name="lab_0134b985">การตั้งค่าแรปเปอร์ DX</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">ตั้งสวิตช์พลังงาน GPU และรูทด้านบนสำหรับเกมนี้ในครั้งเดียว ตัวโปรไฟล์เองจะไม่ถูกเก็บไว้</string>
     <string name="lab_1f93cd32">แบตเตอรี่</string>
     <string name="lab_1fa2be88">จังหวะเฟรมนิ่งขึ้นและเครื่องเย็นลง ตั้งขีดจำกัดในเกมได้จากเมนูด้านข้าง</string>
+    <string name="lab_1fb462fe">Wine เวอร์ชันเก่าอาจปิดทันทีเมื่อคอนเทนเนอร์เริ่มโดยไม่มีเกมและตัวจัดการไฟล์ถูกปิดอยู่ เปิดกลับมาอีกครั้งหากคอนเทนเนอร์ปิดตอนเริ่ม</string>
     <string name="lab_1fb686b0">เกมที่เปิดจากไคลเอนต์ ทุกคอร์: ให้ Android จัดสรรงานเอง</string>
     <string name="lab_1fccd93f">อัตโนมัติจะเริ่มจากบัฟเฟอร์ต่ำและเพิ่มขึ้นเฉพาะเมื่อได้ยินเสียงแตก ปรับละเอียดได้ด้านล่าง</string>
     <string name="lab_1fce7b6a">เลือกทั้งหมด</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">สีแบบ #RRGGBB เช่น #1E88E5</string>
     <string name="lab_8907b290">เรียกดูไฟล์</string>
     <string name="lab_892b7b55">ภาพปกแนวกว้าง</string>
+    <string name="lab_89368653">ปิดตัวจัดการไฟล์เมื่อเริ่มหรือไม่</string>
     <string name="lab_89383c9c">คอนเทนเนอร์ %1$s ใหม่จะใช้สิ่งนี้</string>
     <string name="lab_8946594d">เลือกแล้ว %1$s</string>
     <string name="lab_894660d9">บังคับปิดแอปเบื้องหลังเพื่อคืนหน่วยความจำจริง ไม่แตะเกมหรือระบบของคุณ</string>

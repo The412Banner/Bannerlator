@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Gobernador de CPU y bloqueo de frecuencias, memoria libre, el vigilante de temperatura (Ajustes de Classic › Performance) y la importación de Lossless.dll para la generación de fotogramas.</string>
     <string name="lab_01127ccf">o elige %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Desactivar de todos modos</string>
     <string name="lab_01286421">Usuario</string>
     <string name="lab_012f7524">Activado, pero esta pantalla no tiene HDR10: Android aplica mapeo de tonos a la imagen. El juego mantiene el HDR que se le ofreció hasta que se cierre.</string>
     <string name="lab_0134b985">Ajustes del wrapper DX</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Ajusta de una vez las opciones de energía, GPU y root de arriba para este juego. El perfil en sí no se guarda.</string>
     <string name="lab_1f93cd32">Batería</string>
     <string name="lab_1fa2be88">Ritmo de fotogramas más estable y un dispositivo más fresco. Ajusta el límite en el juego desde el menú lateral.</string>
+    <string name="lab_1fb462fe">Las versiones antiguas de Wine pueden cerrarse de inmediato cuando el contenedor se inicia sin un juego y el administrador de archivos está desactivado. Vuelve a activarlo si un contenedor se cierra al iniciar.</string>
     <string name="lab_1fb686b0">Juegos iniciados desde el cliente. Con todos los núcleos, Android reparte el trabajo por sí mismo.</string>
     <string name="lab_1fccd93f">Auto empieza bajo y solo amplía el búfer si detecta chasquidos. Ajústalo abajo.</string>
     <string name="lab_1fce7b6a">Seleccionar todo</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Un color en formato #RRGGBB, p. ej. #1E88E5</string>
     <string name="lab_8907b290">Explorar archivos</string>
     <string name="lab_892b7b55">Portada ancha</string>
+    <string name="lab_89368653">¿Desactivar el administrador de archivos al iniciar?</string>
     <string name="lab_89383c9c">Los contenedores %1$s nuevos lo usarán</string>
     <string name="lab_8946594d">%1$s seleccionados</string>
     <string name="lab_894660d9">Fuerza el cierre de apps en segundo plano para liberar memoria real. No afecta a tu juego ni al sistema.</string>

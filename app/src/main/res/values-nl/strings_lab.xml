@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-governor en frequentievergrendelingen, vrij geheugen, de temperatuurbewaking (klassieke Instellingen › Prestaties) en Lossless.dll importeren voor framegeneratie.</string>
     <string name="lab_01127ccf">of kies %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Toch uitschakelen</string>
     <string name="lab_01286421">Gebruikersnaam</string>
     <string name="lab_012f7524">Aan, maar dit scherm heeft geen HDR10: Android tonemapt het beeld ervoor. De game houdt de aangeboden HDR tot hij sluit.</string>
     <string name="lab_0134b985">DX-wrapperinstellingen</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Stelt de energie-, GPU- en rootschakelaars hierboven in één keer in voor deze game. Het profiel zelf wordt niet bewaard.</string>
     <string name="lab_1f93cd32">Accu</string>
     <string name="lab_1fa2be88">Stabielere framepacing en een koeler apparaat. Stel de limiet in de game in via het zijmenu.</string>
+    <string name="lab_1fb462fe">Oudere Wine-versies kunnen meteen sluiten wanneer de container zonder game start en de bestandsbeheerder uit staat. Schakel hem weer in als een container bij het starten sluit.</string>
     <string name="lab_1fb686b0">Games die vanuit de client worden gestart. Alle cores laat Android het werk zelf verdelen.</string>
     <string name="lab_1fccd93f">Auto begint laag en vergroot de buffer alleen als het kraken hoort. Verfijn hieronder.</string>
     <string name="lab_1fce7b6a">Alles selecteren</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Een kleur als #RRGGBB, bijv. #1E88E5</string>
     <string name="lab_8907b290">Door bestanden bladeren</string>
     <string name="lab_892b7b55">Brede cover</string>
+    <string name="lab_89368653">Bestandsbeheerder bij het starten uitschakelen?</string>
     <string name="lab_89383c9c">Nieuwe %1$s-containers gebruiken het</string>
     <string name="lab_8946594d">%1$s gekozen</string>
     <string name="lab_894660d9">Sluit achtergrondapps geforceerd om echt geheugen vrij te maken. Laat je game en het systeem met rust.</string>

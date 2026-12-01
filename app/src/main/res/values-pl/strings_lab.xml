@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Regulator CPU i blokady taktowania, wolna pamięć, strażnik temperatury (Ustawienia Classic › Wydajność) oraz import Lossless.dll do generowania klatek.</string>
     <string name="lab_01127ccf">lub wybierz %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Wyłącz mimo to</string>
     <string name="lab_01286421">Nazwa użytkownika</string>
     <string name="lab_012f7524">Wł., ale ten ekran nie ma HDR10: Android mapuje dla niego tony obrazu. Gra zachowuje zaoferowany HDR, dopóki nie zostanie zamknięta.</string>
     <string name="lab_0134b985">Ustawienia DX wrappera</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Ustawia za jednym razem powyższe przełączniki zasilania, GPU i roota dla tej gry. Sam profil nie jest zapisywany.</string>
     <string name="lab_1f93cd32">Bateria</string>
     <string name="lab_1fa2be88">Równiejsze tempo klatek i chłodniejsze urządzenie. Limit ustawisz w grze z menu bocznego.</string>
+    <string name="lab_1fb462fe">Starsze wersje Wine mogą od razu się zamknąć, gdy kontener startuje bez gry, a menedżer plików jest wyłączony. Włącz go ponownie, jeśli kontener zamyka się przy starcie.</string>
     <string name="lab_1fb686b0">Gry uruchamiane z klienta. Wszystkie rdzenie pozwalają Androidowi samemu rozdzielać pracę.</string>
     <string name="lab_1fccd93f">Auto zaczyna od małego bufora i powiększa go tylko, gdy wykryje trzaski. Dostrój poniżej.</string>
     <string name="lab_1fce7b6a">Zaznacz wszystko</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Kolor w formacie #RRGGBB, np. #1E88E5</string>
     <string name="lab_8907b290">Przeglądaj pliki</string>
     <string name="lab_892b7b55">Szeroka okładka</string>
+    <string name="lab_89368653">Wyłączyć menedżer plików przy starcie?</string>
     <string name="lab_89383c9c">Nowe kontenery %1$s będą tego używać</string>
     <string name="lab_8946594d">Wybrano: %1$s</string>
     <string name="lab_894660d9">Wymusza zamknięcie aplikacji w tle, aby zwolnić rzeczywistą pamięć. Nie rusza gry ani systemu.</string>

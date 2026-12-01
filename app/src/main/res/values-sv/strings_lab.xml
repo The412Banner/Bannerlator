@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-regulator och frekvenslås, ledigt minne, temperaturvakten (klassiska Inställningar › Prestanda) och import av Lossless.dll för bildgenerering.</string>
     <string name="lab_01127ccf">eller välj %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Stäng av ändå</string>
     <string name="lab_01286421">Användarnamn</string>
     <string name="lab_012f7524">På, men den här skärmen har inget HDR10: Android tonmappar bilden åt den. Spelet behåller den HDR det erbjöds tills det stängs.</string>
     <string name="lab_0134b985">DX-wrapper-inställningar</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Ställer in energi-, GPU- och root-brytarna ovan för detta spel på en gång. Själva profilen sparas inte.</string>
     <string name="lab_1f93cd32">Batteri</string>
     <string name="lab_1fa2be88">Jämnare bildtakt och en svalare enhet. Ställ in gränsen i spelet från sidomenyn.</string>
+    <string name="lab_1fb462fe">Äldre Wine-versioner kan stängas direkt när containern startar utan ett spel och filhanteraren är avstängd. Slå på den igen om en container stängs vid start.</string>
     <string name="lab_1fb686b0">Spel som startas från klienten. Alla kärnor låter Android placera arbetet själv.</string>
     <string name="lab_1fccd93f">Auto börjar lågt och ökar bufferten bara om det hör knaster. Finjustera nedan.</string>
     <string name="lab_1fce7b6a">Markera alla</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">En färg som #RRGGBB, t.ex. #1E88E5</string>
     <string name="lab_8907b290">Bläddra bland filer</string>
     <string name="lab_892b7b55">Brett omslag</string>
+    <string name="lab_89368653">Stäng av filhanteraren vid start?</string>
     <string name="lab_89383c9c">Nya %1$s-containrar kommer att använda den</string>
     <string name="lab_8946594d">%1$s valda</string>
     <string name="lab_894660d9">Tvångsstänger bakgrundsappar för att frigöra verkligt minne. Rör inte ditt spel eller systemet.</string>

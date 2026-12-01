@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">منظّم CPU وأقفال التردد والذاكرة الحرة ومراقب الحرارة (إعدادات Classic › الأداء)، واستيراد Lossless.dll لتوليد الإطارات.</string>
     <string name="lab_01127ccf">أو اختر %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s غيغابايت</string>
+    <string name="lab_011d868d">الإيقاف على أي حال</string>
     <string name="lab_01286421">اسم المستخدم</string>
     <string name="lab_012f7524">مفعّل، لكن هذه الشاشة لا تدعم HDR10: يعيّن Android نغمات الصورة لها. تحتفظ اللعبة بـ HDR الذي عُرض عليها حتى تُغلق.</string>
     <string name="lab_0134b985">إعدادات مغلّف DX</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">يضبط مفاتيح الطاقة وGPU وroot أعلاه لهذه اللعبة دفعة واحدة. لا يُحتفظ بملف التعريف نفسه.</string>
     <string name="lab_1f93cd32">البطارية</string>
     <string name="lab_1fa2be88">توقيت إطارات أكثر ثباتًا وجهاز أقل حرارة. اضبط الحد أثناء اللعب من القائمة الجانبية.</string>
+    <string name="lab_1fb462fe">قد تُغلق إصدارات Wine الأقدم فورًا عندما تبدأ الحاوية بدون لعبة ويكون مدير الملفات متوقفًا. أعد تشغيله إذا أُغلقت حاوية عند البدء.</string>
     <string name="lab_1fb686b0">الألعاب التي تُشغَّل من العميل. «كل الأنوية» يترك لـ Android توزيع العمل بنفسه.</string>
     <string name="lab_1fccd93f">يبدأ «تلقائي» بقيمة منخفضة ولا يكبّر المخزن المؤقت إلا إذا رصد طقطقة. اضبطه بدقة أدناه.</string>
     <string name="lab_1fce7b6a">تحديد الكل</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">لون بصيغة #RRGGBB، مثل #1E88E5</string>
     <string name="lab_8907b290">استعراض الملفات</string>
     <string name="lab_892b7b55">الغلاف العريض</string>
+    <string name="lab_89368653">إيقاف فتح مدير الملفات عند البدء؟</string>
     <string name="lab_89383c9c">ستستخدمه حاويات %1$s الجديدة</string>
     <string name="lab_8946594d">المحدّدة: %1$s</string>
     <string name="lab_894660d9">يفرض إغلاق تطبيقات الخلفية لتحرير ذاكرة حقيقية. لن يمس لعبتك أو النظام.</string>

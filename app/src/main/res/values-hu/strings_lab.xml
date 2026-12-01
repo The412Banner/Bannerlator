@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-governor és frekvenciarögzítés, szabad memória, hőmérséklet-figyelő (klasszikus Beállítások › Teljesítmény), valamint a Lossless.dll importálása a képkocka-generáláshoz.</string>
     <string name="lab_01127ccf">vagy válaszd ezt: %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Kikapcsolás mégis</string>
     <string name="lab_01286421">Felhasználónév</string>
     <string name="lab_012f7524">Be, de ennek a képernyőnek nincs HDR10-e: az Android tónusleképezi hozzá a képet. A játék a bezárásáig megtartja a felajánlott HDR-t.</string>
     <string name="lab_0134b985">DX wrapper beállításai</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Egyszerre beállítja a fenti energia-, GPU- és root-kapcsolókat ehhez a játékhoz. Magát a profilt nem tárolja.</string>
     <string name="lab_1f93cd32">Akkumulátor</string>
     <string name="lab_1fa2be88">Egyenletesebb képkocka-ütemezés és hűvösebb eszköz. A korlátot játék közben az oldalsó menüben állíthatod be.</string>
+    <string name="lab_1fb462fe">A régebbi Wine-verziók azonnal bezárulhatnak, ha a konténer játék nélkül indul, és a fájlkezelő ki van kapcsolva. Kapcsold vissza, ha egy konténer indításkor bezárul.</string>
     <string name="lab_1fb686b0">A kliensből indított játékok. Az összes mag esetén az Android maga osztja el a munkát.</string>
     <string name="lab_1fccd93f">Az Automatikus alacsonyan indul, és csak recsegés esetén növeli a puffert. Lent finomhangolhatod.</string>
     <string name="lab_1fce7b6a">Összes kijelölése</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Szín #RRGGBB formában, pl. #1E88E5</string>
     <string name="lab_8907b290">Fájlok tallózása</string>
     <string name="lab_892b7b55">Széles borító</string>
+    <string name="lab_89368653">Kikapcsolod a fájlkezelőt indításkor?</string>
     <string name="lab_89383c9c">Az új %1$s konténerek ezt fogják használni</string>
     <string name="lab_8946594d">%1$s kiválasztva</string>
     <string name="lab_894660d9">Kényszerítve bezárja a háttéralkalmazásokat, hogy valódi memóriát szabadítson fel. A játékodhoz és a rendszerhez nem nyúl.</string>

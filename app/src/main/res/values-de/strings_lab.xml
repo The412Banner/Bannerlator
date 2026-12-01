@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-Governor und Frequenzsperren, freier Speicher, der Temperaturwächter (Classic-Einstellungen › Leistung) und der Import von Lossless.dll für die Frame-Generierung.</string>
     <string name="lab_01127ccf">oder %1$s× wählen</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Trotzdem ausschalten</string>
     <string name="lab_01286421">Benutzername</string>
     <string name="lab_012f7524">An, aber dieser Bildschirm hat kein HDR10: Android tonemappt das Bild dafür. Das Spiel behält das angebotene HDR, bis es geschlossen wird.</string>
     <string name="lab_0134b985">DX-Wrapper-Einstellungen</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Setzt die Energie-, GPU- und Root-Schalter oben für dieses Spiel in einem Schritt. Das Profil selbst wird nicht gespeichert.</string>
     <string name="lab_1f93cd32">Akku</string>
     <string name="lab_1fa2be88">Gleichmäßigeres Frame-Pacing und ein kühleres Gerät. Lege das Limit im Spiel über das Seitenmenü fest.</string>
+    <string name="lab_1fb462fe">Ältere Wine-Versionen können sich sofort schließen, wenn der Container ohne Spiel startet und der Dateimanager ausgeschaltet ist. Schalte ihn wieder ein, wenn sich ein Container beim Start schließt.</string>
     <string name="lab_1fb686b0">Spiele, die aus dem Client gestartet werden. Alle Kerne lässt Android die Arbeit selbst verteilen.</string>
     <string name="lab_1fccd93f">Auto startet niedrig und vergrößert den Puffer nur, wenn Knistern auftritt. Feinabstimmung unten.</string>
     <string name="lab_1fce7b6a">Alle auswählen</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Eine Farbe als #RRGGBB, z. B. #1E88E5</string>
     <string name="lab_8907b290">Dateien durchsuchen</string>
     <string name="lab_892b7b55">Breites Cover</string>
+    <string name="lab_89368653">Dateimanager beim Start ausschalten?</string>
     <string name="lab_89383c9c">Neue %1$s-Container verwenden es</string>
     <string name="lab_8946594d">%1$s ausgewählt</string>
     <string name="lab_894660d9">Beendet Hintergrund-Apps zwangsweise, um echten Speicher freizugeben. Dein Spiel und das System bleiben unberührt.</string>

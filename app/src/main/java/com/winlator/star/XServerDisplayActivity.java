@@ -16821,13 +16821,14 @@ return true;
             if (envVars.has("EXTRA_EXEC_ARGS")) {
                 args += " " + envVars.get("EXTRA_EXEC_ARGS");
                 envVars.remove("EXTRA_EXEC_ARGS"); // Remove the key after use
-            } else if ("1".equals(container.getExtra("openFileManager", "0"))) {
-                args += "\"wfm.exe\"";
-            } else {
-                // The container's "Open the file manager at start" is off (the default): winhandler.exe
-                // still needs a program, and starts wfm.exe when it gets none, so it gets rundll32.exe,
-                // which exits at once without a window when it has no arguments.
+            } else if ("0".equals(container.getExtra("openFileManager", "1"))) {
+                // The container's "Open the file manager at start" is off: winhandler.exe still needs a
+                // program, and starts wfm.exe when it gets none, so it gets rundll32.exe, which exits at
+                // once without a window when it has no arguments. Wine 9.20 x86_64 (FIT, 2026-12-01) then
+                // ends its desktop and the session closes after a few seconds, so this is opt-in (default on).
                 args += "\"rundll32.exe\"";
+            } else {
+                args += "\"wfm.exe\"";
             }
         }
         // Epic Online Services (EOS) Phase 1: for Epic-origin shortcuts with EOS auth

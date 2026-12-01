@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Khóa governor và tần số CPU, giải phóng bộ nhớ, giám sát nhiệt độ (Thiết lập Classic › Hiệu năng) và nhập Lossless.dll cho tạo khung hình.</string>
     <string name="lab_01127ccf">hoặc chọn %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Vẫn tắt</string>
     <string name="lab_01286421">Tên người dùng</string>
     <string name="lab_012f7524">Bật, nhưng màn hình này không có HDR10: Android tone-map hình ảnh cho nó. Game giữ HDR đã được cấp cho đến khi đóng.</string>
     <string name="lab_0134b985">Thiết lập DX wrapper</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Đặt một lần các công tắc điện năng, GPU và root ở trên cho game này. Bản thân hồ sơ không được giữ.</string>
     <string name="lab_1f93cd32">Pin</string>
     <string name="lab_1fa2be88">Nhịp khung hình ổn định hơn và thiết bị mát hơn. Đặt giới hạn trong game từ menu bên.</string>
+    <string name="lab_1fb462fe">Các phiên bản Wine cũ có thể đóng ngay khi container khởi động mà không có trò chơi và trình quản lý tệp đang tắt. Hãy bật lại nếu container đóng khi khởi động.</string>
     <string name="lab_1fb686b0">Game khởi chạy từ client. Tất cả lõi để Android tự phân bổ công việc.</string>
     <string name="lab_1fccd93f">Tự động bắt đầu với bộ đệm nhỏ và chỉ tăng khi phát hiện tiếng rè. Tinh chỉnh bên dưới.</string>
     <string name="lab_1fce7b6a">Chọn tất cả</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Màu dạng #RRGGBB, vd. #1E88E5</string>
     <string name="lab_8907b290">Duyệt tệp</string>
     <string name="lab_892b7b55">Ảnh bìa ngang</string>
+    <string name="lab_89368653">Tắt trình quản lý tệp khi khởi động?</string>
     <string name="lab_89383c9c">Container %1$s mới sẽ dùng nó</string>
     <string name="lab_8946594d">Đã chọn %1$s</string>
     <string name="lab_894660d9">Buộc đóng ứng dụng nền để giải phóng bộ nhớ thật. Không đụng tới game hay hệ thống.</string>

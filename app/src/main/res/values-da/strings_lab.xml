@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-governor og frekvenslåse, ledig hukommelse, temperaturvagten (Indstillinger › Ydelse i Classic) og import af Lossless.dll til billedgenerering.</string>
     <string name="lab_01127ccf">eller vælg %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Slå fra alligevel</string>
     <string name="lab_01286421">Brugernavn</string>
     <string name="lab_012f7524">Til, men denne skærm har ikke HDR10: Android tonemapper billedet til den. Spillet beholder den HDR, det blev tilbudt, indtil det lukkes.</string>
     <string name="lab_0134b985">DX-wrapper-indstillinger</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Indstiller strøm-, GPU- og root-kontakterne ovenfor for dette spil på én gang. Selve profilen gemmes ikke.</string>
     <string name="lab_1f93cd32">Batteri</string>
     <string name="lab_1fa2be88">Mere stabil billedtakt og en køligere enhed. Indstil grænsen i spillet fra sidemenuen.</string>
+    <string name="lab_1fb462fe">Ældre Wine-versioner kan lukke med det samme, når containeren starter uden et spil, og filhåndteringen er slået fra. Slå den til igen, hvis en container lukker ved start.</string>
     <string name="lab_1fb686b0">Spil, der startes fra klienten. Valget Alle kerner lader Android selv fordele arbejdet.</string>
     <string name="lab_1fccd93f">Auto starter lavt og gør kun bufferen større, hvis den hører knasen. Finjustér nedenfor.</string>
     <string name="lab_1fce7b6a">Vælg alle</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">En farve som #RRGGBB, f.eks. #1E88E5</string>
     <string name="lab_8907b290">Gennemse filer</string>
     <string name="lab_892b7b55">Bredt cover</string>
+    <string name="lab_89368653">Slå filhåndteringen ved start fra?</string>
     <string name="lab_89383c9c">Nye %1$s-containere vil bruge den</string>
     <string name="lab_8946594d">%1$s valgt</string>
     <string name="lab_894660d9">Tvangslukker baggrundsapps for at frigøre reel hukommelse. Rører ikke dit spil eller systemet.</string>

@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Regulador da CPU e bloqueios de frequência, memória livre, o vigilante de temperatura (Definições clássicas › Desempenho) e importação do Lossless.dll para geração de frames.</string>
     <string name="lab_01127ccf">ou escolha %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Desativar mesmo assim</string>
     <string name="lab_01286421">Nome de utilizador</string>
     <string name="lab_012f7524">Ligado, mas este ecrã não tem HDR10: o Android aplica mapeamento de tons à imagem para ele. O jogo mantém o HDR que lhe foi oferecido até fechar.</string>
     <string name="lab_0134b985">Definições do wrapper DX</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Define de uma só vez os interruptores de energia, GPU e root acima para este jogo. O perfil em si não é guardado.</string>
     <string name="lab_1f93cd32">Bateria</string>
     <string name="lab_1fa2be88">Ritmo de frames mais estável e um dispositivo mais fresco. Defina o limite durante o jogo no menu lateral.</string>
+    <string name="lab_1fb462fe">As versões mais antigas do Wine podem fechar de imediato quando o contentor inicia sem um jogo e o gestor de ficheiros está desativado. Volte a ativá-lo se um contentor fechar ao iniciar.</string>
     <string name="lab_1fb686b0">Jogos iniciados a partir do cliente. Todos os núcleos deixa o Android distribuir o trabalho sozinho.</string>
     <string name="lab_1fccd93f">Auto começa baixo e só aumenta o buffer se detetar estalidos. Ajuste abaixo.</string>
     <string name="lab_1fce7b6a">Selecionar tudo</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Uma cor em #RRGGBB, ex. #1E88E5</string>
     <string name="lab_8907b290">Explorar ficheiros</string>
     <string name="lab_892b7b55">Capa larga</string>
+    <string name="lab_89368653">Desativar o gestor de ficheiros ao iniciar?</string>
     <string name="lab_89383c9c">Os novos contentores %1$s vão usá-lo</string>
     <string name="lab_8946594d">%1$s escolhidos</string>
     <string name="lab_894660d9">Força o fecho de apps em segundo plano para libertar memória real. Não toca no seu jogo nem no sistema.</string>

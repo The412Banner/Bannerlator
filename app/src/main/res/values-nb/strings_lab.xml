@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-regulator og frekvenslåser, ledig minne, temperaturvakten (Innstillinger › Ytelse i Classic) og import av Lossless.dll for bildegenerering.</string>
     <string name="lab_01127ccf">eller velg %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Slå av likevel</string>
     <string name="lab_01286421">Brukernavn</string>
     <string name="lab_012f7524">På, men denne skjermen har ikke HDR10: Android tonetilordner bildet for den. Spillet beholder HDR-en det ble tilbudt, til det lukkes.</string>
     <string name="lab_0134b985">DX-wrapper-innstillinger</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Angir strøm-, GPU- og root-bryterne ovenfor for dette spillet på én gang. Selve profilen lagres ikke.</string>
     <string name="lab_1f93cd32">Batteri</string>
     <string name="lab_1fa2be88">Jevnere bildetakt og en kjøligere enhet. Angi grensen i spillet fra sidemenyen.</string>
+    <string name="lab_1fb462fe">Eldre Wine-versjoner kan lukkes med en gang når containeren starter uten et spill og filbehandleren er slått av. Slå den på igjen hvis en container lukkes ved oppstart.</string>
     <string name="lab_1fb686b0">Spill som startes fra klienten. Valget Alle kjerner lar Android fordele arbeidet selv.</string>
     <string name="lab_1fccd93f">Auto starter lavt og øker bufferen bare hvis den hører knitring. Finjuster nedenfor.</string>
     <string name="lab_1fce7b6a">Velg alle</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">En farge som #RRGGBB, f.eks. #1E88E5</string>
     <string name="lab_8907b290">Bla gjennom filer</string>
     <string name="lab_892b7b55">Bredt omslag</string>
+    <string name="lab_89368653">Slå av filbehandleren ved oppstart?</string>
     <string name="lab_89383c9c">Nye %1$s-containere vil bruke den</string>
     <string name="lab_8946594d">%1$s valgt</string>
     <string name="lab_894660d9">Tvangslukker bakgrunnsapper for å frigjøre ekte minne. Rører ikke spillet eller systemet.</string>

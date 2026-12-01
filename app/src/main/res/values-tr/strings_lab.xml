@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU yöneticisi ve frekans kilitleri, boş bellek, sıcaklık bekçisi (klasik Ayarlar › Performans) ve kare oluşturma için Lossless.dll içe aktarma.</string>
     <string name="lab_01127ccf">veya %1$s× seçin</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Yine de kapat</string>
     <string name="lab_01286421">Kullanıcı adı</string>
     <string name="lab_012f7524">Açık, ancak bu ekranda HDR10 yok: Android görüntüyü onun için ton eşler. Oyun, kapanana kadar kendisine sunulan HDR\'yi korur.</string>
     <string name="lab_0134b985">DX sarmalayıcı ayarları</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Yukarıdaki güç, GPU ve root anahtarlarını bu oyun için tek seferde ayarlar. Profilin kendisi saklanmaz.</string>
     <string name="lab_1f93cd32">Pil</string>
     <string name="lab_1fa2be88">Daha dengeli kare zamanlaması ve daha serin bir cihaz. Sınırı oyun içinde yan menüden ayarlayın.</string>
+    <string name="lab_1fb462fe">Eski Wine sürümleri, konteyner oyun olmadan başladığında ve dosya yöneticisi kapalıyken hemen kapanabilir. Bir konteyner başlangıçta kapanıyorsa yeniden açın.</string>
     <string name="lab_1fb686b0">İstemciden başlatılan oyunlar. Tüm çekirdekler seçiliyse işi Android kendisi dağıtır.</string>
     <string name="lab_1fccd93f">Otomatik düşük başlar ve arabelleği yalnızca cızırtı duyarsa büyütür. İnce ayar aşağıda.</string>
     <string name="lab_1fce7b6a">Tümünü seç</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">#RRGGBB biçiminde renk, örn. #1E88E5</string>
     <string name="lab_8907b290">Dosyalara göz at</string>
     <string name="lab_892b7b55">Geniş kapak</string>
+    <string name="lab_89368653">Başlangıçta dosya yöneticisi kapatılsın mı?</string>
     <string name="lab_89383c9c">Yeni %1$s konteynerleri bunu kullanacak</string>
     <string name="lab_8946594d">%1$s seçildi</string>
     <string name="lab_894660d9">Gerçek bellek açmak için arka plan uygulamalarını zorla kapatır. Oyununuza veya sisteme dokunmaz.</string>

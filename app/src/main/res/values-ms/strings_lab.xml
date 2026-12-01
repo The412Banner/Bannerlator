@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Governor CPU dan kunci frekuensi, memori bebas, pemantau suhu (Tetapan Classic › Prestasi), dan mengimport Lossless.dll untuk penjanaan bingkai.</string>
     <string name="lab_01127ccf">atau pilih %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Matikan juga</string>
     <string name="lab_01286421">Nama pengguna</string>
     <string name="lab_012f7524">Hidup, tetapi skrin ini tiada HDR10: Android memetakan ton gambar untuknya. Permainan mengekalkan HDR yang ditawarkan sehingga ia ditutup.</string>
     <string name="lab_0134b985">Tetapan DX wrapper</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Menetapkan suis kuasa, GPU dan root di atas untuk permainan ini sekali gus. Profil itu sendiri tidak disimpan.</string>
     <string name="lab_1f93cd32">Bateri</string>
     <string name="lab_1fa2be88">Rentak bingkai lebih stabil dan peranti lebih sejuk. Tetapkan had dalam permainan daripada menu sisi.</string>
+    <string name="lab_1fb462fe">Versi Wine yang lebih lama boleh tertutup serta-merta apabila container dimulakan tanpa permainan dan pengurus fail dimatikan. Hidupkan semula jika container tertutup semasa permulaan.</string>
     <string name="lab_1fb686b0">Permainan yang dilancarkan daripada klien. Semua teras membiarkan Android mengagihkan kerja sendiri.</string>
     <string name="lab_1fccd93f">Auto bermula rendah dan membesarkan penimbal hanya jika ia mengesan bunyi berderak. Laraskan di bawah.</string>
     <string name="lab_1fce7b6a">Pilih semua</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Warna sebagai #RRGGBB, cth. #1E88E5</string>
     <string name="lab_8907b290">Layari fail</string>
     <string name="lab_892b7b55">Kulit lebar</string>
+    <string name="lab_89368653">Matikan pengurus fail semasa permulaan?</string>
     <string name="lab_89383c9c">Container %1$s baharu akan menggunakannya</string>
     <string name="lab_8946594d">%1$s dipilih</string>
     <string name="lab_894660d9">Menutup paksa apl latar belakang untuk membebaskan memori sebenar. Tidak akan menyentuh permainan atau sistem anda.</string>

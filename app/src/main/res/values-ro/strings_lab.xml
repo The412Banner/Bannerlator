@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Guvernatorul CPU și blocarea frecvențelor, memoria liberă, supravegherea temperaturii (setările Classic › Performanță) și importul Lossless.dll pentru generarea de cadre.</string>
     <string name="lab_01127ccf">sau alege %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Dezactivează oricum</string>
     <string name="lab_01286421">Nume utilizator</string>
     <string name="lab_012f7524">Activat, dar acest ecran nu are HDR10: Android convertește tonal imaginea pentru el. Jocul păstrează HDR-ul oferit până se închide.</string>
     <string name="lab_0134b985">Setări DX wrapper</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Setează dintr-odată comutatoarele de energie, GPU și root de mai sus pentru acest joc. Profilul în sine nu se păstrează.</string>
     <string name="lab_1f93cd32">Baterie</string>
     <string name="lab_1fa2be88">Ritm al cadrelor mai constant și un dispozitiv mai rece. Setează limita în joc, din meniul lateral.</string>
+    <string name="lab_1fb462fe">Versiunile mai vechi de Wine se pot închide imediat când containerul pornește fără un joc și managerul de fișiere este dezactivat. Activează-l din nou dacă un container se închide la pornire.</string>
     <string name="lab_1fb686b0">Jocurile lansate din client. Cu toate nucleele, Android distribuie singur munca.</string>
     <string name="lab_1fccd93f">Auto pornește de jos și mărește bufferul doar dacă detectează pârâituri. Reglaje fine mai jos.</string>
     <string name="lab_1fce7b6a">Selectează tot</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">O culoare ca #RRGGBB, de ex. #1E88E5</string>
     <string name="lab_8907b290">Răsfoiește fișiere</string>
     <string name="lab_892b7b55">Copertă lată</string>
+    <string name="lab_89368653">Dezactivezi managerul de fișiere la pornire?</string>
     <string name="lab_89383c9c">Containerele %1$s noi îl vor folosi</string>
     <string name="lab_8946594d">Alese: %1$s</string>
     <string name="lab_894660d9">Închide forțat aplicațiile din fundal pentru a elibera memorie reală. Nu atinge jocul sau sistemul.</string>

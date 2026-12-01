@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU ガバナーと周波数の固定、メモリの解放、温度監視（Classic の設定 › パフォーマンス）、フレーム生成用 Lossless.dll のインポート。</string>
     <string name="lab_01127ccf">または %1$s× を選択</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">それでもオフにする</string>
     <string name="lab_01286421">ユーザー名</string>
     <string name="lab_012f7524">オンですが、この画面は HDR10 非対応のため、Android が映像をトーンマッピングします。ゲームは終了するまで提供された HDR を維持します。</string>
     <string name="lab_0134b985">DXラッパー設定</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">上の電力、GPU、root のスイッチをこのゲーム用に一括で設定します。プロファイル自体は保存されません。</string>
     <string name="lab_1f93cd32">バッテリー</string>
     <string name="lab_1fa2be88">フレームペーシングが安定し、デバイスの発熱が減ります。上限はゲーム中にサイドメニューから設定します。</string>
+    <string name="lab_1fb462fe">ゲームなしでコンテナを起動し、ファイルマネージャーがオフの場合、古いバージョンの Wine はすぐに終了することがあります。起動時にコンテナが閉じる場合は、オンに戻してください。</string>
     <string name="lab_1fb686b0">クライアントから起動したゲーム。すべてのコアを選ぶと、処理の割り当てを Android に任せます。</string>
     <string name="lab_1fccd93f">自動は小さいバッファーから始め、ノイズを検出したときだけ大きくします。下で微調整できます。</string>
     <string name="lab_1fce7b6a">すべて選択</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">#RRGGBB 形式の色（例: #1E88E5）</string>
     <string name="lab_8907b290">ファイルを参照</string>
     <string name="lab_892b7b55">ワイドカバー</string>
+    <string name="lab_89368653">起動時のファイルマネージャーをオフにしますか？</string>
     <string name="lab_89383c9c">新しい %1$s コンテナはこれを使います</string>
     <string name="lab_8946594d">%1$s件を選択中</string>
     <string name="lab_894660d9">バックグラウンドのアプリを強制終了して実メモリを解放します。ゲームやシステムには影響しません。</string>

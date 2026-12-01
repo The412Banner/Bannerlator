@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Governor CPU e blocco delle frequenze, memoria libera, il controllo della temperatura (impostazioni di Classic › Prestazioni) e l\'importazione di Lossless.dll per la generazione di frame.</string>
     <string name="lab_01127ccf">o scegli %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Disattiva comunque</string>
     <string name="lab_01286421">Nome utente</string>
     <string name="lab_012f7524">Attivo, ma questo schermo non ha HDR10: Android converte l\'immagine per lo schermo. Il gioco mantiene l\'HDR che gli è stato offerto fino alla chiusura.</string>
     <string name="lab_0134b985">Impostazioni wrapper DX</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Imposta in un colpo solo gli interruttori di alimentazione, GPU e root qui sopra per questo gioco. Il profilo in sé non viene conservato.</string>
     <string name="lab_1f93cd32">Batteria</string>
     <string name="lab_1fa2be88">Frame pacing più stabile e dispositivo più fresco. Imposta il limite in gioco dal menu laterale.</string>
+    <string name="lab_1fb462fe">Le versioni meno recenti di Wine possono chiudersi subito quando il container si avvia senza un gioco e il file manager è disattivato. Riattivalo se un container si chiude all\'avvio.</string>
     <string name="lab_1fb686b0">Giochi avviati dal client. Tutti i core lascia che sia Android a distribuire il lavoro.</string>
     <string name="lab_1fccd93f">Auto parte basso e aumenta il buffer solo se rileva crepitii. Regolazione fine qui sotto.</string>
     <string name="lab_1fce7b6a">Seleziona tutto</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Un colore come #RRGGBB, es. #1E88E5</string>
     <string name="lab_8907b290">Sfoglia file</string>
     <string name="lab_892b7b55">Copertina larga</string>
+    <string name="lab_89368653">Disattivare il file manager all\'avvio?</string>
     <string name="lab_89383c9c">I nuovi container %1$s lo useranno</string>
     <string name="lab_8946594d">%1$s selezionati</string>
     <string name="lab_894660d9">Chiude forzatamente le app in background per liberare memoria reale. Non tocca il gioco né il sistema.</string>

@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Governor CPU a zámky frekvence, volná paměť, hlídání teploty (nastavení Classic › Performance) a import Lossless.dll pro generování snímků.</string>
     <string name="lab_01127ccf">nebo vyberte %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Přesto vypnout</string>
     <string name="lab_01286421">Uživatelské jméno</string>
     <string name="lab_012f7524">Zapnuto, ale tato obrazovka nemá HDR10: Android pro ni obraz tónově mapuje. Hra si nabídnuté HDR ponechá, dokud se nezavře.</string>
     <string name="lab_0134b985">Nastavení DX wrapperu</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Nastaví přepínače napájení, GPU a rootu výše pro tuto hru najednou. Samotný profil se neuchovává.</string>
     <string name="lab_1f93cd32">Baterie</string>
     <string name="lab_1fa2be88">Stabilnější časování snímků a chladnější zařízení. Limit nastavíte ve hře z bočního menu.</string>
+    <string name="lab_1fb462fe">Starší verze Wine se mohou hned zavřít, když se kontejner spustí bez hry a správce souborů je vypnutý. Pokud se kontejner při startu zavře, znovu ho zapněte.</string>
     <string name="lab_1fb686b0">Hry spuštěné z klienta. Se všemi jádry rozděluje práci sám Android.</string>
     <string name="lab_1fccd93f">Auto začíná nízko a buffer zvětší, jen když zaznamená praskání. Doladění níže.</string>
     <string name="lab_1fce7b6a">Vybrat vše</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Barva jako #RRGGBB, např. #1E88E5</string>
     <string name="lab_8907b290">Procházet soubory</string>
     <string name="lab_892b7b55">Široký obal</string>
+    <string name="lab_89368653">Vypnout správce souborů při startu?</string>
     <string name="lab_89383c9c">Nové kontejnery %1$s to budou používat</string>
     <string name="lab_8946594d">Vybráno: %1$s</string>
     <string name="lab_894660d9">Vynutí zavření aplikací na pozadí a uvolní skutečnou paměť. Hry ani systému se nedotkne.</string>

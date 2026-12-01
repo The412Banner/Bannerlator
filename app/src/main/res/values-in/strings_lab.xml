@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">Governor CPU dan kunci frekuensi, memori bebas, pengawas suhu (Setelan Classic › Performa), dan impor Lossless.dll untuk frame generation.</string>
     <string name="lab_01127ccf">atau pilih %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">Tetap matikan</string>
     <string name="lab_01286421">Nama pengguna</string>
     <string name="lab_012f7524">Aktif, tetapi layar ini tidak punya HDR10: Android melakukan tone-map gambar untuknya. Game tetap memakai HDR yang ditawarkan sampai ditutup.</string>
     <string name="lab_0134b985">Setelan DX wrapper</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Mengatur sakelar daya, GPU, dan root di atas untuk game ini sekaligus. Profilnya sendiri tidak disimpan.</string>
     <string name="lab_1f93cd32">Baterai</string>
     <string name="lab_1fa2be88">Frame pacing lebih stabil dan perangkat lebih dingin. Atur batasnya dalam game dari menu samping.</string>
+    <string name="lab_1fb462fe">Versi Wine yang lebih lama bisa langsung tertutup saat container dimulai tanpa game dan pengelola file mati. Nyalakan lagi jika container tertutup saat mulai.</string>
     <string name="lab_1fb686b0">Game yang dijalankan dari klien. Semua core membiarkan Android mengatur bebannya sendiri.</string>
     <string name="lab_1fccd93f">Otomatis mulai dari rendah dan memperbesar buffer hanya jika terdengar suara pecah. Atur lebih detail di bawah.</string>
     <string name="lab_1fce7b6a">Pilih semua</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Warna format #RRGGBB, mis. #1E88E5</string>
     <string name="lab_8907b290">Telusuri file</string>
     <string name="lab_892b7b55">Sampul lebar</string>
+    <string name="lab_89368653">Matikan pengelola file saat mulai?</string>
     <string name="lab_89383c9c">Container %1$s baru akan memakainya</string>
     <string name="lab_8946594d">%1$s dipilih</string>
     <string name="lab_894660d9">Menutup paksa aplikasi latar belakang untuk mengosongkan memori sebenarnya. Tidak menyentuh game atau sistem Anda.</string>

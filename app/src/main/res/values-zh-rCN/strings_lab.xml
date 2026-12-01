@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU 调速器和频率锁定、释放内存、温度监控（Classic 设置 › 性能），以及导入用于帧生成的 Lossless.dll。</string>
     <string name="lab_01127ccf">或选择 %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">仍然关闭</string>
     <string name="lab_01286421">用户名</string>
     <string name="lab_012f7524">已开启，但此屏幕不支持 HDR10：Android 会为其对画面进行色调映射。游戏在关闭前会保持已提供的 HDR。</string>
     <string name="lab_0134b985">DX 封装层设置</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">一次性为此游戏设置上方的电源、GPU 和 root 开关。配置本身不会保留。</string>
     <string name="lab_1f93cd32">电池</string>
     <string name="lab_1fa2be88">帧节奏更稳定，设备温度更低。可在游戏中通过侧边菜单设置上限。</string>
+    <string name="lab_1fb462fe">当容器在没有游戏的情况下启动且文件管理器已关闭时，较旧的 Wine 版本可能会立即关闭。如果容器在启动时关闭，请重新开启此项。</string>
     <string name="lab_1fb686b0">从客户端启动的游戏。选择全部核心可让 Android 自行分配任务。</string>
     <string name="lab_1fccd93f">“自动”从较小的缓冲区开始，只在检测到爆音时才增大。可在下方微调。</string>
     <string name="lab_1fce7b6a">全选</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">#RRGGBB 格式的颜色，例如 #1E88E5</string>
     <string name="lab_8907b290">浏览文件</string>
     <string name="lab_892b7b55">宽封面</string>
+    <string name="lab_89368653">关闭启动时打开文件管理器？</string>
     <string name="lab_89383c9c">新的 %1$s 容器将使用它</string>
     <string name="lab_8946594d">已选 %1$s 个</string>
     <string name="lab_894660d9">强制关闭后台应用以释放实际内存。不会影响你的游戏或系统。</string>

@@ -1460,14 +1460,34 @@ private fun TopLevelFields(
         }
         Spacer(Modifier.height(8.dp))
 
-        // Open wfm.exe when the container starts without a game (default OFF).
+        // Open wfm.exe when the container starts without a game (default ON). Turning it off asks first:
+        // older Wine versions end the session when nothing is left running on the desktop.
+        var showFileManagerOffWarning by remember { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Switch(
                 checked = viewModel.openFileManager,
-                onCheckedChange = { viewModel.openFileManager = it }
+                onCheckedChange = { if (it) viewModel.openFileManager = true else showFileManagerOffWarning = true }
             )
             Spacer(Modifier.width(8.dp))
             Text("Open the file manager at start")
+        }
+        if (showFileManagerOffWarning) {
+            OutlinedAlertDialog(
+                onDismissRequest = { showFileManagerOffWarning = false },
+                title = { Text("Turn off the file manager at start?") },
+                text = {
+                    Text(
+                        "Older Wine versions can close straight away when the container starts without a game " +
+                        "and the file manager is off. Turn it back on if a container closes at start."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = { viewModel.openFileManager = false; showFileManagerOffWarning = false }) {
+                        Text("Turn off anyway")
+                    }
+                },
+                dismissButton = { TextButton(onClick = { showFileManagerOffWarning = false }) { Text("Cancel") } }
+            )
         }
         Spacer(Modifier.height(8.dp))
 

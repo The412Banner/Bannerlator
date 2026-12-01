@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU 거버너 및 주파수 고정, 메모리 확보, 온도 감시(Classic 설정 › 성능), 프레임 생성용 Lossless.dll 가져오기.</string>
     <string name="lab_01127ccf">또는 %1$s× 선택</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s GB</string>
+    <string name="lab_011d868d">그래도 끄기</string>
     <string name="lab_01286421">사용자 이름</string>
     <string name="lab_012f7524">켜짐, 하지만 이 화면은 HDR10을 지원하지 않아 Android가 화면을 톤 매핑합니다. 게임은 닫힐 때까지 제공받은 HDR을 유지합니다.</string>
     <string name="lab_0134b985">DX 래퍼 설정</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">위의 전원, GPU, 루트 스위치를 이 게임용으로 한 번에 설정합니다. 프로필 자체는 저장되지 않습니다.</string>
     <string name="lab_1f93cd32">배터리</string>
     <string name="lab_1fa2be88">프레임 페이싱이 안정되고 기기 발열이 줄어듭니다. 제한값은 게임 중 사이드 메뉴에서 설정합니다.</string>
+    <string name="lab_1fb462fe">게임 없이 컨테이너를 시작하고 파일 관리자가 꺼져 있으면 이전 버전의 Wine은 바로 종료될 수 있습니다. 시작 시 컨테이너가 닫히면 다시 켜세요.</string>
     <string name="lab_1fb686b0">클라이언트에서 실행한 게임. 모든 코어를 선택하면 Android가 작업을 알아서 배치합니다.</string>
     <string name="lab_1fccd93f">자동은 작은 버퍼로 시작해 잡음이 감지될 때만 버퍼를 늘립니다. 아래에서 세부 조정할 수 있습니다.</string>
     <string name="lab_1fce7b6a">모두 선택</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">#RRGGBB 형식의 색상 (예: #1E88E5)</string>
     <string name="lab_8907b290">파일 찾아보기</string>
     <string name="lab_892b7b55">와이드 커버</string>
+    <string name="lab_89368653">시작 시 파일 관리자를 끌까요?</string>
     <string name="lab_89383c9c">새 %1$s 컨테이너가 이것을 사용합니다</string>
     <string name="lab_8946594d">%1$s개 선택됨</string>
     <string name="lab_894660d9">백그라운드 앱을 강제 종료해 실제 메모리를 확보합니다. 게임이나 시스템은 건드리지 않습니다.</string>

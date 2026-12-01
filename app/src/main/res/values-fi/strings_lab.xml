@@ -19,6 +19,7 @@
     <string name="lab_00ef3163">CPU-säädin ja taajuuslukitukset, vapaa muisti, lämpövahti (Classicin Asetukset › Suorituskyky) ja Lossless.dll-tiedoston tuonti ruutugenerointia varten.</string>
     <string name="lab_01127ccf">tai valitse %1$s×</string>
     <string name="lab_0117ff17">RAM %1$s / %2$s Gt</string>
+    <string name="lab_011d868d">Poista käytöstä silti</string>
     <string name="lab_01286421">Käyttäjänimi</string>
     <string name="lab_012f7524">Päällä, mutta tällä näytöllä ei ole HDR10:tä: Android sävykartoittaa kuvan sille. Peli pitää sille tarjotun HDR:n, kunnes se suljetaan.</string>
     <string name="lab_0134b985">DX-wrapperin asetukset</string>
@@ -457,6 +458,7 @@
     <string name="lab_1f89987a">Asettaa yllä olevat virta-, GPU- ja root-kytkimet tälle pelille kerralla. Itse profiilia ei säilytetä.</string>
     <string name="lab_1f93cd32">Akku</string>
     <string name="lab_1fa2be88">Tasaisempi ruutujen tahdistus ja viileämpi laite. Aseta raja pelin aikana sivuvalikosta.</string>
+    <string name="lab_1fb462fe">Vanhemmat Wine-versiot voivat sulkeutua heti, kun kontti käynnistyy ilman peliä ja tiedostonhallinta on pois käytöstä. Ota se uudelleen käyttöön, jos kontti sulkeutuu käynnistyksessä.</string>
     <string name="lab_1fb686b0">Asiakasohjelmasta käynnistetyt pelit. Kaikki ytimet -valinta antaa Androidin jakaa työn itse.</string>
     <string name="lab_1fccd93f">Auto aloittaa pienestä ja kasvattaa puskuria vain, jos se kuulee rätinää. Hienosäädä alla.</string>
     <string name="lab_1fce7b6a">Valitse kaikki</string>
@@ -1940,6 +1942,7 @@
     <string name="lab_88f8aeb8">Väri muodossa #RRGGBB, esim. #1E88E5</string>
     <string name="lab_8907b290">Selaa tiedostoja</string>
     <string name="lab_892b7b55">Leveä kansikuva</string>
+    <string name="lab_89368653">Poistetaanko tiedostonhallinta käytöstä käynnistettäessä?</string>
     <string name="lab_89383c9c">Uudet %1$s-kontit käyttävät sitä</string>
     <string name="lab_8946594d">%1$s valittu</string>
     <string name="lab_894660d9">Pakkosulkee taustasovellukset vapauttaakseen todellista muistia. Ei koske peliisi eikä järjestelmään.</string>

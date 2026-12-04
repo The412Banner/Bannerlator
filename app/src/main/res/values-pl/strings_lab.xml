@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: szybki</string>
     <string name="lab_04e55ba9">Wybierz obraz: %1$s</string>
     <string name="lab_04e68e47">Wyłączone, ale tych klatek nie można tu poddać mapowaniu tonów: pozostają w HDR.</string>
+    <string name="lab_04e80ce4">ma ekran tworzenia skrótu</string>
     <string name="lab_04fc2b5b">Obraz</string>
     <string name="lab_052396d7">DirectAudio jest eksperymentalne</string>
     <string name="lab_0526e39f">L1 / R1 zmieniają stronę, X przełącza między szybkim menu a menu gry, B zamyka.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Panele nad grafiką</string>
     <string name="lab_3760451e">Uruchamiaj w trybie Big Picture</string>
     <string name="lab_37704085">Brak zainstalowanego Box64EC. Użyj Pobierz więcej, aby go pobrać.</string>
+    <string name="lab_3775a36f">Utwórz skrót…</string>
     <string name="lab_3776c976">Renderowanie natywne</string>
     <string name="lab_377702f6">Dotyk</string>
     <string name="lab_3792e798">Co zmienia aktualizacja: odświeżane są do nowej wersji tylko własne pliki Wine w kontenerze. DXVK, FEX/Box64 i wszystko, co zainstalowała gra, pozostaje bez zmian; Wine kończy własną aktualizację prefiksu przy następnym uruchomieniu.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / obszar bezpieczny</string>
     <string name="lab_40228d33">Tylko gdy gra uruchamia się przez Steam bez interfejsu</string>
     <string name="lab_402660bb">Przesuń palec na element sterowania, aby go nacisnąć — łącz przyciski i obracaj krzyżak bez odrywania palca.</string>
+    <string name="lab_4034e1d1">Otwiera własny ekran skrótów aplikacji</string>
     <string name="lab_403b0762">Wejście kontrolera</string>
     <string name="lab_403ef6d9">↺ Przywróć wszystkie nadpisania gier do globalnych</string>
     <string name="lab_404d7b9e">Pełny</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Nazwa kontenera</string>
     <string name="lab_6058f9ec">Generowanie klatek (AI)</string>
     <string name="lab_60593979">Wymuszenie Mouse Warp</string>
+    <string name="lab_60686af8">Skróty</string>
     <string name="lab_60956808">Wczytywanie konfiguracji…</string>
     <string name="lab_60a2b36e">Sprawia, że gry DirectX widzą inną kartę graficzną. Urządzenie zachowuje prawdziwą.</string>
     <string name="lab_60ab0718">Intensywność wibracji</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Synchronizuj ze Steam Cloud przy uruchomieniach przez Goldberg</string>
     <string name="lab_915c9049">Resetuj</string>
     <string name="lab_9189dfa0">Na karcie SD</string>
+    <string name="lab_91cb7b09">Skrótów, które aplikacje tworzą dla pojedynczych gier na ekranie głównym, Android nie może wyświetlić na liście.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Automatycznie wysyłaj do chmury GOG przy wyjściu</string>
     <string name="lab_91e64d33">Utrzymuje stały zegar, aby SoC nie skakał i nie dławił się. Root nie jest wymagany.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">Sterownik Turnip lub Adreno wczytywany przez wrapper. Więcej zaimportujesz w Zawartość › Sterowniki GPU.</string>
     <string name="lab_d75853d2">Obecnie: </string>
     <string name="lab_d77fdf4c">Szukaj w tym folderze</string>
+    <string name="lab_d78e5dca">Skrót</string>
     <string name="lab_d7c10300">Ostatnia awaria / przyczyny zakończenia</string>
     <string name="lab_d7de2b01">Zwiększaj automatycznie tylko przy trzaskach</string>
     <string name="lab_d7de8377">Wypełnij → natywna</string>

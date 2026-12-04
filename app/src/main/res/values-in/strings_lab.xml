@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Cepat</string>
     <string name="lab_04e55ba9">Pilih gambar: %1$s</string>
     <string name="lab_04e68e47">Nonaktif, tetapi frame ini tidak bisa di-tone-map di sini: tetap HDR.</string>
+    <string name="lab_04e80ce4">punya layar untuk membuat pintasan</string>
     <string name="lab_04fc2b5b">Gambar</string>
     <string name="lab_052396d7">DirectAudio masih eksperimental</string>
     <string name="lab_0526e39f">L1 / R1 ganti halaman, X menukar menu cepat dan menu game, B menutup.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Panel di atas gambar</string>
     <string name="lab_3760451e">Mulai dalam Big Picture</string>
     <string name="lab_37704085">Box64EC belum terinstal. Gunakan Dapatkan lagi untuk mengunduhnya.</string>
+    <string name="lab_3775a36f">Buat pintasan…</string>
     <string name="lab_3776c976">Rendering native</string>
     <string name="lab_377702f6">Sentuhan</string>
     <string name="lab_3792e798">Yang diubah pembaruan: hanya file Wine sendiri di dalam container yang diperbarui ke versi baru. DXVK, FEX/Box64, dan apa pun yang diinstal game dibiarkan apa adanya; Wine menyelesaikan pembaruan prefix-nya sendiri pada peluncuran berikutnya.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / area aman</string>
     <string name="lab_40228d33">Hanya saat game diluncurkan melalui Headless Steam</string>
     <string name="lab_402660bb">Geser jari ke kontrol untuk menekannya — sambungkan tombol dan putar d-pad tanpa mengangkat jari.</string>
+    <string name="lab_4034e1d1">Membuka layar pintasan milik aplikasi</string>
     <string name="lab_403b0762">Input pengontrol</string>
     <string name="lab_403ef6d9">↺ Setel ulang semua override game ke global</string>
     <string name="lab_404d7b9e">Penuh</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Nama container</string>
     <string name="lab_6058f9ec">Frame Generation (AI)</string>
     <string name="lab_60593979">Timpa Mouse Warp</string>
+    <string name="lab_60686af8">Pintasan</string>
     <string name="lab_60956808">Memuat konfigurasi…</string>
     <string name="lab_60a2b36e">Membuat game DirectX melihat kartu grafis lain. Perangkat mempertahankan yang asli.</string>
     <string name="lab_60ab0718">Intensitas getaran</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Sinkronkan dengan Steam Cloud saat peluncuran Goldberg</string>
     <string name="lab_915c9049">Setel ulang</string>
     <string name="lab_9189dfa0">Di kartu SD</string>
+    <string name="lab_91cb7b09">Pintasan yang dibuat aplikasi untuk satu game di layar utama tidak bisa didaftar oleh Android.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Unggah otomatis ke cloud GOG saat keluar</string>
     <string name="lab_91e64d33">Menjaga clock tetap stabil agar SoC tidak melonjak lalu throttle. Tidak perlu root.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">Driver Turnip atau Adreno yang dimuat wrapper. Impor lagi di Konten › Driver GPU.</string>
     <string name="lab_d75853d2">Saat ini: </string>
     <string name="lab_d77fdf4c">Cari di folder ini</string>
+    <string name="lab_d78e5dca">Pintasan</string>
     <string name="lab_d7c10300">Crash terakhir / alasan keluar</string>
     <string name="lab_d7de2b01">Membesar otomatis hanya jika terdengar suara pecah</string>
     <string name="lab_d7de8377">Isi → native</string>

@@ -1,5 +1,6 @@
 package com.winlator.star.ui.simple
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.InsertDriveFile
@@ -25,6 +27,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -48,9 +51,14 @@ import com.winlator.star.core.GameFolderScanner
 import com.winlator.star.store.SteamSdInstall
 import com.winlator.star.store.SteamStoreSearch
 import com.winlator.star.store.WindowsSteamClient
+import com.winlator.star.ui.screens.AndroidPickerTab
+import com.winlator.star.ui.screens.PickerItem
 import com.winlator.star.ui.screens.SteamResultThumbnail
+import com.winlator.star.ui.screens.displayName
+import com.winlator.star.ui.screens.loadIcon
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
 // Lab's versions of the "Add games" popups (GameActionsHost, AndroidGamePicker): the same state and handlers as the stock
@@ -395,55 +403,59 @@ private fun LabChoiceChip(text: String, selected: Boolean, enabled: Boolean, onC
     ) { Text(text, color = if (selected) SimpleStrong else SimpleInk, fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1) }
 }
 
-/** An installed app's icon (read off the main thread), its first letter until it is there. */
+/** An item's icon (read off the main thread), its first letter until it is there. */
 @Composable
-private fun LabAppIcon(app: AndroidGames.InstalledApp) {
+private fun LabPickIcon(item: PickerItem) {
     val context = LocalContext.current
     val iconPx = with(LocalDensity.current) { 40.dp.roundToPx() }
-    val icon by produceState<android.graphics.Bitmap?>(null, app.packageName) {
-        value = withContext(Dispatchers.IO) { AndroidGames.iconBitmap(context.applicationContext, app.packageName, iconPx) }
+    val icon by produceState<Bitmap?>(null, item.key) {
+        value = withContext(Dispatchers.IO) { item.loadIcon(context.applicationContext, iconPx) }
     }
     Box(Modifier.size(40.dp).clip(SimpleShape), contentAlignment = Alignment.Center) {
         val bmp = icon
         if (bmp != null) Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize().background(SimpleCard), contentAlignment = Alignment.Center) {
-            Text(app.label.take(1).uppercase(), color = SimpleMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Text(item.displayName().take(1).uppercase(), color = SimpleMuted, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
 }
 
 /**
- * "Add Android game": search, Games / All apps, the apps as tick rows with their icon, Add N / Cancel. [loading] while
- * the installed apps are read; [adding] while the entries are written. [countLine] is the count under the title.
+ * "Add Android game": search, the tabs (Games, All apps, Shortcuts), the rows as tick rows with their icon (an app's shortcuts
+ * and the create-shortcut screen open a list instead, with Back in the buttons), Add N / Cancel. [loading] while the installed
+ * apps are read; [adding] while the entries are written. [countLine] is the count under the title.
  */
 @Composable
 internal fun LabAndroidGamePickerDialog(
     loading: Boolean,
     countLine: String,
-    shown: List<AndroidGames.InstalledApp>,
+    tab: AndroidPickerTab,
+    onTabChange: (AndroidPickerTab) -> Unit,
+    opened: AndroidGames.ShortcutApp?,
+    onBack: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
-    gamesOnly: Boolean,
-    onGamesOnlyChange: (Boolean) -> Unit,
-    selected: Set<String>,
-    alreadyAdded: Set<String>,
+    rows: List<PickerItem>,
+    isChecked: (PickerItem) -> Boolean,
+    isAdded: (PickerItem) -> Boolean,
+    onItemClick: (PickerItem) -> Unit,
     adding: Boolean,
     chosenCount: Int,
-    onToggle: (AndroidGames.InstalledApp) -> Unit,
     onAdd: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val first = remember { androidx.compose.ui.focus.FocusRequester() }
-    val firstApp = shown.firstOrNull { it.packageName !in alreadyAdded }
+    val firstRow = rows.firstOrNull { !isAdded(it) }
     LabActionDialog(
-        title = L("Add Android game"),
+        title = opened?.label ?: L("Add Android game"),
         subtitle = if (loading) L("Reading installed apps…") else countLine,
         onDismiss = onDismiss,
         dismissible = !adding,
         wide = true,
         scroll = false,
         buttons = {
-            LabActionButton(L("Cancel"), enabled = !adding, onClick = onDismiss)
+            if (opened != null) LabActionButton(L("Back"), enabled = !adding, onClick = onBack)
+            else LabActionButton(L("Cancel"), enabled = !adding, onClick = onDismiss)
             LabActionButton(
                 when {
                     adding -> L("Adding…")
@@ -458,34 +470,62 @@ internal fun LabAndroidGamePickerDialog(
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LabActionField(query, onQueryChange, placeholder = L("Search installed apps"), modifier = Modifier.weight(1f), onClear = { onQueryChange("") })
-            LabChoiceChip(L("Games"), selected = gamesOnly, enabled = !adding) { onGamesOnlyChange(true) }
-            LabChoiceChip(L("All apps"), selected = !gamesOnly, enabled = !adding) { onGamesOnlyChange(false) }
+            LabChoiceChip(L("Games"), selected = tab == AndroidPickerTab.GAMES, enabled = !adding) { onTabChange(AndroidPickerTab.GAMES) }
+            LabChoiceChip(L("All apps"), selected = tab == AndroidPickerTab.ALL, enabled = !adding) { onTabChange(AndroidPickerTab.ALL) }
+            LabChoiceChip(L("Shortcuts"), selected = tab == AndroidPickerTab.SHORTCUTS, enabled = !adding) { onTabChange(AndroidPickerTab.SHORTCUTS) }
         }
         when {
             loading -> LabProgressLine(L("Reading installed apps…"))
             adding -> LabProgressLine(L("Adding %1\$s…", labCount(chosenCount, "1 game", "%1\$s games")), detail = L("Writing the shortcuts"))
             else -> {
-                if (shown.isEmpty() && gamesOnly && query.isBlank()) LabActionText(L("Some games don't tell Android they are games — try All apps."), small = true)
+                if (tab == AndroidPickerTab.GAMES && rows.isEmpty() && query.isBlank()) LabActionText(L("Some games don't tell Android they are games — try All apps."), small = true)
+                if (tab == AndroidPickerTab.SHORTCUTS && opened == null) LabActionText(L("Shortcuts that apps make for single games on the home screen can't be listed by Android."), small = true)
                 LazyColumn(modifier = Modifier.weight(1f, fill = false).heightIn(min = 0.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(shown, key = { it.packageName }) { app ->
-                        val added = app.packageName in alreadyAdded
-                        LabActionRow(
-                            app.label,
-                            subtitle = if (added) L("Already added") else app.packageName,
-                            box = added || app.packageName in selected,
-                            enabled = !added,
-                            requester = if (app === firstApp) first else null,
-                            leading = { LabAppIcon(app) },
-                        ) { onToggle(app) }
+                    items(rows, key = { it.key }) { item ->
+                        val added = isAdded(item)
+                        val requester = if (item == firstRow) first else null
+                        when (item) {
+                            is PickerItem.App -> LabActionRow(
+                                item.app.label,
+                                subtitle = if (added) L("Already added") else item.app.packageName,
+                                box = added || isChecked(item),
+                                enabled = !added,
+                                requester = requester,
+                                leading = { LabPickIcon(item) },
+                            ) { onItemClick(item) }
+                            is PickerItem.ShortcutApp -> LabActionRow(
+                                item.app.label,
+                                subtitle = listOfNotNull(
+                                    item.app.shortcuts.takeIf { it.isNotEmpty() }?.let { labCount(it.size, "1 shortcut", "%1\$s shortcuts") },
+                                    item.app.createActivities.takeIf { it.isNotEmpty() }?.let { L("has a create-shortcut screen") },
+                                ).joinToString(" · "),
+                                icon = Icons.Filled.ChevronRight,
+                                leading = { LabPickIcon(item) },
+                            ) { onItemClick(item) }
+                            is PickerItem.Pick -> LabActionRow(
+                                item.pick.label,
+                                subtitle = if (added) L("Already added") else L("Shortcut"),
+                                box = added || isChecked(item),
+                                enabled = !added,
+                                requester = requester,
+                                leading = { LabPickIcon(item) },
+                            ) { onItemClick(item) }
+                            is PickerItem.Create -> LabActionRow(
+                                item.ownLabel ?: L("Create a shortcut…"),
+                                subtitle = L("Opens the app's own shortcut screen"),
+                                icon = Icons.Filled.ChevronRight,
+                                leading = { LabPickIcon(item) },
+                            ) { onItemClick(item) }
+                        }
                     }
                 }
             }
         }
     }
-    // The first app once the list is there (the search field would open the keyboard).
-    androidx.compose.runtime.LaunchedEffect(loading, firstApp?.packageName) {
-        if (loading || firstApp == null) return@LaunchedEffect
-        kotlinx.coroutines.delay(120)
+    // The first row not yet added once the list is there (the search field would open the keyboard).
+    LaunchedEffect(loading, firstRow?.key) {
+        if (loading || firstRow == null) return@LaunchedEffect
+        delay(120)
         runCatching { first.requestFocus() }
     }
 }

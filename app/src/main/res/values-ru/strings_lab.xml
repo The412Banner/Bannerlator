@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: быстрый</string>
     <string name="lab_04e55ba9">Выберите изображение: %1$s</string>
     <string name="lab_04e68e47">Выключено, но эти кадры здесь нельзя тонально отобразить: они остаются HDR.</string>
+    <string name="lab_04e80ce4">есть экран создания ярлыка</string>
     <string name="lab_04fc2b5b">Изображение</string>
     <string name="lab_052396d7">DirectAudio — экспериментальная функция</string>
     <string name="lab_0526e39f">L1 / R1 — смена страницы, X — переключение между быстрым меню и меню игры, B — закрыть.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Панели поверх арта</string>
     <string name="lab_3760451e">Запускать в Big Picture</string>
     <string name="lab_37704085">Box64EC не установлен. Скачайте его через «Получить ещё».</string>
+    <string name="lab_3775a36f">Создать ярлык…</string>
     <string name="lab_3776c976">Нативный рендеринг</string>
     <string name="lab_377702f6">Сенсорный ввод</string>
     <string name="lab_3792e798">Что меняет обновление: только собственные файлы Wine внутри контейнера обновляются до новой версии. DXVK, FEX/Box64 и всё, что установила игра, остаются как есть; Wine завершит обновление своего префикса при следующем запуске.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Оверскан / безопасная зона</string>
     <string name="lab_40228d33">Только когда игра запускается через Steam без интерфейса</string>
     <string name="lab_402660bb">Проведите пальцем на элемент управления, чтобы нажать его, — нажимайте кнопки подряд и катайте крестовину, не отрывая пальца.</string>
+    <string name="lab_4034e1d1">Открывает собственный экран ярлыков приложения</string>
     <string name="lab_403b0762">Ввод с контроллера</string>
     <string name="lab_403ef6d9">↺ Сбросить все переопределения игр на глобальные</string>
     <string name="lab_404d7b9e">Полный</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Имя контейнера</string>
     <string name="lab_6058f9ec">Генерация кадров (ИИ)</string>
     <string name="lab_60593979">Переопределение варпа мыши</string>
+    <string name="lab_60686af8">Ярлыки</string>
     <string name="lab_60956808">Загрузка конфигураций…</string>
     <string name="lab_60a2b36e">Заставляет игры на DirectX видеть другую видеокарту. «Устройство» оставляет настоящую.</string>
     <string name="lab_60ab0718">Интенсивность вибрации</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Синхронизировать со Steam Cloud при запусках через Goldberg</string>
     <string name="lab_915c9049">Сбросить</string>
     <string name="lab_9189dfa0">На SD-карте</string>
+    <string name="lab_91cb7b09">Ярлыки, которые приложения создают для отдельных игр на главном экране, Android не может показать списком.</string>
     <string name="lab_91d1835c">Профиль: %1$s</string>
     <string name="lab_91d46515">Автовыгрузка в облако GOG при выходе</string>
     <string name="lab_91e64d33">Держит стабильную частоту, чтобы SoC не разгонялся рывками и не троттлил. Root не нужен.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">Драйвер Turnip или Adreno, который загружает обёртка. Импортировать другие можно в Контент › Драйверы GPU.</string>
     <string name="lab_d75853d2">Сейчас: </string>
     <string name="lab_d77fdf4c">Искать в этой папке</string>
+    <string name="lab_d78e5dca">Ярлык</string>
     <string name="lab_d7c10300">Последний сбой / причины завершения</string>
     <string name="lab_d7de2b01">Увеличивать автоматически только при треске</string>
     <string name="lab_d7de8377">Заполнение → нативное</string>

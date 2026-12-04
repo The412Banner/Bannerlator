@@ -14,6 +14,10 @@ object AndroidGameEntry {
     const val EXTRA_PACKAGE = "androidPackage"
     /** The launcher activity seen when the game was added; only a fallback for the launch. */
     const val EXTRA_ACTIVITY = "androidActivity"
+    /** A shortcut entry's intent as a URI (Intent.toUri). Absent on a whole-app entry. */
+    const val EXTRA_INTENT = "androidIntent"
+    /** A static shortcut's id inside its app. Absent on a whole-app entry or a "create shortcut" one. */
+    const val EXTRA_SHORTCUT_ID = "androidShortcutId"
 
     /**
      * Exec is never run. It keeps the "wine " prefix every shortcut has because Shortcut cuts its
@@ -34,11 +38,21 @@ object AndroidGameEntry {
      * container's icon dir (the Games card reads `Icon=`, not the cover art). `eos=0` is written up
      * front so the EOS badge's background folder walk never runs on a path that isn't a folder.
      * [addedAt] (epoch millis, 0 = not stamped) puts the game first in the recent order.
+     * [intentUri] and [shortcutId] are set only for an app's shortcut: the intent it starts, and the
+     * static shortcut's id (null for a shortcut made by a "create shortcut" screen).
      */
-    fun desktopEntry(name: String, pkg: String, activity: String?, iconName: String?, addedAt: Long = 0L): String =
+    fun desktopEntry(
+        name: String,
+        pkg: String,
+        activity: String?,
+        iconName: String?,
+        addedAt: Long = 0L,
+        intentUri: String? = null,
+        shortcutId: String? = null,
+    ): String =
         buildString {
             append("[Desktop Entry]\n")
-            append("Name=").append(name).append('\n')
+            append("Name=").append(oneLine(name)).append('\n')
             if (!iconName.isNullOrEmpty()) append("Icon=").append(iconName).append('\n')
             append("Exec=").append(EXEC_PREFIX).append(pkg).append('\n')
             append("Type=Application\n")
@@ -47,10 +61,23 @@ object AndroidGameEntry {
             append("[Extra Data]\n")
             append("storeSource=").append(STORE_SOURCE).append('\n')
             append(EXTRA_PACKAGE).append('=').append(pkg).append('\n')
-            if (!activity.isNullOrEmpty()) append(EXTRA_ACTIVITY).append('=').append(activity).append('\n')
+            if (!activity.isNullOrEmpty()) append(EXTRA_ACTIVITY).append('=').append(oneLine(activity)).append('\n')
+            if (!intentUri.isNullOrEmpty()) append(EXTRA_INTENT).append('=').append(oneLine(intentUri)).append('\n')
+            if (!shortcutId.isNullOrEmpty()) append(EXTRA_SHORTCUT_ID).append('=').append(oneLine(shortcutId)).append('\n')
             append("eos=0\n")
             if (addedAt > 0L) append(ShortcutOrder.addedAtLine(addedAt))
         }
+
+    /** A value kept on one line: a line break would cut it short in the file. */
+    private fun oneLine(value: String): String = value.replace('\n', ' ').replace('\r', ' ')
+
+    /**
+     * The key that tells one app shortcut from another, and from the whole app: the static shortcut's
+     * id when it has one, else the intent it starts (a "create shortcut" screen has no id). Keyed by
+     * the package too, so two apps' shortcut ids never clash.
+     */
+    fun shortcutKey(pkg: String, shortcutId: String?, intentUri: String?): String =
+        if (!shortcutId.isNullOrEmpty()) "$pkg|id|$shortcutId" else "$pkg|uri|${intentUri.orEmpty()}"
 
     /** The `Icon=` name of an entry's [Desktop Entry] section, or null when it has none. */
     fun iconOf(desktopText: String): String? = valueOf(desktopText, "Desktop Entry", "Icon")

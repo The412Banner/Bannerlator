@@ -36,8 +36,10 @@ import com.winlator.star.container.Shortcut
 import com.winlator.star.core.MoveGameToContainer
 import com.winlator.star.store.SteamStoreSearch
 import com.winlator.star.ui.simple.ArtChoice
+import com.winlator.star.ui.simple.K_COVER_PICK
 import com.winlator.star.ui.simple.LabArt
 import com.winlator.star.ui.simple.keepFile
+import com.winlator.star.ui.simple.labPickCover
 import com.winlator.star.ui.simple.sgdbChoices
 import com.winlator.star.ui.simple.steamChoices
 import kotlinx.coroutines.Dispatchers
@@ -84,21 +86,6 @@ private fun imageBrowserMenu(xmb: XmbScope, title: String, onPick: (File) -> Uni
     return xmbFileBrowserMenu(xmb, title, start, roots, { it.extension.lowercase() in imageExt }, onPick)
 }
 
-/**
- * "Add your own cover": the picked image becomes the game's cover everywhere (CustomCover cuts it to the
- * 2:3 cover shape and writes both the full cover and the XMB icon). A bad pick leaves the browser open.
- */
-private fun coverPickerMenu(xmb: XmbScope, s: Shortcut): XmbMenu {
-    val ctx = xmb.context
-    return imageBrowserMenu(xmb, ctx.getString(R.string.xmb_cover_browser_title)) { f ->
-        xmb.scope.launch {
-            val ok = withContext(Dispatchers.IO) { CustomCover.apply(s, f) != null }
-            xmb.toast(ctx.getString(if (ok) R.string.xmb_cover_applied else R.string.xmb_cover_unreadable))
-            if (ok) { xmb.pop(); xmb.saved(); xmb.refresh(); xmb.reloadGames() }
-        }
-    }
-}
-
 /** "Remove your cover": the cover the game had before comes back (CustomCover.remove). */
 private fun removeCustomCover(xmb: XmbScope, s: Shortcut) {
     val ctx = xmb.context
@@ -118,9 +105,9 @@ private fun artSource(context: Context, v: String): String = when {
 }
 
 /**
- * One art picker: the art slot it writes ("bg" for the background, "wide" for the wide cover) and the few words that
- * differ between the two rows. The lookups, the thumbnails, the file browser and the reset are the same for both, so
- * the picker itself is written once.
+ * One art picker: the art slot it uses ("bg" for the background, "wide" for the wide cover, "cover" for the cover) and
+ * the few words that differ between the rows. The lookups, the thumbnails, the file browser and the reset are the same
+ * for all of them, so the picker itself is written once.
  */
 private class XmbArtPicker(
     val slot: String,
@@ -130,7 +117,20 @@ private class XmbArtPicker(
     val loading: String,
     val automatic: String,
     val browserTitle: String,
+    /** The portrait cover: a pick is cut to the cover shape and becomes the game's cover (no "automatic" row). */
+    val cover: Boolean = false,
 )
+
+/** The portrait cover ("Add your own cover"), with the same Steam and SteamGridDB choices as the rows below it. */
+private fun coverArt(context: Context) = XmbArtPicker(
+    slot = "cover", icon = Icons.Filled.Image, title = "Cover",
+    inUse = "Cover in use", loading = "Looking for covers…", automatic = "",
+    browserTitle = context.getString(R.string.xmb_cover_browser_title), cover = true,
+)
+
+/** The cover a game has as the user's own pick (the same record Lab's Cover row reads), or null. */
+private fun userCoverPick(s: Shortcut): String? =
+    s.getExtra(K_COVER_PICK, "").takeIf { CustomCover.isCustom(s) && it.isNotBlank() }
 
 /** The wide hero the Home screen draws behind the game, in the slot Lab's Background uses. */
 private fun backgroundArt(context: Context) = XmbArtPicker(
@@ -149,10 +149,11 @@ private fun wideCoverArt(context: Context) = XmbArtPicker(
 )
 
 /**
- * "Add your own background" and "Add your own wide cover": the art the Home screen draws for this game — Steam's for
- * the linked app, SteamGridDB's, or a picture from storage — saved in the slot [picker] names, the same slots Lab's
- * Background and Wide cover write, so both show it. The pick is a URL or a copy in the app's own art folder
- * ([keepFile]), never a path that could move.
+ * "Add your own cover", "Add your own background" and "Add your own wide cover": the art the Home screen draws for this
+ * game — Steam's for the linked app, SteamGridDB's, or a picture from storage. A background or wide cover is saved in
+ * the slot [picker] names, the same slots Lab's Background and Wide cover write, so both show it; the pick is a URL or
+ * a copy in the app's own art folder ([keepFile]), never a path that could move. A cover is cut to the cover shape
+ * and written by [labPickCover] instead, as Lab's Cover does.
  */
 private fun artPickerMenu(xmb: XmbScope, s: Shortcut, picker: XmbArtPicker): XmbMenu {
     val ctx = xmb.context
@@ -177,32 +178,61 @@ private fun artPickerMenu(xmb: XmbScope, s: Shortcut, picker: XmbArtPicker): Xmb
         }
     }
 
-    /** Saves [value] (null = automatic) and goes back to Game Details, which reads the new value. */
-    fun save(value: String?) {
-        LabArt.putGame(s, LabArt.slotKey(slot), value)
+    /** Closes the picker and re-reads the game: the art behind the XMB is drawn from the game's extra data. */
+    fun done() {
         me.close(xmb)
         // The list is re-read from the file, as the cover rows do: the art behind the XMB is drawn from the game's
         // extra data as the list holds it (LabArt.tick then drops the art it had memoised for this game).
         xmb.saved(); xmb.refresh(); xmb.reloadGames()
     }
 
+    /**
+     * Writes a cover from [path] as Lab's Cover does, in the background, with "Saving…" shown meanwhile. Toasts the
+     * result; on success runs [beforeDone] (the browser's pop) and closes the picker. A bad file stays on screen.
+     */
+    fun writeCover(path: String, beforeDone: () -> Unit = {}) {
+        saving = true
+        xmb.scope.launch {
+            val ok = withContext(Dispatchers.IO) { labPickCover(ctx, s, path) }
+            saving = false
+            xmb.toast(ctx.getString(if (ok) R.string.xmb_cover_applied else R.string.xmb_cover_unreadable))
+            if (ok) { beforeDone(); done() }
+        }
+    }
+
+    /** Saves [value] (null = automatic) and goes back to Game Details, which reads the new value. */
+    fun save(value: String?) {
+        if (picker.cover) {
+            // A web pick becomes the cover: downloaded and cut to the cover shape, as Lab's Cover does. A bad one stays here.
+            if (value == null || saving) return
+            writeCover(value)
+            return
+        }
+        LabArt.putGame(s, LabArt.slotKey(slot), value)
+        done()
+    }
+
     fun pickFile() {
         if (saving) return
         xmb.push(imageBrowserMenu(xmb, picker.browserTitle) { f ->
             if (!saving) {
-                saving = true
-                // The browser collapses to its one remaining column: closing it now is exact, and the copy runs with the
-                // picker (and its "Saving…") back on top.
-                xmb.pop()
-                xmb.scope.launch {
-                    val kept = withContext(Dispatchers.IO) { keepFile(ctx, f.path, s, slot) }
-                    saving = false
-                    if (kept == null) {
-                        xmb.toast(ctx.getString(R.string.xmb_backdrop_failed))
-                    } else {
-                        LabArt.putGame(s, LabArt.slotKey(slot), kept)
-                        me.close(xmb)
-                        xmb.saved(); xmb.refresh(); xmb.reloadGames()
+                if (picker.cover) {
+                    // The browser stays open until the cover is written, so a bad pick leaves it there to try again.
+                    writeCover(f.path) { xmb.pop() }
+                } else {
+                    saving = true
+                    // The browser collapses to its one remaining column: closing it now is exact, and the copy runs with the
+                    // picker (and its "Saving…") back on top.
+                    xmb.pop()
+                    xmb.scope.launch {
+                        val kept = withContext(Dispatchers.IO) { keepFile(ctx, f.path, s, slot) }
+                        saving = false
+                        if (kept == null) {
+                            xmb.toast(ctx.getString(R.string.xmb_backdrop_failed))
+                        } else {
+                            LabArt.putGame(s, LabArt.slotKey(slot), kept)
+                            done()
+                        }
                     }
                 }
             }
@@ -210,7 +240,7 @@ private fun artPickerMenu(xmb: XmbScope, s: Shortcut, picker: XmbArtPicker): Xmb
     }
 
     return XmbMenu(picker.title, picker.icon, onClose = { me.isOpen = false; job.cancel() }) {
-        val current = LabArt.pick(s, slot)
+        val current = if (picker.cover) userCoverPick(s) else LabArt.pick(s, slot)
         buildList<XmbRow> {
             if (current != null) add(XmbRow.Info("current", picker.inUse, picker.icon, value = artSource(ctx, current)))
             if (loading) add(XmbRow.Info("loading", picker.loading, Icons.Filled.HourglassEmpty))
@@ -230,7 +260,8 @@ private fun artPickerMenu(xmb: XmbScope, s: Shortcut, picker: XmbArtPicker): Xmb
             }
             if (!loading && choices.isEmpty()) add(XmbRow.Info("none", "No Steam or SteamGridDB art found for this game.", Icons.Filled.Info))
             add(XmbRow.Action("file", "Pick from storage…", Icons.Filled.Folder, subtitle = "An image from your device") { pickFile() })
-            add(XmbRow.Action("auto", "Use automatic art", Icons.Filled.Refresh, subtitle = picker.automatic) { save(null) })
+            // A cover's automatic version is the "Remove your cover" row of Game Details, so no row for it here.
+            if (!picker.cover) add(XmbRow.Action("auto", "Use automatic art", Icons.Filled.Refresh, subtitle = picker.automatic) { save(null) })
         }
     }
 }
@@ -257,7 +288,7 @@ internal fun xmbGameDetailsMenu(xmb: XmbScope, s: Shortcut): XmbMenu {
         // The art rows: the cover the user picked, then the wide cover and the background, then the way back from the cover.
         val coverCtx = xmb.context
         rows += XmbRow.Link("coverAdd", coverCtx.getString(R.string.xmb_cover_add), Icons.Filled.Image,
-            subtitle = coverCtx.getString(R.string.xmb_cover_add_hint)) { coverPickerMenu(xmb, s) }
+            subtitle = coverCtx.getString(R.string.xmb_cover_add_hint)) { artPickerMenu(xmb, s, coverArt(coverCtx)) }
         // The wide card the Home screen draws for the game, in its own art slot (the background is its fallback).
         val wide = LabArt.pick(s, "wide")
         rows += XmbRow.Link("wide", coverCtx.getString(R.string.xmb_wide_add), Icons.Filled.ViewCarousel,

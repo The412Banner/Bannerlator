@@ -254,15 +254,15 @@ private fun downloadToCache(context: Context, url: String): File? = runCatching 
     out
 }.getOrNull()
 
-/** The Steam / SteamGridDB picture (its URL) or file the cover was last picked from in Lab, for the chooser's outline and the Artwork row. */
-private const val K_COVER_PICK = "labCoverPick"
+/** The Steam / SteamGridDB picture (its URL) or file the cover was last picked from in Lab or the XMB, for the chooser's outline and the Artwork row. */
+internal const val K_COVER_PICK = "labCoverPick"
 
 /**
  * Makes [src] (a URL or a file) the game's cover the way Classic's "Add your own cover" does (CustomCover): cut to the
  * cover shape, written as the cover and the 64 px icon the XMB and the Classic list draw, and marked as the user's
  * (coverSource=user), so a later Steam link or Scrape keeps it. False when the picture can't be read. BLOCKING.
  */
-private fun labPickCover(context: Context, s: Shortcut, src: String): Boolean {
+internal fun labPickCover(context: Context, s: Shortcut, src: String): Boolean {
     val web = src.startsWith("http")
     val file = if (web) downloadToCache(context, src) ?: return false else File(src)
     val before = s.getExtra(K_COVER_PICK, "").ifBlank { null }

@@ -1055,12 +1055,13 @@ class ShortcutsViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /**
-     * Writes a Games-list entry for each picked Android app into the Android games home
-     * (files/android-games — no container involved, see AndroidGames). Blocking — call from a
-     * background dispatcher.
+     * Writes a Games-list entry for each picked Android app, and for each picked app shortcut, into the
+     * Android games home (files/android-games — no container involved, see AndroidGames). Blocking —
+     * call from a background dispatcher.
      */
     fun addAndroidGames(
         apps: List<AndroidGames.InstalledApp>,
+        shortcuts: List<AndroidGames.ShortcutPick>,
         context: Context,
     ): BulkImportSummary {
         val container = manager.androidGamesContainer
@@ -1069,6 +1070,10 @@ class ShortcutsViewModel(app: Application) : AndroidViewModel(app) {
         for (app in apps) {
             if (AndroidGames.addToShortcuts(context, container, app) != null) added++
             else failures += "${app.label}: couldn't write the shortcut"
+        }
+        for (pick in shortcuts) {
+            if (AndroidGames.addShortcut(context, container, pick) != null) added++
+            else failures += "${pick.label}: couldn't write the shortcut"
         }
         refresh()
         return BulkImportSummary(added, failures.size, failures)

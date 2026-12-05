@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Rápido</string>
     <string name="lab_04e55ba9">Escolher uma imagem: %1$s</string>
     <string name="lab_04e68e47">Desligado, mas estes frames não podem receber mapeamento de tons aqui: continuam em HDR.</string>
+    <string name="lab_04e80ce4">tem um ecrã para criar atalho</string>
     <string name="lab_04fc2b5b">Imagem</string>
     <string name="lab_052396d7">O DirectAudio é experimental</string>
     <string name="lab_0526e39f">L1 / R1 mudam de página, X alterna entre o menu rápido e o menu do jogo, B fecha.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Painéis sobre a arte</string>
     <string name="lab_3760451e">Iniciar no Big Picture</string>
     <string name="lab_37704085">Nenhum Box64EC instalado. Use Obter mais para transferir um.</string>
+    <string name="lab_3775a36f">Criar um atalho…</string>
     <string name="lab_3776c976">Renderização nativa</string>
     <string name="lab_377702f6">Toque</string>
     <string name="lab_3792e798">O que a atualização muda: só os ficheiros do próprio Wine dentro do contentor são atualizados para a nova versão. DXVK, FEX/Box64 e tudo o que um jogo tenha instalado ficam como estão; o Wine conclui a sua própria atualização do prefixo no próximo arranque.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / área segura</string>
     <string name="lab_40228d33">Só quando um jogo arranca através do Steam sem interface</string>
     <string name="lab_402660bb">Deslize um dedo até um controlo para o premir — encadeie botões e role o direcional sem levantar o dedo.</string>
+    <string name="lab_4034e1d1">Abre o ecrã de atalhos próprio da app</string>
     <string name="lab_403b0762">Entrada do comando</string>
     <string name="lab_403ef6d9">↺ Repor todas as substituições de jogos para o global</string>
     <string name="lab_404d7b9e">Completo</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Nome do contentor</string>
     <string name="lab_6058f9ec">Geração de frames (IA)</string>
     <string name="lab_60593979">Substituir warp do rato</string>
+    <string name="lab_60686af8">Atalhos</string>
     <string name="lab_60956808">A carregar configurações…</string>
     <string name="lab_60a2b36e">Faz os jogos DirectX verem outra placa gráfica. Dispositivo mantém a verdadeira.</string>
     <string name="lab_60ab0718">Intensidade de vibração</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Sincronizar com o Steam Cloud nos arranques com Goldberg</string>
     <string name="lab_915c9049">Repor</string>
     <string name="lab_9189dfa0">No cartão SD</string>
+    <string name="lab_91cb7b09">O Android não consegue listar os atalhos que as apps criam para jogos individuais no ecrã inicial.</string>
     <string name="lab_91d1835c">Perfil: %1$s</string>
     <string name="lab_91d46515">Enviar para a nuvem GOG ao sair</string>
     <string name="lab_91e64d33">Mantém uma frequência estável para que o SoC não dispare e depois limite. Não precisa de root.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">O controlador Turnip ou Adreno que o wrapper carrega. Importe mais em Conteúdos › Controladores da GPU.</string>
     <string name="lab_d75853d2">Atualmente: </string>
     <string name="lab_d77fdf4c">Pesquisar nesta pasta</string>
+    <string name="lab_d78e5dca">Atalho</string>
     <string name="lab_d7c10300">Última falha / motivos de saída</string>
     <string name="lab_d7de2b01">Aumentar automaticamente só se ouvir estalidos</string>
     <string name="lab_d7de8377">Preencher → nativo</string>

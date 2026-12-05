@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: เร็ว</string>
     <string name="lab_04e55ba9">เลือกรูปภาพ: %1$s</string>
     <string name="lab_04e68e47">ปิด แต่เฟรมเหล่านี้ทำโทนแมปที่นี่ไม่ได้: ยังคงเป็น HDR</string>
+    <string name="lab_04e80ce4">มีหน้าสร้างทางลัด</string>
     <string name="lab_04fc2b5b">รูปภาพ</string>
     <string name="lab_052396d7">DirectAudio ยังอยู่ในขั้นทดลอง</string>
     <string name="lab_0526e39f">L1 / R1 เปลี่ยนหน้า X สลับเมนูด่วนกับเมนูเกม B ปิด</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">แผงบนภาพ</string>
     <string name="lab_3760451e">เริ่มในโหมด Big Picture</string>
     <string name="lab_37704085">ยังไม่ได้ติดตั้ง Box64EC ใช้ รับเพิ่ม เพื่อดาวน์โหลด</string>
+    <string name="lab_3775a36f">สร้างทางลัด…</string>
     <string name="lab_3776c976">เรนเดอร์แบบเนทีฟ</string>
     <string name="lab_377702f6">การสัมผัส</string>
     <string name="lab_3792e798">สิ่งที่การอัปเดตเปลี่ยน: เฉพาะไฟล์ของ Wine ในคอนเทนเนอร์เท่านั้นที่ถูกรีเฟรชเป็นเวอร์ชันใหม่ DXVK, FEX/Box64 และสิ่งที่เกมติดตั้งจะคงไว้ Wine จะอัปเดต prefix ของตัวเองให้เสร็จในการเปิดครั้งถัดไป</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / พื้นที่ปลอดภัย</string>
     <string name="lab_40228d33">เฉพาะเมื่อเปิดเกมผ่าน Headless Steam</string>
     <string name="lab_402660bb">เลื่อนนิ้วไปบนปุ่มเพื่อกด — กดปุ่มต่อเนื่องและหมุน d-pad ได้โดยไม่ต้องยกนิ้ว</string>
+    <string name="lab_4034e1d1">เปิดหน้าทางลัดของแอปเอง</string>
     <string name="lab_403b0762">อินพุตคอนโทรลเลอร์</string>
     <string name="lab_403ef6d9">↺ รีเซ็ตค่าเฉพาะเกมทั้งหมดเป็นค่าส่วนกลาง</string>
     <string name="lab_404d7b9e">เต็ม</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">ชื่อคอนเทนเนอร์</string>
     <string name="lab_6058f9ec">สร้างเฟรม (AI)</string>
     <string name="lab_60593979">บังคับ Mouse Warp</string>
+    <string name="lab_60686af8">ทางลัด</string>
     <string name="lab_60956808">กำลังโหลดการตั้งค่า…</string>
     <string name="lab_60a2b36e">ทำให้เกม DirectX เห็นการ์ดจอรุ่นอื่น อุปกรณ์: คงการ์ดจริงไว้</string>
     <string name="lab_60ab0718">ความแรงการสั่น</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">ซิงค์กับ Steam Cloud ระหว่างการเปิดแบบ Goldberg</string>
     <string name="lab_915c9049">รีเซ็ต</string>
     <string name="lab_9189dfa0">บนการ์ด SD</string>
+    <string name="lab_91cb7b09">ทางลัดที่แอปสร้างสำหรับเกมเดี่ยวบนหน้าจอหลัก Android ไม่สามารถแสดงรายการได้</string>
     <string name="lab_91d1835c">โปรไฟล์: %1$s</string>
     <string name="lab_91d46515">อัปโหลดไปคลาวด์ GOG อัตโนมัติเมื่อออก</string>
     <string name="lab_91e64d33">คงสัญญาณนาฬิกาให้เสถียรเพื่อไม่ให้ SoC พุ่งสูงแล้วลดความเร็ว ไม่ต้องใช้รูท</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">ไดรเวอร์ Turnip หรือ Adreno ที่แรปเปอร์โหลด นำเข้าเพิ่มได้ใน เนื้อหา › ไดรเวอร์ GPU</string>
     <string name="lab_d75853d2">ปัจจุบัน: </string>
     <string name="lab_d77fdf4c">ค้นหาในโฟลเดอร์นี้</string>
+    <string name="lab_d78e5dca">ทางลัด</string>
     <string name="lab_d7c10300">ข้อขัดข้อง / สาเหตุการออกล่าสุด</string>
     <string name="lab_d7de2b01">ขยายอัตโนมัติเมื่อได้ยินเสียงแตกเท่านั้น</string>
     <string name="lab_d7de8377">เติมเต็ม → เนทีฟ</string>

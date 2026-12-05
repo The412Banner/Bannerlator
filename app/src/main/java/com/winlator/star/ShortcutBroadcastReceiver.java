@@ -11,6 +11,8 @@ import android.os.Build;
 import android.util.Log;
 import android.widget.Toast;
 
+import com.winlator.star.androidgames.AndroidGames;
+
 public class ShortcutBroadcastReceiver extends BroadcastReceiver {
 
     private static final String LOG_TAG = "ShortcutBroadcastReceiver";
@@ -39,6 +41,8 @@ public class ShortcutBroadcastReceiver extends BroadcastReceiver {
         String shortcutName = originalIntent.getStringExtra("shortcut_name");
         Bitmap shortcutIcon = originalIntent.getParcelableExtra("shortcut_icon");
         Intent shortcutIntent = originalIntent.getParcelableExtra(Intent.EXTRA_SHORTCUT_INTENT);
+        // This intent comes from whatever app sent the broadcast: no grants, and never Bannerlator's own files.
+        if (shortcutIntent != null) shortcutIntent = AndroidGames.withoutOwnGrants(shortcutIntent, context.getPackageName());
 
         if (shortcutName != null && shortcutIcon != null && shortcutIntent != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Бързо</string>
     <string name="lab_04e55ba9">Изберете изображение: %1$s</string>
     <string name="lab_04e68e47">Изключено, но тези кадри не могат да се тонално преобразуват тук: остават HDR.</string>
+    <string name="lab_04e80ce4">има екран за създаване на пряк път</string>
     <string name="lab_04fc2b5b">Изображение</string>
     <string name="lab_052396d7">DirectAudio е експериментален</string>
     <string name="lab_0526e39f">L1 / R1 сменят страницата, X превключва между бързото меню и менюто на играта, B затваря.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Панели върху арта</string>
     <string name="lab_3760451e">Стартиране в Big Picture</string>
     <string name="lab_37704085">Няма инсталиран Box64EC. Използвайте „Още“, за да изтеглите.</string>
+    <string name="lab_3775a36f">Създаване на пряк път…</string>
     <string name="lab_3776c976">Нативно рендериране</string>
     <string name="lab_377702f6">Докосване</string>
     <string name="lab_3792e798">Какво променя актуализацията: само собствените файлове на Wine в контейнера се обновяват до новата версия. DXVK, FEX/Box64 и всичко, инсталирано от игра, остават непроменени; Wine завършва собствената актуализация на префикса при следващото стартиране.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / безопасна зона</string>
     <string name="lab_40228d33">Само когато играта се стартира през Steam без интерфейс</string>
     <string name="lab_402660bb">Плъзнете пръст върху контрола, за да я натиснете — свързвайте бутони и въртете кръстачката, без да вдигате пръста.</string>
+    <string name="lab_4034e1d1">Отваря собствения екран за пряк път на приложението</string>
     <string name="lab_403b0762">Вход от контролер</string>
     <string name="lab_403ef6d9">↺ Нулирай всички настройки за игри към глобалните</string>
     <string name="lab_404d7b9e">Пълно</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Име на контейнера</string>
     <string name="lab_6058f9ec">Генериране на кадри (AI)</string>
     <string name="lab_60593979">Замяна на Mouse Warp</string>
+    <string name="lab_60686af8">Преки пътища</string>
     <string name="lab_60956808">Зареждане на конфигурациите…</string>
     <string name="lab_60a2b36e">Кара игрите с DirectX да виждат друга видеокарта. Устройство запазва истинската.</string>
     <string name="lab_60ab0718">Интензитет на вибрацията</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Синхронизиране със Steam Cloud при стартиране с Goldberg</string>
     <string name="lab_915c9049">Нулиране</string>
     <string name="lab_9189dfa0">На SD картата</string>
+    <string name="lab_91cb7b09">Преките пътища, които приложенията създават за отделни игри на началния екран, не могат да бъдат показани от Android.</string>
     <string name="lab_91d1835c">Профил: %1$s</string>
     <string name="lab_91d46515">Автоматично качване в облака на GOG при изход</string>
     <string name="lab_91e64d33">Поддържа стабилна честота, за да не скача SoC и да не се ограничава. Не е нужен root.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">Драйверът Turnip или Adreno, който wrapper-ът зарежда. Импортирайте още в Съдържание › GPU драйвери.</string>
     <string name="lab_d75853d2">В момента: </string>
     <string name="lab_d77fdf4c">Търси в тази папка</string>
+    <string name="lab_d78e5dca">Пряк път</string>
     <string name="lab_d7c10300">Последен срив / причини за изход</string>
     <string name="lab_d7de2b01">Автоматично увеличаване само при пращене</string>
     <string name="lab_d7de8377">Запълване → нативно</string>

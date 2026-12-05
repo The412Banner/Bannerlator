@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Γρήγορο</string>
     <string name="lab_04e55ba9">Επιλογή εικόνας: %1$s</string>
     <string name="lab_04e68e47">Ανενεργό, αλλά αυτά τα καρέ δεν μπορούν να υποστούν tone mapping εδώ: μένουν HDR.</string>
+    <string name="lab_04e80ce4">έχει οθόνη δημιουργίας συντόμευσης</string>
     <string name="lab_04fc2b5b">Εικόνα</string>
     <string name="lab_052396d7">Το DirectAudio είναι πειραματικό</string>
     <string name="lab_0526e39f">L1 / R1 αλλάζουν σελίδα, το X εναλλάσσει γρήγορο μενού και μενού παιχνιδιού, το B κλείνει.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Πάνελ πάνω από τις εικόνες</string>
     <string name="lab_3760451e">Εκκίνηση σε Big Picture</string>
     <string name="lab_37704085">Δεν έχει εγκατασταθεί Box64EC. Χρησιμοποιήστε το Λήψη περισσότερων για να κατεβάσετε ένα.</string>
+    <string name="lab_3775a36f">Δημιουργία συντόμευσης…</string>
     <string name="lab_3776c976">Εγγενής απόδοση</string>
     <string name="lab_377702f6">Αφή</string>
     <string name="lab_3792e798">Τι αλλάζει η ενημέρωση: ανανεώνονται στη νέα έκδοση μόνο τα αρχεία του ίδιου του Wine μέσα στο κοντέινερ. Τα DXVK, FEX/Box64 και ό,τι εγκατέστησε ένα παιχνίδι μένουν ως έχουν· το Wine ολοκληρώνει τη δική του ενημέρωση του prefix στην επόμενη εκκίνηση.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / ασφαλής περιοχή</string>
     <string name="lab_40228d33">Μόνο όταν ένα παιχνίδι ξεκινά μέσω του Steam χωρίς διεπαφή</string>
     <string name="lab_402660bb">Σύρετε ένα δάχτυλο πάνω σε ένα χειριστήριο για να το πατήσετε — συνδυάστε κουμπιά και κυλήστε στο d-pad χωρίς να σηκώσετε το δάχτυλο.</string>
+    <string name="lab_4034e1d1">Ανοίγει την οθόνη συντομεύσεων της ίδιας της εφαρμογής</string>
     <string name="lab_403b0762">Είσοδος χειριστηρίου</string>
     <string name="lab_403ef6d9">↺ Επαναφορά όλων των παρακάμψεων παιχνιδιών στις γενικές</string>
     <string name="lab_404d7b9e">Πλήρες</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Όνομα κοντέινερ</string>
     <string name="lab_6058f9ec">Δημιουργία καρέ (AI)</string>
     <string name="lab_60593979">Παράκαμψη Mouse Warp</string>
+    <string name="lab_60686af8">Συντομεύσεις</string>
     <string name="lab_60956808">Φόρτωση ρυθμίσεων…</string>
     <string name="lab_60a2b36e">Κάνει τα παιχνίδια DirectX να βλέπουν άλλη κάρτα γραφικών. Το Συσκευή κρατά την πραγματική.</string>
     <string name="lab_60ab0718">Ένταση δόνησης</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Συγχρονισμός με το Steam Cloud στις εκκινήσεις με Goldberg</string>
     <string name="lab_915c9049">Επαναφορά</string>
     <string name="lab_9189dfa0">Στην κάρτα SD</string>
+    <string name="lab_91cb7b09">Οι συντομεύσεις που δημιουργούν οι εφαρμογές για μεμονωμένα παιχνίδια στην αρχική οθόνη δεν μπορούν να εμφανιστούν από το Android.</string>
     <string name="lab_91d1835c">Προφίλ: %1$s</string>
     <string name="lab_91d46515">Αυτόματη αποστολή στο cloud του GOG στην έξοδο</string>
     <string name="lab_91e64d33">Κρατά σταθερή συχνότητα ώστε το SoC να μην κάνει απότομες αυξήσεις και θερμικό περιορισμό. Δεν απαιτείται root.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">Το πρόγραμμα οδήγησης Turnip ή Adreno που φορτώνει το wrapper. Εισαγάγετε περισσότερα στα Περιεχόμενα › Προγράμματα οδήγησης GPU.</string>
     <string name="lab_d75853d2">Τώρα: </string>
     <string name="lab_d77fdf4c">Αναζήτηση σε αυτόν τον φάκελο</string>
+    <string name="lab_d78e5dca">Συντόμευση</string>
     <string name="lab_d7c10300">Τελευταία κατάρρευση / αιτίες τερματισμού</string>
     <string name="lab_d7de2b01">Αυτόματη αύξηση μόνο αν ακούσει τριξίματα</string>
     <string name="lab_d7de8377">Γέμισμα → εγγενές</string>

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL : rapide</string>
     <string name="lab_04e55ba9">Choisir une image : %1$s</string>
     <string name="lab_04e68e47">Désactivé, mais ces images ne peuvent pas être converties ici : elles restent en HDR.</string>
+    <string name="lab_04e80ce4">a un écran de création de raccourci</string>
     <string name="lab_04fc2b5b">Image</string>
     <string name="lab_052396d7">DirectAudio est expérimental</string>
     <string name="lab_0526e39f">L1 / R1 changent de page, X alterne entre menu rapide et menu du jeu, B ferme.</string>
@@ -783,6 +784,7 @@
     <string name="lab_37232683">Panneaux sur l\'illustration</string>
     <string name="lab_3760451e">Démarrer en Big Picture</string>
     <string name="lab_37704085">Aucun Box64EC installé. Utilisez Obtenir plus pour en télécharger un.</string>
+    <string name="lab_3775a36f">Créer un raccourci…</string>
     <string name="lab_3776c976">Rendu natif</string>
     <string name="lab_377702f6">Tactile</string>
     <string name="lab_3792e798">Ce que change la mise à jour : seuls les fichiers de Wine dans le conteneur sont mis à jour vers la nouvelle version. DXVK, FEX/Box64 et tout ce qu\'un jeu a installé restent tels quels ; Wine termine sa propre mise à jour du préfixe au prochain lancement.</string>
@@ -918,6 +920,7 @@
     <string name="lab_401a5016">Overscan / zone de sécurité</string>
     <string name="lab_40228d33">Seulement quand un jeu se lance via Headless Steam</string>
     <string name="lab_402660bb">Faites glisser un doigt sur une commande pour l\'appuyer — enchaînez les boutons et roulez sur la croix sans lever le doigt.</string>
+    <string name="lab_4034e1d1">Ouvre l\'écran de raccourcis propre à l\'application</string>
     <string name="lab_403b0762">Entrée manette</string>
     <string name="lab_403ef6d9">↺ Réinitialiser toutes les surcharges de jeu au global</string>
     <string name="lab_404d7b9e">Complet</string>
@@ -1347,6 +1350,7 @@
     <string name="lab_603e914f">Nom du conteneur</string>
     <string name="lab_6058f9ec">Génération d\'images (IA)</string>
     <string name="lab_60593979">Forcer le warp de la souris</string>
+    <string name="lab_60686af8">Raccourcis</string>
     <string name="lab_60956808">Chargement des configs…</string>
     <string name="lab_60a2b36e">Fait voir une autre carte graphique aux jeux DirectX. Appareil garde la vraie.</string>
     <string name="lab_60ab0718">Intensité des vibrations</string>
@@ -2051,6 +2055,7 @@
     <string name="lab_914624be">Synchroniser avec Steam Cloud lors des lancements Goldberg</string>
     <string name="lab_915c9049">Réinitialiser</string>
     <string name="lab_9189dfa0">Sur la carte SD</string>
+    <string name="lab_91cb7b09">Les raccourcis que les applications créent pour un seul jeu sur l\'écran d\'accueil ne peuvent pas être listés par Android.</string>
     <string name="lab_91d1835c">Profil : %1$s</string>
     <string name="lab_91d46515">Envoyer auto vers le cloud GOG à la sortie</string>
     <string name="lab_91e64d33">Maintient une fréquence stable pour que le SoC ne monte pas en flèche avant de brider. Root non requis.</string>
@@ -3034,6 +3039,7 @@
     <string name="lab_d73ee22e">Le pilote Turnip ou Adreno que charge le wrapper. Importez-en d\'autres dans Contenus › Pilotes GPU.</string>
     <string name="lab_d75853d2">Actuellement : </string>
     <string name="lab_d77fdf4c">Rechercher dans ce dossier</string>
+    <string name="lab_d78e5dca">Raccourci</string>
     <string name="lab_d7c10300">Dernier plantage / raisons de sortie</string>
     <string name="lab_d7de2b01">Agrandir auto seulement en cas de craquements</string>
     <string name="lab_d7de8377">Remplir → natif</string>

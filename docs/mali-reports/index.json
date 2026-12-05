@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-05T09-51-05-57ea3b",
+    "created": "2026-12-05T09:51:05.420Z",
+    "reporter": "",
+    "device": "Infinx Gt 20 Pro",
+    "gpu": "Mali-G610 MC6",
+    "game": "Call Of Duty World At War",
+    "symptom": "Other",
+    "logs": 1
+  },
+  {
     "id": "2026-11-28T15-07-11-059084",
     "created": "2026-11-28T15:07:11.937Z",
     "reporter": "",

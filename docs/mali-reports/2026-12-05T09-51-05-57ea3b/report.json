@@ -1,0 +1,35 @@
+{
+  "id": "2026-12-05T09-51-05-57ea3b",
+  "created": "2026-12-05T09:51:05.420Z",
+  "ip_hash": "4Kwm3TAXFo",
+  "fields": {
+    "reporter_name": "",
+    "device_model": "Infinx Gt 20 Pro",
+    "soc": "Dimensity 8200",
+    "gpu": "Mali-G610 MC6",
+    "android": "XOS 16.3.0",
+    "ram": "12.00 GB+6.00 GB Ram",
+    "app_version": "3.3.1",
+    "install_source": "GitHub release",
+    "game_name": "Call Of Duty World At War",
+    "steam_appid": "",
+    "store": "Other",
+    "exe": "Raw",
+    "symptom": "Other",
+    "when": "Fails at the publisher/loading logo",
+    "graphics_driver": "System",
+    "dx_wrapper": "",
+    "dxvk": "1.7.2",
+    "proton": "Proton 10.0-4 V19",
+    "box64": "Extreme",
+    "resolution": "1280x720",
+    "framegen": "No",
+    "repro": "",
+    "tried": "I tried everything and when u look at tutorials there's none because nobody uses the same device as me i wanna play cod 4,mw2,mw3 and waw"
+  },
+  "logs": [
+    {
+      "name": "Screenshot_20261205-174502.jpg"
+    }
+  ]
+}

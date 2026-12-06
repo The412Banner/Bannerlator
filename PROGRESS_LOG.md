@@ -33,6 +33,10 @@
   Pack script committed: tools/neuralscale/build-npu-pack.sh <qairt-zip> <version> <rev> <out>.
 - 02:3x EST user: "install here and on elite (elite over ssh)" (explicit install yes for this test build). Both devices:
   com.tencent.ig 3.3.1 vc111, signer 8d88600f (own key) -> pubg flavor installs as an update.
+- 03:0x EST launch side DONE: wip/ns-backend 9d94ecfc, CI 47623966579 GREEN x4 (headSha checked). 03:2x EST settings UI
+  DONE: wip/ns-ui 27e2a183, CI 47624458923 GREEN x4. Both merged into this branch (41d6233f, e7d566b7, no conflicts, one
+  getShortcut(), no duplicate strings) + 17 launch-side texts translated into 32 languages (d0c3fc56; 49/49 each).
+  Compiled + CI-green only, NOT device-tested.
 - Agents running (worktrees /root/src/Bannerlator-wt-ns-{native,backend,ui}, branches wip/ns-*): native layer + bridges
   + core pack + CI; launch + NPU detection/pack + live control + Device details + HUD; settings UI in container /
   shortcut / in-game menus (Lab + Classic) + 32 languages.

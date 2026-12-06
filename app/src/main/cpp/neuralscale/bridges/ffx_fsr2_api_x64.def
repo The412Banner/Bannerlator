@@ -1,0 +1,11 @@
+LIBRARY ffx_fsr2_api_x64.dll
+EXPORTS
+    ffxFsr2ContextCreate
+    ffxFsr2ContextDispatch
+    ffxFsr2ContextGenerateReactiveMask
+    ffxFsr2ContextDestroy
+    ffxFsr2GetUpscaleRatioFromQualityMode
+    ffxFsr2GetRenderResolutionFromQualityMode
+    ffxFsr2GetJitterPhaseCount
+    ffxFsr2GetJitterOffset
+    ffxFsr2ResourceIsNull

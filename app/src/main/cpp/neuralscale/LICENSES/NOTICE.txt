@@ -1,0 +1,26 @@
+NeuralScale core pack (Bannerlator in-game upscaler)
+
+Made by app/src/main/cpp/neuralscale/build-core-pack.sh in the Bannerlator repository
+(https://github.com/The412Banner/Bannerlator). VERSION names the NeuralScale release and the pack revision.
+
+dll/
+  Windows x86-64 bridge DLLs built from app/src/main/cpp/neuralscale/bridges/: the bridge sources of
+  Winlator-NeuralScale v6 by michaelisomer-cyber (https://github.com/michaelisomer-cyber/Winlator-NeuralScale,
+  commit 6d102e3386093368311ae5a1592a44b04d535591) with Bannerlator changes, some following the DroidDeck port
+  (https://github.com/Droid-Deck/DroidDeck). GPL-3.0, see GPL-3.0.txt. The NGX and NVAPI shims follow
+  OptiScaler's approach.
+
+fsr4/
+  The files of Winlator-NeuralScale v6 app/src/main/assets/fsr4/, unchanged, except adsp/ (Qualcomm skels, not
+  included). Each file is checked against app/src/main/cpp/neuralscale/data.sha256.
+  - fsr411_full/, fsr412_lite/: AMD FSR 4.1.1 Full and FSR 4.1.2 Lite SPIR-V passes, weights and network
+    descriptions (.wpack). AMD FidelityFX model and shader payloads; per dvj5411/fsr4vk, one of the FSR 4
+    references NeuralScale credits, they keep AMD's MIT licence: see AMD-FidelityFX-SDK-MIT.txt.
+  - fsr3_*.spv: NeuralScale's FSR 3.1-style GPU passes (layer/shaders/fsr3_*.comp), with AMD RCAS.
+    GPL-3.0; the AMD parts under AMD-FidelityFX-SDK-MIT.txt.
+  - sgsr2_*.spv: NeuralScale's port of Qualcomm Snapdragon Game Super Resolution 2
+    (layer/shaders/sgsr2_*.comp, based on https://github.com/SnapdragonStudios/snapdragon-gsr):
+    BSD-3-Clause, see Qualcomm-SGSR-BSD-3-Clause.txt.
+
+Not in this pack: Qualcomm QNN / QAIRT HTP runtime files (libQnnHtp.so, stubs, skels, libQnnHtpPrepare.so).
+The NPU engines use the phone's own QNN runtime or a separate NPU pack under Qualcomm's own licence.

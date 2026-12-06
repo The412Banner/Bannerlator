@@ -58,3 +58,5 @@ art*/
 .claude/settings.local.json
 # winhandler.exe is built from app/src/main/cpp/winlator/winhandler.c by _build.yml, never committed.
 /app/src/main/assets/winhandler.exe
+# NeuralScale core pack (bridge DLLs + data) made by app/src/main/cpp/neuralscale/build-core-pack.sh in _build.yml, never committed.
+/app/src/main/assets/neuralscale/neuralscale-core.tzst

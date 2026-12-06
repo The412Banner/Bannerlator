@@ -367,6 +367,26 @@ jobs:
     - name: Build BANNERIN-XInput DLLs into assets
       run: app/src/main/cpp/bannerin/xinput/build.sh dlls app/src/main/assets/bannerin-xinput
 
+    # --- NeuralScale in-game upscaler: bridge DLLs (app/src/main/cpp/neuralscale/bridges) ------------
+    # Windows x86-64 stand-ins for the game's DLSS / FidelityFX / FSR 2-3 / XeSS DLLs, built from source with the
+    # llvm-mingw fetched above; build.sh fails when a DLL's exports differ from its .def. Packed into
+    # assets/neuralscale/neuralscale-core.tzst by the next NeuralScale step, never committed.
+    - name: Build NeuralScale bridge DLLs
+      run: app/src/main/cpp/neuralscale/bridges/build.sh "$RUNNER_TEMP/neuralscale-dll"
+
+    # The NeuralScale data files (SPIR-V passes, weights, network descriptions) come from the pinned upstream commit,
+    # each checked against app/src/main/cpp/neuralscale/data.sha256; the download cache is keyed on that list.
+    - name: Cache NeuralScale data files
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/neuralscale-data
+        key: neuralscale-data-${{ hashFiles('app/src/main/cpp/neuralscale/data.sha256') }}
+
+    - name: Pack NeuralScale core (bridges + data) into assets
+      run: |
+        NS_DLL_DIR="$RUNNER_TEMP/neuralscale-dll" NS_DATA_CACHE="$HOME/.cache/neuralscale-data" \
+          app/src/main/cpp/neuralscale/build-core-pack.sh app/src/main/assets/neuralscale/neuralscale-core.tzst
+
     # --- fake evdev for the Linux runtime session -------------------------------------------
     # NOT the jniLibs libfakeinput.so: that one is built from winlator/fakeinput.cpp against bionic
     # and preloaded into Wine. This is the client's own source, winlator/fakeinput_steam.cpp.

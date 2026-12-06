@@ -319,7 +319,7 @@ impl Kind {
     }
 }
 
-/// hid_joystick_get_effect_info for the PID collection winebus builds (joystick_hid.c:1240-1355):
+/// hid_joystick_get_effect_info for the PID collection winebus builds (joystick_hid.c:1234-1355):
 /// every type has a start delay; periodic, constant and ramp effects have attack and fade (the
 /// envelope report), conditions saturation and a dead band.
 pub fn info(k: Kind) -> Info {
@@ -1193,7 +1193,7 @@ impl FfDev {
         DI_OK
     }
 
-    /// IDirectInputEffect::GetParameters (joystick_hid.c:2805-2907).
+    /// IDirectInputEffect::GetParameters (joystick_hid.c:2807-2907).
     ///
     /// # Safety
     /// `out` is NULL or a DIEFFECT of at least its dwSize bytes whose pointers are valid where Wine
@@ -1406,7 +1406,7 @@ impl FfDev {
         DI_OK
     }
 
-    /// IDirectInputEffect::Stop (joystick_hid.c:3140-3183).
+    /// IDirectInputEffect::Stop (joystick_hid.c:3140-3186).
     pub fn stop(&mut self, h: u32, exclusive: bool, be: &mut dyn Backend) -> HResult {
         let Some(i) = self.idx(h) else { return DIERR_INVALIDPARAM };
         if !exclusive {
@@ -1433,7 +1433,7 @@ impl FfDev {
         }
     }
 
-    /// IDirectInputEffect::GetEffectStatus (joystick_hid.c:3185-3204): DIEGES_PLAYING while it plays.
+    /// IDirectInputEffect::GetEffectStatus (joystick_hid.c:3188-3205): DIEGES_PLAYING while it plays.
     pub fn status(&self, h: u32, exclusive: bool, be: &mut dyn Backend) -> Result<u32, HResult> {
         let Some(i) = self.idx(h) else { return Err(DIERR_INVALIDPARAM) };
         if !exclusive {
@@ -1445,7 +1445,7 @@ impl FfDev {
         Ok(if self.playing_at(i, be) { DIEGES_PLAYING } else { 0 })
     }
 
-    /// IDirectInputEffect::Unload (joystick_hid.c:3470-3506), erasing the effect from the engine.
+    /// IDirectInputEffect::Unload (joystick_hid.c:3472-3506), erasing the effect from the engine.
     pub fn unload(&mut self, h: u32, exclusive: bool, be: &mut dyn Backend) -> HResult {
         let Some(i) = self.idx(h) else { return DIERR_INVALIDPARAM };
         if self.effects[i].id.is_none() {

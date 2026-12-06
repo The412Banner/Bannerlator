@@ -563,6 +563,9 @@ impl Proxy {
             return;
         }
         let (stopped, resumed) = st.ff.set_direct(direct, &mut self.rt());
+        if stopped == 0 && resumed == 0 {
+            return; // the "DirectInput source ->" line says it
+        }
         if direct {
             log!("slot {}: {}: force feedback back on the effect engine ({} effect(s) resumed)", self.slot, self.name.as_str(), resumed);
         } else {

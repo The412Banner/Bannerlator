@@ -702,6 +702,18 @@ static void write_live_status(const WlFsr4Pipeline *pipe, const LiveCtrlState *c
 }
 
 // ---- GPU & DLSS spoof helpers ----
+// Bannerlator (following DroidDeck 7aa54ab9): vkd3d-proton binds its own descriptor buffers in the command buffers
+// the upscaler records into; with that, Full FSR 4.1's descriptor-buffer passes write a black frame on Turnip
+// (DroidDeck, Red Magic 12 Pro A850, Dec 2026: XeSS DX12 sample black in 9/9 shots, picture back with
+// VKD3D_DISABLE_EXTENSIONS=VK_EXT_descriptor_buffer). The layer hides the extension from the game, which then uses
+// its classic descriptors, and still enables it for itself. WINLATOR_FSR4_APP_DESCRIPTOR_BUFFER=1 shows it again.
+// Pacer-only mode (upscaler off) records no upscaler passes and changes no extensions, so it hides nothing.
+static int hide_app_descriptor_buffer(void) {
+    if (is_pacer_only_mode()) return 0;
+    const char *v = getenv("WINLATOR_FSR4_APP_DESCRIPTOR_BUFFER");
+    return !(v && v[0] == '1');
+}
+
 static int spoof_dlss_enabled(void) {
     const char *v = getenv("WINLATOR_FSR4_SPOOF_DLSS");
     return (v && v[0] == '1') || (g_rdr2_patched > 0);
@@ -952,7 +964,9 @@ static VkResult VKAPI_CALL hook_vkEnumerateDeviceExtensionProperties(VkPhysicalD
     pthread_mutex_unlock(&g_mu);
     if (!down) return VK_ERROR_INITIALIZATION_FAILED;
 
-    if (pLayerName || !spoof_dlss_enabled()) {
+    int spoof = spoof_dlss_enabled();
+    int hide_db = hide_app_descriptor_buffer();
+    if (pLayerName || (!spoof && !hide_db)) {
         return down(pd, pLayerName, pPropertyCount, pProperties);
     }
 
@@ -963,10 +977,17 @@ static VkResult VKAPI_CALL hook_vkEnumerateDeviceExtensionProperties(VkPhysicalD
     if (!real_exts) return VK_ERROR_OUT_OF_HOST_MEMORY;
     r = down(pd, NULL, &real_count, real_exts);
     if (r != VK_SUCCESS) { free(real_exts); return r; }
+    if (hide_db) {
+        uint32_t kept = 0;
+        for (uint32_t i = 0; i < real_count; i++) {
+            if (strcmp(real_exts[i].extensionName, "VK_EXT_descriptor_buffer")) real_exts[kept++] = real_exts[i];
+        }
+        real_count = kept;
+    }
 
     static const char *const k_fake_nvx[] = {"VK_NVX_binary_import", "VK_NVX_image_view_handle"};
     uint32_t extra = 0;
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; spoof && i < 2; i++) {
         if (!ext_in_list(real_exts, real_count, k_fake_nvx[i])) extra++;
     }
     uint32_t total = real_count + extra;
@@ -978,7 +999,7 @@ static VkResult VKAPI_CALL hook_vkEnumerateDeviceExtensionProperties(VkPhysicalD
     uint32_t cap = *pPropertyCount;
     uint32_t out_n = 0;
     for (uint32_t i = 0; i < real_count && out_n < cap; i++) pProperties[out_n++] = real_exts[i];
-    for (int i = 0; i < 2 && out_n < cap; i++) {
+    for (int i = 0; spoof && i < 2 && out_n < cap; i++) {
         if (!ext_in_list(real_exts, real_count, k_fake_nvx[i])) {
             memset(&pProperties[out_n], 0, sizeof pProperties[out_n]);
             snprintf(pProperties[out_n].extensionName, sizeof pProperties[out_n].extensionName, "%s", k_fake_nvx[i]);

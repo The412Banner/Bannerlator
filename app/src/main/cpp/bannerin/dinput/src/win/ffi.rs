@@ -137,6 +137,44 @@ pub struct DIDEVICEOBJECTINSTANCEW {
     pub wReportId: u16,
 }
 
+/// DIDEVCAPS (DIDEVCAPS_DX3 = its first 24 bytes).
+#[repr(C)]
+pub struct DIDEVCAPS {
+    pub dwSize: u32,
+    pub dwFlags: u32,
+    pub dwDevType: u32,
+    pub dwAxes: u32,
+    pub dwButtons: u32,
+    pub dwPOVs: u32,
+    pub dwFFSamplePeriod: u32,
+    pub dwFFMinTimeResolution: u32,
+    pub dwFirmwareRevision: u32,
+    pub dwHardwareRevision: u32,
+    pub dwFFDriverVersion: u32,
+}
+
+/// DIEFFECTINFOW
+#[repr(C)]
+pub struct DIEFFECTINFOW {
+    pub dwSize: u32,
+    pub guid: Guid,
+    pub dwEffType: u32,
+    pub dwStaticParams: u32,
+    pub dwDynamicParams: u32,
+    pub tszName: [WCHAR; MAX_PATH],
+}
+
+/// DIEFFECTINFOA
+#[repr(C)]
+pub struct DIEFFECTINFOA {
+    pub dwSize: u32,
+    pub guid: Guid,
+    pub dwEffType: u32,
+    pub dwStaticParams: u32,
+    pub dwDynamicParams: u32,
+    pub tszName: [u8; MAX_PATH],
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct DIPROPHEADER {
@@ -223,6 +261,9 @@ const _: () = {
     assert!(core::mem::size_of::<DIPROPGUIDANDPATH>() == 552);
     assert!(core::mem::size_of::<DIPROPRANGE>() == 24);
     assert!(core::mem::size_of::<DIPROPDWORD>() == 20);
+    assert!(core::mem::size_of::<DIDEVCAPS>() == 44);
+    assert!(core::mem::size_of::<DIEFFECTINFOW>() == 552);
+    assert!(core::mem::size_of::<DIEFFECTINFOA>() == 292);
     #[cfg(target_pointer_width = "64")]
     {
         assert!(core::mem::size_of::<DIDATAFORMAT>() == 32);

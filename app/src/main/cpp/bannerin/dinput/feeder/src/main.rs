@@ -14,7 +14,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use bannerin_core::abi::*;
-use bannerin_core::layout::{CTL_DINPUT_DIRECT, CTL_DINPUT_FORWARD, CTL_DI_FORWARD_AVAILABLE};
+use bannerin_core::layout::{CTL_DINPUT_DIRECT, CTL_DINPUT_FORWARD, CTL_DI_FORWARD_AVAILABLE, CTL_FF_OFF, CTL_FF_ON, CTL_FF_UNSET};
 use bannerin_core::pad::PadInput;
 use bannerin_core::writer::SlotWriter;
 
@@ -95,6 +95,13 @@ fn script(dir: &str, ctl: &str) -> i32 {
             6 => {
                 w.set_pad(pad(0, [3000, -12000, 20000, -300, 64, 200, 0, 1]));
             }
+            // DirectInput vibration (ff_mode, taken when a device is opened) and the live switch
+            // without a pad change, for the force-feedback part
+            10 => w.set_ff_mode(CTL_FF_ON),
+            11 => w.set_ff_mode(CTL_FF_OFF),
+            12 => w.set_ff_mode(CTL_FF_UNSET),
+            13 => w.set_dinput_mode(CTL_DINPUT_FORWARD, CTL_DI_FORWARD_AVAILABLE),
+            14 => w.set_dinput_mode(CTL_DINPUT_DIRECT, CTL_DI_FORWARD_AVAILABLE),
             999 => {
                 log("step 999: done");
                 break;

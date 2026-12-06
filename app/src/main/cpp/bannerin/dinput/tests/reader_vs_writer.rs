@@ -95,4 +95,9 @@ fn control_block_identity_and_dinput_mode_read_back() {
     let c = v.ctl_read(CTL_ATTEMPTS).unwrap();
     assert!(c.forward());
     assert_eq!(c.di_flags, 1);
+    assert_eq!(c.ff_mode, 0, "ff_mode unset by default");
+    w.set_ff_mode(bannerin_core::layout::CTL_FF_OFF);
+    assert_eq!(v.ctl_read(CTL_ATTEMPTS).unwrap().ff_mode, bannerin_core::layout::CTL_FF_OFF);
+    w.set_ff_mode(bannerin_core::layout::CTL_FF_ON);
+    assert_eq!(v.ctl_read(CTL_ATTEMPTS).unwrap().ff_mode, bannerin_core::layout::CTL_FF_ON);
 }

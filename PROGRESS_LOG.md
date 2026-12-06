@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Combined test build: Direct DInput + NeuralScale (testbuild/dinput-neuralscale, CI green, STAGED, NOT installed, NOT device-tested)
+- Why: user asked for one APK with both features so installing one test build stops replacing the other. Test branch only, not for main.
+- Built: merge --no-ff of feat/direct-dinput c761fd70 into wip/ns-res-display 272d705f = 06d44255. Conflicts: _build.yml (both build steps kept), this log (both entries). Both features append to WINEDLLOVERRIDES (dinput,dinput8 vs the upscaler bridges); no shared dll. Lab strings 3600 in all 32 languages.
+- CI: build-artifacts run 47688590015, headSha 06d44255, 4/4 green. Logs: NeuralScale pack neuralscale-v6-6d102e33-2 (sha 9e727009) and BANNERIN-DInput 1.0.0+e95d1905f283 (6 dlls) both built; BUILD SUCCESSFUL; Rust tests 329/329.
+- APK check: DInput dlls = manifest = the aac89b03 DInput APK; NeuralScale files (fsr4_npu layer + json + neuralscale-core.tzst) = the 272d705f APK; libbannerin.so + libfakeinput.so = the DInput APK (control block minor 7); xinput assets unchanged; signer = installed app (v2 a40da80a, v3 163f18d1).
+- Staged (Elite): /sdcard/Download/Bannerlator-dinput-ns-06d44255-pubg.apk sha256 acd174ff..., -standard.apk sha256 be12c545... (host == device). Elite still runs ns-res 272d705f (installed 13:04 EST).
+- Next: user picks devices -> install (asks first; FIT pubg + Red Magic standard need a copy first) -> test DInput pad mapping + NeuralScale.
+- Resume: worktree /root/src/Bannerlator-wt/dinput-ns; rebuild = gh workflow run build-artifacts.yml --ref testbuild/dinput-neuralscale -f release_number=dinput-ns-<sha8>.
+
 ## 2026-12-06 — Direct DInput (BANNERIN), a Rust DirectInput layer like Direct XInput (feat/direct-dinput, built, NOT device-tested)
 - Why: user (Elite session, 2026-12-06): "build a rust d input direct system like we did with X input so it's a complete
   system", controller only ("we will look into keyboard and mouse after"), "be extremely thorough and accurate",

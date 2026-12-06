@@ -22,9 +22,10 @@ NeuralScale releases merge with little work. Every change against the upstream c
   CMakeLists). v6 loads every SPIR-V pass at run time from `WINLATOR_FSR4_DIR`; `layer/shaders/*.comp` are the
   sources of some of them and are not compiled by the build.
 - `assets/neuralscale/VK_LAYER_WINLATOR_fsr4_npu.json`: the implicit-layer manifest v6's launcher writes, with
-  `"library_path": "@LIBRARY_PATH@"` for the launcher to replace with the staged `.so` path. No `enable_environment`:
-  the layer loads whenever its manifest folder is in `VK_ADD_IMPLICIT_LAYER_PATH`; `WINLATOR_FSR4_DISABLE_LAYER=1`
-  turns it off.
+  `"library_path": "@LIBRARY_PATH@"` for the launcher to replace with the `.so` path
+  (`nativeLibraryDir/libVkLayer_winlator_fsr4_npu.so`). Bannerlator adds `enable_environment`
+  `WINLATOR_FSR4_ENABLE=1` (v6 has none and loads it in every game, pacer-only when the upscaler is off);
+  `WINLATOR_FSR4_DISABLE_LAYER=1` turns it off.
 - `assets/neuralscale/neuralscale-core.tzst` (CI, never committed): `build-core-pack.sh`. zstd tar with
   `VERSION` (`neuralscale-v6-6d102e33-<PACK_REV>`), `LICENSES/`, `dll/` (the 12 bridge DLLs from
   `bridges/build.sh`) and `fsr4/` (the upstream `assets/fsr4/` tree without `adsp/`, fetched from the pinned commit
@@ -39,6 +40,7 @@ python3 and llvm-mingw or `gcc-mingw-w64-x86-64`).
 | Variable | Meaning |
 | --- | --- |
 | `WINLATOR_FSR4_DIR` (then `DM_FSR4_DIR`) | Data folder (`fsr4/` of the pack; QNN files of the NPU pack in `jni/arm64-v8a/` and `adsp/`). Unset: falls back to `com.winlator.cmod`'s folder |
+| `WINLATOR_FSR4_ENABLE=1` | Manifest switch (Bannerlator): the loader loads the layer only with it |
 | `WINLATOR_FSR4_DISABLE_LAYER=1` | Manifest switch: the loader skips the layer |
 | `WINLATOR_FSR4_PACER_ONLY=1` | Upscaler off: only the present pacer / FPS limiter runs, no extension or feature changes |
 | `WINLATOR_FSR4_BACKEND` (then `_ENGINE`) | Start engine: `auto`, `fsr3_gpu`, `sgsr2_gpu`, `fsr4_1_lite_npu`, `fsr4_1_lite_gpu`, `fsr4_1_full_npu`, `fsr4_1_full_gpu` |

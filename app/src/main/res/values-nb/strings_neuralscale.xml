@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU-reserve</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Støttes ikke av denne brikken</string>
+    <string name="neuralscale_pack_busy">Laster allerede ned</string>
+    <string name="neuralscale_pack_offline">Fikk ikke kontakt med nedlastingen. Sjekk tilkoblingen.</string>
+    <string name="neuralscale_pack_failed">Nedlastingen mislyktes. Prøv igjen.</string>
+    <string name="neuralscale_pack_corrupt">Nedlastingen var skadet. Prøv igjen.</string>
+    <string name="neuralscale_pack_unpack_failed">Kunne ikke pakke ut NPU-pakken.</string>
+    <string name="neuralscale_pack_no_space">Ikke nok lagringsplass</string>
+    <string name="neuralscale_device_npu_none">Ikke tilgjengelig</string>
+    <string name="neuralscale_device_runtime">Kjøretid for oppskalering</string>
+    <string name="neuralscale_runtime_system">Telefonens egen</string>
+    <string name="neuralscale_runtime_pack">Bannerlators NPU-pakke</string>
+    <string name="neuralscale_runtime_not_installed">Ikke installert</string>
+    <string name="neuralscale_runtime_not_supported">Støttes ikke</string>
 </resources>

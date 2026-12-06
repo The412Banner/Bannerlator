@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">Dự phòng GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Không hỗ trợ trên chip này</string>
+    <string name="neuralscale_pack_busy">Đang tải xuống rồi</string>
+    <string name="neuralscale_pack_offline">Không truy cập được bản tải xuống. Kiểm tra kết nối.</string>
+    <string name="neuralscale_pack_failed">Tải xuống thất bại. Hãy thử lại.</string>
+    <string name="neuralscale_pack_corrupt">Bản tải xuống bị hỏng. Hãy thử lại.</string>
+    <string name="neuralscale_pack_unpack_failed">Không giải nén được gói NPU.</string>
+    <string name="neuralscale_pack_no_space">Không đủ bộ nhớ</string>
+    <string name="neuralscale_device_npu_none">Không có</string>
+    <string name="neuralscale_device_runtime">Môi trường chạy upscaler</string>
+    <string name="neuralscale_runtime_system">Của điện thoại</string>
+    <string name="neuralscale_runtime_pack">Gói NPU của Bannerlator</string>
+    <string name="neuralscale_runtime_not_installed">Chưa cài đặt</string>
+    <string name="neuralscale_runtime_not_supported">Không hỗ trợ</string>
 </resources>

@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU にフォールバック</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">このチップには非対応</string>
+    <string name="neuralscale_pack_busy">すでにダウンロード中</string>
+    <string name="neuralscale_pack_offline">ダウンロード先に接続できません。接続を確認してください。</string>
+    <string name="neuralscale_pack_failed">ダウンロードに失敗しました。もう一度お試しください。</string>
+    <string name="neuralscale_pack_corrupt">ダウンロードが破損しています。もう一度お試しください。</string>
+    <string name="neuralscale_pack_unpack_failed">NPU パックを展開できませんでした。</string>
+    <string name="neuralscale_pack_no_space">ストレージが不足しています</string>
+    <string name="neuralscale_device_npu_none">なし</string>
+    <string name="neuralscale_device_runtime">アップスケーラーのランタイム</string>
+    <string name="neuralscale_runtime_system">端末内蔵</string>
+    <string name="neuralscale_runtime_pack">Bannerlator NPU パック</string>
+    <string name="neuralscale_runtime_not_installed">未インストール</string>
+    <string name="neuralscale_runtime_not_supported">非対応</string>
 </resources>

@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">Sandaran GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Tidak disokong pada cip ini</string>
+    <string name="neuralscale_pack_busy">Sudah memuat turun</string>
+    <string name="neuralscale_pack_offline">Tidak dapat mencapai muat turun. Semak sambungan anda.</string>
+    <string name="neuralscale_pack_failed">Muat turun gagal. Cuba lagi.</string>
+    <string name="neuralscale_pack_corrupt">Muat turun rosak. Cuba lagi.</string>
+    <string name="neuralscale_pack_unpack_failed">Tidak dapat membuka pek NPU.</string>
+    <string name="neuralscale_pack_no_space">Storan tidak mencukupi</string>
+    <string name="neuralscale_device_npu_none">Tiada</string>
+    <string name="neuralscale_device_runtime">Masa jalan penskala naik</string>
+    <string name="neuralscale_runtime_system">Milik telefon</string>
+    <string name="neuralscale_runtime_pack">Pek NPU Bannerlator</string>
+    <string name="neuralscale_runtime_not_installed">Tidak dipasang</string>
+    <string name="neuralscale_runtime_not_supported">Tidak disokong</string>
 </resources>

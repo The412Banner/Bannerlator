@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">Terugval op GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Niet ondersteund op deze chip</string>
+    <string name="neuralscale_pack_busy">Wordt al gedownload</string>
+    <string name="neuralscale_pack_offline">Download niet bereikbaar. Controleer je verbinding.</string>
+    <string name="neuralscale_pack_failed">Downloaden mislukt. Probeer het opnieuw.</string>
+    <string name="neuralscale_pack_corrupt">De download was beschadigd. Probeer het opnieuw.</string>
+    <string name="neuralscale_pack_unpack_failed">NPU-pakket kon niet worden uitgepakt.</string>
+    <string name="neuralscale_pack_no_space">Niet genoeg opslag</string>
+    <string name="neuralscale_device_npu_none">Niet beschikbaar</string>
+    <string name="neuralscale_device_runtime">Upscaler-runtime</string>
+    <string name="neuralscale_runtime_system">Eigen van de telefoon</string>
+    <string name="neuralscale_runtime_pack">Bannerlator NPU-pakket</string>
+    <string name="neuralscale_runtime_not_installed">Niet geïnstalleerd</string>
+    <string name="neuralscale_runtime_not_supported">Niet ondersteund</string>
 </resources>

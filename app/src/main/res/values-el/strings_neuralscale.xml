@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">Εναλλακτικά στη GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Δεν υποστηρίζεται σε αυτό το τσιπ</string>
+    <string name="neuralscale_pack_busy">Γίνεται ήδη λήψη</string>
+    <string name="neuralscale_pack_offline">Η λήψη δεν είναι διαθέσιμη. Ελέγξτε τη σύνδεση.</string>
+    <string name="neuralscale_pack_failed">Η λήψη απέτυχε. Δοκιμάστε ξανά.</string>
+    <string name="neuralscale_pack_corrupt">Η λήψη ήταν κατεστραμμένη. Δοκιμάστε ξανά.</string>
+    <string name="neuralscale_pack_unpack_failed">Δεν ήταν δυνατή η αποσυμπίεση του πακέτου NPU.</string>
+    <string name="neuralscale_pack_no_space">Ανεπαρκής χώρος αποθήκευσης</string>
+    <string name="neuralscale_device_npu_none">Μη διαθέσιμο</string>
+    <string name="neuralscale_device_runtime">Περιβάλλον εκτέλεσης upscaler</string>
+    <string name="neuralscale_runtime_system">Του τηλεφώνου</string>
+    <string name="neuralscale_runtime_pack">Πακέτο NPU του Bannerlator</string>
+    <string name="neuralscale_runtime_not_installed">Δεν έχει εγκατασταθεί</string>
+    <string name="neuralscale_runtime_not_supported">Δεν υποστηρίζεται</string>
 </resources>

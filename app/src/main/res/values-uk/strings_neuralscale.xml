@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s мс</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s мс</string>
     <string name="neuralscale_status_gpu_fallback">Резерв на GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Не підтримується цим чипом</string>
+    <string name="neuralscale_pack_busy">Уже завантажується</string>
+    <string name="neuralscale_pack_offline">Завантаження недоступне. Перевірте з’єднання.</string>
+    <string name="neuralscale_pack_failed">Помилка завантаження. Спробуйте ще раз.</string>
+    <string name="neuralscale_pack_corrupt">Завантаження пошкоджене. Спробуйте ще раз.</string>
+    <string name="neuralscale_pack_unpack_failed">Не вдалося розпакувати пакет NPU.</string>
+    <string name="neuralscale_pack_no_space">Недостатньо пам’яті</string>
+    <string name="neuralscale_device_npu_none">Немає</string>
+    <string name="neuralscale_device_runtime">Середовище апскейлера</string>
+    <string name="neuralscale_runtime_system">Вбудоване в телефон</string>
+    <string name="neuralscale_runtime_pack">Пакет NPU Bannerlator</string>
+    <string name="neuralscale_runtime_not_installed">Не встановлено</string>
+    <string name="neuralscale_runtime_not_supported">Не підтримується</string>
 </resources>

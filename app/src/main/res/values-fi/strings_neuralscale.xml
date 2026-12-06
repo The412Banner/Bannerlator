@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU varalla</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Ei tuettu tässä piirissä</string>
+    <string name="neuralscale_pack_busy">Lataus on jo käynnissä</string>
+    <string name="neuralscale_pack_offline">Latausta ei tavoitettu. Tarkista yhteys.</string>
+    <string name="neuralscale_pack_failed">Lataus epäonnistui. Yritä uudelleen.</string>
+    <string name="neuralscale_pack_corrupt">Lataus oli vioittunut. Yritä uudelleen.</string>
+    <string name="neuralscale_pack_unpack_failed">NPU-paketin purku epäonnistui.</string>
+    <string name="neuralscale_pack_no_space">Tallennustila ei riitä</string>
+    <string name="neuralscale_device_npu_none">Ei saatavilla</string>
+    <string name="neuralscale_device_runtime">Skaalaimen ajoympäristö</string>
+    <string name="neuralscale_runtime_system">Puhelimen oma</string>
+    <string name="neuralscale_runtime_pack">Bannerlatorin NPU-paketti</string>
+    <string name="neuralscale_runtime_not_installed">Ei asennettu</string>
+    <string name="neuralscale_runtime_not_supported">Ei tuettu</string>
 </resources>

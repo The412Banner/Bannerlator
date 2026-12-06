@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU 回退</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">此芯片不支持</string>
+    <string name="neuralscale_pack_busy">已在下载</string>
+    <string name="neuralscale_pack_offline">无法连接下载地址，请检查网络。</string>
+    <string name="neuralscale_pack_failed">下载失败，请重试。</string>
+    <string name="neuralscale_pack_corrupt">下载的文件已损坏，请重试。</string>
+    <string name="neuralscale_pack_unpack_failed">无法解压 NPU 包。</string>
+    <string name="neuralscale_pack_no_space">存储空间不足</string>
+    <string name="neuralscale_device_npu_none">无</string>
+    <string name="neuralscale_device_runtime">超分运行库</string>
+    <string name="neuralscale_runtime_system">手机自带</string>
+    <string name="neuralscale_runtime_pack">Bannerlator NPU 包</string>
+    <string name="neuralscale_runtime_not_installed">未安装</string>
+    <string name="neuralscale_runtime_not_supported">不支持</string>
 </resources>

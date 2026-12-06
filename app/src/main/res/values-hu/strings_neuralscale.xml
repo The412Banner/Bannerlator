@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU-tartalék</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Ez a chip nem támogatott</string>
+    <string name="neuralscale_pack_busy">Már folyik a letöltés</string>
+    <string name="neuralscale_pack_offline">A letöltés nem érhető el. Ellenőrizd a kapcsolatot.</string>
+    <string name="neuralscale_pack_failed">A letöltés nem sikerült. Próbáld újra.</string>
+    <string name="neuralscale_pack_corrupt">A letöltés sérült. Próbáld újra.</string>
+    <string name="neuralscale_pack_unpack_failed">Az NPU-csomag nem bontható ki.</string>
+    <string name="neuralscale_pack_no_space">Nincs elég tárhely</string>
+    <string name="neuralscale_device_npu_none">Nem érhető el</string>
+    <string name="neuralscale_device_runtime">Felskálázó futtatókörnyezet</string>
+    <string name="neuralscale_runtime_system">A telefoné</string>
+    <string name="neuralscale_runtime_pack">Bannerlator NPU-csomag</string>
+    <string name="neuralscale_runtime_not_installed">Nincs telepítve</string>
+    <string name="neuralscale_runtime_not_supported">Nem támogatott</string>
 </resources>

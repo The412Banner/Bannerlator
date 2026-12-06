@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">Awaryjnie na GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Nieobsługiwane przez ten układ</string>
+    <string name="neuralscale_pack_busy">Pobieranie już trwa</string>
+    <string name="neuralscale_pack_offline">Nie można połączyć się z pobieraniem. Sprawdź połączenie.</string>
+    <string name="neuralscale_pack_failed">Pobieranie nie powiodło się. Spróbuj ponownie.</string>
+    <string name="neuralscale_pack_corrupt">Pobrany plik jest uszkodzony. Spróbuj ponownie.</string>
+    <string name="neuralscale_pack_unpack_failed">Nie można rozpakować pakietu NPU.</string>
+    <string name="neuralscale_pack_no_space">Za mało miejsca</string>
+    <string name="neuralscale_device_npu_none">Brak</string>
+    <string name="neuralscale_device_runtime">Środowisko upscalera</string>
+    <string name="neuralscale_runtime_system">Wbudowane w telefon</string>
+    <string name="neuralscale_runtime_pack">Pakiet NPU Bannerlatora</string>
+    <string name="neuralscale_runtime_not_installed">Nie zainstalowano</string>
+    <string name="neuralscale_runtime_not_supported">Nieobsługiwane</string>
 </resources>

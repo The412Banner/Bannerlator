@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s мс</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s мс</string>
     <string name="neuralscale_status_gpu_fallback">Резервно на GPU</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Не се поддържа от този чип</string>
+    <string name="neuralscale_pack_busy">Вече се изтегля</string>
+    <string name="neuralscale_pack_offline">Изтеглянето не е достъпно. Проверете връзката си.</string>
+    <string name="neuralscale_pack_failed">Изтеглянето не бе успешно. Опитайте отново.</string>
+    <string name="neuralscale_pack_corrupt">Изтеглянето е повредено. Опитайте отново.</string>
+    <string name="neuralscale_pack_unpack_failed">Пакетът NPU не може да се разархивира.</string>
+    <string name="neuralscale_pack_no_space">Няма достатъчно място</string>
+    <string name="neuralscale_device_npu_none">Няма</string>
+    <string name="neuralscale_device_runtime">Среда на ъпскейлъра</string>
+    <string name="neuralscale_runtime_system">На телефона</string>
+    <string name="neuralscale_runtime_pack">Пакет NPU на Bannerlator</string>
+    <string name="neuralscale_runtime_not_installed">Не е инсталиран</string>
+    <string name="neuralscale_runtime_not_supported">Не се поддържа</string>
 </resources>

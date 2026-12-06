@@ -33,4 +33,21 @@
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU로 대체</string>
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">이 칩에서는 지원되지 않음</string>
+    <string name="neuralscale_pack_busy">이미 다운로드 중</string>
+    <string name="neuralscale_pack_offline">다운로드에 연결할 수 없습니다. 연결을 확인하세요.</string>
+    <string name="neuralscale_pack_failed">다운로드 실패. 다시 시도하세요.</string>
+    <string name="neuralscale_pack_corrupt">다운로드가 손상되었습니다. 다시 시도하세요.</string>
+    <string name="neuralscale_pack_unpack_failed">NPU 팩의 압축을 풀 수 없습니다.</string>
+    <string name="neuralscale_pack_no_space">저장 공간 부족</string>
+    <string name="neuralscale_device_npu_none">없음</string>
+    <string name="neuralscale_device_runtime">업스케일러 런타임</string>
+    <string name="neuralscale_runtime_system">휴대폰 내장</string>
+    <string name="neuralscale_runtime_pack">Bannerlator NPU 팩</string>
+    <string name="neuralscale_runtime_not_installed">설치되지 않음</string>
+    <string name="neuralscale_runtime_not_supported">지원되지 않음</string>
 </resources>

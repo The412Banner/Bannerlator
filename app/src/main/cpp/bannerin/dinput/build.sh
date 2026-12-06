@@ -176,7 +176,7 @@ check_dll() { # check_dll <arch> <dll name> <file>
 # The objects and archives the toolchain links into an aarch64 DLL (see ../xinput/build.sh).
 native_link_inputs() { # native_link_inputs <tmpdir>
   printf 'int x;\n' > "$1/empty.c"
-  aarch64-w64-mingw32-clang -shared -o "$1/empty.dll" "$1/empty.c" -### 2>&1 | python3 -c '
+  aarch64-w64-mingw32-clang -shared -o "$1/empty.dll" "$1/empty.c" -lws2_32 -### 2>&1 | python3 -c '
 import os, shlex, sys
 line = [l for l in sys.stdin.read().splitlines() if "ld.lld" in l or "lld-link" in l]
 if not line:
@@ -285,7 +285,7 @@ tests() {
     [ "$arch" = i386 ] && flags="$flags -msse2 -mfpmath=sse"
     mkdir -p "$out/$arch"
     # shellcheck disable=SC2086
-    "$cc" $flags -o "$out/$arch/dinput_test.exe" "$HERE/test/dinput_test.c" -luuid
+    "$cc" $flags -o "$out/$arch/dinput_test.exe" "$HERE/test/dinput_test.c" -luuid -lws2_32
     for name in dinput dinput8; do
       local d="DINPUT_MOCK_V8=1"; [ "$name" = dinput ] && d="DINPUT_MOCK_V8=0"
       local mdef="$tmp/mock-$name-$arch.def"

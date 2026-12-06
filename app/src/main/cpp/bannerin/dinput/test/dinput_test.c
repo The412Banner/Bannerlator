@@ -14,17 +14,27 @@
  *           rest, buffered data incl. taps between polls, the live switch to Wine's path and back,
  *           range / dead zone properties, event notification, Unacquire, the COM class factory,
  *           EnumDevicesBySemantics (v8) and the A interfaces (v7).
+ *           Force feedback (v8; v7: the A interfaces and DirectInput 5 structs): the DLL offers it on
+ *           the pad while DirectInput vibration is on (control block ff_mode, BANNERIN_DINPUT_FF) and
+ *           Wine's device (the stand-in, like winexinput's &IG_ device) has none: capabilities,
+ *           actuators, effect types, effect objects and their return codes, commands, properties,
+ *           the live switch; the effects' BXR1 rumble datagrams are received here on
+ *           BANNERIN_XINPUT_RUMBLE_PORT. Off: Wine's answers. A Wine device with force feedback of
+ *           its own (MOCK_PAD_FF=1): left to it.
  *   real    Wine's real builtin DirectInput, renamed next to the DLLs (the app's layout): the
  *           keyboard through dinput8.dll and dinput.dll, created, acquired and read.
  */
 #define WIN32_LEAN_AND_MEAN
 #define COBJMACROS
 #define DIRECTINPUT_VERSION 0x0800
+#include <winsock2.h>
 #include <windows.h>
 #include <initguid.h>
 #include <dinput.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
 
 DEFINE_GUID(MOCK_PAD_INSTANCE, 0x8badf00d, 0x1234, 0x5678, 0x90, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67);
 
@@ -229,6 +239,482 @@ static BOOL CALLBACK sem_cb(const DIDEVICEINSTANCEW *i, IDirectInputDevice8W *de
     return DIENUM_CONTINUE;
 }
 
+
+/* ---- force feedback ------------------------------------------------------------------------------ */
+
+static SOCKET g_udp = INVALID_SOCKET;
+
+static int udp_open(void) {
+    const char *p = getenv("BANNERIN_XINPUT_RUMBLE_PORT");
+    int port = p ? atoi(p) : 0;
+    if (port <= 0) { printf("     no BANNERIN_XINPUT_RUMBLE_PORT\n"); return 0; }
+    WSADATA w;
+    if (WSAStartup(MAKEWORD(2, 2), &w)) return 0;
+    g_udp = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (g_udp == INVALID_SOCKET) return 0;
+    struct sockaddr_in a;
+    memset(&a, 0, sizeof a);
+    a.sin_family = AF_INET;
+    a.sin_port = htons((u_short)port);
+    a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (bind(g_udp, (struct sockaddr *)&a, sizeof a)) { printf("     bind 127.0.0.1:%d failed: %d\n", port, WSAGetLastError()); return 0; }
+    return 1;
+}
+
+typedef struct { int strong, weak, n; } rumble;
+
+/* one BXR1 datagram within `ms` (well-formed, slot 0, 1500 ms) */
+static int udp_recv(int ms, rumble *r) {
+    fd_set fs;
+    FD_ZERO(&fs);
+    FD_SET(g_udp, &fs);
+    struct timeval tv = {ms / 1000, (ms % 1000) * 1000};
+    if (select(0, &fs, NULL, NULL, &tv) <= 0) return 0;
+    unsigned char b[64];
+    int n = recv(g_udp, (char *)b, sizeof b, 0);
+    if (n != 12 || b[0] != 14 || memcmp(b + 1, "BXR1", 4) || b[5] != 0 || (b[10] | b[11] << 8) != 1500) {
+        printf("     malformed datagram (%d bytes)\n", n);
+        r->strong = r->weak = -1;
+        return 1;
+    }
+    r->strong = b[6] | b[7] << 8;
+    r->weak = b[8] | b[9] << 8;
+    return 1;
+}
+
+static void udp_drain(void) {
+    rumble r;
+    while (udp_recv(0, &r)) {}
+}
+
+/* Wait up to 2 s for a datagram with these motors (-1 = any value); prints what came. */
+static int expect_rumble(int strong, int weak, const char *what) {
+    rumble r = {-1, -1, 0};
+    DWORD t0 = GetTickCount();
+    int seen = 0;
+    while (GetTickCount() - t0 < 2000) {
+        if (!udp_recv(50, &r)) continue;
+        seen++;
+        if ((strong < 0 || r.strong == strong) && (weak < 0 || r.weak == weak)) {
+            OK("%s: BXR1 strong %d weak %d", what, r.strong, r.weak);
+            return 1;
+        }
+    }
+    CHECK(0, "%s: no datagram with strong %d weak %d (%d seen, last %d/%d)", what, strong, weak, seen, r.strong, r.weak);
+    return 0;
+}
+
+/* No non-zero datagram for `ms`. */
+static int expect_quiet(int ms, const char *what) {
+    rumble r;
+    DWORD t0 = GetTickCount();
+    while (GetTickCount() - t0 < (DWORD)ms) {
+        if (udp_recv(20, &r) && (r.strong || r.weak)) {
+            CHECK(0, "%s: datagram %d/%d", what, r.strong, r.weak);
+            return 0;
+        }
+    }
+    OK("%s: no rumble for %d ms", what, ms);
+    return 1;
+}
+
+/* the engine's arithmetic (core/src/ff.rs) for a fast periodic effect, magnitude 10000, offset 0 */
+static int fast_weak(int gain) {
+    long long lvl = 1 + 32767 * 7 / 10; /* |Ls(0)| + 0.7 * Lu(10000) */
+    long long share = lvl * 65535 / 32767;
+    return (int)(share * gain / 65535);
+}
+
+typedef struct {
+    DWORD axes[2];
+    LONG dirs[2];
+    DIENVELOPE env;
+    union { DICONSTANTFORCE c; DIPERIODIC p; DIRAMPFORCE r; DICONDITION cond[2]; } ts;
+    DIEFFECT e;
+} effect_desc;
+
+static void desc_init(effect_desc *d, DWORD ts_size) {
+    memset(d, 0, sizeof *d);
+    d->axes[0] = DIJOFS_X;
+    d->axes[1] = DIJOFS_Y;
+    d->dirs[0] = 1;
+    d->e.dwSize = sizeof(DIEFFECT);
+    d->e.dwFlags = DIEFF_OBJECTOFFSETS | DIEFF_CARTESIAN;
+    d->e.dwDuration = INFINITE;
+    d->e.dwGain = 10000;
+    d->e.dwTriggerButton = DIEB_NOTRIGGER;
+    d->e.cAxes = 2;
+    d->e.rgdwAxes = d->axes;
+    d->e.rglDirection = d->dirs;
+    d->e.cbTypeSpecificParams = ts_size;
+    d->e.lpvTypeSpecificParams = &d->ts;
+}
+
+static int g_enum_count, g_enum_names_ok;
+static BOOL CALLBACK count_effects(const DIEFFECTINFOW *i, void *ctx) {
+    (void)ctx;
+    g_enum_count++;
+    g_enum_names_ok &= i->dwSize == sizeof(DIEFFECTINFOW) && !wcsncmp(i->tszName, L"GUID_", 5);
+    return DIENUM_CONTINUE;
+}
+static BOOL CALLBACK count_effects_a(const DIEFFECTINFOA *i, void *ctx) {
+    (void)ctx;
+    g_enum_count++;
+    g_enum_names_ok &= i->dwSize == sizeof(DIEFFECTINFOA) && !strncmp(i->tszName, "GUID_", 5);
+    return DIENUM_CONTINUE;
+}
+
+static int g_act, g_act_xy, g_axes_seen;
+static BOOL CALLBACK count_actuators(const DIDEVICEOBJECTINSTANCEW *i, void *ctx) {
+    (void)ctx;
+    g_axes_seen++;
+    int a = (i->dwType & DIDFT_FFACTUATOR) && (i->dwFlags & DIDOI_FFACTUATOR);
+    g_act += a;
+    if (a && i->wUsagePage == 1 && (i->wUsage == 0x30 || i->wUsage == 0x31)) g_act_xy++;
+    return DIENUM_CONTINUE;
+}
+
+static IDirectInputEffect *g_created[8];
+static int g_ncreated;
+static BOOL CALLBACK collect_created(IDirectInputEffect *e, void *ctx) {
+    (void)ctx;
+    if (g_ncreated < 8) g_created[g_ncreated++] = e;
+    return DIENUM_CONTINUE;
+}
+
+static DWORD ff_state(IDirectInputDevice8W *pad) {
+    DWORD s = 0xdeadbeef;
+    HRESULT hr = IDirectInputDevice8_GetForceFeedbackState(pad, &s);
+    return hr == DI_OK ? s : (DWORD)hr;
+}
+
+static HRESULT get_dword(IDirectInputDevice8W *pad, REFGUID prop, DWORD *v) {
+    DIPROPDWORD p = {{sizeof p, sizeof(DIPROPHEADER), 0, DIPH_DEVICE}, 0};
+    HRESULT hr = IDirectInputDevice8_GetProperty(pad, prop, &p.diph);
+    *v = p.dwData;
+    return hr;
+}
+
+static HRESULT set_dword(IDirectInputDevice8W *pad, REFGUID prop, DWORD v) {
+    DIPROPDWORD p = {{sizeof p, sizeof(DIPROPHEADER), 0, DIPH_DEVICE}, v};
+    return IDirectInputDevice8_SetProperty(pad, prop, &p.diph);
+}
+
+static int has_ff(IDirectInputDevice8W *pad) {
+    DIDEVCAPS c = {.dwSize = sizeof c};
+    return IDirectInputDevice8_GetCapabilities(pad, &c) == DI_OK && (c.dwFlags & DIDC_FORCEFEEDBACK);
+}
+
+static IDirectInputDevice8W *new_pad(IDirectInput8W *di) {
+    IDirectInputDevice8W *pad = NULL;
+    HRESULT hr = IDirectInput8_CreateDevice(di, &MOCK_PAD_INSTANCE, &pad, NULL);
+    CHECK(hr == DI_OK && pad, "pad CreateDevice %#lx", (unsigned long)hr);
+    return pad;
+}
+
+static void test_ff_v8(IDirectInput8W *di) {
+    HRESULT hr;
+    CHECK(udp_open(), "the rumble listener");
+    if (g_udp == INVALID_SOCKET) return;
+    step(10); /* DirectInput vibration on */
+    IDirectInputDevice8W *pad = new_pad(di);
+    if (!pad) return;
+    wrapped_check(pad, "pad (force feedback)");
+
+    /* capabilities: Wine's for a PID device (joystick_hid.c:2473-2492) */
+    DIDEVCAPS caps = {.dwSize = sizeof caps};
+    hr = IDirectInputDevice8_GetCapabilities(pad, &caps);
+    DWORD want_flags = DIDC_ATTACHED | DIDC_EMULATED | DIDC_FORCEFEEDBACK | DIDC_STARTDELAY | DIDC_FFATTACK | DIDC_FFFADE | DIDC_SATURATION | DIDC_DEADBAND;
+    int capsok = hr == DI_OK && caps.dwFlags == want_flags && caps.dwFFSamplePeriod == 1000000 && caps.dwFFMinTimeResolution == 1000000 &&
+                 caps.dwHardwareRevision == 1 && caps.dwFFDriverVersion == 1 && caps.dwAxes == 6 && caps.dwButtons == 14;
+    CHECK(capsok, "caps %#lx: flags %#lx (want %#lx), sample %lu, resolution %lu, hw %lu, driver %lu", (unsigned long)hr, (unsigned long)caps.dwFlags,
+          (unsigned long)want_flags, (unsigned long)caps.dwFFSamplePeriod, (unsigned long)caps.dwFFMinTimeResolution,
+          (unsigned long)caps.dwHardwareRevision, (unsigned long)caps.dwFFDriverVersion);
+    if (capsok) OK("caps: DIDC_FORCEFEEDBACK + start delay, attack, fade, saturation, dead band; sample period / resolution 1000000, driver 1");
+    DIDEVCAPS_DX3 c3 = {.dwSize = sizeof c3};
+    hr = IDirectInputDevice8_GetCapabilities(pad, (DIDEVCAPS *)&c3);
+    CHECK(hr == DI_OK && c3.dwFlags == want_flags, "DX3 caps %#lx flags %#lx", (unsigned long)hr, (unsigned long)c3.dwFlags);
+
+    /* the X and Y axes are the actuators */
+    g_act = g_act_xy = g_axes_seen = 0;
+    hr = IDirectInputDevice8_EnumObjects(pad, count_actuators, NULL, DIDFT_AXIS);
+    CHECK(hr == DI_OK && g_axes_seen == 6 && g_act == 2 && g_act_xy == 2, "EnumObjects: %d axes, %d actuators (%d X/Y)", g_axes_seen, g_act, g_act_xy);
+    if (g_act == 2 && g_act_xy == 2) OK("EnumObjects: X and Y marked DIDFT_FFACTUATOR / DIDOI_FFACTUATOR, the other axes not");
+    DIDEVICEOBJECTINSTANCEW oi = {.dwSize = sizeof oi};
+    hr = IDirectInputDevice8_GetObjectInfo(pad, &oi, DIJOFS_Y, DIPH_BYOFFSET);
+    CHECK(hr == DI_OK && (oi.dwType & DIDFT_FFACTUATOR) && (oi.dwFlags & DIDOI_FFACTUATOR), "GetObjectInfo(Y) %#lx type %#lx flags %#lx", (unsigned long)hr, (unsigned long)oi.dwType, (unsigned long)oi.dwFlags);
+    hr = IDirectInputDevice8_GetObjectInfo(pad, &oi, DIJOFS_Z, DIPH_BYOFFSET);
+    CHECK(hr == DI_OK && !(oi.dwType & DIDFT_FFACTUATOR), "GetObjectInfo(Z) %#lx type %#lx", (unsigned long)hr, (unsigned long)oi.dwType);
+
+    /* effect types */
+    g_enum_count = 0; g_enum_names_ok = 1;
+    hr = IDirectInputDevice8_EnumEffects(pad, count_effects, NULL, DIEFT_ALL);
+    CHECK(hr == DI_OK && g_enum_count == 10 && g_enum_names_ok, "EnumEffects %#lx: %d effects", (unsigned long)hr, g_enum_count);
+    if (g_enum_count == 10) OK("EnumEffects: 10 effect types (no square, no custom)");
+    g_enum_count = 0;
+    IDirectInputDevice8_EnumEffects(pad, count_effects, NULL, DIEFT_PERIODIC);
+    CHECK(g_enum_count == 4, "EnumEffects(DIEFT_PERIODIC): %d", g_enum_count);
+    DIEFFECTINFOW info = {.dwSize = sizeof info};
+    hr = IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Sine);
+    CHECK(hr == DI_OK && info.dwEffType == 0x8603 && info.dwStaticParams == 0x3ff && info.dwDynamicParams == 0x3ff && !lstrcmpW(info.tszName, L"GUID_Sine"),
+          "GetEffectInfo(Sine) %#lx type %#lx params %#lx/%#lx", (unsigned long)hr, (unsigned long)info.dwEffType, (unsigned long)info.dwStaticParams, (unsigned long)info.dwDynamicParams);
+    hr = IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Spring);
+    CHECK(hr == DI_OK && info.dwEffType == 0xc804 && info.dwDynamicParams == 0x367, "GetEffectInfo(Spring) %#lx type %#lx", (unsigned long)hr, (unsigned long)info.dwEffType);
+    hr = IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Square);
+    CHECK(hr == DIERR_DEVICENOTREG, "GetEffectInfo(Square) %#lx", (unsigned long)hr);
+    info.dwSize = 8;
+    CHECK(IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Sine) == DIERR_INVALIDPARAM, "GetEffectInfo bad size");
+    IDirectInputEffect *bad = (IDirectInputEffect *)1;
+    hr = IDirectInputDevice8_CreateEffect(pad, &GUID_Square, NULL, &bad, NULL);
+    CHECK(hr == DIERR_DEVICENOTREG && !bad, "CreateEffect(Square) %#lx", (unsigned long)hr);
+    hr = IDirectInputDevice8_CreateEffect(pad, &GUID_CustomForce, NULL, &bad, NULL);
+    CHECK(hr == DIERR_DEVICENOTREG, "CreateEffect(CustomForce) %#lx", (unsigned long)hr);
+
+    CHECK(IDirectInputDevice8_SetDataFormat(pad, &g_joy) == DI_OK, "SetDataFormat (ff)");
+    hr = IDirectInputDevice8_SetCooperativeLevel(pad, NULL, DISCL_EXCLUSIVE | DISCL_BACKGROUND);
+    CHECK(hr == DI_OK, "SetCooperativeLevel exclusive %#lx", (unsigned long)hr);
+
+    /* created before the exclusive Acquire: stored, not downloaded */
+    effect_desc cd;
+    desc_init(&cd, sizeof(DICONSTANTFORCE));
+    cd.ts.c.lMagnitude = 10000;
+    IDirectInputEffect *con = NULL, *sine = NULL, *bare = NULL;
+    hr = IDirectInputDevice8_CreateEffect(pad, &GUID_ConstantForce, &cd.e, &con, NULL);
+    CHECK(hr == DI_OK && con, "CreateEffect(ConstantForce) %#lx", (unsigned long)hr);
+    if (!con) return;
+    CHECK(ff_state(pad) == (DWORD)DIERR_NOTEXCLUSIVEACQUIRED, "GetForceFeedbackState before Acquire: %#lx", (unsigned long)ff_state(pad));
+    CHECK(IDirectInputEffect_Start(con, 1, 0) == (HRESULT)DIERR_NOTEXCLUSIVEACQUIRED, "Start before Acquire");
+    hr = IDirectInputEffect_SetParameters(con, &cd.e, DIEP_GAIN);
+    CHECK(hr == DI_DOWNLOADSKIPPED, "SetParameters not exclusive: %#lx (want DI_DOWNLOADSKIPPED)", (unsigned long)hr);
+    CHECK(IDirectInputDevice8_Acquire(pad) == DI_OK, "Acquire (ff)");
+    DWORD st = ff_state(pad);
+    CHECK(st == (DIGFFS_EMPTY | DIGFFS_STOPPED | DIGFFS_ACTUATORSON), "state after the exclusive Acquire: %#lx", (unsigned long)st);
+
+    udp_drain();
+    hr = IDirectInputEffect_Start(con, 1, 0);
+    CHECK(hr == DI_OK, "Start constant %#lx", (unsigned long)hr);
+    expect_rumble(65535, 0, "constant force 10000");
+    DWORD es = 0;
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == DI_OK && es == DIEGES_PLAYING, "constant status %#lx", (unsigned long)es);
+    CHECK(ff_state(pad) == DIGFFS_ACTUATORSON, "state while playing: %#lx", (unsigned long)ff_state(pad));
+
+    effect_desc sd;
+    desc_init(&sd, sizeof(DIPERIODIC));
+    sd.ts.p.dwMagnitude = 10000;
+    sd.ts.p.dwPeriod = 50000; /* 50 ms: the weak motor's steady buzz */
+    hr = IDirectInputDevice8_CreateEffect(pad, &GUID_Sine, &sd.e, &sine, NULL);
+    CHECK(hr == DI_OK && sine, "CreateEffect(Sine) %#lx", (unsigned long)hr);
+    if (!sine) return;
+    CHECK(IDirectInputEffect_Start(sine, INFINITE, 0) == DI_OK, "Start sine");
+    expect_rumble(65535, fast_weak(65535), "constant + 50 ms sine");
+
+    /* the device gain (DIPROP_FFGAIN, kept by Wine) scales both motors */
+    CHECK(set_dword(pad, DIPROP_FFGAIN, 5000) == DI_OK, "FFGAIN 5000");
+    DWORD v = 0;
+    CHECK(get_dword(pad, DIPROP_FFGAIN, &v) == DI_OK && v == 5000, "FFGAIN read back %lu", (unsigned long)v);
+    CHECK(set_dword(pad, DIPROP_FFGAIN, 10001) == DIERR_INVALIDPARAM, "FFGAIN 10001");
+    IDirectInputEffect_Start(con, 1, 0); /* a fresh start: the anti-buzz guard starts over */
+    expect_rumble(32767, fast_weak(32767), "FFGAIN 5000");
+    CHECK(set_dword(pad, DIPROP_FFGAIN, 10000) == DI_OK, "FFGAIN 10000");
+    expect_rumble(65535, fast_weak(65535), "FFGAIN back to 10000");
+
+    CHECK(IDirectInputEffect_Stop(con) == DI_OK && IDirectInputEffect_Stop(sine) == DI_OK, "Stop both");
+    expect_rumble(0, 0, "both stopped");
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == DI_OK && es == 0, "status after Stop %#lx", (unsigned long)es);
+
+    /* Wine's return codes */
+    CHECK(IDirectInputEffect_SetParameters(con, &cd.e, DIEP_AXES) == DIERR_ALREADYINITIALIZED, "DIEP_AXES twice");
+    CHECK(IDirectInputEffect_Download(con) == DI_NOEFFECT, "Download unchanged: DI_NOEFFECT");
+    CHECK(IDirectInputEffect_Unload(con) == DI_OK, "Unload");
+    CHECK(IDirectInputEffect_Stop(con) == (HRESULT)DIERR_NOTDOWNLOADED, "Stop after Unload");
+    CHECK(IDirectInputEffect_Unload(con) == DI_NOEFFECT, "Unload twice");
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == (HRESULT)DIERR_NOTDOWNLOADED, "status after Unload");
+    CHECK(IDirectInputEffect_Start(con, 1, DIES_NODOWNLOAD) == (HRESULT)DIERR_NOTDOWNLOADED, "Start NODOWNLOAD, not downloaded");
+    CHECK(IDirectInputEffect_Start(con, 1, 0x10) == DIERR_INVALIDPARAM, "Start bad flags");
+    hr = IDirectInputDevice8_CreateEffect(pad, &GUID_RampForce, NULL, &bare, NULL);
+    CHECK(hr == DI_OK && bare, "CreateEffect(RampForce) without parameters %#lx", (unsigned long)hr);
+    if (bare) CHECK(IDirectInputEffect_Download(bare) == (HRESULT)DIERR_INCOMPLETEEFFECT, "Download with no parameters: DIERR_INCOMPLETEEFFECT");
+    GUID g;
+    CHECK(IDirectInputEffect_GetEffectGuid(sine, &g) == DI_OK && IsEqualGUID(&g, &GUID_Sine), "GetEffectGuid");
+    CHECK(IDirectInputEffect_Escape(sine, NULL) == DIERR_UNSUPPORTED, "effect Escape");
+    OK("effect return codes: DI_DOWNLOADSKIPPED, DIERR_NOTEXCLUSIVEACQUIRED, DIERR_ALREADYINITIALIZED, DI_NOEFFECT, DIERR_NOTDOWNLOADED, DIERR_INCOMPLETEEFFECT");
+
+    /* the parameters read back: object ids as EnumObjects reports them, the data format's offsets */
+    {
+        DWORD ax[2] = {0, 0};
+        LONG dr[2] = {0, 0};
+        DICONSTANTFORCE cf = {0};
+        DIEFFECT out;
+        memset(&out, 0, sizeof out);
+        out.dwSize = sizeof out;
+        out.dwFlags = DIEFF_OBJECTIDS | DIEFF_CARTESIAN;
+        out.cAxes = 2;
+        out.rgdwAxes = ax;
+        out.rglDirection = dr;
+        out.cbTypeSpecificParams = sizeof cf;
+        out.lpvTypeSpecificParams = &cf;
+        hr = IDirectInputEffect_GetParameters(con, &out, DIEP_AXES | DIEP_DIRECTION | DIEP_TYPESPECIFICPARAMS | DIEP_DURATION | DIEP_GAIN);
+        int gp = hr == DI_OK && ax[0] == (DIDFT_FFACTUATOR | DIDFT_ABSAXIS | DIDFT_MAKEINSTANCE(0)) && ax[1] == (DIDFT_FFACTUATOR | DIDFT_ABSAXIS | DIDFT_MAKEINSTANCE(1)) &&
+                 dr[0] == 1 && dr[1] == 0 && cf.lMagnitude == 10000 && out.dwDuration == INFINITE && out.dwGain == 10000;
+        CHECK(gp, "GetParameters %#lx: axes %#lx %#lx dirs %ld %ld magnitude %ld", (unsigned long)hr, (unsigned long)ax[0], (unsigned long)ax[1], (long)dr[0], (long)dr[1], (long)cf.lMagnitude);
+        out.dwFlags = DIEFF_OBJECTOFFSETS | DIEFF_POLAR;
+        hr = IDirectInputEffect_GetParameters(con, &out, DIEP_AXES | DIEP_DIRECTION);
+        CHECK(hr == DI_OK && ax[0] == DIJOFS_X && ax[1] == DIJOFS_Y && dr[0] == 9000 && dr[1] == 0, "GetParameters offsets / polar %#lx: %lu %lu dir %ld", (unsigned long)hr, (unsigned long)ax[0], (unsigned long)ax[1], (long)dr[0]);
+        out.cAxes = 1;
+        CHECK(IDirectInputEffect_GetParameters(con, &out, DIEP_AXES) == (HRESULT)DIERR_MOREDATA && out.cAxes == 2, "GetParameters with room for 1 axis: DIERR_MOREDATA");
+        if (gp) OK("GetParameters: actuator ids, data format offsets, polar from cartesian, DIERR_MOREDATA");
+    }
+
+    /* the live switch: Wine's path has no force feedback on this device */
+    CHECK(IDirectInputEffect_Start(con, INFINITE, 0) == DI_OK, "Start constant again (downloads)");
+    expect_rumble(65535, 0, "constant again");
+    step(13); /* Wine's path */
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == DI_OK && es == DIEGES_PLAYING, "status on Wine's path: still meant to play (%#lx)", (unsigned long)es);
+    expect_rumble(0, 0, "switch to Wine's path: motors off");
+    CHECK(IDirectInputEffect_Start(sine, INFINITE, 0) == DI_OK, "Start on Wine's path succeeds");
+    expect_quiet(400, "plays suppressed on Wine's path");
+    step(14); /* direct again */
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == DI_OK && es == DIEGES_PLAYING, "status back on direct");
+    expect_rumble(65535, fast_weak(65535), "back to direct: both resume");
+
+    /* commands */
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, DISFFC_SETACTUATORSOFF) == DI_OK, "ACTUATORSOFF");
+    expect_rumble(0, 0, "actuators off");
+    CHECK(ff_state(pad) == DIGFFS_ACTUATORSOFF, "state actuators off: %#lx", (unsigned long)ff_state(pad));
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, DISFFC_SETACTUATORSON) == DI_OK, "ACTUATORSON");
+    IDirectInputEffect_Start(con, INFINITE, 0); /* the anti-buzz guard starts over */
+    expect_rumble(65535, -1, "actuators on");
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, DISFFC_PAUSE) == DI_OK, "PAUSE");
+    expect_rumble(0, 0, "paused");
+    CHECK(ff_state(pad) & DIGFFS_PAUSED, "state paused");
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, DISFFC_CONTINUE) == DI_OK, "CONTINUE");
+    IDirectInputEffect_Start(con, INFINITE, 0);
+    expect_rumble(65535, -1, "continued");
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, DISFFC_STOPALL) == DI_OK, "STOPALL");
+    expect_rumble(0, 0, "stop all");
+    CHECK(IDirectInputEffect_GetEffectStatus(sine, &es) == DI_OK && es == 0, "STOPALL ends the playing state");
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, 0x40) == DIERR_INVALIDPARAM, "unknown command");
+    IDirectInputEffect_Start(con, 1, 0);
+    expect_rumble(65535, 0, "constant before RESET");
+    CHECK(IDirectInputDevice8_SendForceFeedbackCommand(pad, DISFFC_RESET) == DI_OK, "RESET");
+    expect_rumble(0, 0, "reset");
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == (HRESULT)DIERR_NOTDOWNLOADED, "RESET unloads the effects");
+    CHECK(ff_state(pad) == (DIGFFS_EMPTY | DIGFFS_STOPPED | DIGFFS_ACTUATORSON), "state after RESET %#lx", (unsigned long)ff_state(pad));
+    OK("commands: actuators off / on, pause / continue, stop all, reset");
+
+    /* AUTOCENTER and FFLOAD (Wine's DIERR_UNSUPPORTED without force feedback) */
+    CHECK(get_dword(pad, DIPROP_AUTOCENTER, &v) == DI_OK && v == DIPROPAUTOCENTER_ON, "AUTOCENTER default %lu", (unsigned long)v);
+    CHECK(set_dword(pad, DIPROP_AUTOCENTER, 0) == DIERR_ACQUIRED, "AUTOCENTER while acquired: DIERR_ACQUIRED");
+    CHECK(get_dword(pad, DIPROP_FFLOAD, &v) == DI_OK && v == 0, "FFLOAD empty %lu", (unsigned long)v);
+    IDirectInputEffect_Start(con, 1, 0);
+    CHECK(get_dword(pad, DIPROP_FFLOAD, &v) == DI_OK && v == 6, "FFLOAD with 1 of 16 slots %lu", (unsigned long)v);
+
+    g_ncreated = 0;
+    CHECK(IDirectInputDevice8_EnumCreatedEffectObjects(pad, collect_created, NULL, 0) == DI_OK && g_ncreated == 3 &&
+          g_created[0] == con && g_created[1] == sine && g_created[2] == bare, "EnumCreatedEffectObjects: %d", g_ncreated);
+    CHECK(IDirectInputDevice8_EnumCreatedEffectObjects(pad, collect_created, NULL, 1) == DIERR_INVALIDPARAM, "EnumCreatedEffectObjects flags");
+
+    /* an exclusive Unacquire unloads */
+    expect_rumble(65535, 0, "constant before Unacquire");
+    CHECK(IDirectInputDevice8_Unacquire(pad) == DI_OK, "Unacquire (ff)");
+    expect_rumble(0, 0, "Unacquire stops it");
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == (HRESULT)DIERR_NOTEXCLUSIVEACQUIRED, "status unacquired");
+    CHECK(set_dword(pad, DIPROP_AUTOCENTER, 0) == DI_OK && get_dword(pad, DIPROP_AUTOCENTER, &v) == DI_OK && v == 0, "AUTOCENTER off while unacquired");
+    CHECK(IDirectInputDevice8_Acquire(pad) == DI_OK, "Acquire again (ff)");
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == (HRESULT)DIERR_NOTDOWNLOADED, "unloaded by the Unacquire");
+
+    /* the device released before its effects: they leave the engine, the objects stay valid */
+    IDirectInputEffect_Start(con, INFINITE, 0);
+    expect_rumble(65535, 0, "constant before the device's Release");
+    ULONG r = IDirectInputDevice8_Release(pad);
+    CHECK(r == 0, "pad (ff) refcount %lu", (unsigned long)r);
+    expect_rumble(0, 0, "device released: stopped");
+    CHECK(IDirectInputEffect_GetEffectStatus(con, &es) == (HRESULT)DIERR_NOTEXCLUSIVEACQUIRED, "effect of a released device");
+    CHECK(IDirectInputEffect_Release(con) == 0 && IDirectInputEffect_Release(sine) == 0 && (!bare || IDirectInputEffect_Release(bare) == 0), "effects released");
+    OK("Unacquire and the device's Release stop and unload its effects");
+
+    /* off: Wine's answers */
+    step(11);
+    pad = new_pad(di);
+    if (pad) {
+        IDirectInputEffect *e = (IDirectInputEffect *)1;
+        g_enum_count = 0;
+        IDirectInputDevice8_EnumEffects(pad, count_effects, NULL, DIEFT_ALL);
+        hr = IDirectInputDevice8_CreateEffect(pad, &GUID_ConstantForce, NULL, &e, NULL);
+        CHECK(!has_ff(pad) && hr == DIERR_UNSUPPORTED && !e && g_enum_count == 0, "vibration off: caps ff %d, CreateEffect %#lx, %d effects", has_ff(pad), (unsigned long)hr, g_enum_count);
+        CHECK(get_dword(pad, DIPROP_AUTOCENTER, &v) == DIERR_UNSUPPORTED, "vibration off: AUTOCENTER is Wine's DIERR_UNSUPPORTED");
+        if (!has_ff(pad) && hr == DIERR_UNSUPPORTED) OK("DirectInput vibration off: no force feedback, Wine's answers");
+        IDirectInputDevice8_Release(pad);
+    }
+    SetEnvironmentVariableW(L"BANNERIN_DINPUT_FF", L"1");
+    pad = new_pad(di);
+    if (pad) {
+        CHECK(has_ff(pad), "BANNERIN_DINPUT_FF=1 wins over the setting");
+        IDirectInputDevice8_Release(pad);
+    }
+    step(10);
+    SetEnvironmentVariableW(L"BANNERIN_DINPUT_FF", L"0");
+    pad = new_pad(di);
+    if (pad) {
+        CHECK(!has_ff(pad), "BANNERIN_DINPUT_FF=0 wins over the setting");
+        IDirectInputDevice8_Release(pad);
+    }
+    SetEnvironmentVariableW(L"BANNERIN_DINPUT_FF", NULL);
+    OK("BANNERIN_DINPUT_FF wins over the setting both ways");
+
+    /* Wine's device has force feedback of its own: left to it */
+    SetEnvironmentVariableW(L"MOCK_PAD_FF", L"1");
+    pad = new_pad(di);
+    if (pad) {
+        IDirectInputEffect *e = (IDirectInputEffect *)1;
+        DIDEVCAPS c = {.dwSize = sizeof c};
+        IDirectInputDevice8_GetCapabilities(pad, &c);
+        hr = IDirectInputDevice8_CreateEffect(pad, &GUID_ConstantForce, NULL, &e, NULL);
+        CHECK(hr == E_ABORT && (c.dwFlags & DIDC_FORCEFEEDBACK) && c.dwFFSamplePeriod == 0, "Wine's force feedback: CreateEffect %#lx (want the stand-in's E_ABORT), caps %#lx", (unsigned long)hr, (unsigned long)c.dwFlags);
+        if (hr == E_ABORT) OK("a Wine device with force feedback of its own keeps it (calls reach Wine)");
+        IDirectInputDevice8_Release(pad);
+    }
+    SetEnvironmentVariableW(L"MOCK_PAD_FF", NULL);
+    step(12);
+}
+
+/* DirectInput 5 through dinput.dll: the A interface and DIEFFECT_DX5 */
+static void test_ff_v7(IDirectInputDeviceA *pa) {
+    IDirectInputDevice2A *p2 = NULL;
+    HRESULT hr = IDirectInputDevice_QueryInterface(pa, &IID_IDirectInputDevice2A, (void **)&p2);
+    CHECK(hr == DI_OK && p2, "IDirectInputDevice2A %#lx", (unsigned long)hr);
+    if (!p2) return;
+    DIDEVCAPS c = {.dwSize = sizeof c};
+    CHECK(IDirectInputDevice2_GetCapabilities(p2, &c) == DI_OK && (c.dwFlags & DIDC_FORCEFEEDBACK), "A caps %#lx", (unsigned long)c.dwFlags);
+    g_enum_count = 0; g_enum_names_ok = 1;
+    hr = IDirectInputDevice2_EnumEffects(p2, count_effects_a, NULL, DIEFT_ALL);
+    CHECK(hr == DI_OK && g_enum_count == 10 && g_enum_names_ok, "A EnumEffects %#lx: %d", (unsigned long)hr, g_enum_count);
+    DIEFFECTINFOA ia = {.dwSize = sizeof ia};
+    hr = IDirectInputDevice2_GetEffectInfo(p2, &ia, &GUID_RampForce);
+    CHECK(hr == DI_OK && ia.dwEffType == 0x8602 && !strcmp(ia.tszName, "GUID_RampForce"), "A GetEffectInfo %#lx type %#lx", (unsigned long)hr, (unsigned long)ia.dwEffType);
+    hr = IDirectInputDevice2_GetEffectInfo(p2, &ia, &GUID_Square);
+    CHECK(hr == DIERR_DEVICENOTREG && ia.dwDynamicParams == 0x367 && !ia.dwEffType, "A GetEffectInfo(Square) %#lx", (unsigned long)hr);
+    effect_desc d;
+    desc_init(&d, sizeof(DIRAMPFORCE));
+    d.e.dwSize = sizeof(DIEFFECT_DX5);
+    d.e.dwDuration = 500000;
+    d.ts.r.lStart = -10000;
+    d.ts.r.lEnd = 10000;
+    IDirectInputEffect *e = NULL;
+    hr = IDirectInputDevice2_CreateEffect(p2, &GUID_RampForce, &d.e, &e, NULL);
+    CHECK(hr == DI_OK && e, "A CreateEffect(RampForce, DIEFFECT_DX5) %#lx", (unsigned long)hr);
+    if (e) {
+        DIEFFECT out;
+        memset(&out, 0, sizeof out);
+        out.dwSize = sizeof(DIEFFECT_DX5);
+        CHECK(IDirectInputEffect_GetParameters(e, &out, DIEP_STARTDELAY) == DIERR_INVALIDPARAM, "DX5 struct: DIEP_STARTDELAY invalid");
+        CHECK(IDirectInputEffect_GetParameters(e, &out, DIEP_DURATION) == DI_OK && out.dwDuration == 500000, "DX5 duration %lu", (unsigned long)out.dwDuration);
+        CHECK(IDirectInputEffect_Release(e) == 0, "A effect release");
+        OK("force feedback through DirectInput 5 A: caps, 10 effect types, ANSI names, DIEFFECT_DX5");
+    }
+    IDirectInputDevice2_Release(p2);
+}
+
 /* ---- the scripted pad test (DirectInput 8 through dinput8.dll) ---------------------------------- */
 
 static void test_v8(HMODULE dll) {
@@ -381,6 +867,8 @@ static void test_v8(HMODULE dll) {
     CHECK(hr == DI_OK && g_sem_seen == 1, "EnumDevicesBySemantics %#lx, %d callbacks", (unsigned long)hr, g_sem_seen);
     if (g_sem_seen == 1) OK("EnumDevicesBySemantics: the callback got the wrapped device");
 
+    test_ff_v8(di);
+
     ULONG r = IDirectInputDevice8_Release(pad);
     CHECK(r == 0, "pad refcount %lu", (unsigned long)r);
     IDirectInputDevice8_Release(kbd);
@@ -472,6 +960,7 @@ static void test_v7(HMODULE dll) {
         hr = IDirectInputDevice_GetDeviceState(pa, sizeof got, &got);
         CHECK(hr == DI_OK && !memcmp(&got, &want, sizeof got), "S1 through the A interface");
         if (hr == DI_OK && !memcmp(&got, &want, sizeof got)) OK("S1 through the A interface");
+        test_ff_v7(pa);
         IDirectInputDevice_Release(pa);
     }
     IDirectInput_Release(dia);

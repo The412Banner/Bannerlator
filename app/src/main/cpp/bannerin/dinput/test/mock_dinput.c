@@ -11,7 +11,15 @@
  *
  * The pad keeps Wine's rules for what the wrapper relies on (dlls/dinput/device.c): Acquire needs a
  * data format, GetDeviceState / GetDeviceData / Poll check acquisition and sizes and return Wine's
- * codes, properties are stored per object and read back by GetProperty. Its own state is a marker
+ * codes, properties are stored per object and read back by GetProperty, the cooperative level is
+ * checked and kept, GetCapabilities / GetObjectInfo answer like Wine's, and the force-feedback
+ * calls answer like Wine's for winexinput's &IG_ device, which has no PID collection (no
+ * DIDC_FORCEFEEDBACK: CreateEffect / GetForceFeedbackState / SendForceFeedbackCommand
+ * DIERR_UNSUPPORTED, GetEffectInfo DIERR_DEVICENOTREG, no effects listed, DIPROP_FFGAIN kept,
+ * DIPROP_AUTOCENTER / DIPROP_FFLOAD DIERR_UNSUPPORTED). With MOCK_PAD_FF=1 in the environment when
+ * a pad is created it reports DIDC_FORCEFEEDBACK instead (the "override" case, where Wine's device
+ * has its own force feedback) and its CreateEffect returns E_ABORT, so the test can tell that the
+ * call reached it. Its own state is a marker
  * (every byte 0x5A, buffered data one event at offset 0xFFFF0000): whatever the test reads from it
  * came from "Wine", not from the slot file. MockLastDevice() returns the last device it created, so
  * the test can tell a wrapped device from Wine's own.
@@ -90,6 +98,9 @@ typedef struct dev {
     const dev_vtbl *va;
     LONG ref;
     int pad;
+    int ff;          /* reports DIDC_FORCEFEEDBACK (MOCK_PAD_FF=1) */
+    int exclusive;   /* the cooperative level asked for DISCL_EXCLUSIVE */
+    DWORD ffgain, autocenter;
     int acquired;
     DWORD format_size;
     DWORD buffersize;
@@ -135,10 +146,33 @@ static obj *find_obj(dev *d, const DIPROPHEADER *h) {
     return NULL;
 }
 
+/* Wine's check_property for the device-wide force-feedback properties (device.c:812-1003) */
+static int ff_prop(UINT_PTR id) {
+    return id == (UINT_PTR)DIPROP_FFGAIN || id == (UINT_PTR)DIPROP_AUTOCENTER || id == (UINT_PTR)DIPROP_FFLOAD;
+}
+
+static HRESULT ff_prop_header(const DIPROPHEADER *h) {
+    if (h->dwSize != sizeof(DIPROPDWORD)) return DIERR_INVALIDPARAM;
+    if (h->dwHow != DIPH_DEVICE) return DIERR_UNSUPPORTED;
+    if (h->dwObj) return DIERR_INVALIDPARAM;
+    return DI_OK;
+}
+
 static HRESULT dev_getprop(dev *d, REFGUID g, DIPROPHEADER *h) {
     if (!h || h->dwHeaderSize != sizeof(DIPROPHEADER)) return DIERR_INVALIDPARAM;
     UINT_PTR id = (UINT_PTR)g;
     if (id >= 0x10000) return DI_OK;
+    if (ff_prop(id)) {
+        HRESULT hr = ff_prop_header(h);
+        if (FAILED(hr)) return hr;
+        DIPROPDWORD *v = (DIPROPDWORD *)h;
+        if (id == (UINT_PTR)DIPROP_FFGAIN) { v->dwData = d->ffgain; return DI_OK; }
+        if (!d->ff) return DIERR_UNSUPPORTED;
+        if (id == (UINT_PTR)DIPROP_AUTOCENTER) { v->dwData = d->autocenter; return DI_OK; }
+        if (!(d->acquired && d->exclusive)) return DIERR_NOTEXCLUSIVEACQUIRED;
+        v->dwData = 0;
+        return DI_OK;
+    }
     if (id == (UINT_PTR)DIPROP_BUFFERSIZE) { ((DIPROPDWORD *)h)->dwData = d->buffersize; return DI_OK; }
     if (id == (UINT_PTR)DIPROP_GUIDANDPATH) {
         if (!d->pad) return DIERR_UNSUPPORTED;
@@ -164,6 +198,22 @@ static HRESULT dev_setprop(dev *d, REFGUID g, const DIPROPHEADER *h) {
     if (!h || h->dwHeaderSize != sizeof(DIPROPHEADER)) return DIERR_INVALIDPARAM;
     UINT_PTR id = (UINT_PTR)g;
     if (id >= 0x10000) return DI_OK;
+    if (ff_prop(id)) {
+        HRESULT hr = ff_prop_header(h);
+        if (FAILED(hr)) return hr;
+        DWORD v = ((const DIPROPDWORD *)h)->dwData;
+        if (id == (UINT_PTR)DIPROP_AUTOCENTER && d->acquired) return DIERR_ACQUIRED;
+        if (id == (UINT_PTR)DIPROP_FFLOAD) return DIERR_READONLY;
+        if (id == (UINT_PTR)DIPROP_FFGAIN && v > 10000) return DIERR_INVALIDPARAM;
+        if (id == (UINT_PTR)DIPROP_AUTOCENTER && v > 1) return DIERR_INVALIDPARAM;
+        if (id == (UINT_PTR)DIPROP_AUTOCENTER) {
+            if (!d->ff) return DIERR_UNSUPPORTED;
+            d->autocenter = v;
+            return DI_OK;
+        }
+        d->ffgain = v;
+        return DI_OK;
+    }
     if (id == (UINT_PTR)DIPROP_BUFFERSIZE) {
         if (d->acquired) return DIERR_ACQUIRED;
         d->buffersize = ((const DIPROPDWORD *)h)->dwData;
@@ -229,6 +279,64 @@ static HRESULT dev_enum_w(dev *d, LPDIENUMDEVICEOBJECTSCALLBACKW cb, void *ctx, 
     return DI_OK;
 }
 
+static void fill_obj(const obj *o, DIDEVICEOBJECTINSTANCEW *inst, DWORD size) {
+    memset(inst, 0, size);
+    inst->dwSize = size;
+    inst->guidType = o->type;
+    inst->dwOfs = o->ofs;
+    inst->dwType = o->dwtype;
+    inst->dwFlags = o->flags;
+    lstrcpyW(inst->tszName, o->name);
+    if (size == sizeof(DIDEVICEOBJECTINSTANCEW)) {
+        inst->wUsagePage = o->page;
+        inst->wUsage = o->usage;
+    }
+}
+
+/* device.c dinput_device_GetObjectInfo (W) */
+static HRESULT dev_objinfo_w(dev *d, DIDEVICEOBJECTINSTANCEW *inst, DWORD obj_, DWORD how) {
+    if (!inst) return E_POINTER;
+    if (inst->dwSize != sizeof(DIDEVICEOBJECTINSTANCE_DX3W) && inst->dwSize != sizeof(DIDEVICEOBJECTINSTANCEW)) return DIERR_INVALIDPARAM;
+    if (how == DIPH_DEVICE || how > DIPH_BYUSAGE) return DIERR_INVALIDPARAM;
+    for (int i = 0; i < d->nobj; i++) {
+        obj *o = &d->objs[i];
+        int hit = (how == DIPH_BYID && (o->dwtype & 0xffffff) == (obj_ & 0xffffff)) || (how == DIPH_BYOFFSET && o->ofs == obj_) ||
+                  (how == DIPH_BYUSAGE && HIWORD(obj_) == o->page && LOWORD(obj_) == o->usage);
+        if (hit) {
+            fill_obj(o, inst, inst->dwSize);
+            return DI_OK;
+        }
+    }
+    return DIERR_NOTFOUND;
+}
+
+/* device.c dinput_device_GetCapabilities */
+static HRESULT dev_caps(dev *d, DIDEVCAPS *c) {
+    if (!c) return E_POINTER;
+    if (c->dwSize != sizeof(DIDEVCAPS_DX3) && c->dwSize != sizeof(DIDEVCAPS)) return DIERR_INVALIDPARAM;
+    DWORD size = c->dwSize;
+    memset(c, 0, size);
+    c->dwSize = size;
+    c->dwFlags = DIDC_ATTACHED | DIDC_EMULATED | (d->ff ? DIDC_FORCEFEEDBACK : 0);
+    if (d->pad) {
+        c->dwDevType = DINPUT_MOCK_V8 ? (DI8DEVTYPE_GAMEPAD | (DI8DEVTYPEGAMEPAD_STANDARD << 8) | DIDEVTYPE_HID)
+                                      : (DIDEVTYPE_JOYSTICK | (DIDEVTYPEJOYSTICK_GAMEPAD << 8) | DIDEVTYPE_HID);
+        c->dwAxes = 6;
+        c->dwButtons = 14;
+        c->dwPOVs = 1;
+    }
+    return DI_OK;
+}
+
+/* device.c dinput_device_SetCooperativeLevel (no window checks here) */
+static HRESULT dev_coop(dev *d, DWORD f) {
+    DWORD ex = f & (DISCL_EXCLUSIVE | DISCL_NONEXCLUSIVE), fb = f & (DISCL_FOREGROUND | DISCL_BACKGROUND);
+    if (!ex || ex == (DISCL_EXCLUSIVE | DISCL_NONEXCLUSIVE) || !fb || fb == (DISCL_FOREGROUND | DISCL_BACKGROUND)) return DIERR_INVALIDPARAM;
+    if (d->acquired) return DIERR_ACQUIRED;
+    d->exclusive = (f & DISCL_EXCLUSIVE) != 0;
+    return DI_OK;
+}
+
 static HRESULT dev_state(dev *d, DWORD size, void *data) {
     if (!data) return DIERR_INVALIDPARAM;
     if (!d->acquired) return DIERR_NOTACQUIRED;
@@ -268,7 +376,8 @@ static ULONG WINAPI ar_w(void *p) { return (ULONG)InterlockedIncrement(&dw(p)->r
 static ULONG WINAPI ar_a(void *p) { return (ULONG)InterlockedIncrement(&da(p)->ref); }
 static ULONG WINAPI rel_w(void *p) { return dev_release(dw(p)); }
 static ULONG WINAPI rel_a(void *p) { return dev_release(da(p)); }
-static HRESULT WINAPI caps_any(void *p, DIDEVCAPS *c) { (void)p; if (c) c->dwFlags = DIDC_ATTACHED; return DI_OK; }
+static HRESULT WINAPI caps_w(void *p, DIDEVCAPS *c) { return dev_caps(dw(p), c); }
+static HRESULT WINAPI caps_a(void *p, DIDEVCAPS *c) { return dev_caps(da(p), c); }
 static HRESULT WINAPI enum_w(void *p, void *cb, void *ctx, DWORD f) { return dev_enum_w(dw(p), (LPDIENUMDEVICEOBJECTSCALLBACKW)cb, ctx, f); }
 static HRESULT WINAPI enum_a(void *p, void *cb, void *ctx, DWORD f) { (void)p; (void)cb; (void)ctx; (void)f; return E_NOTIMPL; }
 static HRESULT WINAPI gp_w(void *p, REFGUID g, DIPROPHEADER *h) { return dev_getprop(dw(p), g, h); }
@@ -298,13 +407,21 @@ static HRESULT WINAPI fmt_w(void *p, const DIDATAFORMAT *f) { return dev_format(
 static HRESULT WINAPI fmt_a(void *p, const DIDATAFORMAT *f) { return dev_format(da(p), f); }
 static HRESULT WINAPI ev_w(void *p, HANDLE h) { dw(p)->event = h; return DI_OK; }
 static HRESULT WINAPI ev_a(void *p, HANDLE h) { da(p)->event = h; return DI_OK; }
-static HRESULT WINAPI coop_any(void *p, HWND h, DWORD f) { (void)p; (void)h; (void)f; return DI_OK; }
-static HRESULT WINAPI oi_any(void *p, void *i, DWORD o, DWORD h) { (void)p; (void)i; (void)o; (void)h; return E_NOTIMPL; }
+static HRESULT WINAPI coop_w(void *p, HWND h, DWORD f) { (void)h; return dev_coop(dw(p), f); }
+static HRESULT WINAPI coop_a(void *p, HWND h, DWORD f) { (void)h; return dev_coop(da(p), f); }
+static HRESULT WINAPI oi_w(void *p, void *i, DWORD o, DWORD h) { return dev_objinfo_w(dw(p), (DIDEVICEOBJECTINSTANCEW *)i, o, h); }
+static HRESULT WINAPI oi_a(void *p, void *i, DWORD o, DWORD h) { (void)p; (void)i; (void)o; (void)h; return E_NOTIMPL; }
 static HRESULT WINAPI di_w(void *p, void *i) { return dev_info_w(dw(p), (DIDEVICEINSTANCEW *)i); }
 static HRESULT WINAPI di_a(void *p, void *i) { (void)p; (void)i; return E_NOTIMPL; }
 static HRESULT WINAPI cpl_any(void *p, HWND h, DWORD f) { (void)p; (void)h; (void)f; return DI_OK; }
 static HRESULT WINAPI init_any(void *p, HINSTANCE h, DWORD v, REFGUID g) { (void)p; (void)h; (void)v; (void)g; return DI_OK; }
-static HRESULT WINAPI ce_any(void *p, REFGUID g, const void *e, void **o, void *u) { (void)p; (void)g; (void)e; (void)o; (void)u; return DIERR_UNSUPPORTED; }
+static HRESULT dev_ce(dev *d, void **o) {
+    if (!o) return E_POINTER;
+    *o = NULL;
+    return d->ff ? E_ABORT : DIERR_UNSUPPORTED;
+}
+static HRESULT WINAPI ce_w(void *p, REFGUID g, const void *e, void **o, void *u) { (void)g; (void)e; (void)u; return dev_ce(dw(p), o); }
+static HRESULT WINAPI ce_a(void *p, REFGUID g, const void *e, void **o, void *u) { (void)g; (void)e; (void)u; return dev_ce(da(p), o); }
 static HRESULT WINAPI ee_any(void *p, void *cb, void *ctx, DWORD t) { (void)p; (void)cb; (void)ctx; (void)t; return DI_OK; }
 static HRESULT WINAPI ei_any(void *p, void *i, REFGUID g) { (void)p; (void)i; (void)g; return DIERR_DEVICENOTREG; }
 static HRESULT WINAPI ffs_any(void *p, DWORD *o) { (void)p; if (o) *o = 0; return DIERR_UNSUPPORTED; }
@@ -321,11 +438,11 @@ static HRESULT WINAPI bam_any(void *p, void *f, const void *u, DWORD fl) { (void
 static HRESULT WINAPI sam_any(void *p, void *f, const void *u, DWORD fl) { (void)p; (void)f; (void)u; (void)fl; return DI_NOEFFECT; }
 static HRESULT WINAPI gii_any(void *p, void *h) { (void)p; (void)h; return DI_OK; }
 
-static const dev_vtbl VT_W = {qi_w, ar_w, rel_w, caps_any, enum_w, gp_w, sp_w, acq_w, unacq_w, st_w, dd_w, fmt_w, ev_w, coop_any, oi_any,
-                              di_w, cpl_any, init_any, ce_any, ee_any, ei_any, ffs_any, ffc_any, ece_any, esc_any, poll_w, sdd_any,
+static const dev_vtbl VT_W = {qi_w, ar_w, rel_w, caps_w, enum_w, gp_w, sp_w, acq_w, unacq_w, st_w, dd_w, fmt_w, ev_w, coop_w, oi_w,
+                              di_w, cpl_any, init_any, ce_w, ee_any, ei_any, ffs_any, ffc_any, ece_any, esc_any, poll_w, sdd_any,
                               eif_any, wef_any, bam_any, sam_any, gii_any};
-static const dev_vtbl VT_A = {qi_a, ar_a, rel_a, caps_any, enum_a, gp_a, sp_a, acq_a, unacq_a, st_a, dd_a, fmt_a, ev_a, coop_any, oi_any,
-                              di_a, cpl_any, init_any, ce_any, ee_any, ei_any, ffs_any, ffc_any, ece_any, esc_any, poll_a, sdd_any,
+static const dev_vtbl VT_A = {qi_a, ar_a, rel_a, caps_a, enum_a, gp_a, sp_a, acq_a, unacq_a, st_a, dd_a, fmt_a, ev_a, coop_a, oi_a,
+                              di_a, cpl_any, init_any, ce_a, ee_any, ei_any, ffs_any, ffc_any, ece_any, esc_any, poll_a, sdd_any,
                               eif_any, wef_any, bam_any, sam_any, gii_any};
 
 static void add_obj(dev *d, const GUID *g, DWORD ofs, DWORD type, WORD page, WORD usage, LONG lmin, LONG lmax, LONG rmax, const WCHAR *name) {
@@ -352,7 +469,11 @@ static void *new_device(int pad) {
     d->va = &VT_A;
     d->ref = 1;
     d->pad = pad;
+    d->ffgain = 10000;
+    d->autocenter = DIPROPAUTOCENTER_ON;
     if (pad) {
+        char v[8];
+        d->ff = GetEnvironmentVariableA("MOCK_PAD_FF", v, sizeof v) == 1 && v[0] == '1';
         /* Wine's order for winebus' gamepad: the value caps in descriptor order, then the buttons */
         add_obj(d, &GUID_XAxis, 0, DIDFT_ABSAXIS | DIDFT_MAKEINSTANCE(0), 1, 0x30, -32768, 32767, 65535, L"X Axis");
         add_obj(d, &GUID_YAxis, 4, DIDFT_ABSAXIS | DIDFT_MAKEINSTANCE(1), 1, 0x31, -32768, 32767, 65535, L"Y Axis");

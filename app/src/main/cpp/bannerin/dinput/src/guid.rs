@@ -56,6 +56,22 @@ pub const GUID_KEY: Guid = g(0x55728220, 0xD33C, 0x11CF, BF);
 pub const GUID_POV: Guid = g(0xA36D02F2, 0xC9F3, 0x11CF, BF);
 pub const GUID_UNKNOWN: Guid = g(0xA36D02F3, 0xC9F3, 0x11CF, BF);
 
+// Force feedback: the effect interface and the effect types.
+const FX: [u8; 8] = [0x9A, 0xD0, 0x00, 0xA0, 0xC9, 0xA0, 0x6E, 0x35];
+pub const IID_IDIRECTINPUTEFFECT: Guid = g(0xE7E1F7C0, 0x88D2, 0x11D0, FX);
+pub const GUID_CONSTANTFORCE: Guid = g(0x13541C20, 0x8E33, 0x11D0, FX);
+pub const GUID_RAMPFORCE: Guid = g(0x13541C21, 0x8E33, 0x11D0, FX);
+pub const GUID_SQUARE: Guid = g(0x13541C22, 0x8E33, 0x11D0, FX);
+pub const GUID_SINE: Guid = g(0x13541C23, 0x8E33, 0x11D0, FX);
+pub const GUID_TRIANGLE: Guid = g(0x13541C24, 0x8E33, 0x11D0, FX);
+pub const GUID_SAWTOOTHUP: Guid = g(0x13541C25, 0x8E33, 0x11D0, FX);
+pub const GUID_SAWTOOTHDOWN: Guid = g(0x13541C26, 0x8E33, 0x11D0, FX);
+pub const GUID_SPRING: Guid = g(0x13541C27, 0x8E33, 0x11D0, FX);
+pub const GUID_DAMPER: Guid = g(0x13541C28, 0x8E33, 0x11D0, FX);
+pub const GUID_INERTIA: Guid = g(0x13541C29, 0x8E33, 0x11D0, FX);
+pub const GUID_FRICTION: Guid = g(0x13541C2A, 0x8E33, 0x11D0, FX);
+pub const GUID_CUSTOMFORCE: Guid = g(0x13541C2B, 0x8E33, 0x11D0, FX);
+
 /// Data4 of the guidProduct Windows (and Wine) give HID devices: VID in Data1's low word, PID in
 /// its high word, Data4 ending in "PIDVID".
 pub const PIDVID_D4: [u8; 8] = [0x00, 0x00, b'P', b'I', b'D', b'V', b'I', b'D'];
@@ -91,6 +107,21 @@ pub const DIERR_INVALIDPARAM: HResult = E_INVALIDARG;
 pub const DIERR_NOINTERFACE: HResult = E_NOINTERFACE;
 pub const DIERR_GENERIC: HResult = E_FAIL;
 pub const DIERR_OUTOFMEMORY: HResult = E_OUTOFMEMORY;
+pub const E_ACCESSDENIED: HResult = 0x80070005u32 as i32;
+pub const DI_DOWNLOADSKIPPED: HResult = 3;
+pub const DIERR_UNSUPPORTED: HResult = E_NOTIMPL;
+pub const DIERR_READONLY: HResult = E_ACCESSDENIED;
+pub const DIERR_DEVICENOTREG: HResult = 0x80040154u32 as i32; // REGDB_E_CLASSNOTREG
+pub const DIERR_NOTFOUND: HResult = 0x80070002u32 as i32; // ERROR_FILE_NOT_FOUND
+pub const DIERR_ALREADYINITIALIZED: HResult = 0x800704DFu32 as i32; // ERROR_ALREADY_INITIALIZED
+pub const DIERR_INPUTLOST: HResult = 0x8007001Eu32 as i32; // ERROR_READ_FAULT
+pub const DIERR_ACQUIRED: HResult = 0x800700AAu32 as i32; // ERROR_BUSY
+pub const DIERR_NOTACQUIRED: HResult = 0x8007000Cu32 as i32; // ERROR_INVALID_ACCESS
+pub const DIERR_DEVICEFULL: HResult = 0x80040201u32 as i32;
+pub const DIERR_MOREDATA: HResult = 0x80040202u32 as i32;
+pub const DIERR_NOTDOWNLOADED: HResult = 0x80040203u32 as i32;
+pub const DIERR_NOTEXCLUSIVEACQUIRED: HResult = 0x80040205u32 as i32;
+pub const DIERR_INCOMPLETEEFFECT: HResult = 0x80040206u32 as i32;
 
 pub fn succeeded(hr: HResult) -> bool {
     hr >= 0
@@ -103,12 +134,19 @@ pub const DIDFT_AXIS: u32 = 0x03;
 pub const DIDFT_PSHBUTTON: u32 = 0x04;
 pub const DIDFT_BUTTON: u32 = 0x0C;
 pub const DIDFT_POV: u32 = 0x10;
+pub const DIDFT_FFACTUATOR: u32 = 0x0100_0000;
 pub const DIDFT_OPTIONAL: u32 = 0x8000_0000;
+pub const DIDOI_FFACTUATOR: u32 = 0x01;
+pub const DISCL_EXCLUSIVE: u32 = 0x01;
+pub const DIENUM_STOP: i32 = 0;
+pub const DIENUM_CONTINUE: i32 = 1;
 pub const DIDF_ABSAXIS: u32 = 0x01;
 pub const DIGDD_PEEK: u32 = 0x01;
 pub const DIA_APPNOMAP: u32 = 0x04;
 pub const DIPH_DEVICE: u32 = 0;
+pub const DIPH_BYOFFSET: u32 = 1;
 pub const DIPH_BYID: u32 = 2;
+pub const DIPH_BYUSAGE: u32 = 3;
 
 pub const fn didft_gettype(n: u32) -> u32 {
     n & 0xff
@@ -124,6 +162,9 @@ pub const DIPROP_AXISMODE: usize = 2;
 pub const DIPROP_RANGE: usize = 4;
 pub const DIPROP_DEADZONE: usize = 5;
 pub const DIPROP_SATURATION: usize = 6;
+pub const DIPROP_FFGAIN: usize = 7;
+pub const DIPROP_FFLOAD: usize = 8;
+pub const DIPROP_AUTOCENTER: usize = 9;
 pub const DIPROP_CALIBRATIONMODE: usize = 10;
 pub const DIPROP_GUIDANDPATH: usize = 12;
 pub const DIPROP_LOGICALRANGE: usize = 19;

@@ -22,6 +22,8 @@ FEEDER="$(cd "$(dirname "${3:?feeder}")" && pwd)/$(basename "$3")"
 export WINEPREFIX WINEDEBUG="${WINEDEBUG:--all,err+all}"
 CASES="${CASES:-x86_64:x86_64 i386:i386}"
 OVR="dinput,dinput8=n;mscoree,mshtml="
+# the force-feedback BXR1 datagrams go here (dinput_test.exe listens on it)
+RUMBLE_PORT="${RUMBLE_PORT:-47961}"
 WINE="${WINE:-wine}"
 
 if [ ! -f "$WINEPREFIX/system.reg" ]; then
@@ -69,7 +71,7 @@ run_one() { # run_one <dll dir> <test dir> <mode>
     [ -f "$d/ctl.ready" ] || { echo "feeder did not start"; cat "$d/feeder.log"; fails=$((fails + 1)); return; }
     local bin_dos="Z:$(echo "$d/bin" | tr / '\\')"
     env=(FAKE_EVDEV_MEMFD_PATHS="0=$d/slots/pad0" BANNERIN_DINPUT_WINE8="$bin_dos\\bannerin_wine_dinput8.dll"
-         BANNERIN_DINPUT_WINE7="$bin_dos\\bannerin_wine_dinput.dll")
+         BANNERIN_DINPUT_WINE7="$bin_dos\\bannerin_wine_dinput.dll" BANNERIN_XINPUT_RUMBLE_PORT="$RUMBLE_PORT")
   fi
   local ctl_dos="Z:$(echo "$d/ctl" | tr / '\\')"
   env "${env[@]}" WINEDLLOVERRIDES="$OVR" timeout 240 "$WINE" "$d/bin/dinput_test.exe" "$ctl_dos" "$mode" >"$d/stdout.log" 2>"$d/stderr.log"
@@ -87,6 +89,15 @@ run_one() { # run_one <dll dir> <test dir> <mode>
   done
   if [ "$mode" != real ] && ! grep -aq 'slot 0 (.*): wrapped Generic HID Gamepad 0' "$d/stderr.log"; then
     echo "!!!! missing diagnostic: the pad wrapped"; rc=1
+  fi
+  if [ "$mode" != real ]; then
+    for pat in 'DirectInput force feedback offered by this DLL' 'DirectInput force feedback left to Wine'; do
+      [ "$mode" = v7 ] && [ "$pat" = 'DirectInput force feedback left to Wine' ] && continue
+      if grep -aq "$pat" "$d/stderr.log"; then echo "    found: $pat"; else echo "!!!! missing diagnostic: $pat"; rc=1; fi
+    done
+    if grep -aq 'force feedback: datagram to\|no engine thread' "$d/stderr.log"; then
+      echo "!!!! force-feedback runtime failure:"; grep -a 'force feedback: datagram to\|no engine thread' "$d/stderr.log" | head -5; rc=1
+    fi
   fi
   if [ "$rc" != 0 ] || [ "$frc" != 0 ]; then
     echo "!!!! $arch/$tarch/$mode failed: test exit $rc, feeder exit $frc"

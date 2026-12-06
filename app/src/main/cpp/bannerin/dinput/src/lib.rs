@@ -15,6 +15,7 @@ extern crate alloc;
 
 pub mod engine;
 pub mod format;
+pub mod fx;
 pub mod guid;
 pub mod hid;
 pub mod queue;

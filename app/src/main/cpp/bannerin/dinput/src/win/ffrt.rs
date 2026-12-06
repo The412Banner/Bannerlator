@@ -42,7 +42,9 @@ pub fn mono_ns() -> u64 {
     }
     let mut c = 0i64;
     unsafe { QueryPerformanceCounter(&mut c) };
-    ((c as u128) * 1_000_000_000u128 / (f as u128)) as u64
+    // in 64 bits (a 128-bit division pulls compiler-builtins code the ARM64X native view cannot link)
+    let (c, f) = (c.max(0) as u64, f as u64);
+    (c / f).saturating_mul(1_000_000_000).saturating_add((c % f).saturating_mul(1_000_000_000) / f)
 }
 
 fn ensure_thread() {
@@ -132,6 +134,23 @@ pub fn set_gain(slot: usize, gain: u16) -> Result<(), i32> {
 /// Stops and erases every effect `owner` stored on `slot`.
 pub fn detach(slot: usize, owner: u32) {
     api(|en| en.detach(slot, owner));
+}
+
+/// Starts the engine thread now (outside any lock of the caller's), so later calls find it running.
+pub fn start() {
+    ensure_thread();
+}
+
+/// The engine plays effect `id` right now (also during its replay delay).
+pub fn playing(slot: usize, id: i32) -> bool {
+    let Ok(i) = usize::try_from(id) else { return false };
+    let now = mono_ns();
+    ENGINE.lock().value(slot, i, now).is_some()
+}
+
+/// Effects stored on `slot` (every owner in this process).
+pub fn effects(slot: usize) -> usize {
+    ENGINE.lock().effects(slot)
 }
 
 unsafe extern "system" fn ticker(_arg: *mut core::ffi::c_void) -> u32 {

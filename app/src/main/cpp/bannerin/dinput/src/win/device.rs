@@ -17,6 +17,17 @@
 //! are not one of the known layouts, or whose data format this code cannot reproduce, is left to
 //! Wine entirely.
 //!
+//! Force feedback: Wine's DirectInput opens winexinput's &IG_ device for a BANNERIN pad, which has no
+//! PID collection, so Wine offers no force feedback on it. While DirectInput vibration is on for the
+//! slot (control block `ff_mode` / BANNERIN_DINPUT_FF, taken when the device is opened) and Wine's
+//! device has none of its own, this wrapper offers it itself: capabilities, actuator objects,
+//! effect types and information, effect objects (win/effect.rs), commands, state and the FFGAIN /
+//! AUTOCENTER / FFLOAD properties answer the way Wine's DirectInput answers for a pad with a PID
+//! collection (crate::fx), and the effects play on the app's effect engine (win/ffrt.rs). They
+//! follow the live switch: on Wine's path the motors stop (it has no force feedback here) and come
+//! back with the switch. With vibration off, or a Wine device that has force feedback, every one of
+//! these calls goes to Wine as before.
+//!
 //! BANNERIN_DINPUT_VERIFY=1: compare Wine's state with this wrapper's whenever the slot has not
 //! changed for 250 ms (Wine's report long delivered) and log differences and a summary.
 
@@ -28,11 +39,14 @@ use core::mem::offset_of;
 use core::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use super::com::*;
+use super::effect::{self, EffectObj, Rt};
 use super::ffi::*;
-use super::rt::{env_is, wlen, Lock, Text, W};
+use super::ffrt;
+use super::rt::{env, env_is, wlen, Lock, Text, W};
 use super::slots;
 use crate::engine::{classify, EngObj, Engine, Source};
 use crate::format::{action_map_format, copy_state, init_user_format, Action, AppObj, DevObj};
+use crate::fx::{self, Ctx, FfDev, Kind, Lookup, ObjRef};
 use crate::guid::*;
 use crate::hid::{PAGE_GENERIC, U_HAT};
 use crate::queue::INFINITE;
@@ -41,6 +55,9 @@ use crate::slot::Pad;
 
 /// Set in DllMain(PROCESS_DETACH): other threads are gone, never wait for them.
 pub static DETACHING: AtomicBool = AtomicBool::new(false);
+
+/// The engine owner of each wrapper (its effects are detached by it).
+static NEXT_OWNER: AtomicU32 = AtomicU32::new(1);
 
 const VERIFY_SETTLE_MS: u64 = 250;
 const VERIFY_SUMMARY_MS: u64 = 30_000;
@@ -66,6 +83,13 @@ struct State {
     changed_at: u64,
     size_warned: bool,
     verify: Verify,
+    /// Force feedback (used while `Proxy::ff_on`).
+    ff: FfDev,
+    /// The last SetCooperativeLevel Wine accepted asked for DISCL_EXCLUSIVE.
+    coop_exclusive: bool,
+    /// Exclusively acquired when last looked (a change to not: Wine unacquired it, e.g. the window
+    /// lost the foreground, and unloaded its effects).
+    ff_excl: bool,
 }
 
 #[repr(C)]
@@ -83,6 +107,20 @@ pub struct Proxy {
     st: Lock<State>,
     run: AtomicBool,
     thread: Lock<usize>,
+    /// This wrapper offers force feedback itself (decided when the device was opened).
+    ff_on: bool,
+    owner: u32,
+    /// Wine's objects (EnumObjects order: axes, POVs, buttons) for the effect calls.
+    objrefs: Vec<ObjRef>,
+    /// dwType of the X and Y axes (the actuators), 0 = none.
+    act: [u32; 2],
+    /// 1 for the game's references (all of them), +1 per live effect object: the memory goes with
+    /// the last of them.
+    internal: AtomicU32,
+    /// The game released the device: Wine's objects are gone, effects read it as not acquired.
+    released: AtomicBool,
+    /// The watcher ended when the device was released (else the wrapper must stay allocated).
+    watcher_ok: AtomicBool,
 }
 
 unsafe impl Send for Proxy {}
@@ -168,10 +206,13 @@ impl Proxy {
 
     /// The current mode (true = direct), switching if the app asked for the other one.
     fn mode(&self, st: &mut State) -> bool {
+        let want = !slots::ctl(self.slot).map(|c| c.forward()).unwrap_or(false);
+        if self.ff_on {
+            self.ff_follow(st, want);
+        }
         if st.forced_wine {
             return false;
         }
-        let want = !slots::ctl(self.slot).map(|c| c.forward()).unwrap_or(false);
         if want != st.direct {
             st.direct = want;
             if want {
@@ -193,6 +234,7 @@ impl Proxy {
     unsafe fn get_device_state(&self, real: P, size: u32, data: P) -> HResult {
         let hr = (vt::<DevVtbl>(real).GetDeviceState)(real, size, data);
         if hr < 0 || data.is_null() {
+            self.ff_lost_check(hr);
             return hr;
         }
         let mut guard = self.st.lock();
@@ -267,7 +309,9 @@ impl Proxy {
         let st = &mut *guard;
         if !self.mode(st) {
             drop(guard);
-            return (vt::<DevVtbl>(real).GetDeviceData)(real, size, data, count, flags);
+            let hr = (vt::<DevVtbl>(real).GetDeviceData)(real, size, data, count, flags);
+            self.ff_lost_check(hr);
+            return hr;
         }
         if count.is_null() {
             return DIERR_INVALIDPARAM;
@@ -276,6 +320,8 @@ impl Proxy {
         let mut n = INFINITE;
         let hr = (vt::<DevVtbl>(real).GetDeviceData)(real, size, core::ptr::null_mut(), &mut n, 0);
         if hr < 0 {
+            drop(guard);
+            self.ff_lost_check(hr);
             return hr;
         }
         if st.eng.queue.len_cap() == 0 {
@@ -296,6 +342,7 @@ impl Proxy {
     unsafe fn poll(&self, real: P) -> HResult {
         let hr = (vt::<DevVtbl>(real).Poll)(real);
         if hr < 0 {
+            self.ff_lost_check(hr);
             return hr;
         }
         let mut guard = self.st.lock();
@@ -370,13 +417,64 @@ impl Proxy {
     unsafe fn set_property(&self, real: P, guid: *const Guid, header: P) -> HResult {
         let hr = (vt::<DevVtbl>(real).SetProperty)(real, guid, header);
         if hr < 0 {
+            // DIPROP_AUTOCENTER: Wine checked the header, the device being acquired and the value,
+            // then refused it only for want of force feedback (device.c:812-1003, 1305-1311)
+            if self.ff_on && hr == DIERR_UNSUPPORTED && guid as usize == DIPROP_AUTOCENTER && device_header(header) {
+                let v = (*(header as *const DIPROPDWORD)).dwData;
+                self.st.lock().ff.autocenter = v;
+                return DI_OK;
+            }
             return hr;
         }
         match guid as usize {
             DIPROP_RANGE | DIPROP_DEADZONE | DIPROP_SATURATION | DIPROP_CALIBRATIONMODE => self.refresh_axis_props(),
             DIPROP_APPDATA => self.refresh_app_data(),
             DIPROP_BUFFERSIZE => self.refresh_buffersize(),
+            DIPROP_FFGAIN if self.ff_on => {
+                // Wine keeps the property; the engine follows it while exclusively acquired, and an
+                // exclusive Acquire's reset sends it (device.c:1312-1319, joystick_hid.c:1403)
+                let g = self.get_dword(DIPROP_FFGAIN, DIPH_DEVICE, 0).unwrap_or(10000);
+                self.with_ff(|ff, ctx, be| {
+                    ff.gain = g;
+                    if ctx.exclusive {
+                        ff.apply_gain(be);
+                    }
+                });
+            }
             _ => {}
+        }
+        hr
+    }
+
+    unsafe fn get_property(&self, real: P, guid: *const Guid, header: P) -> HResult {
+        let hr = (vt::<DevVtbl>(real).GetProperty)(real, guid, header);
+        // Wine checked the header and refused DIPROP_AUTOCENTER / DIPROP_FFLOAD only for want of
+        // force feedback (device.c:812-1003, 1084-1135); with dwHow other than DIPH_DEVICE its
+        // DIERR_UNSUPPORTED is the header check's and stays
+        if !self.ff_on || hr != DIERR_UNSUPPORTED || !device_header(header) {
+            return hr;
+        }
+        let out = header as *mut DIPROPDWORD;
+        match guid as usize {
+            DIPROP_AUTOCENTER => {
+                (*out).dwData = self.st.lock().ff.autocenter;
+                DI_OK
+            }
+            DIPROP_FFLOAD => self.with_ff(|_, ctx, be| {
+                if !ctx.exclusive {
+                    return DIERR_NOTEXCLUSIVEACQUIRED;
+                }
+                (*out).dwData = FfDev::load_percent(be);
+                DI_OK
+            }),
+            _ => hr,
+        }
+    }
+
+    unsafe fn set_coop(&self, real: P, hwnd: P, flags: u32) -> HResult {
+        let hr = (vt::<DevVtbl>(real).SetCooperativeLevel)(real, hwnd, flags);
+        if hr >= 0 {
+            self.st.lock().coop_exclusive = flags & DISCL_EXCLUSIVE != 0;
         }
         hr
     }
@@ -384,17 +482,314 @@ impl Proxy {
     unsafe fn acquire(&self, real: P) -> HResult {
         let hr = (vt::<DevVtbl>(real).Acquire)(real);
         if hr == DI_OK || hr == DI_NOEFFECT {
-            self.st.lock().acquired = true;
+            {
+                let mut guard = self.st.lock();
+                let st = &mut *guard;
+                st.acquired = true;
+                if self.ff_on && st.coop_exclusive {
+                    // Wine's acquire sends DISFFC_RESET, which acts only when exclusive
+                    // (joystick_hid.c:1213); DI_NOEFFECT: it was acquired already, nothing sent
+                    if hr == DI_OK {
+                        st.ff.reset(&mut self.rt(), false);
+                    }
+                    st.ff_excl = true;
+                }
+            }
             self.update_watcher();
         }
         hr
     }
 
     unsafe fn unacquire(&self, real: P) -> HResult {
+        let was = self.ff_on && {
+            let mut guard = self.st.lock();
+            self.ff_exclusive(&mut guard)
+        };
         let hr = (vt::<DevVtbl>(real).Unacquire)(real);
-        self.st.lock().acquired = false;
+        {
+            let mut guard = self.st.lock();
+            let st = &mut *guard;
+            st.acquired = false;
+            if was {
+                // an exclusive Unacquire unloads every effect and resets the device (joystick_hid.c:1215-1229)
+                st.ff.reset(&mut self.rt(), true);
+            }
+            st.ff_excl = false;
+        }
         self.update_watcher();
         hr
+    }
+
+    // ---- force feedback --------------------------------------------------------------------
+
+    pub(super) fn slot(&self) -> usize {
+        self.slot
+    }
+
+    fn rt(&self) -> Rt {
+        Rt { slot: self.slot, owner: self.owner }
+    }
+
+    /// Exclusively acquired right now (Wine's is_exclusively_acquired: the cooperative level Wine
+    /// accepted, and Wine's Poll, which only reports its acquisition status). A device that stopped
+    /// being acquired behind the game's back (lost foreground, unplugged) had its effects unloaded
+    /// by Wine's unacquire; that happens here now.
+    fn ff_exclusive(&self, st: &mut State) -> bool {
+        if self.released.load(Ordering::Acquire) {
+            return false;
+        }
+        let now = st.coop_exclusive && unsafe { (vt::<DevVtbl>(self.real_w).Poll)(self.real_w) } >= 0;
+        if st.ff_excl && !now {
+            st.ff.reset(&mut self.rt(), true);
+            log!("slot {}: {}: force feedback: the device is no longer acquired; its effects are unloaded", self.slot, self.name.as_str());
+        }
+        st.ff_excl = now;
+        now
+    }
+
+    /// A data call failed for want of acquisition: catch a lost exclusive acquisition at once.
+    fn ff_lost_check(&self, hr: HResult) {
+        if self.ff_on && (hr == DIERR_NOTACQUIRED || hr == DIERR_INPUTLOST) {
+            let mut guard = self.st.lock();
+            if guard.ff_excl {
+                self.ff_exclusive(&mut guard);
+            }
+        }
+    }
+
+    /// Effects follow the controller's DirectInput source (control block `dinput_mode`).
+    fn ff_follow(&self, st: &mut State, direct: bool) {
+        if st.ff.direct == direct {
+            return;
+        }
+        let (stopped, resumed) = st.ff.set_direct(direct, &mut self.rt());
+        if direct {
+            log!("slot {}: {}: force feedback back on the effect engine ({} effect(s) resumed)", self.slot, self.name.as_str(), resumed);
+        } else {
+            log!("slot {}: {}: force feedback silent while Wine's path has the controller ({} effect(s) stopped)", self.slot, self.name.as_str(), stopped);
+        }
+    }
+
+    /// Runs `f` on the device's force feedback under its lock, with the live acquisition state and
+    /// the current source applied first.
+    pub(super) fn with_ff<R>(&self, f: impl FnOnce(&mut FfDev, &Ctx, &mut Rt) -> R) -> R {
+        let mut guard = self.st.lock();
+        let st = &mut *guard;
+        let exclusive = self.ff_exclusive(st);
+        let direct = !slots::ctl(self.slot).map(|c| c.forward()).unwrap_or(false);
+        self.ff_follow(st, direct);
+        let State { ff, eng, .. } = st;
+        let ctx = Ctx { exclusive, objs: &self.objrefs, user: eng.user.as_ref() };
+        f(ff, &ctx, &mut self.rt())
+    }
+
+    fn is_actuator(&self, ty: u32) -> bool {
+        self.act.iter().any(|a| *a != 0 && (a & 0x00ff_ffff) == (ty & 0x00ff_ffff))
+    }
+
+    unsafe fn get_caps(&self, real: P, caps: P) -> HResult {
+        let hr = (vt::<DevVtbl>(real).GetCapabilities)(real, caps);
+        if hr < 0 || !self.ff_on || caps.is_null() {
+            return hr;
+        }
+        let c = caps as *mut DIDEVCAPS;
+        (*c).dwFlags |= fx::CAPS_FLAGS;
+        if (*c).dwSize as usize >= core::mem::size_of::<DIDEVCAPS>() {
+            (*c).dwFFSamplePeriod = fx::CAPS_FF_SAMPLE_PERIOD;
+            (*c).dwFFMinTimeResolution = fx::CAPS_FF_MIN_TIME_RESOLUTION;
+            (*c).dwHardwareRevision = fx::CAPS_HARDWARE_REVISION;
+            (*c).dwFFDriverVersion = fx::CAPS_FF_DRIVER_VERSION;
+        }
+        hr
+    }
+
+    unsafe fn enum_objects(&self, real: P, cb: P, ctx: P, flags: u32) -> HResult {
+        if !self.ff_on || cb.is_null() {
+            return (vt::<DevVtbl>(real).EnumObjects)(real, cb, ctx, flags);
+        }
+        let c = EnumObjCtx { cb: core::mem::transmute::<P, EnumObjCb>(cb), ctx, act: self.act };
+        (vt::<DevVtbl>(real).EnumObjects)(real, enum_obj_tramp as *mut c_void, &c as *const EnumObjCtx as P, flags)
+    }
+
+    unsafe fn object_info(&self, real: P, inst: P, obj: u32, how: u32) -> HResult {
+        let hr = (vt::<DevVtbl>(real).GetObjectInfo)(real, inst, obj, how);
+        if hr >= 0 && self.ff_on && !inst.is_null() {
+            // dwType / dwFlags sit at the same offsets in every DIDEVICEOBJECTINSTANCE flavour
+            let w = inst as *mut u32;
+            if self.is_actuator(*w.add(6)) {
+                *w.add(6) |= DIDFT_FFACTUATOR;
+                *w.add(7) |= DIDOI_FFACTUATOR;
+            }
+        }
+        hr
+    }
+
+    unsafe fn create_effect(&self, real: P, guid: *const Guid, params: P, out: *mut P, outer: P) -> HResult {
+        if !self.ff_on {
+            return (vt::<DevVtbl>(real).CreateEffect)(real, guid, params, out, outer);
+        }
+        // device.c dinput_device_CreateEffect with joystick_hid.c's effect Initialize
+        if out.is_null() {
+            return E_POINTER;
+        }
+        *out = core::ptr::null_mut();
+        if guid.is_null() {
+            return E_POINTER;
+        }
+        let kind = match fx::lookup(&*guid) {
+            Lookup::Kind(k) => k,
+            _ => return DIERR_DEVICENOTREG, // square, custom, unknown
+        };
+        let me = self as *const Proxy;
+        self.internal.fetch_add(1, Ordering::AcqRel);
+        let r = self.with_ff(|ff, ctx, be| {
+            let mut o: *mut EffectObj = core::ptr::null_mut();
+            let h = ff.add(kind, |h| {
+                o = effect::new(me, h);
+                o as usize
+            });
+            if params.is_null() {
+                return Ok(o);
+            }
+            let p = params as *const fx::DIEFFECT;
+            let mut flags = if (*p).dwSize == fx::DIEFFECT_SIZE { fx::DIEP_ALLPARAMS } else { fx::DIEP_ALLPARAMS_DX5 };
+            if !ctx.exclusive {
+                flags |= fx::DIEP_NODOWNLOAD;
+            }
+            let hr = ff.set_parameters(h, p, flags, ctx, be);
+            if hr < 0 {
+                ff.remove(h, be);
+                return Err((o, hr));
+            }
+            Ok(o)
+        });
+        match r {
+            Ok(o) => {
+                *out = o as P;
+                DI_OK
+            }
+            Err((o, hr)) => {
+                effect::free(o);
+                Proxy::internal_release(me);
+                effect::note(self.slot, hr)
+            }
+        }
+    }
+
+    unsafe fn enum_effects(&self, real: P, cb: P, ctx: P, ty: u32) -> HResult {
+        if !self.ff_on {
+            return (vt::<DevVtbl>(real).EnumEffects)(real, cb, ctx, ty);
+        }
+        if cb.is_null() {
+            return DIERR_INVALIDPARAM;
+        }
+        let ansi = real == self.real_a;
+        for k in Kind::ALL {
+            if !fx::enum_matches(ty, k) {
+                continue;
+            }
+            let mut w: DIEFFECTINFOW = core::mem::zeroed();
+            w.dwSize = core::mem::size_of::<DIEFFECTINFOW>() as u32;
+            fill_effect_info(&mut w, &k.guid());
+            let r = if ansi {
+                let mut a: DIEFFECTINFOA = core::mem::zeroed();
+                a.dwSize = core::mem::size_of::<DIEFFECTINFOA>() as u32;
+                effect_info_wtoa(&w, &mut a);
+                (core::mem::transmute::<P, EnumEffectsCb>(cb))(&a as *const DIEFFECTINFOA as P, ctx)
+            } else {
+                (core::mem::transmute::<P, EnumEffectsCb>(cb))(&w as *const DIEFFECTINFOW as P, ctx)
+            };
+            if r == DIENUM_STOP {
+                return DI_OK;
+            }
+        }
+        DI_OK
+    }
+
+    unsafe fn effect_info(&self, real: P, info: P, guid: *const Guid) -> HResult {
+        if !self.ff_on {
+            return (vt::<DevVtbl>(real).GetEffectInfo)(real, info, guid);
+        }
+        if info.is_null() {
+            return E_POINTER;
+        }
+        let size = *(info as *const u32) as usize;
+        if real == self.real_a {
+            // ansi.c: the A struct's size, then the W call into a zeroed W struct, converted whatever it returned
+            if size != core::mem::size_of::<DIEFFECTINFOA>() {
+                return DIERR_INVALIDPARAM;
+            }
+            let mut w: DIEFFECTINFOW = core::mem::zeroed();
+            w.dwSize = core::mem::size_of::<DIEFFECTINFOW>() as u32;
+            let hr = fill_effect_info(&mut w, guid);
+            effect_info_wtoa(&w, info as *mut DIEFFECTINFOA);
+            return hr;
+        }
+        if size != core::mem::size_of::<DIEFFECTINFOW>() {
+            return DIERR_INVALIDPARAM;
+        }
+        fill_effect_info(info as *mut DIEFFECTINFOW, guid)
+    }
+
+    unsafe fn ff_state(&self, real: P, out: *mut u32) -> HResult {
+        if !self.ff_on {
+            return (vt::<DevVtbl>(real).GetForceFeedbackState)(real, out);
+        }
+        if out.is_null() {
+            return E_POINTER;
+        }
+        *out = 0;
+        self.with_ff(|ff, ctx, be| {
+            if !ctx.exclusive {
+                return DIERR_NOTEXCLUSIVEACQUIRED;
+            }
+            *out = ff.state(be);
+            DI_OK
+        })
+    }
+
+    unsafe fn ff_command(&self, real: P, cmd: u32) -> HResult {
+        if !self.ff_on {
+            return (vt::<DevVtbl>(real).SendForceFeedbackCommand)(real, cmd);
+        }
+        if !fx::valid_command(cmd) {
+            return DIERR_INVALIDPARAM;
+        }
+        self.with_ff(|ff, ctx, be| {
+            if !ctx.exclusive {
+                return DIERR_NOTEXCLUSIVEACQUIRED;
+            }
+            ff.command(cmd, be);
+            DI_OK
+        })
+    }
+
+    unsafe fn enum_created(&self, real: P, cb: P, ctx: P, flags: u32) -> HResult {
+        if !self.ff_on {
+            return (vt::<DevVtbl>(real).EnumCreatedEffectObjects)(real, cb, ctx, flags);
+        }
+        if cb.is_null() || flags != 0 {
+            return DIERR_INVALIDPARAM;
+        }
+        // a snapshot, each held for the callback (which may release it, and commonly does)
+        let list: Vec<P> = {
+            let st = self.st.lock();
+            st.ff.effects.iter().map(|e| e.com as P).collect()
+        };
+        for o in &list {
+            addref(*o);
+        }
+        let f = core::mem::transmute::<P, EnumCreatedCb>(cb);
+        let mut go = true;
+        for o in &list {
+            if go && f(*o, ctx) != DIENUM_CONTINUE {
+                go = false;
+            }
+        }
+        for o in &list {
+            release(*o);
+        }
+        DI_OK
     }
 
     unsafe fn set_event(&self, real: P, h: P) -> HResult {
@@ -549,6 +944,7 @@ unsafe extern "system" fn watch_proc(arg: P) -> u32 {
     while p.run.load(Ordering::Acquire) {
         // Wine's Poll: its acquisition state (the game may have lost the foreground)
         let hr = (vt::<DevVtbl>(p.real_w).Poll)(p.real_w);
+        p.ff_lost_check(hr);
         let now = GetTickCount64();
         let pubn = slots::published(p.slot);
         if hr >= 0 && (pubn != seen || now.saturating_sub(last_full) >= 50) {
@@ -584,6 +980,90 @@ fn obj_name(o: &EngObj) -> Text<24> {
         Source::Pov => text!(24, "pov"),
         Source::Button(u) => text!(24, "button {}", u - 1),
     }
+}
+
+// ---- force-feedback helpers ------------------------------------------------------------------
+
+type EnumObjCb = unsafe extern "system" fn(*const u8, P) -> BOOL;
+type EnumEffectsCb = unsafe extern "system" fn(P, P) -> BOOL;
+type EnumCreatedCb = unsafe extern "system" fn(P, P) -> BOOL;
+
+struct EnumObjCtx {
+    cb: EnumObjCb,
+    ctx: P,
+    act: [u32; 2],
+}
+
+/// EnumObjects' callback in between: each object as Wine lists it, the X and Y axes marked as the
+/// force-feedback actuators (joystick_hid.c:777-778).
+unsafe extern "system" fn enum_obj_tramp(inst: *const u8, ctx: P) -> BOOL {
+    let c = &*(ctx as *const EnumObjCtx);
+    if inst.is_null() {
+        return (c.cb)(inst, c.ctx);
+    }
+    let size = *(inst as *const u32) as usize;
+    if !(32..=1024).contains(&size) {
+        return (c.cb)(inst, c.ctx);
+    }
+    let mut buf = [0u32; 256];
+    core::ptr::copy_nonoverlapping(inst, buf.as_mut_ptr() as *mut u8, size);
+    let ty = buf[6];
+    if c.act.iter().any(|a| *a != 0 && (a & 0x00ff_ffff) == (ty & 0x00ff_ffff)) {
+        buf[6] |= DIDFT_FFACTUATOR;
+        buf[7] |= DIDOI_FFACTUATOR;
+    }
+    (c.cb)(buf.as_ptr() as *const u8, c.ctx)
+}
+
+/// A property header for the whole device (Wine has checked the rest of it when it got this far).
+unsafe fn device_header(header: P) -> bool {
+    !header.is_null() && (*(header as *const DIPROPHEADER)).dwHow == DIPH_DEVICE
+}
+
+/// hid_joystick_get_effect_info for the device's PID collection (crate::fx::info), into `i`.
+unsafe fn fill_effect_info(i: *mut DIEFFECTINFOW, guid: *const Guid) -> HResult {
+    if guid.is_null() {
+        return DIERR_DEVICENOTREG;
+    }
+    match fx::lookup(&*guid) {
+        Lookup::Kind(k) => {
+            let n = fx::info(k);
+            (*i).guid = k.guid();
+            (*i).dwEffType = n.eff_type;
+            (*i).dwStaticParams = n.params;
+            (*i).dwDynamicParams = n.params;
+            let name = k.name().as_bytes();
+            for (d, c) in (*i).tszName.iter_mut().zip(name.iter().chain(core::iter::once(&0u8))) {
+                *d = *c as u16;
+            }
+            DI_OK
+        }
+        Lookup::NotOnDevice => {
+            (*i).dwDynamicParams = fx::NOT_ON_DEVICE_PARAMS;
+            DIERR_DEVICENOTREG
+        }
+        Lookup::Unknown => DIERR_DEVICENOTREG,
+    }
+}
+
+/// ansi.c dieffectinfo_wtoa (the names are ASCII).
+unsafe fn effect_info_wtoa(w: &DIEFFECTINFOW, a: *mut DIEFFECTINFOA) {
+    (*a).guid = w.guid;
+    (*a).dwEffType = w.dwEffType;
+    (*a).dwStaticParams = w.dwStaticParams;
+    (*a).dwDynamicParams = w.dwDynamicParams;
+    for (d, c) in (*a).tszName.iter_mut().zip(w.tszName.iter()) {
+        *d = if *c < 0x80 { *c as u8 } else { b'?' };
+        if *c == 0 {
+            break;
+        }
+    }
+}
+
+/// BANNERIN_DINPUT_FF as core's force-feedback mode (CTL_FF_*).
+fn ff_env() -> u32 {
+    let v = env(wide!("BANNERIN_DINPUT_FF")).map(|w| w.iter().map(|c| if *c < 0x80 { *c as u8 } else { b'?' }).collect::<Vec<u8>>());
+    bannerin_core::ff::parse_env_mode(v.as_deref())
 }
 
 fn get_range(real_w: P, prop: usize, obj: u32) -> Option<(i32, i32)> {
@@ -744,8 +1224,25 @@ pub unsafe fn try_wrap(dev: P, ansi: bool, guid: &Guid, version: u32, seq: &Arc<
     if (vt::<DevVtbl>(real_w).GetProperty)(real_w, DIPROP_BUFFERSIZE as *const Guid, &mut b as *mut _ as P) >= 0 {
         eng.queue.set_buffer_size(b.dwData);
     }
-    let direct = !slots::ctl(slot).map(|c| c.forward()).unwrap_or(false);
+    let ctl = slots::ctl(slot);
+    let direct = !ctl.map(|c| c.forward()).unwrap_or(false);
     let nobj = eng.objs.len();
+
+    // force feedback: offered here while DirectInput vibration is on for the slot and Wine's device
+    // has none of its own (then it stays Wine's, as before)
+    let mut caps: DIDEVCAPS = core::mem::zeroed();
+    caps.dwSize = core::mem::size_of::<DIDEVCAPS>() as u32;
+    let wine_ff = (vt::<DevVtbl>(real_w).GetCapabilities)(real_w, &mut caps as *mut _ as P) >= 0 && caps.dwFlags & fx::DIDC_FORCEFEEDBACK != 0;
+    let env_ff = ff_env();
+    let setting_on = bannerin_core::ff::mode_on(env_ff, ctl.map(|c| c.ff_mode));
+    let ff_on = !wine_ff && setting_on;
+    let mut g = DIPROPDWORD { diph: DIPROPHEADER { dwSize: 20, dwHeaderSize: 16, dwObj: 0, dwHow: DIPH_DEVICE }, dwData: 10000 };
+    let gain = if (vt::<DevVtbl>(real_w).GetProperty)(real_w, DIPROP_FFGAIN as *const Guid, &mut g as *mut _ as P) >= 0 { g.dwData } else { 10000 };
+    let objrefs: Vec<ObjRef> = objs.iter().map(|o| ObjRef { ty: o.0, ofs: o.1, page: o.3, usage: o.4 }).collect();
+    let mut act = [0u32; 2];
+    for (a, o) in act.iter_mut().zip(objrefs.iter().filter(|o| o.is_actuator())) {
+        *a = o.ty;
+    }
     let p = Box::new(Proxy {
         vtbl_w: &VTBL_W,
         vtbl_a: &VTBL_A,
@@ -769,9 +1266,19 @@ pub unsafe fn try_wrap(dev: P, ansi: bool, guid: &Guid, version: u32, seq: &Arc<
             changed_at: 0,
             size_warned: false,
             verify: Verify::default(),
+            ff: FfDev::new(gain, direct),
+            coop_exclusive: false,
+            ff_excl: false,
         }),
         run: AtomicBool::new(false),
         thread: Lock::new(0),
+        ff_on,
+        owner: NEXT_OWNER.fetch_add(1, Ordering::Relaxed),
+        objrefs,
+        act,
+        internal: AtomicU32::new(1),
+        released: AtomicBool::new(false),
+        watcher_ok: AtomicBool::new(true),
     });
     log!(
         "slot {} ({}): wrapped {} ({:04x}:{:04x}, {} layout, {} objects, DirectInput {:#06x}, {}), source {}; path {}",
@@ -787,6 +1294,21 @@ pub unsafe fn try_wrap(dev: P, ansi: bool, guid: &Guid, version: u32, seq: &Arc<
         if direct { "direct (slot file)" } else { "Wine" },
         W(path)
     );
+    let why = if wine_ff {
+        "left to Wine (its device has force feedback)"
+    } else if !setting_on {
+        if env_ff == bannerin_core::layout::CTL_FF_OFF { "off (BANNERIN_DINPUT_FF=0)" } else { "off (DirectInput vibration setting)" }
+    } else if env_ff == bannerin_core::layout::CTL_FF_ON {
+        "offered by this DLL (BANNERIN_DINPUT_FF=1): 10 effect types, X/Y actuators, the effect engine"
+    } else if ctl.is_none() {
+        "offered by this DLL (no control block: on by default): 10 effect types, X/Y actuators, the effect engine"
+    } else {
+        "offered by this DLL (DirectInput vibration setting): 10 effect types, X/Y actuators, the effect engine"
+    };
+    log!("slot {}: {}: DirectInput force feedback {}", slot, p.name.as_str(), why);
+    if ff_on {
+        ffrt::start();
+    }
     let raw = Box::into_raw(p);
     Some(if ansi { (*raw).iface_a() } else { (*raw).iface_w() })
 }
@@ -821,7 +1343,19 @@ unsafe fn query(p: &Proxy, iid: *const Guid, out: *mut P) -> HResult {
 unsafe fn release_proxy(p: &Proxy) -> u32 {
     let n = p.refs.fetch_sub(1, Ordering::AcqRel).wrapping_sub(1);
     if n == 0 {
+        {
+            // Wine: Release unacquires (unloading the effects of an exclusive device) and its effect
+            // objects keep the device alive; here its effects leave the engine and the objects that
+            // are still around read the device as not acquired from now on
+            let mut st = p.st.lock();
+            if p.ff_on {
+                st.ff.detach(&mut p.rt());
+                st.ff_excl = false;
+            }
+            p.released.store(true, Ordering::Release);
+        }
         let watcher_ended = p.stop_watcher();
+        p.watcher_ok.store(watcher_ended, Ordering::Release);
         let slot = p.slot;
         release(p.real_a);
         release(p.real_w);
@@ -830,13 +1364,25 @@ unsafe fn release_proxy(p: &Proxy) -> u32 {
             let st = p.st.lock();
             log!("verify slot {}: {} settled comparisons, {} differed (device released)", slot, st.verify.compared, st.verify.differed);
         }
-        if watcher_ended {
-            drop(Box::from_raw(p as *const Proxy as *mut Proxy));
-        } else {
+        if !watcher_ended {
             log!("slot {}: the watcher thread did not end; its wrapper is left allocated", slot);
         }
+        Proxy::internal_release(p);
     }
     n
+}
+
+impl Proxy {
+    /// Drops an internal reference (the game's references together, or one effect object's); the
+    /// last one frees the wrapper.
+    ///
+    /// # Safety
+    /// `p` is a live wrapper and the caller owns the reference it drops.
+    pub(super) unsafe fn internal_release(p: *const Proxy) {
+        if (*p).internal.fetch_sub(1, Ordering::AcqRel) == 1 && (*p).watcher_ok.load(Ordering::Acquire) {
+            drop(Box::from_raw(p as *mut Proxy));
+        }
+    }
 }
 
 macro_rules! fwd {
@@ -884,9 +1430,9 @@ unsafe extern "system" fn release_a(this: P) -> u32 {
     release_proxy(from_a(this))
 }
 
-fwd!(caps_w, caps_a, GetCapabilities, (c: P) -> HResult);
-fwd!(enumobj_w, enumobj_a, EnumObjects, (cb: P, ctx: P, flags: u32) -> HResult);
-fwd!(getprop_w, getprop_a, GetProperty, (g: *const Guid, h: P) -> HResult);
+own!(caps_w, caps_a, get_caps, (c: P) -> HResult);
+own!(enumobj_w, enumobj_a, enum_objects, (cb: P, ctx: P, flags: u32) -> HResult);
+own!(getprop_w, getprop_a, get_property, (g: *const Guid, h: P) -> HResult);
 own!(setprop_w, setprop_a, set_property, (g: *const Guid, h: P) -> HResult);
 own!(acquire_w, acquire_a, acquire, () -> HResult);
 own!(unacquire_w, unacquire_a, unacquire, () -> HResult);
@@ -894,17 +1440,17 @@ own!(state_w, state_a, get_device_state, (size: u32, data: P) -> HResult);
 own!(data_w, data_a, get_device_data, (size: u32, data: P, count: *mut u32, flags: u32) -> HResult);
 own!(format_w, format_a, set_data_format, (fmt: P) -> HResult);
 own!(event_w, event_a, set_event, (h: P) -> HResult);
-fwd!(coop_w, coop_a, SetCooperativeLevel, (hwnd: P, flags: u32) -> HResult);
-fwd!(objinfo_w, objinfo_a, GetObjectInfo, (inst: P, obj: u32, how: u32) -> HResult);
+own!(coop_w, coop_a, set_coop, (hwnd: P, flags: u32) -> HResult);
+own!(objinfo_w, objinfo_a, object_info, (inst: P, obj: u32, how: u32) -> HResult);
 fwd!(devinfo_w, devinfo_a, GetDeviceInfo, (inst: P) -> HResult);
 fwd!(cpl_w, cpl_a, RunControlPanel, (hwnd: P, flags: u32) -> HResult);
 fwd!(init_w, init_a, Initialize, (hinst: P, ver: u32, g: *const Guid) -> HResult);
-fwd!(cefx_w, cefx_a, CreateEffect, (g: *const Guid, params: P, out: *mut P, outer: P) -> HResult);
-fwd!(enumfx_w, enumfx_a, EnumEffects, (cb: P, ctx: P, ty: u32) -> HResult);
-fwd!(fxinfo_w, fxinfo_a, GetEffectInfo, (info: P, g: *const Guid) -> HResult);
-fwd!(ffstate_w, ffstate_a, GetForceFeedbackState, (out: *mut u32) -> HResult);
-fwd!(ffcmd_w, ffcmd_a, SendForceFeedbackCommand, (cmd: u32) -> HResult);
-fwd!(enumcfx_w, enumcfx_a, EnumCreatedEffectObjects, (cb: P, ctx: P, flags: u32) -> HResult);
+own!(cefx_w, cefx_a, create_effect, (g: *const Guid, params: P, out: *mut P, outer: P) -> HResult);
+own!(enumfx_w, enumfx_a, enum_effects, (cb: P, ctx: P, ty: u32) -> HResult);
+own!(fxinfo_w, fxinfo_a, effect_info, (info: P, g: *const Guid) -> HResult);
+own!(ffstate_w, ffstate_a, ff_state, (out: *mut u32) -> HResult);
+own!(ffcmd_w, ffcmd_a, ff_command, (cmd: u32) -> HResult);
+own!(enumcfx_w, enumcfx_a, enum_created, (cb: P, ctx: P, flags: u32) -> HResult);
 fwd!(escape_w, escape_a, Escape, (e: P) -> HResult);
 own!(poll_w, poll_a, poll, () -> HResult);
 fwd!(send_w, send_a, SendDeviceData, (size: u32, data: P, count: *mut u32, flags: u32) -> HResult);

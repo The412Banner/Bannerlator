@@ -79,12 +79,15 @@ pub const CTL_OFF: usize = 0xb00;
 pub const CTL_MAGIC: u32 = 0x4c54_4342; // "BCTL"
 pub const CTL_SIZE_MIN: u32 = 256;
 pub const CTL_MIN_MINOR: u32 = 5;
+/// The first header minor whose control block carries `ff_mode` (core/src/layout.rs FF_FIRST_MINOR).
+pub const FF_MIN_MINOR: u32 = 6;
 /// The first header minor whose control block carries `dinput_mode` / `dinput_flags`.
 pub const DI_MIN_MINOR: u32 = 7;
 pub const C_MAGIC: usize = 0x00;
 pub const C_SIZE: usize = 0x04;
 pub const C_SEQ: usize = 0x08;
 pub const C_GEN: usize = 0x0c;
+pub const C_FF_MODE: usize = 0x24;
 pub const C_DI_MODE: usize = 0x28;
 pub const C_DI_FLAGS: usize = 0x2c;
 pub const C_ID_FLAGS: usize = 0x40;
@@ -206,6 +209,7 @@ impl View {
             return None;
         }
         let di = self.ld(H_MINOR) >= DI_MIN_MINOR;
+        let ff = self.ld(H_MINOR) >= FF_MIN_MINOR;
         for _ in 0..attempts {
             let s1 = self.ld(CTL_OFF + C_SEQ);
             if s1 & 1 != 0 {
@@ -220,6 +224,7 @@ impl View {
             }
             let c = Ctl {
                 gen: self.ld(CTL_OFF + C_GEN),
+                ff_mode: if ff { self.ld(CTL_OFF + C_FF_MODE) } else { 0 },
                 di_mode: if di { self.ld(CTL_OFF + C_DI_MODE) } else { DI_MODE_UNSET },
                 di_flags: if di { self.ld(CTL_OFF + C_DI_FLAGS) } else { 0 },
                 id_valid: self.ld(CTL_OFF + C_ID_FLAGS) & ID_FLAG_VALID != 0,
@@ -245,6 +250,9 @@ impl View {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Ctl {
     pub gen: u32,
+    /// CTL_FF_* (core/src/layout.rs; 0 = unset in older blocks): DirectInput force feedback for the
+    /// slot, taken when a device is opened.
+    pub ff_mode: u32,
     pub di_mode: u32,
     pub di_flags: u32,
     pub id_valid: bool,

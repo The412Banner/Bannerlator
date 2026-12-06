@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-06 — NeuralScale in-game upscaler port (feat/neuralscale-upscaler, IN PROGRESS)
+## 2026-12-06 — NeuralScale in-game upscaler port (feat/neuralscale-upscaler, BUILT + INSTALLED FIT + Elite, NOT device-tested)
 - Why: user 2026-12-06 ~02:1x EST: "I want it all done and built ready to test on one new branch, apk built and ready when
   done" + "use all latest from neuralscale" + "if we host files do it on a release on winlator-contents repo" + "GPU
   fallback and npu access" + NPU in Device details + upscaler toggles in container / per-game shortcut settings and the
@@ -33,16 +33,25 @@
   Pack script committed: tools/neuralscale/build-npu-pack.sh <qairt-zip> <version> <rev> <out>.
 - 02:3x EST user: "install here and on elite (elite over ssh)" (explicit install yes for this test build). Both devices:
   com.tencent.ig 3.3.1 vc111, signer 8d88600f (own key) -> pubg flavor installs as an update.
-- 03:0x EST launch side DONE: wip/ns-backend 9d94ecfc, CI 47623966579 GREEN x4 (headSha checked). 03:2x EST settings UI
+- ~02:50 EST launch side DONE: wip/ns-backend 9d94ecfc, CI 47623966579 GREEN x4 (headSha checked). 02:57 EST settings UI
   DONE: wip/ns-ui 27e2a183, CI 47624458923 GREEN x4. Both merged into this branch (41d6233f, e7d566b7, no conflicts, one
   getShortcut(), no duplicate strings) + 17 launch-side texts translated into 32 languages (d0c3fc56; 49/49 each).
   Compiled + CI-green only, NOT device-tested.
-- 03:5x EST native side DONE: wip/ns-native ace2603a (v6 layer + bridges built from source with llvm-mingw + core data
+- ~03:06 EST native side DONE: wip/ns-native ace2603a (v6 layer + bridges built from source with llvm-mingw + core data
   pack asset, DroidDeck fixes c18aa23a/7aa54ab9/e5d7bddf/e422ab68/ffe46fe5 ported; 69f4d4ad/d47ed325/971b74b5 already in
   v6; 83de9e38 not needed), CI 47625170577 GREEN x4. Merged (ddb95112) + 4c687acc: launcher sets WINLATOR_FSR4_NPU=1/0
   (layer's own check only knows SM8750/SM8850), NeuralScale licence wording = GPL-3.0 (its repo has no "or later").
 - Full branch build: run 47626342535 (headSha 4c687acc, 03:08 EST). Installed signer on both devices: CN=Bannerlator,
   cert SHA-256 163f18d1...67d30 -> the new pubg APK must match before install.
+- 03:18 EST full build run 47626342535 GREEN x4 (headSha 4c687acc; skipped steps = usual cache/main-only; core pack sha
+  9e727009 == local build; bridges 12 DLLs exports match .def). pubg APK 604,834,198 B sha256 9563ca67...314f, signer
+  CN=Bannerlator 163f18d1 == installed, com.tencent.ig vc111 3.3.1 (dev build keeps release numbers).
+- 03:20 EST INSTALLED Pocket FIT + Elite (Elite over ssh, su): Success, installed base.apk sha == staged; crash buffer empty
+  on both (app not opened). Staged: /sdcard/Download/Bannerlator-neuralscale-4c687acc-pubg.apk on both.
+- Open / next: device test (user): settings in container / game / in-game menus, Device details NPU row, NPU pack download
+  on the Elite, a DLSS/FSR/XeSS game with GPU and NPU engines, HUD line. Merge to main = after test + user word.
+  Left out of v6 (offer): frame gen, root thermal/perf, controller changes. winlator-contents neuralscale-npu-v1 (2.47)
+  superseded by v2 (delete = user word).
 - Agents running (worktrees /root/src/Bannerlator-wt-ns-{native,backend,ui}, branches wip/ns-*): native layer + bridges
   + core pack + CI; launch + NPU detection/pack + live control + Device details + HUD; settings UI in container /
   shortcut / in-game menus (Lab + Classic) + 32 languages.

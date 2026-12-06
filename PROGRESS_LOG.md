@@ -31,6 +31,8 @@
   all 7 shared files same size), neuralscale-npu-qairt-2.48.40.260702.tzst 43,273,233 B sha256 d466a860...2d82 +
   neuralscale-npu.json (sha256 22138603...); download re-checked. v1 (2.47) left as is (superseded, delete = user word).
   Pack script committed: tools/neuralscale/build-npu-pack.sh <qairt-zip> <version> <rev> <out>.
+- 02:3x EST user: "install here and on elite (elite over ssh)" (explicit install yes for this test build). Both devices:
+  com.tencent.ig 3.3.1 vc111, signer 8d88600f (own key) -> pubg flavor installs as an update.
 - Agents running (worktrees /root/src/Bannerlator-wt-ns-{native,backend,ui}, branches wip/ns-*): native layer + bridges
   + core pack + CI; launch + NPU detection/pack + live control + Device details + HUD; settings UI in container /
   shortcut / in-game menus (Lab + Classic) + 32 languages.

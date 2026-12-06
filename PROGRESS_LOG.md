@@ -1,5 +1,24 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — NeuralScale in-game upscaler port (feat/neuralscale-upscaler, IN PROGRESS)
+- Why: user 2026-12-06 ~02:1x EST: "I want it all done and built ready to test on one new branch, apk built and ready when
+  done" + "use all latest from neuralscale" + "if we host files do it on a release on winlator-contents repo" + "GPU
+  fallback and npu access" + NPU in Device details + upscaler toggles in container / per-game shortcut settings and the
+  in-game side menu + NPU options available or greyed out by device support.
+- Source: Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0-or-later, tag v6 = 6d102e33, released 2026-12-04 22:32 EST),
+  upscaler parts only (Vulkan layer fsr4npu, bridge DLLs fsr4npu_win, FSR 4.1 / SGSR 2 / FSR 3 data, Fsr4NpuManager logic,
+  settings, live control + status). Left out unless asked: its frame generation (BL has its own), root thermal/perf
+  managers, controller changes. Plus DroidDeck feat/neural-upscaler fixes that v6 lacks (system QNN runtime, D3D12
+  Full FSR 4.1 black frame, per-bridge mailbox doorbell, DLSS Streamline frames, ...).
+- NPU (user pick 2026-12-06, "Vela way"): Qualcomm AI Engine Direct (QAIRT) 2.47.0.260601 runtime files, unmodified, with
+  Qualcomm's licence + notice, shipped only inside Bannerlator's NPU pack (winlator-contents release); phones with their
+  own QNN runtime (Red Magic 12) use it; no usable NPU (Pocket FIT) = GPU engines only, NPU options greyed out.
+- Branch made off main 3b051498a. Contract: app/src/main/java/com/winlator/star/core/neuralscale/NeuralScaleSettings.kt.
+- Plan: native layer + bridges + CI (agent), launch/NPU backend + Device details + HUD (agent), settings UI in container /
+  shortcut / in-game menus Lab + Classic + 32-language texts (agent); me: NPU pack + winlator-contents release, merge, CI,
+  signed APK staged in /sdcard/Download (install = ask).
+- Resume: worktree /root/src/Bannerlator-wt-neuralscale (Pocket FIT); QAIRT zip /root/src/qairt-dl/v2.47.0.260601.zip.
+
 ## 2026-12-01 — Release 3.3.1 (stable, PUBLISHED Latest 17:09 EST)
 - User 2026-12-01 ~16:4x EST: "cut it" (after the 3.3.1 controller check passed).
 - Commits: 504db6b5b versionCode 111 / versionName 3.3.1; 926110a73 docs/releases/3.3.1.md + README (version row, section).

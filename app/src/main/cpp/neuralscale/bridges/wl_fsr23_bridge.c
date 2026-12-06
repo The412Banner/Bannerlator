@@ -444,7 +444,7 @@ static void fsr_fill_ref(WlFsr23Ctx *ctx, WlFsr4ImageRef *dst, void *res,
     } else if (ctx->dx12_interop) {
         UINT64 vk_img = 0, off = 0;
         UINT32 vk_fmt = 0;
-        if (ctx->dx12_interop->lpVtbl->GetVulkanResourceInfo1(ctx->dx12_interop, res, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
+        if (wl_vkd3d_resource_info(ctx->dx12_interop, res, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
             UINT32 layout = fsr_state_to_vk_layout(ffx_state, is_depth);
             if (ctx->dx12_interop->lpVtbl->GetVulkanImageLayout) {
                 UINT32 queried = 0;
@@ -481,9 +481,10 @@ static int fsr_submit_frame_ex(WlFsr23Ctx *ctx, void *cmd_list, WlFsr4FrameDesc 
         }
         void *vk_cb = NULL;
         int ok = 0;
-        if (ctx->dx12_interop->lpVtbl->BeginVkCommandBufferInterop(ctx->dx12_interop, cmd_list, &vk_cb) == S_OK && vk_cb) {
+        void *cl_used = NULL;
+        if (wl_vkd3d_begin_cb(ctx->dx12_interop, cmd_list, &vk_cb, &cl_used)) {
             ok = wl_seam_dispatch_or_blit(&ctx->seam, (VkCommandBuffer)vk_cb, f);
-            ctx->dx12_interop->lpVtbl->EndVkCommandBufferInterop(ctx->dx12_interop, cmd_list);
+            wl_vkd3d_end_cb(ctx->dx12_interop, cmd_list, cl_used);
         }
         return ok;
     }

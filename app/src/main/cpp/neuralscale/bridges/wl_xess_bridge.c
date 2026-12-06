@@ -268,7 +268,7 @@ static void xess_fill_dx12_ref(WlID3D12DXVKInteropDevice1 *interop, WlFsr4ImageR
     if (!interop || !d3d12_res) return;
     UINT64 vk_img = 0, off = 0;
     UINT32 vk_fmt = 0;
-    if (interop->lpVtbl->GetVulkanResourceInfo1(interop, d3d12_res, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
+    if (wl_vkd3d_resource_info(interop, d3d12_res, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
         UINT32 layout = (d3d12_state == 0x8u) ? 1u : (is_depth ? 4u : 5u);
         if (interop->lpVtbl->GetVulkanImageLayout) {
             UINT32 queried = 0;
@@ -649,9 +649,10 @@ __declspec(dllexport) xess_result_t xessD3D12Execute(xess_context_handle_t hCont
 
     void *vk_cb = NULL;
     int ok = 0;
-    if (c->dx12_interop->lpVtbl->BeginVkCommandBufferInterop(c->dx12_interop, pCommandList, &vk_cb) == S_OK && vk_cb) {
+    void *cl_used = NULL;
+    if (wl_vkd3d_begin_cb(c->dx12_interop, pCommandList, &vk_cb, &cl_used)) {
         ok = wl_seam_dispatch_or_blit(&c->seam, (VkCommandBuffer)vk_cb, &f);
-        c->dx12_interop->lpVtbl->EndVkCommandBufferInterop(c->dx12_interop, pCommandList);
+        wl_vkd3d_end_cb(c->dx12_interop, pCommandList, cl_used);
     }
 
     return ok ? XESS_RESULT_SUCCESS : XESS_RESULT_ERROR_DEVICE;

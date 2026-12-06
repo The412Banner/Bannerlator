@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <math.h>
+#include <stdarg.h>
 
 #include "wl_seam_client.h"
 #include "wl_vkd3d_interop.h"
@@ -761,6 +762,31 @@ __declspec(dllexport) NVSDK_NGX_Result NVSDK_NGX_VULKAN_EvaluateFeature_C(VkComm
     return NVSDK_NGX_VULKAN_EvaluateFeature(cb, h, p, cbk);
 }
 
+// Bannerlator (following DroidDeck e5d7bddf): WINLATOR_FSR4_LOG=1 (or higher) appends why D3D12 frames do or do not
+// reach the layer to the bridge log.
+static void ngx_log(const char *fmt, ...) {
+    static int on = -1;
+    if (on < 0) {
+        char v[8];
+        DWORD n = GetEnvironmentVariableA("WINLATOR_FSR4_LOG", v, sizeof v);
+        on = (n > 0 && n < sizeof v && v[0] >= '1' && v[0] <= '9') ? 1 : 0;
+    }
+    if (!on) return;
+    char buf[320];
+    int n = snprintf(buf, sizeof buf, "[ngx] ");
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf + n, sizeof buf - (size_t)n, fmt, ap);
+    va_end(ap);
+    HANDLE hf = CreateFileA("C:\\windows\\temp\\wl_fsr4_bridge.log", FILE_APPEND_DATA, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                            NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hf == INVALID_HANDLE_VALUE) return;
+    DWORD wr = 0;
+    WriteFile(hf, buf, (DWORD)strlen(buf), &wr, NULL);
+    WriteFile(hf, "\r\n", 2, &wr, NULL);
+    CloseHandle(hf);
+}
+
 // ---- D3D12 NGX API (via vkd3d-proton ID3D12DXVKInteropDevice1 -> same Hexagon NPU Vulkan layer!) ----
 static void dx12_ngx_attach(void *d3d12_dev) {
     ensure_cs();
@@ -773,6 +799,10 @@ static void dx12_ngx_attach(void *d3d12_dev) {
             if (g_dx12_interop->lpVtbl->GetVulkanHandles(g_dx12_interop, &vk_inst, &vk_phys, &vk_dev) == S_OK && vk_dev) {
                 wl_seam_init(&g_dx12_seam, vk_inst, vk_phys, vk_dev, NULL);
             }
+            ngx_log("D3D12 attach: device %p, vkd3d interop ok, VkDevice %p, layer seam %s", d3d12_dev, vk_dev,
+                    g_dx12_seam.ready ? "ready" : "NOT ready");
+        } else {
+            ngx_log("D3D12 attach: device %p, no vkd3d interop (also not behind a Streamline wrapper)", d3d12_dev);
         }
     }
     LeaveCriticalSection(&g_cs);
@@ -835,7 +865,7 @@ static void *extract_ngx_dx12_res(WlID3D12DXVKInteropDevice1 *interop, WlFsr4Ima
     if (!res || !interop) return res;
     UINT64 vk_img = 0, off = 0;
     UINT32 vk_fmt = 0;
-    if (interop->lpVtbl->GetVulkanResourceInfo1(interop, res, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
+    if (wl_vkd3d_resource_info(interop, res, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
         dst->vk_image = vk_img;
         dst->vk_format = vk_fmt;
         dst->vk_layout = is_depth ? 4u : 1u; /* DEPTH_STENCIL_READ_ONLY or GENERAL */
@@ -865,7 +895,11 @@ __declspec(dllexport) NVSDK_NGX_Result NVSDK_NGX_D3D12_EvaluateFeature(void *cmd
         feat_rw = feat->rw; feat_rh = feat->rh; feat_ow = feat->ow; feat_oh = feat->oh;
     }
     LeaveCriticalSection(&g_cs);
-    if (!ready || !interop) return NVSDK_NGX_Result_Fail;
+    static int logged_skip = 0, logged_first = 0;
+    if (!ready || !interop) {
+        if (!logged_skip) { logged_skip = 1; ngx_log("D3D12 evaluate skipped: seam %d interop %p", ready, (void *)interop); }
+        return NVSDK_NGX_Result_Fail;
+    }
 
     WlFsr4FrameDesc f;
     memset(&f, 0, sizeof f);
@@ -939,9 +973,17 @@ __declspec(dllexport) NVSDK_NGX_Result NVSDK_NGX_D3D12_EvaluateFeature(void *cmd
 
     void *vk_cb = NULL;
     int ok = 0;
-    if (interop->lpVtbl->BeginVkCommandBufferInterop(interop, cmdList, &vk_cb) == S_OK && vk_cb) {
+    void *cl_used = NULL;
+    int began = wl_vkd3d_begin_cb(interop, cmdList, &vk_cb, &cl_used);
+    if (began) {
         ok = wl_seam_dispatch_or_blit(&g_dx12_seam, (VkCommandBuffer)vk_cb, &f);
-        interop->lpVtbl->EndVkCommandBufferInterop(interop, cmdList);
+        wl_vkd3d_end_cb(interop, cmdList, cl_used);
+    }
+    if (!logged_first) {
+        logged_first = 1;
+        ngx_log("D3D12 evaluate: color %llx output %llx %ux%u->%ux%u, command list %s%s, dispatch %d", (unsigned long long)f.color.vk_image,
+                (unsigned long long)f.output.vk_image, f.render_w, f.render_h, f.output_w, f.output_h,
+                began ? "ok" : "REFUSED", (began && cl_used != cmdList) ? " (Streamline wrapper unwrapped)" : "", ok);
     }
     return ok ? NVSDK_NGX_Result_Success : NVSDK_NGX_Result_Fail;
 }

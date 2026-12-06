@@ -452,9 +452,10 @@ static int wl_xess3_eval_d3d12(WlXess3State *st, WlSeamClient *seam,
     // Bracket with Vulkan timestamp telemetry if interop is available
     if (seam && seam->ready && interop) {
         void *vk_cb = NULL;
-        if (interop->lpVtbl->BeginVkCommandBufferInterop(interop, d3d12_cmdlist, &vk_cb) == S_OK && vk_cb) {
+        void *cl_used = NULL;
+        if (wl_vkd3d_begin_cb(interop, d3d12_cmdlist, &vk_cb, &cl_used)) {
             wl_seam_telemetry_begin(seam, (VkCommandBuffer)vk_cb);
-            interop->lpVtbl->EndVkCommandBufferInterop(interop, d3d12_cmdlist);
+            wl_vkd3d_end_cb(interop, d3d12_cmdlist, cl_used);
         }
     }
 
@@ -475,9 +476,10 @@ static int wl_xess3_eval_d3d12(WlXess3State *st, WlSeamClient *seam,
 
     if (seam && seam->ready && interop) {
         void *vk_cb = NULL;
-        if (interop->lpVtbl->BeginVkCommandBufferInterop(interop, d3d12_cmdlist, &vk_cb) == S_OK && vk_cb) {
+        void *cl_used = NULL;
+        if (wl_vkd3d_begin_cb(interop, d3d12_cmdlist, &vk_cb, &cl_used)) {
             wl_seam_telemetry_end(seam, (VkCommandBuffer)vk_cb, f, cpu_us);
-            interop->lpVtbl->EndVkCommandBufferInterop(interop, d3d12_cmdlist);
+            wl_vkd3d_end_cb(interop, d3d12_cmdlist, cl_used);
         }
     }
     return 1;

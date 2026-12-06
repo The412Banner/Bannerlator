@@ -6,6 +6,7 @@
 
 #include <windows.h>
 #include <stdint.h>
+#include "wl_streamline.h"
 
 // {e2ef5fa5-dc21-4af7-90c4-f67ef6a09323}
 static const GUID WL_IID_IDXGIVkInteropDevice = {
@@ -83,6 +84,13 @@ static inline WlIDXGIVkInteropDevice *wl_query_dxvk_interop_device(void *d3d11_d
     if (obj->lpVtbl && obj->lpVtbl->QueryInterface(d3d11_device, &WL_IID_IDXGIVkInteropDevice, (void **)&out) == S_OK && out) {
         return out;
     }
+    void *base = wl_sl_base(d3d11_device);
+    if (base) {
+        IUnkObj *b = (IUnkObj *)base;
+        if (b->lpVtbl->QueryInterface(base, &WL_IID_IDXGIVkInteropDevice, (void **)&out) != S_OK) out = NULL;
+        wl_com_release(base);
+        return out;
+    }
     return NULL;
 }
 
@@ -95,6 +103,13 @@ static inline WlIDXGIVkInteropSurface *wl_query_dxvk_interop_surface(void *d3d11
     IUnkObj *obj = (IUnkObj *)d3d11_res;
     WlIDXGIVkInteropSurface *out = NULL;
     if (obj->lpVtbl && obj->lpVtbl->QueryInterface(d3d11_res, &WL_IID_IDXGIVkInteropSurface, (void **)&out) == S_OK && out) {
+        return out;
+    }
+    void *base = wl_sl_base(d3d11_res);
+    if (base) {
+        IUnkObj *b = (IUnkObj *)base;
+        if (b->lpVtbl->QueryInterface(base, &WL_IID_IDXGIVkInteropSurface, (void **)&out) != S_OK) out = NULL;
+        wl_com_release(base);
         return out;
     }
     return NULL;

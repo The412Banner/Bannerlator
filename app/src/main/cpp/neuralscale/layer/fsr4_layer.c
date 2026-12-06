@@ -102,7 +102,7 @@ static inline void *dispatch_key(const void *obj) {
 // ---- Instance & Device tables ----
 #define MAX_INSTANCES 8
 #define MAX_DEVICES   16
-#define MAX_TRACK_BUF 128
+#define MAX_TRACK_BUF 1024
 #define MAX_TRACK_IMG 4096
 
 typedef struct {
@@ -1598,15 +1598,24 @@ static VkResult VKAPI_CALL hook_vkCreateBuffer(VkDevice device, const VkBufferCr
     if (!down) return VK_ERROR_INITIALIZATION_FAILED;
     VkResult r = down(device, pCreateInfo, pAllocator, pBuffer);
     if (r == VK_SUCCESS && d && pCreateInfo && pBuffer) {
+        // Bannerlator (following DroidDeck e5d7bddf): the bridges create the mailbox with exactly
+        // STORAGE_BUFFER|TRANSFER_DST and the marker with exactly TRANSFER_DST (wl_seam_client.h). Matching any buffer
+        // with those bits let a game's own 8 KB storage buffers fill the table before the bridge's (DroidDeck, Bright
+        // Memory: Infinite, D3D12: DLSS frames never reached the layer).
         int kind = 0;
-        if (pCreateInfo->size == WLFSR4_MAILBOX_BYTES && (pCreateInfo->usage & VK_BUFFER_USAGE_STORAGE_BUFFER_BIT))
+        if (pCreateInfo->size == WLFSR4_MAILBOX_BYTES &&
+            pCreateInfo->usage == (VK_BUFFER_USAGE_STORAGE_BUFFER_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT))
             kind = 1;
-        else if (pCreateInfo->size == WLFSR4_MARKER_BYTES && (pCreateInfo->usage & VK_BUFFER_USAGE_TRANSFER_DST_BIT))
+        else if (pCreateInfo->size == WLFSR4_MARKER_BYTES && pCreateInfo->usage == VK_BUFFER_USAGE_TRANSFER_DST_BIT)
             kind = 2;
         if (kind) {
+            static int full_logged = 0;
             pthread_mutex_lock(&g_mu);
             if (d->nbufs < MAX_TRACK_BUF) {
                 d->bufs[d->nbufs++] = (SeamBufEnt){*pBuffer, VK_NULL_HANDLE, NULL, pCreateInfo->size, pCreateInfo->usage, kind};
+            } else if (!full_logged) {
+                full_logged = 1;
+                F4_LOGW("seam buffer table full (%d): a bridge buffer is not tracked", MAX_TRACK_BUF);
             }
             pthread_mutex_unlock(&g_mu);
         }

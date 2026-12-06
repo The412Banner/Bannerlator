@@ -473,7 +473,7 @@ static void fill_dx12_img_ref(WlID3D12DXVKInteropDevice1 *interop, WlFsr4ImageRe
     if (!interop || !src || !src->resource) return;
     UINT64 vk_img = 0, off = 0;
     UINT32 vk_fmt = 0;
-    if (interop->lpVtbl->GetVulkanResourceInfo1(interop, src->resource, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
+    if (wl_vkd3d_resource_info(interop, src->resource, &vk_img, &off, &vk_fmt) == S_OK && vk_img) {
         dst->vk_image = vk_img;
         dst->vk_format = vk_fmt ? vk_fmt : ffx_fmt_to_vk(src->description.format);
         dst->vk_layout = ffx_state_to_vk_layout(src->state, is_depth);
@@ -558,9 +558,10 @@ __declspec(dllexport) ffxReturnCode_t ffxDispatch(ffxContext *context, const ffx
 
             void *vk_cb = NULL;
             int ok = 0;
-            if (ctx->dx12_interop->lpVtbl->BeginVkCommandBufferInterop(ctx->dx12_interop, d->commandList, &vk_cb) == S_OK && vk_cb) {
+            void *cl_used = NULL;
+            if (wl_vkd3d_begin_cb(ctx->dx12_interop, d->commandList, &vk_cb, &cl_used)) {
                 ok = wl_seam_dispatch_or_blit(&ctx->seam, (VkCommandBuffer)vk_cb, &f);
-                ctx->dx12_interop->lpVtbl->EndVkCommandBufferInterop(ctx->dx12_interop, d->commandList);
+                wl_vkd3d_end_cb(ctx->dx12_interop, d->commandList, cl_used);
             }
             if (!ok) return FFX_API_RETURN_ERROR_RUNTIME_ERROR;
         }

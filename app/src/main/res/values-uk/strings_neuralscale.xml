@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in uk. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Апскейлер гри</string>
+    <string name="neuralscale_enabled">Апскейлер</string>
+    <string name="neuralscale_engine">Рушій</string>
+    <string name="neuralscale_engine_auto">Авто</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Використовувати NPU</string>
+    <string name="neuralscale_npu_power">Потужність NPU</string>
+    <string name="neuralscale_power_turbo">Турбо</string>
+    <string name="neuralscale_power_burst">Ривок</string>
+    <string name="neuralscale_power_balanced">Збалансований</string>
+    <string name="neuralscale_power_low">Низький</string>
+    <string name="neuralscale_npu_sync">Синхронізація NPU</string>
+    <string name="neuralscale_sync_async">Асинхронно</string>
+    <string name="neuralscale_sync_sync">Синхронно</string>
+    <string name="neuralscale_sharpness">Чіткість</string>
+    <string name="neuralscale_gpu_spoof">Підміна NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Рушій лише для GPU</string>
+    <string name="neuralscale_npu_checking">Перевірка NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Потрібен пакет NPU</string>
+    <string name="neuralscale_npu_download">Завантажити пакет NPU</string>
+    <string name="neuralscale_npu_download_size">Завантажити пакет NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Завантаження пакета NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Помилка завантаження: %1$s</string>
+    <string name="neuralscale_same_as_container">Як у контейнері</string>
+    <string name="neuralscale_use_container">Використовувати налаштування контейнера</string>
+    <string name="neuralscale_status_idle">Не запущено</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s мс</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s мс</string>
+    <string name="neuralscale_status_gpu_fallback">Резерв на GPU</string>
+</resources>

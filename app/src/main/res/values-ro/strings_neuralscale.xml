@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in ro. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Upscaler pentru joc</string>
+    <string name="neuralscale_enabled">Upscaler</string>
+    <string name="neuralscale_engine">Motor</string>
+    <string name="neuralscale_engine_auto">Automat</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Folosește NPU</string>
+    <string name="neuralscale_npu_power">Putere NPU</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Rafală</string>
+    <string name="neuralscale_power_balanced">Echilibrat</string>
+    <string name="neuralscale_power_low">Redus</string>
+    <string name="neuralscale_npu_sync">Sincronizare NPU</string>
+    <string name="neuralscale_sync_async">Asincron</string>
+    <string name="neuralscale_sync_sync">Sincron</string>
+    <string name="neuralscale_sharpness">Claritate</string>
+    <string name="neuralscale_gpu_spoof">Simulează NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Motor doar pentru GPU</string>
+    <string name="neuralscale_npu_checking">Se verifică NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Necesită pachetul NPU</string>
+    <string name="neuralscale_npu_download">Descarcă pachetul NPU</string>
+    <string name="neuralscale_npu_download_size">Descarcă pachetul NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Se descarcă pachetul NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Descărcare eșuată: %1$s</string>
+    <string name="neuralscale_same_as_container">La fel ca în container</string>
+    <string name="neuralscale_use_container">Folosește setările containerului</string>
+    <string name="neuralscale_status_idle">Nu rulează</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">Rezervă pe GPU</string>
+</resources>

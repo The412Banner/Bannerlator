@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in in. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Upscaler game</string>
+    <string name="neuralscale_enabled">Upscaler</string>
+    <string name="neuralscale_engine">Mesin</string>
+    <string name="neuralscale_engine_auto">Otomatis</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Gunakan NPU</string>
+    <string name="neuralscale_npu_power">Daya NPU</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Lonjakan</string>
+    <string name="neuralscale_power_balanced">Seimbang</string>
+    <string name="neuralscale_power_low">Rendah</string>
+    <string name="neuralscale_npu_sync">Sinkron NPU</string>
+    <string name="neuralscale_sync_async">Asinkron</string>
+    <string name="neuralscale_sync_sync">Sinkron</string>
+    <string name="neuralscale_sharpness">Ketajaman</string>
+    <string name="neuralscale_gpu_spoof">Menyamar NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Mesin khusus GPU</string>
+    <string name="neuralscale_npu_checking">Memeriksa NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Perlu paket NPU</string>
+    <string name="neuralscale_npu_download">Unduh paket NPU</string>
+    <string name="neuralscale_npu_download_size">Unduh paket NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Mengunduh paket NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Unduhan gagal: %1$s</string>
+    <string name="neuralscale_same_as_container">Sama dengan container</string>
+    <string name="neuralscale_use_container">Gunakan setelan container</string>
+    <string name="neuralscale_status_idle">Tidak berjalan</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">Cadangan GPU</string>
+</resources>

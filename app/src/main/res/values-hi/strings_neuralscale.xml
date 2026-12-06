@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in hi. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">गेम अपस्केलर</string>
+    <string name="neuralscale_enabled">अपस्केलर</string>
+    <string name="neuralscale_engine">इंजन</string>
+    <string name="neuralscale_engine_auto">ऑटो</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">NPU इस्तेमाल करें</string>
+    <string name="neuralscale_npu_power">NPU पावर</string>
+    <string name="neuralscale_power_turbo">टर्बो</string>
+    <string name="neuralscale_power_burst">बर्स्ट</string>
+    <string name="neuralscale_power_balanced">बैलेंस्ड</string>
+    <string name="neuralscale_power_low">कम</string>
+    <string name="neuralscale_npu_sync">NPU सिंक</string>
+    <string name="neuralscale_sync_async">एसिंक</string>
+    <string name="neuralscale_sync_sync">सिंक</string>
+    <string name="neuralscale_sharpness">शार्पनेस</string>
+    <string name="neuralscale_gpu_spoof">NVIDIA बनकर दिखाएँ (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">सिर्फ़ GPU इंजन</string>
+    <string name="neuralscale_npu_checking">NPU जाँचा जा रहा है…</string>
+    <string name="neuralscale_npu_pack_needed">NPU पैक चाहिए</string>
+    <string name="neuralscale_npu_download">NPU पैक डाउनलोड करें</string>
+    <string name="neuralscale_npu_download_size">NPU पैक डाउनलोड करें (%1$s)</string>
+    <string name="neuralscale_npu_downloading">NPU पैक डाउनलोड हो रहा है… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">डाउनलोड विफल: %1$s</string>
+    <string name="neuralscale_same_as_container">कंटेनर जैसा</string>
+    <string name="neuralscale_use_container">कंटेनर सेटिंग इस्तेमाल करें</string>
+    <string name="neuralscale_status_idle">नहीं चल रहा</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">GPU पर वापसी</string>
+</resources>

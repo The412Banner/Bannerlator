@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in pl. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Upscaler gry</string>
+    <string name="neuralscale_enabled">Upscaler</string>
+    <string name="neuralscale_engine">Mechanizm</string>
+    <string name="neuralscale_engine_auto">Auto</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Użyj NPU</string>
+    <string name="neuralscale_npu_power">Moc NPU</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Zryw</string>
+    <string name="neuralscale_power_balanced">Zbalansowany</string>
+    <string name="neuralscale_power_low">Niski</string>
+    <string name="neuralscale_npu_sync">Synchronizacja NPU</string>
+    <string name="neuralscale_sync_async">Asynchroniczna</string>
+    <string name="neuralscale_sync_sync">Synchroniczna</string>
+    <string name="neuralscale_sharpness">Ostrość</string>
+    <string name="neuralscale_gpu_spoof">Udawaj NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Mechanizm tylko dla GPU</string>
+    <string name="neuralscale_npu_checking">Sprawdzanie NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Wymaga pakietu NPU</string>
+    <string name="neuralscale_npu_download">Pobierz pakiet NPU</string>
+    <string name="neuralscale_npu_download_size">Pobierz pakiet NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Pobieranie pakietu NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Pobieranie nie powiodło się: %1$s</string>
+    <string name="neuralscale_same_as_container">Jak w kontenerze</string>
+    <string name="neuralscale_use_container">Użyj ustawień kontenera</string>
+    <string name="neuralscale_status_idle">Nie działa</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">Awaryjnie na GPU</string>
+</resources>

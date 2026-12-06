@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in ko. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">게임 업스케일러</string>
+    <string name="neuralscale_enabled">업스케일러</string>
+    <string name="neuralscale_engine">엔진</string>
+    <string name="neuralscale_engine_auto">자동</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">NPU 사용</string>
+    <string name="neuralscale_npu_power">NPU 전력</string>
+    <string name="neuralscale_power_turbo">터보</string>
+    <string name="neuralscale_power_burst">버스트</string>
+    <string name="neuralscale_power_balanced">균형</string>
+    <string name="neuralscale_power_low">낮음</string>
+    <string name="neuralscale_npu_sync">NPU 동기화</string>
+    <string name="neuralscale_sync_async">비동기</string>
+    <string name="neuralscale_sync_sync">동기</string>
+    <string name="neuralscale_sharpness">선명도</string>
+    <string name="neuralscale_gpu_spoof">NVIDIA로 위장 (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">GPU 전용 엔진</string>
+    <string name="neuralscale_npu_checking">NPU 확인 중…</string>
+    <string name="neuralscale_npu_pack_needed">NPU 팩 필요</string>
+    <string name="neuralscale_npu_download">NPU 팩 다운로드</string>
+    <string name="neuralscale_npu_download_size">NPU 팩 다운로드 (%1$s)</string>
+    <string name="neuralscale_npu_downloading">NPU 팩 다운로드 중… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">다운로드 실패: %1$s</string>
+    <string name="neuralscale_same_as_container">컨테이너와 동일</string>
+    <string name="neuralscale_use_container">컨테이너 설정 사용</string>
+    <string name="neuralscale_status_idle">실행 중 아님</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">GPU로 대체</string>
+</resources>

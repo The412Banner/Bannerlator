@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in cs. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Upscaler hry</string>
+    <string name="neuralscale_enabled">Upscaler</string>
+    <string name="neuralscale_engine">Jádro</string>
+    <string name="neuralscale_engine_auto">Automaticky</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Použít NPU</string>
+    <string name="neuralscale_npu_power">Výkon NPU</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Nárazový</string>
+    <string name="neuralscale_power_balanced">Vyvážené</string>
+    <string name="neuralscale_power_low">Nízké</string>
+    <string name="neuralscale_npu_sync">Synchronizace NPU</string>
+    <string name="neuralscale_sync_async">Asynchronně</string>
+    <string name="neuralscale_sync_sync">Synchronně</string>
+    <string name="neuralscale_sharpness">Ostrost</string>
+    <string name="neuralscale_gpu_spoof">Předstírat NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Jádro jen pro GPU</string>
+    <string name="neuralscale_npu_checking">Kontrola NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Vyžaduje balíček NPU</string>
+    <string name="neuralscale_npu_download">Stáhnout balíček NPU</string>
+    <string name="neuralscale_npu_download_size">Stáhnout balíček NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Stahování balíčku NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Stahování selhalo: %1$s</string>
+    <string name="neuralscale_same_as_container">Stejné jako kontejner</string>
+    <string name="neuralscale_use_container">Použít nastavení kontejneru</string>
+    <string name="neuralscale_status_idle">Neběží</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">Záloha na GPU</string>
+</resources>

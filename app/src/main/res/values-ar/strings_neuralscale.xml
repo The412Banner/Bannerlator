@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in ar. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">مُكبِّر دقة اللعبة</string>
+    <string name="neuralscale_enabled">مُكبِّر الدقة</string>
+    <string name="neuralscale_engine">المحرك</string>
+    <string name="neuralscale_engine_auto">تلقائي</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">استخدام NPU</string>
+    <string name="neuralscale_npu_power">طاقة NPU</string>
+    <string name="neuralscale_power_turbo">توربو</string>
+    <string name="neuralscale_power_burst">اندفاع</string>
+    <string name="neuralscale_power_balanced">متوازن</string>
+    <string name="neuralscale_power_low">منخفض</string>
+    <string name="neuralscale_npu_sync">مزامنة NPU</string>
+    <string name="neuralscale_sync_async">غير متزامن</string>
+    <string name="neuralscale_sync_sync">متزامن</string>
+    <string name="neuralscale_sharpness">الحدة</string>
+    <string name="neuralscale_gpu_spoof">انتحال NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">محرك لوحدة GPU فقط</string>
+    <string name="neuralscale_npu_checking">جارٍ فحص NPU…</string>
+    <string name="neuralscale_npu_pack_needed">يتطلب حزمة NPU</string>
+    <string name="neuralscale_npu_download">تنزيل حزمة NPU</string>
+    <string name="neuralscale_npu_download_size">تنزيل حزمة NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">جارٍ تنزيل حزمة NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">فشل التنزيل: %1$s</string>
+    <string name="neuralscale_same_as_container">مثل الحاوية</string>
+    <string name="neuralscale_use_container">استخدام إعدادات الحاوية</string>
+    <string name="neuralscale_status_idle">لا يعمل</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">الرجوع إلى GPU</string>
+</resources>

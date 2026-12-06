@@ -15,7 +15,15 @@
   32 languages, _build.yml bundling).
 - CI: BANNERIN-DInput run 47643031830 (a00ebc28) GREEN, logs read: x86_64 + i386 (Wine 9) and Hangover 11.16 arm64ec
   (ARM64X native view, EC view under FEX, i386 WoW64) all v8/v7/real phases passed, 100 checks, exports == Wine builtins.
-  bannerin check + BANNERIN-XInput green after the core change. APK build run 47644096778 (02e23fc0) running.
+  bannerin check + BANNERIN-XInput green after the core change.
+- Review fix aac89b03 (a wrapper stays allocated if its event watcher does not end in 2 s). DLL CI rerun 47644368179
+  (aac89b03) GREEN, logs read: all 15 Wine runs passed. APK build 47644096778 cancelled for it; APK build run
+  47644377827 (headSha aac89b03) GREEN x4, log read: DInput DLLs built into assets (manifest 1.0.0+e95d1905f283, all 6
+  hashes match inside the APK), Gradle BUILD SUCCESSFUL, signed v2 testkey a40da80a + v3 own key 163f18d1 (= the
+  Elite's installed 3.3.1, so it installs as an update).
+- STAGED 2026-12-06 06:47 EST: /sdcard/Download/Bannerlator-direct-dinput-aac89b03-pubg.apk, sha256 08c48b44...b0ab
+  (host == device). Elite currently has the 03:20 EST NeuralScale test build (3.3.1, vc 111): installing replaces it.
+  Install = user word.
 - Device test: NOT done. Open: device test (DInput game, verify mode BANNERIN_DINPUT_VERIFY=1 compares with Wine's
   state), slot<->device mapping via the serial in the HID path to be confirmed on the device, default for new containers
   = off (user decision), keyboard/mouse later. Unit tests (Kotlin) written, not run (BL CI runs none).

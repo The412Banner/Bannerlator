@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — ALL IN RUST: XInput Rust port + direct DirectInput vibration + direct keyboard/mouse (testbuild/dinput-neuralscale, IN PROGRESS)
+- USER 16:0x EST: "yes rust, build the direct mouse and keyboard and direct vibration. all is to be in rust". Picks: keyboard/mouse = own setting + own in-game Direct/Wine switch; vibration follows the controller "DirectInput source" switch (no new row); keyboard/mouse default = open (told: no direct KB/M today; Direct XInput on for new containers, Direct DInput off, in-game switching on; rec off).
+- Step 1 XInput -> Rust: background helper on branch wip/xinput-rust (worktree /root/src/Bannerlator-wt/xinput-rust), must pass bannerin-xinput.yml's unchanged C tests + an APK build; I review and merge.
+- Step 2 vibration, part A DONE (aab78b7c): bannerin-core's ff::Engine builds for Windows (x86_64/i686/aarch64 gnullvm + arm64ec msvc, 0 warnings); Linux runtime + guest/sys/writer cfg(not(windows)); trim -> msg, MAX_SLOTS -> layout; core tests 64/64 on FIT; guest timing test credits_have_no_ramp_after_an_idle_app_speeds_up flaky under load (2/3 alone, ~1 ms threshold; FIT busy) -> CI bannerin check 47701690109 to confirm. Part B (DLL runtime: Engine + ticker thread + ws2_32 BXR1 like XInput; effect proxy wrap-and-mirror with Wine's SetParameters DIEP_NODOWNLOAD so Wine sends nothing) waits for the chain-mapping spec (second helper researching Wine joystick_hid.c -> winebus bus_sdl.c -> SDL 2.32.6 linux haptic -> evdev ff_effect).
+- Step 3 keyboard/mouse: after step 2.
+
 ## 2026-12-06 — Streets of Rage Remake on the FIT: Direct DInput WRAPS the pad (testbuild/dinput-neuralscale 9ea22410, DEVICE-PROVEN: load + attach + wrap + live flip both ways)
 - User launched SorR (32-bit) 15:33:58 EST on FIT (pubg 9ea22410). Session log: "Direct DInput (BANNERIN) on: ... in place ...; launch mode direct, in-game switching"; game env WINEDLLOVERRIDES has dinput,dinput8=n,b.
 - wine_debug.log: "BANNERIN-DInput: 1.0 dinput8.dll (i386) loaded into ...SorR.exe", "forwarding to Wine's DirectInput", "slots 0xf", slots 0-3 attached (format minor 7), and "slot 0 (VID/PID): wrapped Generic HID Gamepad 0 (1234:5678, xinput-hid layout, 16 objects, DirectInput 0x0800, W), source direct (slot file)".

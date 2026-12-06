@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Direct DInput live switch like Direct XInput (testbuild/dinput-neuralscale, IN PROGRESS) + Ninja Gaiden relaunch result
+- User 14:2x EST: "this needs to be able to switch live in game like the others do". USER DECISION (asked): share XInput's "Allow in-game switching" setting (on by default) for DirectInput too: our DirectInput DLLs go in at every launch, in Wine (forward) mode while Direct DInput is off, so Controls › Pad switches it live. No new row; help texts updated.
+- Ninja Gaiden relaunch 14:26:11 EST (Direct DInput on for the game): session log "dinput" line = installed 8 files, WINEDLLOVERRIDES has dinput,dinput8=n,b; wine_debug.log: "BANNERIN-DInput: 1.0 DINPUT8.dll (arm64ec half of ARM64X) loaded into ... NINJA GAIDEN SIGMA.exe" + "forwarding to Wine's DirectInput ... bannerin_wine_dinput8.dll". NO "wrapped" and NO "is not a BANNERIN controller" line = the game never created a DirectInput controller device (keyboard/mouse only, which pass silently). The pad goes through XInput: Direct XInput XINPUT1_3 slot 0 attached (wine_debug.log line 162). User: controls work. => Ninja Gaiden is not a Direct DInput test game. No BL crash (crash buffer: only BFE 14:04:20 EST, Toast off the main thread, unrelated).
+- Device-proven so far: DLL install + load + forward into Wine's DirectInput on arm64ec (FIT). NOT proven: pad wrap, direct values, live switch.
+
 ## 2026-12-06 — FIT check: Direct DInput NOT active in the running Ninja Gaiden Σ (testbuild/dinput-neuralscale 06d44255, NOT device-tested)
 - Why: user asked (14:20 EST, screenshot of the Lab in-game Pad page showing DirectInput source = Direct + "Restart required") whether Direct DInput is on and working in the paused game.
 - Checked live on the Pocket FIT (com.tencent.ig 3.3.1 = combo 06d44255, installed 14:16:30 EST):

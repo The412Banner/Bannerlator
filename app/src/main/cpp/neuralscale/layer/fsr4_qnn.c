@@ -7,6 +7,8 @@
 #include <android/dlext.h>
 #include <android/hardware_buffer.h>
 #include <android/log.h>
+#include <ctype.h>
+#include <dirent.h>
 #include <dlfcn.h>
 #include <errno.h>
 #include <pthread.h>
@@ -14,9 +16,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/mman.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
+#include <sys/system_properties.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -150,6 +154,82 @@ static void qnn_log_cb(const char *fmt, uint32_t level, uint64_t ts, va_list arg
     else F4_LOGI("QNN: %s", msg);
 }
 
+// ---- Hexagon HTP arch of this phone (Bannerlator, following DroidDeck c18aa23a) ----
+// The QNN files staged in <dir> (jni/arm64-v8a + adsp skels) serve only the arches whose skel came with them.
+// Any other arch (V85 on the Red Magic 12 Pro, SM8975) runs on the phone's own QNN runtime, which the vendor
+// offers to apps in /vendor/etc/public.libraries.txt and which is loaded by name.
+static char g_htp_arch[8];
+static int g_htp_arch_checked;
+static pthread_mutex_t g_htp_arch_mu = PTHREAD_MUTEX_INITIALIZER;
+
+static int htp_arch_valid(const char *a) {
+    size_t n = a ? strlen(a) : 0;
+    if (n < 3 || n > 4 || a[0] != 'v') return 0;
+    for (size_t i = 1; i < n; i++) if (!isdigit((unsigned char)a[i])) return 0;
+    return 1;
+}
+
+static const char *htp_arch_from_soc(void) {
+    static const struct { const char *model_prefix, *platform, *arch; } k_socs[] = {
+        {"SM8750", "sun", "v79"},   // Snapdragon 8 Elite
+        {"SM8850", "canoe", "v81"}, // Snapdragon 8 Elite Gen 5
+    };
+    static const char *const model_props[] = {"ro.soc.model", "ro.vendor.qti.soc_model"};
+    static const char *const platform_props[] = {"ro.vendor.qti.soc_name", "ro.board.platform"};
+    char v[PROP_VALUE_MAX];
+    for (size_t p = 0; p < sizeof model_props / sizeof model_props[0]; p++) {
+        if (__system_property_get(model_props[p], v) <= 0) continue;
+        for (size_t i = 0; i < sizeof k_socs / sizeof k_socs[0]; i++)
+            if (!strncasecmp(v, k_socs[i].model_prefix, strlen(k_socs[i].model_prefix))) return k_socs[i].arch;
+    }
+    for (size_t p = 0; p < sizeof platform_props / sizeof platform_props[0]; p++) {
+        if (__system_property_get(platform_props[p], v) <= 0) continue;
+        for (size_t i = 0; i < sizeof k_socs / sizeof k_socs[0]; i++)
+            if (!strcasecmp(v, k_socs[i].platform)) return k_socs[i].arch;
+    }
+    return NULL;
+}
+
+// The phone's own QNN runtime names its arch by its stub (/vendor/lib64/libQnnHtpV<NN>Stub.so). Stubs of two
+// arches: no answer.
+static int htp_arch_from_vendor(char *out, size_t out_sz) {
+    DIR *d = opendir("/vendor/lib64");
+    if (!d) return 0;
+    char found[8] = "";
+    int ambiguous = 0;
+    struct dirent *e;
+    while (!ambiguous && (e = readdir(d))) {
+        if (strncmp(e->d_name, "libQnnHtpV", 10) != 0) continue;
+        const char *dg = e->d_name + 10;
+        size_t n = 0;
+        while (n < 3 && isdigit((unsigned char)dg[n])) n++;
+        if (n < 2 || strcmp(dg + n, "Stub.so") != 0) continue;
+        char a[8];
+        snprintf(a, sizeof a, "v%.*s", (int)n, dg);
+        if (!found[0]) snprintf(found, sizeof found, "%s", a);
+        else if (strcmp(found, a) != 0) ambiguous = 1;
+    }
+    closedir(d);
+    if (!found[0] || ambiguous) return 0;
+    snprintf(out, out_sz, "%s", found);
+    return 1;
+}
+
+// Order: WINLATOR_FSR4_HTP_ARCH (set by the launcher), SoC properties, the vendor's own stub. NULL = unknown.
+static const char *htp_arch(void) {
+    pthread_mutex_lock(&g_htp_arch_mu);
+    if (!g_htp_arch_checked) {
+        g_htp_arch_checked = 1;
+        const char *env = getenv("WINLATOR_FSR4_HTP_ARCH");
+        const char *a = htp_arch_valid(env) ? env : htp_arch_from_soc();
+        if (a) snprintf(g_htp_arch, sizeof g_htp_arch, "%s", a);
+        else htp_arch_from_vendor(g_htp_arch, sizeof g_htp_arch);
+    }
+    const char *out = g_htp_arch[0] ? g_htp_arch : NULL;
+    pthread_mutex_unlock(&g_htp_arch_mu);
+    return out;
+}
+
 static void ensure_adsp_path(const char *fsr4_dir) {
     char adsp[600];
     snprintf(adsp, sizeof adsp, "%s/adsp", fsr4_dir);
@@ -222,9 +302,20 @@ static int resolve_qnn_lib_path(const char *fsr4_dir, const char *soname, char *
     return 0;
 }
 
+// Staged QNN libraries are used only when this arch's skel came with them (<dir>/adsp/libQnnHtpV<NN>Skel.so), or
+// when the arch is not known. Otherwise the phone's own libraries are loaded by name below.
+static int use_staged_qnn(const char *fsr4_dir) {
+    char path[640];
+    if (!resolve_qnn_lib_path(fsr4_dir, "libQnnHtp.so", path, sizeof path)) return 0;
+    const char *arch = htp_arch();
+    if (!arch) return 1;
+    snprintf(path, sizeof path, "%s/adsp/libQnnHtpV%sSkel.so", fsr4_dir, arch + 1);
+    return access(path, R_OK) == 0;
+}
+
 static void *dlopen_qnn_lib_flags(const char *fsr4_dir, const char *soname, int flags) {
     char full[640];
-    if (resolve_qnn_lib_path(fsr4_dir, soname, full, sizeof full)) {
+    if (use_staged_qnn(fsr4_dir) && resolve_qnn_lib_path(fsr4_dir, soname, full, sizeof full)) {
         // Prefer loading QNN libs in 'sphal' so libQnnHtpV81Stub.so resolves vendor libcdsprpc.so
         void *h = dlopen_in_sphal(full, flags);
         if (h) return h;
@@ -716,6 +807,8 @@ static int rt_acquire_locked(const char *fsr4_dir, const char *power_mode) {
     snprintf(g_rt.power_mode, sizeof g_rt.power_mode, "%s", (power_mode && *power_mode) ? power_mode : "balanced");
 
     ensure_adsp_path(fsr4_dir);
+    F4_LOGI("HTP %s: %s QNN libraries", htp_arch() ? htp_arch() : "arch unknown",
+            use_staged_qnn(fsr4_dir) ? "staged" : "this phone's own");
     request_unsigned_pd(&g_rt);
 
     g_rt.lib_sys = dlopen_qnn_lib(fsr4_dir, "libQnnSystem.so");

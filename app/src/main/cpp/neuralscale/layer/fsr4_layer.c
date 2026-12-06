@@ -203,6 +203,11 @@ static volatile int g_rdr2_patched = 0; /* 0=not rdr2, 1=partial, 2=full */
 static volatile int g_rdr2_scan_done = 0;
 
 static int detect_supported_npu(const char *gpu_name) {
+    // Bannerlator (following DroidDeck 74ece6c8/c18aa23a): the launcher knows whether this phone's NPU can run the
+    // engines, also on the phone's own QNN runtime (no skel staged in the dir), and says so with WINLATOR_FSR4_NPU=1/0.
+    // Unset: the checks below. Auto picks Full NPU only when this returns 1.
+    const char *npu_env = getenv("WINLATOR_FSR4_NPU");
+    if (npu_env && (npu_env[0] == '0' || npu_env[0] == '1') && npu_env[1] == '\0') return npu_env[0] == '1';
     // Supported out-of-the-box Hexagon HTP NPU devices:
     //   - Snapdragon 8 Elite Gen 5 (SM8850 / canoe / Adreno 840 -> Hexagon HTP v81)
     //   - Snapdragon 8 Elite       (SM8750 / sun   / Adreno 830 -> Hexagon HTP v79)

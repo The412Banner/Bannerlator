@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — XInput Rust DEVICE-PROVEN in DiRT Showdown (Pocket FIT, test build 4473012c)
+- User 18:0x EST: "bannerlator xinput and vibration works fine in dirt showdown just now" (Container-1, Proton 11.0-14.1 v19, Wayland, AYANEO pad, run 17:59:53-18:04 EST).
+- Logs checked: session log says Direct XInput on (BANNERIN-XInput 1.3+f3208175e5b4, launch mode direct); wine_debug.log has XINPUT1_3.dll (i386) loaded into showdown.exe + showdown_avx.exe, mode direct, slots 0-3 attached, 33 "motors ON" rumble datagrams. The installed system32/syswow64 xinput1_3.dll carry src/win/xinput.rs + /rustc/58cf8f9c = the Rust DLL. Crash buffer: nothing new after 14:15 EST.
+- Not covered by this run: the in-game Direct/Wine switch, DirectInput vibration (Direct DInput was off and DiRT rumbles through XInput; DInput force feedback is still on wip/dinput-ff, not merged).
+- Also: the DiRT Showdown save (elamigos 201700 storage, 18 files, same as DroidDeck/Elite) was copied into Container-1 at 17:58 EST; the game rewrote last.txt at launch (the folder is in use).
+
 ## 2026-12-06 — ALL IN RUST: XInput Rust port + direct DirectInput vibration + direct keyboard/mouse (testbuild/dinput-neuralscale, IN PROGRESS)
 - USER 16:0x EST: "yes rust, build the direct mouse and keyboard and direct vibration. all is to be in rust". Picks: keyboard/mouse = own setting + own in-game Direct/Wine switch; vibration follows the controller "DirectInput source" switch (no new row); keyboard/mouse default = OFF (USER "yes" ~16:10 EST; told: no build so far incl. 3.3.1 had direct KB/M = always Wine; only existing DInput mouse option = container "Mouse Warp Override", default Disable).
 - Step 1 XInput -> Rust: background helper on branch wip/xinput-rust (worktree /root/src/Bannerlator-wt/xinput-rust), must pass bannerin-xinput.yml's unchanged C tests + an APK build; I review and merge.

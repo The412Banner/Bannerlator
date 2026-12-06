@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">เปิดการจับภาพสำหรับฝึกการสร้างเฟรมแล้ว</string>
     <string name="lab_42bbc821">ทดลอง: โอเวอร์เลย์ของ Epic ในเกมด้วย Shift+F3 คอนเทนเนอร์ต้องอนุญาตเซอร์วิสทั้งหมด</string>
     <string name="lab_42ca94f9">คอนโทรลเลอร์หลัก</string>
+    <string name="lab_43065b3b">DInput โดยตรง (BANNERIN)</string>
     <string name="lab_4323185a">ตั้ง Lossless.dll จากการติดตั้งในสโตร์ Steam แล้ว</string>
     <string name="lab_43316731">มีแค่ C: (Windows prefix) และ Z: เพิ่มไดรฟ์สำหรับโฟลเดอร์เกม</string>
     <string name="lab_434214cc">เลิกทำ</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">กำลังโหลดดัชนีชุมชน…</string>
     <string name="lab_8ce1bc2a">ปุ่ม</string>
     <string name="lab_8d04c8e0">คอนโทรลเลอร์</string>
+    <string name="lab_8d192171">แหล่ง DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ทดลอง · เฉพาะภาพ — การสตรีมไร้สายเป็นฟีเจอร์ใหม่: ภาพจะช้ากว่าไม่กี่วินาที ยังไม่มีเสียงบนทีวี (เสียงเกมอยู่บนอุปกรณ์นี้) และอาจใช้เวลาสักครู่ในการเริ่มหรือต้องลองอีกครั้ง</string>
     <string name="lab_8d1d5e12">โฟลเดอร์นั้นไม่มี .exe ของเกมนี้ เลือกโฟลเดอร์ที่เกมรันอยู่</string>
     <string name="lab_8d1fbfca">การตั้งค่าโปรไฟล์…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">มีเกมกำลังทำงานอยู่</string>
     <string name="lab_a5d5cd50">คุณเปลี่ยนการตั้งค่าที่ยังไม่ได้บันทึก</string>
     <string name="lab_a6040863">แน่ใจไหมว่าต้องการลบ \'%1$s\' คุณกู้คืนได้ผ่าน ข้อมูลสำรอง → คืนค่า หรือ เพิ่มคีย์</string>
+    <string name="lab_a6042a6e">เกม DirectInput (เกมเก่าหลายเกม เกมแข่งรถและเกมบิน) อ่านคอนโทรลเลอร์โดยตรงจาก Bannerlator แทนการผ่านคิวคอนโทรลเลอร์ของ Wine: ได้ตำแหน่งสติ๊กปัจจุบันเสมอ ไม่มีความหน่วงเพิ่ม ส่วนอื่นทั้งหมดยังคงเป็น DirectInput ของ Wine เอง: ปุ่มและแกนของคอนโทรลเลอร์ การสั่นแบบ force feedback คีย์บอร์ดและเมาส์ การควบคุม › จอย ในเมนูในเกมสลับระหว่างโดยตรงและ Wine ขณะเกมทำงาน ปิดเป็นค่าเริ่มต้น หากเกมทำงานผิดปกติ ให้ปิดสำหรับเกมนั้น</string>
     <string name="lab_a6044d6e">กำลังติดตั้ง %1$s</string>
     <string name="lab_a606d801">ถูกแทนที่เมื่อ GMEM ตั้งเป็นบังคับเปิด</string>
     <string name="lab_a619465c">ไฟล์ของรายการนี้</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">เจ้าของ (หรือ github.com/owner/repo)</string>
     <string name="lab_b3123cae">เพิ่มซาวด์แบงก์ (.sf2)</string>
     <string name="lab_b312c895">เปิดเมนูด่วน</string>
+    <string name="lab_b3160732">รีสตาร์ทเพื่อใช้</string>
     <string name="lab_b318cfe7">✓ เชื่อมโยงแล้ว</string>
     <string name="lab_b32171e6">หยุดเกมชั่วคราว</string>
     <string name="lab_b32cbb53">นำเข้า %1$s เป็นคอนเทนเนอร์ใหม่ไหม</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">สถานะรูท</string>
     <string name="lab_c50cc4b0">BGRA (ปกติ)</string>
     <string name="lab_c512c6a9">สี</string>
+    <string name="lab_c52d1d16">เกม DirectInput อ่านคอนโทรลเลอร์โดยตรง ไม่มีคิวอินพุต ปิดเป็นค่าเริ่มต้น</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d จาก %2$d</string>
     <string name="lab_c5573507">เพิ่ม</string>

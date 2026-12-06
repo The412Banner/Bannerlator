@@ -244,6 +244,7 @@ import com.winlator.star.ui.findActivity
 import com.winlator.star.ui.screens.adrenodownload.AdrenoDriverDownloadSheet
 import com.winlator.star.ui.screens.adrenodownload.RemoteDriverEntry
 import com.winlator.star.ui.screens.adrenodownload.RemoteDriverRepository
+import com.winlator.star.core.BannerinDInput
 import com.winlator.star.core.BannerinXInput
 import com.winlator.star.core.ControllerIdentity
 import com.winlator.star.core.DInputVibration
@@ -6028,6 +6029,7 @@ internal fun ShortcutSettingsDialogScreen(
     var dinputVibrationOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(DInputVibration.EXTRA))) }
     var bannerinXInputOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(BannerinXInput.EXTRA_KEY))) }
     var xinputSwitchingOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(BannerinXInput.EXTRA_SWITCHING))) }
+    var bannerinDInputOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(BannerinDInput.EXTRA_KEY))) }
     // This game only, off by default: move the game's own xinput DLLs aside for the session (GameXInputDlls).
     var xinputOverGameDll by remember { mutableStateOf(shortcut.getExtra(GameXInputDlls.EXTRA_OVER_GAME) == "1") }
     var stickPacingOwn by remember { mutableStateOf(StickPacing.parse(shortcut.getExtra(StickPacing.EXTRA))?.format() ?: "") }
@@ -6443,6 +6445,7 @@ internal fun ShortcutSettingsDialogScreen(
             putExtra(DInputVibration.EXTRA, dinputVibrationOwn.ifEmpty { null })
             putExtra(BannerinXInput.EXTRA_KEY, bannerinXInputOwn.ifEmpty { null })
             putExtra(BannerinXInput.EXTRA_SWITCHING, xinputSwitchingOwn.ifEmpty { null })
+            putExtra(BannerinDInput.EXTRA_KEY, bannerinDInputOwn.ifEmpty { null })
             putExtra(GameXInputDlls.EXTRA_OVER_GAME, if (xinputOverGameDll) "1" else null)
             putExtra(StickPacing.EXTRA, stickPacingOwn.ifEmpty { null })
             putExtra(ControllerIdentity.EXTRA, identityOwn.ifEmpty { null })
@@ -6640,7 +6643,7 @@ internal fun ShortcutSettingsDialogScreen(
             }
             4 -> { // Controller
                 if (!isLinuxEntry) {
-                    add("dinputVisible"); add("dinputVibration"); add("bannerinXInput"); add("bannerinXInputSwitching"); add("xinputOverGameDll"); add("stickPacing")
+                    add("dinputVisible"); add("dinputVibration"); add("bannerinXInput"); add("bannerinXInputSwitching"); add("xinputOverGameDll"); add("bannerinDInput"); add("stickPacing")
                     if (StickPacing.parse(stickPacingOwn)?.let { it.mode != StickPacing.MODE_OFF } == true) add("stickPacingHz")
                     add("controllerIdentity"); add("disableXInput")
                 }
@@ -8228,6 +8231,11 @@ internal fun ShortcutSettingsDialogScreen(
                                     Icon(Icons.Default.Help, contentDescription = "What is this?", modifier = Modifier.size(18.dp))
                                 }
                             }
+                            OverrideDrop(
+                                dp, "bannerinDInput", stringResource(R.string.bannerin_dinput), onOff(shortcut.container.isBannerinDInput()),
+                                onOffValues, onOffLabels, bannerinDInputOwn, { bannerinDInputOwn = it },
+                                R.string.help_bannerin_dinput_game
+                            ) { helpRes = it }
                             // Stick updates (core.StickPacing): the mode here, this game's rate on the slider.
                             val ownPacing = StickPacing.parse(stickPacingOwn)
                             OverrideDrop(

@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Włączono nagrywanie treningowe generowania klatek</string>
     <string name="lab_42bbc821">Eksperymentalne: nakładka Epic w grze pod Shift+F3. Wymaga, aby kontener zezwalał na pełne usługi.</string>
     <string name="lab_42ca94f9">Główny kontroler</string>
+    <string name="lab_43065b3b">Bezpośredni DInput (BANNERIN)</string>
     <string name="lab_4323185a">Ustawiono Lossless.dll z instalacji ze sklepu Steam.</string>
     <string name="lab_43316731">Są tylko C: (prefiks Windows) i Z:. Dodaj dysk dla folderu z grami.</string>
     <string name="lab_434214cc">Cofnij</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Wczytywanie indeksu społeczności…</string>
     <string name="lab_8ce1bc2a">Przyciski</string>
     <string name="lab_8d04c8e0">Kontrolery</string>
+    <string name="lab_8d192171">Źródło DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERYMENTALNE · TYLKO OBRAZ — strumieniowanie bezprzewodowe jest nowe: obraz jest kilka sekund opóźniony, nie ma jeszcze dźwięku na telewizorze (dźwięk gry zostaje na tym urządzeniu), a uruchomienie może chwilę potrwać lub wymagać drugiej próby.</string>
     <string name="lab_8d1d5e12">Ten folder nie zawiera pliku .exe tej gry. Wybierz folder, z którego gra jest uruchamiana.</string>
     <string name="lab_8d1fbfca">Ustawienia profilu…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">działa na nim gra</string>
     <string name="lab_a5d5cd50">Zmieniono ustawienia, które nie zostały jeszcze zapisane.</string>
     <string name="lab_a6040863">Czy na pewno usunąć „%1$s”? Możesz go odzyskać przez Kopia zapasowa → Przywróć lub Dodaj klucz.</string>
+    <string name="lab_a6042a6e">Gry DirectInput (wiele starszych tytułów, gry wyścigowe i lotnicze) odczytują kontroler bezpośrednio z Bannerlatora zamiast przez kolejkę kontrolera Wine: zawsze bieżąca pozycja drążka, bez dodatkowego opóźnienia. Wszystko inne pozostaje własnym DirectInput Wine: przyciski i osie kontrolera, force feedback, klawiatura i mysz. Sterowanie › Pad w menu gry przełącza między trybem bezpośrednim a Wine w trakcie gry. Domyślnie wyłączone. Jeśli gra działa źle, wyłącz to dla tej gry.</string>
     <string name="lab_a6044d6e">Instalowanie %1$s</string>
     <string name="lab_a606d801">GMEM: Wymuś włączenie ma pierwszeństwo.</string>
     <string name="lab_a619465c">Jego pliki</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Właściciel (lub github.com/owner/repo)</string>
     <string name="lab_b3123cae">Dodaj bank dźwięków (.sf2)</string>
     <string name="lab_b312c895">Otwórz szybkie menu</string>
+    <string name="lab_b3160732">Uruchom ponownie, aby zastosować.</string>
     <string name="lab_b318cfe7">✓ Połączono</string>
     <string name="lab_b32171e6">Wstrzymaj grę</string>
     <string name="lab_b32cbb53">Zaimportować %1$s jako nowy kontener?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Stan roota</string>
     <string name="lab_c50cc4b0">BGRA (normalnie)</string>
     <string name="lab_c512c6a9">Kolory</string>
+    <string name="lab_c52d1d16">Gry DirectInput odczytują kontroler bezpośrednio, bez kolejki wejścia. Domyślnie wyłączone.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d z %2$d</string>
     <string name="lab_c5573507">Dodaj</string>

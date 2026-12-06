@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Tangkapan latihan jana bingkai didayakan</string>
     <string name="lab_42bbc821">Percubaan: overlay Epic dalam permainan pada Shift+F3. Container perlu membenarkan perkhidmatan penuh.</string>
     <string name="lab_42ca94f9">Pengawal utama</string>
+    <string name="lab_43065b3b">DInput terus (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll ditetapkan daripada pemasangan kedai Steam.</string>
     <string name="lab_43316731">Hanya C: (prefix Windows) dan Z: yang ada. Tambah drive untuk folder permainan.</string>
     <string name="lab_434214cc">Buat asal</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Memuatkan indeks komuniti…</string>
     <string name="lab_8ce1bc2a">Butang</string>
     <string name="lab_8d04c8e0">Pengawal</string>
+    <string name="lab_8d192171">Sumber DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERIMEN · VIDEO SAHAJA — penstriman wayarles masih baharu: gambar ketinggalan beberapa saat, belum ada bunyi TV (audio permainan kekal pada peranti ini), dan ia mungkin mengambil masa untuk bermula atau perlu dicuba sekali lagi.</string>
     <string name="lab_8d1d5e12">Folder itu tidak mengandungi .exe permainan ini. Pilih folder tempat permainan dijalankan.</string>
     <string name="lab_8d1fbfca">Tetapan Profil…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">ada permainan sedang berjalan padanya</string>
     <string name="lab_a5d5cd50">Anda menukar tetapan yang belum disimpan.</string>
     <string name="lab_a6040863">Adakah anda pasti mahu \'%1$s\' dialih keluar? Anda boleh mendapatkannya semula melalui Sandaran → Pulihkan atau Tambah kunci.</string>
+    <string name="lab_a6042a6e">Permainan DirectInput (banyak tajuk lama, permainan lumba dan penerbangan) membaca pengawal terus daripada Bannerlator dan bukannya melalui baris gilir pengawal Wine: sentiasa kedudukan kayu semasa, tanpa kelewatan tambahan. Selebihnya kekal DirectInput milik Wine: butang dan paksi pengawal, maklum balas daya, papan kekunci dan tetikus. Kawalan › Pad dalam menu dalam permainan menukar antara Terus dan Wine semasa permainan berjalan. Dimatikan secara lalai. Jika sesuatu permainan bermasalah, matikannya untuk permainan itu.</string>
     <string name="lab_a6044d6e">Memasang %1$s</string>
     <string name="lab_a606d801">Diatasi oleh GMEM Paksa hidup.</string>
     <string name="lab_a619465c">Failnya</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Pemilik (atau github.com/owner/repo)</string>
     <string name="lab_b3123cae">Tambah bank bunyi (.sf2)</string>
     <string name="lab_b312c895">Buka menu pantas</string>
+    <string name="lab_b3160732">Mulakan semula untuk menggunakan.</string>
     <string name="lab_b318cfe7">✓ Dipautkan</string>
     <string name="lab_b32171e6">Jeda permainan</string>
     <string name="lab_b32cbb53">Import %1$s sebagai container baharu?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Status root</string>
     <string name="lab_c50cc4b0">BGRA (biasa)</string>
     <string name="lab_c512c6a9">Warna</string>
+    <string name="lab_c52d1d16">Permainan DirectInput membaca pengawal secara terus, tanpa baris gilir input. Dimatikan secara lalai.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d daripada %2$d</string>
     <string name="lab_c5573507">Tambah</string>

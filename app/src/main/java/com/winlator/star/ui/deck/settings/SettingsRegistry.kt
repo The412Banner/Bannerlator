@@ -1289,6 +1289,14 @@ internal object SettingsRegistry {
             visible = { env, _ -> gameScope(env) && com.winlator.star.ui.theme.AppThemeState.simpleLook },
         ),
         SettingDef(
+            id = "input.bannerinDInput", category = "input", group = T("Controllers"), level = ADVANCED,
+            label = T("Direct DInput (BANNERIN)"), hint = T("DirectInput games read the controller directly, with no input queue. Off by default."), tech = com.winlator.star.core.BannerinDInput.EXTRA_KEY,
+            help = T("DirectInput games (many older titles, racing and flight games) read the controller straight from Bannerlator instead of through Wine's controller queue: always the live stick position, no added delay. Everything else stays Wine's own DirectInput: the controller's buttons and axes, force feedback, keyboard and mouse. Controls › Pad in the in-game menu switches between Direct and Wine while the game runs. Off by default. If a game misbehaves, turn it off for that game."),
+            control = { _, _ -> Control.Toggle },
+            vm = vmBool({ it.bannerinDInput }, { vm, v -> vm.bannerinDInput = v }),
+            game = key10(com.winlator.star.core.BannerinDInput.EXTRA_KEY),
+        ),
+        SettingDef(
             id = "input.stickPacing", category = "input", group = T("Controllers"), level = ADVANCED,
             label = T("Stick updates"), hint = T("How often stick movement reaches the game. Also changeable in-game."),
             help = T("Auto (default): one stick update per frame the game draws, up to the limit set (60 per second by default), so a game that draws faster than it reads input never falls behind. Fixed: that many updates per second. Unpaced: every change goes out at once. Applies at once, also in-game (Controls › Pad). BANNERIN_AXIS_HZ / BANNERIN_AXIS_AUTO_MAX in the env vars win over this setting."),

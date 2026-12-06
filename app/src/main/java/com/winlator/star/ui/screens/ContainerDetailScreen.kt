@@ -2697,6 +2697,26 @@ private fun AdvancedTab(
                     Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }
+            // Direct DInput (BANNERIN): DirectInput games read the pad straight from the BANNERIN slot
+            // files instead of Wine's HID report queue (core/BannerinDInput).
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(
+                    checked = viewModel.bannerinDInput,
+                    onCheckedChange = { viewModel.bannerinDInput = it }
+                )
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.bannerin_dinput))
+                    Text(
+                        stringResource(R.string.bannerin_dinput_summary),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 11.5.sp
+                    )
+                }
+                IconButton(onClick = { helpRes = R.string.help_bannerin_dinput }) {
+                    Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+            }
             // Stick updates (core.StickPacing): Auto (frame-matched, up to N/s) / Fixed N/s / Unpaced.
             val pacing = StickPacing.parse(viewModel.stickPacing) ?: StickPacing.DEFAULT
             val pacingLabels = listOf("Auto", "Fixed", "Unpaced")

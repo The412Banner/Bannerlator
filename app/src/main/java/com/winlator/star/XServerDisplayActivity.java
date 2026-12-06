@@ -9136,6 +9136,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
         bxinputSync = com.winlator.star.core.BannerinXInput.syncForLaunch(this, new File(imageFs.getRootDir(), ImageFs.WINEPREFIX),
                 container, shortcut, wineInfo != null && wineInfo.isArm64EC(),
                 bxinputWineRoot != null ? new File(bxinputWineRoot) : null);
+        // Direct DInput (BANNERIN): the BANNERIN-DInput dlls (dinput8 + dinput) and Wine's own DirectInput
+        // beside them, renamed, into system32 + syswow64, or the prefix's own files back when the setting is
+        // off (core.BannerinDInput). Same rules as Direct XInput; applyBannerinDInputEnv adds the override.
+        bdinputSync = com.winlator.star.core.BannerinDInput.syncForLaunch(this, new File(imageFs.getRootDir(), ImageFs.WINEPREFIX),
+                container, shortcut, wineInfo != null && wineInfo.isArm64EC(),
+                bxinputWineRoot != null ? new File(bxinputWineRoot) : null);
 
         String wincomponents = shortcut != null ? shortcut.getExtra("wincomponents", container.getWinComponents()) : container.getWinComponents();
         if (!wincomponents.equals(container.getExtra("wincomponents"))) {
@@ -9509,6 +9515,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private String unrealHdrMode = com.winlator.star.core.UnrealHdr.OFF;
     private com.winlator.star.core.DxvkNvapi.Result nvapiSync;
     private com.winlator.star.core.BannerinXInput.Result bxinputSync;
+    private com.winlator.star.core.BannerinDInput.Result bdinputSync;
     /** XInput DLL names this game ships that Wine's builtin serves this launch (=b), for the toast and Pad. */
     private final java.util.List<String> bxinputGameBuiltin = new ArrayList<>();
     private com.winlator.star.core.BannerinXInput.LaunchControl bannerinLaunchControl;
@@ -9592,6 +9599,40 @@ public class XServerDisplayActivity extends AppCompatActivity {
             com.winlator.star.core.ControllerLog.setup("Direct XInput", line.toString());
         } catch (Throwable t) {
             Log.w("XServerDisplayActivity", "Direct XInput (BANNERIN) environment failed", t);
+        }
+    }
+
+    /** Direct DInput (BANNERIN, core.BannerinDInput; launch worker thread, after the user's env vars are
+     *  merged): when setupWineSystemFiles put the dlls in the prefix, WINEDLLOVERRIDES gains dinput,dinput8=n,b
+     *  (a user's own entry for either is kept: a "Prefer game-folder DLLs" entry or a mod's DLL then loads
+     *  first, and most of those load system32's dinput8.dll, ours, in turn). One "dinput" line in the
+     *  session log; off logs only when this launch put the prefix's own dlls back. */
+    private void applyBannerinDInputEnv(EnvVars envVars) {
+        try {
+            com.winlator.star.core.BannerinDInput.Result sync = bdinputSync;
+            if (sync == null) return;
+            if (!sync.on) {
+                if (sync.detail != null) logSessionLine("dinput", "Direct DInput (BANNERIN) off: " + sync.detail);
+                com.winlator.star.core.ControllerLog.setup("Direct DInput", "off" + (sync.detail != null ? ": " + sync.detail : ""));
+                return;
+            }
+            StringBuilder line = new StringBuilder("Direct DInput (BANNERIN) on: ")
+                    .append(sync.detail != null ? sync.detail : "dlls not installed");
+            if (sync.installed) {
+                String before = envVars.has("WINEDLLOVERRIDES") ? envVars.get("WINEDLLOVERRIDES") : "";
+                com.winlator.star.core.BannerinDInput.Overrides o = com.winlator.star.core.BannerinDInput.overrides(before);
+                if (!o.value.equals(before)) envVars.put("WINEDLLOVERRIDES", o.value);
+                line.append("; WINEDLLOVERRIDES=").append(o.value);
+                if (!o.kept.isEmpty()) line.append(" (yours kept for ").append(String.join(",", o.kept)).append(")");
+                if (com.winlator.star.core.BannerinDInput.envDecides(container, shortcut))
+                    line.append("; ").append(com.winlator.star.core.BannerinDInput.ENV_SWITCH).append(" in the env vars decides");
+            } else {
+                line.append("; no override, Wine's builtin DirectInput stays in use");
+            }
+            logSessionLine("dinput", line.toString());
+            com.winlator.star.core.ControllerLog.setup("Direct DInput", line.toString());
+        } catch (Throwable t) {
+            Log.w("XServerDisplayActivity", "Direct DInput (BANNERIN) environment failed", t);
         }
     }
 
@@ -12509,6 +12550,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             // of the user's wins and the log line can say whether DXVK_HDR is on.
             applyUnrealHdrEnv(envVars);
             applyBannerinXInputEnv(envVars);
+            applyBannerinDInputEnv(envVars);
             applyControllerLogEnv(envVars);
             applyGameModsEnv(envVars);
             if (guestWayland()) applyWaylandGpuSpoofEnv(envVars);
@@ -12886,6 +12928,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 com.winlator.star.core.BannerinXInput.launchControlMode(bxinputSync, false);
         guestProgramLauncherComponent.setBannerinLaunchControl(bxControl.xinputMode, bxControl.xinputFlags);
         bannerinLaunchControl = bxControl;
+        // Direct DInput's mode for the control block: direct while its DLLs are installed (Controls › Pad
+        // switches it live), nothing otherwise.
+        int[] bdControl = com.winlator.star.core.BannerinDInput.launchControl(bdinputSync);
+        guestProgramLauncherComponent.setBannerinDInputControl(bdControl[0], bdControl[1]);
         final boolean launchLoggingEnabled = isLaunchLoggingEnabled();
         guestProgramLauncherComponent.setTerminationCallback((status) -> {
             // The guest process died. If it never rendered a window, this is a launch failure — show
@@ -17504,6 +17550,9 @@ return true;
                 }
             }
         }, controllerSaveTarget, launchPadIdentity, launchDInputVisible, launchDInputForcedWhy, direct, switchable, mode, flags);
+        com.winlator.star.core.BannerinDInput.Result bdSync = bdinputSync;
+        liveControllerSession.setDInput(bdSync != null ? bdSync.on : com.winlator.star.core.BannerinDInput.effective(container, shortcut),
+                bdSync != null && bdSync.installed);
         liveControllerSession.attach();
         com.winlator.star.core.ControllerLog.pads(winHandler.getPlayerSlotAssignments(), false);
         noteGameShipsXInput();

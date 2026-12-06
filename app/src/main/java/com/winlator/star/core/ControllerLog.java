@@ -177,9 +177,9 @@ public final class ControllerLog {
 
     // ── Guest output ────────────────────────────────────────────────────────────────────────────
 
-    /** Lines the Direct XInput DLL and the evdev layer write (fakeinput.cpp Logger + bannerin's logger). */
+    /** Lines the Direct XInput / Direct DInput DLLs and the evdev layer write (fakeinput.cpp Logger + bannerin's logger). */
     private static final Pattern GUEST_LINE = Pattern.compile(
-            "BANNERIN-XInput: |^\\s*fakeinput|^\\s*(Adding controller|Removing controller|Replacing stale controller"
+            "BANNERIN-XInput: |BANNERIN-DInput: |^\\s*fakeinput|^\\s*(Adding controller|Removing controller|Replacing stale controller"
                     + "|Could not attach|Hooking ioctl EVIOCG(ID|NAME)|Unhandled evdev ioctl|EVIOCSFF|EV_FF )");
     private static final Pattern XI_LOADED = Pattern.compile("BANNERIN-XInput: .* loaded into (.+?) \\(pid \\d+\\)");
     /** The DLL opened the slot's file - on the game's first XInput call, for all four slots, held or not. */
@@ -308,7 +308,7 @@ public final class ControllerLog {
         out.append("\n===== BANNERIN COUNTERS =====\n");
         for (int s = 0; s < BannerinWriter.MAX_SLOTS; s++) appendCounters(out, s);
 
-        out.append("\n===== GUEST CONTROLLER LINES (Direct XInput DLL, evdev layer) =====\n");
+        out.append("\n===== GUEST CONTROLLER LINES (Direct XInput and Direct DInput DLLs, evdev layer) =====\n");
         if (guest.isEmpty()) out.append("(none)\n");
         for (String l : guest) out.append(LogcatCapture.redact(l)).append('\n');
         if (guestDropped > 0) {

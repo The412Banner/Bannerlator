@@ -4676,6 +4676,19 @@ private fun PadSection() {
         if (!pad.xinputSwitchable) PadNote("Restart to apply. Turn on \"Allow in-game switching\" to switch without restarting.")
     }
 
+    // DirectInput source: Direct (BANNERIN-DInput) or Wine's own. Live while Direct DInput is installed
+    // for the session (the DLLs read the mode at every call); otherwise it applies at the next launch.
+    Spacer(Modifier.height(8.dp))
+    PadRowHeader("DirectInput source", if (pad.dinputSwitchable) PadApply.LIVE else PadApply.RESTART, R.string.help_bannerin_dinput)
+    ModeChipGrid(
+        listOf(
+            Triple<String, Boolean, () -> Unit>("Direct", pad.dinputDirect) { if (!pad.dinputDirect) XServerDialogState.onPadDInputDirect?.invoke(true) },
+            Triple<String, Boolean, () -> Unit>("Wine", !pad.dinputDirect) { if (pad.dinputDirect) XServerDialogState.onPadDInputDirect?.invoke(false) },
+        ),
+        perRow = 2
+    )
+    if (!pad.dinputSwitchable) PadNote("Restart to apply.")
+
     // DirectInput visibility.
     Spacer(Modifier.height(8.dp))
     PadRowHeader(stringResource(R.string.dinput_visible), PadApply.RECONNECT, R.string.help_dinput_visible)

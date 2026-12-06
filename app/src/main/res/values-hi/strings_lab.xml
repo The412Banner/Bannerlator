@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">फ़्रेम जनरेशन ट्रेनिंग कैप्चर चालू</string>
     <string name="lab_42bbc821">प्रायोगिक: गेम में Shift+F3 पर Epic का ओवरले। कंटेनर में पूरी सर्विस की अनुमति होनी चाहिए।</string>
     <string name="lab_42ca94f9">मुख्य कंट्रोलर</string>
+    <string name="lab_43065b3b">डायरेक्ट DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll, Steam स्टोर इंस्टॉल से सेट हुई।</string>
     <string name="lab_43316731">सिर्फ़ C: (Windows प्रीफ़िक्स) और Z: मौजूद हैं। गेम वाले फ़ोल्डर के लिए ड्राइव जोड़ें।</string>
     <string name="lab_434214cc">पूर्ववत करें</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">कम्युनिटी इंडेक्स लोड हो रहा है…</string>
     <string name="lab_8ce1bc2a">बटन</string>
     <string name="lab_8d04c8e0">कंट्रोलर</string>
+    <string name="lab_8d192171">DirectInput सोर्स</string>
     <string name="lab_8d1bcb6e">⚠ प्रायोगिक · सिर्फ़ वीडियो — वायरलेस स्ट्रीमिंग नई है: तस्वीर कुछ सेकंड पीछे चलती है, अभी TV पर आवाज़ नहीं है (गेम का ऑडियो इसी डिवाइस पर रहता है), और इसे शुरू होने में थोड़ा समय लग सकता है या दूसरी बार कोशिश करनी पड़ सकती है।</string>
     <string name="lab_8d1d5e12">उस फ़ोल्डर में इस गेम की .exe नहीं है। वह फ़ोल्डर चुनें जिससे गेम चलता है।</string>
     <string name="lab_8d1fbfca">प्रोफ़ाइल सेटिंग…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">इस पर एक गेम चल रहा है</string>
     <string name="lab_a5d5cd50">आपने ऐसी सेटिंग बदली हैं जो अभी सेव नहीं हुईं।</string>
     <string name="lab_a6040863">क्या आप वाकई \'%1$s\' हटाना चाहते हैं? आप इसे बैकअप → रीस्टोर या की जोड़ें से वापस पा सकते हैं।</string>
+    <string name="lab_a6042a6e">DirectInput गेम (कई पुराने टाइटल, रेसिंग और फ़्लाइट गेम) कंट्रोलर को Wine की कंट्रोलर कतार के बजाय सीधे Bannerlator से पढ़ते हैं: हमेशा स्टिक की मौजूदा स्थिति, कोई अतिरिक्त देरी नहीं। बाकी सब Wine का अपना DirectInput ही रहता है: कंट्रोलर के बटन और ऐक्सिस, फ़ोर्स फ़ीडबैक, कीबोर्ड और माउस। इन-गेम मेन्यू का कंट्रोल › पैड गेम चलते समय डायरेक्ट और Wine के बीच बदलता है। डिफ़ॉल्ट रूप से बंद। अगर कोई गेम ठीक से न चले, तो उस गेम के लिए इसे बंद करें।</string>
     <string name="lab_a6044d6e">%1$s इंस्टॉल हो रहा है</string>
     <string name="lab_a606d801">GMEM फ़ोर्स चालू इसे ओवरराइड करता है।</string>
     <string name="lab_a619465c">इसकी फ़ाइलें</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">ओनर (या github.com/owner/repo)</string>
     <string name="lab_b3123cae">साउंड बैंक जोड़ें (.sf2)</string>
     <string name="lab_b312c895">क्विक मेन्यू खोलें</string>
+    <string name="lab_b3160732">लागू करने के लिए रीस्टार्ट करें।</string>
     <string name="lab_b318cfe7">✓ लिंक हुआ</string>
     <string name="lab_b32171e6">गेम रोकें</string>
     <string name="lab_b32cbb53">%1$s को नए कंटेनर के रूप में इंपोर्ट करें?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Root स्थिति</string>
     <string name="lab_c50cc4b0">BGRA (सामान्य)</string>
     <string name="lab_c512c6a9">रंग</string>
+    <string name="lab_c52d1d16">DirectInput गेम कंट्रोलर को सीधे पढ़ते हैं, बिना इनपुट कतार के। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%2$d में से %1$d</string>
     <string name="lab_c5573507">जोड़ें</string>

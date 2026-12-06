@@ -395,6 +395,10 @@ object XServerDialogState {
         val reconnecting: Boolean = false,
         /** Settings saved that take effect only on the next launch (shown as a note). */
         val nextLaunchOnly: List<String> = emptyList(),
+        /** DirectInput source wanted: true = Direct (BANNERIN-DInput), false = Wine's own. */
+        val dinputDirect: Boolean = false,
+        /** Direct DInput is installed for this session: the DirectInput source switches live. */
+        val dinputSwitchable: Boolean = false,
     )
 
     private val _pad = MutableStateFlow(PadState())
@@ -405,6 +409,7 @@ object XServerDialogState {
     fun interface PadBoolCallback { fun invoke(value: Boolean) }
     @JvmField var onPadIdentity: PadStringCallback? = null
     @JvmField var onPadXInputDirect: PadBoolCallback? = null
+    @JvmField var onPadDInputDirect: PadBoolCallback? = null
     @JvmField var onPadDInputVisible: PadBoolCallback? = null
     @JvmField var onPadDInputVibration: PadBoolCallback? = null
     @JvmField var onPadPacing: PadStringCallback? = null
@@ -1099,7 +1104,7 @@ object XServerDialogState {
         onRequestResume = null
         onVibrationSlotChanged = null
         onVibrationModeChanged = null; onVibrationIntensityChanged = null; onRumbleMotorsChanged = null
-        onPadIdentity = null; onPadXInputDirect = null; onPadDInputVisible = null; onPadDInputVibration = null; onPadPacing = null
+        onPadIdentity = null; onPadXInputDirect = null; onPadDInputDirect = null; onPadDInputVisible = null; onPadDInputVibration = null; onPadPacing = null
         onPadReconnectNow = null; onPadNextLaunch = null; onPadRefresh = null
         onControllerSaveScope = null
         onPlayerSlotChanged = null; onPlayerSlotsRefresh = null; onResetInput = null

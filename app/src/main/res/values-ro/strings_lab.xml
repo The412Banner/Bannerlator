@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Captura de antrenare pentru generarea de cadre activată</string>
     <string name="lab_42bbc821">Experimental: suprapunerea Epic în joc, cu Shift+F3. Necesită ca containerul să permită toate serviciile.</string>
     <string name="lab_42ca94f9">Controller principal</string>
+    <string name="lab_43065b3b">DInput direct (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll setat din instalarea din magazinul Steam.</string>
     <string name="lab_43316731">Există doar C: (prefixul Windows) și Z:. Adaugă o unitate pentru un folder de jocuri.</string>
     <string name="lab_434214cc">Anulează</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Se încarcă indexul comunitar…</string>
     <string name="lab_8ce1bc2a">Butoane</string>
     <string name="lab_8d04c8e0">Controllere</string>
+    <string name="lab_8d192171">Sursă DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTAL · DOAR VIDEO — streamingul wireless este nou: imaginea are câteva secunde întârziere, încă nu există sunet pe TV (sunetul jocului rămâne pe acest dispozitiv) și poate dura puțin până pornește sau poate necesita o a doua încercare.</string>
     <string name="lab_8d1d5e12">Acel folder nu conține fișierul .exe al acestui joc. Alege folderul din care rulează jocul.</string>
     <string name="lab_8d1fbfca">Setări profil…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">un joc rulează pe el</string>
     <string name="lab_a5d5cd50">Ai modificat setări care nu au fost încă salvate.</string>
     <string name="lab_a6040863">Sigur vrei să elimini „%1$s”? Îl poți recupera prin Backup → Restaurează sau Adaugă cheie.</string>
+    <string name="lab_a6042a6e">Jocurile DirectInput (multe titluri mai vechi, jocuri de curse și de zbor) citesc controllerul direct din Bannerlator în loc de prin coada de controller a Wine: mereu poziția curentă a stickului, fără întârziere suplimentară. Restul rămâne DirectInput-ul propriu al Wine: butoanele și axele controllerului, force feedback, tastatura și mouse-ul. Comenzi › Pad din meniul din joc comută între Direct și Wine în timp ce jocul rulează. Dezactivat implicit. Dacă un joc se comportă greșit, dezactivează-l pentru acel joc.</string>
     <string name="lab_a6044d6e">Se instalează %1$s</string>
     <string name="lab_a606d801">GMEM Forțat activat are prioritate.</string>
     <string name="lab_a619465c">Fișierele sale</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Proprietar (sau github.com/proprietar/depozit)</string>
     <string name="lab_b3123cae">Adaugă o bancă de sunete (.sf2)</string>
     <string name="lab_b312c895">Deschide meniul rapid</string>
+    <string name="lab_b3160732">Repornește pentru a aplica.</string>
     <string name="lab_b318cfe7">✓ Asociat</string>
     <string name="lab_b32171e6">Pune jocul pe pauză</string>
     <string name="lab_b32cbb53">Imporți %1$s ca un container nou?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Stare root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Culori</string>
+    <string name="lab_c52d1d16">Jocurile DirectInput citesc controllerul direct, fără coadă de intrare. Dezactivat implicit.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d din %2$d</string>
     <string name="lab_c5573507">Adaugă</string>

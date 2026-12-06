@@ -91,6 +91,8 @@ object ConfigExporter {
         "sleep0ThrottleSkip",
         // Direct XInput (BANNERIN) and its "Allow in-game switching" ("1" / "0"; core.BannerinXInput).
         "bannerinXInput", "bannerinXInputSwitching",
+        // Direct DInput (BANNERIN) ("1" / "0"; core.BannerinDInput).
+        "bannerinDInput",
     )
 
     /**

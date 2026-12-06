@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Ruutugeneroinnin koulutustallennus käytössä</string>
     <string name="lab_42bbc821">Kokeellinen: Epicin peittokuva pelissä näppäimillä Shift+F3. Vaatii, että kontti sallii kaikki palvelut.</string>
     <string name="lab_42ca94f9">Ensisijainen ohjain</string>
+    <string name="lab_43065b3b">Suora DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll asetettu Steam-kaupan asennuksesta.</string>
     <string name="lab_43316731">Vain C: (Windows-prefiksi) ja Z: ovat olemassa. Lisää asema pelikansiota varten.</string>
     <string name="lab_434214cc">Kumoa</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Ladataan yhteisöhakemistoa…</string>
     <string name="lab_8ce1bc2a">Painikkeet</string>
     <string name="lab_8d04c8e0">Ohjaimet</string>
+    <string name="lab_8d192171">DirectInput-lähde</string>
     <string name="lab_8d1bcb6e">⚠ KOKEELLINEN · VAIN VIDEO — langaton suoratoisto on uusi: kuva on muutaman sekunnin jäljessä, televisiosta ei vielä kuulu ääntä (pelin ääni jää tähän laitteeseen), ja käynnistyminen voi kestää hetken tai vaatia toisen yrityksen.</string>
     <string name="lab_8d1d5e12">Kansiossa ei ole tämän pelin .exe-tiedostoa. Valitse kansio, josta peli käynnistetään.</string>
     <string name="lab_8d1fbfca">Profiilin asetukset…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">sillä on käynnissä peli</string>
     <string name="lab_a5d5cd50">Muutit asetuksia, joita ei ole vielä tallennettu.</string>
     <string name="lab_a6040863">Haluatko varmasti poistaa kohteen ”%1$s”? Saat sen takaisin kohdasta Varmuuskopio → Palauta tai Lisää avain.</string>
+    <string name="lab_a6042a6e">DirectInput-pelit (monet vanhemmat pelit, ajo- ja lentopelit) lukevat ohjainta suoraan Bannerlatorista Winen ohjainjonon sijaan: aina tatin nykyinen asento, ei lisäviivettä. Kaikki muu pysyy Winen omana DirectInputina: ohjaimen painikkeet ja akselit, voimapalaute, näppäimistö ja hiiri. Pelin valikon Controls › Pad vaihtaa suoran ja Winen välillä pelin ollessa käynnissä. Oletuksena pois päältä. Jos peli toimii väärin, ota se pois päältä kyseiseltä peliltä.</string>
     <string name="lab_a6044d6e">Asennetaan %1$s</string>
     <string name="lab_a606d801">GMEM Pakota päälle ohittaa tämän.</string>
     <string name="lab_a619465c">Sen tiedostot</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Omistaja (tai github.com/omistaja/repo)</string>
     <string name="lab_b3123cae">Lisää äänipankki (.sf2)</string>
     <string name="lab_b312c895">Avaa pikavalikko</string>
+    <string name="lab_b3160732">Käynnistä uudelleen ottaaksesi käyttöön.</string>
     <string name="lab_b318cfe7">✓ Linkitetty</string>
     <string name="lab_b32171e6">Keskeytä peli</string>
     <string name="lab_b32cbb53">Tuodaanko %1$s uutena konttina?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Rootin tila</string>
     <string name="lab_c50cc4b0">BGRA (normaali)</string>
     <string name="lab_c512c6a9">Värit</string>
+    <string name="lab_c52d1d16">DirectInput-pelit lukevat ohjainta suoraan ilman syötejonoa. Oletuksena pois päältä.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">Lisää</string>

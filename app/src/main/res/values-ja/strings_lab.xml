@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">フレーム生成の学習用キャプチャ: オン</string>
     <string name="lab_42bbc821">実験的: ゲーム中に Shift+F3 で Epic のオーバーレイを表示します。コンテナですべてのサービスを許可する必要があります。</string>
     <string name="lab_42ca94f9">メインコントローラー</string>
+    <string name="lab_43065b3b">ダイレクトDInput（BANNERIN）</string>
     <string name="lab_4323185a">Steam ストアのインストールから Lossless.dll を設定しました。</string>
     <string name="lab_43316731">C:（Windows プレフィックス）と Z: しかありません。ゲームフォルダー用にドライブを追加してください。</string>
     <string name="lab_434214cc">元に戻す</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">コミュニティのインデックスを読み込み中…</string>
     <string name="lab_8ce1bc2a">ボタン</string>
     <string name="lab_8d04c8e0">コントローラー</string>
+    <string name="lab_8d192171">DirectInput のソース</string>
     <string name="lab_8d1bcb6e">⚠ 実験的 · 映像のみ — ワイヤレスストリーミングは新機能です: 映像は数秒遅れ、テレビからはまだ音が出ません（ゲームの音はこのデバイスから出ます）。開始まで少し時間がかかったり、再試行が必要な場合があります。</string>
     <string name="lab_8d1d5e12">そのフォルダーにはこのゲームの .exe がありません。ゲームを実行するフォルダーを選んでください。</string>
     <string name="lab_8d1fbfca">プロファイル設定…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">ゲームが実行中</string>
     <string name="lab_a5d5cd50">変更した設定はまだ保存されていません。</string>
     <string name="lab_a6040863">「%1$s」を削除してもよろしいですか？「バックアップ → 復元」または「キーを追加」で戻せます。</string>
+    <string name="lab_a6042a6e">DirectInput のゲーム（古いタイトルの多く、レースゲームやフライトゲーム）が、Wine のコントローラーキューを介さずに Bannerlator から直接コントローラーを読み取ります。常に現在のスティック位置で、遅延は追加されません。それ以外はすべて Wine 自身の DirectInput のままです（コントローラーのボタンと軸、フォースフィードバック、キーボードとマウス）。ゲーム実行中にゲーム内メニューの コントロール › パッド でダイレクトと Wine を切り替えられます。既定ではオフ。ゲームの動作がおかしい場合は、そのゲームでオフにしてください。</string>
     <string name="lab_a6044d6e">%1$s をインストール中</string>
     <string name="lab_a606d801">GMEM の「強制オン」が優先されます。</string>
     <string name="lab_a619465c">そのファイル</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">オーナー（または github.com/owner/repo）</string>
     <string name="lab_b3123cae">サウンドバンクを追加（.sf2）</string>
     <string name="lab_b312c895">クイックメニューを開く</string>
+    <string name="lab_b3160732">再起動すると適用されます。</string>
     <string name="lab_b318cfe7">✓ リンク済み</string>
     <string name="lab_b32171e6">ゲームを一時停止</string>
     <string name="lab_b32cbb53">%1$sを新しいコンテナとしてインポートしますか？</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">root の状態</string>
     <string name="lab_c50cc4b0">BGRA（通常）</string>
     <string name="lab_c512c6a9">色</string>
+    <string name="lab_c52d1d16">DirectInput のゲームが入力キューを介さずにコントローラーを直接読み取ります。既定ではオフ。</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">追加</string>

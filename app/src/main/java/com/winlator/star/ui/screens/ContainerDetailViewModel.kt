@@ -390,6 +390,8 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
     var bannerinXInput by mutableStateOf(true)
     // "Allow in-game switching" of Direct XInput (core/BannerinXInput.switchingEffective).
     var bannerinXInputSwitching by mutableStateOf(true)
+    // Direct DInput (BANNERIN): DirectInput games read the BANNERIN slot files directly (core/BannerinDInput).
+    var bannerinDInput by mutableStateOf(false)
     // "Stick updates" (core.StickPacing format: auto:N / fixed:N / off).
     var stickPacing by mutableStateOf(StickPacing.DEFAULT.format())
 
@@ -771,6 +773,8 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
             else -> true
         }
         bannerinXInputSwitching = seed?.isBannerinXInputSwitching ?: true
+        // Direct DInput: off unless the container (or the defaults profile it is seeded from) has it on.
+        bannerinDInput = seed?.isBannerinDInput ?: false
         stickPacing    = StickPacing.forContainer(seed).format()
         vibrationMode      = seed?.getVibrationMode() ?: Container.VIBRATION_MODE_DEFAULT
         vibrationIntensity = seed?.getVibrationIntensity() ?: Container.VIBRATION_INTENSITY_DEFAULT
@@ -1425,6 +1429,7 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
         c.putExtra(DInputVibration.EXTRA, DInputVibration.containerExtra(dinputVibration))
         c.setBannerinXInput(bannerinXInput)
         c.setBannerinXInputSwitching(bannerinXInputSwitching)
+        c.setBannerinDInput(bannerinDInput)
         // Only stored when it differs from the default, so an untouched container's data doesn't change.
         c.putExtra(StickPacing.EXTRA, StickPacing.parse(stickPacing)?.takeIf { it != StickPacing.DEFAULT }?.format())
         c.setVibrationMode(vibrationMode)

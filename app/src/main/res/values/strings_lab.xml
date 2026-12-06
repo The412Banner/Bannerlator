@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Frame-gen training capture enabled</string>
     <string name="lab_42bbc821">Experimental: Epic\'s overlay in-game on Shift+F3. Needs the container to allow full services.</string>
     <string name="lab_42ca94f9">Primary controller</string>
+    <string name="lab_43065b3b">Direct DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll set from the Steam store install.</string>
     <string name="lab_43316731">Only C: (the Windows prefix) and Z: are there. Add a drive for a folder of games.</string>
     <string name="lab_434214cc">Undo</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Loading the community index…</string>
     <string name="lab_8ce1bc2a">Buttons</string>
     <string name="lab_8d04c8e0">Controllers</string>
+    <string name="lab_8d192171">DirectInput source</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTAL · VIDEO ONLY — wireless streaming is new: the picture runs a few seconds behind, there\'s no TV sound yet (game audio stays on this device), and it may take a moment to start or need a second try.</string>
     <string name="lab_8d1d5e12">That folder doesn\'t contain this game\'s .exe. Pick the folder the game runs from.</string>
     <string name="lab_8d1fbfca">Profile Settings…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">a game is running on it</string>
     <string name="lab_a5d5cd50">You changed settings that haven\'t been saved yet.</string>
     <string name="lab_a6040863">Are you sure you want \'%1$s\' removed? You can get it back via Backup → Restore or Add key.</string>
+    <string name="lab_a6042a6e">DirectInput games (many older titles, racing and flight games) read the controller straight from Bannerlator instead of through Wine\'s controller queue: always the live stick position, no added delay. Everything else stays Wine\'s own DirectInput: the controller\'s buttons and axes, force feedback, keyboard and mouse. Controls › Pad in the in-game menu switches between Direct and Wine while the game runs. Off by default. If a game misbehaves, turn it off for that game.</string>
     <string name="lab_a6044d6e">Installing %1$s</string>
     <string name="lab_a606d801">GMEM Force on overrides it.</string>
     <string name="lab_a619465c">Its files</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Owner (or github.com/owner/repo)</string>
     <string name="lab_b3123cae">Add a sound bank (.sf2)</string>
     <string name="lab_b312c895">Open the quick menu</string>
+    <string name="lab_b3160732">Restart to apply.</string>
     <string name="lab_b318cfe7">✓ Linked</string>
     <string name="lab_b32171e6">Pause game</string>
     <string name="lab_b32cbb53">Import %1$s as a new container?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Root status</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Colors</string>
+    <string name="lab_c52d1d16">DirectInput games read the controller directly, with no input queue. Off by default.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d of %2$d</string>
     <string name="lab_c5573507">Add</string>

@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">تم تفعيل التقاط تدريب توليد الإطارات</string>
     <string name="lab_42bbc821">تجريبي: تراكب Epic أثناء اللعب عبر Shift+F3. يتطلب أن تسمح الحاوية بالخدمات الكاملة.</string>
     <string name="lab_42ca94f9">وحدة التحكم الأساسية</string>
+    <string name="lab_43065b3b">DInput مباشر (BANNERIN)</string>
     <string name="lab_4323185a">تم ضبط Lossless.dll من تثبيت متجر Steam.</string>
     <string name="lab_43316731">لا يوجد سوى C: (بادئة Windows) وZ:. أضف محرك أقراص لمجلد ألعاب.</string>
     <string name="lab_434214cc">تراجع</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">جارٍ تحميل فهرس المجتمع…</string>
     <string name="lab_8ce1bc2a">الأزرار</string>
     <string name="lab_8d04c8e0">وحدات التحكم</string>
+    <string name="lab_8d192171">مصدر DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ تجريبي · فيديو فقط — البث اللاسلكي جديد: تتأخر الصورة بضع ثوانٍ، ولا يوجد صوت على التلفاز بعد (يبقى صوت اللعبة على هذا الجهاز)، وقد يستغرق بعض الوقت للبدء أو يحتاج إلى محاولة ثانية.</string>
     <string name="lab_8d1d5e12">هذا المجلد لا يحتوي على ملف .exe لهذه اللعبة. اختر المجلد الذي تعمل منه اللعبة.</string>
     <string name="lab_8d1fbfca">إعدادات ملف التعريف…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">تعمل عليه لعبة</string>
     <string name="lab_a5d5cd50">غيّرت إعدادات لم تُحفظ بعد.</string>
     <string name="lab_a6040863">هل أنت متأكد من إزالة \'%1$s\'؟ يمكنك استعادته عبر النسخ الاحتياطي → الاستعادة أو إضافة مفتاح.</string>
+    <string name="lab_a6042a6e">تقرأ ألعاب DirectInput (كثير من الألعاب القديمة وألعاب السباق والطيران) وحدة التحكم مباشرةً من Bannerlator بدلًا من طابور وحدة التحكم في Wine: موضع العصا الحالي دائمًا، بلا تأخير إضافي. يبقى كل ما عدا ذلك DirectInput الخاص بـ Wine: أزرار وحدة التحكم ومحاورها، والاهتزاز التفاعلي، ولوحة المفاتيح والفأرة. يبدّل «عناصر التحكم › يد التحكم» في قائمة اللعبة بين المباشر وWine أثناء تشغيل اللعبة. متوقف افتراضيًا. إذا تصرفت لعبة بشكل غير صحيح، فأوقفه لتلك اللعبة.</string>
     <string name="lab_a6044d6e">جارٍ تثبيت %1$s</string>
     <string name="lab_a606d801">يتجاوزه خيار فرض تشغيل GMEM.</string>
     <string name="lab_a619465c">ملفاته</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">المالك (أو github.com/owner/repo)</string>
     <string name="lab_b3123cae">إضافة بنك أصوات (.sf2)</string>
     <string name="lab_b312c895">فتح القائمة السريعة</string>
+    <string name="lab_b3160732">أعد التشغيل للتطبيق.</string>
     <string name="lab_b318cfe7">✓ مرتبط</string>
     <string name="lab_b32171e6">إيقاف اللعبة مؤقتًا</string>
     <string name="lab_b32cbb53">استيراد %1$s كحاوية جديدة؟</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">حالة الجذر</string>
     <string name="lab_c50cc4b0">BGRA (عادي)</string>
     <string name="lab_c512c6a9">الألوان</string>
+    <string name="lab_c52d1d16">تقرأ ألعاب DirectInput وحدة التحكم مباشرةً، دون طابور إدخال. متوقف افتراضيًا.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d من %2$d</string>
     <string name="lab_c5573507">إضافة</string>

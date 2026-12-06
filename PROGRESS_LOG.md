@@ -37,6 +37,12 @@
   DONE: wip/ns-ui 27e2a183, CI 47624458923 GREEN x4. Both merged into this branch (41d6233f, e7d566b7, no conflicts, one
   getShortcut(), no duplicate strings) + 17 launch-side texts translated into 32 languages (d0c3fc56; 49/49 each).
   Compiled + CI-green only, NOT device-tested.
+- 03:5x EST native side DONE: wip/ns-native ace2603a (v6 layer + bridges built from source with llvm-mingw + core data
+  pack asset, DroidDeck fixes c18aa23a/7aa54ab9/e5d7bddf/e422ab68/ffe46fe5 ported; 69f4d4ad/d47ed325/971b74b5 already in
+  v6; 83de9e38 not needed), CI 47625170577 GREEN x4. Merged (ddb95112) + 4c687acc: launcher sets WINLATOR_FSR4_NPU=1/0
+  (layer's own check only knows SM8750/SM8850), NeuralScale licence wording = GPL-3.0 (its repo has no "or later").
+- Full branch build: run 47626342535 (headSha 4c687acc, 03:08 EST). Installed signer on both devices: CN=Bannerlator,
+  cert SHA-256 163f18d1...67d30 -> the new pubg APK must match before install.
 - Agents running (worktrees /root/src/Bannerlator-wt-ns-{native,backend,ui}, branches wip/ns-*): native layer + bridges
   + core pack + CI; launch + NPU detection/pack + live control + Device details + HUD; settings UI in container /
   shortcut / in-game menus (Lab + Classic) + 32 languages.

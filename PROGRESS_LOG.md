@@ -18,6 +18,17 @@
   shortcut / in-game menus Lab + Classic + 32-language texts (agent); me: NPU pack + winlator-contents release, merge, CI,
   signed APK staged in /sdcard/Download (install = ask).
 - Resume: worktree /root/src/Bannerlator-wt-neuralscale (Pocket FIT); QAIRT zip /root/src/qairt-dl/v2.47.0.260601.zip.
+- 02:2x EST NPU pack PUBLISHED (user: host on a winlator-contents release): The412Banner/winlator-contents pre-release
+  `neuralscale-npu-v1` (not Latest; tag -> 1c63f76bc1b5), assets neuralscale-npu-qairt-2.47.0.260601.tzst (42,992,204 B,
+  sha256 ae7445a2...36718, 13 files / 144 MB unpacked: lib/ libQnnHtp, libQnnHtpPrepare, libQnnSystem, V79/V81 stubs;
+  adsp/ V79/V81 skels + libQnnHtpV79/V81.so + libqnnhtpv81.cat; LICENSES/ Qualcomm-AI-Stack-LICENSE.pdf + QNN_NOTICE.txt
+  unchanged; README.txt; manifest.json) + descriptor neuralscale-npu.json (sha256/size + MD5 file_checksum). Download
+  re-checked (sha256 ==). Licence read (LICENSE.pdf section 1(iv)): distribution only in object code "as incorporated in
+  Your software application", not standalone; section 2b keep notices. Packed by hand from the SDK zip
+  (/root/src/qairt-dl/pack).
+- Agents running (worktrees /root/src/Bannerlator-wt-ns-{native,backend,ui}, branches wip/ns-*): native layer + bridges
+  + core pack + CI; launch + NPU detection/pack + live control + Device details + HUD; settings UI in container /
+  shortcut / in-game menus (Lab + Classic) + 32 languages.
 
 ## 2026-12-01 — Release 3.3.1 (stable, PUBLISHED Latest 17:09 EST)
 - User 2026-12-01 ~16:4x EST: "cut it" (after the 3.3.1 controller check passed).

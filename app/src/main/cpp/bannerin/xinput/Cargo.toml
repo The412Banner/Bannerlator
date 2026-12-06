@@ -1,0 +1,36 @@
+# BANNERIN-XInput: replacement XInput DLLs (xinput1_1 .. xinput1_4, xinput9_1_0, xinputuap) that
+# answer from the BANNERIN slot files. Windows DLLs, built by build.sh: this crate as a static
+# library per Windows target, linked with the pinned llvm-mingw and def/<name>.def (like ../dinput).
+# The library is no_std; src/bin/host_test.rs (Linux, CI) checks the reader and the XInput mapping
+# the DLLs ship. Standalone, like ../dinput and feeder/: not a member of the parent workspace.
+[package]
+name = "bannerin-xinput"
+version = "1.3.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[lib]
+crate-type = ["rlib"]  # build.sh makes the staticlib: cargo rustc --lib --crate-type staticlib
+path = "src/lib.rs"
+
+[[bin]]
+name = "host_test"
+path = "src/bin/host_test.rs"
+
+# Host tests only: the app's own writer engine publishes the slot files the reader is tested on.
+[dev-dependencies]
+bannerin-core = { path = "../core" }
+
+[workspace]
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = true
+codegen-units = 1
+debug = false
+overflow-checks = false
+
+[profile.dev]
+panic = "abort"

@@ -1,13 +1,13 @@
 name: BANNERIN-XInput
 
-# The replacement XInput DLLs (app/src/main/cpp/bannerin/xinput):
+# The replacement XInput DLLs (app/src/main/cpp/bannerin/xinput, Rust):
 #   dlls  build x86_64, i386 and ARM64X (ARM64 + ARM64EC in one image) with the pinned
 #         bylaws/llvm-mingw, check every DLL's export table (names + ordinals, both views of the ARM64X
 #         image) against its .def, its imports, machine type, CHPE metadata and ARM64X relocations;
 #         build the Wine test programs (x86_64, i386, aarch64)
-#   host  the reader + XInput mapping (the DLL's own bxi_core.h) on Linux x86_64 AND aarch64,
-#         against the app's real writer engine publishing as fast as it can (torn / backwards /
-#         mis-mapped snapshots fail the job; on aarch64 the barriers are the arm64ec DLL's)
+#   host  the reader + XInput mapping (the DLL's own src/reader.rs; cargo test + host_test) on Linux
+#         x86_64 AND aarch64, against the app's real writer engine publishing as fast as it can (torn /
+#         backwards / mis-mapped snapshots fail the job; on aarch64 the barriers are the arm64ec DLL's)
 #   wine-check (in both Wine jobs) every export name of Wine's builtin XInput DLLs, and every ordinal
 #         programs import by, must be exported by ours (per DLL, arch and ARM64X view); every Wine module
 #         that imports from an XInput DLL (joy.cpl, ...) must resolve against ours
@@ -32,12 +32,23 @@ on:
 permissions:
   contents: read
 
+env:
+  RUST_TOOLCHAIN: '1.99.1'
+
 jobs:
   dlls:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
     - uses: actions/checkout@v4
+
+    # The rustc the APK build (_build.yml) builds the shipped DLLs with.
+    - name: Rust
+      run: |
+        rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+        rustup default "$RUST_TOOLCHAIN"
+        rustup target add x86_64-pc-windows-gnullvm i686-pc-windows-gnullvm aarch64-pc-windows-gnullvm arm64ec-pc-windows-msvc
+        rustc -V
 
     - name: Cache llvm-mingw
       uses: actions/cache@v4

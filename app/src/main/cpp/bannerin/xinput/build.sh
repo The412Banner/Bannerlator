@@ -3,26 +3,31 @@
 # .github/workflows/_build.yml (DLLs into the APK assets) and .github/workflows/bannerin-xinput.yml.
 #
 #   build.sh toolchain        fetch the pinned llvm-mingw into $LLVM_MINGW (default ~/.cache/...)
+#                             (../dinput/build.sh calls this too and reads LLVM_MINGW_VER from here)
 #   build.sh dlls <outdir>    <outdir>/{x86_64,i386,arm64x}/<dll>.dll for every XInput DLL name, each
 #                             export table (both views of an ARM64X image), import list and machine
 #                             type checked, plus <outdir>/manifest.json
 #   build.sh tests <outdir>   <outdir>/{x86_64,i386,aarch64}/xinput_test.exe + xinput_gui.exe (Wine tests)
-#   build.sh host <outdir>    <outdir>/host_test (native, cc) and the feeder (cargo, release)
+#   build.sh host <outdir>    the Rust unit tests and the reader against the app's writer (cargo test),
+#                             then <outdir>/host_test (the DLL's reader on the host) and the feeder
 #   build.sh wine-check <dlls dir> <root>...  our DLLs against the export tables of the Wine builtin
 #                             XInput DLLs found under <root> (a superset of their names and of the
 #                             ordinals programs import by), and every Wine module importing from an
 #                             XInput DLL (joy.cpl, ...) resolved against ours (test/wine_check.py)
 #
-# The PE side uses bylaws/llvm-mingw (its arm64ec target does not predefine __x86_64__, unlike
-# upstream's). One C source (src/xinput.c) is linked once per DLL name with that name's .def file
-# (def/), so each DLL has exactly the exports and ordinals of the Windows DLL it stands in for.
-# i386 .def files get stdcall decorations here and the link strips them (--kill-at).
+# The code is Rust (src/, no_std, see src/win/mod.rs), compiled once per Windows target into a static
+# library and linked with the pinned bylaws/llvm-mingw (like ../dinput): x86_64-pc-windows-gnullvm,
+# i686-pc-windows-gnullvm, and for the ARM64X image arm64ec-pc-windows-msvc (EC view) plus
+# aarch64-pc-windows-gnullvm (native view). One library is linked once per DLL name with that name's
+# .def file (def/), so each DLL has exactly the exports and ordinals of the Windows DLL it stands in
+# for. i386 .def files get stdcall decorations here and the link strips them (--kill-at).
 #
-# arm64x (system32 of an arm64ec Wine): the source is compiled for ARM64EC and for native ARM64 and
-# both objects are linked into one ARM64X image (lld: -m arm64xpe = -machine:arm64x, the .def for the
-# EC view, -defarm64native for the native view; each view gets its own CRT, the native one taken from
-# the toolchain's own aarch64 link line). An x64 game loads the EC view, a native ARM64 process (Wine's
-# own control.exe, explorer, ...) the ARM64 view; an ARM64EC-only image fails there with c000007b.
+# arm64x (system32 of an arm64ec Wine): the ARM64EC and the native ARM64 library are linked into one
+# ARM64X image (lld: -m arm64xpe = -machine:arm64x, the .def for the EC view, -defarm64native for the
+# native view; each view gets its own CRT, the native one taken from the toolchain's own aarch64 link
+# line). An x64 game loads the EC view, a native ARM64 process (Wine's own control.exe, explorer, ...)
+# the ARM64 view; an ARM64EC-only image fails there with c000007b. Both libraries define
+# __dyn_tls_init_callback (src/win/rt.rs), so the image has no TLS directory (checked below).
 #
 # Every DLL carries a VERSIONINFO resource (maker, product, version) with the file version of the
 # Wine builtin DLL it replaces (dlls/<name>/version.rc), so a program reading it sees the same
@@ -45,6 +50,7 @@ LLVM_MINGW="${LLVM_MINGW:-$HOME/.cache/llvm-mingw-bylaws-${LLVM_MINGW_VER}${HOST
 
 DLLS="xinput1_1 xinput1_2 xinput1_3 xinput1_4 xinput9_1_0 xinputuap"
 ARCHES="x86_64 i386 arm64x"
+RUST_TARGETS="x86_64-pc-windows-gnullvm i686-pc-windows-gnullvm aarch64-pc-windows-gnullvm arm64ec-pc-windows-msvc"
 
 say() { printf '== bannerin-xinput: %s\n' "$*"; }
 die() { printf '::error::bannerin-xinput: %s\n' "$*" >&2; exit 1; }
@@ -129,7 +135,7 @@ EOF
   echo "$obj"
 }
 
-# Extra flags per arch. i386 gets SSE2 so the reader's full fence is mfence (see bxi_core.h).
+# Extra flags per arch for the C test programs (i386: SSE2, as the DLLs' i686 Rust target has).
 arch_flags() {
   case "$1" in
     i386) echo "-msse2 -mfpmath=sse" ;;
@@ -197,7 +203,7 @@ check_dll() { # check_dll <arch> <dll name> <file> <def>
       lc="$(llvm-readobj --coff-load-config "$f")"
       grep -q 'CHPEMetadata' <<<"$lc" || die "$f has no CHPE metadata"
       grep -q 'Arm64X' <<<"$lc" || die "$f has no ARM64X dynamic relocations"
-      # One TLS directory serves both views and would list native ARM64 callbacks (see src/notls.c).
+      # One TLS directory serves both views and would list native ARM64 callbacks (see src/win/rt.rs).
       llvm-readobj --file-headers "$f" | grep -q 'TLSTableRVA: 0x[1-9a-fA-F]' && die "$f has a TLS directory"
       fmt="$fmt/$hyb/$machine"
       ;;
@@ -240,48 +246,64 @@ print("\n".join(p for p in out if not (p in seen or seen.add(p))))
 '
 }
 
-# notls-*.o (src/notls.c) come before the CRT so the image gets no TLS directory: an ARM64X image has
-# one for both views and it would list native ARM64 callbacks, which an x64 process runs as x86.
-link_arm64x() { # link_arm64x <out> <def> <ec obj> <native obj> <native inputs file> <ec notls obj> <native notls obj> <version res obj>
-  local nat=()
-  mapfile -t nat <"$5"
-  arm64ec-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,-marm64xpe "-Wl,--Xlink=-defarm64native:$2" \
-    -o "$1" "$3" "$6" "$4" "$7" "$8" "$2" "${nat[@]}" -lws2_32 -lkernel32
+# The Rust Windows targets (rustup, when there is one) and cargo.
+rust_toolchain() {
+  command -v cargo >/dev/null || die "no cargo"
+  if command -v rustup >/dev/null; then
+    # shellcheck disable=SC2086
+    rustup target add $RUST_TARGETS >/dev/null 2>&1 || rustup target add $RUST_TARGETS
+  fi
+  say "$(rustc -V)"
 }
 
-CFLAGS_COMMON="-std=gnu11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing -I$HERE/src"
+rust_lib() { # rust_lib <target> -> path of the static library
+  (cd "$HERE" && cargo rustc --release --lib --target "$1" --crate-type staticlib -q) >&2
+  case "$1" in
+    *-msvc) echo "$HERE/target/$1/release/bannerin_xinput.lib" ;;
+    *) echo "$HERE/target/$1/release/libbannerin_xinput.a" ;;
+  esac
+}
+
+# Flags of the C test programs.
+CFLAGS_COMMON="-std=gnu11 -O2 -Wall -Wextra -Werror -fno-strict-aliasing"
 
 dlls() {
-  local out="${1:?usage: build.sh dlls <outdir>}" tmp arch name cc def
+  local out="${1:?usage: build.sh dlls <outdir>}" tmp arch name def lib lec la64 nat=()
   toolchain
+  rust_toolchain
   mkdir -p "$out"; out="$(cd "$out" && pwd)"
   tmp="$(mktemp -d)"
   for arch in $ARCHES; do
     mkdir -p "$out/$arch"
-    if [ "$arch" = arm64x ]; then
-      arm64ec-w64-mingw32-clang $CFLAGS_COMMON -DBXI_HYBRID=1 -c "$HERE/src/xinput.c" -o "$tmp/xinput-arm64ec.o"
-      aarch64-w64-mingw32-clang $CFLAGS_COMMON -DBXI_HYBRID=1 -c "$HERE/src/xinput.c" -o "$tmp/xinput-aarch64.o"
-      arm64ec-w64-mingw32-clang $CFLAGS_COMMON -c "$HERE/src/notls.c" -o "$tmp/notls-arm64ec.o"
-      aarch64-w64-mingw32-clang $CFLAGS_COMMON -c "$HERE/src/notls.c" -o "$tmp/notls-aarch64.o"
-      native_link_inputs "$tmp" >"$tmp/native-inputs"
-      say "native view links with: $(xargs -n1 basename <"$tmp/native-inputs" | tr '\n' ' ')"
-      for name in $DLLS; do
-        link_arm64x "$out/$arch/$name.dll" "$HERE/def/$name.def" "$tmp/xinput-arm64ec.o" "$tmp/xinput-aarch64.o" "$tmp/native-inputs" \
-          "$tmp/notls-arm64ec.o" "$tmp/notls-aarch64.o" "$(version_res "$arch" "$name" "$tmp")"
-        check_dll "$arch" "$name" "$out/$arch/$name.dll" "$HERE/def/$name.def"
-      done
-      continue
-    fi
-    cc="$(cc_for "$arch")"
-    # shellcheck disable=SC2046
-    "$cc" $CFLAGS_COMMON $(arch_flags "$arch") -c "$HERE/src/xinput.c" -o "$tmp/xinput-$arch.o"
-    for name in $DLLS; do
-      def="$(def_for "$arch" "$name" "$tmp")"
-      local kill=""; [ "$arch" = i386 ] && kill="-Wl,--kill-at"
-      "$cc" -shared -s -Wl,--no-insert-timestamp $kill -o "$out/$arch/$name.dll" "$tmp/xinput-$arch.o" \
-        "$(version_res "$arch" "$name" "$tmp")" "$def" -lws2_32 -lkernel32
-      check_dll "$arch" "$name" "$out/$arch/$name.dll" "$def"
-    done
+    case "$arch" in
+      x86_64)
+        lib="$(rust_lib x86_64-pc-windows-gnullvm)"
+        for name in $DLLS; do
+          x86_64-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -o "$out/$arch/$name.dll" "$lib" \
+            "$(version_res "$arch" "$name" "$tmp")" "$HERE/def/$name.def" -lws2_32 -lkernel32
+          check_dll "$arch" "$name" "$out/$arch/$name.dll" "$HERE/def/$name.def"
+        done ;;
+      i386)
+        lib="$(rust_lib i686-pc-windows-gnullvm)"
+        for name in $DLLS; do
+          def="$(def_for i386 "$name" "$tmp")"
+          i686-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,--kill-at -o "$out/$arch/$name.dll" "$lib" \
+            "$(version_res "$arch" "$name" "$tmp")" "$def" -lws2_32 -lkernel32
+          check_dll "$arch" "$name" "$out/$arch/$name.dll" "$def"
+        done ;;
+      arm64x)
+        lec="$(rust_lib arm64ec-pc-windows-msvc)"
+        la64="$(rust_lib aarch64-pc-windows-gnullvm)"
+        native_link_inputs "$tmp" >"$tmp/native-inputs"
+        say "native view links with: $(xargs -n1 basename <"$tmp/native-inputs" | tr '\n' ' ')"
+        mapfile -t nat <"$tmp/native-inputs"
+        for name in $DLLS; do
+          arm64ec-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,-marm64xpe "-Wl,--Xlink=-defarm64native:$HERE/def/$name.def" \
+            -o "$out/$arch/$name.dll" "$lec" "$la64" "$(version_res "$arch" "$name" "$tmp")" "$HERE/def/$name.def" \
+            "${nat[@]}" -lws2_32 -lkernel32
+          check_dll "$arch" "$name" "$out/$arch/$name.dll" "$HERE/def/$name.def"
+        done ;;
+    esac
   done
   rm -rf "$tmp"
   python3 - "$out" "$DLLS" "$ARCHES" <<'PY'
@@ -333,7 +355,9 @@ tests() {
 host() {
   local out="${1:?usage: build.sh host <outdir>}"
   mkdir -p "$out"
-  "${CC:-cc}" -std=gnu11 -O2 -Wall -Wextra -Werror -pthread -o "$out/host_test" "$HERE/test/host_test.c"
+  (cd "$HERE" && cargo test --no-fail-fast -- --test-threads=1)
+  (cd "$HERE" && cargo build --release --bin host_test)
+  cp "$HERE/target/release/host_test" "$out/"
   (cd "$HERE/feeder" && cargo build --release)
   cp "$HERE/feeder/target/release/bannerin-xinput-feeder" "$out/"
   say "host_test + feeder built for $(uname -m)"

@@ -40,6 +40,8 @@
 #endif
 
 DEFINE_GUID(MOCK_PAD_INSTANCE, 0x8badf00d, 0x1234, 0x5678, 0x90, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67);
+/* dinputd.h IID_IDirectInputPIDDriver: joystick_hid.c's guidFFDriver for a device with force feedback */
+DEFINE_GUID(MOCK_PID_DRIVER, 0xeec6993a, 0xb3fd, 0x11d2, 0xa9, 0x16, 0x00, 0xc0, 0x4f, 0xb9, 0x86, 0x38);
 
 #define MOCK_STATE_BYTE 0x5a
 #define MOCK_EVENT_OFS 0xffff0000u
@@ -243,6 +245,7 @@ static HRESULT dev_info_w(dev *d, DIDEVICEINSTANCEW *i) {
                                       : (DIDEVTYPE_JOYSTICK | (DIDEVTYPEJOYSTICK_GAMEPAD << 8) | DIDEVTYPE_HID);
         lstrcpyW(i->tszInstanceName, L"Generic HID Gamepad 0");
         lstrcpyW(i->tszProductName, L"Generic HID Gamepad 0");
+        if (d->ff) i->guidFFDriver = MOCK_PID_DRIVER;
         i->wUsagePage = 1;
         i->wUsage = 5;
     } else {
@@ -542,7 +545,8 @@ static HRESULT di_create(di *d, REFGUID g, void **out, int ansi) {
     return DI_OK;
 }
 
-static HRESULT di_enum(di *d, DWORD type, LPDIENUMDEVICESCALLBACKW cb, void *ctx) {
+/* Wine's EnumDevices: with DIEDFL_FORCEFEEDBACK only devices with a guidFFDriver (dinput.c try_enum_device) */
+static HRESULT di_enum(di *d, DWORD type, LPDIENUMDEVICESCALLBACKW cb, void *ctx, DWORD flags) {
     (void)type;
     if (!cb) return DIERR_INVALIDPARAM;
     if (!d->version) return DIERR_NOTINITIALIZED;
@@ -550,9 +554,14 @@ static HRESULT di_enum(di *d, DWORD type, LPDIENUMDEVICESCALLBACKW cb, void *ctx
         dev tmp;
         memset(&tmp, 0, sizeof(tmp));
         tmp.pad = pad;
+        if (pad) {
+            char v[8];
+            tmp.ff = GetEnvironmentVariableA("MOCK_PAD_FF", v, sizeof v) == 1 && v[0] == '1';
+        }
         DIDEVICEINSTANCEW i;
         i.dwSize = sizeof(i);
         dev_info_w(&tmp, &i);
+        if ((flags & DIEDFL_FORCEFEEDBACK) && !IsEqualGUID(&i.guidFFDriver, &MOCK_PID_DRIVER)) continue; /* GUID_NULL otherwise */
         if (!cb(&i, ctx)) break;
     }
     return DI_OK;
@@ -575,7 +584,7 @@ static ULONG WINAPI d_rel_w(void *p) { return di_release(iw(p)); }
 static ULONG WINAPI d_rel_a(void *p) { return di_release(ia(p)); }
 static HRESULT WINAPI d_cd_w(void *p, REFGUID g, void **o, void *u) { (void)u; return di_create(iw(p), g, o, 0); }
 static HRESULT WINAPI d_cd_a(void *p, REFGUID g, void **o, void *u) { (void)u; return di_create(ia(p), g, o, 1); }
-static HRESULT WINAPI d_ed_w(void *p, DWORD t, void *cb, void *ctx, DWORD f) { (void)f; return di_enum(iw(p), t, (LPDIENUMDEVICESCALLBACKW)cb, ctx); }
+static HRESULT WINAPI d_ed_w(void *p, DWORD t, void *cb, void *ctx, DWORD f) { return di_enum(iw(p), t, (LPDIENUMDEVICESCALLBACKW)cb, ctx, f); }
 static HRESULT WINAPI d_ed_a(void *p, DWORD t, void *cb, void *ctx, DWORD f) { (void)p; (void)t; (void)cb; (void)ctx; (void)f; return E_NOTIMPL; }
 static HRESULT WINAPI d_st_any(void *p, REFGUID g) { (void)p; return IsEqualGUID(g, &MOCK_PAD_INSTANCE) ? DI_OK : DI_NOTATTACHED; }
 static HRESULT WINAPI d_cpl_any(void *p, HWND h, DWORD f) { (void)p; (void)h; (void)f; return DI_OK; }

@@ -37,6 +37,7 @@
 #include <wchar.h>
 
 DEFINE_GUID(MOCK_PAD_INSTANCE, 0x8badf00d, 0x1234, 0x5678, 0x90, 0xab, 0xcd, 0xef, 0x01, 0x23, 0x45, 0x67);
+DEFINE_GUID(PID_DRIVER, 0xeec6993a, 0xb3fd, 0x11d2, 0xa9, 0x16, 0x00, 0xc0, 0x4f, 0xb9, 0x86, 0x38); /* IID_IDirectInputPIDDriver */
 
 static int g_fail;
 static HANDLE g_ctl = INVALID_HANDLE_VALUE;
@@ -412,6 +413,25 @@ static IDirectInputDevice8W *new_pad(IDirectInput8W *di) {
     return pad;
 }
 
+/* EnumDevices with DIEDFL_FORCEFEEDBACK (how many games and the DirectX SDK samples look for a
+ * force-feedback device): what is listed, and whether the pad comes with the PID driver GUID */
+typedef struct { int n, pad, ffdrv; } ffenum;
+static BOOL CALLBACK ff_enum_cb(const DIDEVICEINSTANCEW *i, void *ctx) {
+    ffenum *e = ctx;
+    e->n++;
+    if (IsEqualGUID(&i->guidInstance, &MOCK_PAD_INSTANCE)) {
+        e->pad++;
+        if (IsEqualGUID(&i->guidFFDriver, &PID_DRIVER)) e->ffdrv++;
+    }
+    return DIENUM_CONTINUE;
+}
+static ffenum enum_ff(IDirectInput8W *di) {
+    ffenum e = {0, 0, 0};
+    HRESULT hr = IDirectInput8_EnumDevices(di, DI8DEVCLASS_ALL, ff_enum_cb, &e, DIEDFL_ATTACHEDONLY | DIEDFL_FORCEFEEDBACK);
+    CHECK(hr == DI_OK, "EnumDevices(FORCEFEEDBACK) %#lx", (unsigned long)hr);
+    return e;
+}
+
 static void test_ff_v8(IDirectInput8W *di) {
     HRESULT hr;
     CHECK(udp_open(), "the rumble listener");
@@ -420,6 +440,17 @@ static void test_ff_v8(IDirectInput8W *di) {
     IDirectInputDevice8W *pad = new_pad(di);
     if (!pad) return;
     wrapped_check(pad, "pad (force feedback)");
+
+    /* found the way games look for a force-feedback device */
+    {
+        ffenum fe = enum_ff(di);
+        DIDEVICEINSTANCEW inst = {.dwSize = sizeof inst};
+        hr = IDirectInputDevice8_GetDeviceInfo(pad, &inst);
+        CHECK(fe.n == 1 && fe.pad == 1 && fe.ffdrv == 1, "EnumDevices(FORCEFEEDBACK), vibration on: %d listed, pad %d, with the PID driver %d (want the pad alone, with it)", fe.n, fe.pad, fe.ffdrv);
+        CHECK(hr == DI_OK && IsEqualGUID(&inst.guidFFDriver, &PID_DRIVER), "GetDeviceInfo %#lx: guidFFDriver is not the PID driver", (unsigned long)hr);
+        if (fe.n == 1 && fe.pad == 1 && fe.ffdrv == 1 && hr == DI_OK && IsEqualGUID(&inst.guidFFDriver, &PID_DRIVER))
+            OK("EnumDevices with DIEDFL_FORCEFEEDBACK lists the pad, guidFFDriver = PID driver (list and GetDeviceInfo)");
+    }
 
     /* capabilities: Wine's for a PID device (joystick_hid.c:2473-2492) */
     DIDEVCAPS caps = {.dwSize = sizeof caps};
@@ -644,6 +675,9 @@ static void test_ff_v8(IDirectInput8W *di) {
         CHECK(!has_ff(pad) && hr == DIERR_UNSUPPORTED && !e && g_enum_count == 0, "vibration off: caps ff %d, CreateEffect %#lx, %d effects", has_ff(pad), (unsigned long)hr, g_enum_count);
         CHECK(get_dword(pad, DIPROP_AUTOCENTER, &v) == DIERR_UNSUPPORTED, "vibration off: AUTOCENTER is Wine's DIERR_UNSUPPORTED");
         if (!has_ff(pad) && hr == DIERR_UNSUPPORTED) OK("DirectInput vibration off: no force feedback, Wine's answers");
+        ffenum fe = enum_ff(di);
+        CHECK(fe.n == 0, "EnumDevices(FORCEFEEDBACK), vibration off: %d listed (want none, as Wine)", fe.n);
+        if (fe.n == 0) OK("DirectInput vibration off: EnumDevices with DIEDFL_FORCEFEEDBACK lists nothing (Wine's answer)");
         IDirectInputDevice8_Release(pad);
     }
     SetEnvironmentVariableW(L"BANNERIN_DINPUT_FF", L"1");
@@ -672,6 +706,9 @@ static void test_ff_v8(IDirectInput8W *di) {
         hr = IDirectInputDevice8_CreateEffect(pad, &GUID_ConstantForce, NULL, &e, NULL);
         CHECK(hr == E_ABORT && (c.dwFlags & DIDC_FORCEFEEDBACK) && c.dwFFSamplePeriod == 0, "Wine's force feedback: CreateEffect %#lx (want the stand-in's E_ABORT), caps %#lx", (unsigned long)hr, (unsigned long)c.dwFlags);
         if (hr == E_ABORT) OK("a Wine device with force feedback of its own keeps it (calls reach Wine)");
+        ffenum fe = enum_ff(di);
+        CHECK(fe.n == 1 && fe.pad == 1 && fe.ffdrv == 1, "EnumDevices(FORCEFEEDBACK), Wine's own: %d listed, pad %d, PID driver %d (want Wine's device once)", fe.n, fe.pad, fe.ffdrv);
+        if (fe.n == 1 && fe.pad == 1) OK("a Wine device with force feedback of its own: EnumDevices with DIEDFL_FORCEFEEDBACK lists it once");
         IDirectInputDevice8_Release(pad);
     }
     SetEnvironmentVariableW(L"MOCK_PAD_FF", NULL);

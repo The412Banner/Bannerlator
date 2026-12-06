@@ -590,6 +590,16 @@ impl Proxy {
         self.act.iter().any(|a| *a != 0 && (a & 0x00ff_ffff) == (ty & 0x00ff_ffff))
     }
 
+    /// GetDeviceInfo: Wine's answer, plus the guidFFDriver Wine gives a device with force feedback
+    /// (joystick_hid.c IID_IDirectInputPIDDriver) while this DLL offers it.
+    unsafe fn device_info(&self, real: P, inst: P) -> HResult {
+        let hr = (vt::<DevVtbl>(real).GetDeviceInfo)(real, inst);
+        if hr >= 0 && self.ff_on && !inst.is_null() {
+            set_ff_driver(inst, real == self.real_a);
+        }
+        hr
+    }
+
     unsafe fn get_caps(&self, real: P, caps: P) -> HResult {
         let hr = (vt::<DevVtbl>(real).GetCapabilities)(real, caps);
         if hr < 0 || !self.ff_on || caps.is_null() {
@@ -1137,6 +1147,66 @@ unsafe extern "system" fn collect_object(inst: *const DIDEVICEOBJECTINSTANCEW, c
     1 // DIENUM_CONTINUE
 }
 
+/// guidFFDriver in a DIDEVICEINSTANCEA (`ansi`) or W, if its dwSize reaches it: after the two GUIDs,
+/// dwDevType and the two names (MAX_PATH chars each).
+const FF_DRIVER_OFS_A: usize = 4 + 16 + 16 + 4 + 2 * MAX_PATH;
+const FF_DRIVER_OFS_W: usize = 4 + 16 + 16 + 4 + 4 * MAX_PATH;
+
+pub unsafe fn set_ff_driver(inst: P, ansi: bool) {
+    let ofs = if ansi { FF_DRIVER_OFS_A } else { FF_DRIVER_OFS_W };
+    if *(inst as *const u32) as usize >= ofs + 16 {
+        core::ptr::write_unaligned((inst as *mut u8).add(ofs) as *mut Guid, IID_IDIRECTINPUTPIDDRIVER);
+    }
+}
+
+/// The slot whose pad Wine's device `dev` is (any device interface, the caller keeps its
+/// reference) when this DLL would offer force feedback for it: a BANNERIN pad try_wrap wraps, Wine's
+/// device without force feedback of its own, DirectInput vibration on for the slot. For
+/// EnumDevices with DIEDFL_FORCEFEEDBACK, which Wine answers from its own devices only.
+pub unsafe fn ff_offered(dev: P) -> Option<usize> {
+    if slots::mask() == 0 {
+        return None;
+    }
+    let real_w = qi(dev, &IID_IDIRECTINPUTDEVICE8W)?;
+    let r = ff_slot(real_w);
+    release(real_w);
+    r
+}
+
+unsafe fn ff_slot(real_w: P) -> Option<usize> {
+    let mut inst: DIDEVICEINSTANCEW = core::mem::zeroed();
+    inst.dwSize = core::mem::size_of::<DIDEVICEINSTANCEW>() as u32;
+    if (vt::<DevVtbl>(real_w).GetDeviceInfo)(real_w, &mut inst as *mut _ as P) < 0 || inst.guidProduct.d4 != PIDVID_D4 {
+        return None;
+    }
+    let vid = (inst.guidProduct.d1 & 0xffff) as u16;
+    let pid = (inst.guidProduct.d1 >> 16) as u16;
+    let mut gp: DIPROPGUIDANDPATH = core::mem::zeroed();
+    gp.diph = DIPROPHEADER { dwSize: core::mem::size_of::<DIPROPGUIDANDPATH>() as u32, dwHeaderSize: 16, dwObj: 0, dwHow: DIPH_DEVICE };
+    let path_len = if (vt::<DevVtbl>(real_w).GetProperty)(real_w, DIPROP_GUIDANDPATH as *const Guid, &mut gp as *mut _ as P) >= 0 {
+        wlen(gp.wszPath.as_ptr(), MAX_PATH)
+    } else {
+        0
+    };
+    let (slot, _) = resolve_slot(vid, pid, &gp.wszPath[..path_len])?;
+    let mut objs: Vec<(u32, u32, Guid, u16, u16)> = Vec::new();
+    for kind in [DIDFT_AXIS, DIDFT_POV, DIDFT_BUTTON] {
+        if (vt::<DevVtbl>(real_w).EnumObjects)(real_w, collect_object as *mut c_void, &mut objs as *mut _ as P, kind) < 0 {
+            return None;
+        }
+    }
+    classify(&objs).ok()?;
+    let mut caps: DIDEVCAPS = core::mem::zeroed();
+    caps.dwSize = core::mem::size_of::<DIDEVCAPS>() as u32;
+    if (vt::<DevVtbl>(real_w).GetCapabilities)(real_w, &mut caps as *mut _ as P) >= 0 && caps.dwFlags & fx::DIDC_FORCEFEEDBACK != 0 {
+        return None; // Wine's own force feedback: Wine lists it itself
+    }
+    if !bannerin_core::ff::mode_on(ff_env(), slots::ctl(slot).map(|c| c.ff_mode)) {
+        return None;
+    }
+    Some(slot)
+}
+
 /// Wrap Wine's device `dev` (any device interface, the caller keeps its reference) if it is a
 /// BANNERIN pad this code can answer for. Returns our interface (A if `ansi`) with one reference.
 pub unsafe fn try_wrap(dev: P, ansi: bool, guid: &Guid, version: u32, seq: &Arc<AtomicU32>) -> Option<P> {
@@ -1445,7 +1515,7 @@ own!(format_w, format_a, set_data_format, (fmt: P) -> HResult);
 own!(event_w, event_a, set_event, (h: P) -> HResult);
 own!(coop_w, coop_a, set_coop, (hwnd: P, flags: u32) -> HResult);
 own!(objinfo_w, objinfo_a, object_info, (inst: P, obj: u32, how: u32) -> HResult);
-fwd!(devinfo_w, devinfo_a, GetDeviceInfo, (inst: P) -> HResult);
+own!(devinfo_w, devinfo_a, device_info, (inst: P) -> HResult);
 fwd!(cpl_w, cpl_a, RunControlPanel, (hwnd: P, flags: u32) -> HResult);
 fwd!(init_w, init_a, Initialize, (hinst: P, ver: u32, g: *const Guid) -> HResult);
 own!(cefx_w, cefx_a, create_effect, (g: *const Guid, params: P, out: *mut P, outer: P) -> HResult);

@@ -74,6 +74,10 @@ pub const GUID_CUSTOMFORCE: Guid = g(0x13541C2B, 0x8E33, 0x11D0, FX);
 
 /// Data4 of the guidProduct Windows (and Wine) give HID devices: VID in Data1's low word, PID in
 /// its high word, Data4 ending in "PIDVID".
+/// dinputd.h IID_IDirectInputPIDDriver: the guidFFDriver Wine's joystick_hid.c gives a device with
+/// force feedback (and the mark Wine's EnumDevices filters on for DIEDFL_FORCEFEEDBACK).
+pub const IID_IDIRECTINPUTPIDDRIVER: Guid = g(0xEEC6993A, 0xB3FD, 0x11D2, [0xA9, 0x16, 0x00, 0xC0, 0x4F, 0xB9, 0x86, 0x38]);
+
 pub const PIDVID_D4: [u8; 8] = [0x00, 0x00, b'P', b'I', b'D', b'V', b'I', b'D'];
 
 /// Wine's `object_instance_guid` (dlls/dinput/device.c): the pguid a device object carries in the

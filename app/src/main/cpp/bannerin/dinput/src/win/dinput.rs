@@ -2,10 +2,13 @@
 //! dinput.dll, IDirectInput8A/W for dinput8.dll; dlls/dinput/dinput.c), each method forwarded to
 //! the same interface of Wine's object, except device creation: a device Wine creates for a
 //! BANNERIN pad is handed out wrapped (device.rs). EnumDevicesBySemantics hands its callback the
-//! wrapped device too. Device lists, GUIDs and every other answer stay Wine's.
+//! wrapped device too. EnumDevices with DIEDFL_FORCEFEEDBACK also lists the pads this DLL gives
+//! force feedback (Wine filters on its own devices' guidFFDriver, which those pads lack); otherwise
+//! device lists, GUIDs and every other answer stay Wine's.
 
 use alloc::boxed::Box;
 use alloc::sync::Arc;
+use alloc::vec::Vec;
 use core::mem::offset_of;
 use core::sync::atomic::{AtomicU32, Ordering};
 
@@ -162,6 +165,86 @@ unsafe fn initialized(d: &DInput, hr: HResult, version: u32) -> HResult {
     hr
 }
 
+// ---- EnumDevices with DIEDFL_FORCEFEEDBACK -----------------------------------------------------
+
+const DIEDFL_FORCEFEEDBACK: u32 = 0x100;
+/// DIDEVICEINSTANCEW, the largest instance a callback gets (DIDEVICEINSTANCEA is 580 bytes)
+const INSTANCE_MAX: usize = 1100;
+
+type EnumDevCb = unsafe extern "system" fn(P, P) -> i32;
+type CreateFn = unsafe extern "system" fn(P, *const Guid, *mut P, P) -> HResult;
+type EnumFn = unsafe extern "system" fn(P, u32, P, P, u32) -> HResult;
+
+struct FfEnum {
+    app: EnumDevCb,
+    app_ctx: P,
+    /// devices Wine lists with DIEDFL_FORCEFEEDBACK itself (force feedback of their own)
+    wine_ff: Vec<Guid>,
+    create: CreateFn,
+    di_w: P,
+    ansi: bool,
+    ours: u32,
+}
+
+unsafe extern "system" fn collect_guid(inst: P, ctx: P) -> i32 {
+    if !inst.is_null() {
+        // guidInstance at offset 4 in DIDEVICEINSTANCEA and W alike
+        (*(ctx as *mut Vec<Guid>)).push(core::ptr::read_unaligned((inst as *const u8).add(4) as *const Guid));
+    }
+    1 // DIENUM_CONTINUE
+}
+
+unsafe extern "system" fn ff_filter(inst: P, ctx: P) -> i32 {
+    let c = &mut *(ctx as *mut FfEnum);
+    if inst.is_null() {
+        return 1;
+    }
+    let guid = core::ptr::read_unaligned((inst as *const u8).add(4) as *const Guid);
+    if c.wine_ff.contains(&guid) {
+        return (c.app)(inst, c.app_ctx);
+    }
+    // guidProduct at offset 20: only HID devices can be BANNERIN pads
+    let product = core::ptr::read_unaligned((inst as *const u8).add(20) as *const Guid);
+    if product.d4 != PIDVID_D4 {
+        return 1;
+    }
+    let mut dev: P = core::ptr::null_mut();
+    if (c.create)(c.di_w, &guid, &mut dev, core::ptr::null_mut()) < 0 || dev.is_null() {
+        return 1;
+    }
+    let slot = device::ff_offered(dev);
+    release(dev);
+    if slot.is_none() {
+        return 1;
+    }
+    let size = (*(inst as *const u32) as usize).min(INSTANCE_MAX);
+    let mut buf = [0u32; INSTANCE_MAX / 4];
+    core::ptr::copy_nonoverlapping(inst as *const u8, buf.as_mut_ptr() as *mut u8, size);
+    device::set_ff_driver(buf.as_mut_ptr() as P, c.ansi);
+    c.ours += 1;
+    (c.app)(buf.as_mut_ptr() as P, c.app_ctx)
+}
+
+/// EnumDevices with DIEDFL_FORCEFEEDBACK: Wine's own force-feedback devices plus the BANNERIN pads
+/// this DLL offers force feedback for, in Wine's order (one listing without the flag, filtered).
+unsafe fn enum_ff(real: P, enum_fn: EnumFn, create: CreateFn, di_w: P, ansi: bool, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
+    let mut wine_ff: Vec<Guid> = Vec::new();
+    let hr = enum_fn(real, ty, collect_guid as P, &mut wine_ff as *mut Vec<Guid> as P, flags);
+    if hr < 0 {
+        return hr;
+    }
+    let nwine = wine_ff.len();
+    let mut c = FfEnum { app: core::mem::transmute::<P, EnumDevCb>(cb), app_ctx: ctx, wine_ff, create, di_w, ansi, ours: 0 };
+    let hr = enum_fn(real, ty, ff_filter as P, &mut c as *mut FfEnum as P, flags & !DIEDFL_FORCEFEEDBACK);
+    log!("EnumDevices with DIEDFL_FORCEFEEDBACK (type {:#x}, flags {:#x}): {} of Wine's own, {} BANNERIN pad(s) with this DLL's force feedback -> {:#x}", ty, flags, nwine, c.ours, hr);
+    hr
+}
+
+/// Whether EnumDevices takes the force-feedback path (else it is Wine's call as is).
+fn ff_enum_wanted(d: &DInput, cb: P, flags: u32) -> bool {
+    flags & DIEDFL_FORCEFEEDBACK != 0 && !cb.is_null() && d.version.load(Ordering::Acquire) != 0 && super::slots::mask() != 0
+}
+
 // ---- IDirectInput7A / 7W ---------------------------------------------------------------------
 
 macro_rules! di7 {
@@ -185,6 +268,9 @@ macro_rules! di7 {
         }
         unsafe extern "system" fn $ed(this: P, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
             let d = $from(this);
+            if ff_enum_wanted(d, cb, flags) {
+                return enum_ff(d.$real, vt::<DI7Vtbl>(d.$real).EnumDevices, vt::<DI7Vtbl>(d.real_w).CreateDevice, d.real_w, $ansi, ty, cb, ctx, flags);
+            }
             (vt::<DI7Vtbl>(d.$real).EnumDevices)(d.$real, ty, cb, ctx, flags)
         }
         unsafe extern "system" fn $st(this: P, guid: *const Guid) -> HResult {
@@ -292,6 +378,9 @@ macro_rules! di8 {
         }
         unsafe extern "system" fn $ed(this: P, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
             let d = $from(this);
+            if ff_enum_wanted(d, cb, flags) {
+                return enum_ff(d.$real, vt::<DI8Vtbl>(d.$real).EnumDevices, vt::<DI8Vtbl>(d.real_w).CreateDevice, d.real_w, $ansi, ty, cb, ctx, flags);
+            }
             (vt::<DI8Vtbl>(d.$real).EnumDevices)(d.$real, ty, cb, ctx, flags)
         }
         unsafe extern "system" fn $st(this: P, guid: *const Guid) -> HResult {

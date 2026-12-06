@@ -22,8 +22,8 @@ UPSTREAM=6d102e3386093368311ae5a1592a44b04d535591
 DATA_URL="https://raw.githubusercontent.com/michaelisomer-cyber/Winlator-NeuralScale/$UPSTREAM/app/src/main/assets/fsr4"
 # PACK_REV goes up whenever what goes into the pack changes, so a launcher comparing VERSION re-extracts it. When the
 # check below fails: bump PACK_REV and set PACK_INPUTS to the hash it prints.
-PACK_REV=1
-PACK_INPUTS=6ddbbfb33262f373
+PACK_REV=2
+PACK_INPUTS=3548c56d5f490dac
 VERSION="neuralscale-v6-${UPSTREAM:0:8}-$PACK_REV"
 DLLS="_nvngx.dll amd_fidelityfx_dx12.dll amd_fidelityfx_loader_dx12.dll amd_fidelityfx_upscaler_dx12.dll
 amd_fidelityfx_upscaler_vk.dll amd_fidelityfx_vk.dll ffx_fsr2_api_x64.dll ffx_fsr3upscaler_x64.dll libxess.dll

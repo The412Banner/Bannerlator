@@ -62,8 +62,9 @@ python3 and llvm-mingw or `gcc-mingw-w64-x86-64`).
 | `WINLATOR_FSR4_LOG` | `>=2`: verbose QNN log |
 
 The bridges read `WINLATOR_FSR4_BACKEND`/`_ENGINE` (until the layer's live control word arrives),
-`WINLATOR_FSR4_VRAM_MB`/`WRAPPER_VMEM_MAX_SIZE` (nvapi64) and `WINLATOR_FSR4_LOG` (nvngx D3D12 diagnostics);
-they log to `C:\windows\temp\wl_fsr4_bridge.log`.
+`WINLATOR_FSR4_VRAM_MB`/`WRAPPER_VMEM_MAX_SIZE` (nvapi64), `WINLATOR_FSR4_SIGFIX` (nvapi64: `0` = no import-table and
+signature hooks; unset or `1` = hooks, as v6 always installs them) and `WINLATOR_FSR4_LOG` (nvngx D3D12
+diagnostics); they log to `C:\windows\temp\wl_fsr4_bridge.log`.
 
 ## Licences
 

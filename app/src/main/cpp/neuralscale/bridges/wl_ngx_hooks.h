@@ -511,8 +511,20 @@ static int wl_is_arxan_protected_exe(void) {
            _wcsicmp(base, L"gta5.exe") == 0;
 }
 
+// Bannerlator (after DroidDeck's DROIDDECK_UPSCALE_SIGFIX and d47ed325): WINLATOR_FSR4_SIGFIX=0 leaves the import tables
+// and signature checks alone. Unset or 1: hooks installed, as v6 always does.
+static int wl_sigfix_off(void) {
+    char v[8];
+    DWORD n = GetEnvironmentVariableA("WINLATOR_FSR4_SIGFIX", v, sizeof v);
+    return n == 1 && v[0] == '0';
+}
+
 static void wl_install_ngx_hooks_once(void) {
     if (InterlockedCompareExchange(&g_wl_hooks_installed, 1, 0) != 0) return;
+    if (wl_sigfix_off()) {
+        wl_hook_log("[nvapi] WINLATOR_FSR4_SIGFIX=0: no import-table or signature hooks");
+        return;
+    }
     if (!g_wl_hook_cs_ready) { InitializeCriticalSection(&g_wl_hook_cs); g_wl_hook_cs_ready = 1; }
     g_wl_tls_reent = TlsAlloc();
 

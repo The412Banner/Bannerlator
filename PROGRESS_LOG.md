@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Rumble test found the DIEDFL_FORCEFEEDBACK gap, fix 31218531 (testbuild/dinput-neuralscale, building)
+- DInputRumbleTest on c1f446ad (FIT, 18:26 EST): 1 controller, 0 with force feedback, although the new DLL loaded (1.0.0+88626aa63c4a, launch mode direct).
+- Cause: EnumDevices was forwarded to Wine, which filters DIEDFL_FORCEFEEDBACK on guidFFDriver (dlls/dinput/dinput.c try_enum_device); the pad has none in Wine. The CI stand-in ignored EnumDevices flags, so the tests could not see it.
+- Fix 31218531: EnumDevices (7A/7W/8A/8W) with the flag = Wine's own force-feedback devices + the pads this DLL offers it for, in Wine's order, guidFFDriver = IID_IDirectInputPIDDriver (also in the wrapped GetDeviceInfo). Stand-in filters like Wine; 3 new checks (vibration on / off / Wine's own). Local: DLLs 0 warnings, host tests pass, test exes build. Gap left: EnumDevicesBySemantics with DIEDBSFL_FORCEFEEDBACK.
+- CI: BANNERIN-DInput 47716778214, bannerin check 47716778185, artifacts 47716777838.
+
 ## 2026-12-06 — c1f446ad installed on all 3 + DInputRumbleTest (testbuild/dinput-neuralscale)
 - APK CI 47714520849 GREEN x4 (headSha c1f446ad; skipped steps = main-only cache steps), BANNERIN-DInput 47714513146 + bannerin check 47714513165 GREEN.
 - User "install when done": FIT pubg 18:24:30, Elite pubg 18:24:36 (sha f16de9c2), Red Magic standard 18:25:08 (sha 9617959a); installed sha == staged, signer == installed; no new crash lines.

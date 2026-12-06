@@ -1050,6 +1050,7 @@ static void extract_ngx_dx11_res(WlFsr4ImageRef *dst, WlNgxParam *p, const char 
     uint32_t vk_layout = 0;
     WlVkImageCreateInfo info;
     memset(&info, 0, sizeof info);
+    info.sType = 14u; /* VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO: DXVK returns E_INVALIDARG for anything else (Bannerlator, from DroidDeck ffe46fe5) */
     if (surf->lpVtbl->GetVulkanImageInfo(surf, &vk_img, &vk_layout, &info) == S_OK && vk_img) {
         dst->vk_image  = vk_img;
         dst->vk_format = info.format;

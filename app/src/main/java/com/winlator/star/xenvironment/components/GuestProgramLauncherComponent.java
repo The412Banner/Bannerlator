@@ -862,6 +862,8 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         if (this.envVars != null) {
             envVars.putAll(this.envVars);
         }
+        // NeuralScale upscaler with the NPU pack: its QNN library folder onto LD_LIBRARY_PATH (no-op otherwise).
+        com.winlator.star.core.neuralscale.NeuralScaleManager.appendQnnLibraryPath(envVars);
 
         // One line per launch with the identity the pads actually present (after the merge, so an
         // explicit FAKE_EVDEV_IDENTITY shows up as what it is) and the identity env that went with it.

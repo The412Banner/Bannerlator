@@ -8089,6 +8089,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // Ubisoft launch report: when the normal exit routine never ran (the session was torn down some other way) the
         // second half runs here in the background without waiting. No-op unless the report is on, and when it already ran.
         if (ubisoftDiagReportOn) com.winlator.star.store.UbisoftDiag.onActivityDestroyed();
+        com.winlator.star.core.neuralscale.NeuralScaleManager.endSession(this);
         if (inGameControlsEditor != null) {
             inGameControlsEditor.dispose();
             inGameControlsEditor = null;
@@ -9118,8 +9119,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // and it finishes or undoes whatever an interrupted launch left half-done. setupXEnvironment
         // sets the matching env and writes the session log line.
         unrealHdrMode = com.winlator.star.core.UnrealHdr.effective(shortcut, container);
+        // NeuralScale upscaler (core.neuralscale.NeuralScaleManager): its nvapi64.dll steps aside before dxvk-nvapi's
+        // sync and comes back after it when this launch spoofs NVIDIA; then the upscaler's files in or out of the prefix.
+        com.winlator.star.core.neuralscale.NeuralScaleManager.releaseSharedSlots(new File(imageFs.getRootDir(), ImageFs.WINEPREFIX));
         nvapiSync = com.winlator.star.core.DxvkNvapi.sync(this, new File(imageFs.getRootDir(), ImageFs.WINEPREFIX),
                 com.winlator.star.core.UnrealHdr.usesDxvkNvapi(unrealHdrMode));
+        neuralScaleLaunch = com.winlator.star.core.neuralscale.NeuralScaleManager.prepare(this, imageFs,
+                new File(imageFs.getRootDir(), ImageFs.WINEPREFIX), container, shortcut);
 
         // Direct XInput (BANNERIN): the BANNERIN-XInput dlls into this prefix (system32 + syswow64), or
         // the prefix's own xinput dlls back when the setting is off (core.BannerinXInput). Every launch,
@@ -9508,6 +9514,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
      *  prefix for it (core.DxvkNvapi); both are read by setupXEnvironment on the same launch thread. */
     private String unrealHdrMode = com.winlator.star.core.UnrealHdr.OFF;
     private com.winlator.star.core.DxvkNvapi.Result nvapiSync;
+    /** What setupWineSystemFiles staged for the NeuralScale upscaler; setupXEnvironment turns it into env. */
+    private com.winlator.star.core.neuralscale.NeuralScaleManager.Launch neuralScaleLaunch;
     private com.winlator.star.core.BannerinXInput.Result bxinputSync;
     /** XInput DLL names this game ships that Wine's builtin serves this launch (=b), for the toast and Pad. */
     private final java.util.List<String> bxinputGameBuiltin = new ArrayList<>();
@@ -9881,6 +9889,21 @@ public class XServerDisplayActivity extends AppCompatActivity {
             logSessionLine("nvapi", line.toString());
         } catch (Throwable t) {
             Log.w("XServerDisplayActivity", "Unreal Engine HDR environment failed", t);
+        }
+    }
+
+    /** The NeuralScale upscaler's session env (core.neuralscale.NeuralScaleManager.applyEnv; launch worker thread,
+     *  after the user's env vars and the GPU spoof are merged). One "upscaler" line in the session log. */
+    private void applyNeuralScaleEnv(EnvVars envVars) {
+        try {
+            int maxDeviceMemoryMb = 0;
+            try {
+                if (graphicsDriverConfig != null) maxDeviceMemoryMb = Integer.parseInt(graphicsDriverConfig.get("maxDeviceMemory"));
+            } catch (Exception ignored) {}
+            String line = com.winlator.star.core.neuralscale.NeuralScaleManager.applyEnv(this, neuralScaleLaunch, envVars, maxDeviceMemoryMb);
+            if (line != null) logSessionLine("upscaler", line);
+        } catch (Throwable t) {
+            Log.w("XServerDisplayActivity", "NeuralScale upscaler environment failed", t);
         }
     }
 
@@ -12512,6 +12535,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             applyControllerLogEnv(envVars);
             applyGameModsEnv(envVars);
             if (guestWayland()) applyWaylandGpuSpoofEnv(envVars);
+            // NeuralScale upscaler: after the GPU spoof, so a spoof or env var of the user's wins over its DLSS spoof.
+            applyNeuralScaleEnv(envVars);
 
             // OpenGL safe mode (Wayland only, default ON): GALLIUM_THREAD=0 removes Mesa's
             // u_threaded_context helper thread. That thread is a plain pthread with no Wine TEB, so a

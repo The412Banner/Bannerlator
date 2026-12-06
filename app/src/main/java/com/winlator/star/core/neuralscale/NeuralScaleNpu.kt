@@ -1,6 +1,6 @@
 // The Hexagon NPU for the NeuralScale upscaler: which NPU this phone has, whose QNN runtime runs it, and the
 // NPU pack (Qualcomm AI Engine Direct runtime files) for phones that need one.
-// Ported from Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0-or-later, 6d102e33: Fsr4NpuManager) with
+// Ported from Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0, 6d102e33: Fsr4NpuManager) with
 // DroidDeck's port changes (feat/neural-upscaler c18aa23a: the phone's own QNN runtime first).
 package com.winlator.star.core.neuralscale
 

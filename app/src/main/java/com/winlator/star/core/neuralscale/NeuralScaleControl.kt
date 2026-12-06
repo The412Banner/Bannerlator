@@ -1,5 +1,5 @@
 // The running game's upscaler: the control file the layer polls and the status file it writes.
-// Ported from Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0-or-later, 6d102e33: Fsr4NpuManager
+// Ported from Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0, 6d102e33: Fsr4NpuManager
 // writeLiveCtrl / readLiveStatus; formats as fsr4_layer.c read_live_ctrl / write_live_status).
 package com.winlator.star.core.neuralscale
 

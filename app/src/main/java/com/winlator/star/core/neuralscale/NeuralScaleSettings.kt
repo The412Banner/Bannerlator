@@ -1,5 +1,5 @@
 // In-game upscaler settings, ported from Winlator-NeuralScale v6 (michaelisomer-cyber/Winlator-NeuralScale,
-// GPL-3.0-or-later, tag v6 6d102e33). This file is the shared contract between the launch code
+// GPL-3.0, tag v6 6d102e33). This file is the shared contract between the launch code
 // (NeuralScaleManager), the settings screens (container, per-game shortcut, Lab + Classic) and the in-game menus.
 package com.winlator.star.core.neuralscale
 

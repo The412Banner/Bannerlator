@@ -1,5 +1,5 @@
 // Launch side of the NeuralScale upscaler: data files, Vulkan layer, bridge DLLs in the prefix and the
-// session environment. Ported from Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0-or-later, 6d102e33:
+// session environment. Ported from Winlator-NeuralScale v6 (michaelisomer-cyber, GPL-3.0, 6d102e33:
 // Fsr4NpuManager.prepareAndApply) with DroidDeck's port changes (feat/neural-upscaler: phone's own QNN runtime
 // c18aa23a, NVAPI/NGX DLLs as files in system32 04a67aa7, staged DLLs refreshed when they change aabacc10).
 package com.winlator.star.core.neuralscale
@@ -387,6 +387,9 @@ object NeuralScaleManager {
             }
             NeuralScaleNpu.Runtime.NONE -> {}
         }
+        // The layer's own NPU check only knows SM8750/SM8850 and Adreno 830/840 with a staged skel; tell it the answer
+        // (1 = usable on this phone's own runtime or the pack, 0 = GPU only, e.g. an Elite before the pack is in).
+        put("WINLATOR_FSR4_NPU", if (npuUsable && launch.runtime != NeuralScaleNpu.Runtime.NONE && s.useNpu) "1" else "0")
 
         launch.builtinDir?.let { dir ->
             val own = envVars.get("WINEDLLPATH")

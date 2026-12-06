@@ -26,6 +26,11 @@
   re-checked (sha256 ==). Licence read (LICENSE.pdf section 1(iv)): distribution only in object code "as incorporated in
   Your software application", not standalone; section 2b keep notices. Packed by hand from the SDK zip
   (/root/src/qairt-dl/pack).
+- 02:2x EST NPU pack v2 PUBLISHED (pre-release, not Latest, tag -> 1c63f76bc1b5): `neuralscale-npu-v2` =
+  QAIRT 2.48.40.260702 (NeuralScale v6's own bundled QNN files are this version: libQnnHtp strings v2.48.40.260702151143,
+  all 7 shared files same size), neuralscale-npu-qairt-2.48.40.260702.tzst 43,273,233 B sha256 d466a860...2d82 +
+  neuralscale-npu.json (sha256 22138603...); download re-checked. v1 (2.47) left as is (superseded, delete = user word).
+  Pack script committed: tools/neuralscale/build-npu-pack.sh <qairt-zip> <version> <rev> <out>.
 - Agents running (worktrees /root/src/Bannerlator-wt-ns-{native,backend,ui}, branches wip/ns-*): native layer + bridges
   + core pack + CI; launch + NPU detection/pack + live control + Device details + HUD; settings UI in container /
   shortcut / in-game menus (Lab + Classic) + 32 languages.

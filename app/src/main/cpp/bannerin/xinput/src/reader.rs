@@ -18,9 +18,10 @@
 //!
 //! ORDERING: every shared word is read with an acquire load, and two explicit full fences bracket
 //! the data words: one after the first sequence load, one before the second. On arm64/arm64ec they
-//! are `dmb ish`; on x86 `mfence` (the i686 Rust target has SSE2, so it is never the `lock or`
-//! form). Natively x86 needs neither (TSO), but this DLL also runs as x86 code under box64/FEX,
-//! which do not always emulate TSO for plain loads and do turn a fence into a real barrier. 64-bit
+//! are `dmb ish`, on i386 `mfence` (the i686 Rust target has SSE2), on x86_64 a locked `or` to the
+//! stack (LLVM's full barrier there, the same instruction the C build had). Natively x86 needs
+//! neither (TSO), but this DLL also runs as x86 code under box64/FEX, which do not always emulate
+//! TSO for plain loads and do turn a fence into a real barrier. 64-bit
 //! header fields are read as two 32-bit loads: a 64-bit atomic load on i386 may be a locked
 //! cmpxchg8b, which writes and would fault on the read-only mapping.
 

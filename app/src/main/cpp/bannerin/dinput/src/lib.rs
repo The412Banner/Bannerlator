@@ -21,5 +21,5 @@ pub mod queue;
 pub mod scale;
 pub mod slot;
 
-#[cfg(windows)]
-mod win;
+#[cfg(all(windows, not(test)))]
+pub mod win;

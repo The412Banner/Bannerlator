@@ -1,5 +1,25 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Direct DInput (BANNERIN), a Rust DirectInput layer like Direct XInput (feat/direct-dinput, built, NOT device-tested)
+- Why: user (Elite session, 2026-12-06): "build a rust d input direct system like we did with X input so it's a complete
+  system", controller only ("we will look into keyboard and mouse after"), "be extremely thorough and accurate",
+  "build it entirely until finished and stage the APK when done for testing".
+- Design (from proton-wine 11.14.1 dlls/dinput + winebus + winexinput, SDL 2.32.6 = the imagefs library): Rust
+  dinput8.dll / dinput.dll wrap Wine's own DirectInput (renamed copy of the builtin beside them); a BANNERIN pad's device
+  is Wine's device with only GetDeviceState / GetDeviceData / Poll answered from the slot file, with Wine's arithmetic
+  (SDL axis/trigger math, winebus gamepad / raw joystick / winexinput layouts, scale_axis_value, data-format matching,
+  buffered queue, taps between polls). Objects, properties, effects (force feedback), acquisition, keyboard and mouse
+  stay Wine's. Live switch Direct <-> Wine via the control block (format minor 7: dinput_mode/dinput_flags at 0xB28/0xB2C).
+- Built: e0ba8893 (core minor 7 + Rust model, 25 unit tests + reader vs writer), a7370bbc (Windows/COM layer + build.sh),
+  a00ebc28 (Wine e2e test + mock + feeder + bannerin-dinput.yml), 02e23fc0 (app side: BannerinDInput, settings, Pad row,
+  32 languages, _build.yml bundling).
+- CI: BANNERIN-DInput run 47643031830 (a00ebc28) GREEN, logs read: x86_64 + i386 (Wine 9) and Hangover 11.16 arm64ec
+  (ARM64X native view, EC view under FEX, i386 WoW64) all v8/v7/real phases passed, 100 checks, exports == Wine builtins.
+  bannerin check + BANNERIN-XInput green after the core change. APK build run 47644096778 (02e23fc0) running.
+- Device test: NOT done. Open: device test (DInput game, verify mode BANNERIN_DINPUT_VERIFY=1 compares with Wine's
+  state), slot<->device mapping via the serial in the HID path to be confirmed on the device, default for new containers
+  = off (user decision), keyboard/mouse later. Unit tests (Kotlin) written, not run (BL CI runs none).
+
 ## 2026-12-01 — Release 3.3.1 (stable, PUBLISHED Latest 17:09 EST)
 - User 2026-12-01 ~16:4x EST: "cut it" (after the 3.3.1 controller check passed).
 - Commits: 504db6b5b versionCode 111 / versionName 3.3.1; 926110a73 docs/releases/3.3.1.md + README (version row, section).

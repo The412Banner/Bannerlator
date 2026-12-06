@@ -8,6 +8,7 @@ release `v6`, commit `6d102e3386093368311ae5a1592a44b04d535591`, by michaelisome
 | Folder | Upstream path at v6 | State |
 | --- | --- | --- |
 | `layer/` | `app/src/main/cpp/fsr4npu/` | Android Vulkan layer `VK_LAYER_WINLATOR_fsr4_npu` (`libVkLayer_winlator_fsr4_npu.so`) |
+| `bridges/` | `app/src/main/cpp/fsr4npu_win/` | Windows x86-64 DLLs standing in for the game's DLSS / FidelityFX / FSR 2-3 / XeSS libraries |
 
 The layer, its library name and its `WINLATOR_FSR4_*` environment variables keep the upstream names so later
 NeuralScale releases merge with little work. Files changed here after the import say so in the commit that changed

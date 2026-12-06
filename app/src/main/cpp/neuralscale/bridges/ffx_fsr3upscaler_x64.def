@@ -1,0 +1,14 @@
+LIBRARY ffx_fsr3upscaler_x64.dll
+EXPORTS
+    ffxFsr3UpscalerContextCreate
+    ffxFsr3UpscalerGetSharedResourceDescriptions
+    ffxFsr3UpscalerContextDispatch
+    ffxFsr3UpscalerContextGenerateReactiveMask
+    ffxFsr3UpscalerContextDestroy
+    ffxFsr3UpscalerGetUpscaleRatioFromQualityMode
+    ffxFsr3UpscalerGetRenderResolutionFromQualityMode
+    ffxFsr3UpscalerGetJitterPhaseCount
+    ffxFsr3UpscalerGetJitterOffset
+    ffxFsr3UpscalerResourceIsNull
+    ffxFsr3UpscalerSetConstant
+    ffxFsr3UpscalerGetEffectVersion

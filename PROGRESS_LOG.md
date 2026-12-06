@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — c1f446ad installed on all 3 + DInputRumbleTest (testbuild/dinput-neuralscale)
+- APK CI 47714520849 GREEN x4 (headSha c1f446ad; skipped steps = main-only cache steps), BANNERIN-DInput 47714513146 + bannerin check 47714513165 GREEN.
+- User "install when done": FIT pubg 18:24:30, Elite pubg 18:24:36 (sha f16de9c2), Red Magic standard 18:25:08 (sha 9617959a); installed sha == staged, signer == installed; no new crash lines.
+- DInputRumbleTest (tools/rumbletest, 81d8962f): baseline on the old build 4473012c at 18:19 EST = pad listed (Generic HID Gamepad 0, 1234:5678), 0 with force feedback, as expected; Direct DInput on, BANNERIN-DInput i386 loaded into the test exe. Next: same shortcut on c1f446ad.
+
 ## 2026-12-06 — DirectInput vibration merged into the test branch (testbuild/dinput-neuralscale c1f446ad, building)
 - User 18:1x EST: "merge it, I told you to keep it all together on one branch". My mistake: the helper branch wip/dinput-ff should have been folded in when it finished; the installed 4473012c only had the groundwork (ff engine + ffrt runtime, CreateEffect still forwarded to Wine = no DInput rumble).
 - Before merging: wip/dinput-ff 28e642fe CI all green (BANNERIN-DInput 47711470967: host x2, dlls, wine, wine-arm64ec, 0 skipped steps, 52 distinct ok lines incl. FF caps, 10 effect types, return codes, Wine device with own FF keeps it, vibration off = Wine's answers, live switch to Wine = motors off; bannerin check 47711470947; artifacts 47711477996).

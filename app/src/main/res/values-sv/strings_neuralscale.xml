@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlators NPU-paket</string>
     <string name="neuralscale_runtime_not_installed">Inte installerat</string>
     <string name="neuralscale_runtime_not_supported">Stöds inte</string>
+    <string name="neuralscale_res_title">Upplösning</string>
+    <string name="neuralscale_res_output">Uppskalat till %1$s (skärmstorlek)</string>
+    <string name="neuralscale_res_modes">Spelet renderar enligt sitt DLSS / FSR / XeSS-läge: Kvalitet ~%1$s · Balanserad ~%2$s · Prestanda ~%3$s · Ultraprestanda ~%4$s</string>
 </resources>

@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlator-NPU-Paket</string>
     <string name="neuralscale_runtime_not_installed">Nicht installiert</string>
     <string name="neuralscale_runtime_not_supported">Nicht unterstützt</string>
+    <string name="neuralscale_res_title">Auflösung</string>
+    <string name="neuralscale_res_output">Hochskaliert auf %1$s (Bildschirmgröße)</string>
+    <string name="neuralscale_res_modes">Das Spiel rendert je nach DLSS-/FSR-/XeSS-Modus: Qualität ~%1$s · Ausgewogen ~%2$s · Leistung ~%3$s · Ultra-Leistung ~%4$s</string>
 </resources>

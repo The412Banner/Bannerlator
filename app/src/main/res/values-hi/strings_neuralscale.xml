@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlator NPU पैक</string>
     <string name="neuralscale_runtime_not_installed">इंस्टॉल नहीं</string>
     <string name="neuralscale_runtime_not_supported">समर्थित नहीं</string>
+    <string name="neuralscale_res_title">रिज़ॉल्यूशन</string>
+    <string name="neuralscale_res_output">%1$s तक अपस्केल (स्क्रीन आकार)</string>
+    <string name="neuralscale_res_modes">गेम अपने DLSS / FSR / XeSS मोड के अनुसार रेंडर करता है: क्वालिटी ~%1$s · बैलेंस्ड ~%2$s · परफ़ॉर्मेंस ~%3$s · अल्ट्रा परफ़ॉर्मेंस ~%4$s</string>
 </resources>

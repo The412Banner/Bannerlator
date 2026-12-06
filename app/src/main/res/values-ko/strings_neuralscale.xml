@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlator NPU 팩</string>
     <string name="neuralscale_runtime_not_installed">설치되지 않음</string>
     <string name="neuralscale_runtime_not_supported">지원되지 않음</string>
+    <string name="neuralscale_res_title">해상도</string>
+    <string name="neuralscale_res_output">%1$s(화면 크기)로 업스케일</string>
+    <string name="neuralscale_res_modes">게임은 DLSS / FSR / XeSS 모드에 따라 렌더링합니다: 품질 ~%1$s · 균형 ~%2$s · 성능 ~%3$s · 울트라 성능 ~%4$s</string>
 </resources>

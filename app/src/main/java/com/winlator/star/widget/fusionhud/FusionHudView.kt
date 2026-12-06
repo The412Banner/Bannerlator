@@ -14,6 +14,7 @@ import com.winlator.star.container.Container
 import com.winlator.star.core.KeyValueSet
 import com.winlator.star.core.neuralscale.NeuralScaleLive
 import com.winlator.star.core.neuralscale.NeuralScaleStatus
+import com.winlator.star.ui.neuralscale.NeuralScaleUi
 import com.winlator.star.ui.theme.AppThemeState
 import com.winlator.star.widget.FpsCounter
 import com.winlator.star.widget.HudLockController
@@ -418,7 +419,7 @@ class FusionHudView(
     private fun hdrText(): String = hdrLine(1f).joinToString("") { it.text }
 
     // ---- NeuralScale upscaler (one line of its own; nothing when the session runs without it) ----
-    /** "FSR 4.1 Lite (NPU)  1.2ms GPU  0.8ms NPU", "… (GPU)  2.1ms GPU  GPU fallback", "… idle". */
+    /** "FSR 4.1 Lite (NPU)  960×540→1920×1080  1.2ms GPU  0.8ms NPU" (compact: "540p→1080p"), "… GPU fallback", "… idle". */
     private fun upscalerValue(px: Float, compact: Boolean = false): List<Span> {
         val st = upscaler ?: return emptyList()
         val out = ArrayList<Span>()
@@ -428,6 +429,7 @@ class FusionHudView(
             out += Span(sep + "idle", colDim, px)
             return out
         }
+        upscalerSizes(st, compact)?.let { out += Span(sep + it, colValue, px) }
         st.gpuMs?.let { out += Span(sep + fmt1(it), colValue, px); out += Span("ms GPU", colDim, px) }
         st.npuMs?.let { out += Span(sep + fmt1(it), colValue, px); out += Span("ms NPU", colDim, px) }
         if (st.gpuFallback) out += Span(sep + (if (compact) "fallback" else "GPU fallback"), colBat, px)
@@ -436,9 +438,15 @@ class FusionHudView(
     private fun upscalerSub(): String? {
         val st = upscaler ?: return null
         if (!st.active) return "idle"
-        val parts = listOfNotNull(st.gpuMs?.let { "${fmt1(it)}ms GPU" }, st.npuMs?.let { "${fmt1(it)}ms NPU" },
-            if (st.gpuFallback) "GPU fallback" else null)
+        val parts = listOfNotNull(upscalerSizes(st, compact = false), st.gpuMs?.let { "${fmt1(it)}ms GPU" },
+            st.npuMs?.let { "${fmt1(it)}ms NPU" }, if (st.gpuFallback) "GPU fallback" else null)
         return parts.joinToString(" · ").ifEmpty { null }
+    }
+    /** The size the game renders at and the size it is upscaled to: "960×540→1920×1080", compact "540p→1080p"; null when unknown. */
+    private fun upscalerSizes(st: NeuralScaleStatus, compact: Boolean): String? {
+        val r = st.renderSize?.takeIf { it.isNotEmpty() } ?: return null
+        val o = st.outputSize?.takeIf { it.isNotEmpty() } ?: return null
+        return NeuralScaleUi.sizeLabel(r, heightOnly = compact) + "→" + NeuralScaleUi.sizeLabel(o, heightOnly = compact)
     }
 
     // ---- GPU model (with the Wayland GPU-name spoof) ----

@@ -5477,6 +5477,7 @@ private fun ShortcutNeuralScaleSection(dp: SettingsDpad, ns: NsDialogState, shor
                 ns.touched = true
                 ns.settings = com.winlator.star.core.neuralscale.NeuralScale.containerSettings(shortcut.container)
             },
+            screenSize = remember(shortcut) { shortcut.getExtra("screenSize", shortcut.container.getScreenSize()) },
         )
     }
 }

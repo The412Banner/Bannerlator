@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Gói NPU của Bannerlator</string>
     <string name="neuralscale_runtime_not_installed">Chưa cài đặt</string>
     <string name="neuralscale_runtime_not_supported">Không hỗ trợ</string>
+    <string name="neuralscale_res_title">Độ phân giải</string>
+    <string name="neuralscale_res_output">Nâng lên %1$s (kích thước màn hình)</string>
+    <string name="neuralscale_res_modes">Trò chơi kết xuất theo chế độ DLSS / FSR / XeSS của nó: Chất lượng ~%1$s · Cân bằng ~%2$s · Hiệu năng ~%3$s · Hiệu năng cực cao ~%4$s</string>
 </resources>

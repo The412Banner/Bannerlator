@@ -1325,6 +1325,8 @@ private fun TopLevelFields(
                     onChange = { viewModel.neuralScale = it },
                     kit = nsKit,
                     text = remember(context) { com.winlator.star.ui.neuralscale.NsText.of(context) },
+                    screenSize = if (viewModel.selectedScreenSize.equals("custom", ignoreCase = true))
+                        "${viewModel.customWidth.trim()}x${viewModel.customHeight.trim()}" else viewModel.selectedScreenSize,
                 )
             }
         }

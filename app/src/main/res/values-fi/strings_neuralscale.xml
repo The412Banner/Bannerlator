@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlatorin NPU-paketti</string>
     <string name="neuralscale_runtime_not_installed">Ei asennettu</string>
     <string name="neuralscale_runtime_not_supported">Ei tuettu</string>
+    <string name="neuralscale_res_title">Resoluutio</string>
+    <string name="neuralscale_res_output">Skaalattu kokoon %1$s (näytön koko)</string>
+    <string name="neuralscale_res_modes">Peli renderöi DLSS / FSR / XeSS -tilansa mukaan: Laatu ~%1$s · Tasapainoinen ~%2$s · Suorituskyky ~%3$s · Ultrasuorituskyky ~%4$s</string>
 </resources>

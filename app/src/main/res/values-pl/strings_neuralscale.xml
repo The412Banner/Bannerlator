@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Pakiet NPU Bannerlatora</string>
     <string name="neuralscale_runtime_not_installed">Nie zainstalowano</string>
     <string name="neuralscale_runtime_not_supported">Nieobsługiwane</string>
+    <string name="neuralscale_res_title">Rozdzielczość</string>
+    <string name="neuralscale_res_output">Skalowanie do %1$s (rozmiar ekranu)</string>
+    <string name="neuralscale_res_modes">Gra renderuje zgodnie z trybem DLSS / FSR / XeSS: Jakość ~%1$s · Zrównoważony ~%2$s · Wydajność ~%3$s · Ultrawydajność ~%4$s</string>
 </resources>

@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlator NPU-csomag</string>
     <string name="neuralscale_runtime_not_installed">Nincs telepítve</string>
     <string name="neuralscale_runtime_not_supported">Nem támogatott</string>
+    <string name="neuralscale_res_title">Felbontás</string>
+    <string name="neuralscale_res_output">Felskálázva erre: %1$s (képernyőméret)</string>
+    <string name="neuralscale_res_modes">A játék a DLSS / FSR / XeSS módja szerint renderel: Minőség ~%1$s · Kiegyensúlyozott ~%2$s · Teljesítmény ~%3$s · Ultra teljesítmény ~%4$s</string>
 </resources>

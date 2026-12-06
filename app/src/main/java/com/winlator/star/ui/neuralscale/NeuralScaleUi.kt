@@ -117,12 +117,46 @@ object NeuralScaleUi {
         fun ms(v: Float) = String.format(Locale.getDefault(), "%.1f", v)
         val parts = buildList {
             if (st.engineLabel.isNotEmpty()) add(st.engineLabel)
-            if (!st.renderSize.isNullOrEmpty() && !st.outputSize.isNullOrEmpty()) add("${st.renderSize} → ${st.outputSize}")
+            if (!st.renderSize.isNullOrEmpty() && !st.outputSize.isNullOrEmpty()) add("${sizeLabel(st.renderSize)} → ${sizeLabel(st.outputSize)}")
             st.gpuMs?.let { add(text(R.string.neuralscale_status_gpu_ms, ms(it))) }
             st.npuMs?.let { add(text(R.string.neuralscale_status_npu_ms, ms(it))) }
             if (st.gpuFallback) add(text(R.string.neuralscale_status_gpu_fallback))
         }
         return parts.joinToString(" · ").ifEmpty { text(R.string.neuralscale_status_idle) }
+    }
+
+    /** Render scale of the usual DLSS / FSR / XeSS quality modes: Quality, Balanced, Performance, Ultra performance. */
+    private val MODE_SCALES = floatArrayOf(1.5f, 1.7f, 2f, 3f)
+
+    /** "1920x1080", "1920x1080 (16:9)" or "1920×1080" to its width and height; null when it holds no size. */
+    fun parseSize(value: String?): Pair<Int, Int>? {
+        val m = Regex("""(\d{2,5})\s*[x×]\s*(\d{2,5})""").find(value ?: return null) ?: return null
+        val w = m.groupValues[1].toInt()
+        val h = m.groupValues[2].toInt()
+        return if (w > 0 && h > 0) w to h else null
+    }
+
+    fun sizeLabel(w: Int, h: Int) = "$w×$h"
+
+    /** A status-file size ("960x540") as shown: "960×540"; [heightOnly] gives "540p". */
+    fun sizeLabel(value: String, heightOnly: Boolean = false): String {
+        val (w, h) = parseSize(value) ?: return value
+        return if (heightOnly) "${h}p" else sizeLabel(w, h)
+    }
+
+    private fun even(v: Float): Int = (Math.round(v / 2f) * 2).coerceAtLeast(2)
+
+    /**
+     * What a settings screen says about sizes: the upscaler's output (the [screen] size) and about the size a game draws at
+     * in each DLSS / FSR / XeSS quality mode, which the game picks itself. Empty when [screen] holds no size.
+     */
+    fun resolutionLines(screen: String?, text: NsText): List<String> {
+        val (w, h) = parseSize(screen) ?: return emptyList()
+        val modes = MODE_SCALES.map { s -> sizeLabel(even(w / s), even(h / s)) }
+        return listOf(
+            text(R.string.neuralscale_res_output, sizeLabel(w, h)),
+            text(R.string.neuralscale_res_modes, modes[0], modes[1], modes[2], modes[3]),
+        )
     }
 }
 

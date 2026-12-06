@@ -2924,4 +2924,7 @@ trying for speed, <b>notemplates</b> if you get driver crashes.
     <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
     <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
     <string name="neuralscale_status_gpu_fallback">GPU fallback</string>
+    <string name="neuralscale_res_title">Resolution</string>
+    <string name="neuralscale_res_output">Upscaled to %1$s (screen size)</string>
+    <string name="neuralscale_res_modes">Game renders at, by its DLSS / FSR / XeSS mode: Quality ~%1$s · Balanced ~%2$s · Performance ~%3$s · Ultra performance ~%4$s</string>
 </resources>

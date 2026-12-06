@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlator NPU-pakket</string>
     <string name="neuralscale_runtime_not_installed">Niet geïnstalleerd</string>
     <string name="neuralscale_runtime_not_supported">Niet ondersteund</string>
+    <string name="neuralscale_res_title">Resolutie</string>
+    <string name="neuralscale_res_output">Opgeschaald naar %1$s (schermgrootte)</string>
+    <string name="neuralscale_res_modes">Het spel rendert volgens zijn DLSS / FSR / XeSS-modus: Kwaliteit ~%1$s · Gebalanceerd ~%2$s · Prestaties ~%3$s · Ultraprestaties ~%4$s</string>
 </resources>

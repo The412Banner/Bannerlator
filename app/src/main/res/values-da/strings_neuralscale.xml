@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlators NPU-pakke</string>
     <string name="neuralscale_runtime_not_installed">Ikke installeret</string>
     <string name="neuralscale_runtime_not_supported">Understøttes ikke</string>
+    <string name="neuralscale_res_title">Opløsning</string>
+    <string name="neuralscale_res_output">Opskaleret til %1$s (skærmstørrelse)</string>
+    <string name="neuralscale_res_modes">Spillet renderer efter sin DLSS / FSR / XeSS-tilstand: Kvalitet ~%1$s · Balanceret ~%2$s · Ydelse ~%3$s · Ultra ydelse ~%4$s</string>
 </resources>

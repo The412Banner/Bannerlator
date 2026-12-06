@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">حزمة NPU من Bannerlator</string>
     <string name="neuralscale_runtime_not_installed">غير مثبّت</string>
     <string name="neuralscale_runtime_not_supported">غير مدعوم</string>
+    <string name="neuralscale_res_title">الدقة</string>
+    <string name="neuralscale_res_output">يُكبَّر إلى %1$s (حجم الشاشة)</string>
+    <string name="neuralscale_res_modes">تعرض اللعبة حسب وضع DLSS / FSR / XeSS فيها: الجودة ~%1$s · متوازن ~%2$s · الأداء ~%3$s · أداء فائق ~%4$s</string>
 </resources>

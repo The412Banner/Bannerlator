@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Balíček NPU Bannerlatoru</string>
     <string name="neuralscale_runtime_not_installed">Nenainstalováno</string>
     <string name="neuralscale_runtime_not_supported">Nepodporováno</string>
+    <string name="neuralscale_res_title">Rozlišení</string>
+    <string name="neuralscale_res_output">Zvětšeno na %1$s (velikost obrazovky)</string>
+    <string name="neuralscale_res_modes">Hra vykresluje podle svého režimu DLSS / FSR / XeSS: Kvalita ~%1$s · Vyvážený ~%2$s · Výkon ~%3$s · Ultra výkon ~%4$s</string>
 </resources>

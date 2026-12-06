@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Пакет NPU на Bannerlator</string>
     <string name="neuralscale_runtime_not_installed">Не е инсталиран</string>
     <string name="neuralscale_runtime_not_supported">Не се поддържа</string>
+    <string name="neuralscale_res_title">Резолюция</string>
+    <string name="neuralscale_res_output">Мащабира се до %1$s (размер на екрана)</string>
+    <string name="neuralscale_res_modes">Играта рендерира според своя режим DLSS / FSR / XeSS: Качество ~%1$s · Баланс ~%2$s · Производителност ~%3$s · Ултра производителност ~%4$s</string>
 </resources>

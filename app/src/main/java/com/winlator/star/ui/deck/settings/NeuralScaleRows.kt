@@ -34,6 +34,7 @@ internal object NeuralScaleRows {
     /** The section's page items: the NPU pack download and "Use container settings". */
     const val EXTRA_DOWNLOAD = "ns-download"
     const val EXTRA_USE_CONTAINER = "ns-use-container"
+    const val EXTRA_SIZES = "ns-sizes"
 
     private val t = NsText.LAB
 
@@ -129,8 +130,9 @@ internal object NeuralScaleRows {
 }
 
 /**
- * The upscaler rows' extras on the Graphics page: the NPU pack download while the device needs it, and on a game's page
- * "Use container settings" while the game has values of its own (it resets every upscaler row in the draft; Save keeps it).
+ * The upscaler rows' extras on the Graphics page: the output size and the render sizes of the games' quality modes (from the
+ * draft's Game resolution), the NPU pack download while the device needs it, and on a game's page "Use container settings"
+ * while the game has values of its own (it resets every upscaler row in the draft; Save keeps it).
  */
 internal class DeckNeuralScaleSection(
     val env: SettingsEnv,
@@ -154,6 +156,12 @@ internal class DeckNeuralScaleSection(
         val on = access.value(NeuralScaleRows.ID_ENABLED) == "1"
         val lines = mutableListOf<@Composable () -> Unit>()
         val keys = mutableListOf<String>()
+        val sizes = if (on) NeuralScaleUi.resolutionLines(access.value("display.resolution"), t) else emptyList()
+        if (sizes.size == 2) {
+            keys += NeuralScaleRows.EXTRA_SIZES
+            val line: @Composable () -> Unit = { DeckLine(label = sizes[0], hint = sizes[1]) }
+            lines += line
+        }
         if (on && NeuralScaleUi.downloadShown(NeuralScaleSettings(enabled = true), allowDownload = true)) {
             keys += NeuralScaleRows.EXTRA_DOWNLOAD
             val line: @Composable () -> Unit = {

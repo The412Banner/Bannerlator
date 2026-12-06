@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Πακέτο NPU του Bannerlator</string>
     <string name="neuralscale_runtime_not_installed">Δεν έχει εγκατασταθεί</string>
     <string name="neuralscale_runtime_not_supported">Δεν υποστηρίζεται</string>
+    <string name="neuralscale_res_title">Ανάλυση</string>
+    <string name="neuralscale_res_output">Κλιμάκωση σε %1$s (μέγεθος οθόνης)</string>
+    <string name="neuralscale_res_modes">Το παιχνίδι αποδίδει ανάλογα με τη λειτουργία DLSS / FSR / XeSS: Ποιότητα ~%1$s · Ισορροπία ~%2$s · Απόδοση ~%3$s · Υπέρτατη απόδοση ~%4$s</string>
 </resources>

@@ -61,7 +61,8 @@ class NsOverride(val overridden: Boolean, val onUseContainer: () -> Unit)
 /**
  * The block. [onChange] gets every edit (a slider only when let go if [commitOnFinish]). [override] is set for a game's
  * settings, null for a container or the running game. [allowDownload] offers the NPU pack download (not in game).
- * [status] is a line about the running upscaler, null for none.
+ * [status] is a line about the running upscaler, null for none. [screenSize] ("1920x1080") adds the output size and the
+ * render sizes of the games' quality modes (the settings screens; the running game shows its real sizes in [status]).
  */
 @Composable
 fun NeuralScaleBlock(
@@ -73,6 +74,7 @@ fun NeuralScaleBlock(
     allowDownload: Boolean = true,
     commitOnFinish: Boolean = false,
     status: String? = null,
+    screenSize: String? = null,
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { NeuralScaleNpuState.ensure(context) }
@@ -139,6 +141,11 @@ fun NeuralScaleBlock(
     kit.Gap()
     kit.Toggle(NeuralScaleUi.ID_GPU_SPOOF, text(R.string.neuralscale_gpu_spoof), settings.gpuSpoof, true, null) {
         onChange(current.copy(gpuSpoof = it))
+    }
+    val sizes = NeuralScaleUi.resolutionLines(screenSize, text)
+    if (sizes.isNotEmpty()) {
+        kit.Gap()
+        sizes.forEach { kit.Line(it) }
     }
     if (status != null) {
         kit.Gap()

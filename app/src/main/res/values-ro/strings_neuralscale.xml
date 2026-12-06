@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Pachet NPU Bannerlator</string>
     <string name="neuralscale_runtime_not_installed">Neinstalat</string>
     <string name="neuralscale_runtime_not_supported">Neacceptat</string>
+    <string name="neuralscale_res_title">Rezoluție</string>
+    <string name="neuralscale_res_output">Scalat la %1$s (dimensiunea ecranului)</string>
+    <string name="neuralscale_res_modes">Jocul randează după modul său DLSS / FSR / XeSS: Calitate ~%1$s · Echilibrat ~%2$s · Performanță ~%3$s · Ultra performanță ~%4$s</string>
 </resources>

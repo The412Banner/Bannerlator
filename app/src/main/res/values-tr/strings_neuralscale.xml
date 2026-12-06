@@ -50,4 +50,7 @@
     <string name="neuralscale_runtime_pack">Bannerlator NPU paketi</string>
     <string name="neuralscale_runtime_not_installed">Yüklü değil</string>
     <string name="neuralscale_runtime_not_supported">Desteklenmiyor</string>
+    <string name="neuralscale_res_title">Çözünürlük</string>
+    <string name="neuralscale_res_output">%1$s boyutuna ölçeklendi (ekran boyutu)</string>
+    <string name="neuralscale_res_modes">Oyun kendi DLSS / FSR / XeSS moduna göre işler: Kalite ~%1$s · Dengeli ~%2$s · Performans ~%3$s · Ultra performans ~%4$s</string>
 </resources>

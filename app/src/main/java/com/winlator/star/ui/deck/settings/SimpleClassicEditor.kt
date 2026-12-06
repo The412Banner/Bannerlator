@@ -170,12 +170,13 @@ private fun graphicsItems(game: Boolean): List<CItem> = listOf(
     ),
     CRow("graphics.sfColours", L("Correct SurfaceFlinger colours")),
     CRow("display.renderScale", L("Render scale (supersampling)")),
-    // The in-game upscaler on a page of its own: its rows, then the NPU pack download and "Use container settings" (each
-    // only while it applies).
+    // The in-game upscaler on a page of its own: its rows, then its sizes, the NPU pack download and "Use container
+    // settings" (each only while it applies).
     CPage(
         com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_title),
         listOf(
             CMatch(pre(NeuralScaleRows.PREFIX)),
+            CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_res_title), { it == NeuralScaleRows.EXTRA_SIZES }),
             CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_npu_download), { it == NeuralScaleRows.EXTRA_DOWNLOAD }),
             CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_use_container), { it == NeuralScaleRows.EXTRA_USE_CONTAINER }),
         ),

@@ -1,6 +1,8 @@
 # Star-Compose — Progress Log
 
-## 2026-12-06 — Combined test build: Direct DInput + NeuralScale (testbuild/dinput-neuralscale, CI green, STAGED, NOT installed, NOT device-tested)
+## 2026-12-06 — Combined test build: Direct DInput + NeuralScale (testbuild/dinput-neuralscale, CI green, INSTALLED Elite + FIT + Red Magic, NOT device-tested)
+- USER DECISION (~14:2x EST): install on all 3, and "upscale work and d input work will all continue in this merged branch to keep them together" -> NeuralScale + Direct DInput commits go on testbuild/dinput-neuralscale from now on.
+- INSTALLED (no game running on any device, checked first): Elite pubg 14:15:45 EST (installed sha acd174ff == staged), Pocket FIT pubg 14:16:30 EST (copied over ssh, sha acd174ff host == FIT, installed == staged), Red Magic standard 14:16:51 EST (adb push to Download, sha be12c545, streamed install, installed == staged). Crash buffer 0 on all 3. Apps not opened. Rollback = Bannerlator-ns-res-272d705f-<flavor>.apk in each device's Download.
 - Why: user asked for one APK with both features so installing one test build stops replacing the other. Test branch only, not for main.
 - Built: merge --no-ff of feat/direct-dinput c761fd70 into wip/ns-res-display 272d705f = 06d44255. Conflicts: _build.yml (both build steps kept), this log (both entries). Both features append to WINEDLLOVERRIDES (dinput,dinput8 vs the upscaler bridges); no shared dll. Lab strings 3600 in all 32 languages.
 - CI: build-artifacts run 47688590015, headSha 06d44255, 4/4 green. Logs: NeuralScale pack neuralscale-v6-6d102e33-2 (sha 9e727009) and BANNERIN-DInput 1.0.0+e95d1905f283 (6 dlls) both built; BUILD SUCCESSFUL; Rust tests 329/329.

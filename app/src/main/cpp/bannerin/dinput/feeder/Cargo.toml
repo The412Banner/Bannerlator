@@ -1,0 +1,22 @@
+# Test helper for BANNERIN-DInput (CI only, never shipped): publishes scripted pad states into real
+# slot files with the app's own writer engine (bannerin-core), one step per request from
+# dinput_test.exe. Standalone, like ../../xinput/feeder: not a member of the parent workspace.
+[package]
+name = "bannerin-dinput-feeder"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[[bin]]
+name = "bannerin-dinput-feeder"
+path = "src/main.rs"
+
+[dependencies]
+bannerin-core = { path = "../../core" }
+
+[workspace]
+
+[profile.release]
+debug-assertions = true
+overflow-checks = false

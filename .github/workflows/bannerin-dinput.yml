@@ -1,0 +1,186 @@
+name: BANNERIN-DInput
+
+# The replacement DirectInput DLLs (app/src/main/cpp/bannerin/dinput, Rust):
+#   dlls  build dinput8.dll / dinput.dll for x86_64, i386 and ARM64X (ARM64 + ARM64EC in one image)
+#         with the pinned bylaws/llvm-mingw, check every DLL's export table (names + ordinals = Wine's
+#         builtins, both views of the ARM64X image), imports, machine type, CHPE metadata and ARM64X
+#         relocations; build the Wine test program and the stand-in for Wine's DirectInput
+#   host  the Rust unit tests (Wine's scaling, SDL's axis math, data formats, the queue, the engine)
+#         and the slot reader against the app's real writer engine, on Linux x86_64 AND aarch64
+#   wine  end to end under Wine on x86_64 (x86_64 DLLs, i386 DLLs under WoW64): the pad wrapped and
+#         answered from the slot file the feeder publishes (every value checked against an independent
+#         C model), buffered data, taps between polls, the live switch to Wine's path, properties, event
+#         notification, COM, EnumDevicesBySemantics, DirectInput 3-7; and this Wine's real builtin
+#         DirectInput behind the DLLs under the names the app gives it; plus wine-check: our exports
+#         cover Wine's, and every Wine module importing from a DirectInput DLL resolves against ours
+#   wine-arm64ec  the same on an aarch64 runner under Hangover (Wine arm64ec + FEX, the app's layout):
+#         the ARM64X image's native view, its EC view in an x64 process under FEX, i386 under WoW64 FEX
+# The APK build (_build.yml) runs the same build.sh dlls before Gradle.
+on:
+  push:
+    paths:
+      - 'app/src/main/cpp/bannerin/dinput/**'
+      - 'app/src/main/cpp/bannerin/core/**'
+      - 'app/src/main/cpp/bannerin/xinput/build.sh'
+      - 'app/src/main/cpp/bannerin/xinput/src/notls.c'
+      - '.github/workflows/bannerin-dinput.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  RUST_TOOLCHAIN: '1.99.1'
+
+jobs:
+  dlls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Rust
+      run: |
+        rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+        rustup default "$RUST_TOOLCHAIN"
+        rustup target add x86_64-pc-windows-gnullvm i686-pc-windows-gnullvm aarch64-pc-windows-gnullvm arm64ec-pc-windows-msvc
+        rustc -V
+
+    - name: Cache llvm-mingw
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/llvm-mingw-bylaws-20250920
+        key: llvm-mingw-bylaws-20250920-ubuntu-22.04-x86_64
+
+    - name: Build the DLLs (x86_64, i386, ARM64X) and check them
+      run: app/src/main/cpp/bannerin/dinput/build.sh dlls out/dlls
+
+    - name: Build the Wine test program and the stand-in (x86_64, i386, aarch64)
+      run: app/src/main/cpp/bannerin/dinput/build.sh tests out/tests
+
+    - uses: actions/upload-artifact@v4
+      with:
+        name: bannerin-dinput
+        path: out/
+        if-no-files-found: error
+        retention-days: 14
+
+  host:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Rust
+      run: |
+        if ! command -v rustup >/dev/null; then
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$RUST_TOOLCHAIN"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+        else
+          rustup toolchain install "$RUST_TOOLCHAIN" --profile minimal
+          rustup default "$RUST_TOOLCHAIN"
+        fi
+
+    - name: Unit tests + reader vs the app's writer engine
+      run: app/src/main/cpp/bannerin/dinput/build.sh host
+
+  wine:
+    needs: dlls
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: bannerin-dinput
+        path: out
+
+    - name: Install Wine (64-bit + 32-bit)
+      run: |
+        set -euo pipefail
+        sudo dpkg --add-architecture i386
+        sudo apt-get update -qq
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends wine wine64 wine32:i386 >/dev/null
+        wine --version
+
+    - name: Build the feeder
+      run: (cd app/src/main/cpp/bannerin/dinput/feeder && cargo build --release) && cp app/src/main/cpp/bannerin/dinput/feeder/target/release/bannerin-dinput-feeder out/
+
+    - name: Cache llvm-mingw
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/llvm-mingw-bylaws-20250920
+        key: llvm-mingw-bylaws-20250920-ubuntu-22.04-x86_64
+
+    - name: Our exports cover Wine's (x86_64 + i386 builtins), Wine modules' DirectInput imports resolve
+      run: app/src/main/cpp/bannerin/dinput/build.sh wine-check out/dlls /usr/lib /usr/lib64 /opt
+
+    - name: End to end under Wine
+      run: bash app/src/main/cpp/bannerin/dinput/test/run_wine.sh out/dlls out/tests out/bannerin-dinput-feeder
+
+  wine-arm64ec:
+    needs: dlls
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 50
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: actions/download-artifact@v4
+      with:
+        name: bannerin-dinput
+        path: out
+
+    # Hangover: Wine built for ARM64 + ARM64EC with FEX as the x86 emulator, the same layout as the
+    # app's arm64ec Proton layers (as in bannerin-xinput.yml).
+    - name: Install Hangover 11.16 (Wine arm64ec + FEX)
+      run: |
+        set -euo pipefail
+        V=11.16
+        curl -fsSL --retry 5 --retry-delay 5 -o /tmp/hangover.tar \
+          "https://github.com/AndreRH/hangover/releases/download/hangover-$V/hangover_${V}_ubuntu2404_noble_arm64.tar"
+        echo "94611dad2b23978d35825a018c81b3947caaec174aa04c052849d37bc6a39e72  /tmp/hangover.tar" | sha256sum -c -
+        mkdir -p /tmp/hangover
+        tar -xf /tmp/hangover.tar -C /tmp/hangover
+        sudo apt-get update -qq
+        debs="$(ls /tmp/hangover/*.deb | grep -E 'hangover-(wine|libarm64ecfex|libwow64fex)_' || true)"
+        [ -n "$debs" ] || debs="$(ls /tmp/hangover/*.deb)"
+        # shellcheck disable=SC2086
+        if ! sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $debs >/tmp/apt.log 2>&1; then
+          grep -E 'Depends|Conflicts|Breaks|but|E:' /tmp/apt.log | head -40
+          deps="$(for d in $debs; do dpkg-deb -f "$d" Depends; done | tr ',' '\n' | sed 's/([^)]*)//g; s/|.*//; s/ //g' | grep -v '^hangover' | sort -u)"
+          for p in $deps; do sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$p" >/dev/null 2>&1 || echo "    could not install $p"; done
+          # shellcheck disable=SC2086
+          sudo dpkg -i --force-depends $debs >/dev/null
+        fi
+        wine --version
+
+    - name: Rust
+      run: |
+        if ! command -v cargo >/dev/null; then
+          curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain "$RUST_TOOLCHAIN"
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+        fi
+
+    - name: Build the feeder
+      run: (cd app/src/main/cpp/bannerin/dinput/feeder && cargo build --release) && cp app/src/main/cpp/bannerin/dinput/feeder/target/release/bannerin-dinput-feeder out/
+
+    - name: Cache llvm-mingw (aarch64 host)
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/llvm-mingw-bylaws-20250920-aarch64
+        key: llvm-mingw-bylaws-20250920-ubuntu-22.04-aarch64
+
+    - name: Our exports cover Wine's (ARM64X builtins, both views; i386), Wine modules' DirectInput imports resolve
+      run: app/src/main/cpp/bannerin/dinput/build.sh wine-check out/dlls /usr/lib /usr/lib64 /usr/local/lib /opt
+
+    - name: End to end under Wine arm64ec (ARM64X native view, ARM64X EC view under FEX, i386 under WoW64 FEX)
+      env:
+        CASES: arm64x:aarch64 arm64x:x86_64 i386:i386
+        HODLL64: libarm64ecfex.dll
+        HODLL: libwow64fex.dll
+      run: bash app/src/main/cpp/bannerin/dinput/test/run_wine.sh out/dlls out/tests out/bannerin-dinput-feeder

@@ -285,7 +285,7 @@ tests() {
     [ "$arch" = i386 ] && flags="$flags -msse2 -mfpmath=sse"
     mkdir -p "$out/$arch"
     # shellcheck disable=SC2086
-    "$cc" $flags -o "$out/$arch/dinput_test.exe" "$HERE/test/dinput_test.c" -ldxguid -lole32 -luuid
+    "$cc" $flags -o "$out/$arch/dinput_test.exe" "$HERE/test/dinput_test.c" -luuid
     for name in dinput dinput8; do
       local d="DINPUT_MOCK_V8=1"; [ "$name" = dinput ] && d="DINPUT_MOCK_V8=0"
       local mdef="$tmp/mock-$name-$arch.def"
@@ -298,7 +298,7 @@ tests() {
       fi
       local kill=""; [ "$arch" = i386 ] && kill="-Wl,--kill-at"
       # shellcheck disable=SC2086
-      "$cc" $flags -D$d -shared $kill -o "$out/$arch/bannerin_wine_$name.dll" "$HERE/test/mock_dinput.c" "$mdef" -lkernel32
+      "$cc" $flags -D$d -shared $kill -o "$out/$arch/bannerin_wine_$name.dll" "$HERE/test/mock_dinput.c" "$mdef" -luuid -lkernel32
     done
     say "$arch: dinput_test.exe + mock bannerin_wine_dinput8.dll / bannerin_wine_dinput.dll"
   done

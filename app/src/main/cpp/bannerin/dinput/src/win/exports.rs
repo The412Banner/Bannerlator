@@ -78,75 +78,47 @@ pub unsafe extern "system" fn DllMain(module: HMODULE, reason: u32, reserved: *m
     1
 }
 
-/// Wrap what Wine's create returned; hand out the interface the caller asked for.
-unsafe fn hand_out(tmp: P, flavor: Flavor, version: u32, riid: *const Guid, out: *mut P, hr: HResult) -> HResult {
-    match dinput::wrap(tmp, flavor, version) {
-        Some(ours) => {
-            let q = (vt::<UnknownVtbl>(ours).QueryInterface)(ours, riid, out);
-            release(ours);
-            if q < 0 {
-                // cannot happen for the IIDs Wine accepted; keep Wine's object then
-                *out = tmp;
-                return hr;
-            }
-            release(tmp);
-            hr
-        }
-        None => {
-            *out = tmp;
-            hr
-        }
+/// Wine's create wrote its object to *out (and set *out the way it does on failure, untouched by
+/// us): wrap it in place and hand out the interface the caller asked for.
+unsafe fn wrap_out(flavor: Flavor, version: u32, riid: *const Guid, out: *mut P, hr: HResult) -> HResult {
+    if hr < 0 || out.is_null() || (*out).is_null() {
+        return hr;
     }
+    let wine = *out;
+    if let Some(ours) = dinput::wrap(wine, flavor, version) {
+        let mut mine: P = core::ptr::null_mut();
+        let q = (vt::<UnknownVtbl>(ours).QueryInterface)(ours, riid, &mut mine);
+        release(ours);
+        if q >= 0 && !mine.is_null() {
+            release(wine);
+            *out = mine;
+        }
+        // else (cannot happen for an IID Wine accepted): Wine's own object stays
+    }
+    hr
 }
 
 #[no_mangle]
 pub unsafe extern "system" fn DirectInput8Create(hinst: P, version: u32, riid: *const Guid, out: *mut P, outer: P) -> HResult {
-    if out.is_null() {
-        return E_POINTER;
-    }
-    let Some(r) = real::get(Flavor::D8) else {
-        *out = core::ptr::null_mut();
-        return DIERR_GENERIC;
-    };
-    if r.create == 0 {
-        *out = core::ptr::null_mut();
-        return DIERR_GENERIC;
-    }
-    let create: DirectInput8CreateFn = core::mem::transmute(r.create);
-    let mut tmp: P = core::ptr::null_mut();
-    let hr = create(hinst, version, riid, &mut tmp, outer);
-    if hr < 0 || tmp.is_null() {
-        *out = tmp;
-        return hr;
-    }
-    hand_out(tmp, Flavor::D8, version, riid, out, hr)
-}
-
-#[no_mangle]
-pub unsafe extern "system" fn DirectInputCreateEx(hinst: P, version: u32, riid: *const Guid, out: *mut P, outer: P) -> HResult {
-    let Some(r) = real::get(Flavor::D7) else {
+    let Some(r) = real::get(Flavor::D8).filter(|r| r.create != 0) else {
         if !out.is_null() {
             *out = core::ptr::null_mut();
         }
         return DIERR_GENERIC;
     };
-    if r.create == 0 {
+    let create: DirectInput8CreateFn = core::mem::transmute(r.create);
+    let hr = create(hinst, version, riid, out, outer);
+    wrap_out(Flavor::D8, version, riid, out, hr)
+}
+
+#[no_mangle]
+pub unsafe extern "system" fn DirectInputCreateEx(hinst: P, version: u32, riid: *const Guid, out: *mut P, outer: P) -> HResult {
+    let Some(r) = real::get(Flavor::D7).filter(|r| r.create != 0) else {
         return DIERR_GENERIC;
-    }
+    };
     let create: DirectInputCreateExFn = core::mem::transmute(r.create);
-    let mut tmp: P = core::ptr::null_mut();
-    let hr = create(hinst, version, riid, &mut tmp, outer);
-    if out.is_null() {
-        if !tmp.is_null() {
-            release(tmp);
-        }
-        return hr;
-    }
-    if hr < 0 || tmp.is_null() {
-        *out = tmp;
-        return hr;
-    }
-    hand_out(tmp, Flavor::D7, version, riid, out, hr)
+    let hr = create(hinst, version, riid, out, outer);
+    wrap_out(Flavor::D7, version, riid, out, hr)
 }
 
 #[no_mangle]
@@ -205,12 +177,8 @@ unsafe extern "system" fn cf_create(this: P, outer: P, iid: *const Guid, out: *m
     if !outer.is_null() {
         return CLASS_E_NOAGGREGATION;
     }
-    let mut unk: P = core::ptr::null_mut();
-    let hr = (vt::<ClassFactoryVtbl>(f.real).CreateInstance)(f.real, core::ptr::null_mut(), &IID_IUNKNOWN, &mut unk);
-    if hr < 0 || unk.is_null() {
-        return if hr < 0 { hr } else { E_FAIL };
-    }
-    hand_out(unk, f.flavor, 0, iid, out, hr)
+    let hr = (vt::<ClassFactoryVtbl>(f.real).CreateInstance)(f.real, core::ptr::null_mut(), iid, out);
+    wrap_out(f.flavor, 0, iid, out, hr)
 }
 
 unsafe extern "system" fn cf_lock(this: P, lock: i32) -> HResult {

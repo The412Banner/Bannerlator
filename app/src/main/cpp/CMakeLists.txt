@@ -354,5 +354,13 @@ target_link_libraries(deviceinfo dl)
 # Embedded Wayland compositor (experimental parallel runtime) — see waylandcomp/CMakeLists.txt.
 add_subdirectory(waylandcomp)
 
+# NeuralScale in-game upscaler: Vulkan layer VK_LAYER_WINLATOR_fsr4_npu -> lib/arm64-v8a/libVkLayer_winlator_fsr4_npu.so.
+# neuralscale/layer is the upstream folder (Winlator-NeuralScale v6, see neuralscale/README.md) with its own CMakeLists.
+# Its SPIR-V passes are data files (neuralscale-core.tzst, neuralscale/build-core-pack.sh), not built here.
+# -Bsymbolic keeps the layer's exported vkGetInstanceProcAddr/vkGetDeviceProcAddr bound to the layer when a libvulkan
+# in the global scope exports the same names (as the DroidDeck port does).
+add_subdirectory(neuralscale/layer)
+target_link_options(VkLayer_winlator_fsr4_npu PRIVATE -Wl,-Bsymbolic)
+
 # proot is not built here: the Linux runtime carries its own (tools/linuxfs/prebuilt/proot/README.md);
 # the old tree in proot/ could not exec on current Android.

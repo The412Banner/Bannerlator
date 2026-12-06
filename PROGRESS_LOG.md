@@ -1,10 +1,12 @@
 # Star-Compose — Progress Log
 
-## 2026-12-06 — Streets of Rage Remake on the FIT: Direct DInput WRAPS the pad (testbuild/dinput-neuralscale 9ea22410, DEVICE-PROVEN: load + slot attach + wrap)
+## 2026-12-06 — Streets of Rage Remake on the FIT: Direct DInput WRAPS the pad (testbuild/dinput-neuralscale 9ea22410, DEVICE-PROVEN: load + attach + wrap + live flip both ways)
 - User launched SorR (32-bit) 15:33:58 EST on FIT (pubg 9ea22410). Session log: "Direct DInput (BANNERIN) on: ... in place ...; launch mode direct, in-game switching"; game env WINEDLLOVERRIDES has dinput,dinput8=n,b.
 - wine_debug.log: "BANNERIN-DInput: 1.0 dinput8.dll (i386) loaded into ...SorR.exe", "forwarding to Wine's DirectInput", "slots 0xf", slots 0-3 attached (format minor 7), and "slot 0 (VID/PID): wrapped Generic HID Gamepad 0 (1234:5678, xinput-hid layout, 16 objects, DirectInput 0x0800, W), source direct (slot file)".
 - Finding: the Wine HID path has no "0000000000NN" serial (path ...&ig_00#272&0000ffffffff56781234&0&0&1...) -> slot found by VID/PID fallback. Fine with one pad; with 2+ pads of the same VID/PID the DLL takes the first slot ("ambiguous") -> multi-pad mapping OPEN.
-- No BL crash in the crash buffer; game running. Not yet seen: user confirmation that the pad moves the game, the live flip (expect DLL line "DirectInput source -> Wine/direct").
+- No BL crash in the crash buffer; game running.
+- LIVE FLIP DEVICE-PROVEN (user did it): app 15:37:39.779 EST "DirectInput source -> Wine (live)" (control block forward, flags 1) -> DLL 15:37:39.787 "slot 0: Generic HID Gamepad 0: DirectInput source -> Wine" (8 ms); back 15:38:08.998 "-> Direct (live)" -> DLL 15:38:09.003 "-> direct (slot file)" (5 ms). No restart, no crash, game still running after.
+- Owed: user word on how the pad feels in each mode; BANNERIN_DINPUT_VERIFY=1 parity run; multi-pad VID/PID mapping; a launch with Direct DInput OFF (starts in Wine mode, flip to Direct).
 
 ## 2026-12-06 — Direct DInput live switch like Direct XInput (testbuild/dinput-neuralscale, 9ea22410 CI green, INSTALLED Elite + FIT + Red Magic, NOT device-tested) + Ninja Gaiden relaunch result
 - User 14:2x EST: "this needs to be able to switch live in game like the others do". USER DECISION (asked): share XInput's "Allow in-game switching" setting (on by default) for DirectInput too: our DirectInput DLLs go in at every launch, in Wine (forward) mode while Direct DInput is off, so Controls › Pad switches it live. No new row; help texts updated.

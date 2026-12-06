@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Không thể kết nối Steam.</string>
     <string name="lab_279dfd4e">Để có độ trễ thấp nhất, cáp USB-C→HDMI vẫn là tốt nhất.</string>
     <string name="lab_27a024dc">Kiểu giao diện, chủ đề, màu nhấn, kích thước và hướng màn hình.</string>
-    <string name="lab_27b56d30">Cài DLL XInput của Bannerlator dù XInput trực tiếp bật hay tắt, cùng với XInput của Wine bên cạnh, để Điều khiển › Tay cầm trong menu game có thể chuyển giữa chúng khi game đang chạy (tay cầm kết nối lại). Bật theo mặc định. Tắt: XInput trực tiếp giữ nguyên như lúc game khởi động, và muốn đổi phải khởi động lại.</string>
     <string name="lab_27bb1078">Trực tiếp</string>
     <string name="lab_27bcb120">Thêm, sao chép, xóa, xuất hoặc nhập preset Box64 và FEX (Thiết lập Classic).</string>
     <string name="lab_27beed97">%1$s · %2$s phiên</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s container %2$s đổi %3$s của chúng</string>
     <string name="lab_4d04f825">Hiện / ẩn menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Cài DLL XInput và DirectInput của Bannerlator dù XInput trực tiếp và DInput trực tiếp bật hay tắt, cùng với DLL của Wine bên cạnh, để Điều khiển › Tay cầm trong menu game có thể chuyển giữa chúng khi game đang chạy (XInput: tay cầm kết nối lại; DirectInput: ngay lập tức). Bật theo mặc định. Tắt: DLL của Bannerlator chỉ được cài khi XInput trực tiếp hoặc DInput trực tiếp bật lúc khởi động game, và muốn bật một trong hai phải khởi động lại.</string>
     <string name="lab_4d67c83d">Giải thích các nút bật/tắt</string>
     <string name="lab_4d681963">Đảo lên/xuống</string>
     <string name="lab_4d8c7321">Nội dung</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Tay cầm → bàn phím/chuột</string>
     <string name="lab_544257bc">Nguồn: %1$s</string>
     <string name="lab_5444f59e">Game đã khớp</string>
+    <string name="lab_544cec6d">Chuyển XInput trực tiếp và DInput trực tiếp từ menu trong game mà không cần khởi động lại.</string>
     <string name="lab_5456fafa">Đã sao chép %1$s dòng</string>
     <string name="lab_545e8271">Chỉ có tác dụng khi game render thấp hơn độ phân giải của phiên.</string>
     <string name="lab_5482057e">Vị trí người chơi</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Nút Steam và Quick Access trên màn hình</string>
     <string name="lab_b58ad405">Làm chậm game — để chẩn đoán sự cố</string>
     <string name="lab_b59728dd">Phiên bản D7VK</string>
-    <string name="lab_b5b9d14a">Bật hoặc tắt XInput trực tiếp từ menu trong game mà không cần khởi động lại.</string>
     <string name="lab_b5c5920e">Mở Trình quản lý log</string>
     <string name="lab_b5de48bc">Đặt lại về tự động</string>
     <string name="lab_b5fe1015">Cách ghi dữ liệu huấn luyện tốt</string>

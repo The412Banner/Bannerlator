@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Steam nu a putut fi contactat.</string>
     <string name="lab_279dfd4e">Pentru cea mai mică întârziere, un cablu USB-C→HDMI rămâne cea mai bună variantă.</string>
     <string name="lab_27a024dc">Stil interfață, temă, culoare de accent, dimensiune și orientare.</string>
-    <string name="lab_27b56d30">Instalează DLL-urile XInput ale Bannerlator indiferent dacă XInput direct e activat sau nu, alături de XInput-ul propriu Wine, ca Comenzi › Pad din meniul din joc să poată comuta între ele în timpul jocului (controllerul se reconectează). Activat implicit. Dezactivat: XInput direct rămâne cum era la pornirea jocului, iar schimbarea lui necesită o repornire.</string>
     <string name="lab_27bb1078">Direct</string>
     <string name="lab_27bcb120">Adaugă, copiază, șterge, exportă sau importă presetări Box64 și FEX (setările Classic).</string>
     <string name="lab_27beed97">%1$s · sesiuni: %2$s</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s containere %2$s își schimbă %3$s</string>
     <string name="lab_4d04f825">Afișează / ascunde meniul</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Instalează DLL-urile XInput și DirectInput ale Bannerlator indiferent dacă XInput direct și DInput direct sunt activate sau nu, alături de cele proprii Wine, ca Comenzi › Pad din meniul din joc să poată comuta între ele în timpul jocului (XInput: controllerul se reconectează; DirectInput: imediat). Activat implicit. Dezactivat: DLL-urile Bannerlator se instalează doar când XInput direct sau DInput direct e activat la pornire, iar activarea oricăruia necesită o repornire.</string>
     <string name="lab_4d67c83d">Explică comutatoarele</string>
     <string name="lab_4d681963">Inversează sus/jos</string>
     <string name="lab_4d8c7321">Conținut</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Controller → tastatură/mouse</string>
     <string name="lab_544257bc">Sursă: %1$s</string>
     <string name="lab_5444f59e">Joc potrivit</string>
+    <string name="lab_544cec6d">Comută XInput direct și DInput direct din meniul din joc, fără repornire.</string>
     <string name="lab_5456fafa">%1$s linii copiate</string>
     <string name="lab_545e8271">Contează doar când un joc randează sub rezoluția sesiunii.</string>
     <string name="lab_5482057e">Sloturi jucători</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Butoane Steam și Acces rapid pe ecran</string>
     <string name="lab_b58ad405">Încetinește jocurile — pentru diagnosticarea unei probleme</string>
     <string name="lab_b59728dd">Versiune D7VK</string>
-    <string name="lab_b5b9d14a">Activează sau dezactivează XInput direct din meniul din joc, fără repornire.</string>
     <string name="lab_b5c5920e">Deschide Managerul de jurnale</string>
     <string name="lab_b5de48bc">Resetează la auto</string>
     <string name="lab_b5fe1015">Cum înregistrezi date bune de antrenare</string>

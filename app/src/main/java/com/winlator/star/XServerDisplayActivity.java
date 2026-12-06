@@ -9143,8 +9143,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 container, shortcut, wineInfo != null && wineInfo.isArm64EC(),
                 bxinputWineRoot != null ? new File(bxinputWineRoot) : null);
         // Direct DInput (BANNERIN): the BANNERIN-DInput dlls (dinput8 + dinput) and Wine's own DirectInput
-        // beside them, renamed, into system32 + syswow64, or the prefix's own files back when the setting is
-        // off (core.BannerinDInput). Same rules as Direct XInput; applyBannerinDInputEnv adds the override.
+        // beside them, renamed, into system32 + syswow64, or the prefix's own files back when neither the
+        // setting nor "Allow in-game switching" (shared with Direct XInput) wants them (core.BannerinDInput).
+        // Same rules as Direct XInput; applyBannerinDInputEnv adds the override.
         bdinputSync = com.winlator.star.core.BannerinDInput.syncForLaunch(this, new File(imageFs.getRootDir(), ImageFs.WINEPREFIX),
                 container, shortcut, wineInfo != null && wineInfo.isArm64EC(),
                 bxinputWineRoot != null ? new File(bxinputWineRoot) : null);
@@ -9611,10 +9612,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
     }
 
     /** Direct DInput (BANNERIN, core.BannerinDInput; launch worker thread, after the user's env vars are
-     *  merged): when setupWineSystemFiles put the dlls in the prefix, WINEDLLOVERRIDES gains dinput,dinput8=n,b
-     *  (a user's own entry for either is kept: a "Prefer game-folder DLLs" entry or a mod's DLL then loads
-     *  first, and most of those load system32's dinput8.dll, ours, in turn). One "dinput" line in the
-     *  session log; off logs only when this launch put the prefix's own dlls back. */
+     *  merged): when setupWineSystemFiles put the dlls in the prefix (Direct DInput on, or in-game switching),
+     *  WINEDLLOVERRIDES gains dinput,dinput8=n,b (a user's own entry for either is kept: a "Prefer
+     *  game-folder DLLs" entry or a mod's DLL then loads first, and most of those load system32's
+     *  dinput8.dll, ours, in turn). One "dinput" line in the session log; with the dlls not wanted, it logs
+     *  only when this launch put the prefix's own dlls back. */
     private void applyBannerinDInputEnv(EnvVars envVars) {
         try {
             com.winlator.star.core.BannerinDInput.Result sync = bdinputSync;
@@ -9624,7 +9626,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 com.winlator.star.core.ControllerLog.setup("Direct DInput", "off" + (sync.detail != null ? ": " + sync.detail : ""));
                 return;
             }
-            StringBuilder line = new StringBuilder("Direct DInput (BANNERIN) on: ")
+            StringBuilder line = new StringBuilder("Direct DInput (BANNERIN) ")
+                    .append(sync.directOn ? "on: " : "off: ")
                     .append(sync.detail != null ? sync.detail : "dlls not installed");
             if (sync.installed) {
                 String before = envVars.has("WINEDLLOVERRIDES") ? envVars.get("WINEDLLOVERRIDES") : "";
@@ -12953,8 +12956,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 com.winlator.star.core.BannerinXInput.launchControlMode(bxinputSync, false);
         guestProgramLauncherComponent.setBannerinLaunchControl(bxControl.xinputMode, bxControl.xinputFlags);
         bannerinLaunchControl = bxControl;
-        // Direct DInput's mode for the control block: direct while its DLLs are installed (Controls › Pad
-        // switches it live), nothing otherwise.
+        // Direct DInput's mode for the control block while its DLLs are installed: direct when the setting
+        // is on, Wine's DirectInput when they are only there for in-game switching (Controls › Pad switches
+        // it live); nothing otherwise.
         int[] bdControl = com.winlator.star.core.BannerinDInput.launchControl(bdinputSync);
         guestProgramLauncherComponent.setBannerinDInputControl(bdControl[0], bdControl[1]);
         final boolean launchLoggingEnabled = isLaunchLoggingEnabled();
@@ -17576,7 +17580,7 @@ return true;
             }
         }, controllerSaveTarget, launchPadIdentity, launchDInputVisible, launchDInputForcedWhy, direct, switchable, mode, flags);
         com.winlator.star.core.BannerinDInput.Result bdSync = bdinputSync;
-        liveControllerSession.setDInput(bdSync != null ? bdSync.on : com.winlator.star.core.BannerinDInput.effective(container, shortcut),
+        liveControllerSession.setDInput(bdSync != null ? bdSync.directOn : com.winlator.star.core.BannerinDInput.effective(container, shortcut),
                 bdSync != null && bdSync.installed);
         liveControllerSession.attach();
         com.winlator.star.core.ControllerLog.pads(winHandler.getPlayerSlotAssignments(), false);

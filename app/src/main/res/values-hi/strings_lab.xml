@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Steam से कनेक्ट नहीं हो सका।</string>
     <string name="lab_279dfd4e">सबसे कम लैग के लिए वायर्ड USB-C→HDMI केबल अब भी सबसे अच्छी है।</string>
     <string name="lab_27a024dc">इंटरफ़ेस स्टाइल, थीम, एक्सेंट रंग, साइज़ और ओरिएंटेशन।</string>
-    <string name="lab_27b56d30">डायरेक्ट XInput चालू हो या बंद, Bannerlator की XInput DLL इंस्टॉल करता है, साथ में Wine का अपना XInput भी, ताकि गेम चलते समय इन-गेम मेन्यू का कंट्रोल › पैड इनके बीच बदल सके (कंट्रोलर दोबारा कनेक्ट होता है)। डिफ़ॉल्ट रूप से चालू। बंद: डायरेक्ट XInput वैसा ही रहता है जैसा गेम शुरू होते समय था, और इसे बदलने के लिए रीस्टार्ट चाहिए।</string>
     <string name="lab_27bb1078">डायरेक्ट</string>
     <string name="lab_27bcb120">Box64 और FEX प्रीसेट जोड़ें, कॉपी करें, हटाएं, निर्यात या इंपोर्ट करें (क्लासिक सेटिंग)।</string>
     <string name="lab_27beed97">%1$s · %2$s सेशन</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s कंटेनर अपना %3$s बदलते हैं</string>
     <string name="lab_4d04f825">मेन्यू दिखाएं / छिपाएं</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">डायरेक्ट XInput और डायरेक्ट DInput चालू हों या बंद, Bannerlator की XInput और DirectInput DLL इंस्टॉल करता है, साथ में Wine की अपनी DLL भी, ताकि गेम चलते समय इन-गेम मेन्यू का कंट्रोल › पैड इनके बीच बदल सके (XInput: कंट्रोलर दोबारा कनेक्ट होता है; DirectInput: तुरंत)। डिफ़ॉल्ट रूप से चालू। बंद: Bannerlator की DLL तभी इंस्टॉल होती हैं जब गेम शुरू होते समय डायरेक्ट XInput या डायरेक्ट DInput चालू हो, और किसी को भी चालू करने के लिए रीस्टार्ट चाहिए।</string>
     <string name="lab_4d67c83d">टॉगल समझाएं</string>
     <string name="lab_4d681963">ऊपर/नीचे उलटें</string>
     <string name="lab_4d8c7321">कंटेंट</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">कंट्रोलर → कीबोर्ड/माउस</string>
     <string name="lab_544257bc">सोर्स: %1$s</string>
     <string name="lab_5444f59e">मिला हुआ गेम</string>
+    <string name="lab_544cec6d">रीस्टार्ट किए बिना इन-गेम मेन्यू से डायरेक्ट XInput और डायरेक्ट DInput बदलें।</string>
     <string name="lab_5456fafa">%1$s लाइनें कॉपी हुईं</string>
     <string name="lab_545e8271">सिर्फ़ तब मायने रखता है जब गेम सेशन के रिज़ॉल्यूशन से कम पर रेंडर करता है।</string>
     <string name="lab_5482057e">प्लेयर स्लॉट</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">ऑन-स्क्रीन Steam और क्विक एक्सेस बटन</string>
     <string name="lab_b58ad405">गेम धीमे करता है — समस्या की जांच के लिए</string>
     <string name="lab_b59728dd">D7VK संस्करण</string>
-    <string name="lab_b5b9d14a">रीस्टार्ट किए बिना इन-गेम मेन्यू से डायरेक्ट XInput चालू या बंद करें।</string>
     <string name="lab_b5c5920e">लॉग मैनेजर खोलें</string>
     <string name="lab_b5de48bc">ऑटो पर रीसेट करें</string>
     <string name="lab_b5fe1015">अच्छा ट्रेनिंग डेटा कैसे रिकॉर्ड करें</string>

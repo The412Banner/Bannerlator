@@ -47,7 +47,9 @@ import java.util.Set;
  *
  * <p><b>Live mode.</b> The DLLs read the control block's {@code dinput_mode} at every data call:
  * direct (the slot file) or forward (Wine's own DirectInput path), so the in-game menu can switch it
- * without a restart ({@code BannerinWriter.setDInputMode}). Only while the DLLs are installed.
+ * without a restart ({@code BannerinWriter.setDInputMode}). Only while the DLLs are installed, so with
+ * Direct XInput's "Allow in-game switching" ({@link BannerinXInput#switchingEffective}, on by default)
+ * they go in whether Direct DInput is on or off, and a launch with it off starts in forward mode.
  *
  * <p><b>Switch.</b> Per container ({@link Container#isBannerinDInput()}, default off), per game (the
  * shortcut extra {@value #EXTRA_KEY}, "1"/"0", empty = the container's), and for testing the env var
@@ -122,10 +124,12 @@ public final class BannerinDInput {
         return null;
     }
 
-    /** The dinput_mode / dinput_flags a launch writes for the result of {@link #syncForLaunch}. */
+    /** The dinput_mode / dinput_flags a launch writes for the result of {@link #syncForLaunch}: nothing
+     *  without our DLLs; otherwise direct when Direct DInput is on, forward (Wine's DirectInput) when the
+     *  DLLs are only there for in-game switching. Wine's copies always sit beside them (install needs them). */
     public static int[] launchControl(Result sync) {
         if (sync == null || !sync.installed) return new int[] {DINPUT_MODE_UNSET, 0};
-        return new int[] {DINPUT_MODE_DIRECT, DINPUT_FLAG_FORWARD_AVAILABLE};
+        return new int[] {sync.directOn ? DINPUT_MODE_DIRECT : DINPUT_MODE_FORWARD, DINPUT_FLAG_FORWARD_AVAILABLE};
     }
 
     /** The dinput_mode for a live flip (only meaningful while the DLLs are installed). */
@@ -250,38 +254,64 @@ public final class BannerinDInput {
 
     /** What {@link #syncForLaunch} did, for the session log and the control block. */
     public static final class Result {
-        /** Direct DInput (the setting) for this launch. */
+        /** Our DLLs are wanted for this launch (Direct DInput on, or in-game switching). */
         public final boolean on;
         /** Our DLLs and Wine's copies are in place (system32 at least), so the override may be set. */
         public final boolean installed;
         /** One line for the session log, or null when there is nothing to say (off, never on). */
         public final String detail;
+        /** Direct DInput (the setting) for this launch. */
+        public final boolean directOn;
+        /** The DLLs went in for in-game switching (the mode can change mid-game). */
+        public final boolean switching;
 
         Result(boolean on, boolean installed, String detail) {
+            this(on, installed, detail, on, false);
+        }
+
+        Result(boolean on, boolean installed, String detail, boolean directOn, boolean switching) {
             this.on = on;
             this.installed = installed;
             this.detail = detail;
+            this.directOn = directOn;
+            this.switching = switching;
         }
     }
 
     /**
      * The launch entry point: bring the prefix at {@code prefixDir} (the .wine folder) in line with the
      * setting for this game. {@code wineRoot}: the container's Wine layer folder (holding lib/wine).
+     * With "Allow in-game switching" (Direct XInput's setting, shared) the DLLs go in whether Direct
+     * DInput is on or off; {@link #launchControl} then starts them direct or forward.
      * Safe on every launch and after an interrupted one. Never throws.
      */
     public static Result syncForLaunch(Context context, File prefixDir, Container container, Shortcut shortcut,
                                        boolean arm64ec, File wineRoot) {
-        boolean on = effective(container, shortcut);
+        boolean direct = effective(container, shortcut);
+        boolean switching = BannerinXInput.switchingEffective(container, shortcut);
+        return syncImpl(context, prefixDir, direct, switching, arm64ec, wineRoot);
+    }
+
+    static Result syncImpl(Context context, File prefixDir, boolean direct, boolean switching, boolean arm64ec, File wineRoot) {
+        boolean on = direct || switching;
         File windows = new File(prefixDir, "drive_c/windows");
         File state = new File(prefixDir, STATE_DIR);
         File marker = new File(state, MARKER);
+        Result r;
         try {
-            return on ? install(context, windows, state, marker, arm64ec, wineCopies(wineRoot, arm64ec))
-                      : restore(windows, state, marker);
+            r = on ? install(context, windows, state, marker, arm64ec, wineCopies(wineRoot, arm64ec))
+                   : restore(windows, state, marker);
         } catch (Throwable t) {
             Log.w(TAG, "sync failed", t);
-            return new Result(on, false, (on ? "could not install BANNERIN-DInput: " : "could not restore the prefix's dinput dlls: ") + t);
+            r = new Result(on, false, (on ? "could not install BANNERIN-DInput: " : "could not restore the prefix's dinput dlls: ") + t);
         }
+        String detail = r.detail;
+        if (on && !direct) detail = r.installed
+                ? (detail != null ? detail + "; " : "") + "in-game switching, launch mode Wine's DirectInput"
+                : "in-game switching unavailable" + (detail != null ? ": " + detail : "");
+        else if (on && r.installed) detail = (detail != null ? detail + "; " : "") + "launch mode direct"
+                + (switching ? ", in-game switching" : "");
+        return new Result(on, r.installed, detail, direct, switching && r.installed);
     }
 
     /** One file this sync puts at {@code slot} (relative to drive_c/windows): an APK asset or a file. */

@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">No se pudo conectar con Steam.</string>
     <string name="lab_279dfd4e">Para el menor retraso, un cable USB-C→HDMI sigue siendo lo mejor.</string>
     <string name="lab_27a024dc">Estilo de la interfaz, tema, color de acento, tamaño y orientación.</string>
-    <string name="lab_27b56d30">Instala las DLL de XInput de Bannerlator tanto si XInput directo está activado como si no, con el XInput propio de Wine al lado, para que Controls › Pad del menú del juego pueda cambiar entre ellas mientras el juego se ejecuta (el control se reconecta). Activado por defecto. Desactivado: XInput directo se queda como estaba al iniciar el juego, y cambiarlo requiere reiniciar.</string>
     <string name="lab_27bb1078">Directo</string>
     <string name="lab_27bcb120">Agrega, copia, elimina, exporta o importa preajustes de Box64 y FEX (Ajustes de Classic).</string>
     <string name="lab_27beed97">%1$s · %2$s sesiones</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s contenedores %2$s cambian su %3$s</string>
     <string name="lab_4d04f825">Mostrar / ocultar menú</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Instala las DLL de XInput y DirectInput de Bannerlator tanto si XInput directo y DInput directo están activados como si no, con las propias de Wine al lado, para que Controls › Pad del menú del juego pueda cambiar entre ellas mientras el juego se ejecuta (XInput: el control se reconecta; DirectInput: al instante). Activado por defecto. Desactivado: las DLL de Bannerlator solo se instalan cuando XInput directo o DInput directo está activado al iniciar, y activar cualquiera de los dos requiere reiniciar.</string>
     <string name="lab_4d67c83d">Explicar los interruptores</string>
     <string name="lab_4d681963">Invertir arriba/abajo</string>
     <string name="lab_4d8c7321">Contenidos</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Control → teclado/mouse</string>
     <string name="lab_544257bc">Origen: %1$s</string>
     <string name="lab_5444f59e">Juego coincidente</string>
+    <string name="lab_544cec6d">Cambia XInput directo y DInput directo desde el menú del juego sin reiniciar.</string>
     <string name="lab_5456fafa">%1$s líneas copiadas</string>
     <string name="lab_545e8271">Solo importa cuando un juego se renderiza por debajo de la resolución de la sesión.</string>
     <string name="lab_5482057e">Ranuras de jugadores</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Botones de Steam y Acceso rápido en pantalla</string>
     <string name="lab_b58ad405">Ralentiza los juegos: para diagnosticar un problema</string>
     <string name="lab_b59728dd">Versión de D7VK</string>
-    <string name="lab_b5b9d14a">Activa o desactiva XInput directo desde el menú del juego sin reiniciar.</string>
     <string name="lab_b5c5920e">Abrir el administrador de registros</string>
     <string name="lab_b5de48bc">Restablecer a auto</string>
     <string name="lab_b5fe1015">Cómo grabar buenos datos de entrenamiento</string>

@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Impossible de joindre Steam.</string>
     <string name="lab_279dfd4e">Pour la latence la plus faible, un câble USB-C→HDMI filaire reste le meilleur choix.</string>
     <string name="lab_27a024dc">Style d\'interface, thème, couleur d\'accentuation, taille et orientation.</string>
-    <string name="lab_27b56d30">Installe les DLL XInput de Bannerlator que XInput direct soit activé ou non, avec le XInput propre à Wine à côté, pour que Contrôles › Pad dans le menu en jeu puisse basculer entre les deux pendant la partie (la manette se reconnecte). Activé par défaut. Désactivé : XInput direct reste tel qu\'au lancement du jeu, et le changer nécessite un redémarrage.</string>
     <string name="lab_27bb1078">Direct</string>
     <string name="lab_27bcb120">Ajouter, copier, supprimer, exporter ou importer des préréglages Box64 et FEX (paramètres de Classic).</string>
     <string name="lab_27beed97">%1$s · %2$s sessions</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s conteneurs %2$s changent leur %3$s</string>
     <string name="lab_4d04f825">Afficher / masquer le menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Installe les DLL XInput et DirectInput de Bannerlator que XInput direct et DInput direct soient activés ou non, avec celles propres à Wine à côté, pour que Contrôles › Pad dans le menu en jeu puisse basculer entre elles pendant la partie (XInput : la manette se reconnecte ; DirectInput : immédiatement). Activé par défaut. Désactivé : les DLL de Bannerlator ne sont installées que si XInput direct ou DInput direct est activé au lancement, et activer l\'un ou l\'autre nécessite un redémarrage.</string>
     <string name="lab_4d67c83d">Expliquer les options</string>
     <string name="lab_4d681963">Inverser haut/bas</string>
     <string name="lab_4d8c7321">Contenus</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Manette → clavier/souris</string>
     <string name="lab_544257bc">Source : %1$s</string>
     <string name="lab_5444f59e">Jeu correspondant</string>
+    <string name="lab_544cec6d">Basculer XInput direct et DInput direct depuis le menu en jeu sans redémarrer.</string>
     <string name="lab_5456fafa">%1$s lignes copiées</string>
     <string name="lab_545e8271">N\'a d\'effet que si un jeu effectue son rendu sous la résolution de la session.</string>
     <string name="lab_5482057e">Emplacements des joueurs</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Boutons Steam et Accès rapide à l\'écran</string>
     <string name="lab_b58ad405">Ralentit les jeux — pour diagnostiquer un problème</string>
     <string name="lab_b59728dd">Version de D7VK</string>
-    <string name="lab_b5b9d14a">Activer ou désactiver XInput direct depuis le menu en jeu sans redémarrer.</string>
     <string name="lab_b5c5920e">Ouvrir le gestionnaire de journaux</string>
     <string name="lab_b5de48bc">Revenir à auto</string>
     <string name="lab_b5fe1015">Comment enregistrer de bonnes données d\'entraînement</string>

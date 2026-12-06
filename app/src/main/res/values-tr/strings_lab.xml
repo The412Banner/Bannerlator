@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Steam\'e ulaşılamadı.</string>
     <string name="lab_279dfd4e">En düşük gecikme için kablolu bir USB-C→HDMI kablosu hâlâ en iyisidir.</string>
     <string name="lab_27a024dc">Arayüz stili, tema, vurgu rengi, boyut ve yön.</string>
-    <string name="lab_27b56d30">Doğrudan XInput açık da olsa kapalı da olsa Bannerlator\'ın XInput DLL\'lerini, yanlarında Wine\'ın kendi XInput\'uyla birlikte yükler; böylece oyun içi menüdeki Kontroller › Kumanda, oyun çalışırken ikisi arasında geçiş yapabilir (kumanda yeniden bağlanır). Varsayılan olarak açık. Kapalı: Doğrudan XInput oyun başladığı gibi kalır ve değiştirmek yeniden başlatma gerektirir.</string>
     <string name="lab_27bb1078">Doğrudan</string>
     <string name="lab_27bcb120">Box64 ve FEX ön ayarlarını ekleyin, kopyalayın, silin, dışa veya içe aktarın (klasik Ayarlar).</string>
     <string name="lab_27beed97">%1$s · %2$s oturum</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s konteynerinde %3$s değişir</string>
     <string name="lab_4d04f825">Menüyü göster / gizle</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Doğrudan XInput ve Doğrudan DInput açık da olsa kapalı da olsa Bannerlator\'ın XInput ve DirectInput DLL\'lerini, yanlarında Wine\'ın kendileriyle birlikte yükler; böylece oyun içi menüdeki Kontroller › Kumanda, oyun çalışırken bunlar arasında geçiş yapabilir (XInput: kumanda yeniden bağlanır; DirectInput: anında). Varsayılan olarak açık. Kapalı: Bannerlator\'ın DLL\'leri yalnızca başlangıçta Doğrudan XInput veya Doğrudan DInput açıksa yüklenir ve herhangi birini açmak yeniden başlatma gerektirir.</string>
     <string name="lab_4d67c83d">Ayar düğmelerini açıkla</string>
     <string name="lab_4d681963">Yukarı/aşağıyı ters çevir</string>
     <string name="lab_4d8c7321">İçerikler</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Kumanda → klavye/fare</string>
     <string name="lab_544257bc">Kaynak: %1$s</string>
     <string name="lab_5444f59e">Eşleşen oyun</string>
+    <string name="lab_544cec6d">Doğrudan XInput ve Doğrudan DInput\'u yeniden başlatmadan oyun içi menüden değiştirin.</string>
     <string name="lab_5456fafa">%1$s satır kopyalandı</string>
     <string name="lab_545e8271">Yalnızca bir oyun oturumun çözünürlüğünün altında işlendiğinde önemlidir.</string>
     <string name="lab_5482057e">Oyuncu yuvaları</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Ekran üstü Steam ve Hızlı Erişim düğmeleri</string>
     <string name="lab_b58ad405">Oyunları yavaşlatır — bir sorunu teşhis etmek için</string>
     <string name="lab_b59728dd">D7VK sürümü</string>
-    <string name="lab_b5b9d14a">Doğrudan XInput\'u yeniden başlatmadan oyun içi menüden açıp kapatın.</string>
     <string name="lab_b5c5920e">Günlük Yöneticisi\'ni aç</string>
     <string name="lab_b5de48bc">Otomatiğe sıfırla</string>
     <string name="lab_b5fe1015">İyi eğitim verisi nasıl kaydedilir</string>

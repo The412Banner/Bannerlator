@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Nepodařilo se připojit ke Steamu.</string>
     <string name="lab_279dfd4e">Pro nejnižší zpoždění je stále nejlepší kabel USB-C→HDMI.</string>
     <string name="lab_27a024dc">Styl rozhraní, téma, barva zvýraznění, velikost a orientace.</string>
-    <string name="lab_27b56d30">Nainstaluje XInput DLL od Bannerlatoru bez ohledu na to, zda je Přímý XInput zapnutý, a vedle nich vlastní XInput z Wine, takže Controls › Pad v herním menu mezi nimi může přepínat za běhu hry (ovladač se znovu připojí). Ve výchozím stavu zapnuto. Vypnuto: Přímý XInput zůstane tak, jak hra začala, a jeho změna vyžaduje restart.</string>
     <string name="lab_27bb1078">Přímý</string>
     <string name="lab_27bcb120">Přidávejte, kopírujte, mažte, exportujte nebo importujte předvolby Box64 a FEX (nastavení Classic).</string>
     <string name="lab_27beed97">%1$s · relace: %2$s</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">Kontejnery %2$s (%1$s) — mění se: %3$s</string>
     <string name="lab_4d04f825">Zobrazit / skrýt menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Nainstaluje XInput a DirectInput DLL od Bannerlatoru bez ohledu na to, zda jsou Přímý XInput a Přímý DInput zapnuté, a vedle nich vlastní knihovny Wine, takže Controls › Pad v herním menu mezi nimi může přepínat za běhu hry (XInput: ovladač se znovu připojí; DirectInput: okamžitě). Ve výchozím stavu zapnuto. Vypnuto: DLL od Bannerlatoru se nainstalují jen tehdy, když je při spuštění zapnutý Přímý XInput nebo Přímý DInput, a zapnutí kteréhokoli z nich vyžaduje restart.</string>
     <string name="lab_4d67c83d">Vysvětlit přepínače</string>
     <string name="lab_4d681963">Invertovat nahoru/dolů</string>
     <string name="lab_4d8c7321">Obsah</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Ovladač → klávesnice/myš</string>
     <string name="lab_544257bc">Zdroj: %1$s</string>
     <string name="lab_5444f59e">Odpovídající hra</string>
+    <string name="lab_544cec6d">Přepínat Přímý XInput a Přímý DInput z herního menu bez restartu.</string>
     <string name="lab_5456fafa">Zkopírováno řádků: %1$s</string>
     <string name="lab_545e8271">Má význam, jen když hra vykresluje v nižším rozlišení, než má relace.</string>
     <string name="lab_5482057e">Sloty hráčů</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Tlačítka Steam a Rychlý přístup na obrazovce</string>
     <string name="lab_b58ad405">Zpomaluje hry — pro diagnostiku problému</string>
     <string name="lab_b59728dd">Verze D7VK</string>
-    <string name="lab_b5b9d14a">Zapínat a vypínat Přímý XInput z herního menu bez restartu.</string>
     <string name="lab_b5c5920e">Otevřít správce protokolů</string>
     <string name="lab_b5de48bc">Obnovit automatiku</string>
     <string name="lab_b5fe1015">Jak nahrát dobrá tréninková data</string>

@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Kan Steam niet bereiken.</string>
     <string name="lab_279dfd4e">Voor de minste vertraging is een bedrade USB-C→HDMI-kabel nog steeds het beste.</string>
     <string name="lab_27a024dc">Interfacestijl, thema, accentkleur, grootte en oriëntatie.</string>
-    <string name="lab_27b56d30">Installeert de XInput-DLL\'s van Bannerlator, of Directe XInput nu aan of uit staat, met de eigen XInput van Wine ernaast, zodat Bediening › Pad in het gamemenu tijdens het spelen tussen beide kan wisselen (de controller maakt opnieuw verbinding). Standaard aan. Uit: Directe XInput blijft zoals de game startte, en wijzigen vereist een herstart.</string>
     <string name="lab_27bb1078">Direct</string>
     <string name="lab_27bcb120">Box64- en FEX-presets toevoegen, kopiëren, verwijderen, exporteren of importeren (klassieke Instellingen).</string>
     <string name="lab_27beed97">%1$s · %2$s sessies</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s-containers wijzigen hun %3$s</string>
     <string name="lab_4d04f825">Menu tonen / verbergen</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Installeert de XInput- en DirectInput-DLL\'s van Bannerlator, of Directe XInput en Directe DInput nu aan of uit staan, met die van Wine zelf ernaast, zodat Bediening › Pad in het gamemenu tijdens het spelen tussen beide kan wisselen (XInput: de controller maakt opnieuw verbinding; DirectInput: meteen). Standaard aan. Uit: de DLL\'s van Bannerlator worden alleen geïnstalleerd als Directe XInput of Directe DInput bij het starten aan staat, en een van beide aanzetten vereist een herstart.</string>
     <string name="lab_4d67c83d">Schakelaars uitleggen</string>
     <string name="lab_4d681963">Omhoog/omlaag omkeren</string>
     <string name="lab_4d8c7321">Inhoud</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Controller → toetsenbord/muis</string>
     <string name="lab_544257bc">Bron: %1$s</string>
     <string name="lab_5444f59e">Gekoppelde game</string>
+    <string name="lab_544cec6d">Wissel Directe XInput en Directe DInput vanuit het gamemenu zonder opnieuw te starten.</string>
     <string name="lab_5456fafa">%1$s regels gekopieerd</string>
     <string name="lab_545e8271">Alleen van belang als een game onder de resolutie van de sessie rendert.</string>
     <string name="lab_5482057e">Spelersplaatsen</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Steam- en Snelle toegang-knoppen op scherm</string>
     <string name="lab_b58ad405">Vertraagt games — voor het opsporen van een probleem</string>
     <string name="lab_b59728dd">D7VK-versie</string>
-    <string name="lab_b5b9d14a">Zet Directe XInput aan of uit vanuit het gamemenu zonder opnieuw te starten.</string>
     <string name="lab_b5c5920e">Logbeheer openen</string>
     <string name="lab_b5de48bc">Terugzetten naar automatisch</string>
     <string name="lab_b5fe1015">Zo neem je goede trainingsdata op</string>

@@ -2,6 +2,7 @@ package com.winlator.star.core
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -47,6 +48,34 @@ class BannerinDInputTest {
         assertEquals(1, BannerinDInput.DINPUT_MODE_DIRECT)
         assertEquals(2, BannerinDInput.DINPUT_MODE_FORWARD)
         assertEquals(1, BannerinDInput.DINPUT_FLAG_FORWARD_AVAILABLE)
+    }
+
+    @Test fun launchModeFollowsTheSetting() {
+        // Direct DInput on: direct. DLLs there only for in-game switching: Wine's DirectInput (forward).
+        assertArrayEquals(intArrayOf(BannerinDInput.DINPUT_MODE_DIRECT, BannerinDInput.DINPUT_FLAG_FORWARD_AVAILABLE),
+            BannerinDInput.launchControl(BannerinDInput.Result(true, true, null, true, true)))
+        assertArrayEquals(intArrayOf(BannerinDInput.DINPUT_MODE_FORWARD, BannerinDInput.DINPUT_FLAG_FORWARD_AVAILABLE),
+            BannerinDInput.launchControl(BannerinDInput.Result(true, true, null, false, true)))
+        // Direct DInput on without in-game switching: still direct, still live-switchable (Wine's copies are beside it)
+        assertArrayEquals(intArrayOf(BannerinDInput.DINPUT_MODE_DIRECT, BannerinDInput.DINPUT_FLAG_FORWARD_AVAILABLE),
+            BannerinDInput.launchControl(BannerinDInput.Result(true, true, null, true, false)))
+        // not installed: nothing written
+        assertArrayEquals(intArrayOf(BannerinDInput.DINPUT_MODE_UNSET, 0),
+            BannerinDInput.launchControl(BannerinDInput.Result(true, false, "nothing installed", false, true)))
+    }
+
+    @Test fun neitherWantedLeavesAnUntouchedPrefixAlone() {
+        val prefix = java.nio.file.Files.createTempDirectory("bdinput").toFile()
+        try {
+            val r = BannerinDInput.syncImpl(null, prefix, false, false, true, null)
+            assertFalse(r.on)
+            assertFalse(r.installed)
+            assertFalse(r.directOn)
+            assertFalse(r.switching)
+            assertNull(r.detail)
+        } finally {
+            prefix.deleteRecursively()
+        }
     }
 
     @Test fun wineCopyNames() {

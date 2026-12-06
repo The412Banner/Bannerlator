@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Could not reach Steam.</string>
     <string name="lab_279dfd4e">For the lowest lag, a wired USB-C→HDMI cable is still best.</string>
     <string name="lab_27a024dc">Interface style, theme, accent colour, size and orientation.</string>
-    <string name="lab_27b56d30">Installs Bannerlator\'s XInput DLLs whether Direct XInput is on or off, with Wine\'s own XInput beside them, so Controls › Pad in the in-game menu can switch between them while the game runs (the controller reconnects). On by default. Off: Direct XInput stays as the game started, and changing it needs a restart.</string>
     <string name="lab_27bb1078">Direct</string>
     <string name="lab_27bcb120">Add, copy, delete, export or import Box64 and FEX presets (classic Settings).</string>
     <string name="lab_27beed97">%1$s · %2$s sessions</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s containers change their %3$s</string>
     <string name="lab_4d04f825">Show / hide menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Installs Bannerlator\'s XInput and DirectInput DLLs whether Direct XInput and Direct DInput are on or off, with Wine\'s own beside them, so Controls › Pad in the in-game menu can switch between them while the game runs (XInput: the controller reconnects; DirectInput: at once). On by default. Off: Bannerlator\'s DLLs go in only when Direct XInput or Direct DInput is on at launch, and turning either on needs a restart.</string>
     <string name="lab_4d67c83d">Explain toggles</string>
     <string name="lab_4d681963">Invert up/down</string>
     <string name="lab_4d8c7321">Contents</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Controller → keyboard/mouse</string>
     <string name="lab_544257bc">Source: %1$s</string>
     <string name="lab_5444f59e">Matched game</string>
+    <string name="lab_544cec6d">Switch Direct XInput and Direct DInput from the in-game menu without restarting.</string>
     <string name="lab_5456fafa">Copied %1$s lines</string>
     <string name="lab_545e8271">Only matters when a game renders below the session\'s resolution.</string>
     <string name="lab_5482057e">Player Slots</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">On-screen Steam and Quick Access buttons</string>
     <string name="lab_b58ad405">Slows games down — for diagnosing a problem</string>
     <string name="lab_b59728dd">D7VK Version</string>
-    <string name="lab_b5b9d14a">Switch Direct XInput on or off from the in-game menu without restarting.</string>
     <string name="lab_b5c5920e">Open the Log Manager</string>
     <string name="lab_b5de48bc">Reset to auto</string>
     <string name="lab_b5fe1015">How to record good training data</string>

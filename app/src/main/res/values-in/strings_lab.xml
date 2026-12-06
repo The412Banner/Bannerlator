@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Tidak dapat terhubung ke Steam.</string>
     <string name="lab_279dfd4e">Untuk lag terendah, kabel USB-C→HDMI tetap yang terbaik.</string>
     <string name="lab_27a024dc">Gaya antarmuka, tema, warna aksen, ukuran, dan orientasi.</string>
-    <string name="lab_27b56d30">Memasang DLL XInput Bannerlator baik XInput langsung aktif maupun nonaktif, bersama XInput bawaan Wine, sehingga Kontrol › Pad di menu dalam game bisa beralih di antaranya saat game berjalan (pengontrol tersambung ulang). Aktif secara default. Nonaktif: XInput langsung tetap seperti saat game dimulai, dan mengubahnya perlu memulai ulang.</string>
     <string name="lab_27bb1078">Langsung</string>
     <string name="lab_27bcb120">Tambah, salin, hapus, ekspor, atau impor preset Box64 dan FEX (Setelan Classic).</string>
     <string name="lab_27beed97">%1$s · %2$s sesi</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s container %2$s mengubah %3$s mereka</string>
     <string name="lab_4d04f825">Tampilkan / sembunyikan menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Memasang DLL XInput dan DirectInput Bannerlator baik XInput langsung dan DInput langsung aktif maupun nonaktif, bersama DLL bawaan Wine, sehingga Kontrol › Pad di menu dalam game bisa beralih di antaranya saat game berjalan (XInput: pengontrol tersambung ulang; DirectInput: seketika). Aktif secara default. Nonaktif: DLL Bannerlator hanya dipasang jika XInput langsung atau DInput langsung aktif saat game dimulai, dan mengaktifkan salah satunya perlu memulai ulang.</string>
     <string name="lab_4d67c83d">Jelaskan tombol alih</string>
     <string name="lab_4d681963">Balik atas/bawah</string>
     <string name="lab_4d8c7321">Konten</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Pengontrol → keyboard/mouse</string>
     <string name="lab_544257bc">Sumber: %1$s</string>
     <string name="lab_5444f59e">Game yang cocok</string>
+    <string name="lab_544cec6d">Ganti XInput langsung dan DInput langsung dari menu dalam game tanpa memulai ulang.</string>
     <string name="lab_5456fafa">%1$s baris disalin</string>
     <string name="lab_545e8271">Hanya berpengaruh saat game dirender di bawah resolusi sesi.</string>
     <string name="lab_5482057e">Slot Pemain</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Tombol Steam dan Quick Access di layar</string>
     <string name="lab_b58ad405">Memperlambat game — untuk mendiagnosis masalah</string>
     <string name="lab_b59728dd">Versi D7VK</string>
-    <string name="lab_b5b9d14a">Aktifkan atau nonaktifkan XInput langsung dari menu dalam game tanpa memulai ulang.</string>
     <string name="lab_b5c5920e">Buka Pengelola Log</string>
     <string name="lab_b5de48bc">Setel ulang ke otomatis</string>
     <string name="lab_b5fe1015">Cara merekam data pelatihan yang baik</string>

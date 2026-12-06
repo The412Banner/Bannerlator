@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Няма връзка със Steam.</string>
     <string name="lab_279dfd4e">За най-малко забавяне кабел USB-C→HDMI все още е най-добрият вариант.</string>
     <string name="lab_27a024dc">Стил на интерфейса, тема, акцентен цвят, размер и ориентация.</string>
-    <string name="lab_27b56d30">Инсталира XInput DLL-ите на Bannerlator, независимо дали Директен XInput е включен, заедно със собствения XInput на Wine, така че Controls › Pad в менюто на играта да превключва между тях, докато играта работи (контролерът се свързва отново). Включено по подразбиране. Изключено: Директен XInput остава както при стартирането на играта и промяната му изисква рестарт.</string>
     <string name="lab_27bb1078">Директно</string>
     <string name="lab_27bcb120">Добавяне, копиране, изтриване, експорт или импорт на пресети за Box64 и FEX (класически Настройки).</string>
     <string name="lab_27beed97">%1$s · сесии: %2$s</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s контейнера променят своя %3$s</string>
     <string name="lab_4d04f825">Покажи / скрий менюто</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Инсталира XInput и DirectInput DLL-ите на Bannerlator, независимо дали Директен XInput и Директен DInput са включени, заедно със собствените на Wine, така че Controls › Pad в менюто на играта да превключва между тях, докато играта работи (XInput: контролерът се свързва отново; DirectInput: веднага). Включено по подразбиране. Изключено: DLL-ите на Bannerlator се инсталират само когато Директен XInput или Директен DInput е включен при стартиране, а включването на който и да е от тях изисква рестарт.</string>
     <string name="lab_4d67c83d">Обясни превключвателите</string>
     <string name="lab_4d681963">Обърни горе/долу</string>
     <string name="lab_4d8c7321">Съдържание</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Контролер → клавиатура/мишка</string>
     <string name="lab_544257bc">Източник: %1$s</string>
     <string name="lab_5444f59e">Разпозната игра</string>
+    <string name="lab_544cec6d">Превключване на Директен XInput и Директен DInput от менюто в играта без рестарт.</string>
     <string name="lab_5456fafa">Копирани редове: %1$s</string>
     <string name="lab_545e8271">Има значение само когато игра се рендерира под резолюцията на сесията.</string>
     <string name="lab_5482057e">Места за играчи</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Екранни бутони Steam и Бърз достъп</string>
     <string name="lab_b58ad405">Забавя игрите — за диагностика на проблем</string>
     <string name="lab_b59728dd">Версия на D7VK</string>
-    <string name="lab_b5b9d14a">Включване или изключване на Директен XInput от менюто в играта без рестарт.</string>
     <string name="lab_b5c5920e">Отвори мениджъра на журнали</string>
     <string name="lab_b5de48bc">Върни на автоматично</string>
     <string name="lab_b5fe1015">Как да запишете добри тренировъчни данни</string>

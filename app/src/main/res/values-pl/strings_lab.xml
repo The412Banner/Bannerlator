@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Nie udało się połączyć ze Steam.</string>
     <string name="lab_279dfd4e">Dla najmniejszego opóźnienia nadal najlepszy jest kabel USB-C→HDMI.</string>
     <string name="lab_27a024dc">Styl interfejsu, motyw, kolor akcentu, rozmiar i orientacja.</string>
-    <string name="lab_27b56d30">Instaluje DLL XInput Bannerlatora niezależnie od tego, czy Bezpośredni XInput jest włączony, a obok nich własny XInput Wine, więc Sterowanie › Pad w menu gry może przełączać między nimi w trakcie gry (kontroler łączy się ponownie). Domyślnie włączone. Wyłączone: Bezpośredni XInput zostaje taki jak przy starcie gry, a jego zmiana wymaga restartu.</string>
     <string name="lab_27bb1078">Bezpośredni</string>
     <string name="lab_27bcb120">Dodawanie, kopiowanie, usuwanie, eksport lub import presetów Box64 i FEX (Ustawienia Classic).</string>
     <string name="lab_27beed97">%1$s · sesje: %2$s</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">Kontenery %2$s (%1$s) — zmienia się: %3$s</string>
     <string name="lab_4d04f825">Pokaż / ukryj menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Instaluje DLL XInput i DirectInput Bannerlatora niezależnie od tego, czy Bezpośredni XInput i Bezpośredni DInput są włączone, a obok nich własne biblioteki Wine, więc Sterowanie › Pad w menu gry może przełączać między nimi w trakcie gry (XInput: kontroler łączy się ponownie; DirectInput: od razu). Domyślnie włączone. Wyłączone: DLL Bannerlatora są instalowane tylko wtedy, gdy przy starcie włączony jest Bezpośredni XInput lub Bezpośredni DInput, a włączenie któregokolwiek z nich wymaga restartu.</string>
     <string name="lab_4d67c83d">Wyjaśnij przełączniki</string>
     <string name="lab_4d681963">Odwróć góra/dół</string>
     <string name="lab_4d8c7321">Zawartość</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Kontroler → klawiatura/mysz</string>
     <string name="lab_544257bc">Źródło: %1$s</string>
     <string name="lab_5444f59e">Dopasowana gra</string>
+    <string name="lab_544cec6d">Przełączaj Bezpośredni XInput i Bezpośredni DInput z menu gry bez restartu.</string>
     <string name="lab_5456fafa">Skopiowano wiersze: %1$s</string>
     <string name="lab_545e8271">Ma znaczenie tylko wtedy, gdy gra renderuje w rozdzielczości niższej niż sesja.</string>
     <string name="lab_5482057e">Miejsca graczy</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Ekranowe przyciski Steam i Szybkiego dostępu</string>
     <string name="lab_b58ad405">Spowalnia gry — do diagnozowania problemu</string>
     <string name="lab_b59728dd">Wersja D7VK</string>
-    <string name="lab_b5b9d14a">Włączaj i wyłączaj Bezpośredni XInput z menu gry bez restartu.</string>
     <string name="lab_b5c5920e">Otwórz Menedżer logów</string>
     <string name="lab_b5de48bc">Przywróć auto</string>
     <string name="lab_b5fe1015">Jak nagrać dobre dane treningowe</string>

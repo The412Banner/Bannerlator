@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Fikk ikke kontakt med Steam.</string>
     <string name="lab_279dfd4e">For lavest mulig forsinkelse er en USB-C→HDMI-kabel fortsatt best.</string>
     <string name="lab_27a024dc">Grensesnittstil, tema, aksentfarge, størrelse og retning.</string>
-    <string name="lab_27b56d30">Installerer Bannerlators XInput-DLL-er enten Direkte XInput er på eller av, med Wines egen XInput ved siden av, slik at Controls › Pad i spillmenyen kan bytte mellom dem mens spillet kjører (kontrolleren kobles til på nytt). På som standard. Av: Direkte XInput forblir slik spillet startet, og en endring krever omstart.</string>
     <string name="lab_27bb1078">Direkte</string>
     <string name="lab_27bcb120">Legg til, kopier, slett, eksporter eller importer Box64- og FEX-forhåndsinnstillinger (Innstillinger i Classic).</string>
     <string name="lab_27beed97">%1$s · %2$s økter</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s-containere endrer %3$s</string>
     <string name="lab_4d04f825">Vis / skjul meny</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Installerer Bannerlators XInput- og DirectInput-DLL-er enten Direkte XInput og Direkte DInput er på eller av, med Wines egne ved siden av, slik at Controls › Pad i spillmenyen kan bytte mellom dem mens spillet kjører (XInput: kontrolleren kobles til på nytt; DirectInput: med en gang). På som standard. Av: Bannerlators DLL-er installeres bare når Direkte XInput eller Direkte DInput er på ved start, og å slå på en av dem krever omstart.</string>
     <string name="lab_4d67c83d">Forklar bryterne</string>
     <string name="lab_4d681963">Inverter opp/ned</string>
     <string name="lab_4d8c7321">Innhold</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Kontroller → tastatur/mus</string>
     <string name="lab_544257bc">Kilde: %1$s</string>
     <string name="lab_5444f59e">Samsvarende spill</string>
+    <string name="lab_544cec6d">Bytt Direkte XInput og Direkte DInput fra menyen i spillet uten omstart.</string>
     <string name="lab_5456fafa">Kopierte %1$s linjer</string>
     <string name="lab_545e8271">Har bare betydning når et spill gjengis under øktens oppløsning.</string>
     <string name="lab_5482057e">Spillerplasser</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Steam- og Hurtigtilgang-knapper på skjermen</string>
     <string name="lab_b58ad405">Gjør spill tregere — for å diagnostisere et problem</string>
     <string name="lab_b59728dd">D7VK-versjon</string>
-    <string name="lab_b5b9d14a">Slå Direkte XInput av eller på fra menyen i spillet uten omstart.</string>
     <string name="lab_b5c5920e">Åpne loggbehandleren</string>
     <string name="lab_b5de48bc">Tilbakestill til auto</string>
     <string name="lab_b5fe1015">Slik tar du opp gode treningsdata</string>

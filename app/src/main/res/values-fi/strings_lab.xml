@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Steamiin ei saatu yhteyttä.</string>
     <string name="lab_279dfd4e">Pienin viive saadaan yhä langallisella USB-C→HDMI-kaapelilla.</string>
     <string name="lab_27a024dc">Käyttöliittymän tyyli, teema, korostusväri, koko ja suunta.</string>
-    <string name="lab_27b56d30">Asentaa Bannerlatorin XInput-DLL:t riippumatta siitä, onko Suora XInput päällä vai pois, ja Winen oman XInputin niiden rinnalle, jotta pelin valikon Controls › Pad voi vaihtaa niiden välillä pelin ollessa käynnissä (ohjain yhdistetään uudelleen). Oletuksena päällä. Pois: Suora XInput pysyy sellaisena kuin peli käynnistyi, ja sen muuttaminen vaatii uudelleenkäynnistyksen.</string>
     <string name="lab_27bb1078">Suora</string>
     <string name="lab_27bcb120">Lisää, kopioi, poista, vie tai tuo Box64- ja FEX-esiasetuksia (Classicin asetukset).</string>
     <string name="lab_27beed97">%1$s · %2$s istuntoa</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s-konttia muuttaa asetusta %3$s</string>
     <string name="lab_4d04f825">Näytä / piilota valikko</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Asentaa Bannerlatorin XInput- ja DirectInput-DLL:t riippumatta siitä, ovatko Suora XInput ja Suora DInput päällä vai pois, ja Winen omat niiden rinnalle, jotta pelin valikon Controls › Pad voi vaihtaa niiden välillä pelin ollessa käynnissä (XInput: ohjain yhdistetään uudelleen; DirectInput: heti). Oletuksena päällä. Pois: Bannerlatorin DLL:t asennetaan vain, kun Suora XInput tai Suora DInput on päällä käynnistettäessä, ja kumman tahansa kytkeminen päälle vaatii uudelleenkäynnistyksen.</string>
     <string name="lab_4d67c83d">Selitä valitsimet</string>
     <string name="lab_4d681963">Käännä ylös/alas</string>
     <string name="lab_4d8c7321">Sisältö</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Ohjain → näppäimistö/hiiri</string>
     <string name="lab_544257bc">Lähde: %1$s</string>
     <string name="lab_5444f59e">Vastaava peli</string>
+    <string name="lab_544cec6d">Vaihda Suora XInput ja Suora DInput pelin valikosta käynnistämättä uudelleen.</string>
     <string name="lab_5456fafa">Kopioitiin %1$s riviä</string>
     <string name="lab_545e8271">Merkitsee vain, kun peli renderöi istunnon resoluutiota pienemmällä.</string>
     <string name="lab_5482057e">Pelaajapaikat</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Näytön Steam- ja pikakäyttöpainikkeet</string>
     <string name="lab_b58ad405">Hidastaa pelejä — ongelman selvittämiseen</string>
     <string name="lab_b59728dd">D7VK-versio</string>
-    <string name="lab_b5b9d14a">Kytke Suora XInput päälle tai pois pelin valikosta käynnistämättä uudelleen.</string>
     <string name="lab_b5c5920e">Avaa lokienhallinta</string>
     <string name="lab_b5de48bc">Palauta automaattiseksi</string>
     <string name="lab_b5fe1015">Näin tallennat hyvää koulutusdataa</string>

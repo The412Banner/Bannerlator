@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">ไม่สามารถเชื่อมต่อ Steam ได้</string>
     <string name="lab_279dfd4e">เพื่อความหน่วงต่ำที่สุด สาย USB-C→HDMI แบบมีสายยังดีที่สุด</string>
     <string name="lab_27a024dc">สไตล์อินเทอร์เฟซ ธีม สีเน้น ขนาด และการวางแนว</string>
-    <string name="lab_27b56d30">ติดตั้ง DLL XInput ของ Bannerlator ไม่ว่า XInput โดยตรง จะเปิดหรือปิด โดยมี XInput ของ Wine อยู่ข้างกัน เพื่อให้ การควบคุม › จอย ในเมนูในเกมสลับได้ขณะเกมทำงาน (คอนโทรลเลอร์จะเชื่อมต่อใหม่) เปิดไว้เป็นค่าเริ่มต้น ปิด: XInput โดยตรง จะคงตามตอนเริ่มเกม และต้องรีสตาร์ตจึงจะเปลี่ยนได้</string>
     <string name="lab_27bb1078">โดยตรง</string>
     <string name="lab_27bcb120">เพิ่ม คัดลอก ลบ ส่งออก หรือนำเข้าพรีเซ็ต Box64 และ FEX (การตั้งค่า Classic)</string>
     <string name="lab_27beed97">%1$s · %2$s เซสชัน</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">คอนเทนเนอร์ %2$s %1$s ตัวจะเปลี่ยน %3$s ของตัวเอง</string>
     <string name="lab_4d04f825">แสดง / ซ่อนเมนู</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">ติดตั้ง DLL XInput และ DirectInput ของ Bannerlator ไม่ว่า XInput โดยตรง และ DInput โดยตรง จะเปิดหรือปิด โดยมีของ Wine อยู่ข้างกัน เพื่อให้ การควบคุม › จอย ในเมนูในเกมสลับได้ขณะเกมทำงาน (XInput: คอนโทรลเลอร์จะเชื่อมต่อใหม่ DirectInput: ทันที) เปิดไว้เป็นค่าเริ่มต้น ปิด: DLL ของ Bannerlator จะติดตั้งเฉพาะเมื่อ XInput โดยตรง หรือ DInput โดยตรง เปิดอยู่ตอนเริ่มเกม และต้องรีสตาร์ตจึงจะเปิดอย่างใดอย่างหนึ่งได้</string>
     <string name="lab_4d67c83d">อธิบายตัวเลือกเปิด/ปิด</string>
     <string name="lab_4d681963">กลับบน/ล่าง</string>
     <string name="lab_4d8c7321">เนื้อหา</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">คอนโทรลเลอร์ → คีย์บอร์ด/เมาส์</string>
     <string name="lab_544257bc">แหล่งที่มา: %1$s</string>
     <string name="lab_5444f59e">เกมที่ตรงกัน</string>
+    <string name="lab_544cec6d">สลับ XInput โดยตรง และ DInput โดยตรง จากเมนูในเกมได้โดยไม่ต้องรีสตาร์ต</string>
     <string name="lab_5456fafa">คัดลอกแล้ว %1$s บรรทัด</string>
     <string name="lab_545e8271">มีผลเฉพาะเมื่อเกมเรนเดอร์ต่ำกว่าความละเอียดของเซสชัน</string>
     <string name="lab_5482057e">ช่องผู้เล่น</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">ปุ่ม Steam และ Quick Access บนหน้าจอ</string>
     <string name="lab_b58ad405">ทำให้เกมช้าลง — สำหรับวินิจฉัยปัญหา</string>
     <string name="lab_b59728dd">เวอร์ชัน D7VK</string>
-    <string name="lab_b5b9d14a">เปิดหรือปิด XInput โดยตรง จากเมนูในเกมได้โดยไม่ต้องรีสตาร์ต</string>
     <string name="lab_b5c5920e">เปิดตัวจัดการล็อก</string>
     <string name="lab_b5de48bc">รีเซ็ตเป็นอัตโนมัติ</string>
     <string name="lab_b5fe1015">วิธีบันทึกข้อมูลฝึกที่ดี</string>

@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">تعذّر الوصول إلى Steam.</string>
     <string name="lab_279dfd4e">لأقل تأخير، يظل كابل USB-C→HDMI السلكي هو الأفضل.</string>
     <string name="lab_27a024dc">نمط الواجهة والمظهر ولون التمييز والحجم والاتجاه.</string>
-    <string name="lab_27b56d30">يثبّت ملفات XInput DLL الخاصة بـ Bannerlator سواء كان XInput مباشر مفعّلًا أو متوقفًا، مع XInput الخاص بـ Wine بجانبها، كي يتمكن «عناصر التحكم › يد التحكم» في قائمة اللعب من التبديل بينها أثناء تشغيل اللعبة (يُعاد توصيل وحدة التحكم). مفعّل افتراضيًا. عند الإيقاف: يبقى XInput مباشر على حاله منذ بدء اللعبة، ويتطلب تغييره إعادة التشغيل.</string>
     <string name="lab_27bb1078">مباشر</string>
     <string name="lab_27bcb120">أضف إعدادات Box64 وFEX المسبقة أو انسخها أو احذفها أو صدّرها أو استوردها (إعدادات Classic).</string>
     <string name="lab_27beed97">%1$s · الجلسات: %2$s</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">يتغير %3$s في %1$s من حاويات %2$s</string>
     <string name="lab_4d04f825">إظهار / إخفاء القائمة</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">يثبّت ملفات XInput وDirectInput DLL الخاصة بـ Bannerlator سواء كان XInput مباشر وDInput مباشر مفعّلين أو متوقفين، مع ملفات Wine الخاصة بجانبها، كي يتمكن «عناصر التحكم › يد التحكم» في قائمة اللعب من التبديل بينها أثناء تشغيل اللعبة (XInput: يُعاد توصيل وحدة التحكم؛ DirectInput: فورًا). مفعّل افتراضيًا. عند الإيقاف: لا تُثبَّت ملفات Bannerlator إلا إذا كان XInput مباشر أو DInput مباشر مفعّلًا عند بدء اللعبة، ويتطلب تفعيل أيٍّ منهما إعادة التشغيل.</string>
     <string name="lab_4d67c83d">شرح مفاتيح التبديل</string>
     <string name="lab_4d681963">عكس الأعلى/الأسفل</string>
     <string name="lab_4d8c7321">المحتوى</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">وحدة التحكم → لوحة المفاتيح/الفأرة</string>
     <string name="lab_544257bc">المصدر: %1$s</string>
     <string name="lab_5444f59e">اللعبة المطابقة</string>
+    <string name="lab_544cec6d">بدّل XInput مباشر وDInput مباشر من قائمة اللعب دون إعادة التشغيل.</string>
     <string name="lab_5456fafa">تم نسخ الأسطر: %1$s</string>
     <string name="lab_545e8271">لا يهم إلا عندما تُعرض لعبة بدقة أقل من دقة الجلسة.</string>
     <string name="lab_5482057e">خانات اللاعبين</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">أزرار Steam والوصول السريع على الشاشة</string>
     <string name="lab_b58ad405">يبطئ الألعاب — لتشخيص مشكلة</string>
     <string name="lab_b59728dd">إصدار D7VK</string>
-    <string name="lab_b5b9d14a">شغّل XInput مباشر أو أوقفه من قائمة اللعب دون إعادة التشغيل.</string>
     <string name="lab_b5c5920e">فتح مدير السجلات</string>
     <string name="lab_b5de48bc">إعادة الضبط إلى التلقائي</string>
     <string name="lab_b5fe1015">كيفية تسجيل بيانات تدريب جيدة</string>

@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">无法连接到 Steam。</string>
     <string name="lab_279dfd4e">要获得最低延迟，有线 USB-C→HDMI 线仍是最佳选择。</string>
     <string name="lab_27a024dc">界面风格、主题、强调色、大小和方向。</string>
-    <string name="lab_27b56d30">无论直连 XInput 是否开启，都会安装 Bannerlator 的 XInput DLL，并与 Wine 自带的 XInput 并存，这样游戏运行时可在游戏内菜单的“控制 › 手柄”中切换两者（手柄会重新连接）。默认开启。关闭：直连 XInput 保持游戏启动时的状态，更改需要重启。</string>
     <string name="lab_27bb1078">直接</string>
     <string name="lab_27bcb120">添加、复制、删除、导出或导入 Box64 和 FEX 预设（Classic 设置）。</string>
     <string name="lab_27beed97">%1$s · %2$s 次游玩</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s 个 %2$s 容器将更改其%3$s</string>
     <string name="lab_4d04f825">显示 / 隐藏菜单</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">无论直连 XInput 和直连 DInput 是否开启，都会安装 Bannerlator 的 XInput 和 DirectInput DLL，并与 Wine 自带的并存，这样游戏运行时可在游戏内菜单的“控制 › 手柄”中切换两者（XInput：手柄会重新连接；DirectInput：立即生效）。默认开启。关闭：只有在启动时开启了直连 XInput 或直连 DInput 才会安装 Bannerlator 的 DLL，开启其中任意一个都需要重启。</string>
     <string name="lab_4d67c83d">解释开关</string>
     <string name="lab_4d681963">反转上下</string>
     <string name="lab_4d8c7321">内容</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">手柄 → 键盘/鼠标</string>
     <string name="lab_544257bc">来源：%1$s</string>
     <string name="lab_5444f59e">匹配的游戏</string>
+    <string name="lab_544cec6d">无需重启即可在游戏内菜单中切换直连 XInput 和直连 DInput。</string>
     <string name="lab_5456fafa">已复制 %1$s 行</string>
     <string name="lab_545e8271">仅在游戏渲染分辨率低于会话分辨率时才有影响。</string>
     <string name="lab_5482057e">玩家槽位</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">屏幕上的 Steam 和快速访问按钮</string>
     <string name="lab_b58ad405">会降低游戏速度——用于诊断问题</string>
     <string name="lab_b59728dd">D7VK 版本</string>
-    <string name="lab_b5b9d14a">无需重启即可在游戏内菜单中开启或关闭直连 XInput。</string>
     <string name="lab_b5c5920e">打开日志管理器</string>
     <string name="lab_b5de48bc">重置为自动</string>
     <string name="lab_b5fe1015">如何录制优质训练数据</string>

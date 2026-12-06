@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Не вдалося з’єднатися зі Steam.</string>
     <string name="lab_279dfd4e">Для мінімальної затримки найкраще, як і раніше, дротовий кабель USB-C→HDMI.</string>
     <string name="lab_27a024dc">Стиль інтерфейсу, тема, акцентний колір, розмір і орієнтація.</string>
-    <string name="lab_27b56d30">Встановлює XInput DLL від Bannerlator незалежно від того, чи ввімкнено прямий XInput, разом із власним XInput від Wine, щоб в ігровому меню Керування › Геймпад можна було перемикатися між ними під час гри (контролер перепідключається). Стандартно ввімкнено. Вимк.: прямий XInput лишається таким, як під час запуску гри, а для його зміни потрібен перезапуск.</string>
     <string name="lab_27bb1078">Прямий</string>
     <string name="lab_27bcb120">Додавання, копіювання, видалення, експорт та імпорт пресетів Box64 і FEX (класичні налаштування).</string>
     <string name="lab_27beed97">%1$s · сеансів: %2$s</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">Контейнери %2$s (%1$s) змінюють %3$s</string>
     <string name="lab_4d04f825">Показати / сховати меню</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Встановлює XInput і DirectInput DLL від Bannerlator незалежно від того, чи ввімкнено прямий XInput і прямий DInput, разом із власними від Wine, щоб в ігровому меню Керування › Геймпад можна було перемикатися між ними під час гри (XInput: контролер перепідключається; DirectInput: одразу). Стандартно ввімкнено. Вимк.: DLL від Bannerlator встановлюються, лише якщо під час запуску ввімкнено прямий XInput або прямий DInput, а для ввімкнення будь-якого з них потрібен перезапуск.</string>
     <string name="lab_4d67c83d">Пояснити перемикачі</string>
     <string name="lab_4d681963">Інверсія вгору/вниз</string>
     <string name="lab_4d8c7321">Контент</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Контролер → клавіатура/миша</string>
     <string name="lab_544257bc">Джерело: %1$s</string>
     <string name="lab_5444f59e">Знайдена гра</string>
+    <string name="lab_544cec6d">Перемикати прямий XInput і прямий DInput з ігрового меню без перезапуску.</string>
     <string name="lab_5456fafa">Скопійовано рядків: %1$s</string>
     <string name="lab_545e8271">Має значення, лише коли гра рендериться в роздільній здатності, нижчій за сеанс.</string>
     <string name="lab_5482057e">Слоти гравців</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Екранні кнопки Steam і швидкого доступу</string>
     <string name="lab_b58ad405">Сповільнює ігри — для діагностики проблем</string>
     <string name="lab_b59728dd">Версія D7VK</string>
-    <string name="lab_b5b9d14a">Вмикати й вимикати прямий XInput з ігрового меню без перезапуску.</string>
     <string name="lab_b5c5920e">Відкрити менеджер журналів</string>
     <string name="lab_b5de48bc">Повернути авто</string>
     <string name="lab_b5fe1015">Як записати якісні дані для навчання</string>

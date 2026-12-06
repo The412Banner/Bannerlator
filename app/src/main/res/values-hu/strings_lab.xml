@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">A Steam nem érhető el.</string>
     <string name="lab_279dfd4e">A legkisebb késleltetéshez továbbra is a vezetékes USB-C→HDMI kábel a legjobb.</string>
     <string name="lab_27a024dc">Felületstílus, téma, kiemelőszín, méret és tájolás.</string>
-    <string name="lab_27b56d30">Telepíti a Bannerlator XInput DLL-jeit a Wine saját XInputja mellé, akár be van kapcsolva a Közvetlen XInput, akár nincs, így a játékmenü Controls › Pad része futás közben válthat köztük (a kontroller újracsatlakozik). Alapból bekapcsolva. Ki: a Közvetlen XInput úgy marad, ahogy a játék indult, és a módosításához újraindítás kell.</string>
     <string name="lab_27bb1078">Közvetlen</string>
     <string name="lab_27bcb120">Box64 és FEX előbeállítások hozzáadása, másolása, törlése, exportálása vagy importálása (klasszikus Beállítások).</string>
     <string name="lab_27beed97">%1$s · %2$s munkamenet</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s konténerben módosul: %3$s</string>
     <string name="lab_4d04f825">Menü megjelenítése / elrejtése</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Telepíti a Bannerlator XInput és DirectInput DLL-jeit a Wine sajátjai mellé, akár be van kapcsolva a Közvetlen XInput és a Közvetlen DInput, akár nincs, így a játékmenü Controls › Pad része futás közben válthat köztük (XInput: a kontroller újracsatlakozik; DirectInput: azonnal). Alapból bekapcsolva. Ki: a Bannerlator DLL-jei csak akkor kerülnek fel, ha induláskor be van kapcsolva a Közvetlen XInput vagy a Közvetlen DInput, és bármelyik bekapcsolásához újraindítás kell.</string>
     <string name="lab_4d67c83d">Kapcsolók magyarázata</string>
     <string name="lab_4d681963">Fel/le invertálása</string>
     <string name="lab_4d8c7321">Tartalom</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Kontroller → billentyűzet/egér</string>
     <string name="lab_544257bc">Forrás: %1$s</string>
     <string name="lab_5444f59e">Egyező játék</string>
+    <string name="lab_544cec6d">A Közvetlen XInput és a Közvetlen DInput váltása a játékmenüből, újraindítás nélkül.</string>
     <string name="lab_5456fafa">%1$s sor másolva</string>
     <string name="lab_545e8271">Csak akkor számít, ha egy játék a munkamenet felbontásánál kisebben renderel.</string>
     <string name="lab_5482057e">Játékoshelyek</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Képernyőn megjelenő Steam és Gyors elérés gombok</string>
     <string name="lab_b58ad405">Lelassítja a játékokat — hibakereséshez</string>
     <string name="lab_b59728dd">D7VK verzió</string>
-    <string name="lab_b5b9d14a">A Közvetlen XInput be- vagy kikapcsolása a játékmenüből, újraindítás nélkül.</string>
     <string name="lab_b5c5920e">Naplókezelő megnyitása</string>
     <string name="lab_b5de48bc">Visszaállítás automatikusra</string>
     <string name="lab_b5fe1015">Hogyan rögzíts jó tanítóadatot</string>

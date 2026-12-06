@@ -572,7 +572,6 @@
     <string name="lab_278c89b0">Kunde inte nå Steam.</string>
     <string name="lab_279dfd4e">För lägsta fördröjning är en trådbunden USB-C→HDMI-kabel fortfarande bäst.</string>
     <string name="lab_27a024dc">Gränssnittsstil, tema, accentfärg, storlek och orientering.</string>
-    <string name="lab_27b56d30">Installerar Bannerlators XInput-DLL:er oavsett om Direkt XInput är på eller av, med Wines egen XInput bredvid, så att Kontroller › Pad i spelmenyn kan växla mellan dem medan spelet körs (handkontrollen återansluts). På som standard. Av: Direkt XInput förblir som när spelet startade, och en ändring kräver omstart.</string>
     <string name="lab_27bb1078">Direkt</string>
     <string name="lab_27bcb120">Lägg till, kopiera, ta bort, exportera eller importera Box64- och FEX-förinställningar (klassiska Inställningar).</string>
     <string name="lab_27beed97">%1$s · %2$s sessioner</string>
@@ -1097,6 +1096,7 @@
     <string name="lab_4cef341a">%1$s %2$s-containrar ändrar sin %3$s</string>
     <string name="lab_4d04f825">Visa / dölj meny</string>
     <string name="lab_4d2f1928">Big Picture</string>
+    <string name="lab_4d48123e">Installerar Bannerlators XInput- och DirectInput-DLL:er oavsett om Direkt XInput och Direkt DInput är på eller av, med Wines egna bredvid, så att Kontroller › Pad i spelmenyn kan växla mellan dem medan spelet körs (XInput: handkontrollen återansluts; DirectInput: direkt). På som standard. Av: Bannerlators DLL:er installeras bara när Direkt XInput eller Direkt DInput är på vid start, och att slå på någon av dem kräver omstart.</string>
     <string name="lab_4d67c83d">Förklara reglagen</string>
     <string name="lab_4d681963">Invertera upp/ned</string>
     <string name="lab_4d8c7321">Innehåll</string>
@@ -1189,6 +1189,7 @@
     <string name="lab_5441e587">Handkontroll → tangentbord/mus</string>
     <string name="lab_544257bc">Källa: %1$s</string>
     <string name="lab_5444f59e">Matchat spel</string>
+    <string name="lab_544cec6d">Växla Direkt XInput och Direkt DInput från spelmenyn utan omstart.</string>
     <string name="lab_5456fafa">Kopierade %1$s rader</string>
     <string name="lab_545e8271">Spelar bara roll när ett spel renderar under sessionens upplösning.</string>
     <string name="lab_5482057e">Spelarplatser</string>
@@ -2554,7 +2555,6 @@
     <string name="lab_b5681ffc">Steam- och Snabbåtkomst-knappar på skärmen</string>
     <string name="lab_b58ad405">Gör spel långsammare — för att diagnostisera ett problem</string>
     <string name="lab_b59728dd">D7VK-version</string>
-    <string name="lab_b5b9d14a">Slå på eller av Direkt XInput från spelmenyn utan omstart.</string>
     <string name="lab_b5c5920e">Öppna logghanteraren</string>
     <string name="lab_b5de48bc">Återställ till automatiskt</string>
     <string name="lab_b5fe1015">Så spelar du in bra träningsdata</string>

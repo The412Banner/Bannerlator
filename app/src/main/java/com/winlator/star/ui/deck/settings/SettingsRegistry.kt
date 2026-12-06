@@ -1266,8 +1266,8 @@ internal object SettingsRegistry {
         ),
         SettingDef(
             id = "input.bannerinXInputSwitching", category = "input", group = T("Controllers"), level = ADVANCED,
-            label = T("Allow in-game switching"), hint = T("Switch Direct XInput on or off from the in-game menu without restarting."),
-            help = T("Installs Bannerlator's XInput DLLs whether Direct XInput is on or off, with Wine's own XInput beside them, so Controls › Pad in the in-game menu can switch between them while the game runs (the controller reconnects). On by default. Off: Direct XInput stays as the game started, and changing it needs a restart."),
+            label = T("Allow in-game switching"), hint = T("Switch Direct XInput and Direct DInput from the in-game menu without restarting."),
+            help = T("Installs Bannerlator's XInput and DirectInput DLLs whether Direct XInput and Direct DInput are on or off, with Wine's own beside them, so Controls › Pad in the in-game menu can switch between them while the game runs (XInput: the controller reconnects; DirectInput: at once). On by default. Off: Bannerlator's DLLs go in only when Direct XInput or Direct DInput is on at launch, and turning either on needs a restart."),
             tech = BannerinXInput.EXTRA_SWITCHING,
             control = { _, _ -> Control.Toggle },
             vm = vmBool({ it.bannerinXInputSwitching }, { vm, v -> vm.bannerinXInputSwitching = v }),

@@ -157,6 +157,8 @@ object ShortcutExporter {
         // Direct XInput (BANNERIN) + "Allow in-game switching" — effective shortcut-or-container, 1/0.
         put(effective, "bannerinXInput", orDefault(shortcut, "bannerinXInput", container?.let { if (it.isBannerinXInput()) "1" else "0" }))
         put(effective, "bannerinXInputSwitching", orDefault(shortcut, "bannerinXInputSwitching", container?.let { if (it.isBannerinXInputSwitching()) "1" else "0" }))
+        // Direct DInput (BANNERIN) — effective shortcut-or-container, 1/0.
+        put(effective, "bannerinDInput", orDefault(shortcut, "bannerinDInput", container?.let { if (it.isBannerinDInput()) "1" else "0" }))
 
         val device = Build.MANUFACTURER + " " + Build.MODEL
         val soc = DeviceIdentity.gpu(context) ?: DeviceIdentity.soc()

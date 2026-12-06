@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Захоплення для навчання генерації кадрів увімкнено</string>
     <string name="lab_42bbc821">Експериментально: оверлей Epic у грі за Shift+F3. Контейнер має дозволяти всі служби.</string>
     <string name="lab_42ca94f9">Основний контролер</string>
+    <string name="lab_43065b3b">Прямий DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll задано зі встановлення в магазині Steam.</string>
     <string name="lab_43316731">Є лише C: (префікс Windows) і Z:. Додайте диск для папки з іграми.</string>
     <string name="lab_434214cc">Скасувати</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Завантаження індексу спільноти…</string>
     <string name="lab_8ce1bc2a">Кнопки</string>
     <string name="lab_8d04c8e0">Контролери</string>
+    <string name="lab_8d192171">Джерело DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ЕКСПЕРИМЕНТАЛЬНО · ЛИШЕ ВІДЕО — бездротова трансляція нова: зображення відстає на кілька секунд, звуку на ТВ поки немає (звук гри залишається на цьому пристрої), а запуск може тривати деякий час або потребувати другої спроби.</string>
     <string name="lab_8d1d5e12">У цій папці немає .exe цієї гри. Виберіть папку, з якої запускається гра.</string>
     <string name="lab_8d1fbfca">Налаштування профілю…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">на ньому запущено гру</string>
     <string name="lab_a5d5cd50">Ви змінили налаштування, які ще не збережено.</string>
     <string name="lab_a6040863">Точно видалити «%1$s»? Його можна повернути через Резервна копія → Відновити або «Додати ключ».</string>
+    <string name="lab_a6042a6e">Ігри з DirectInput (багато старих ігор, перегони та авіасимулятори) читають контролер напряму з Bannerlator, а не через чергу контролера Wine: завжди поточне положення стіка, без додаткової затримки. Усе інше лишається власним DirectInput Wine: кнопки й осі контролера, зворотний зв\'язок за силою, клавіатура та миша. Керування › Геймпад в ігровому меню перемикає між прямим режимом і Wine під час гри. Типово вимкнено. Якщо гра працює неправильно, вимкніть його для цієї гри.</string>
     <string name="lab_a6044d6e">Встановлення %1$s</string>
     <string name="lab_a606d801">GMEM «Примусово ввімк.» має пріоритет.</string>
     <string name="lab_a619465c">Його файли</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Власник (або github.com/owner/repo)</string>
     <string name="lab_b3123cae">Додати звуковий банк (.sf2)</string>
     <string name="lab_b312c895">Відкрити швидке меню</string>
+    <string name="lab_b3160732">Перезапустіть, щоб застосувати.</string>
     <string name="lab_b318cfe7">✓ Пов’язано</string>
     <string name="lab_b32171e6">Пауза гри</string>
     <string name="lab_b32cbb53">Імпортувати %1$s як новий контейнер?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Стан root</string>
     <string name="lab_c50cc4b0">BGRA (звичайний)</string>
     <string name="lab_c512c6a9">Кольори</string>
+    <string name="lab_c52d1d16">Ігри з DirectInput читають контролер напряму, без черги введення. Типово вимкнено.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d з %2$d</string>
     <string name="lab_c5573507">Додати</string>

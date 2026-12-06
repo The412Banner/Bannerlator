@@ -68,6 +68,20 @@ public final class BannerinSessionControl {
     }
 
     /**
+     * The DirectInput DLL's mode (core.BannerinDInput) for every slot: before the guest starts, and
+     * in-game for a live switch (the DLL reads it at its next call).
+     */
+    public static void writeDInputMode(int mode, int flags) {
+        try {
+            BannerinWriter.setDInputMode(mode, flags);
+            Log.i(TAG, "DirectInput source: " + BannerinDInput.modeName(mode) + ", flags " + flags);
+        } catch (UnsatisfiedLinkError e) {
+            // libbannerin.so older than the DirectInput mode: the DLL keeps its default (direct)
+            Log.w(TAG, "DirectInput source: setDInputMode unavailable", e);
+        }
+    }
+
+    /**
      * No identity and no session settings: the readers go by their environment (FAKE_EVDEV_IDENTITY,
      * BANNERIN_AXIS_*). For the Linux runtime session, which sets its own env. The record outlives a
      * session in this process, so without this a Linux launch after a Wine game would present that
@@ -80,6 +94,7 @@ public final class BannerinSessionControl {
         BannerinWriter.setSessionControl(BannerinWriter.AXIS_MODE_UNSET, 0, 0,
                 BannerinWriter.XINPUT_MODE_UNSET, 0);
         applyFfMode(DInputVibration.FF_MODE_UNSET);
+        writeDInputMode(BannerinDInput.DINPUT_MODE_UNSET, 0);
         Log.i(TAG, "control block cleared: identity, pacing and DirectInput vibration from the env vars");
     }
 

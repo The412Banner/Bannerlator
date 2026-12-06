@@ -36,7 +36,7 @@ pub const FORMAT_MAJOR: u32 = 1;
 /// force-feedback mode (`ff_mode`, 0xB24) and four reader force-feedback counters (0xBCC..0xBD8).
 /// All zero in older files, which readers treat as "no frame feed" / "no control block" /
 /// "force feedback unset (on)".
-pub const FORMAT_MINOR: u32 = 6;
+pub const FORMAT_MINOR: u32 = 7;
 
 /// `r_axis_mode` values: how a reader last paced stick-only frames.
 pub const AXIS_MODE_UNKNOWN: u32 = 0;
@@ -160,7 +160,8 @@ pub struct Shared {
 
 // ---------------------------------------------------------------------------------------------
 // Control block (minor 5): session settings the app can change live (stick pacing, the XInput
-// DLL's mode, and since minor 6 the force-feedback mode) and the slot's controller identity. Every field is a 32-bit word so that a 32-bit
+// DLL's mode, since minor 6 the force-feedback mode, since minor 7 the DirectInput DLL's mode) and
+// the slot's controller identity. Every field is a 32-bit word so that a 32-bit
 // reader without 64-bit atomics (the i386 XInput DLL) reads it the same way. One writer (the app,
 // per slot); readers use the seqlock: `seq` odd while a record is being written, `gen` bumped by
 // every completed update. A control update never rings the bell: readers pick it up at their
@@ -172,6 +173,9 @@ pub const CTL_FIRST_MINOR: u32 = 5;
 /// The first header minor whose control block carries `ff_mode` and the force-feedback counters
 /// (both reserved, 0, in a minor-5 block: force feedback unset, i.e. on).
 pub const FF_FIRST_MINOR: u32 = 6;
+/// The first header minor whose control block carries `dinput_mode` / `dinput_flags` (both
+/// reserved, 0, before it: the DirectInput DLL's mode unset, i.e. direct).
+pub const DINPUT_FIRST_MINOR: u32 = 7;
 /// Seqlock read attempts before keeping the last good copy.
 pub const CTL_READ_ATTEMPTS: u32 = 64;
 /// Words of the record the seqlock protects: control offsets 0x10 .. 0xA4.
@@ -185,7 +189,9 @@ pub mod rec {
     pub const XINPUT_MODE: usize = 3; // 0xB1C
     pub const XINPUT_FLAGS: usize = 4; // 0xB20
     pub const FF_MODE: usize = 5; // 0xB24 (minor 6)
-    // 6 ..= 11: 0xB28 .. 0xB3F reserved, 0
+    pub const DINPUT_MODE: usize = 6; // 0xB28 (minor 7)
+    pub const DINPUT_FLAGS: usize = 7; // 0xB2C (minor 7)
+    // 8 ..= 11: 0xB30 .. 0xB3F reserved, 0
     pub const ID_FLAGS: usize = 12; // 0xB40
     pub const ID_BUSTYPE: usize = 13; // 0xB44
     pub const ID_VENDOR: usize = 14; // 0xB48
@@ -213,6 +219,15 @@ pub const CTL_XI_FLAGS_KNOWN: u32 = CTL_XI_FORWARD_AVAILABLE | CTL_XI_HIDDEN;
 pub const CTL_FF_UNSET: u32 = 0; // = on
 pub const CTL_FF_ON: u32 = 1; // every effect type offered
 pub const CTL_FF_OFF: u32 = 2; // rumble effects only
+/// `dinput_mode` values (minor 7; read by the DirectInput DLL, not by this library's reader): for
+/// the slot's controller, the DLL answers DirectInput's state and buffered data from the slot file
+/// (direct) or leaves the controller to Wine's own DirectInput (forward). Read live.
+pub const CTL_DINPUT_UNSET: u32 = 0; // = direct
+pub const CTL_DINPUT_DIRECT: u32 = 1;
+pub const CTL_DINPUT_FORWARD: u32 = 2;
+/// `dinput_flags` bits.
+pub const CTL_DI_FORWARD_AVAILABLE: u32 = 1;
+pub const CTL_DI_FLAGS_KNOWN: u32 = CTL_DI_FORWARD_AVAILABLE;
 /// `id_flags` bit 0: the identity fields hold a controller identity.
 pub const CTL_ID_VALID: u32 = 1;
 pub const ID_KEY_LEN: usize = 16;
@@ -284,6 +299,10 @@ pub struct ControlState {
     pub xinput_flags: u32,
     /// CTL_FF_* (minor 6; 0 in older blocks).
     pub ff_mode: u32,
+    /// CTL_DINPUT_* (minor 7; 0 in older blocks).
+    pub dinput_mode: u32,
+    /// CTL_DI_* bits (minor 7; 0 in older blocks).
+    pub dinput_flags: u32,
     pub id: Option<Identity>,
 }
 
@@ -305,7 +324,7 @@ fn unpack<const N: usize>(words: &[u32]) -> [u8; N] {
 
 impl ControlState {
     pub const DEFAULT: ControlState =
-        ControlState { axis_mode: 0, axis_hz: 0, axis_auto_max: 0, xinput_mode: 0, xinput_flags: 0, ff_mode: 0, id: None };
+        ControlState { axis_mode: 0, axis_hz: 0, axis_auto_max: 0, xinput_mode: 0, xinput_flags: 0, ff_mode: 0, dinput_mode: 0, dinput_flags: 0, id: None };
 
     pub fn encode(&self) -> [u32; CTL_REC_WORDS] {
         let mut w = [0u32; CTL_REC_WORDS];
@@ -315,6 +334,8 @@ impl ControlState {
         w[rec::XINPUT_MODE] = self.xinput_mode;
         w[rec::XINPUT_FLAGS] = self.xinput_flags;
         w[rec::FF_MODE] = self.ff_mode;
+        w[rec::DINPUT_MODE] = self.dinput_mode;
+        w[rec::DINPUT_FLAGS] = self.dinput_flags;
         if let Some(id) = &self.id {
             w[rec::ID_FLAGS] = CTL_ID_VALID;
             w[rec::ID_BUSTYPE] = id.bustype as u32;
@@ -347,6 +368,8 @@ impl ControlState {
             xinput_mode: w[rec::XINPUT_MODE],
             xinput_flags: w[rec::XINPUT_FLAGS],
             ff_mode: w[rec::FF_MODE],
+            dinput_mode: w[rec::DINPUT_MODE],
+            dinput_flags: w[rec::DINPUT_FLAGS],
             id,
         }
     }
@@ -388,6 +411,8 @@ const _: () = {
     assert!(0x10 + 4 * rec::XINPUT_MODE == 0x1C);
     assert!(0x10 + 4 * rec::XINPUT_FLAGS == 0x20);
     assert!(0x10 + 4 * rec::FF_MODE == 0x24);
+    assert!(0x10 + 4 * rec::DINPUT_MODE == 0x28);
+    assert!(0x10 + 4 * rec::DINPUT_FLAGS == 0x2C);
     assert!(0x10 + 4 * rec::ID_FLAGS == 0x40);
     assert!(0x10 + 4 * rec::ID_BUSTYPE == 0x44);
     assert!(0x10 + 4 * rec::ID_VENDOR == 0x48);
@@ -576,10 +601,11 @@ mod tests {
     #[test]
     fn control_state_roundtrip_and_string_fields() {
         let id = Identity::new(3, 0x045e, 0x028e, 0x0114, b"xbox360", "Xbox 360 Controller (0)".as_bytes());
-        let st = ControlState { axis_mode: CTL_AXIS_FIXED, axis_hz: 30, axis_auto_max: 0, xinput_mode: 2, xinput_flags: 3, ff_mode: CTL_FF_OFF, id: Some(id) };
+        let st = ControlState { axis_mode: CTL_AXIS_FIXED, axis_hz: 30, axis_auto_max: 0, xinput_mode: 2, xinput_flags: 3, ff_mode: CTL_FF_OFF, dinput_mode: CTL_DINPUT_FORWARD, dinput_flags: CTL_DI_FORWARD_AVAILABLE, id: Some(id) };
         let w = st.encode();
         assert_eq!(ControlState::decode(&w), st);
         assert_eq!(w[rec::FF_MODE], CTL_FF_OFF, "ff_mode is the word at 0xB24");
+        assert_eq!((w[rec::DINPUT_MODE], w[rec::DINPUT_FLAGS]), (CTL_DINPUT_FORWARD, CTL_DI_FORWARD_AVAILABLE), "dinput words at 0xB28 / 0xB2C");
         assert_eq!(w[rec::ID_KEY], u32::from_le_bytes(*b"xbox"), "key bytes are little-endian in the words");
         assert_eq!(Identity::text(&id.name), b"Xbox 360 Controller (0)");
         // overlong strings are cut, NUL-terminated, never mid-character

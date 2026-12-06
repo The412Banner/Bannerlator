@@ -34,6 +34,11 @@
 /app/src/main/cpp/bannerin/xinput/feeder/target/
 /app/src/main/cpp/bannerin/xinput/feeder/Cargo.lock
 /app/src/main/assets/bannerin-xinput/
+# BANNERIN-DInput: cargo output (the crate and its CI feeder) and the DLLs + manifest _build.yml builds
+# into the assets (app/src/main/cpp/bannerin/dinput/build.sh dlls), never committed.
+/app/src/main/cpp/bannerin/dinput/target/
+/app/src/main/cpp/bannerin/dinput/feeder/target/
+/app/src/main/assets/bannerin-dinput/
 scratchpad/
 
 # dxvk-nvapi dlls: fetched and sha256-checked by _build.yml from the release pinned in

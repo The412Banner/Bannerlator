@@ -118,6 +118,13 @@ public final class BannerinWriter {
     public static final int FF_MODE_ON = 1;
     /** Force feedback off: rumble effects only. */
     public static final int FF_MODE_OFF = 2;
+    /** DirectInput DLL (setDInputMode): unset (= direct). */
+    public static final int DINPUT_MODE_UNSET = 0;
+    public static final int DINPUT_MODE_DIRECT = 1;
+    /** DirectInput DLL: Wine's own DirectInput path. */
+    public static final int DINPUT_MODE_FORWARD = 2;
+    /** dinputFlags bit: Wine's DirectInput is beside the DLLs. */
+    public static final int DINPUT_FLAG_FORWARD_AVAILABLE = 1;
 
     // Each slot's counters as they stood when releaseAllRingSlots() retired its file, for the
     // session-end diagnostics that may run after the release.
@@ -153,6 +160,7 @@ public final class BannerinWriter {
                                                        int xinputMode, int xinputFlags);
     private static native long nativeGetControlGen(int slot);
     private static native void nativeSetFfMode(int mode);
+    private static native void nativeSetDInputMode(int mode, int flags);
 
     // ------------------------------------------------------------------------------------------
     // static (process-wide)
@@ -289,6 +297,16 @@ public final class BannerinWriter {
      */
     public static void setFfMode(int mode) {
         if (NATIVE_OK) nativeSetFfMode(mode);
+    }
+
+    /**
+     * The DirectInput DLL's mode for all four slots (control block format minor 7): one of
+     * DINPUT_MODE_* (anything else = unset, i.e. direct) and DINPUT_FLAG_* bits. The DLL reads it at
+     * every data call, so a change applies at once, no reconnect. Bumps every slot's control gen when
+     * it changes.
+     */
+    public static void setDInputMode(int mode, int flags) {
+        if (NATIVE_OK) nativeSetDInputMode(mode, flags);
     }
 
     /**

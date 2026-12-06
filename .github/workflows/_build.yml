@@ -387,6 +387,17 @@ jobs:
         NS_DLL_DIR="$RUNNER_TEMP/neuralscale-dll" NS_DATA_CACHE="$HOME/.cache/neuralscale-data" \
           app/src/main/cpp/neuralscale/build-core-pack.sh app/src/main/assets/neuralscale/neuralscale-core.tzst
 
+    # --- BANNERIN-DInput: the replacement DirectInput DLLs (app/src/main/cpp/bannerin/dinput, Rust) ---
+    # dinput8.dll + dinput.dll for x86_64, i386 and ARM64X with the same pinned llvm-mingw, every DLL's
+    # export table (= Wine's builtins), imports and machine type checked, into assets/bannerin-dinput/
+    # with a manifest of their sha256s (never committed). core/BannerinDInput installs them (with
+    # Wine's own DirectInput beside them, renamed) when "Direct DInput (BANNERIN)" is on. The Wine
+    # end-to-end test is bannerin-dinput.yml.
+    - name: Build BANNERIN-DInput DLLs into assets
+      run: |
+        rustup target add x86_64-pc-windows-gnullvm i686-pc-windows-gnullvm aarch64-pc-windows-gnullvm arm64ec-pc-windows-msvc
+        app/src/main/cpp/bannerin/dinput/build.sh dlls app/src/main/assets/bannerin-dinput
+
     # --- fake evdev for the Linux runtime session -------------------------------------------
     # NOT the jniLibs libfakeinput.so: that one is built from winlator/fakeinput.cpp against bionic
     # and preloaded into Wine. This is the client's own source, winlator/fakeinput_steam.cpp.

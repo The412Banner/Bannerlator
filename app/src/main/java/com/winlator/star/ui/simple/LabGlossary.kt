@@ -145,6 +145,7 @@ internal object LabFieldHelp {
         "graphics.gdc.extensions" to R.string.help_available_extensions,
         "input.bannerinXInput" to R.string.help_bannerin_xinput,
         "input.bannerinXInputSwitching" to R.string.help_bannerin_xinput_switching,
+        "input.bannerinDInput" to R.string.help_bannerin_dinput,
         "graphics.gdc.bcnEmulation" to R.string.help_bcn_emulation,
         "graphics.gdc.bcnEmulationCache" to R.string.help_bcn_emulation_cache,
         "graphics.gdc.bcnEmulationType" to R.string.help_bcn_emulation_type,

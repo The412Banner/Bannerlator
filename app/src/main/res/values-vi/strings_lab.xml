@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Đã bật ghi dữ liệu huấn luyện tạo khung hình</string>
     <string name="lab_42bbc821">Thử nghiệm: lớp phủ Epic trong game bằng Shift+F3. Container cần cho phép đầy đủ dịch vụ.</string>
     <string name="lab_42ca94f9">Tay cầm chính</string>
+    <string name="lab_43065b3b">DInput trực tiếp (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll đã được đặt từ bản cài của cửa hàng Steam.</string>
     <string name="lab_43316731">Chỉ có C: (prefix Windows) và Z:. Thêm một ổ cho thư mục game.</string>
     <string name="lab_434214cc">Hoàn tác</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Đang tải chỉ mục cộng đồng…</string>
     <string name="lab_8ce1bc2a">Nút</string>
     <string name="lab_8d04c8e0">Tay cầm</string>
+    <string name="lab_8d192171">Nguồn DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ THỬ NGHIỆM · CHỈ VIDEO — phát không dây còn mới: hình chạy chậm vài giây, chưa có âm thanh trên TV (âm thanh game vẫn ở thiết bị này), và có thể mất chút thời gian để bắt đầu hoặc cần thử lại lần hai.</string>
     <string name="lab_8d1d5e12">Thư mục đó không chứa tệp .exe của game này. Hãy chọn thư mục mà game chạy từ đó.</string>
     <string name="lab_8d1fbfca">Thiết lập hồ sơ…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">đang có game chạy</string>
     <string name="lab_a5d5cd50">Bạn đã đổi các thiết lập chưa được lưu.</string>
     <string name="lab_a6040863">Bạn có chắc muốn xóa \'%1$s\'? Bạn có thể lấy lại qua Sao lưu → Khôi phục hoặc Thêm khóa.</string>
+    <string name="lab_a6042a6e">Game DirectInput (nhiều tựa game cũ, game đua xe và bay) đọc tay cầm trực tiếp từ Bannerlator thay vì qua hàng đợi tay cầm của Wine: luôn là vị trí cần analog hiện tại, không thêm độ trễ. Mọi thứ khác vẫn là DirectInput của chính Wine: các nút và trục của tay cầm, phản hồi lực, bàn phím và chuột. Điều khiển › Tay cầm trong menu trong game chuyển giữa Trực tiếp và Wine khi game đang chạy. Tắt theo mặc định. Nếu một game hoạt động sai, hãy tắt nó cho game đó.</string>
     <string name="lab_a6044d6e">Đang cài %1$s</string>
     <string name="lab_a606d801">Bị ghi đè khi GMEM đặt Ép bật.</string>
     <string name="lab_a619465c">Các tệp của nó</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Chủ sở hữu (hoặc github.com/owner/repo)</string>
     <string name="lab_b3123cae">Thêm sound bank (.sf2)</string>
     <string name="lab_b312c895">Mở menu nhanh</string>
+    <string name="lab_b3160732">Khởi động lại để áp dụng.</string>
     <string name="lab_b318cfe7">✓ Đã liên kết</string>
     <string name="lab_b32171e6">Tạm dừng game</string>
     <string name="lab_b32cbb53">Nhập %1$s làm container mới?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Trạng thái root</string>
     <string name="lab_c50cc4b0">BGRA (bình thường)</string>
     <string name="lab_c512c6a9">Màu sắc</string>
+    <string name="lab_c52d1d16">Game DirectInput đọc tay cầm trực tiếp, không qua hàng đợi đầu vào. Tắt theo mặc định.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">Thêm</string>

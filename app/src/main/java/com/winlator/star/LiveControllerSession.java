@@ -6,6 +6,7 @@ import android.util.Log;
 
 import com.winlator.star.container.Container;
 import com.winlator.star.container.Shortcut;
+import com.winlator.star.core.BannerinDInput;
 import com.winlator.star.core.BannerinSessionControl;
 import com.winlator.star.core.BannerinXInput;
 import com.winlator.star.core.ControllerIdentity;
@@ -44,6 +45,7 @@ final class LiveControllerSession {
     static final long AUTO_RECONNECT_MS = 800;
     static final String NOTE_IDENTITY = "identity";
     static final String NOTE_XINPUT = "xinput";
+    static final String NOTE_DINPUT = "Direct DInput applies on the next launch.";
 
     /** What the activity shows around a reconnect. */
     interface Host {
@@ -85,6 +87,10 @@ final class LiveControllerSession {
     private boolean xinputDirect;
     private boolean appliedXInputDirect;
     private StickPacing pacing;
+    /** Direct DInput (BANNERIN-DInput): wanted, and whether the DLLs are installed for this session
+     *  (then the DirectInput source switches live: the DLLs read the control block at every call). */
+    private boolean dinputDirect;
+    private boolean dinputSwitchable;
 
     private boolean pending;
     private boolean reconnecting;
@@ -149,6 +155,12 @@ final class LiveControllerSession {
         });
     }
 
+    /** Direct DInput for this session: the setting at launch and whether its DLLs are installed. Before {@link #attach}. */
+    void setDInput(boolean direct, boolean installed) {
+        this.dinputDirect = direct;
+        this.dinputSwitchable = installed;
+    }
+
     /** Wires the drawer callbacks and shows the current values. */
     void attach() {
         // Direct XInput confirms a mode switch once per game process (status datagram); report the first
@@ -167,6 +179,7 @@ final class LiveControllerSession {
         XServerDialogState ds = XServerDialogState.INSTANCE;
         ds.onPadIdentity = this::onIdentity;
         ds.onPadXInputDirect = this::onXInputDirect;
+        ds.onPadDInputDirect = this::onDInputDirect;
         ds.onPadDInputVisible = this::onDInputVisible;
         ds.onPadDInputVibration = this::onDInputVibration;
         ds.onPadPacing = this::onPacing;
@@ -237,6 +250,22 @@ final class LiveControllerSession {
         }
         nextLaunchOnly.remove(NOTE_XINPUT);
         markPending();
+    }
+
+    private void onDInputDirect(boolean direct) {
+        if (direct == dinputDirect) return;
+        dinputDirect = direct;
+        saveDInputDirect(direct);
+        if (dinputSwitchable) {
+            // live: the DLLs read dinput_mode at their next call, no reconnect
+            BannerinSessionControl.writeDInputMode(BannerinDInput.liveMode(direct), BannerinDInput.DINPUT_FLAG_FORWARD_AVAILABLE);
+            logChange("DirectInput source -> " + (direct ? "Direct" : "Wine") + " (live)");
+        } else {
+            logChange("DirectInput source -> " + (direct ? "Direct" : "Wine") + " (next launch)");
+            if (direct) addNote(NOTE_DINPUT);
+            else nextLaunchOnly.remove(NOTE_DINPUT);
+        }
+        publish();
     }
 
     private void onPacing(String value) {
@@ -360,7 +389,9 @@ final class LiveControllerSession {
                 nowHz,
                 pending,
                 reconnecting,
-                new ArrayList<>(nextLaunchOnly)));
+                new ArrayList<>(nextLaunchOnly),
+                dinputDirect,
+                dinputSwitchable));
     }
 
     // ── Saving: this game or the container, as the footer's "Save for" says (ControllerSaveTarget) ──
@@ -380,6 +411,10 @@ final class LiveControllerSession {
 
     private void saveXInput(boolean direct) {
         saveTarget.save(BannerinXInput.EXTRA_KEY, direct ? "1" : "0", () -> container.setBannerinXInput(direct));
+    }
+
+    private void saveDInputDirect(boolean direct) {
+        saveTarget.save(BannerinDInput.EXTRA_KEY, direct ? "1" : "0", () -> container.setBannerinDInput(direct));
     }
 
     private void savePacing(StickPacing value) {

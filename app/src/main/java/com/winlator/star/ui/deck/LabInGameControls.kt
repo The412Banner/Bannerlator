@@ -775,6 +775,20 @@ private fun LabCtlPadSection() {
             if (!pad.xinputSwitchable) IgNote(L("Restart to apply. Turn on \"Allow in-game switching\" to switch without restarting."))
         }
 
+        // DirectInput source: Direct (BANNERIN-DInput) or Wine's own; live while Direct DInput is installed.
+        IgDivider()
+        LabCtlPadRow(
+            L("DirectInput source"),
+            if (pad.dinputSwitchable) LabCtlPadApply.LIVE else LabCtlPadApply.RESTART,
+            R.string.help_bannerin_dinput,
+            listOf(padScope),
+        ) {
+            IgSegmented(listOf(true to L("Direct"), false to L("Wine")), pad.dinputDirect) { v ->
+                if (v != pad.dinputDirect) XServerDialogState.onPadDInputDirect?.invoke(v)
+            }
+        }
+        if (!pad.dinputSwitchable) IgNote(L("Restart to apply."))
+
         // DirectInput visibility.
         IgDivider()
         val dinputOpen = pad.dinputLockedReason == null

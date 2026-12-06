@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Capture d\'entraînement de génération d\'images activée</string>
     <string name="lab_42bbc821">Expérimental : la superposition Epic en jeu avec Maj+F3. Le conteneur doit autoriser tous les services.</string>
     <string name="lab_42ca94f9">Manette principale</string>
+    <string name="lab_43065b3b">DInput direct (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll défini depuis l\'installation de la boutique Steam.</string>
     <string name="lab_43316731">Seuls C: (le préfixe Windows) et Z: sont présents. Ajoutez un lecteur pour un dossier de jeux.</string>
     <string name="lab_434214cc">Annuler</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Chargement de l\'index de la communauté…</string>
     <string name="lab_8ce1bc2a">Boutons</string>
     <string name="lab_8d04c8e0">Manettes</string>
+    <string name="lab_8d192171">Source DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPÉRIMENTAL · VIDÉO UNIQUEMENT — le streaming sans fil est nouveau : l\'image a quelques secondes de retard, il n\'y a pas encore de son sur la TV (l\'audio du jeu reste sur cet appareil), et le démarrage peut prendre un moment ou nécessiter un second essai.</string>
     <string name="lab_8d1d5e12">Ce dossier ne contient pas le .exe de ce jeu. Choisissez le dossier depuis lequel le jeu s\'exécute.</string>
     <string name="lab_8d1fbfca">Paramètres du profil…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">un jeu est en cours dessus</string>
     <string name="lab_a5d5cd50">Vous avez modifié des paramètres qui ne sont pas encore enregistrés.</string>
     <string name="lab_a6040863">Voulez-vous vraiment supprimer « %1$s » ? Vous pouvez le récupérer via Sauvegarde → Restaurer ou Ajouter une clé.</string>
+    <string name="lab_a6042a6e">Les jeux DirectInput (beaucoup de titres anciens, jeux de course et de vol) lisent la manette directement depuis Bannerlator au lieu de passer par la file de manette de Wine : toujours la position actuelle du stick, sans délai ajouté. Tout le reste reste le DirectInput propre à Wine : les boutons et axes de la manette, le retour de force, le clavier et la souris. Contrôles › Pad dans le menu en jeu bascule entre Direct et Wine pendant que le jeu tourne. Désactivé par défaut. Si un jeu se comporte mal, désactivez-le pour ce jeu.</string>
     <string name="lab_a6044d6e">Installation de %1$s</string>
     <string name="lab_a606d801">GMEM « Forcer l\'activation » est prioritaire.</string>
     <string name="lab_a619465c">Ses fichiers</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Propriétaire (ou github.com/owner/repo)</string>
     <string name="lab_b3123cae">Ajouter une banque de sons (.sf2)</string>
     <string name="lab_b312c895">Ouvrir le menu rapide</string>
+    <string name="lab_b3160732">Redémarrez pour appliquer.</string>
     <string name="lab_b318cfe7">✓ Lié</string>
     <string name="lab_b32171e6">Mettre le jeu en pause</string>
     <string name="lab_b32cbb53">Importer %1$s comme nouveau conteneur ?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">État du root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Couleurs</string>
+    <string name="lab_c52d1d16">Les jeux DirectInput lisent la manette directement, sans file d\'entrée. Désactivé par défaut.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d sur %2$d</string>
     <string name="lab_c5573507">Ajouter</string>

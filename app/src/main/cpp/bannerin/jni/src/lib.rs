@@ -377,6 +377,24 @@ pub extern "system" fn Java_com_winlator_star_inputcontrols_BannerinWriter_nativ
     }
 }
 
+/// `static native void nativeSetDInputMode(int mode, int flags)`: the DirectInput DLL's mode for
+/// all four slots (0 unset = direct, 1 direct, 2 forward to Wine's DirectInput; anything else =
+/// unset) and its flags (1 = forward available), written into the live files now and into later
+/// files when they are created. The DLL reads it live, at its next call.
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_inputcontrols_BannerinWriter_nativeSetDInputMode(
+    _env: JEnv,
+    _cls: JClass,
+    mode: JInt,
+    flags: JInt,
+) {
+    for i in 0..SLOTS.len() as JInt {
+        if let Some(mut w) = slot(i) {
+            w.set_dinput_mode(mode.max(0) as u32, flags as u32);
+        }
+    }
+}
+
 /// `static native long nativeGetControlGen(int slot)`: the slot's control gen (bumped by every
 /// change to its control record), 0 for a bad slot.
 #[no_mangle]
@@ -470,6 +488,15 @@ mod tests {
         assert_eq!(slot(3).unwrap().control().1.ff_mode, 0, "out of range: unset");
         Java_com_winlator_star_inputcontrols_BannerinWriter_nativeSetFfMode(z(), z(), 0);
         assert_eq!(Java_com_winlator_star_inputcontrols_BannerinWriter_nativeGetControlGen(z(), z(), 0), gens[0] + 2, "the same mode again changes nothing");
+        let gens: Vec<JLong> = (0..4).map(|s| Java_com_winlator_star_inputcontrols_BannerinWriter_nativeGetControlGen(z(), z(), s)).collect();
+        Java_com_winlator_star_inputcontrols_BannerinWriter_nativeSetDInputMode(z(), z(), 2, 1);
+        for s in 0..4 {
+            assert_eq!(Java_com_winlator_star_inputcontrols_BannerinWriter_nativeGetControlGen(z(), z(), s), gens[s as usize] + 1);
+            let st = slot(s).unwrap().control().1;
+            assert_eq!((st.dinput_mode, st.dinput_flags), (2, 1));
+        }
+        Java_com_winlator_star_inputcontrols_BannerinWriter_nativeSetDInputMode(z(), z(), -1, 0);
+        assert_eq!(slot(1).unwrap().control().1.dinput_mode, 0, "out of range: unset");
     }
 
     #[test]

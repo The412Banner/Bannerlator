@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Frame-Gen-Trainingsaufnahme aktiviert</string>
     <string name="lab_42bbc821">Experimentell: Das Epic-Overlay im Spiel über Umschalt+F3. Der Container muss alle Dienste zulassen.</string>
     <string name="lab_42ca94f9">Haupt-Controller</string>
+    <string name="lab_43065b3b">Direktes DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll aus der Steam-Store-Installation gesetzt.</string>
     <string name="lab_43316731">Nur C: (das Windows-Präfix) und Z: sind vorhanden. Füge ein Laufwerk für einen Spieleordner hinzu.</string>
     <string name="lab_434214cc">Rückgängig</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Community-Index wird geladen…</string>
     <string name="lab_8ce1bc2a">Tasten</string>
     <string name="lab_8d04c8e0">Controller</string>
+    <string name="lab_8d192171">DirectInput-Quelle</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTELL · NUR VIDEO – kabelloses Streaming ist neu: Das Bild läuft einige Sekunden hinterher, es gibt noch keinen TV-Ton (der Spielton bleibt auf diesem Gerät), und der Start kann einen Moment dauern oder einen zweiten Versuch brauchen.</string>
     <string name="lab_8d1d5e12">Dieser Ordner enthält die .exe dieses Spiels nicht. Wähle den Ordner, aus dem das Spiel läuft.</string>
     <string name="lab_8d1fbfca">Profileinstellungen…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">ein Spiel läuft darauf</string>
     <string name="lab_a5d5cd50">Du hast Einstellungen geändert, die noch nicht gespeichert sind.</string>
     <string name="lab_a6040863">Soll „%1$s“ wirklich entfernt werden? Du bekommst es über Backup → Wiederherstellen oder Schlüssel hinzufügen zurück.</string>
+    <string name="lab_a6042a6e">DirectInput-Spiele (viele ältere Titel, Renn- und Flugspiele) lesen den Controller direkt aus Bannerlator statt über die Controller-Warteschlange von Wine: immer die aktuelle Stick-Position, keine zusätzliche Verzögerung. Alles andere bleibt Wines eigenes DirectInput: die Tasten und Achsen des Controllers, Force Feedback, Tastatur und Maus. Steuerung › Pad im Spielmenü wechselt zwischen Direkt und Wine, während das Spiel läuft. Standardmäßig aus. Wenn sich ein Spiel falsch verhält, schalte es für dieses Spiel aus.</string>
     <string name="lab_a6044d6e">%1$s wird installiert</string>
     <string name="lab_a606d801">GMEM „Erzwungen an“ hat Vorrang.</string>
     <string name="lab_a619465c">Seine Dateien</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Besitzer (oder github.com/owner/repo)</string>
     <string name="lab_b3123cae">Soundbank hinzufügen (.sf2)</string>
     <string name="lab_b312c895">Schnellmenü öffnen</string>
+    <string name="lab_b3160732">Neustart zum Übernehmen.</string>
     <string name="lab_b318cfe7">✓ Verknüpft</string>
     <string name="lab_b32171e6">Spiel pausieren</string>
     <string name="lab_b32cbb53">%1$s als neuen Container importieren?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Root-Status</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Farben</string>
+    <string name="lab_c52d1d16">DirectInput-Spiele lesen den Controller direkt, ohne Eingabewarteschlange. Standardmäßig aus.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d von %2$d</string>
     <string name="lab_c5573507">Hinzufügen</string>

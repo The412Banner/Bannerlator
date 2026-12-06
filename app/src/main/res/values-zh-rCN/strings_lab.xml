@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">帧生成训练录制已开启</string>
     <string name="lab_42bbc821">实验性：在游戏中按 Shift+F3 打开 Epic 覆盖层。需要容器允许全部服务。</string>
     <string name="lab_42ca94f9">主手柄</string>
+    <string name="lab_43065b3b">直连 DInput（BANNERIN）</string>
     <string name="lab_4323185a">已从 Steam 商店安装设置 Lossless.dll。</string>
     <string name="lab_43316731">目前只有 C:（Windows 前缀）和 Z:。可为游戏文件夹添加一个驱动器。</string>
     <string name="lab_434214cc">撤销</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">正在加载社区索引…</string>
     <string name="lab_8ce1bc2a">按键</string>
     <string name="lab_8d04c8e0">控制器</string>
+    <string name="lab_8d192171">DirectInput 来源</string>
     <string name="lab_8d1bcb6e">⚠ 实验性 · 仅视频——无线串流是新功能：画面会延迟几秒，电视暂时没有声音（游戏音频保留在此设备上），并且可能需要一点时间才能开始，或需要再试一次。</string>
     <string name="lab_8d1d5e12">该文件夹中没有此游戏的 .exe。请选择游戏运行所在的文件夹。</string>
     <string name="lab_8d1fbfca">配置文件设置…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">有游戏正在使用</string>
     <string name="lab_a5d5cd50">你更改的设置尚未保存。</string>
     <string name="lab_a6040863">确定要移除“%1$s”吗？你可以通过“备份 → 还原”或“添加键”找回。</string>
+    <string name="lab_a6042a6e">DirectInput 游戏（很多老游戏、赛车和飞行游戏）直接从 Bannerlator 读取手柄，而不经过 Wine 的手柄队列：始终是摇杆的当前位置，没有额外延迟。其余一切仍是 Wine 自己的 DirectInput：手柄的按钮和轴、力反馈、键盘和鼠标。游戏运行时可在游戏内菜单的“控制 › 手柄”中在直连和 Wine 之间切换。默认关闭。如果某个游戏表现异常，请为该游戏关闭此项。</string>
     <string name="lab_a6044d6e">正在安装 %1$s</string>
     <string name="lab_a606d801">GMEM 的“强制开启”会覆盖此项。</string>
     <string name="lab_a619465c">其文件</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">所有者（或 github.com/owner/repo）</string>
     <string name="lab_b3123cae">添加音色库（.sf2）</string>
     <string name="lab_b312c895">打开快捷菜单</string>
+    <string name="lab_b3160732">重启后生效。</string>
     <string name="lab_b318cfe7">✓ 已关联</string>
     <string name="lab_b32171e6">暂停游戏</string>
     <string name="lab_b32cbb53">将 %1$s 导入为新容器？</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">root 状态</string>
     <string name="lab_c50cc4b0">BGRA（正常）</string>
     <string name="lab_c512c6a9">颜色</string>
+    <string name="lab_c52d1d16">DirectInput 游戏直接读取手柄，没有输入队列。默认关闭。</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">添加</string>

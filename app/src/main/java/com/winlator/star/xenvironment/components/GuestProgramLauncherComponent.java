@@ -90,6 +90,16 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         this.bannerinXInputMode = xinputMode;
         this.bannerinXInputFlags = xinputFlags;
     }
+
+    // Direct DInput's control-block values for this launch (BannerinDInput.launchControl); 0/0 = not
+    // installed (the DLLs, if present at all, read "unset" = direct).
+    private int bannerinDInputMode = 0;
+    private int bannerinDInputFlags = 0;
+
+    public void setBannerinDInputControl(int dinputMode, int dinputFlags) {
+        this.bannerinDInputMode = dinputMode;
+        this.bannerinDInputFlags = dinputFlags;
+    }
     public void setContainer(Container container) { this.container = container; }
 
     // When true, the guest uses the Wayland display path (winewayland.drv → embedded compositor)
@@ -804,6 +814,7 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         BannerinSessionControl.writeSessionControl(StickPacing.forGame(container, shortcut),
                 bannerinXInputMode, bannerinXInputFlags, StickPacing.envOverrides(container, shortcut));
         BannerinSessionControl.writeFfMode(DInputVibration.forGame(container, shortcut));
+        BannerinSessionControl.writeDInputMode(bannerinDInputMode, bannerinDInputFlags);
         if (DInputVibration.envOverride(container, shortcut) != null) {
             Log.i("GuestLauncher", "DirectInput vibration: " + DInputVibration.ENV + " in the env vars decides ("
                     + (DInputVibration.effective(container, shortcut) ? "on" : "off") + ")");

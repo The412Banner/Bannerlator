@@ -1,0 +1,11 @@
+; BANNERIN-DInput as dinput.dll: the exports and ordinals of Wine's builtin dinput.dll
+; (proton-wine dlls/dinput/dinput.spec; checked against the builtin by build.sh wine-check).
+LIBRARY dinput.dll
+EXPORTS
+    DirectInputCreateA @1
+    DirectInputCreateEx @2
+    DirectInputCreateW @3
+    DllCanUnloadNow @4 PRIVATE
+    DllGetClassObject @5 PRIVATE
+    DllRegisterServer @6 PRIVATE
+    DllUnregisterServer @7 PRIVATE

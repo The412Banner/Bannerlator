@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Framegeneratie-trainingsopname ingeschakeld</string>
     <string name="lab_42bbc821">Experimenteel: de overlay van Epic in de game via Shift+F3. De container moet alle services toestaan.</string>
     <string name="lab_42ca94f9">Primaire controller</string>
+    <string name="lab_43065b3b">Directe DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll ingesteld vanuit de installatie uit de Steam-winkel.</string>
     <string name="lab_43316731">Alleen C: (de Windows-prefix) en Z: zijn er. Voeg een station toe voor een map met games.</string>
     <string name="lab_434214cc">Ongedaan maken</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Community-index laden…</string>
     <string name="lab_8ce1bc2a">Knoppen</string>
     <string name="lab_8d04c8e0">Controllers</string>
+    <string name="lab_8d192171">DirectInput-bron</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTEEL · ALLEEN VIDEO — draadloos streamen is nieuw: het beeld loopt een paar seconden achter, er is nog geen geluid op de tv (het gamegeluid blijft op dit apparaat), en starten kan even duren of een tweede poging vergen.</string>
     <string name="lab_8d1d5e12">Die map bevat de .exe van deze game niet. Kies de map waaruit de game draait.</string>
     <string name="lab_8d1fbfca">Profielinstellingen…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">er draait een game op</string>
     <string name="lab_a5d5cd50">Je hebt instellingen gewijzigd die nog niet zijn opgeslagen.</string>
     <string name="lab_a6040863">Weet je zeker dat je “%1$s” wilt verwijderen? Je krijgt het terug via Back-up → Herstellen of Sleutel toevoegen.</string>
+    <string name="lab_a6042a6e">DirectInput-games (veel oudere titels, race- en vluchtgames) lezen de controller rechtstreeks uit Bannerlator in plaats van via de controllerwachtrij van Wine: altijd de huidige stickpositie, geen extra vertraging. Al het andere blijft Wines eigen DirectInput: de knoppen en assen van de controller, force feedback, toetsenbord en muis. Bediening › Pad in het gamemenu schakelt tussen Direct en Wine terwijl de game draait. Standaard uit. Als een game zich vreemd gedraagt, zet het dan uit voor die game.</string>
     <string name="lab_a6044d6e">%1$s installeren</string>
     <string name="lab_a606d801">GMEM Geforceerd aan gaat hiervoor.</string>
     <string name="lab_a619465c">De bestanden ervan</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Eigenaar (of github.com/owner/repo)</string>
     <string name="lab_b3123cae">Klankbank toevoegen (.sf2)</string>
     <string name="lab_b312c895">Snelmenu openen</string>
+    <string name="lab_b3160732">Herstart om toe te passen.</string>
     <string name="lab_b318cfe7">✓ Gekoppeld</string>
     <string name="lab_b32171e6">Game pauzeren</string>
     <string name="lab_b32cbb53">%1$s importeren als nieuwe container?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Rootstatus</string>
     <string name="lab_c50cc4b0">BGRA (normaal)</string>
     <string name="lab_c512c6a9">Kleuren</string>
+    <string name="lab_c52d1d16">DirectInput-games lezen de controller rechtstreeks, zonder invoerwachtrij. Standaard uit.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d van %2$d</string>
     <string name="lab_c5573507">Toevoegen</string>

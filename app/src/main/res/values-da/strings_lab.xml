@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Træningsoptagelse til billedgenerering slået til</string>
     <string name="lab_42bbc821">Eksperimentel: Epics overlay i spillet med Shift+F3. Kræver, at containeren tillader alle tjenester.</string>
     <string name="lab_42ca94f9">Primær controller</string>
+    <string name="lab_43065b3b">Direkte DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll angivet fra installationen fra Steam-butikken.</string>
     <string name="lab_43316731">Kun C: (Windows-præfikset) og Z: findes. Tilføj et drev til en mappe med spil.</string>
     <string name="lab_434214cc">Fortryd</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Indlæser fællesskabsindekset…</string>
     <string name="lab_8ce1bc2a">Knapper</string>
     <string name="lab_8d04c8e0">Controllere</string>
+    <string name="lab_8d192171">DirectInput-kilde</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERIMENTEL · KUN VIDEO — trådløs streaming er nyt: billedet er nogle sekunder bagud, der er endnu ingen lyd på tv\'et (spillyden bliver på denne enhed), og det kan tage et øjeblik at starte eller kræve et forsøg mere.</string>
     <string name="lab_8d1d5e12">Den mappe indeholder ikke spillets .exe. Vælg den mappe, spillet kører fra.</string>
     <string name="lab_8d1fbfca">Profilindstillinger…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">et spil kører på den</string>
     <string name="lab_a5d5cd50">Du har ændret indstillinger, der ikke er gemt endnu.</string>
     <string name="lab_a6040863">Er du sikker på, at du vil fjerne »%1$s«? Du kan få den tilbage via Sikkerhedskopi → Gendan eller Tilføj nøgle.</string>
+    <string name="lab_a6042a6e">DirectInput-spil (mange ældre titler, racer- og flyspil) læser controlleren direkte fra Bannerlator i stedet for gennem Wines controllerkø: altid den aktuelle stickposition, ingen ekstra forsinkelse. Alt andet forbliver Wines egen DirectInput: controllerens knapper og akser, force feedback, tastatur og mus. Controls › Pad i spilmenuen skifter mellem Direkte og Wine, mens spillet kører. Slået fra som standard. Hvis et spil opfører sig forkert, så slå det fra for det spil.</string>
     <string name="lab_a6044d6e">Installerer %1$s</string>
     <string name="lab_a606d801">GMEM Tving til går forud.</string>
     <string name="lab_a619465c">Dens filer</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Ejer (eller github.com/owner/repo)</string>
     <string name="lab_b3123cae">Tilføj en lydbank (.sf2)</string>
     <string name="lab_b312c895">Åbn hurtigmenuen</string>
+    <string name="lab_b3160732">Genstart for at anvende.</string>
     <string name="lab_b318cfe7">✓ Tilknyttet</string>
     <string name="lab_b32171e6">Sæt spillet på pause</string>
     <string name="lab_b32cbb53">Importér %1$s som en ny container?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Root-status</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Farver</string>
+    <string name="lab_c52d1d16">DirectInput-spil læser controlleren direkte uden inputkø. Slået fra som standard.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d af %2$d</string>
     <string name="lab_c5573507">Tilføj</string>

@@ -546,6 +546,15 @@ impl SlotWriter {
         self.update_control(st);
     }
 
+    /// The DirectInput DLL's mode for this slot's controller (`CTL_DINPUT_*`, anything else =
+    /// unset) and its flags (`CTL_DI_*`, unknown bits dropped). The DLL reads it live.
+    pub fn set_dinput_mode(&mut self, mode: u32, flags: u32) {
+        let mut st = self.ctl;
+        st.dinput_mode = if mode <= CTL_DINPUT_FORWARD { mode } else { CTL_DINPUT_UNSET };
+        st.dinput_flags = flags & CTL_DI_FLAGS_KNOWN;
+        self.update_control(st);
+    }
+
     pub fn control(&self) -> (u32, ControlState) {
         (self.ctl_gen, self.ctl)
     }
@@ -774,7 +783,7 @@ mod tests {
         let sh = m.sh();
         assert!(sh.control_present());
         assert_eq!(sh.header.minor.load(Relaxed), FORMAT_MINOR);
-        assert_eq!(FORMAT_MINOR, 6);
+        assert_eq!(FORMAT_MINOR, 7);
         assert_eq!(sh.read_control(), Some((gen, st)), "a new file starts with the full record");
         assert_eq!(sh.ctl.seq.load(Relaxed) & 1, 0);
 
@@ -828,6 +837,27 @@ mod tests {
         w.backing.as_ref().unwrap().shared().ctl.r_ff_datagrams.fetch_add(5, Relaxed);
         assert_eq!(w.stat(STAT_READER_FF_DATAGRAMS), 5);
         assert_eq!(w.stat(STAT_READER_FF_UPLOADS), 0);
+    }
+
+    #[test]
+    fn the_dinput_mode_reaches_the_live_file_and_bumps_the_gen() {
+        let dir = tmpdir("dimode");
+        let mut w = SlotWriter::new(0);
+        w.prepare(dir.to_str().unwrap().as_bytes()).unwrap();
+        let m = Map::open(&dir.join("pad0"));
+        let sh = m.sh();
+        assert!(sh.header.minor.load(Relaxed) >= DINPUT_FIRST_MINOR);
+        assert_eq!(sh.read_control().map(|(_, st)| (st.dinput_mode, st.dinput_flags)), Some((CTL_DINPUT_UNSET, 0)));
+        let g = w.control().0;
+        w.set_dinput_mode(CTL_DINPUT_FORWARD, CTL_DI_FORWARD_AVAILABLE | 0x80);
+        let want = ControlState { dinput_mode: CTL_DINPUT_FORWARD, dinput_flags: CTL_DI_FORWARD_AVAILABLE, ..ControlState::DEFAULT };
+        assert_eq!(sh.read_control(), Some((g + 1, want)), "unknown flag bits dropped");
+        assert_eq!(sh.ctl.rec[rec::DINPUT_MODE].load(Relaxed), CTL_DINPUT_FORWARD, "the word at 0xB28");
+        assert_eq!(sh.ctl.rec[rec::DINPUT_FLAGS].load(Relaxed), CTL_DI_FORWARD_AVAILABLE, "the word at 0xB2C");
+        w.set_dinput_mode(CTL_DINPUT_FORWARD, CTL_DI_FORWARD_AVAILABLE);
+        assert_eq!(w.control().0, g + 1, "the same mode again is not a change");
+        w.set_dinput_mode(9, 0);
+        assert_eq!(w.control(), (g + 2, ControlState::DEFAULT), "unknown modes are unset");
     }
 
     #[test]

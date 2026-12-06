@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Тренировъчният запис за генериране на кадри е включен</string>
     <string name="lab_42bbc821">Експериментално: overlay-ят на Epic в играта с Shift+F3. Контейнерът трябва да позволява всички услуги.</string>
     <string name="lab_42ca94f9">Основен контролер</string>
+    <string name="lab_43065b3b">Директен DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll е зададен от инсталацията в магазина Steam.</string>
     <string name="lab_43316731">Има само C: (префиксът на Windows) и Z:. Добавете диск за папка с игри.</string>
     <string name="lab_434214cc">Отмени</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Зареждане на индекса на общността…</string>
     <string name="lab_8ce1bc2a">Бутони</string>
     <string name="lab_8d04c8e0">Контролери</string>
+    <string name="lab_8d192171">Източник на DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ЕКСПЕРИМЕНТАЛНО · САМО ВИДЕО — безжичният стрийминг е нов: картината изостава с няколко секунди, още няма звук на телевизора (звукът на играта остава на това устройство) и може да отнеме малко време да стартира или да е нужен втори опит.</string>
     <string name="lab_8d1d5e12">Тази папка не съдържа .exe файла на играта. Изберете папката, от която се стартира играта.</string>
     <string name="lab_8d1fbfca">Настройки на профила…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">на него работи игра</string>
     <string name="lab_a5d5cd50">Променихте настройки, които още не са записани.</string>
     <string name="lab_a6040863">Наистина ли искате да премахнете „%1$s“? Можете да го върнете чрез Резервно копие → Възстанови или Добави ключ.</string>
+    <string name="lab_a6042a6e">Игрите с DirectInput (много по-стари заглавия, състезателни и летателни игри) четат контролера директно от Bannerlator вместо през опашката на контролера в Wine: винаги текущата позиция на стика, без добавено забавяне. Всичко останало си остава собственият DirectInput на Wine: бутоните и осите на контролера, обратната връзка със сила, клавиатурата и мишката. Controls › Pad в менюто на играта превключва между директен и Wine, докато играта работи. Изключено по подразбиране. Ако някоя игра не работи правилно, изключете го за нея.</string>
     <string name="lab_a6044d6e">Инсталиране на %1$s</string>
     <string name="lab_a606d801">GMEM Принудително включено има предимство.</string>
     <string name="lab_a619465c">Неговите файлове</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Собственик (или github.com/owner/repo)</string>
     <string name="lab_b3123cae">Добави звукова банка (.sf2)</string>
     <string name="lab_b312c895">Отвори бързото меню</string>
+    <string name="lab_b3160732">Рестартирайте, за да се приложи.</string>
     <string name="lab_b318cfe7">✓ Свързано</string>
     <string name="lab_b32171e6">Пауза на играта</string>
     <string name="lab_b32cbb53">Да се импортира ли %1$s като нов контейнер?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Състояние на root</string>
     <string name="lab_c50cc4b0">BGRA (нормално)</string>
     <string name="lab_c512c6a9">Цветове</string>
+    <string name="lab_c52d1d16">Игрите с DirectInput четат контролера директно, без опашка за входа. Изключено по подразбиране.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d от %2$d</string>
     <string name="lab_c5573507">Добави</string>

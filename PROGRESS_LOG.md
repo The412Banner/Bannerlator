@@ -1,5 +1,33 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Direct DInput (BANNERIN), a Rust DirectInput layer like Direct XInput (feat/direct-dinput, built, NOT device-tested)
+- Why: user (Elite session, 2026-12-06): "build a rust d input direct system like we did with X input so it's a complete
+  system", controller only ("we will look into keyboard and mouse after"), "be extremely thorough and accurate",
+  "build it entirely until finished and stage the APK when done for testing".
+- Design (from proton-wine 11.14.1 dlls/dinput + winebus + winexinput, SDL 2.32.6 = the imagefs library): Rust
+  dinput8.dll / dinput.dll wrap Wine's own DirectInput (renamed copy of the builtin beside them); a BANNERIN pad's device
+  is Wine's device with only GetDeviceState / GetDeviceData / Poll answered from the slot file, with Wine's arithmetic
+  (SDL axis/trigger math, winebus gamepad / raw joystick / winexinput layouts, scale_axis_value, data-format matching,
+  buffered queue, taps between polls). Objects, properties, effects (force feedback), acquisition, keyboard and mouse
+  stay Wine's. Live switch Direct <-> Wine via the control block (format minor 7: dinput_mode/dinput_flags at 0xB28/0xB2C).
+- Built: e0ba8893 (core minor 7 + Rust model, 25 unit tests + reader vs writer), a7370bbc (Windows/COM layer + build.sh),
+  a00ebc28 (Wine e2e test + mock + feeder + bannerin-dinput.yml), 02e23fc0 (app side: BannerinDInput, settings, Pad row,
+  32 languages, _build.yml bundling).
+- CI: BANNERIN-DInput run 47643031830 (a00ebc28) GREEN, logs read: x86_64 + i386 (Wine 9) and Hangover 11.16 arm64ec
+  (ARM64X native view, EC view under FEX, i386 WoW64) all v8/v7/real phases passed, 100 checks, exports == Wine builtins.
+  bannerin check + BANNERIN-XInput green after the core change.
+- Review fix aac89b03 (a wrapper stays allocated if its event watcher does not end in 2 s). DLL CI rerun 47644368179
+  (aac89b03) GREEN, logs read: all 15 Wine runs passed. APK build 47644096778 cancelled for it; APK build run
+  47644377827 (headSha aac89b03) GREEN x4, log read: DInput DLLs built into assets (manifest 1.0.0+e95d1905f283, all 6
+  hashes match inside the APK), Gradle BUILD SUCCESSFUL, signed v2 testkey a40da80a + v3 own key 163f18d1 (= the
+  Elite's installed 3.3.1, so it installs as an update).
+- STAGED 2026-12-06 06:47 EST: /sdcard/Download/Bannerlator-direct-dinput-aac89b03-pubg.apk, sha256 08c48b44...b0ab
+  (host == device). Elite currently has the 03:20 EST NeuralScale test build (3.3.1, vc 111): installing replaces it.
+  Install = user word.
+- Device test: NOT done. Open: device test (DInput game, verify mode BANNERIN_DINPUT_VERIFY=1 compares with Wine's
+  state), slot<->device mapping via the serial in the HID path to be confirmed on the device, default for new containers
+  = off (user decision), keyboard/mouse later. Unit tests (Kotlin) written, not run (BL CI runs none).
+
 ## 2026-12-06 — NeuralScale in-game upscaler port (feat/neuralscale-upscaler, BUILT + INSTALLED FIT + Elite, NOT device-tested)
 - Why: user 2026-12-06 ~02:1x EST: "I want it all done and built ready to test on one new branch, apk built and ready when
   done" + "use all latest from neuralscale" + "if we host files do it on a release on winlator-contents repo" + "GPU

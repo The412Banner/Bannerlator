@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Tréninkový záznam generování snímků zapnut</string>
     <string name="lab_42bbc821">Experimentální: overlay Epic ve hře přes Shift+F3. Vyžaduje, aby kontejner povoloval všechny služby.</string>
     <string name="lab_42ca94f9">Hlavní ovladač</string>
+    <string name="lab_43065b3b">Přímý DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll nastaven z instalace v obchodě Steam.</string>
     <string name="lab_43316731">Jsou tu jen C: (prefix Windows) a Z:. Pro složku s hrami přidejte jednotku.</string>
     <string name="lab_434214cc">Vrátit zpět</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Načítání komunitního indexu…</string>
     <string name="lab_8ce1bc2a">Tlačítka</string>
     <string name="lab_8d04c8e0">Ovladače</string>
+    <string name="lab_8d192171">Zdroj DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTÁLNÍ · JEN OBRAZ — bezdrátové streamování je novinka: obraz běží o několik sekund pozadu, zatím chybí zvuk na TV (zvuk hry zůstává v tomto zařízení) a spuštění může chvíli trvat nebo vyžadovat druhý pokus.</string>
     <string name="lab_8d1d5e12">Tato složka neobsahuje .exe této hry. Vyberte složku, ze které hra běží.</string>
     <string name="lab_8d1fbfca">Nastavení profilu…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">běží na něm hra</string>
     <string name="lab_a5d5cd50">Změnili jste nastavení, která ještě nejsou uložena.</string>
     <string name="lab_a6040863">Opravdu odebrat „%1$s“? Můžete ho vrátit přes Záloha → Obnovit nebo Přidat klíč.</string>
+    <string name="lab_a6042a6e">Hry s DirectInput (mnoho starších titulů, závodní a letecké hry) čtou ovladač přímo z Bannerlatoru místo přes frontu ovladače ve Wine: vždy aktuální poloha páčky, žádné přidané zpoždění. Vše ostatní zůstává vlastním DirectInput ve Wine: tlačítka a osy ovladače, silová zpětná vazba, klávesnice a myš. Controls › Pad v herním menu přepíná mezi přímým režimem a Wine za běhu hry. Ve výchozím stavu vypnuto. Pokud se hra chová špatně, vypněte to pro tuto hru.</string>
     <string name="lab_a6044d6e">Instalace %1$s</string>
     <string name="lab_a606d801">Přednost má GMEM: Vynutit zapnutí.</string>
     <string name="lab_a619465c">Jeho soubory</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Vlastník (nebo github.com/owner/repo)</string>
     <string name="lab_b3123cae">Přidat zvukovou banku (.sf2)</string>
     <string name="lab_b312c895">Otevřít rychlé menu</string>
+    <string name="lab_b3160732">Projeví se po restartu.</string>
     <string name="lab_b318cfe7">✓ Propojeno</string>
     <string name="lab_b32171e6">Pozastavit hru</string>
     <string name="lab_b32cbb53">Importovat %1$s jako nový kontejner?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Stav rootu</string>
     <string name="lab_c50cc4b0">BGRA (normální)</string>
     <string name="lab_c512c6a9">Barvy</string>
+    <string name="lab_c52d1d16">Hry s DirectInput čtou ovladač přímo, bez fronty vstupu. Ve výchozím stavu vypnuto.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d z %2$d</string>
     <string name="lab_c5573507">Přidat</string>

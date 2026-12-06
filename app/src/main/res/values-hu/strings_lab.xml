@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Képkocka-gen. tanítófelvétel bekapcsolva</string>
     <string name="lab_42bbc821">Kísérleti: az Epic overlay játék közben Shift+F3-ra. A konténerben engedélyezni kell a teljes szolgáltatásokat.</string>
     <string name="lab_42ca94f9">Elsődleges kontroller</string>
+    <string name="lab_43065b3b">Közvetlen DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll beállítva a Steam áruházas telepítésből.</string>
     <string name="lab_43316731">Csak a C: (a Windows-prefix) és a Z: van meg. Adj hozzá egy meghajtót egy játékmappához.</string>
     <string name="lab_434214cc">Visszavonás</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">A közösségi index betöltése…</string>
     <string name="lab_8ce1bc2a">Gombok</string>
     <string name="lab_8d04c8e0">Kontrollerek</string>
+    <string name="lab_8d192171">DirectInput-forrás</string>
     <string name="lab_8d1bcb6e">⚠ KÍSÉRLETI · CSAK VIDEÓ — a vezeték nélküli streamelés új: a kép néhány másodperccel késik, a TV-n még nincs hang (a játék hangja ezen az eszközön marad), és eltarthat egy ideig az indulás, vagy második próbálkozás kellhet.</string>
     <string name="lab_8d1d5e12">Ez a mappa nem tartalmazza a játék .exe fájlját. Azt a mappát válaszd, ahonnan a játék fut.</string>
     <string name="lab_8d1fbfca">Profilbeállítások…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">egy játék fut rajta</string>
     <string name="lab_a5d5cd50">Olyan beállításokat módosítottál, amelyek még nincsenek mentve.</string>
     <string name="lab_a6040863">Biztosan eltávolítod: „%1$s”? Visszakaphatod a Biztonsági mentés → Visszaállítás vagy a Kulcs hozzáadása menüpontban.</string>
+    <string name="lab_a6042a6e">A DirectInput játékok (sok régebbi cím, autós és repülős játékok) közvetlenül a Bannerlatorból olvassák a kontrollert a Wine kontrollersora helyett: mindig a kar aktuális helyzete, további késleltetés nélkül. Minden más a Wine saját DirectInputja marad: a kontroller gombjai és tengelyei, az erő-visszacsatolás, a billentyűzet és az egér. A játékmenü Controls › Pad része futás közben vált a közvetlen mód és a Wine között. Alapértelmezésként ki van kapcsolva. Ha egy játék hibásan működik, kapcsold ki annál a játéknál.</string>
     <string name="lab_a6044d6e">%1$s telepítése folyamatban</string>
     <string name="lab_a606d801">A GMEM Kényszerített be felülírja.</string>
     <string name="lab_a619465c">A fájljai</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Tulajdonos (vagy github.com/tulajdonos/tároló)</string>
     <string name="lab_b3123cae">Hangbank hozzáadása (.sf2)</string>
     <string name="lab_b312c895">Gyorsmenü megnyitása</string>
+    <string name="lab_b3160732">Újraindítás után lép életbe.</string>
     <string name="lab_b318cfe7">✓ Összekapcsolva</string>
     <string name="lab_b32171e6">Játék szüneteltetése</string>
     <string name="lab_b32cbb53">%1$s importálása új konténerként?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Root állapota</string>
     <string name="lab_c50cc4b0">BGRA (normál)</string>
     <string name="lab_c512c6a9">Színek</string>
+    <string name="lab_c52d1d16">A DirectInput játékok közvetlenül, bemeneti sor nélkül olvassák a kontrollert. Alapértelmezésként kikapcsolva.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">Hozzáadás</string>

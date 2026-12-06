@@ -13,7 +13,7 @@
 [workspace]
 resolver = "2"
 members = ["core", "guest", "jni"]
-exclude = ["loom"]
+exclude = ["loom", "dinput"]
 
 [workspace.package]
 version = "0.1.0"

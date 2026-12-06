@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Captura de entrenamiento de generación de fotogramas activada</string>
     <string name="lab_42bbc821">Experimental: la superposición de Epic en el juego con Shift+F3. Requiere que el contenedor permita todos los servicios.</string>
     <string name="lab_42ca94f9">Control principal</string>
+    <string name="lab_43065b3b">DInput directo (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll definido desde la instalación de la tienda de Steam.</string>
     <string name="lab_43316731">Solo están C: (el prefijo de Windows) y Z:. Agrega una unidad para una carpeta de juegos.</string>
     <string name="lab_434214cc">Deshacer</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Cargando el índice de la comunidad…</string>
     <string name="lab_8ce1bc2a">Botones</string>
     <string name="lab_8d04c8e0">Controles</string>
+    <string name="lab_8d192171">Origen de DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTAL · SOLO VIDEO — el streaming inalámbrico es nuevo: la imagen va unos segundos por detrás, aún no hay sonido en la TV (el audio del juego se queda en este dispositivo) y puede tardar un momento en arrancar o necesitar un segundo intento.</string>
     <string name="lab_8d1d5e12">Esa carpeta no contiene el .exe de este juego. Elige la carpeta desde la que se ejecuta el juego.</string>
     <string name="lab_8d1fbfca">Ajustes del perfil…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">hay un juego ejecutándose en él</string>
     <string name="lab_a5d5cd50">Cambiaste ajustes que aún no se guardaron.</string>
     <string name="lab_a6040863">¿Seguro que quieres quitar «%1$s»? Puedes recuperarlo con Respaldo → Restaurar o Agregar clave.</string>
+    <string name="lab_a6042a6e">Los juegos DirectInput (muchos títulos antiguos, juegos de carreras y de vuelo) leen el control directamente desde Bannerlator en lugar de pasar por la cola de controles de Wine: siempre la posición actual del stick, sin demora añadida. Todo lo demás sigue siendo el DirectInput propio de Wine: los botones y ejes del control, la retroalimentación de fuerza, el teclado y el mouse. Controls › Pad del menú del juego cambia entre Directo y Wine mientras el juego se ejecuta. Desactivado de forma predeterminada. Si un juego se comporta mal, desactívalo para ese juego.</string>
     <string name="lab_a6044d6e">Instalando %1$s</string>
     <string name="lab_a606d801">GMEM «Forzar activado» tiene prioridad.</string>
     <string name="lab_a619465c">Sus archivos</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Propietario (o github.com/propietario/repo)</string>
     <string name="lab_b3123cae">Agregar un banco de sonidos (.sf2)</string>
     <string name="lab_b312c895">Abrir el menú rápido</string>
+    <string name="lab_b3160732">Reinicia para aplicar.</string>
     <string name="lab_b318cfe7">✓ Vinculado</string>
     <string name="lab_b32171e6">Pausar el juego</string>
     <string name="lab_b32cbb53">¿Importar %1$s como nuevo contenedor?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Estado de root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Colores</string>
+    <string name="lab_c52d1d16">Los juegos DirectInput leen el control directamente, sin cola de entrada. Desactivado de forma predeterminada.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d de %2$d</string>
     <string name="lab_c5573507">Agregar</string>

@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Η καταγραφή εκπαίδευσης δημιουργίας καρέ ενεργοποιήθηκε</string>
     <string name="lab_42bbc821">Πειραματικό: το overlay της Epic μέσα στο παιχνίδι με Shift+F3. Το κοντέινερ πρέπει να επιτρέπει όλες τις υπηρεσίες.</string>
     <string name="lab_42ca94f9">Κύριο χειριστήριο</string>
+    <string name="lab_43065b3b">Άμεσο DInput (BANNERIN)</string>
     <string name="lab_4323185a">Το Lossless.dll ορίστηκε από την εγκατάσταση του καταστήματος Steam.</string>
     <string name="lab_43316731">Υπάρχουν μόνο το C: (το prefix των Windows) και το Z:. Προσθέστε μια μονάδα για έναν φάκελο παιχνιδιών.</string>
     <string name="lab_434214cc">Αναίρεση</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Φόρτωση του ευρετηρίου της κοινότητας…</string>
     <string name="lab_8ce1bc2a">Κουμπιά</string>
     <string name="lab_8d04c8e0">Χειριστήρια</string>
+    <string name="lab_8d192171">Πηγή DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ΠΕΙΡΑΜΑΤΙΚΟ · ΜΟΝΟ ΒΙΝΤΕΟ — η ασύρματη ροή είναι νέα: η εικόνα καθυστερεί μερικά δευτερόλεπτα, δεν υπάρχει ακόμη ήχος στην τηλεόραση (ο ήχος του παιχνιδιού μένει σε αυτή τη συσκευή) και μπορεί να χρειαστεί λίγος χρόνος για να ξεκινήσει ή δεύτερη προσπάθεια.</string>
     <string name="lab_8d1d5e12">Αυτός ο φάκελος δεν περιέχει το .exe αυτού του παιχνιδιού. Επιλέξτε τον φάκελο από τον οποίο εκτελείται το παιχνίδι.</string>
     <string name="lab_8d1fbfca">Ρυθμίσεις προφίλ…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">τρέχει ένα παιχνίδι σε αυτό</string>
     <string name="lab_a5d5cd50">Αλλάξατε ρυθμίσεις που δεν έχουν αποθηκευτεί ακόμη.</string>
     <string name="lab_a6040863">Σίγουρα θέλετε να αφαιρεθεί το \'%1$s\'; Μπορείτε να το επαναφέρετε από Αντίγραφο ασφαλείας → Επαναφορά ή Προσθήκη κλειδιού.</string>
+    <string name="lab_a6042a6e">Τα παιχνίδια DirectInput (πολλοί παλαιότεροι τίτλοι, παιχνίδια αγώνων και πτήσης) διαβάζουν το χειριστήριο απευθείας από το Bannerlator αντί για την ουρά χειριστηρίου του Wine: πάντα την τρέχουσα θέση του μοχλού, χωρίς πρόσθετη καθυστέρηση. Όλα τα υπόλοιπα παραμένουν το δικό DirectInput του Wine: τα κουμπιά και οι άξονες του χειριστηρίου, η ανάδραση δύναμης, το πληκτρολόγιο και το ποντίκι. Το Controls › Pad στο μενού του παιχνιδιού εναλλάσσει μεταξύ Άμεσου και Wine ενώ τρέχει το παιχνίδι. Απενεργοποιημένο από προεπιλογή. Αν ένα παιχνίδι δεν λειτουργεί σωστά, απενεργοποιήστε το για αυτό το παιχνίδι.</string>
     <string name="lab_a6044d6e">Εγκατάσταση %1$s</string>
     <string name="lab_a606d801">Το GMEM Επιβολή ενεργοποίησης υπερισχύει.</string>
     <string name="lab_a619465c">Τα αρχεία του</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Κάτοχος (ή github.com/owner/repo)</string>
     <string name="lab_b3123cae">Προσθήκη τράπεζας ήχων (.sf2)</string>
     <string name="lab_b312c895">Άνοιγμα γρήγορου μενού</string>
+    <string name="lab_b3160732">Επανεκκίνηση για εφαρμογή.</string>
     <string name="lab_b318cfe7">✓ Συνδέθηκε</string>
     <string name="lab_b32171e6">Παύση παιχνιδιού</string>
     <string name="lab_b32cbb53">Εισαγωγή του %1$s ως νέο κοντέινερ;</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Κατάσταση root</string>
     <string name="lab_c50cc4b0">BGRA (κανονικό)</string>
     <string name="lab_c512c6a9">Χρώματα</string>
+    <string name="lab_c52d1d16">Τα παιχνίδια DirectInput διαβάζουν το χειριστήριο απευθείας, χωρίς ουρά εισόδου. Απενεργοποιημένο από προεπιλογή.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d από %2$d</string>
     <string name="lab_c5573507">Προσθήκη</string>

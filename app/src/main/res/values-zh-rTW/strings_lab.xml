@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">已啟用畫格生成訓練擷取</string>
     <string name="lab_42bbc821">實驗性：在遊戲中按 Shift+F3 開啟 Epic 重疊層。需要容器允許所有服務。</string>
     <string name="lab_42ca94f9">主要控制器</string>
+    <string name="lab_43065b3b">直接 DInput（BANNERIN）</string>
     <string name="lab_4323185a">已從 Steam 商店的安裝設定 Lossless.dll。</string>
     <string name="lab_43316731">目前只有 C:（Windows 前綴）和 Z:。可為遊戲資料夾新增一個磁碟機。</string>
     <string name="lab_434214cc">復原</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">正在載入社群索引…</string>
     <string name="lab_8ce1bc2a">按鈕</string>
     <string name="lab_8d04c8e0">控制器</string>
+    <string name="lab_8d192171">DirectInput 來源</string>
     <string name="lab_8d1bcb6e">⚠ 實驗性 · 僅影像 — 無線串流是新功能：畫面會落後數秒，目前電視上還沒有聲音（遊戲音訊留在此裝置上），且可能需要一些時間才能開始，或需要再試一次。</string>
     <string name="lab_8d1d5e12">該資料夾不包含此遊戲的 .exe。請選取遊戲執行時所在的資料夾。</string>
     <string name="lab_8d1fbfca">設定檔設定…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">有遊戲正在使用</string>
     <string name="lab_a5d5cd50">你變更的設定尚未儲存。</string>
     <string name="lab_a6040863">確定要移除「%1$s」嗎？你可以透過「備份 → 還原」或「新增鍵」找回。</string>
+    <string name="lab_a6042a6e">DirectInput 遊戲（很多舊遊戲、賽車和飛行遊戲）直接從 Bannerlator 讀取控制器，而不經過 Wine 的控制器佇列：永遠是搖桿的目前位置，沒有額外延遲。其餘一切仍是 Wine 自己的 DirectInput：控制器的按鈕和軸、力回饋、鍵盤和滑鼠。遊戲執行時可在遊戲內選單的「控制 › 控制器」中在直接和 Wine 之間切換。預設關閉。如果某個遊戲運作異常，請為該遊戲關閉此項。</string>
     <string name="lab_a6044d6e">正在安裝 %1$s</string>
     <string name="lab_a606d801">GMEM 的「強制開啟」會覆寫此項。</string>
     <string name="lab_a619465c">其檔案</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">擁有者（或 github.com/owner/repo）</string>
     <string name="lab_b3123cae">新增音色庫（.sf2）</string>
     <string name="lab_b312c895">開啟快速選單</string>
+    <string name="lab_b3160732">重新啟動後生效。</string>
     <string name="lab_b318cfe7">✓ 已連結</string>
     <string name="lab_b32171e6">暫停遊戲</string>
     <string name="lab_b32cbb53">要將 %1$s 匯入為新容器嗎？</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">root 狀態</string>
     <string name="lab_c50cc4b0">BGRA（正常）</string>
     <string name="lab_c512c6a9">顏色</string>
+    <string name="lab_c52d1d16">DirectInput 遊戲直接讀取控制器，沒有輸入佇列。預設關閉。</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">新增</string>

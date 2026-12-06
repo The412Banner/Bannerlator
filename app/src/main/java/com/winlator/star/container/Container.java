@@ -209,6 +209,9 @@ public class Container {
     // (core/BannerinXInput). Default on (device-proven 2026-10-17: DiRT Showdown flipped Direct <-> Wine
     // live with rumble in both); always persisted, so an explicit off stays off.
     private boolean bannerinXInputSwitching = true;
+    // "Direct DInput (BANNERIN)": DirectInput games read the pad straight from the BANNERIN slot files
+    // (core/BannerinDInput). Default off; always persisted.
+    private boolean bannerinDInput = false;
     private ContainerManager containerManager;
 
 
@@ -1409,6 +1412,14 @@ public class Container {
         this.bannerinXInputSwitching = bannerinXInputSwitching;
     }
 
+    public boolean isBannerinDInput() {
+        return bannerinDInput;
+    }
+
+    public void setBannerinDInput(boolean bannerinDInput) {
+        this.bannerinDInput = bannerinDInput;
+    }
+
 
 
     public String getRenderer() { return renderer; }
@@ -1518,6 +1529,7 @@ public class Container {
             // stored, so a container without the key is an older one that had it off.
             data.put("bannerinXInput", bannerinXInput);
             data.put("bannerinXInputSwitching", bannerinXInputSwitching);
+            data.put("bannerinDInput", bannerinDInput);
             data.put("renderer", renderer);
             data.put("rendererNative", rendererNative);
             data.put("rendererNativeBackend", rendererNativeBackend);
@@ -1674,6 +1686,9 @@ public class Container {
                     break;
                 case "bannerinXInputSwitching" :
                     setBannerinXInputSwitching(data.optBoolean(key, true));
+                    break;
+                case "bannerinDInput" :
+                    setBannerinDInput(data.optBoolean(key, false));
                     break;
                 case "renderer" :
                     setRenderer(data.getString(key));

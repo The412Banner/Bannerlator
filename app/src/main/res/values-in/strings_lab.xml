@@ -952,6 +952,7 @@
     <string name="lab_4274bd3f">Rekaman pelatihan frame-gen aktif</string>
     <string name="lab_42bbc821">Eksperimental: overlay Epic dalam game lewat Shift+F3. Container harus mengizinkan layanan penuh.</string>
     <string name="lab_42ca94f9">Pengontrol utama</string>
+    <string name="lab_43065b3b">DInput langsung (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll diatur dari instalasi toko Steam.</string>
     <string name="lab_43316731">Hanya ada C: (prefix Windows) dan Z:. Tambahkan drive untuk folder game.</string>
     <string name="lab_434214cc">Urungkan</string>
@@ -1994,6 +1995,7 @@
     <string name="lab_8cc8df8d">Memuat indeks komunitas…</string>
     <string name="lab_8ce1bc2a">Tombol</string>
     <string name="lab_8d04c8e0">Pengontrol</string>
+    <string name="lab_8d192171">Sumber DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERIMENTAL · HANYA VIDEO — streaming nirkabel masih baru: gambar tertinggal beberapa detik, belum ada suara TV (audio game tetap di perangkat ini), dan mungkin butuh waktu untuk mulai atau perlu dicoba lagi.</string>
     <string name="lab_8d1d5e12">Folder itu tidak berisi .exe game ini. Pilih folder tempat game dijalankan.</string>
     <string name="lab_8d1fbfca">Setelan Profil…</string>
@@ -2332,6 +2334,7 @@
     <string name="lab_a5d4b1b1">ada game yang berjalan di dalamnya</string>
     <string name="lab_a5d5cd50">Anda mengubah setelan yang belum disimpan.</string>
     <string name="lab_a6040863">Yakin ingin menghapus \'%1$s\'? Anda bisa mendapatkannya kembali lewat Cadangan → Pulihkan atau Tambah kunci.</string>
+    <string name="lab_a6042a6e">Game DirectInput (banyak judul lama, game balap dan penerbangan) membaca pengontrol langsung dari Bannerlator, bukan melalui antrean pengontrol Wine: selalu posisi stik terkini, tanpa jeda tambahan. Selebihnya tetap DirectInput milik Wine: tombol dan sumbu pengontrol, umpan balik gaya, keyboard, dan mouse. Kontrol › Pad di menu dalam game beralih antara Langsung dan Wine saat game berjalan. Nonaktif secara default. Jika sebuah game bermasalah, nonaktifkan untuk game tersebut.</string>
     <string name="lab_a6044d6e">Menginstal %1$s</string>
     <string name="lab_a606d801">Ditimpa oleh GMEM Paksa aktif.</string>
     <string name="lab_a619465c">File-nya</string>
@@ -2516,6 +2519,7 @@
     <string name="lab_b2ffff77">Pemilik (atau github.com/owner/repo)</string>
     <string name="lab_b3123cae">Tambah bank suara (.sf2)</string>
     <string name="lab_b312c895">Buka menu cepat</string>
+    <string name="lab_b3160732">Mulai ulang untuk menerapkan.</string>
     <string name="lab_b318cfe7">✓ Tertaut</string>
     <string name="lab_b32171e6">Jeda game</string>
     <string name="lab_b32cbb53">Impor %1$s sebagai container baru?</string>
@@ -2770,6 +2774,7 @@
     <string name="lab_c506a6c8">Status root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Warna</string>
+    <string name="lab_c52d1d16">Game DirectInput membaca pengontrol secara langsung, tanpa antrean input. Nonaktif secara default.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d dari %2$d</string>
     <string name="lab_c5573507">Tambah</string>

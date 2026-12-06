@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — DirectInput vibration merged into the test branch (testbuild/dinput-neuralscale c1f446ad, building)
+- User 18:1x EST: "merge it, I told you to keep it all together on one branch". My mistake: the helper branch wip/dinput-ff should have been folded in when it finished; the installed 4473012c only had the groundwork (ff engine + ffrt runtime, CreateEffect still forwarded to Wine = no DInput rumble).
+- Before merging: wip/dinput-ff 28e642fe CI all green (BANNERIN-DInput 47711470967: host x2, dlls, wine, wine-arm64ec, 0 skipped steps, 52 distinct ok lines incl. FF caps, 10 effect types, return codes, Wine device with own FF keeps it, vibration off = Wine's answers, live switch to Wine = motors off; bannerin check 47711470947; artifacts 47711477996).
+- Backup refs/backup/20261206/testbuild-before-dinput-ff = 246d9ce7. Merge --no-ff c1f446ad (merge base 4473012c, no conflicts, 15 files +3766/-34, dinput tree == tested 28e642fe).
+- CI on c1f446ad: artifacts 47714520849 (dispatch, label dinput-ff-c1f446ad), BANNERIN-DInput 47714513146, bannerin check 47714513165 running. Next: stage APKs (FIT/Elite pubg, Red Magic standard), ask before install, test with a DirectInput game that rumbles.
+- Not reviewed line by line by me yet (helper code, 2200-line fx.rs); CI tests are the evidence so far.
+
 ## 2026-12-06 — XInput Rust DEVICE-PROVEN in DiRT Showdown (Pocket FIT, test build 4473012c)
 - User 18:0x EST: "bannerlator xinput and vibration works fine in dirt showdown just now" (Container-1, Proton 11.0-14.1 v19, Wayland, AYANEO pad, run 17:59:53-18:04 EST).
 - Logs checked: session log says Direct XInput on (BANNERIN-XInput 1.3+f3208175e5b4, launch mode direct); wine_debug.log has XINPUT1_3.dll (i386) loaded into showdown.exe + showdown_avx.exe, mode direct, slots 0-3 attached, 33 "motors ON" rumble datagrams. The installed system32/syswow64 xinput1_3.dll carry src/win/xinput.rs + /rustc/58cf8f9c = the Rust DLL. Crash buffer: nothing new after 14:15 EST.

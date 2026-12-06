@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — FIT check: Direct DInput NOT active in the running Ninja Gaiden Σ (testbuild/dinput-neuralscale 06d44255, NOT device-tested)
+- Why: user asked (14:20 EST, screenshot of the Lab in-game Pad page showing DirectInput source = Direct + "Restart required") whether Direct DInput is on and working in the paused game.
+- Checked live on the Pocket FIT (com.tencent.ig 3.3.1 = combo 06d44255, installed 14:16:30 EST):
+  - game launched 14:18:19 EST (session log Download/Bannerlator/NINJA GAIDEN Σ [...]/wayland/wayland-2026-12-06_14-18-19.log); log has the "xinput" line (Direct XInput on, in place) but NO "dinput" line = Direct DInput was off at launch.
+  - game process (NINJA GAIDEN SIGMA.exe) WINEDLLOVERRIDES = only the xinput set, no dinput,dinput8=n,b; system32 has no bannerin_wine_dinput*.dll, no bannerlator-bdinput state folder = Wine's own DirectInput in use.
+  - shortcut extra bannerinDInput=1 written 14:18:51 EST (= the in-game menu opening) -> the switch was flipped in-game; it applies at the next launch (container has no bannerinDInput = off).
+  - game exe imports DINPUT8.dll (DirectInput8Create); no xinput DLL name in the exe -> Direct DInput is relevant to this game (whether the pad goes through DInput or XInput not proven).
+- Next: user exits + relaunches Ninja Gaiden; then check the session log "dinput" line, system32 bannerin_wine_dinput8.dll, game WINEDLLOVERRIDES, Wine log "BANNERIN-DInput: slot N (...): wrapped", controller works, logcat FATAL.
+- Resume point: FIT runs combo 06d44255 pubg; Ninja Gaiden paused in BL (Wayland), Termux in front; no background jobs of mine.
+
 ## 2026-12-06 — Combined test build: Direct DInput + NeuralScale (testbuild/dinput-neuralscale, CI green, INSTALLED Elite + FIT + Red Magic, NOT device-tested)
 - USER DECISION (~14:2x EST): install on all 3, and "upscale work and d input work will all continue in this merged branch to keep them together" -> NeuralScale + Direct DInput commits go on testbuild/dinput-neuralscale from now on.
 - INSTALLED (no game running on any device, checked first): Elite pubg 14:15:45 EST (installed sha acd174ff == staged), Pocket FIT pubg 14:16:30 EST (copied over ssh, sha acd174ff host == FIT, installed == staged), Red Magic standard 14:16:51 EST (adb push to Download, sha be12c545, streamed install, installed == staged). Crash buffer 0 on all 3. Apps not opened. Rollback = Bannerlator-ns-res-272d705f-<flavor>.apk in each device's Download.

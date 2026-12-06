@@ -10,5 +10,6 @@ pub mod com;
 pub mod device;
 pub mod dinput;
 pub mod exports;
+pub mod ffrt;
 pub mod real;
 pub mod slots;

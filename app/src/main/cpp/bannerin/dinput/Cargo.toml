@@ -14,8 +14,9 @@ publish = false
 crate-type = ["rlib"]  # build.sh makes the staticlib: cargo rustc --crate-type staticlib
 path = "src/lib.rs"
 
-# Host tests only: the app's own writer engine publishes the slot files the reader is tested on.
-[dev-dependencies]
+# The app's force-feedback engine (ff::Engine) runs in the DLL; host tests also use its writer
+# engine to publish the slot files the reader is tested on.
+[dependencies]
 bannerin-core = { path = "../core" }
 
 [workspace]

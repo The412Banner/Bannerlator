@@ -165,8 +165,8 @@ check_dll() { # check_dll <arch> <dll name> <file>
   compare_exports "$arch/$name.dll" "$f" "$name" main
   [ "$arch" != arm64x ] || compare_exports "$arch/$name.dll (EC view)" "$f" "$name" hybrid
   imports="$(llvm-readobj --coff-imports "$f" | sed -n 's/^ *Name: //p' | tr 'A-Z' 'a-z' | sort -u)"
-  bad="$(grep -vxE 'kernel32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
-  [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32 and the C runtime are allowed)"
+  bad="$(grep -vxE 'kernel32\.dll|ws2_32\.dll|ucrtbase\.dll|msvcrt\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' <<<"$imports" || true)"
+  [ -z "$bad" ] || die "$arch/$name.dll imports $(echo $bad) (only kernel32, ws2_32 (force-feedback datagrams) and the C runtime are allowed)"
   grep -aq 'BANNERIN-DInput' "$f" || die "$arch/$name.dll lacks its BANNERIN-DInput marker"
   res="$(llvm-readobj --coff-resources "$f")"
   grep -q 'Type: VERSIONINFO (ID 16)' <<<"$res" || die "$arch/$name.dll has no VERSIONINFO resource"
@@ -219,7 +219,7 @@ dlls() {
         lib="$(rust_lib x86_64-pc-windows-gnullvm)"
         for name in $DLLS; do
           x86_64-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -o "$out/$arch/$name.dll" "$lib" \
-            "$(version_res "$arch" "$name" "$tmp")" "$HERE/def/$name.def" -lkernel32
+            "$(version_res "$arch" "$name" "$tmp")" "$HERE/def/$name.def" -lws2_32 -lkernel32
           check_dll "$arch" "$name" "$out/$arch/$name.dll"
         done ;;
       i386)
@@ -227,7 +227,7 @@ dlls() {
         for name in $DLLS; do
           def="$(def_for i386 "$name" "$tmp")"
           i686-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,--kill-at -o "$out/$arch/$name.dll" "$lib" \
-            "$(version_res "$arch" "$name" "$tmp")" "$def" -lkernel32
+            "$(version_res "$arch" "$name" "$tmp")" "$def" -lws2_32 -lkernel32
           check_dll "$arch" "$name" "$out/$arch/$name.dll"
         done ;;
       arm64x)
@@ -241,7 +241,7 @@ dlls() {
         for name in $DLLS; do
           arm64ec-w64-mingw32-clang -shared -s -Wl,--no-insert-timestamp -Wl,-marm64xpe "-Wl,--Xlink=-defarm64native:$HERE/def/$name.def" \
             -o "$out/$arch/$name.dll" "$lec" "$tmp/notls-arm64ec.o" "$la64" "$tmp/notls-aarch64.o" \
-            "$(version_res "$arch" "$name" "$tmp")" "$HERE/def/$name.def" "${nat[@]}" -lkernel32
+            "$(version_res "$arch" "$name" "$tmp")" "$HERE/def/$name.def" "${nat[@]}" -lws2_32 -lkernel32
           check_dll "$arch" "$name" "$out/$arch/$name.dll"
         done ;;
     esac

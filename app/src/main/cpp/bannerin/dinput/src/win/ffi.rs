@@ -30,6 +30,29 @@ pub const DLL_PROCESS_DETACH: u32 = 0;
 pub const HEAP_ZERO_MEMORY: u32 = 8;
 pub const SYNCHRONIZE: u32 = 0x0010_0000;
 pub const EVENT_MODIFY_STATE: u32 = 2;
+pub const INFINITE: u32 = 0xFFFF_FFFF;
+pub const GET_MODULE_HANDLE_EX_FLAG_PIN: u32 = 1;
+pub const GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS: u32 = 4;
+pub const INVALID_SOCKET: usize = usize::MAX;
+pub const AF_INET: i32 = 2;
+pub const SOCK_DGRAM: i32 = 2;
+pub const IPPROTO_UDP: i32 = 17;
+
+/// Large enough for WSADATA on every target (400 bytes on x64, 398 on x86).
+#[repr(C)]
+pub struct WSADATA {
+    pub _data: [u8; 512],
+}
+
+#[repr(C)]
+pub struct SOCKADDR_IN {
+    pub family: u16,
+    /// Network byte order.
+    pub port: u16,
+    /// Network byte order.
+    pub addr: u32,
+    pub zero: [u8; 8],
+}
 
 #[repr(C)]
 pub struct SRWLOCK {
@@ -73,6 +96,9 @@ extern "system" {
     pub fn MultiByteToWideChar(cp: u32, flags: u32, s: *const u8, sn: i32, w: *mut WCHAR, wn: i32) -> i32;
     pub fn TerminateProcess(p: HANDLE, code: u32) -> BOOL;
     pub fn GetCurrentProcess() -> HANDLE;
+    pub fn QueryPerformanceCounter(c: *mut i64) -> BOOL;
+    pub fn QueryPerformanceFrequency(f: *mut i64) -> BOOL;
+    pub fn GetModuleHandleExW(flags: u32, name: *const u16, out: *mut HMODULE) -> BOOL;
 }
 
 pub const MAX_PATH: usize = 260;
@@ -233,4 +259,12 @@ macro_rules! wide {
         };
         W.as_ptr()
     }};
+}
+
+#[link(name = "ws2_32")]
+extern "system" {
+    pub fn WSAStartup(version: u16, data: *mut WSADATA) -> i32;
+    pub fn WSAGetLastError() -> i32;
+    pub fn socket(af: i32, ty: i32, proto: i32) -> usize;
+    pub fn sendto(s: usize, buf: *const u8, len: i32, flags: i32, to: *const c_void, tolen: i32) -> i32;
 }

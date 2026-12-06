@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in th. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">ตัวอัปสเกลเกม</string>
+    <string name="neuralscale_enabled">ตัวอัปสเกล</string>
+    <string name="neuralscale_engine">เอนจิน</string>
+    <string name="neuralscale_engine_auto">อัตโนมัติ</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">ใช้ NPU</string>
+    <string name="neuralscale_npu_power">พลังงาน NPU</string>
+    <string name="neuralscale_power_turbo">เทอร์โบ</string>
+    <string name="neuralscale_power_burst">เบิร์สต์</string>
+    <string name="neuralscale_power_balanced">สมดุล</string>
+    <string name="neuralscale_power_low">ต่ำ</string>
+    <string name="neuralscale_npu_sync">ซิงค์ NPU</string>
+    <string name="neuralscale_sync_async">อะซิงค์</string>
+    <string name="neuralscale_sync_sync">ซิงค์</string>
+    <string name="neuralscale_sharpness">ความคมชัด</string>
+    <string name="neuralscale_gpu_spoof">ปลอมเป็น NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">เอนจินสำหรับ GPU เท่านั้น</string>
+    <string name="neuralscale_npu_checking">กำลังตรวจสอบ NPU…</string>
+    <string name="neuralscale_npu_pack_needed">ต้องใช้แพ็ก NPU</string>
+    <string name="neuralscale_npu_download">ดาวน์โหลดแพ็ก NPU</string>
+    <string name="neuralscale_npu_download_size">ดาวน์โหลดแพ็ก NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">กำลังดาวน์โหลดแพ็ก NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">ดาวน์โหลดไม่สำเร็จ: %1$s</string>
+    <string name="neuralscale_same_as_container">เหมือนคอนเทนเนอร์</string>
+    <string name="neuralscale_use_container">ใช้การตั้งค่าคอนเทนเนอร์</string>
+    <string name="neuralscale_status_idle">ไม่ได้ทำงาน</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">สำรองด้วย GPU</string>
+</resources>

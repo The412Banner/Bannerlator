@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in zh-rCN. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">游戏超分</string>
+    <string name="neuralscale_enabled">超分</string>
+    <string name="neuralscale_engine">引擎</string>
+    <string name="neuralscale_engine_auto">自动</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">使用 NPU</string>
+    <string name="neuralscale_npu_power">NPU 功耗</string>
+    <string name="neuralscale_power_turbo">极速</string>
+    <string name="neuralscale_power_burst">爆发</string>
+    <string name="neuralscale_power_balanced">均衡</string>
+    <string name="neuralscale_power_low">低</string>
+    <string name="neuralscale_npu_sync">NPU 同步</string>
+    <string name="neuralscale_sync_async">异步</string>
+    <string name="neuralscale_sync_sync">同步</string>
+    <string name="neuralscale_sharpness">锐度</string>
+    <string name="neuralscale_gpu_spoof">伪装 NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">仅 GPU 引擎</string>
+    <string name="neuralscale_npu_checking">正在检测 NPU…</string>
+    <string name="neuralscale_npu_pack_needed">需要 NPU 包</string>
+    <string name="neuralscale_npu_download">下载 NPU 包</string>
+    <string name="neuralscale_npu_download_size">下载 NPU 包 (%1$s)</string>
+    <string name="neuralscale_npu_downloading">正在下载 NPU 包… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">下载失败：%1$s</string>
+    <string name="neuralscale_same_as_container">与容器相同</string>
+    <string name="neuralscale_use_container">使用容器设置</string>
+    <string name="neuralscale_status_idle">未运行</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">GPU 回退</string>
+</resources>

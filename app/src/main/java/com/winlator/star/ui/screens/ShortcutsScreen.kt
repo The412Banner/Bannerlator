@@ -5450,6 +5450,56 @@ private fun DpButton(
     DpadHighlight(focused = dp.isFocused(id), modifier = modifier.dpadBringIntoView(dp, id)) { content() }
 }
 
+/**
+ * The game dialog's upscaler values: the game's own ([overridden]) or its container's while it has none. Any edit gives the
+ * game its own values and "Use container settings" drops them; OK then stores them as NeuralScale.saveToShortcut /
+ * clearShortcut would. Untouched, OK leaves the stored keys as they are (a game the Lab editor gave only some keeps those).
+ */
+private class NsDialogState(shortcut: Shortcut) {
+    var overridden by mutableStateOf(com.winlator.star.core.neuralscale.NeuralScale.shortcutOverrides(shortcut))
+    var settings by mutableStateOf(com.winlator.star.core.neuralscale.NeuralScale.settingsFor(shortcut.container, shortcut))
+    var touched by mutableStateOf(false)
+}
+
+/** The upscaler block of the game dialog, in a function of its own: the General tab's lambda is at the JVM method size limit. */
+@Composable
+private fun ShortcutNeuralScaleSection(dp: SettingsDpad, ns: NsDialogState, shortcut: Shortcut) {
+    val context = LocalContext.current
+    val kit = remember(dp) { DpNsRows(dp) }
+    SectionBox(stringResource(R.string.neuralscale_title)) {
+        com.winlator.star.ui.neuralscale.NeuralScaleBlock(
+            settings = ns.settings,
+            onChange = { ns.settings = it; ns.overridden = true; ns.touched = true },
+            kit = kit,
+            text = remember(context) { com.winlator.star.ui.neuralscale.NsText.of(context) },
+            override = com.winlator.star.ui.neuralscale.NsOverride(ns.overridden) {
+                ns.overridden = false
+                ns.touched = true
+                ns.settings = com.winlator.star.core.neuralscale.NeuralScale.containerSettings(shortcut.container)
+            },
+        )
+    }
+}
+
+/** The upscaler block's rows with this editor's D-pad focus (ids from NeuralScaleUi.visibleIds). */
+private class DpNsRows(private val dp: SettingsDpad) : com.winlator.star.ui.neuralscale.MaterialNsRows() {
+    @Composable
+    override fun SwitchControl(id: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) =
+        DpSwitch(dp, id, checked, onChange, enabled)
+
+    @Composable
+    override fun DropdownControl(id: String, label: String, labels: List<String>, selected: String, enabled: Boolean, onSelect: (String) -> Unit) =
+        DpDrop(dp, id, label = label, options = labels, selected = selected, onSelect = onSelect, enabled = enabled, modifier = Modifier.fillMaxWidth())
+
+    @Composable
+    override fun SliderControl(id: String, value: Int, enabled: Boolean, onChange: (Int) -> Unit, onFinished: () -> Unit) =
+        DpSlider(dp, id, value.toFloat(), { onChange(it.roundToInt().coerceIn(0, 100)) }, 0f..100f, step = 5f, modifier = Modifier.fillMaxWidth())
+
+    @Composable
+    override fun Action(id: String, label: String, enabled: Boolean, onClick: () -> Unit) =
+        DpButton(dp, id, onActivate = { if (enabled) onClick() }) { OutlinedButton(onClick = onClick, enabled = enabled) { Text(label) } }
+}
+
 @Composable
 private fun DpTabs(dp: SettingsDpad, id: String, selected: Int, count: Int, onSelect: (Int) -> Unit, content: @Composable () -> Unit) {
     SideEffect {
@@ -5787,6 +5837,8 @@ internal fun ShortcutSettingsDialogScreen(
     // Unreal Engine HDR override (per-game, same extra name as the container's): "" = the container's,
     // else off / dx12 / dx11. Both backends; see core.UnrealHdr.
     var unrealHdrOverride by remember { mutableStateOf(com.winlator.star.core.UnrealHdr.shortcutChoice(shortcut)) }
+    // In-game upscaler (core.neuralscale), see NsDialogState.
+    val ns = remember { NsDialogState(shortcut) }
 
     // ── TV tab (display.ExternalDisplay) — per game only, deliberately with NO container default: which
     // screen a game belongs on is a property of the game. Launching the session ON the TV is what opens
@@ -6380,6 +6432,11 @@ internal fun ShortcutSettingsDialogScreen(
             putExtra(com.winlator.star.display.WaylandHdr.EXTRA, waylandHdrOverride.ifEmpty { null })
             // Unreal Engine HDR override: "" clears the extra (container default).
             putExtra(com.winlator.star.core.UnrealHdr.EXTRA, unrealHdrOverride.ifEmpty { null })
+            // Upscaler, once edited: every ns* key while the game has its own values, none otherwise. Not for a Linux entry.
+            if (!isLinuxEntry && ns.touched) {
+                val nsExtras = if (ns.overridden) ns.settings.toExtras() else null
+                com.winlator.star.core.neuralscale.NeuralScaleKeys.ALL.forEach { putExtra(it, nsExtras?.get(it)) }
+            }
             // TV tab (display.ExternalDisplay) — per game, no container fallback, so these are always
             // written as a plain "1"/"0" (there is no inherit sentinel to preserve). tvModeId 0 = leave
             // the TV on whatever output mode it is already running.
@@ -6621,6 +6678,7 @@ internal fun ShortcutSettingsDialogScreen(
                 if (!effectiveWaylandShortcut && !isLinuxEntry) { add("gfxWrapper"); add("gfxConfig") } // hidden on Wayland (X11 shims/tuning)
                 if (!isLinuxEntry) {
                     add(com.winlator.star.core.UnrealHdr.EXTRA)
+                    addAll(com.winlator.star.ui.neuralscale.NeuralScaleUi.visibleIds(ns.settings, useContainer = ns.overridden, allowDownload = true))
                     add("dxWrapper"); add("dxConfig"); add("renderer")
                     if (!effectiveWaylandShortcut && selectedRenderer == "SurfaceFlinger") add("sfCompat")
                     if (!effectiveWaylandShortcut && selectedRenderer == "Vulkan") { add("vkNative"); add("vkColors"); add("vkPresent"); if (vkNative) add("vkBackend"); add("vkDriver") }
@@ -7594,6 +7652,9 @@ internal fun ShortcutSettingsDialogScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+
+                        // In-game upscaler (core.neuralscale), this game's values.
+                        ShortcutNeuralScaleSection(dp, ns, shortcut)
 
                         // DX Wrapper
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {

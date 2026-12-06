@@ -131,6 +131,12 @@ object LabLang {
         return "lab_" + java.lang.Long.toHexString(c.value).padStart(8, '0')
     }
 
+    /** A strings.xml text by id in Lab's language, for text kept in strings.xml rather than in [L] calls. */
+    fun text(@androidx.annotation.StringRes id: Int, vararg args: Any?): String {
+        val r = res ?: return ""
+        return runCatching { if (args.isEmpty()) r.getString(id) else r.getString(id, *args) }.getOrDefault("")
+    }
+
     @SuppressLint("DiscouragedApi")
     internal fun lookup(english: String, args: Array<out Any?>): String {
         val r = res ?: return if (args.isEmpty()) english else runCatching { String.format(english, *args) }.getOrDefault(english)

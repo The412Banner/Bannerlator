@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in tr. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Oyun ölçekleyici</string>
+    <string name="neuralscale_enabled">Ölçekleyici</string>
+    <string name="neuralscale_engine">Motor</string>
+    <string name="neuralscale_engine_auto">Otomatik</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">NPU kullan</string>
+    <string name="neuralscale_npu_power">NPU gücü</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Ani güç</string>
+    <string name="neuralscale_power_balanced">Dengeli</string>
+    <string name="neuralscale_power_low">Düşük</string>
+    <string name="neuralscale_npu_sync">NPU eşitleme</string>
+    <string name="neuralscale_sync_async">Eşzamansız</string>
+    <string name="neuralscale_sync_sync">Eşzamanlı</string>
+    <string name="neuralscale_sharpness">Keskinlik</string>
+    <string name="neuralscale_gpu_spoof">NVIDIA taklidi (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Yalnızca GPU motoru</string>
+    <string name="neuralscale_npu_checking">NPU denetleniyor…</string>
+    <string name="neuralscale_npu_pack_needed">NPU paketi gerekli</string>
+    <string name="neuralscale_npu_download">NPU paketini indir</string>
+    <string name="neuralscale_npu_download_size">NPU paketini indir (%1$s)</string>
+    <string name="neuralscale_npu_downloading">NPU paketi indiriliyor… %%%1$d</string>
+    <string name="neuralscale_npu_download_failed">İndirme başarısız: %1$s</string>
+    <string name="neuralscale_same_as_container">Konteynerle aynı</string>
+    <string name="neuralscale_use_container">Konteyner ayarlarını kullan</string>
+    <string name="neuralscale_status_idle">Çalışmıyor</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">GPU yedeği</string>
+</resources>

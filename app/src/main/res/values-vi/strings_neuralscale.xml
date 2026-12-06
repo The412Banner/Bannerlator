@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in vi. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Upscaler trò chơi</string>
+    <string name="neuralscale_enabled">Upscaler</string>
+    <string name="neuralscale_engine">Engine</string>
+    <string name="neuralscale_engine_auto">Tự động</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Dùng NPU</string>
+    <string name="neuralscale_npu_power">Công suất NPU</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Bứt tốc</string>
+    <string name="neuralscale_power_balanced">Cân bằng</string>
+    <string name="neuralscale_power_low">Thấp</string>
+    <string name="neuralscale_npu_sync">Đồng bộ NPU</string>
+    <string name="neuralscale_sync_async">Bất đồng bộ</string>
+    <string name="neuralscale_sync_sync">Đồng bộ</string>
+    <string name="neuralscale_sharpness">Độ sắc nét</string>
+    <string name="neuralscale_gpu_spoof">Giả làm NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Engine chỉ dùng GPU</string>
+    <string name="neuralscale_npu_checking">Đang kiểm tra NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Cần gói NPU</string>
+    <string name="neuralscale_npu_download">Tải gói NPU</string>
+    <string name="neuralscale_npu_download_size">Tải gói NPU (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Đang tải gói NPU… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Tải xuống thất bại: %1$s</string>
+    <string name="neuralscale_same_as_container">Giống container</string>
+    <string name="neuralscale_use_container">Dùng cài đặt container</string>
+    <string name="neuralscale_status_idle">Không chạy</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">Dự phòng GPU</string>
+</resources>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- In-game upscaler texts (the neuralscale_ strings of values/strings.xml) in fi. Machine-drafted translation; corrections welcome: change the text, keep the name and any %1$s / %1$d / %%. -->
+<resources>
+    <string name="neuralscale_title">Pelin skaalain</string>
+    <string name="neuralscale_enabled">Skaalain</string>
+    <string name="neuralscale_engine">Moottori</string>
+    <string name="neuralscale_engine_auto">Automaattinen</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Käytä NPU:ta</string>
+    <string name="neuralscale_npu_power">NPU:n teho</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Purske</string>
+    <string name="neuralscale_power_balanced">Tasapainotettu</string>
+    <string name="neuralscale_power_low">Matala</string>
+    <string name="neuralscale_npu_sync">NPU-synkronointi</string>
+    <string name="neuralscale_sync_async">Asynkroninen</string>
+    <string name="neuralscale_sync_sync">Synkroninen</string>
+    <string name="neuralscale_sharpness">Terävyys</string>
+    <string name="neuralscale_gpu_spoof">Esitä NVIDIA (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">Vain GPU-moottori</string>
+    <string name="neuralscale_npu_checking">Tarkistetaan NPU:ta…</string>
+    <string name="neuralscale_npu_pack_needed">Vaatii NPU-paketin</string>
+    <string name="neuralscale_npu_download">Lataa NPU-paketti</string>
+    <string name="neuralscale_npu_download_size">Lataa NPU-paketti (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Ladataan NPU-pakettia… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Lataus epäonnistui: %1$s</string>
+    <string name="neuralscale_same_as_container">Sama kuin kontissa</string>
+    <string name="neuralscale_use_container">Käytä kontin asetuksia</string>
+    <string name="neuralscale_status_idle">Ei käynnissä</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">GPU varalla</string>
+</resources>

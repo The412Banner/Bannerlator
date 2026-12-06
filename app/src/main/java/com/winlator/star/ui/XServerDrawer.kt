@@ -944,6 +944,17 @@ private fun GraphicsContent(state: XServerDrawerState) {
     // interact: while FG multiplies, the host present mode is forced to Mailbox (reflected live here).
     PresentModeSection(state)
 
+    // In-game upscaler (core.neuralscale): only while the game runs with it or it is on for this game; live and saved.
+    val nsContext = LocalContext.current
+    com.winlator.star.ui.neuralscale.NeuralScaleLivePanel(
+        kit = remember { com.winlator.star.ui.neuralscale.MaterialNsRows() },
+        text = remember(nsContext) { com.winlator.star.ui.neuralscale.NsText.of(nsContext) },
+    ) { content ->
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 6.dp))
+        SectionHeader(stringResource(R.string.neuralscale_title))
+        content()
+    }
+
     HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 6.dp))
 
     // Fullscreen aspect-ratio mode (#71 Stage 2): a segmented selector (Off/Fit/Stretch/Fill/Integer)

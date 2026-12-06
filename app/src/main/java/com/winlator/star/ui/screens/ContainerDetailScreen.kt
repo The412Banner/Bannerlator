@@ -1315,6 +1315,19 @@ private fun TopLevelFields(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        // In-game upscaler (core.neuralscale): saved with the rest of the form (applyFormTo).
+        run {
+            Spacer(Modifier.height(8.dp))
+            val nsKit = remember { com.winlator.star.ui.neuralscale.MaterialNsRows() }
+            SectionBox(stringResource(R.string.neuralscale_title)) {
+                com.winlator.star.ui.neuralscale.NeuralScaleBlock(
+                    settings = viewModel.neuralScale,
+                    onChange = { viewModel.neuralScale = it },
+                    kit = nsKit,
+                    text = remember(context) { com.winlator.star.ui.neuralscale.NsText.of(context) },
+                )
+            }
+        }
         if (showWrapperManager) WrapperManagerDialog(onDismiss = {
             showWrapperManager = false
             viewModel.refreshGraphicsDriverEntries() // pick up a just-imported/deleted wrapper

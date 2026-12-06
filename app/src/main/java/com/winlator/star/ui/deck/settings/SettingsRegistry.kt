@@ -787,6 +787,8 @@ internal object SettingsRegistry {
                 else com.winlator.star.ui.simple.LabUnrealHdrFacts.note(env.context, values("graphics.gdc.gpuName"), env.wayland(values))
             },
         ),
+        // The in-game upscaler (core.neuralscale).
+        *NeuralScaleRows.defs().toTypedArray(),
         SettingDef(
             id = "graphics.driver", category = "graphics", group = T("GPU driver"), level = SIMPLE,
             label = T("Graphics driver"), hint = T("The Vulkan wrapper games use on X11. Imported wrappers appear here too."), tech = T("Graphics Driver"),

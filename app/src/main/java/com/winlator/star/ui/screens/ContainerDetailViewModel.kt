@@ -170,6 +170,8 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
     // Unreal Engine HDR (extra "unrealHdr": off | dx12 | dx11, absent = off). Shown and applied on
     // both backends. See core.UnrealHdr.
     var unrealHdr by mutableStateOf(com.winlator.star.core.UnrealHdr.OFF)
+    // In-game upscaler (core.neuralscale, the ns* extras). Stored only when it differs from the defaults.
+    var neuralScale by mutableStateOf(com.winlator.star.core.neuralscale.NeuralScaleSettings.DEFAULT)
 
     // Wayland COMPOSITOR driver default. The compositor puts the game's frames on screen through the
     // adrenotools driver named by graphicsDriverConfig's "version"; empty/"System" is the system
@@ -696,6 +698,8 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
             ?: if (isEditMode) Container.WAYLAND_GAME_DRIVER_AUTO else Container.WAYLAND_GAME_DRIVER_ADAPTER
         waylandHdr               = seed?.isWaylandHdr() ?: false
         unrealHdr                = seed?.getUnrealHdr() ?: com.winlator.star.core.UnrealHdr.OFF
+        neuralScale              = seed?.let { com.winlator.star.core.neuralscale.NeuralScale.containerSettings(it) }
+            ?: com.winlator.star.core.neuralscale.NeuralScaleSettings.DEFAULT
         fastOpenGL               = seed?.isFastOpenGL() ?: true
         glFpsHud                 = seed?.isGlFpsHud() ?: false
         glVsyncOff               = seed?.isGlVsyncOff() ?: false
@@ -1474,6 +1478,9 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
         c.setWaylandGameDriver(waylandGameDriver)
         c.setWaylandHdr(waylandHdr)                 // off clears the extra
         c.setUnrealHdr(unrealHdr)                   // off clears the extra
+        // The same keys NeuralScale.saveToContainer writes; saveData() is the caller's, as for every field here.
+        val nsExtras = neuralScale.takeIf { it != com.winlator.star.core.neuralscale.NeuralScaleSettings.DEFAULT }?.toExtras()
+        com.winlator.star.core.neuralscale.NeuralScaleKeys.ALL.forEach { c.putExtra(it, nsExtras?.get(it)) }
         c.setFastOpenGL(fastOpenGL)                 // kept as chosen, also while Wayland locks it on
         c.setGlFpsHud(glFpsHud)
         c.setGlVsyncOff(glVsyncOff)

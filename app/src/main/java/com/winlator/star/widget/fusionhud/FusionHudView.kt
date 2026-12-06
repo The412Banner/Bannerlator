@@ -12,6 +12,8 @@ import android.view.MotionEvent
 import android.view.View
 import com.winlator.star.container.Container
 import com.winlator.star.core.KeyValueSet
+import com.winlator.star.core.neuralscale.NeuralScaleLive
+import com.winlator.star.core.neuralscale.NeuralScaleStatus
 import com.winlator.star.ui.theme.AppThemeState
 import com.winlator.star.widget.FpsCounter
 import com.winlator.star.widget.HudLockController
@@ -117,6 +119,8 @@ class FusionHudView(
     // alone, so everything the host reads back is still the real chip. On X11 the driver wrapper renames
     // the device itself, so there gpuModel already IS the spoofed name and this stays empty.
     private var gpuSpoofName = ""
+    // The NeuralScale upscaler of this session (null = the session runs without it): one line of its own.
+    private var upscaler: NeuralScaleStatus? = null
     // Stack-layer version strings (Mega bottom band + DX version on the engine row); fed by the host.
     private var wineVersion = ""       // "Proton 10.0-4"
     private var graphicsWrapper = ""   // graphics-driver wrapper package, e.g. "GameNative", "bcn_layer 20260719"
@@ -144,6 +148,7 @@ class FusionHudView(
     private val colLo = 0xFFE4E8EE.toInt()
     private val colDisp = 0xFF4DD0E1.toInt()   // display server (X11 / Wayland)
     private val colHdr = 0xFFFFD54F.toInt()    // HDR on screen
+    private val colUps = 0xFF64FFDA.toInt()    // NeuralScale upscaler
 
     // ---- Paints -----------------------------------------------------------
     private val measurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -281,7 +286,11 @@ class FusionHudView(
                 val rawFps = fpsCounter?.currentFPS ?: fpsProvider()
                 val fps = if (rawFps.isFinite()) rawFps.coerceAtLeast(0f) else 0f
                 val counter = fpsCounter
+                var upscalerNow: NeuralScaleStatus? = null
                 val collected = withContext(Dispatchers.IO) {
+                    upscalerNow = runCatching {
+                        if (NeuralScaleLive.isSessionActive(context)) NeuralScaleLive.status(context) else null
+                    }.getOrNull()
                     Triple(
                         metrics.snapshot(),
                         counter?.frametimeLows ?: FpsCounter.FrametimeLows.EMPTY,
@@ -289,6 +298,7 @@ class FusionHudView(
                     )
                 }
                 snap = collected.first
+                upscaler = upscalerNow
                 lows = collected.second
                 fpsAvg = collected.third
                 fpsNow = fps
@@ -406,6 +416,30 @@ class FusionHudView(
         else -> emptyList()
     }
     private fun hdrText(): String = hdrLine(1f).joinToString("") { it.text }
+
+    // ---- NeuralScale upscaler (one line of its own; nothing when the session runs without it) ----
+    /** "FSR 4.1 Lite (NPU)  1.2ms GPU  0.8ms NPU", "… (GPU)  2.1ms GPU  GPU fallback", "… idle". */
+    private fun upscalerValue(px: Float, compact: Boolean = false): List<Span> {
+        val st = upscaler ?: return emptyList()
+        val out = ArrayList<Span>()
+        val sep = if (compact) " " else "  "
+        out += Span(st.engineLabel, colUps, px)
+        if (!st.active) {
+            out += Span(sep + "idle", colDim, px)
+            return out
+        }
+        st.gpuMs?.let { out += Span(sep + fmt1(it), colValue, px); out += Span("ms GPU", colDim, px) }
+        st.npuMs?.let { out += Span(sep + fmt1(it), colValue, px); out += Span("ms NPU", colDim, px) }
+        if (st.gpuFallback) out += Span(sep + (if (compact) "fallback" else "GPU fallback"), colBat, px)
+        return out
+    }
+    private fun upscalerSub(): String? {
+        val st = upscaler ?: return null
+        if (!st.active) return "idle"
+        val parts = listOfNotNull(st.gpuMs?.let { "${fmt1(it)}ms GPU" }, st.npuMs?.let { "${fmt1(it)}ms NPU" },
+            if (st.gpuFallback) "GPU fallback" else null)
+        return parts.joinToString(" · ").ifEmpty { null }
+    }
 
     // ---- GPU model (with the Wayland GPU-name spoof) ----
     /** What the GPU row names: the spoofed GPU when this session reports one, else the real model. */
@@ -548,6 +582,8 @@ class FusionHudView(
             rows.add(HudRow(Span("DISP", colDisp, rowPx), listOf(Span(displayServer, colValue, rowPx))))
         if (hdrState != FusionHdr.NONE)
             rows.add(HudRow(Span("HDR", colHdr, rowPx), hdrValue(rowPx)))
+        if (upscaler != null)
+            rows.add(HudRow(Span("SCALE", colUps, rowPx), upscalerValue(rowPx)))
         if (showGPU) {
             val v = ArrayList<Span>()
             v += numUnit(s.gpuPercent?.toString(), "%", rowPx, unitPx)
@@ -661,6 +697,9 @@ class FusionHudView(
                 if (hdrState != FusionHdr.NONE) hdrText() else null, false))
         if (showGpuModel && gpuNameText().isNotBlank())
             tiles.add(Tile("GPU", colGpu, gpuModelSpans(valPx, colValue), null, true))
+        upscaler?.let { st ->
+            tiles.add(Tile("UPSCALER", colUps, listOf(Span(st.engineLabel, colValue, valPx)), upscalerSub(), true))
+        }
         if (showBattery || showPower || showBatteryTemp) {
             val parts = ArrayList<Span>(); var any = false
             if (showBattery && s.battery.percent != null) { parts += numUnit(s.battery.percent.toString(), "%", valPx, unitPx); any = true }
@@ -769,6 +808,7 @@ class FusionHudView(
         // Wayland HDR state on its OWN line directly under the latency · display-server line (it ran off
         // the capsule's right edge as "40.3ms · Wayland · HDR (no headroom)"). Only in HDR sessions.
         if (hdrState != FusionHdr.NONE) stack.add(hdrLine(stkPx))
+        if (upscaler != null) stack.add(upscalerValue(stkPx, compact = true))
 
         var statsW = 0f
         for (l in stack) statsW = max(statsW, runWidth(l))
@@ -827,7 +867,7 @@ class FusionHudView(
         }
         // HDR sessions: the extra line makes the capsule taller and its ends rounder - make sure nothing
         // crosses the outline. (Without the HDR line the pill is exactly what it always was.)
-        if (hdrState != FusionHdr.NONE) fitCapsule()
+        if (hdrState != FusionHdr.NONE || upscaler != null) fitCapsule()
         // Capsule border captured AFTER the footer clock so the pill encloses it too.
         pillBorder = RectF(0f, 0f, contentW, contentH)
     }
@@ -1030,6 +1070,7 @@ class FusionHudView(
         if (showResolution) band.add(listOf(Span("RES ", colDim, bandPx), Span(resolutionString(), colValue, bandPx)))
         if (displayServer.isNotBlank()) band.add(listOf(Span("DISP ", colDim, bandPx), Span(displayServer, colDisp, bandPx)))
         if (hdrState != FusionHdr.NONE) band.add(listOf(Span("HDR ", colDim, bandPx)) + hdrValue(bandPx))
+        if (upscaler != null) band.add(listOf(Span("SCALE ", colDim, bandPx)) + upscalerValue(bandPx, compact = true))
         if (showProton && wineVersion.isNotBlank()) band.add(listOf(Span(wineVersion, colVram, bandPx)))
         if (showSession) band.add(listOf(Span("elapsed ", colDim, bandPx), Span(elapsedString(), colValue, bandPx)))
         if (band.isNotEmpty()) {

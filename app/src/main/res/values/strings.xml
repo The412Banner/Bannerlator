@@ -4,6 +4,24 @@
     <!ENTITY TERMUX_X11_APP_NAME "Winlator:X11">
     ]>
 <resources>
+    <!-- NeuralScale upscaler: NPU, NPU pack, Device details (launch side) -->
+    <string name="neuralscale_npu_label">Hexagon HTP %1$s</string>
+    <string name="neuralscale_npu_unsupported">Not supported on this chip</string>
+    <string name="neuralscale_pack_busy">Already downloading</string>
+    <string name="neuralscale_pack_offline">Could not reach the download. Check your connection.</string>
+    <string name="neuralscale_pack_failed">Download failed. Try again.</string>
+    <string name="neuralscale_pack_corrupt">The download was damaged. Try again.</string>
+    <string name="neuralscale_pack_unpack_failed">Could not unpack the NPU pack.</string>
+    <string name="neuralscale_pack_no_space">Not enough storage</string>
+    <string name="neuralscale_device_section">NPU</string>
+    <string name="neuralscale_device_npu">NPU</string>
+    <string name="neuralscale_device_npu_value">Qualcomm Hexagon HTP %1$s</string>
+    <string name="neuralscale_device_npu_none">Not available</string>
+    <string name="neuralscale_device_runtime">Upscaler runtime</string>
+    <string name="neuralscale_runtime_system">Phone\'s own</string>
+    <string name="neuralscale_runtime_pack">Bannerlator NPU pack</string>
+    <string name="neuralscale_runtime_not_installed">Not installed</string>
+    <string name="neuralscale_runtime_not_supported">Not supported</string>
     <string name="app_name">Bannerlator Bionic</string>
     <string name="run">Run</string>
     <string name="edit">Edit</string>

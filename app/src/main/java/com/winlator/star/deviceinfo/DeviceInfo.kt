@@ -8,9 +8,12 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import com.winlator.star.R
 import com.winlator.star.contents.AdrenotoolsManager
 import com.winlator.star.contents.LinuxVulkanDriverManager
 import com.winlator.star.contents.WaylandGameDriverManager
+import com.winlator.star.core.neuralscale.NeuralScale
+import com.winlator.star.core.neuralscale.NpuState
 import java.io.File
 import java.util.Locale
 
@@ -39,6 +42,7 @@ object DeviceInfo {
         return listOfNotNull(
             safe("chip") { chip() },
             safe("gpu") { gpu?.let { gpu(it) } },
+            safe("npu") { npu(context) },
             safe("cpu") { cpu() },
             safe("memory") { memory(context) },
             safe("system") { system(context) },
@@ -103,6 +107,22 @@ object DeviceInfo {
         add("Load", read("$kgsl/gpu_busy_percentage")?.let { if (it.endsWith("%")) it else "$it %" })
         add("Temperature", read("$kgsl/temp")?.toLongOrNull()?.let { if (it > 1000) "${it / 1000} °C" else "$it °C" })
     })
+
+    /** The Hexagon NPU and whose runtime the NeuralScale upscaler's NPU engines use. */
+    private fun npu(context: Context): Section {
+        val s = NeuralScale.npuSupport(context)
+        return Section(context.getString(R.string.neuralscale_device_section), buildList<Pair<String, String>> {
+            add(context.getString(R.string.neuralscale_device_npu),
+                if (s.htpArch != null && s.supported) context.getString(R.string.neuralscale_device_npu_value, s.htpArch)
+                else context.getString(R.string.neuralscale_device_npu_none))
+            add(context.getString(R.string.neuralscale_device_runtime), context.getString(when (s.state) {
+                NpuState.SYSTEM -> R.string.neuralscale_runtime_system
+                NpuState.PACK_READY -> R.string.neuralscale_runtime_pack
+                NpuState.PACK_NEEDED -> R.string.neuralscale_runtime_not_installed
+                NpuState.UNSUPPORTED -> R.string.neuralscale_runtime_not_supported
+            }))
+        })
+    }
 
     private fun cpu() = Section("CPU", buildList<Pair<String, String>> {
         val cores = CpuCores.read()

@@ -502,7 +502,7 @@ impl Proxy {
         if want {
             self.start_watcher();
         } else {
-            self.stop_watcher();
+            let _ = self.stop_watcher();
         }
     }
 
@@ -521,21 +521,24 @@ impl Proxy {
         *t = h as usize;
     }
 
-    fn stop_watcher(&self) {
+    /// Stops the watcher; false if it did not end within 2 s (then the wrapper must stay allocated).
+    fn stop_watcher(&self) -> bool {
         let h = {
             let mut t = self.thread.lock();
             core::mem::replace(&mut *t, 0)
         };
         if h == 0 {
-            return;
+            return true;
         }
         self.run.store(false, Ordering::Release);
+        let mut ended = true;
         unsafe {
             if !DETACHING.load(Ordering::Acquire) {
-                WaitForSingleObject(h as HANDLE, 2000);
+                ended = WaitForSingleObject(h as HANDLE, 2000) == WAIT_OBJECT_0;
             }
             CloseHandle(h as HANDLE);
         }
+        ended
     }
 }
 
@@ -818,7 +821,7 @@ unsafe fn query(p: &Proxy, iid: *const Guid, out: *mut P) -> HResult {
 unsafe fn release_proxy(p: &Proxy) -> u32 {
     let n = p.refs.fetch_sub(1, Ordering::AcqRel).wrapping_sub(1);
     if n == 0 {
-        p.stop_watcher();
+        let watcher_ended = p.stop_watcher();
         let slot = p.slot;
         release(p.real_a);
         release(p.real_w);
@@ -827,7 +830,11 @@ unsafe fn release_proxy(p: &Proxy) -> u32 {
             let st = p.st.lock();
             log!("verify slot {}: {} settled comparisons, {} differed (device released)", slot, st.verify.compared, st.verify.differed);
         }
-        drop(Box::from_raw(p as *const Proxy as *mut Proxy));
+        if watcher_ended {
+            drop(Box::from_raw(p as *const Proxy as *mut Proxy));
+        } else {
+            log!("slot {}: the watcher thread did not end; its wrapper is left allocated", slot);
+        }
     }
     n
 }

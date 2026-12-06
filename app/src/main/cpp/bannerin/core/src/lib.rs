@@ -25,10 +25,13 @@
 pub mod abi;
 pub mod ff;
 pub mod frame;
+#[cfg(not(windows))]
 pub mod guest;
 pub mod layout;
 pub mod msg;
 pub mod pad;
 pub mod proto;
+#[cfg(not(windows))]
 pub mod sys;
+#[cfg(not(windows))]
 pub mod writer;

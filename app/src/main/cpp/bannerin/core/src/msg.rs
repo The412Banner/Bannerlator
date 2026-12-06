@@ -2,6 +2,17 @@
 
 use core::ffi::c_char;
 
+/// ASCII whitespace trimmed from both ends (environment values).
+pub(crate) fn trim(mut s: &[u8]) -> &[u8] {
+    while let [b' ' | b'\t' | b'\n' | b'\r', rest @ ..] = s {
+        s = rest;
+    }
+    while let [rest @ .., b' ' | b'\t' | b'\n' | b'\r'] = s {
+        s = rest;
+    }
+    s
+}
+
 pub struct Msg {
     buf: [u8; 200],
     len: usize,

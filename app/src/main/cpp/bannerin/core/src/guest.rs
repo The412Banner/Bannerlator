@@ -46,7 +46,7 @@ use crate::msg::Msg;
 use crate::sys;
 
 pub const MAX_HANDLES: usize = 128;
-pub const MAX_SLOTS: usize = 4;
+pub use crate::layout::MAX_SLOTS;
 pub const PATH_CAP: usize = 1024;
 pub const ENV_PATHS: &[u8] = b"FAKE_EVDEV_MEMFD_PATHS\0";
 pub const ENV_AXIS_HZ: &[u8] = b"BANNERIN_AXIS_HZ\0";
@@ -107,15 +107,7 @@ static CONFIG: Config = Config {
     paths: UnsafeCell::new([[0; PATH_CAP]; MAX_SLOTS]),
 };
 
-pub(crate) fn trim(mut s: &[u8]) -> &[u8] {
-    while let [b' ' | b'\t' | b'\n' | b'\r', rest @ ..] = s {
-        s = rest;
-    }
-    while let [rest @ .., b' ' | b'\t' | b'\n' | b'\r'] = s {
-        s = rest;
-    }
-    s
-}
+pub(crate) use crate::msg::trim;
 
 /// Parses `<slot>=<path>[;<slot>=<path>...]`. Returns the mask of slots configured; malformed
 /// entries are skipped, the first entry for a slot wins.

@@ -31,16 +31,14 @@
 //! short spin lock and one thread that ticks it, only while something plays (idle: no wake-ups), and
 //! sends the datagrams with no lock held. Nothing here allocates; API calls never block on I/O.
 
-use core::cell::UnsafeCell;
-use core::ffi::c_void;
-use core::ptr;
-use core::sync::atomic::Ordering::{AcqRel, Acquire, Relaxed, Release};
-use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64};
+use crate::layout::{CTL_FF_OFF, CTL_FF_ON, CTL_FF_UNSET, MAX_SLOTS};
+use crate::msg::trim;
 
-use crate::guest::{self, MAX_SLOTS, STATS};
-use crate::layout::{CTL_FF_OFF, CTL_FF_ON, CTL_FF_UNSET};
-use crate::msg::Msg;
-use crate::sys;
+/// The errno values the engine returns (Linux's; the evdev layer hands them back as -errno).
+pub const EINVAL: i32 = 22;
+pub const ENOSPC: i32 = 28;
+#[cfg(not(windows))]
+const _: () = assert!(EINVAL == crate::sys::EINVAL && ENOSPC == crate::sys::ENOSPC);
 
 pub const MAX_EFFECTS: usize = 16;
 
@@ -101,6 +99,7 @@ pub const GAIN_DEFAULT: u16 = 0xFFFF;
 pub const ENV_FF: &[u8] = b"BANNERIN_DINPUT_FF\0";
 pub const ENV_PORT: &[u8] = b"BANNERIN_XINPUT_RUMBLE_PORT\0";
 
+#[cfg(not(windows))]
 const THREAD_STACK: usize = 128 * 1024;
 
 // ---------------------------------------------------------------------------------------------
@@ -239,7 +238,7 @@ pub fn bits(all: bool) -> [u8; BITS_LEN] {
 
 /// BANNERIN_DINPUT_FF: "1" on, "0" off (CTL_FF_*); unset or anything else leaves it to the app.
 pub fn parse_env_mode(v: Option<&[u8]>) -> u32 {
-    match v.map(guest::trim) {
+    match v.map(trim) {
         Some(b"1") => CTL_FF_ON,
         Some(b"0") => CTL_FF_OFF,
         _ => CTL_FF_UNSET,
@@ -260,7 +259,7 @@ pub fn mode_on(env: u32, ctl: Option<u32>) -> bool {
 /// BANNERIN_XINPUT_RUMBLE_PORT: a port 1..65535, else DEFAULT_PORT.
 pub fn parse_port(v: Option<&[u8]>) -> u16 {
     let v = match v {
-        Some(v) => guest::trim(v),
+        Some(v) => trim(v),
         None => return DEFAULT_PORT,
     };
     if v.is_empty() || v.len() > 5 || !v.iter().all(|c| c.is_ascii_digit()) {
@@ -666,11 +665,11 @@ impl Engine {
     }
 
     fn effect(&mut self, slot: usize, id: i32) -> Result<&mut Fx, i32> {
-        let s = self.slots.get_mut(slot).ok_or(sys::EINVAL)?;
-        let i = usize::try_from(id).map_err(|_| sys::EINVAL)?;
+        let s = self.slots.get_mut(slot).ok_or(EINVAL)?;
+        let i = usize::try_from(id).map_err(|_| EINVAL)?;
         match s.fx.get_mut(i) {
             Some(f) if f.used => Ok(f),
-            _ => Err(sys::EINVAL),
+            _ => Err(EINVAL),
         }
     }
 
@@ -679,21 +678,21 @@ impl Engine {
     /// does not exist or the type changes; a playing effect keeps playing with the new parameters).
     /// EINVAL for an unknown type or waveform, and (`all` false, mode Off) for any type but rumble.
     pub fn upload(&mut self, slot: usize, owner: u32, e: &mut FfEffect, all: bool) -> Result<(), i32> {
-        let shape = decode(e).ok_or(sys::EINVAL)?;
+        let shape = decode(e).ok_or(EINVAL)?;
         if !all && e.kind != FF_RUMBLE {
-            return Err(sys::EINVAL);
+            return Err(EINVAL);
         }
         let (length, delay) = (e.replay_length as u64 * MS, e.replay_delay as u64 * MS);
         if e.id == -1 {
-            let s = self.slots.get_mut(slot).ok_or(sys::EINVAL)?;
-            let id = s.fx.iter().position(|f| !f.used).ok_or(sys::ENOSPC)?;
+            let s = self.slots.get_mut(slot).ok_or(EINVAL)?;
+            let id = s.fx.iter().position(|f| !f.used).ok_or(ENOSPC)?;
             s.fx[id] = Fx { used: true, owner, kind: e.kind, shape, length, delay, ..Fx::EMPTY };
             e.id = id as i16;
             return Ok(());
         }
         let f = self.effect(slot, e.id as i32)?;
         if f.kind != e.kind {
-            return Err(sys::EINVAL);
+            return Err(EINVAL);
         }
         f.shape = shape;
         f.length = length;
@@ -712,7 +711,7 @@ impl Engine {
     pub fn play(&mut self, slot: usize, id: i32, count: i32, now: u64) -> Result<(), i32> {
         let f = self.effect(slot, id)?;
         if count < 0 {
-            return Err(sys::EINVAL);
+            return Err(EINVAL);
         }
         if count == 0 {
             f.playing = false;
@@ -726,7 +725,7 @@ impl Engine {
     }
 
     pub fn set_gain(&mut self, slot: usize, gain: u16) -> Result<(), i32> {
-        self.slots.get_mut(slot).ok_or(sys::EINVAL)?.gain = gain;
+        self.slots.get_mut(slot).ok_or(EINVAL)?.gain = gain;
         Ok(())
     }
 
@@ -824,221 +823,240 @@ impl Engine {
 }
 
 // ---------------------------------------------------------------------------------------------
-// runtime: one engine per process, ticked by one thread
+// runtime: one engine per process, ticked by one thread (the Linux/Android guest; a Windows DLL
+// runs the Engine above with its own runtime)
 
-struct Rt {
-    lock: AtomicU32,
-    engine: UnsafeCell<Engine>,
-    /// 0 = no thread, 1 = running, 2 = start failed (retried after `retry_at`).
-    thread: AtomicU32,
-    retry_at: AtomicU64,
-    /// Bumped and woken by an API call that needs the thread now (see `Engine::wants_kick`).
-    kick: AtomicU32,
-    /// The thread's UDP socket (-1 until the first datagram).
-    sock: AtomicI32,
-    port: AtomicU32,
-    failures: AtomicU64,
-    fail_logged: AtomicU64,
-}
-unsafe impl Sync for Rt {}
+#[cfg(not(windows))]
+pub use runtime::*;
 
-static RT: Rt = Rt {
-    lock: AtomicU32::new(0),
-    engine: UnsafeCell::new(Engine::new()),
-    thread: AtomicU32::new(0),
-    retry_at: AtomicU64::new(0),
-    kick: AtomicU32::new(0),
-    sock: AtomicI32::new(-1),
-    port: AtomicU32::new(DEFAULT_PORT as u32),
-    failures: AtomicU64::new(0),
-    fail_logged: AtomicU64::new(0),
-};
+#[cfg(not(windows))]
+mod runtime {
+    use super::*;
+    use core::cell::UnsafeCell;
+    use core::ffi::c_void;
+    use core::ptr;
+    use core::sync::atomic::Ordering::{AcqRel, Acquire, Relaxed, Release};
+    use core::sync::atomic::{AtomicI32, AtomicU32, AtomicU64};
 
-/// Per-slot counters not yet added to a slot file (the handles flush them into its control block:
-/// they hold the mapping, the engine thread does not). Indices P_*.
-pub const P_UPLOADS: usize = 0;
-pub const P_PLAYS: usize = 1;
-pub const P_DATAGRAMS: usize = 2;
-pub const P_FADES: usize = 3;
-const PZ: AtomicU32 = AtomicU32::new(0);
-const PENDING_SLOT: [AtomicU32; 4] = [PZ; 4];
-pub static PENDING: [[AtomicU32; 4]; MAX_SLOTS] = [PENDING_SLOT; MAX_SLOTS];
+    use crate::guest::{self, STATS};
+    use crate::msg::Msg;
+    use crate::sys;
 
-fn count(slot: usize, which: usize, n: u32) {
-    if let Some(p) = PENDING.get(slot) {
-        p[which].fetch_add(n, Relaxed);
+
+    struct Rt {
+        lock: AtomicU32,
+        engine: UnsafeCell<Engine>,
+        /// 0 = no thread, 1 = running, 2 = start failed (retried after `retry_at`).
+        thread: AtomicU32,
+        retry_at: AtomicU64,
+        /// Bumped and woken by an API call that needs the thread now (see `Engine::wants_kick`).
+        kick: AtomicU32,
+        /// The thread's UDP socket (-1 until the first datagram).
+        sock: AtomicI32,
+        port: AtomicU32,
+        failures: AtomicU64,
+        fail_logged: AtomicU64,
     }
-}
+    unsafe impl Sync for Rt {}
 
-/// The engine under its lock (held only for in-memory work: never across I/O, a sleep or the
-/// logger).
-fn locked<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
-    let mut n = 0u32;
-    while RT.lock.compare_exchange_weak(0, 1, Acquire, Relaxed).is_err() {
-        n += 1;
-        if n < 64 {
-            core::hint::spin_loop();
-        } else {
-            sys::sched_yield();
+    static RT: Rt = Rt {
+        lock: AtomicU32::new(0),
+        engine: UnsafeCell::new(Engine::new()),
+        thread: AtomicU32::new(0),
+        retry_at: AtomicU64::new(0),
+        kick: AtomicU32::new(0),
+        sock: AtomicI32::new(-1),
+        port: AtomicU32::new(DEFAULT_PORT as u32),
+        failures: AtomicU64::new(0),
+        fail_logged: AtomicU64::new(0),
+    };
+
+    /// Per-slot counters not yet added to a slot file (the handles flush them into its control block:
+    /// they hold the mapping, the engine thread does not). Indices P_*.
+    pub const P_UPLOADS: usize = 0;
+    pub const P_PLAYS: usize = 1;
+    pub const P_DATAGRAMS: usize = 2;
+    pub const P_FADES: usize = 3;
+    const PZ: AtomicU32 = AtomicU32::new(0);
+    const PENDING_SLOT: [AtomicU32; 4] = [PZ; 4];
+    pub static PENDING: [[AtomicU32; 4]; MAX_SLOTS] = [PENDING_SLOT; MAX_SLOTS];
+
+    fn count(slot: usize, which: usize, n: u32) {
+        if let Some(p) = PENDING.get(slot) {
+            p[which].fetch_add(n, Relaxed);
         }
     }
-    let r = f(unsafe { &mut *RT.engine.get() });
-    RT.lock.store(0, Release);
-    r
-}
 
-/// An API call: starts the thread on first use, runs `f` under the lock, and wakes the thread if
-/// it is not ticking anyway and has something to do now.
-fn api<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
-    ensure_thread();
-    let (r, kick) = locked(|en| {
-        let r = f(en);
-        (r, en.wants_kick())
-    });
-    if kick {
-        RT.kick.fetch_add(1, Release);
-        sys::futex_wake(&RT.kick, 1, false);
+    /// The engine under its lock (held only for in-memory work: never across I/O, a sleep or the
+    /// logger).
+    fn locked<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
+        let mut n = 0u32;
+        while RT.lock.compare_exchange_weak(0, 1, Acquire, Relaxed).is_err() {
+            n += 1;
+            if n < 64 {
+                core::hint::spin_loop();
+            } else {
+                sys::sched_yield();
+            }
+        }
+        let r = f(unsafe { &mut *RT.engine.get() });
+        RT.lock.store(0, Release);
+        r
     }
-    r
-}
 
-fn ensure_thread() {
-    let st = RT.thread.load(Acquire);
-    if st == 1 {
-        return;
+    /// An API call: starts the thread on first use, runs `f` under the lock, and wakes the thread if
+    /// it is not ticking anyway and has something to do now.
+    fn api<R>(f: impl FnOnce(&mut Engine) -> R) -> R {
+        ensure_thread();
+        let (r, kick) = locked(|en| {
+            let r = f(en);
+            (r, en.wants_kick())
+        });
+        if kick {
+            RT.kick.fetch_add(1, Release);
+            sys::futex_wake(&RT.kick, 1, false);
+        }
+        r
     }
-    if st == 2 && sys::mono_ns() < RT.retry_at.load(Relaxed) {
-        return;
+
+    fn ensure_thread() {
+        let st = RT.thread.load(Acquire);
+        if st == 1 {
+            return;
+        }
+        if st == 2 && sys::mono_ns() < RT.retry_at.load(Relaxed) {
+            return;
+        }
+        if RT.thread.compare_exchange(st, 1, AcqRel, Relaxed).is_err() {
+            return;
+        }
+        if !sys::spawn_detached(engine_main, ptr::null_mut(), THREAD_STACK) {
+            RT.retry_at.store(sys::mono_ns().wrapping_add(1_000_000_000), Relaxed);
+            RT.thread.store(2, Release);
+        }
     }
-    if RT.thread.compare_exchange(st, 1, AcqRel, Relaxed).is_err() {
-        return;
+
+    pub fn set_port(port: u16) {
+        RT.port.store(port as u32, Relaxed);
     }
-    if !sys::spawn_detached(engine_main, ptr::null_mut(), THREAD_STACK) {
-        RT.retry_at.store(sys::mono_ns().wrapping_add(1_000_000_000), Relaxed);
-        RT.thread.store(2, Release);
+
+    pub fn upload(slot: usize, owner: u32, e: &mut FfEffect, all: bool) -> Result<(), i32> {
+        let r = api(|en| en.upload(slot, owner, e, all));
+        if r.is_ok() {
+            count(slot, P_UPLOADS, 1);
+            STATS.ff_uploads.fetch_add(1, Relaxed);
+        }
+        r
     }
-}
 
-pub fn set_port(port: u16) {
-    RT.port.store(port as u32, Relaxed);
-}
-
-pub fn upload(slot: usize, owner: u32, e: &mut FfEffect, all: bool) -> Result<(), i32> {
-    let r = api(|en| en.upload(slot, owner, e, all));
-    if r.is_ok() {
-        count(slot, P_UPLOADS, 1);
-        STATS.ff_uploads.fetch_add(1, Relaxed);
+    pub fn erase(slot: usize, id: i32) -> Result<(), i32> {
+        api(|en| en.erase(slot, id))
     }
-    r
-}
 
-pub fn erase(slot: usize, id: i32) -> Result<(), i32> {
-    api(|en| en.erase(slot, id))
-}
-
-pub fn play(slot: usize, id: i32, n: i32) -> Result<(), i32> {
-    let now = sys::mono_ns();
-    let r = api(|en| en.play(slot, id, n, now));
-    if r.is_ok() && n > 0 {
-        count(slot, P_PLAYS, 1);
-        STATS.ff_plays.fetch_add(1, Relaxed);
-    }
-    r
-}
-
-pub fn set_gain(slot: usize, gain: u16) -> Result<(), i32> {
-    api(|en| en.set_gain(slot, gain))
-}
-
-/// A handle went away: stop and erase what it uploaded.
-pub fn detach(slot: usize, owner: u32) {
-    api(|en| en.detach(slot, owner));
-}
-
-fn send(d: &Datagram) -> Result<(), i32> {
-    let mut fd = RT.sock.load(Relaxed);
-    if fd < 0 {
-        fd = sys::udp_socket()?;
-        RT.sock.store(fd, Relaxed);
-    }
-    sys::send_loopback(fd, &d.bytes(), RT.port.load(Relaxed) as u16).map(|_| ())
-}
-
-/// Count a failed send; log the first, then at most one line per FAIL_LOG_NS.
-fn note_failure(d: &Datagram, err: i32, now: u64) {
-    let n = RT.failures.fetch_add(1, Relaxed) + 1;
-    STATS.ff_send_failures.fetch_add(1, Relaxed);
-    let last = RT.fail_logged.load(Relaxed);
-    if n != 1 && now.saturating_sub(last) < FAIL_LOG_NS {
-        return;
-    }
-    RT.fail_logged.store(now, Relaxed);
-    let mut m = Msg::new();
-    m.s(b"bannerin: force feedback: datagram to 127.0.0.1:")
-        .u(RT.port.load(Relaxed) as u64)
-        .s(b" for slot ")
-        .u(d.slot as u64)
-        .s(b" failed, errno ")
-        .u(err as u64)
-        .s(b" (")
-        .u(n)
-        .s(b" failure(s) so far)");
-    guest::log(1, &mut m);
-}
-
-extern "C" fn engine_main(_arg: *mut c_void) -> *mut c_void {
-    sys::set_thread_name(b"bannerin-ff\0");
-    loop {
-        // Read before ticking: a kick that lands after the tick makes the wait return at once.
-        let k = RT.kick.load(Acquire);
+    pub fn play(slot: usize, id: i32, n: i32) -> Result<(), i32> {
         let now = sys::mono_ns();
-        let t = locked(|en| en.tick(now));
-        for (slot, f) in t.fades.iter().enumerate() {
-            if *f != 0 {
-                count(slot, P_FADES, *f);
-                STATS.ff_guard_fades.fetch_add(*f as u64, Relaxed);
-            }
+        let r = api(|en| en.play(slot, id, n, now));
+        if r.is_ok() && n > 0 {
+            count(slot, P_PLAYS, 1);
+            STATS.ff_plays.fetch_add(1, Relaxed);
         }
-        let mut wake = t.wake;
-        if !t.datagrams().is_empty() {
-            let mut ok = [false; MAX_SLOTS];
-            for (i, d) in t.datagrams().iter().enumerate() {
-                match send(d) {
-                    Ok(()) => {
-                        ok[i] = true;
-                        count(d.slot as usize, P_DATAGRAMS, 1);
-                        STATS.ff_datagrams.fetch_add(1, Relaxed);
-                    }
-                    Err(e) => note_failure(d, e, now),
-                }
-            }
-            wake = locked(|en| {
-                for (i, d) in t.datagrams().iter().enumerate() {
-                    en.sent(d.slot as usize, ok[i], now);
-                }
-                en.wake_at(now)
-            });
-        }
-        // Idle: no timeout, the next API call that matters kicks.
-        let timeout = wake.map(|w| w.saturating_sub(sys::mono_ns()).max(100_000));
-        let _ = sys::futex_wait(&RT.kick, k, timeout, false);
+        r
     }
-}
 
-/// fork(): the child starts clean (no effects, no thread, its own socket on first use).
-///
-/// # Safety
-/// Only from the pthread_atfork child handler (the child is single-threaded there).
-pub unsafe fn atfork_child() {
-    RT.lock.store(0, Relaxed);
-    *RT.engine.get() = Engine::new();
-    RT.thread.store(0, Relaxed);
-    RT.retry_at.store(0, Relaxed);
-    // The parent's socket (a shared open file description): the child's thread opens its own.
-    sys::close(RT.sock.swap(-1, Relaxed));
-    for p in PENDING.iter() {
-        for c in p.iter() {
-            c.store(0, Relaxed);
+    pub fn set_gain(slot: usize, gain: u16) -> Result<(), i32> {
+        api(|en| en.set_gain(slot, gain))
+    }
+
+    /// A handle went away: stop and erase what it uploaded.
+    pub fn detach(slot: usize, owner: u32) {
+        api(|en| en.detach(slot, owner));
+    }
+
+    fn send(d: &Datagram) -> Result<(), i32> {
+        let mut fd = RT.sock.load(Relaxed);
+        if fd < 0 {
+            fd = sys::udp_socket()?;
+            RT.sock.store(fd, Relaxed);
+        }
+        sys::send_loopback(fd, &d.bytes(), RT.port.load(Relaxed) as u16).map(|_| ())
+    }
+
+    /// Count a failed send; log the first, then at most one line per FAIL_LOG_NS.
+    fn note_failure(d: &Datagram, err: i32, now: u64) {
+        let n = RT.failures.fetch_add(1, Relaxed) + 1;
+        STATS.ff_send_failures.fetch_add(1, Relaxed);
+        let last = RT.fail_logged.load(Relaxed);
+        if n != 1 && now.saturating_sub(last) < FAIL_LOG_NS {
+            return;
+        }
+        RT.fail_logged.store(now, Relaxed);
+        let mut m = Msg::new();
+        m.s(b"bannerin: force feedback: datagram to 127.0.0.1:")
+            .u(RT.port.load(Relaxed) as u64)
+            .s(b" for slot ")
+            .u(d.slot as u64)
+            .s(b" failed, errno ")
+            .u(err as u64)
+            .s(b" (")
+            .u(n)
+            .s(b" failure(s) so far)");
+        guest::log(1, &mut m);
+    }
+
+    extern "C" fn engine_main(_arg: *mut c_void) -> *mut c_void {
+        sys::set_thread_name(b"bannerin-ff\0");
+        loop {
+            // Read before ticking: a kick that lands after the tick makes the wait return at once.
+            let k = RT.kick.load(Acquire);
+            let now = sys::mono_ns();
+            let t = locked(|en| en.tick(now));
+            for (slot, f) in t.fades.iter().enumerate() {
+                if *f != 0 {
+                    count(slot, P_FADES, *f);
+                    STATS.ff_guard_fades.fetch_add(*f as u64, Relaxed);
+                }
+            }
+            let mut wake = t.wake;
+            if !t.datagrams().is_empty() {
+                let mut ok = [false; MAX_SLOTS];
+                for (i, d) in t.datagrams().iter().enumerate() {
+                    match send(d) {
+                        Ok(()) => {
+                            ok[i] = true;
+                            count(d.slot as usize, P_DATAGRAMS, 1);
+                            STATS.ff_datagrams.fetch_add(1, Relaxed);
+                        }
+                        Err(e) => note_failure(d, e, now),
+                    }
+                }
+                wake = locked(|en| {
+                    for (i, d) in t.datagrams().iter().enumerate() {
+                        en.sent(d.slot as usize, ok[i], now);
+                    }
+                    en.wake_at(now)
+                });
+            }
+            // Idle: no timeout, the next API call that matters kicks.
+            let timeout = wake.map(|w| w.saturating_sub(sys::mono_ns()).max(100_000));
+            let _ = sys::futex_wait(&RT.kick, k, timeout, false);
+        }
+    }
+
+    /// fork(): the child starts clean (no effects, no thread, its own socket on first use).
+    ///
+    /// # Safety
+    /// Only from the pthread_atfork child handler (the child is single-threaded there).
+    pub unsafe fn atfork_child() {
+        RT.lock.store(0, Relaxed);
+        *RT.engine.get() = Engine::new();
+        RT.thread.store(0, Relaxed);
+        RT.retry_at.store(0, Relaxed);
+        // The parent's socket (a shared open file description): the child's thread opens its own.
+        sys::close(RT.sock.swap(-1, Relaxed));
+        for p in PENDING.iter() {
+            for c in p.iter() {
+                c.store(0, Relaxed);
+            }
         }
     }
 }
@@ -1046,6 +1064,7 @@ pub unsafe fn atfork_child() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::sys;
 
     /// An arbitrary clock origin (1000 s), so "never" and "at 0" cannot be confused.
     const T0: u64 = 1_000_000 * MS;

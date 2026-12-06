@@ -26,6 +26,9 @@ use core::sync::atomic::{AtomicU32, AtomicU64};
 use crate::abi::*;
 use crate::proto::{self, StateCopy};
 
+/// Pad slots (files) per session.
+pub const MAX_SLOTS: usize = 4;
+
 pub const MAGIC: u64 = u64::from_le_bytes(*b"BANNERIN");
 pub const FORMAT_MAJOR: u32 = 1;
 /// Minor 1 added the pacing counters `r_paced_frames` / `r_merged_axis` (formerly padding);
@@ -566,7 +569,10 @@ impl Shared {
             if i < 16 {
                 core::hint::spin_loop();
             } else {
+                #[cfg(not(windows))]
                 crate::sys::sched_yield();
+                #[cfg(windows)]
+                core::hint::spin_loop();
             }
         };
         let gen = proto::ctl_read::<_, proto::NativeFence>(&c.seq, &c.gen, &c.rec, &mut w, CTL_READ_ATTEMPTS, pause)?;

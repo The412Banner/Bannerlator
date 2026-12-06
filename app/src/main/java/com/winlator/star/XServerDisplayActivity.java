@@ -18156,6 +18156,12 @@ return true;
         return container;
     }
 
+    // The game's shortcut, or null when it was started without one. The in-game upscaler settings write through this
+    // instance so the per-game values the session saves later (present mode, cores, ...) don't overwrite theirs.
+    public Shortcut getShortcut() {
+        return shortcut;
+    }
+
     public void setDXWrapper(String dxwrapper) {
         this.dxwrapper = dxwrapper;
     }

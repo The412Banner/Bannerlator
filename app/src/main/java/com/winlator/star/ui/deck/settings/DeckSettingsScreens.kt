@@ -526,6 +526,7 @@ private fun openGetMore(kind: String, graphics: DeckGraphicsState?, sections: Li
 private fun deckSections(env: SettingsEnv, source: SettingsSource, scope: CoroutineScope, xmb: Boolean): List<DeckSection> = listOf(
     DeckIconSection(env, source, scope),
     DeckWrapperDetectedSection(env, source, scope),
+    DeckNeuralScaleSection(env, source),
     DeckPerformanceSection(env, source, scope),
     DeckTranslatorDownloads(env, source, scope),
     DeckReshadeSection(env, source, scope),

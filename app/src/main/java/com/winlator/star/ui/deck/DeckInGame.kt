@@ -1476,6 +1476,8 @@ internal fun EffectsPage(state: XServerDrawerState, kind: InGameSessionKind) {
     val wayland by state.isWaylandMode.collectAsState()
     val game = igGameScope()
     val lab = com.winlator.star.ui.theme.AppThemeState.simpleLook
+    // The game's own upscaler (DLSS / FSR / XeSS replaced), above the compositor's upscaling.
+    NeuralScaleInGameSection()
     IgSectionLabel(L("Upscaling, sharpening & colour"))
     if (lab) LabEffectsPanel(state) else IgHostedCard {
         GraphicsEffectsSection(state)

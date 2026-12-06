@@ -2873,4 +2873,37 @@ trying for speed, <b>notemplates</b> if you get driver crashes.
     <string name="ig_keyboard_hint_android">The Android keyboard, typing into the game.</string>
     <string name="xmb_store_details">Details</string>
     <string name="xmb_shell_exit_prompt">Press B again to exit</string>
+    <!-- In-game upscaler (core.neuralscale): settings screens and in-game menus. -->
+    <string name="neuralscale_title">Game upscaler</string>
+    <string name="neuralscale_enabled">Upscaler</string>
+    <string name="neuralscale_engine">Engine</string>
+    <string name="neuralscale_engine_auto">Auto</string>
+    <string name="neuralscale_engine_fsr4_full">FSR 4 Full</string>
+    <string name="neuralscale_engine_fsr4_lite">FSR 4 Lite</string>
+    <string name="neuralscale_engine_sgsr2">Snapdragon GSR 2</string>
+    <string name="neuralscale_engine_fsr3">FSR 3</string>
+    <string name="neuralscale_use_npu">Use NPU</string>
+    <string name="neuralscale_npu_power">NPU power</string>
+    <string name="neuralscale_power_turbo">Turbo</string>
+    <string name="neuralscale_power_burst">Burst</string>
+    <string name="neuralscale_power_balanced">Balanced</string>
+    <string name="neuralscale_power_low">Low</string>
+    <string name="neuralscale_npu_sync">NPU sync</string>
+    <string name="neuralscale_sync_async">Async</string>
+    <string name="neuralscale_sync_sync">Sync</string>
+    <string name="neuralscale_sharpness">Sharpness</string>
+    <string name="neuralscale_gpu_spoof">NVIDIA spoof (DLSS)</string>
+    <string name="neuralscale_npu_gpu_engine">GPU-only engine</string>
+    <string name="neuralscale_npu_checking">Checking the NPU…</string>
+    <string name="neuralscale_npu_pack_needed">Needs the NPU pack</string>
+    <string name="neuralscale_npu_download">Download NPU pack</string>
+    <string name="neuralscale_npu_download_size">Download NPU pack (%1$s)</string>
+    <string name="neuralscale_npu_downloading">Downloading NPU pack… %1$d%%</string>
+    <string name="neuralscale_npu_download_failed">Download failed: %1$s</string>
+    <string name="neuralscale_same_as_container">Same as container</string>
+    <string name="neuralscale_use_container">Use container settings</string>
+    <string name="neuralscale_status_idle">Not running</string>
+    <string name="neuralscale_status_gpu_ms">GPU %1$s ms</string>
+    <string name="neuralscale_status_npu_ms">NPU %1$s ms</string>
+    <string name="neuralscale_status_gpu_fallback">GPU fallback</string>
 </resources>

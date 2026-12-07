@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — GnuTLS with hardware acceleration in the imagefs (branch fix/gnutls-accel rebased on main 0e7e174e, CI pending, not device-tested)
+- Why: A Plague Tale: Requiem save loads abort in Bannerlator (BannerHub report from Aizen, S25 Ultra): `cbc.c:72: nettle_cbc_decrypt ... assertion "!(length % block_size)" failed`. +bcrypt trace: AES-128-CBC decrypt of 1200 bytes, no IV. Cause: the imagefs GnuTLS 3.8.9 is a Termux build with `--disable-hardware-acceleration`; its generic CBC path uses the IV size as the block size, so no IV = 0 = nettle abort. Same as #407/#477 (Innocence). Works in DroidDeck-Proton (Ubuntu GnuTLS) and Bruno's Winlator.
+- Change: asset gnutls-accel.tzst (GnuTLS 3.8.9, aarch64 acceleration, built in Termux on the Pocket FIT from the checksum-verified source with Termux's 3.8.9 options except acceleration ON; recipe tools/gnutls-accel/, NOTICE_GNUTLS.txt) + ImageFsInstaller.installGnutlsAccel() (stamp .gnutls-3.8.9-accel-1, extract beside, rename over usr/lib/libgnutls.so) in stageBundledComponents, installIfNeeded and both installFromAssets paths.
+- Proof so far: native test on the FIT with the imagefs libraries: old GnuTLS aborts without an IV; new GnuTLS logs "Aarch64 AES was detected", does not abort, and gives the same output as the old one with an explicit zero IV. App build and in-app test NOT done (GitHub Actions stuck: startup failures / runs queued since ~14:14 EST).
+- Also: proton-wine Wine-side fix (bcrypt zero IV, 667f31eb on proton_11.14.1-DroidDeck; other Wine 11 parents prepared) = fix A. User decision 2026-12-07: both fixes.
+- Open: CI build, FIT test with bcrypt-test.exe + Aizen test build, merge = user word, DroidDeck-Bionic pack (copies the imagefs GnuTLS) = follow-up.
+
 ## 2026-12-07 — MERGED feat/layer-update-remove-old into main (fast-forward)
 - User 16:2x EST: "merge now". Backup refs/backup/20261207/main-before-layer-update-remove-old = cf0ec0d4. main fast-forwarded
   cf0ec0d4 -> dd18f8ad (11 commits). App code == the build tested on the FIT (d107ad0f, run 47917800394; only this log differs).

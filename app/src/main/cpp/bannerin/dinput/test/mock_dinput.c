@@ -260,6 +260,8 @@ static HRESULT dev_info_w(dev *d, DIDEVICEINSTANCEW *i) {
 
 static HRESULT dev_enum_w(dev *d, LPDIENUMDEVICEOBJECTSCALLBACKW cb, void *ctx, DWORD flags) {
     if (!cb) return DIERR_INVALIDPARAM;
+    /* Wine's dinput_device_EnumObjects takes no other flags (DIDFT_FFACTUATOR, ... -> invalid) */
+    if (flags & ~(DIDFT_AXIS | DIDFT_POV | DIDFT_BUTTON | DIDFT_NODATA | DIDFT_COLLECTION)) return DIERR_INVALIDPARAM;
     DWORD passes[] = {DIDFT_AXIS, DIDFT_POV, DIDFT_BUTTON};
     for (int p = 0; p < 3; p++) {
         if (flags != DIDFT_ALL && !(flags & passes[p])) continue;

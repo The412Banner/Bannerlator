@@ -61,6 +61,8 @@ public final class ControllerLog {
     private int guestDropped;
     private final Map<String, Integer> shapes = new LinkedHashMap<>();
     private final long[] rumble = new long[BannerinWriter.MAX_SLOTS];
+    /** Of {@link #rumble}: the datagrams BANNERIN-DInput's force-feedback engine sent (source byte 2). */
+    private final long[] rumbleDInput = new long[BannerinWriter.MAX_SLOTS];
     private final List<String> padsAtStart = new ArrayList<>();
     private final List<String> padsAtEnd = new ArrayList<>();
     private final Set<Integer> slotsUsed = new LinkedHashSet<>();
@@ -145,13 +147,15 @@ public final class ControllerLog {
         event("reconnect of slots " + slots + (ok ? " confirmed" : " NOT confirmed (the game's reader did not come back)"));
     }
 
-    /** A rumble datagram (BXR1) reached the app for {@code slot}: Direct XInput's or the effects engine's. */
-    public static void rumble(int slot) {
+    /** A rumble datagram (BXR1) reached the app for {@code slot}: Direct XInput's, the evdev layer's
+     *  effects engine's, or ({@code fromDInput}) BANNERIN-DInput's effects engine's. */
+    public static void rumble(int slot, boolean fromDInput) {
         ControllerLog log = active;
         if (log == null || slot < 0 || slot >= BannerinWriter.MAX_SLOTS) return;
         boolean first;
         synchronized (log) {
             first = log.rumble[slot]++ == 0;
+            if (fromDInput) log.rumbleDInput[slot]++;
         }
         if (first) event("slot " + slot + ": first rumble request reached the app");
     }
@@ -370,10 +374,11 @@ public final class ControllerLog {
 
         long ffDatagrams = stat(s, BannerinWriter.STAT_READER_FF_DATAGRAMS);
         if (rumble[s] > 0) {
-            long viaEngine = Math.min(ffDatagrams, rumble[s]);
+            long viaDInput = rumbleDInput[s];
+            long viaEngine = Math.min(ffDatagrams, rumble[s] - viaDInput);
             rows.add(pass(p + "RUMBLE", rumble[s] + " rumble requests reached the app (" + viaEngine
-                    + " through Wine — DirectInput effects or Wine's XInput — and " + (rumble[s] - viaEngine)
-                    + " from Direct XInput)"));
+                    + " through Wine — DirectInput effects or Wine's XInput —, " + (rumble[s] - viaDInput - viaEngine)
+                    + " from Direct XInput, " + viaDInput + " from Direct DInput's effects)"));
         } else {
             rows.add(skip(p + "RUMBLE", "no rumble requests this session (the game asked for none, or vibration is off)"));
         }

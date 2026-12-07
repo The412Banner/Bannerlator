@@ -17,7 +17,8 @@ abstract class RequestCodes {
     public static final byte CURSOR_POS_FEEDBACK = 13;
     /** BANNERIN-XInput (Direct XInput) rumble: "BXR1", slot u8, low/high-frequency motor u16 LE
      *  (raw XInput 0..65535), duration ms u16 LE; 12 bytes with the code. Sent by the guest DLL
-     *  (app/src/main/cpp/bannerin/xinput) only when the motors change, plus a refresh while running. */
+     *  (app/src/main/cpp/bannerin/xinput) only when the motors change, plus a refresh while running.
+     *  BANNERIN-DInput's force-feedback engine sends the same plus a 13th byte, the source (2). */
     public static final byte XINPUT_RUMBLE = 14;
     /** BANNERIN-XInput status: "BXS1", requested mode u8, mode now u8, ok u8, control gen u32 LE,
      *  flags u32 LE, pid u32 LE, build u8; 21 bytes with the code. Sent when a control-block change

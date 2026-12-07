@@ -10,7 +10,9 @@
 //! * Capabilities and effect information: the values joystick_hid.c derives from the PID collection
 //!   winebus builds (winebus.sys/hid.c hid_device_add_physical) for the SDL haptic device the evdev
 //!   layer offers: ten effect types (no square, no custom), two axes (X, Y), start delay, envelope,
-//!   saturation and dead band. See CAPS_FLAGS, info().
+//!   saturation and dead band. See CAPS_FLAGS, info(). One addition: GUID_Square, which Wine's list
+//!   lacks only because SDL has no SDL_HAPTIC_SQUARE (winebus bus_sdl.c); the effect engine plays
+//!   FF_SQUARE, so this device offers eleven types.
 //! * Parameters, validation and return codes: Wine's SetParameters / GetParameters / Download / Start
 //!   / Stop / GetEffectStatus / Unload checks in Wine's order.
 //! * Values: the arithmetic of the Wine -> winebus -> SDL 2.32.6 -> evdev chain (pct, ls, lu, phase,
@@ -46,7 +48,8 @@ use alloc::vec::Vec;
 use core::mem::{offset_of, size_of};
 
 use bannerin_core::ff::{
-    Envelope, FfEffect, ENOSPC, FF_DAMPER, FF_FRICTION, FF_INERTIA, FF_SAW_DOWN, FF_SAW_UP, FF_SINE, FF_SPRING, FF_TRIANGLE,
+    Envelope, FfEffect, ENOSPC, FF_DAMPER, FF_FRICTION, FF_INERTIA, FF_SAW_DOWN, FF_SAW_UP, FF_SINE, FF_SPRING, FF_SQUARE,
+    FF_TRIANGLE,
     MAX_EFFECTS,
 };
 
@@ -187,6 +190,7 @@ pub const MAX_AXES: usize = 2;
 pub enum Kind {
     Constant,
     Ramp,
+    Square,
     Sine,
     Triangle,
     SawUp,
@@ -201,7 +205,7 @@ pub enum Kind {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Lookup {
     Kind(Kind),
-    /// GUID_Square, GUID_CustomForce: Wine knows them, the device has no such type.
+    /// GUID_CustomForce: Wine knows it, the device has no such type.
     NotOnDevice,
     Unknown,
 }
@@ -212,7 +216,7 @@ pub fn lookup(g: &Guid) -> Lookup {
             return Lookup::Kind(k);
         }
     }
-    if *g == GUID_SQUARE || *g == GUID_CUSTOMFORCE {
+    if *g == GUID_CUSTOMFORCE {
         Lookup::NotOnDevice
     } else {
         Lookup::Unknown
@@ -228,7 +232,7 @@ const PARAMS_BASE: u32 =
 /// (joystick_hid.c:1316-1327).
 const PARAMS_ENVELOPED: u32 = PARAMS_BASE | DIEP_ENVELOPE | DIEP_TRIGGERBUTTON | DIEP_TRIGGERREPEATINTERVAL;
 /// What Wine leaves in dwDynamicParams before it fails GetEffectInfo for a type the device lacks
-/// (square, custom: joystick_hid.c:1283-1307).
+/// (custom: joystick_hid.c:1283-1307).
 pub const NOT_ON_DEVICE_PARAMS: u32 = PARAMS_BASE;
 
 /// DIEFFECTINFO values (dwEffType; dwStaticParams = dwDynamicParams = `params`).
@@ -239,10 +243,11 @@ pub struct Info {
 }
 
 impl Kind {
-    /// The order of Wine's EnumEffects (device.c:1606-1675), square left out.
-    pub const ALL: [Kind; 10] = [
+    /// The order of Wine's EnumEffects (device.c:1606-1675).
+    pub const ALL: [Kind; 11] = [
         Kind::Constant,
         Kind::Ramp,
+        Kind::Square,
         Kind::Sine,
         Kind::Triangle,
         Kind::SawUp,
@@ -257,6 +262,7 @@ impl Kind {
         match self {
             Kind::Constant => GUID_CONSTANTFORCE,
             Kind::Ramp => GUID_RAMPFORCE,
+            Kind::Square => GUID_SQUARE,
             Kind::Sine => GUID_SINE,
             Kind::Triangle => GUID_TRIANGLE,
             Kind::SawUp => GUID_SAWTOOTHUP,
@@ -273,6 +279,7 @@ impl Kind {
         match self {
             Kind::Constant => "GUID_ConstantForce",
             Kind::Ramp => "GUID_RampForce",
+            Kind::Square => "GUID_Square",
             Kind::Sine => "GUID_Sine",
             Kind::Triangle => "GUID_Triangle",
             Kind::SawUp => "GUID_SawtoothUp",
@@ -288,7 +295,7 @@ impl Kind {
         match self {
             Kind::Constant => DIEFT_CONSTANTFORCE,
             Kind::Ramp => DIEFT_RAMPFORCE,
-            Kind::Sine | Kind::Triangle | Kind::SawUp | Kind::SawDown => DIEFT_PERIODIC,
+            Kind::Square | Kind::Sine | Kind::Triangle | Kind::SawUp | Kind::SawDown => DIEFT_PERIODIC,
             _ => DIEFT_CONDITION,
         }
     }
@@ -775,6 +782,7 @@ impl Params {
 
 fn wave(k: Kind) -> u16 {
     match k {
+        Kind::Square => FF_SQUARE,
         Kind::Sine => FF_SINE,
         Kind::Triangle => FF_TRIANGLE,
         Kind::SawUp => FF_SAW_UP,
@@ -799,7 +807,7 @@ pub fn to_ff(kind: Kind, p: &Params) -> FfEffect {
     let mut e = match kind {
         Kind::Constant => FfEffect::constant(level(p.word(0)), env),
         Kind::Ramp => FfEffect::ramp(level(p.word(0)), level(p.word(1)), env),
-        Kind::Sine | Kind::Triangle | Kind::SawUp | Kind::SawDown => FfEffect::periodic(
+        Kind::Square | Kind::Sine | Kind::Triangle | Kind::SawUp | Kind::SawDown => FfEffect::periodic(
             wave(kind),
             period_ms(p.word(3)),
             (lu(p.word(0)) * g / 100) as i16,
@@ -1869,11 +1877,13 @@ mod tests {
         assert_eq!(info(Kind::Ramp), Info { eff_type: 0x8602, params: 0x3FF });
         assert_eq!(info(Kind::Spring), Info { eff_type: 0xC804, params: 0x367 });
         assert_eq!(NOT_ON_DEVICE_PARAMS, 0x367);
-        assert_eq!(Kind::ALL.iter().filter(|k| enum_matches(DIEFT_ALL, **k)).count(), 10);
-        assert_eq!(Kind::ALL.iter().filter(|k| enum_matches(DIEFT_PERIODIC, **k)).count(), 4);
+        assert_eq!(Kind::ALL.iter().filter(|k| enum_matches(DIEFT_ALL, **k)).count(), 11);
+        assert_eq!(Kind::ALL.iter().filter(|k| enum_matches(DIEFT_PERIODIC, **k)).count(), 5);
         assert_eq!(Kind::ALL.iter().filter(|k| enum_matches(0x100 | DIEFT_CONDITION, **k)).count(), 4, "DIEFT_GETTYPE");
         assert_eq!(Kind::ALL.iter().filter(|k| enum_matches(5, **k)).count(), 0);
-        assert_eq!(lookup(&GUID_SQUARE), Lookup::NotOnDevice);
+        assert_eq!(lookup(&GUID_SQUARE), Lookup::Kind(Kind::Square));
+        assert_eq!(info(Kind::Square), info(Kind::Sine), "square: a periodic type like Wine's");
+        assert_eq!(wave(Kind::Square), FF_SQUARE);
         assert_eq!(lookup(&GUID_CUSTOMFORCE), Lookup::NotOnDevice);
         assert_eq!(lookup(&GUID_XAXIS), Lookup::Unknown);
         assert_eq!(lookup(&GUID_FRICTION), Lookup::Kind(Kind::Friction));

@@ -586,10 +586,6 @@ impl Proxy {
         f(ff, &ctx, &mut self.rt())
     }
 
-    fn is_actuator(&self, ty: u32) -> bool {
-        self.act.iter().any(|a| *a != 0 && (a & 0x00ff_ffff) == (ty & 0x00ff_ffff))
-    }
-
     /// GetDeviceInfo: Wine's answer, plus the guidFFDriver Wine gives a device with force feedback
     /// (joystick_hid.c IID_IDirectInputPIDDriver) while this DLL offers it.
     unsafe fn device_info(&self, real: P, inst: P) -> HResult {
@@ -616,12 +612,17 @@ impl Proxy {
         hr
     }
 
+    /// EnumObjects while this DLL offers force feedback: the objects marked as Wine marks a PID
+    /// device's (X / Y actuators, every button an effect trigger), and DIDFT_FFACTUATOR /
+    /// DIDFT_FFEFFECTTRIGGER in `flags` answered as Windows does (objects that have it) instead of
+    /// Wine's DIERR_INVALIDPARAM (dlls/dinput/device.c dinput_device_EnumObjects takes neither).
     unsafe fn enum_objects(&self, real: P, cb: P, ctx: P, flags: u32) -> HResult {
         if !self.ff_on || cb.is_null() {
             return (vt::<DevVtbl>(real).EnumObjects)(real, cb, ctx, flags);
         }
-        let c = EnumObjCtx { cb: core::mem::transmute::<P, EnumObjCb>(cb), ctx, act: self.act };
-        (vt::<DevVtbl>(real).EnumObjects)(real, enum_obj_tramp as *mut c_void, &c as *const EnumObjCtx as P, flags)
+        let want = flags & (DIDFT_FFACTUATOR | DIDFT_FFEFFECTTRIGGER);
+        let c = EnumObjCtx { cb: core::mem::transmute::<P, EnumObjCb>(cb), ctx, act: self.act, want };
+        (vt::<DevVtbl>(real).EnumObjects)(real, enum_obj_tramp as *mut c_void, &c as *const EnumObjCtx as P, flags & !want)
     }
 
     unsafe fn object_info(&self, real: P, inst: P, obj: u32, how: u32) -> HResult {
@@ -629,10 +630,7 @@ impl Proxy {
         if hr >= 0 && self.ff_on && !inst.is_null() {
             // dwType / dwFlags sit at the same offsets in every DIDEVICEOBJECTINSTANCE flavour
             let w = inst as *mut u32;
-            if self.is_actuator(*w.add(6)) {
-                *w.add(6) |= DIDFT_FFACTUATOR;
-                *w.add(7) |= DIDOI_FFACTUATOR;
-            }
+            mark_ff_object(&self.act, w.add(6), w.add(7));
         }
         hr
     }
@@ -651,7 +649,7 @@ impl Proxy {
         }
         let kind = match fx::lookup(&*guid) {
             Lookup::Kind(k) => k,
-            _ => return DIERR_DEVICENOTREG, // square, custom, unknown
+            _ => return DIERR_DEVICENOTREG, // custom, unknown
         };
         let me = self as *const Proxy;
         self.internal.fetch_add(1, Ordering::AcqRel);
@@ -1005,10 +1003,28 @@ struct EnumObjCtx {
     cb: EnumObjCb,
     ctx: P,
     act: [u32; 2],
+    /// DIDFT_FFACTUATOR / DIDFT_FFEFFECTTRIGGER the caller asked for: only objects that have them
+    want: u32,
 }
 
-/// EnumObjects' callback in between: each object as Wine lists it, the X and Y axes marked as the
-/// force-feedback actuators (joystick_hid.c:777-778).
+/// The marks joystick_hid.c gives a PID device's objects: the actuator axes DIDFT_FFACTUATOR /
+/// DIDOI_FFACTUATOR (hid_joystick_enum_objects -> check_pid_axes, :568-576), every button
+/// DIDFT_FFEFFECTTRIGGER / DIDOI_FFEFFECTTRIGGER (winebus' trigger button range 0..button count,
+/// joystick_hid.c:729-733; the app ignores trigger buttons, as with Wine's own device).
+unsafe fn mark_ff_object(act: &[u32; 2], ty: *mut u32, flags: *mut u32) {
+    let t = *ty;
+    if act.iter().any(|a| *a != 0 && (a & 0x00ff_ffff) == (t & 0x00ff_ffff)) {
+        *ty |= DIDFT_FFACTUATOR;
+        *flags |= DIDOI_FFACTUATOR;
+    }
+    if t & DIDFT_BUTTON != 0 {
+        *ty |= DIDFT_FFEFFECTTRIGGER;
+        *flags |= DIDOI_FFEFFECTTRIGGER;
+    }
+}
+
+/// EnumObjects' callback in between: each object as Wine lists it, marked as Wine marks a PID
+/// device's (mark_ff_object), passed on if it has the DIDFT_FF* bits the caller asked for.
 unsafe extern "system" fn enum_obj_tramp(inst: *const u8, ctx: P) -> BOOL {
     let c = &*(ctx as *const EnumObjCtx);
     if inst.is_null() {
@@ -1020,10 +1036,10 @@ unsafe extern "system" fn enum_obj_tramp(inst: *const u8, ctx: P) -> BOOL {
     }
     let mut buf = [0u32; 256];
     core::ptr::copy_nonoverlapping(inst, buf.as_mut_ptr() as *mut u8, size);
-    let ty = buf[6];
-    if c.act.iter().any(|a| *a != 0 && (a & 0x00ff_ffff) == (ty & 0x00ff_ffff)) {
-        buf[6] |= DIDFT_FFACTUATOR;
-        buf[7] |= DIDOI_FFACTUATOR;
+    let (ty, fl) = buf.split_at_mut(7);
+    mark_ff_object(&c.act, &mut ty[6], &mut fl[0]);
+    if buf[6] & c.want != c.want {
+        return 1; // DIENUM_CONTINUE: not one the caller asked for
     }
     (c.cb)(buf.as_ptr() as *const u8, c.ctx)
 }
@@ -1372,11 +1388,11 @@ pub unsafe fn try_wrap(dev: P, ansi: bool, guid: &Guid, version: u32, seq: &Arc<
     } else if !setting_on {
         if env_ff == bannerin_core::layout::CTL_FF_OFF { "off (BANNERIN_DINPUT_FF=0)" } else { "off (DirectInput vibration setting)" }
     } else if env_ff == bannerin_core::layout::CTL_FF_ON {
-        "offered by this DLL (BANNERIN_DINPUT_FF=1): 10 effect types, X/Y actuators, the effect engine"
+        "offered by this DLL (BANNERIN_DINPUT_FF=1): 11 effect types, X/Y actuators, the effect engine"
     } else if ctl.is_none() {
-        "offered by this DLL (no control block: on by default): 10 effect types, X/Y actuators, the effect engine"
+        "offered by this DLL (no control block: on by default): 11 effect types, X/Y actuators, the effect engine"
     } else {
-        "offered by this DLL (DirectInput vibration setting): 10 effect types, X/Y actuators, the effect engine"
+        "offered by this DLL (DirectInput vibration setting): 11 effect types, X/Y actuators, the effect engine"
     };
     log!("slot {}: {}: DirectInput force feedback {}", slot, p.name.as_str(), why);
     if ff_on {

@@ -187,6 +187,11 @@ unsafe extern "system" fn ticker(_arg: *mut core::ffi::c_void) -> u32 {
     }
 }
 
+/// A 13th byte after the 12-byte BXR1 datagram naming its sender for the app's controller report
+/// (WinHandler XINPUT_RUMBLE): 2 = this DLL. The BANNERIN-XInput DLL and the evdev layer send 12
+/// bytes; an app that reads 12 ignores it.
+const BXR1_SOURCE_DINPUT: u8 = 2;
+
 fn send(d: &Datagram) -> Result<(), i32> {
     unsafe {
         if WSA_OK.load(Relaxed) == 0 {
@@ -207,7 +212,9 @@ fn send(d: &Datagram) -> Result<(), i32> {
         }
         let port = PORT.load(Relaxed) as u16;
         let to = SOCKADDR_IN { family: AF_INET as u16, port: port.to_be(), addr: 0x7f00_0001u32.to_be(), zero: [0; 8] };
-        let b = d.bytes();
+        let mut b = [0u8; ff::BXR1_SIZE + 1];
+        b[..ff::BXR1_SIZE].copy_from_slice(&d.bytes());
+        b[ff::BXR1_SIZE] = BXR1_SOURCE_DINPUT;
         let n = sendto(s, b.as_ptr(), b.len() as i32, 0, &to as *const SOCKADDR_IN as *const core::ffi::c_void, core::mem::size_of::<SOCKADDR_IN>() as i32);
         if n == b.len() as i32 {
             Ok(())

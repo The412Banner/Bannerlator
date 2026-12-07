@@ -1307,7 +1307,9 @@ public class WinHandler {
                 int strong = receiveData.getShort() & 0xFFFF;
                 int weak = receiveData.getShort() & 0xFFFF;
                 int durationMs = receiveData.getShort() & 0xFFFF;
-                ControllerLog.rumble(slot);
+                // optional 13th byte: the sender (2 = BANNERIN-DInput's effects; none = Direct XInput or the evdev layer)
+                boolean fromDInput = receivePacket.getLength() >= 13 && (receiveData.get() & 0xFF) == 2;
+                ControllerLog.rumble(slot, fromDInput);
                 triggerVibration(strong, weak, durationMs, slot);
                 break;
             }

@@ -273,7 +273,8 @@ static int udp_recv(int ms, rumble *r) {
     if (select(0, &fs, NULL, NULL, &tv) <= 0) return 0;
     unsigned char b[64];
     int n = recv(g_udp, (char *)b, sizeof b, 0);
-    if (n != 12 || b[0] != 14 || memcmp(b + 1, "BXR1", 4) || b[5] != 0 || (b[10] | b[11] << 8) != 1500) {
+    /* 12 bytes as BANNERIN-XInput's, plus the source byte 2 (this DLL) for the app's report */
+    if (n != 13 || b[0] != 14 || memcmp(b + 1, "BXR1", 4) || b[5] != 0 || (b[10] | b[11] << 8) != 1500 || b[12] != 2) {
         printf("     malformed datagram (%d bytes)\n", n);
         r->strong = r->weak = -1;
         return 1;
@@ -372,6 +373,14 @@ static BOOL CALLBACK count_actuators(const DIDEVICEOBJECTINSTANCEW *i, void *ctx
     int a = (i->dwType & DIDFT_FFACTUATOR) && (i->dwFlags & DIDOI_FFACTUATOR);
     g_act += a;
     if (a && i->wUsagePage == 1 && (i->wUsage == 0x30 || i->wUsage == 0x31)) g_act_xy++;
+    return DIENUM_CONTINUE;
+}
+
+static int g_objs, g_trig;
+static BOOL CALLBACK count_triggers(const DIDEVICEOBJECTINSTANCEW *i, void *ctx) {
+    (void)ctx;
+    g_objs++;
+    g_trig += (DIDFT_GETTYPE(i->dwType) & DIDFT_BUTTON) && (i->dwType & DIDFT_FFEFFECTTRIGGER) && (i->dwFlags & DIDOI_FFEFFECTTRIGGER);
     return DIENUM_CONTINUE;
 }
 
@@ -476,15 +485,30 @@ static void test_ff_v8(IDirectInput8W *di) {
     CHECK(hr == DI_OK && (oi.dwType & DIDFT_FFACTUATOR) && (oi.dwFlags & DIDOI_FFACTUATOR), "GetObjectInfo(Y) %#lx type %#lx flags %#lx", (unsigned long)hr, (unsigned long)oi.dwType, (unsigned long)oi.dwFlags);
     hr = IDirectInputDevice8_GetObjectInfo(pad, &oi, DIJOFS_Z, DIPH_BYOFFSET);
     CHECK(hr == DI_OK && !(oi.dwType & DIDFT_FFACTUATOR), "GetObjectInfo(Z) %#lx type %#lx", (unsigned long)hr, (unsigned long)oi.dwType);
+    hr = IDirectInputDevice8_GetObjectInfo(pad, &oi, DIDFT_PSHBUTTON | DIDFT_MAKEINSTANCE(0), DIPH_BYID);
+    CHECK(hr == DI_OK && (oi.dwType & DIDFT_FFEFFECTTRIGGER) && (oi.dwFlags & DIDOI_FFEFFECTTRIGGER), "GetObjectInfo(button 0) %#lx type %#lx flags %#lx", (unsigned long)hr, (unsigned long)oi.dwType, (unsigned long)oi.dwFlags);
+
+    /* the force-feedback object filters, as Windows answers them (Wine's EnumObjects refuses them) */
+    g_act = g_act_xy = g_axes_seen = 0;
+    hr = IDirectInputDevice8_EnumObjects(pad, count_actuators, NULL, DIDFT_AXIS | DIDFT_FFACTUATOR);
+    CHECK(hr == DI_OK && g_axes_seen == 2 && g_act == 2 && g_act_xy == 2, "EnumObjects(AXIS | FFACTUATOR) %#lx: %d objects, %d actuators (%d X/Y)", (unsigned long)hr, g_axes_seen, g_act, g_act_xy);
+    g_act = g_act_xy = g_axes_seen = 0;
+    hr = IDirectInputDevice8_EnumObjects(pad, count_actuators, NULL, DIDFT_FFACTUATOR);
+    CHECK(hr == DI_OK && g_axes_seen == 2 && g_act == 2, "EnumObjects(FFACTUATOR) %#lx: %d objects, %d actuators", (unsigned long)hr, g_axes_seen, g_act);
+    g_objs = g_trig = 0;
+    hr = IDirectInputDevice8_EnumObjects(pad, count_triggers, NULL, DIDFT_FFEFFECTTRIGGER);
+    CHECK(hr == DI_OK && g_objs == 14 && g_trig == 14, "EnumObjects(FFEFFECTTRIGGER) %#lx: %d objects, %d trigger buttons", (unsigned long)hr, g_objs, g_trig);
+    if (hr == DI_OK && g_axes_seen == 2 && g_act == 2 && g_objs == 14 && g_trig == 14)
+        OK("EnumObjects with DIDFT_FFACTUATOR / DIDFT_FFEFFECTTRIGGER: the 2 actuators / 14 trigger buttons");
 
     /* effect types */
     g_enum_count = 0; g_enum_names_ok = 1;
     hr = IDirectInputDevice8_EnumEffects(pad, count_effects, NULL, DIEFT_ALL);
-    CHECK(hr == DI_OK && g_enum_count == 10 && g_enum_names_ok, "EnumEffects %#lx: %d effects", (unsigned long)hr, g_enum_count);
-    if (g_enum_count == 10) OK("EnumEffects: 10 effect types (no square, no custom)");
+    CHECK(hr == DI_OK && g_enum_count == 11 && g_enum_names_ok, "EnumEffects %#lx: %d effects", (unsigned long)hr, g_enum_count);
+    if (g_enum_count == 11) OK("EnumEffects: 11 effect types (Wine's ten + square, no custom)");
     g_enum_count = 0;
     IDirectInputDevice8_EnumEffects(pad, count_effects, NULL, DIEFT_PERIODIC);
-    CHECK(g_enum_count == 4, "EnumEffects(DIEFT_PERIODIC): %d", g_enum_count);
+    CHECK(g_enum_count == 5, "EnumEffects(DIEFT_PERIODIC): %d", g_enum_count);
     DIEFFECTINFOW info = {.dwSize = sizeof info};
     hr = IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Sine);
     CHECK(hr == DI_OK && info.dwEffType == 0x8603 && info.dwStaticParams == 0x3ff && info.dwDynamicParams == 0x3ff && !lstrcmpW(info.tszName, L"GUID_Sine"),
@@ -492,14 +516,12 @@ static void test_ff_v8(IDirectInput8W *di) {
     hr = IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Spring);
     CHECK(hr == DI_OK && info.dwEffType == 0xc804 && info.dwDynamicParams == 0x367, "GetEffectInfo(Spring) %#lx type %#lx", (unsigned long)hr, (unsigned long)info.dwEffType);
     hr = IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Square);
-    CHECK(hr == DIERR_DEVICENOTREG, "GetEffectInfo(Square) %#lx", (unsigned long)hr);
+    CHECK(hr == DI_OK && info.dwEffType == 0x8603 && info.dwDynamicParams == 0x3ff && !lstrcmpW(info.tszName, L"GUID_Square"), "GetEffectInfo(Square) %#lx type %#lx", (unsigned long)hr, (unsigned long)info.dwEffType);
     info.dwSize = 8;
     CHECK(IDirectInputDevice8_GetEffectInfo(pad, &info, &GUID_Sine) == DIERR_INVALIDPARAM, "GetEffectInfo bad size");
     IDirectInputEffect *bad = (IDirectInputEffect *)1;
-    hr = IDirectInputDevice8_CreateEffect(pad, &GUID_Square, NULL, &bad, NULL);
-    CHECK(hr == DIERR_DEVICENOTREG && !bad, "CreateEffect(Square) %#lx", (unsigned long)hr);
     hr = IDirectInputDevice8_CreateEffect(pad, &GUID_CustomForce, NULL, &bad, NULL);
-    CHECK(hr == DIERR_DEVICENOTREG, "CreateEffect(CustomForce) %#lx", (unsigned long)hr);
+    CHECK(hr == DIERR_DEVICENOTREG && !bad, "CreateEffect(CustomForce) %#lx", (unsigned long)hr);
 
     CHECK(IDirectInputDevice8_SetDataFormat(pad, &g_joy) == DI_OK, "SetDataFormat (ff)");
     hr = IDirectInputDevice8_SetCooperativeLevel(pad, NULL, DISCL_EXCLUSIVE | DISCL_BACKGROUND);
@@ -677,6 +699,9 @@ static void test_ff_v8(IDirectInput8W *di) {
         if (!has_ff(pad) && hr == DIERR_UNSUPPORTED) OK("DirectInput vibration off: no force feedback, Wine's answers");
         ffenum fe = enum_ff(di);
         CHECK(fe.n == 0, "EnumDevices(FORCEFEEDBACK), vibration off: %d listed (want none, as Wine)", fe.n);
+        g_axes_seen = 0;
+        hr = IDirectInputDevice8_EnumObjects(pad, count_actuators, NULL, DIDFT_AXIS | DIDFT_FFACTUATOR);
+        CHECK(hr == DIERR_INVALIDPARAM && g_axes_seen == 0, "vibration off: EnumObjects(AXIS | FFACTUATOR) %#lx (want Wine's DIERR_INVALIDPARAM)", (unsigned long)hr);
         if (fe.n == 0) OK("DirectInput vibration off: EnumDevices with DIEDFL_FORCEFEEDBACK lists nothing (Wine's answer)");
         IDirectInputDevice8_Release(pad);
     }
@@ -725,12 +750,12 @@ static void test_ff_v7(IDirectInputDeviceA *pa) {
     CHECK(IDirectInputDevice2_GetCapabilities(p2, &c) == DI_OK && (c.dwFlags & DIDC_FORCEFEEDBACK), "A caps %#lx", (unsigned long)c.dwFlags);
     g_enum_count = 0; g_enum_names_ok = 1;
     hr = IDirectInputDevice2_EnumEffects(p2, count_effects_a, NULL, DIEFT_ALL);
-    CHECK(hr == DI_OK && g_enum_count == 10 && g_enum_names_ok, "A EnumEffects %#lx: %d", (unsigned long)hr, g_enum_count);
+    CHECK(hr == DI_OK && g_enum_count == 11 && g_enum_names_ok, "A EnumEffects %#lx: %d", (unsigned long)hr, g_enum_count);
     DIEFFECTINFOA ia = {.dwSize = sizeof ia};
     hr = IDirectInputDevice2_GetEffectInfo(p2, &ia, &GUID_RampForce);
     CHECK(hr == DI_OK && ia.dwEffType == 0x8602 && !strcmp(ia.tszName, "GUID_RampForce"), "A GetEffectInfo %#lx type %#lx", (unsigned long)hr, (unsigned long)ia.dwEffType);
-    hr = IDirectInputDevice2_GetEffectInfo(p2, &ia, &GUID_Square);
-    CHECK(hr == DIERR_DEVICENOTREG && ia.dwDynamicParams == 0x367 && !ia.dwEffType, "A GetEffectInfo(Square) %#lx", (unsigned long)hr);
+    hr = IDirectInputDevice2_GetEffectInfo(p2, &ia, &GUID_CustomForce);
+    CHECK(hr == DIERR_DEVICENOTREG && ia.dwDynamicParams == 0x367 && !ia.dwEffType, "A GetEffectInfo(CustomForce) %#lx", (unsigned long)hr);
     effect_desc d;
     desc_init(&d, sizeof(DIRAMPFORCE));
     d.e.dwSize = sizeof(DIEFFECT_DX5);
@@ -747,7 +772,7 @@ static void test_ff_v7(IDirectInputDeviceA *pa) {
         CHECK(IDirectInputEffect_GetParameters(e, &out, DIEP_STARTDELAY) == DIERR_INVALIDPARAM, "DX5 struct: DIEP_STARTDELAY invalid");
         CHECK(IDirectInputEffect_GetParameters(e, &out, DIEP_DURATION) == DI_OK && out.dwDuration == 500000, "DX5 duration %lu", (unsigned long)out.dwDuration);
         CHECK(IDirectInputEffect_Release(e) == 0, "A effect release");
-        OK("force feedback through DirectInput 5 A: caps, 10 effect types, ANSI names, DIEFFECT_DX5");
+        OK("force feedback through DirectInput 5 A: caps, 11 effect types, ANSI names, DIEFFECT_DX5");
     }
     IDirectInputDevice2_Release(p2);
 }

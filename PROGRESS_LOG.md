@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Rumble test 9/9 on b9f9e03f (testbuild/dinput-neuralscale, Pocket FIT)
+- CI green (BANNERIN-DInput 47721358253, 56 distinct ok, 0 fail; artifacts 47721357600). Installed FIT/Elite pubg (sha 57b5dbe0) 19:31 EST and Red Magic standard (sha 521186ca) 19:32 EST; FIT waited for peer session root-8f to finish its DroidDeck test (its background DroidDeck Steam session left alone).
+- DInputRumbleTest 19:41 EST: 9 of 9 steps. Log: EnumObjects(DIDFT_AXIS | DIDFT_FFACTUATOR) -> DI_OK, 2 actuators; 11 effect types incl. GUID_Square; step 4 (square) CreateEffect + Start DI_OK. controller.txt: 143 rumble requests, "143 from Direct DInput's effects". No crash.
+- Seen, not from these fixes: the actuator list after SetDataFormat named "Y Axis (offset 0)" and "X Axis (offset 4)" (Wine's EnumObjects answer); to check against our direct-mode data format.
+
 ## 2026-12-06 — Square wave, DIDFT_FF* object filters, report label (testbuild/dinput-neuralscale b9f9e03f, building)
 - User "yes" to the three follow-ups from the rumble test.
 - Square: offered (11 effect types); the engine plays FF_SQUARE. Wine lacks it only because SDL has no SDL_HAPTIC_SQUARE.

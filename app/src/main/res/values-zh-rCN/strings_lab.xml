@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">。所选层不包含 winewayland 及其 Wayland Turnip。</string>
     <string name="lab_59d30ee0">文件夹、音色库、备份、下载引擎和云存档。</string>
+    <string name="lab_59da758f">删除此备份</string>
     <string name="lab_59db09f5">实时日志</string>
     <string name="lab_59f53f56">方式</string>
     <string name="lab_5a190e81">自定义配置文件</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s 天前</string>
     <string name="lab_72f26990">已安装到 compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM 分块渲染</string>
+    <string name="lab_7386f349">层更新备份</string>
     <string name="lab_7393eea4">OpenGL 安全模式</string>
     <string name="lab_7398c748">自定义强调色 · 按 X 选择</string>
     <string name="lab_73a11f48">将容器、设置和 Wine 前缀保存为一个文件（Classic 设置）。</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">原版配置</string>
     <string name="lab_9dd27e20">请在首次启动前，在开发者选项中开启“停用子进程限制”。</string>
     <string name="lab_9e37ebbb">移除“%1$s”？</string>
+    <string name="lab_9e4394f9">%1$s：回退到 %2$s</string>
     <string name="lab_9e5d1d40">按名称搜索 Steam</string>
     <string name="lab_9e74778b">将“%1$s”复制到 C 盘</string>
     <string name="lab_9e7ac4ad">同步变量</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU 调速器：performance</string>
     <string name="lab_eea110e2">退出 / 转入后台 / 崩溃时自动还原——始终开启，无法禁用。</string>
     <string name="lab_eea14245">将 GPU 锁定在最高功耗级别。在 Adreno 上使用应用自有的 KGSL turbo 属性（无需 root）；其他 GPU 使用 root sysfs 锁定。</string>
+    <string name="lab_eeacd763">%1$s 将无法再用此备份回退到 %2$s。</string>
     <string name="lab_eeda5e88">%1$s 次启动</string>
     <string name="lab_eee0fc1f">左上角是 Steam 菜单，右上角是其快速访问菜单。</string>
     <string name="lab_ef041fbb">引擎</string>

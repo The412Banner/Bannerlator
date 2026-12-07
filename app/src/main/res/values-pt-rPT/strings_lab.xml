@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. A camada selecionada não inclui o winewayland nem o respetivo Turnip para Wayland.</string>
     <string name="lab_59d30ee0">Pastas, bancos de sons, cópias de segurança, motores de transferência e gravações na nuvem.</string>
+    <string name="lab_59da758f">Eliminar esta cópia de segurança</string>
     <string name="lab_59db09f5">Registo em direto</string>
     <string name="lab_59f53f56">Método</string>
     <string name="lab_5a190e81">Ficheiro de configuração personalizado</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">há %1$s dias</string>
     <string name="lab_72f26990">Instalado em compatibilitytools.d</string>
     <string name="lab_7341f15d">Renderização em mosaico GMEM</string>
+    <string name="lab_7386f349">Cópia de segurança da atualização da camada</string>
     <string name="lab_7393eea4">Modo seguro do OpenGL</string>
     <string name="lab_7398c748">A sua própria cor de destaque · X para a escolher</string>
     <string name="lab_73a11f48">Contentores, definições e prefixo num só ficheiro (Definições clássicas).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Configurações originais</string>
     <string name="lab_9dd27e20">Ative \"Desativar restrições de processos filhos\" nas Opções de programador antes do primeiro arranque.</string>
     <string name="lab_9e37ebbb">Remover \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: voltar a %2$s</string>
     <string name="lab_9e5d1d40">Pesquisar no Steam pelo nome</string>
     <string name="lab_9e74778b">Copiar \"%1$s\" para a Unidade C</string>
     <string name="lab_9e7ac4ad">Variáveis de sincronização</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Regulador da CPU: performance</string>
     <string name="lab_eea110e2">Reversão automática ao sair / em segundo plano / em falha — sempre ligada, não pode ser desativada.</string>
     <string name="lab_eea14245">Fixa a GPU no nível de energia máximo. Na Adreno, usa a propriedade KGSL turbo da app (sem root); as outras GPUs usam a fixação sysfs com root.</string>
+    <string name="lab_eeacd763">%1$s deixa de poder ser revertido para %2$s com esta cópia de segurança.</string>
     <string name="lab_eeda5e88">%1$s arranques</string>
     <string name="lab_eee0fc1f">O menu do Steam no canto superior esquerdo, o menu Acesso rápido no canto superior direito.</string>
     <string name="lab_ef041fbb">Motor</string>

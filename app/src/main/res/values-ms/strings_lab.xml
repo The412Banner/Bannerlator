@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Lapisan yang dipilih tidak termasuk winewayland dan Wayland Turnipnya.</string>
     <string name="lab_59d30ee0">Folder, bank bunyi, sandaran, enjin muat turun dan simpanan awan.</string>
+    <string name="lab_59da758f">Padam sandaran ini</string>
     <string name="lab_59db09f5">Log langsung</string>
     <string name="lab_59f53f56">Kaedah</string>
     <string name="lab_5a190e81">Fail konfigurasi tersuai</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s hari lalu</string>
     <string name="lab_72f26990">Dipasang dalam compatibilitytools.d</string>
     <string name="lab_7341f15d">Pemaparan berjubin GMEM</string>
+    <string name="lab_7386f349">Sandaran kemas kini lapisan</string>
     <string name="lab_7393eea4">Mod selamat OpenGL</string>
     <string name="lab_7398c748">Warna aksen anda sendiri · X untuk memilihnya</string>
     <string name="lab_73a11f48">Container, tetapan dan prefix dalam satu fail (Tetapan Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Konfigurasi asal</string>
     <string name="lab_9dd27e20">Hidupkan \"Disable child process restrictions\" dalam Pilihan pembangun sebelum pelancaran pertama.</string>
     <string name="lab_9e37ebbb">Alih keluar \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: kembali ke %2$s</string>
     <string name="lab_9e5d1d40">Cari Steam mengikut nama</string>
     <string name="lab_9e74778b">Salin \"%1$s\" ke Drive C</string>
     <string name="lab_9e7ac4ad">Pemboleh ubah segerak</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Balik automatik semasa keluar / latar belakang / ranap — sentiasa hidup, tidak boleh dilumpuhkan.</string>
     <string name="lab_eea14245">Mengunci GPU pada tahap kuasa tertingginya. Pada Adreno ini menggunakan sifat turbo KGSL milik apl (tanpa root); GPU lain menggunakan pin sysfs root.</string>
+    <string name="lab_eeacd763">%1$s tidak lagi boleh dibalikkan ke %2$s dengan sandaran ini.</string>
     <string name="lab_eeda5e88">%1$s pelancaran</string>
     <string name="lab_eee0fc1f">Menu Steam di penjuru kiri atas, Quick Access Menu di kanan atas.</string>
     <string name="lab_ef041fbb">Enjin</string>

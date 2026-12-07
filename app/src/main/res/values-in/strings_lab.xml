@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Layer yang dipilih tidak menyertakan winewayland dan Wayland Turnip-nya.</string>
     <string name="lab_59d30ee0">Folder, bank suara, cadangan, mesin unduhan, dan save cloud.</string>
+    <string name="lab_59da758f">Hapus cadangan ini</string>
     <string name="lab_59db09f5">Log langsung</string>
     <string name="lab_59f53f56">Metode</string>
     <string name="lab_5a190e81">File konfigurasi kustom</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s hari lalu</string>
     <string name="lab_72f26990">Terinstal di compatibilitytools.d</string>
     <string name="lab_7341f15d">Rendering tile GMEM</string>
+    <string name="lab_7386f349">Cadangan pembaruan layer</string>
     <string name="lab_7393eea4">Mode aman OpenGL</string>
     <string name="lab_7398c748">Warna aksen Anda sendiri · X untuk memilih</string>
     <string name="lab_73a11f48">Container, setelan, dan prefix dalam satu file (Setelan Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Konfigurasi bawaan</string>
     <string name="lab_9dd27e20">Aktifkan \"Disable child process restrictions\" di Opsi developer sebelum peluncuran pertama.</string>
     <string name="lab_9e37ebbb">Hapus \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: kembali ke %2$s</string>
     <string name="lab_9e5d1d40">Cari di Steam berdasarkan nama</string>
     <string name="lab_9e74778b">Salin \"%1$s\" ke Drive C</string>
     <string name="lab_9e7ac4ad">Variabel sinkronisasi</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Kembali otomatis saat keluar / di latar belakang / crash — selalu aktif, tidak bisa dinonaktifkan.</string>
     <string name="lab_eea14245">Mengunci GPU di level daya tertingginya. Di Adreno ini memakai properti turbo KGSL milik aplikasi (tanpa root); GPU lain memakai penguncian sysfs root.</string>
+    <string name="lab_eeacd763">%1$s tidak bisa lagi dikembalikan ke %2$s dengan cadangan ini.</string>
     <string name="lab_eeda5e88">%1$s peluncuran</string>
     <string name="lab_eee0fc1f">Menu Steam di pojok kiri atas, Quick Access Menu-nya di kanan atas.</string>
     <string name="lab_ef041fbb">Mesin</string>

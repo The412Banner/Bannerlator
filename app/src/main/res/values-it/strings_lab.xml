@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Il layer selezionato non include winewayland e il suo Turnip Wayland.</string>
     <string name="lab_59d30ee0">Cartelle, banchi suoni, backup, motori di download e salvataggi cloud.</string>
+    <string name="lab_59da758f">Elimina questo backup</string>
     <string name="lab_59db09f5">Log in tempo reale</string>
     <string name="lab_59f53f56">Metodo</string>
     <string name="lab_5a190e81">File di configurazione personalizzato</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s giorni fa</string>
     <string name="lab_72f26990">Installato in compatibilitytools.d</string>
     <string name="lab_7341f15d">Rendering a tile GMEM</string>
+    <string name="lab_7386f349">Backup dell\'aggiornamento del layer</string>
     <string name="lab_7393eea4">Modalità sicura OpenGL</string>
     <string name="lab_7398c748">Il tuo colore di accento · X per sceglierlo</string>
     <string name="lab_73a11f48">Container, impostazioni e prefisso in un unico file (impostazioni di Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Configurazioni standard</string>
     <string name="lab_9dd27e20">Attiva «Disattiva restrizioni processi secondari» nelle Opzioni sviluppatore prima del primo avvio.</string>
     <string name="lab_9e37ebbb">Rimuovere «%1$s»?</string>
+    <string name="lab_9e4394f9">%1$s: torna a %2$s</string>
     <string name="lab_9e5d1d40">Cerca su Steam per nome</string>
     <string name="lab_9e74778b">Copia «%1$s» nell\'unità C</string>
     <string name="lab_9e7ac4ad">Variabili di sincronizzazione</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Governor CPU: performance</string>
     <string name="lab_eea110e2">Ripristino automatico all\'uscita / in background / in caso di crash — sempre attivo, non può essere disattivato.</string>
     <string name="lab_eea14245">Blocca la GPU al livello di potenza massimo. Su Adreno usa la proprietà turbo KGSL dell\'app (senza root); le altre GPU usano il blocco sysfs con root.</string>
+    <string name="lab_eeacd763">%1$s non potrà più tornare a %2$s con questo backup.</string>
     <string name="lab_eeda5e88">%1$s avvii</string>
     <string name="lab_eee0fc1f">Il menu di Steam nell\'angolo in alto a sinistra, il suo menu di accesso rapido in alto a destra.</string>
     <string name="lab_ef041fbb">Motore</string>

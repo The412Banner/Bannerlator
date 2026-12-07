@@ -70,6 +70,11 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
     private val _layerOldShared = MutableStateFlow<Set<Int>>(emptySet())
     val layerOldShared: StateFlow<Set<Int>> = _layerOldShared
 
+    /** One layer-update backup for the Backups list; [newest] = the one "Revert layer" uses. */
+    data class LayerBackup(val container: Container, val snapshot: ContainerLayerUpdater.Snapshot, val size: Long, val newest: Boolean)
+    private val _layerBackups = MutableStateFlow<List<LayerBackup>>(emptyList())
+    val layerBackups: StateFlow<List<LayerBackup>> = _layerBackups
+
     // Blocking progress text while an update/revert runs (null = idle).
     private val _layerBusy = MutableStateFlow<String?>(null)
     val layerBusy: StateFlow<String?> = _layerBusy
@@ -110,6 +115,9 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
             }
             _layerUpdates.value = updates
             _layerSnapshots.value = snapshots
+            _layerBackups.value = list.flatMap { c ->
+                layerUpdater.snapshots(c).mapIndexed { i, s -> LayerBackup(c, s, layerUpdater.snapshotSize(s), i == 0) }
+            }.sortedByDescending { it.snapshot.time }
             _layerCurrentMissing.value = currentMissing
 
             // Catalog tier: containers on a contents layer with no installed candidate. Any failure
@@ -257,6 +265,15 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
     fun revertLayer(container: Container, snapshot: ContainerLayerUpdater.Snapshot) {
         runLayerJob("Reverting layer to ${ContainerLayerUpdater.layerLabel(snapshot.oldEntry, container.wineVersion)}…") { contents ->
             layerUpdater.revert(contents, container, snapshot)
+        }
+    }
+
+    /** Deletes one layer-update backup from the Backups list; the revert it allowed is gone. */
+    fun deleteLayerBackup(backup: LayerBackup) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { layerUpdater.deleteSnapshot(backup.snapshot) }
+            _message.value = "Deleted the layer backup of \"${backup.container.name}\" (back to ${ContainerLayerUpdater.layerLabel(backup.snapshot.oldEntry, backup.container.wineVersion)})"
+            refresh()
         }
     }
 

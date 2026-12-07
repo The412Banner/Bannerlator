@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. De gekozen laag bevat winewayland en de bijbehorende Wayland-Turnip niet.</string>
     <string name="lab_59d30ee0">Mappen, klankbanken, back-ups, download-engines en cloudsavegames.</string>
+    <string name="lab_59da758f">Deze back-up verwijderen</string>
     <string name="lab_59db09f5">Live log</string>
     <string name="lab_59f53f56">Methode</string>
     <string name="lab_5a190e81">Eigen configuratiebestand</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s dagen geleden</string>
     <string name="lab_72f26990">Geïnstalleerd in compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM-tegelrendering</string>
+    <string name="lab_7386f349">Back-up van laagupdate</string>
     <string name="lab_7393eea4">Veilige OpenGL-modus</string>
     <string name="lab_7398c748">Je eigen accentkleur · X om te kiezen</string>
     <string name="lab_73a11f48">Containers, instellingen en prefix in één bestand (klassieke Instellingen).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Standaardconfiguraties</string>
     <string name="lab_9dd27e20">Zet vóór de eerste start “Beperkingen voor onderliggende processen uitschakelen” aan in de ontwikkelaarsopties.</string>
     <string name="lab_9e37ebbb">“%1$s” verwijderen?</string>
+    <string name="lab_9e4394f9">%1$s: terug naar %2$s</string>
     <string name="lab_9e5d1d40">Steam doorzoeken op naam</string>
     <string name="lab_9e74778b">“%1$s” naar station C kopiëren</string>
     <string name="lab_9e7ac4ad">Synchronisatievariabelen</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU-governor: performance</string>
     <string name="lab_eea110e2">Automatisch terugzetten bij afsluiten / achtergrond / crash — altijd aan, kan niet worden uitgeschakeld.</string>
     <string name="lab_eea14245">Zet de GPU vast op het hoogste vermogensniveau. Op Adreno gebeurt dat via de eigen KGSL-turbo-eigenschap van de app (geen root); andere GPU\'s gebruiken de root-sysfs-vastzetting.</string>
+    <string name="lab_eeacd763">%1$s kan met deze back-up niet meer worden teruggezet naar %2$s.</string>
     <string name="lab_eeda5e88">%1$s starts</string>
     <string name="lab_eee0fc1f">Het menu van Steam linksboven, het menu Snelle toegang rechtsboven.</string>
     <string name="lab_ef041fbb">Engine</string>

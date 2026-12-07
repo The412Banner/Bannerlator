@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Lớp đã chọn không có winewayland và Turnip Wayland của nó.</string>
     <string name="lab_59d30ee0">Thư mục, sound bank, bản sao lưu, engine tải xuống và bản lưu đám mây.</string>
+    <string name="lab_59da758f">Xóa bản sao lưu này</string>
     <string name="lab_59db09f5">Log trực tiếp</string>
     <string name="lab_59f53f56">Phương thức</string>
     <string name="lab_5a190e81">Tệp cấu hình tùy chỉnh</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s ngày trước</string>
     <string name="lab_72f26990">Đã cài trong compatibilitytools.d</string>
     <string name="lab_7341f15d">Kết xuất theo ô GMEM</string>
+    <string name="lab_7386f349">Bản sao lưu cập nhật lớp</string>
     <string name="lab_7393eea4">Chế độ an toàn OpenGL</string>
     <string name="lab_7398c748">Màu nhấn riêng · nhấn X để chọn</string>
     <string name="lab_73a11f48">Container, thiết lập và prefix trong một tệp (Thiết lập Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Cấu hình gốc</string>
     <string name="lab_9dd27e20">Bật \"Disable child process restrictions\" trong Tùy chọn nhà phát triển trước lần khởi chạy đầu tiên.</string>
     <string name="lab_9e37ebbb">Xóa \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: quay lại %2$s</string>
     <string name="lab_9e5d1d40">Tìm trên Steam theo tên</string>
     <string name="lab_9e74778b">Sao chép \"%1$s\" sang ổ C</string>
     <string name="lab_9e7ac4ad">Biến đồng bộ</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Tự hoàn nguyên khi thoát / chạy nền / lỗi — luôn bật, không thể tắt.</string>
     <string name="lab_eea14245">Ghim GPU ở mức điện năng cao nhất. Trên Adreno, dùng thuộc tính KGSL turbo của ứng dụng (không cần root); GPU khác dùng ghim sysfs bằng root.</string>
+    <string name="lab_eeacd763">%1$s sẽ không thể hoàn nguyên về %2$s bằng bản sao lưu này nữa.</string>
     <string name="lab_eeda5e88">%1$s lần khởi chạy</string>
     <string name="lab_eee0fc1f">Menu Steam ở góc trên bên trái, Menu truy cập nhanh ở góc trên bên phải.</string>
     <string name="lab_ef041fbb">Engine</string>

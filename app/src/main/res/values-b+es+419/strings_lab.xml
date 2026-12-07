@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. La capa seleccionada no incluye winewayland ni su Turnip para Wayland.</string>
     <string name="lab_59d30ee0">Carpetas, bancos de sonidos, respaldos, motores de descarga y partidas en la nube.</string>
+    <string name="lab_59da758f">Eliminar este respaldo</string>
     <string name="lab_59db09f5">Registro en vivo</string>
     <string name="lab_59f53f56">Método</string>
     <string name="lab_5a190e81">Archivo de configuración personalizado</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">hace %1$s días</string>
     <string name="lab_72f26990">Instalado en compatibilitytools.d</string>
     <string name="lab_7341f15d">Renderizado por mosaicos GMEM</string>
+    <string name="lab_7386f349">Respaldo de actualización de capa</string>
     <string name="lab_7393eea4">Modo seguro de OpenGL</string>
     <string name="lab_7398c748">Tu propio color de acento · X para elegirlo</string>
     <string name="lab_73a11f48">Contenedores, ajustes y prefijo en un solo archivo (Ajustes de Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Configuraciones originales</string>
     <string name="lab_9dd27e20">Activa «Desactivar restricciones de procesos secundarios» en Opciones para desarrolladores antes del primer inicio.</string>
     <string name="lab_9e37ebbb">¿Quitar «%1$s»?</string>
+    <string name="lab_9e4394f9">%1$s: volver a %2$s</string>
     <string name="lab_9e5d1d40">Buscar en Steam por nombre</string>
     <string name="lab_9e74778b">Copiar «%1$s» a la unidad C</string>
     <string name="lab_9e7ac4ad">Variables de sincronización</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Gobernador de CPU: performance</string>
     <string name="lab_eea110e2">Revertir automáticamente al salir / pasar a segundo plano / fallar: siempre activo, no se puede desactivar.</string>
     <string name="lab_eea14245">Fija la GPU en su nivel de energía máximo. En Adreno usa la propiedad turbo de KGSL propia de la app (sin root); otras GPU usan la fijación sysfs con root.</string>
+    <string name="lab_eeacd763">%1$s ya no podrá revertirse a %2$s con este respaldo.</string>
     <string name="lab_eeda5e88">%1$s inicios</string>
     <string name="lab_eee0fc1f">El menú de Steam en la esquina superior izquierda y su menú de acceso rápido en la superior derecha.</string>
     <string name="lab_ef041fbb">Motor</string>

@@ -158,10 +158,22 @@ class ContainerLayerUpdater(private val context: Context) {
     }
 
     /** The most recent snapshot taken by [update] for [container], or null. */
-    fun latestSnapshot(container: Container): Snapshot? {
+    fun latestSnapshot(container: Container): Snapshot? = snapshots(container).firstOrNull()
+
+    /** Every snapshot [update] / [switchLine] left in [container], newest first (the Backups list). */
+    fun snapshots(container: Container): List<Snapshot> {
         val root = File(container.rootDir, BACKUP_DIR)
-        val dirs = root.listFiles { f -> f.isDirectory } ?: return null
-        return dirs.mapNotNull { readManifest(it) }.maxByOrNull { it.time }
+        val dirs = root.listFiles { f -> f.isDirectory } ?: return emptyList()
+        return dirs.mapNotNull { readManifest(it) }.sortedByDescending { it.time }
+    }
+
+    /** Size on disk of [snapshot] (the config and the three registry hives). */
+    fun snapshotSize(snapshot: Snapshot): Long = snapshot.dir.walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+
+    /** Deletes [snapshot] (the revert it allowed is gone) and the backup folder once it is empty. */
+    fun deleteSnapshot(snapshot: Snapshot) {
+        FileUtils.delete(snapshot.dir)
+        snapshot.dir.parentFile?.takeIf { it.name == BACKUP_DIR && it.list()?.isEmpty() == true }?.delete()
     }
 
     /**
@@ -272,6 +284,8 @@ class ContainerLayerUpdater(private val context: Context) {
         container.saveData()
 
         val written = ContainerManager.refreshCommonDlls(targetDir, targetArm64EC, container.rootDir)
+        // Only the newest backup is kept: revert steps back one layer, so older ones would only pile up.
+        snapshots(container).filter { it.dir != snapshotDir }.forEach { deleteSnapshot(it) }
         return Result.success(Snapshot(snapshotDir, oldEntry, targetEntry, time) to written)
     }
 

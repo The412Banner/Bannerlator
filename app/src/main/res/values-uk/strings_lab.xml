@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Вибраний шар не містить winewayland і його Wayland Turnip.</string>
     <string name="lab_59d30ee0">Папки, звукові банки, резервні копії, рушії завантаження й хмарні збереження.</string>
+    <string name="lab_59da758f">Видалити цю резервну копію</string>
     <string name="lab_59db09f5">Журнал у реальному часі</string>
     <string name="lab_59f53f56">Метод</string>
     <string name="lab_5a190e81">Власний файл конфігурації</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s дн. тому</string>
     <string name="lab_72f26990">Встановлено в compatibilitytools.d</string>
     <string name="lab_7341f15d">Тайловий рендеринг GMEM</string>
+    <string name="lab_7386f349">Резервна копія оновлення шару</string>
     <string name="lab_7393eea4">Безпечний режим OpenGL</string>
     <string name="lab_7398c748">Власний акцентний колір · X — вибрати</string>
     <string name="lab_73a11f48">Контейнери, налаштування й префікс в одному файлі (класичні налаштування).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Стандартні конфігурації</string>
     <string name="lab_9dd27e20">Перед першим запуском увімкніть «Вимкнути обмеження дочірніх процесів» у параметрах розробника.</string>
     <string name="lab_9e37ebbb">Видалити «%1$s»?</string>
+    <string name="lab_9e4394f9">%1$s: назад до %2$s</string>
     <string name="lab_9e5d1d40">Знайти в Steam за назвою</string>
     <string name="lab_9e74778b">Копіювати «%1$s» на диск C</string>
     <string name="lab_9e7ac4ad">Змінні синхронізації</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Регулятор CPU: performance</string>
     <string name="lab_eea110e2">Автовідкат під час виходу / у фоні / при збої — завжди ввімкнено, вимкнути не можна.</string>
     <string name="lab_eea14245">Фіксує GPU на максимальному рівні потужності. На Adreno використовується власна властивість додатка KGSL turbo (без root); на інших GPU — фіксація через sysfs із root.</string>
+    <string name="lab_eeacd763">З цією резервною копією %1$s більше не можна буде повернути до %2$s.</string>
     <string name="lab_eeda5e88">Запусків: %1$s</string>
     <string name="lab_eee0fc1f">Меню Steam у лівому верхньому куті, його меню швидкого доступу — у правому верхньому.</string>
     <string name="lab_ef041fbb">Рушій</string>

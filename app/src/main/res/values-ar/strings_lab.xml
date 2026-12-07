@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. لا تتضمن الطبقة المحددة winewayland وTurnip الخاص بـ Wayland.</string>
     <string name="lab_59d30ee0">المجلدات وبنوك الأصوات والنسخ الاحتياطية ومحركات التنزيل وملفات الحفظ السحابية.</string>
+    <string name="lab_59da758f">حذف هذه النسخة الاحتياطية</string>
     <string name="lab_59db09f5">السجل المباشر</string>
     <string name="lab_59f53f56">الطريقة</string>
     <string name="lab_5a190e81">ملف إعدادات مخصص</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">منذ %1$s أيام</string>
     <string name="lab_72f26990">مثبّت في compatibilitytools.d</string>
     <string name="lab_7341f15d">عرض GMEM المجزّأ</string>
+    <string name="lab_7386f349">نسخة احتياطية لتحديث الطبقة</string>
     <string name="lab_7393eea4">الوضع الآمن لـ OpenGL</string>
     <string name="lab_7398c748">لون التمييز الخاص بك · اضغط X لاختياره</string>
     <string name="lab_73a11f48">الحاويات والإعدادات وبادئة Wine في ملف واحد (إعدادات Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">الإعدادات الأصلية</string>
     <string name="lab_9dd27e20">فعّل \"تعطيل قيود العمليات الفرعية\" في خيارات المطور قبل التشغيل الأول.</string>
     <string name="lab_9e37ebbb">إزالة \"%1$s\"؟</string>
+    <string name="lab_9e4394f9">%1$s: العودة إلى %2$s</string>
     <string name="lab_9e5d1d40">البحث في Steam بالاسم</string>
     <string name="lab_9e74778b">نسخ \"%1$s\" إلى محرك الأقراص C</string>
     <string name="lab_9e7ac4ad">متغيرات المزامنة</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">منظّم CPU: الأداء</string>
     <string name="lab_eea110e2">إرجاع تلقائي عند الخروج / الانتقال للخلفية / التعطل — مفعّل دائمًا، لا يمكن تعطيله.</string>
     <string name="lab_eea14245">يثبّت GPU على أعلى مستوى طاقة. على Adreno يستخدم خاصية KGSL turbo التابعة للتطبيق (دون الجذر)؛ وتستخدم وحدات GPU الأخرى تثبيت sysfs عبر الجذر.</string>
+    <string name="lab_eeacd763">لن يمكن إرجاع %1$s إلى %2$s بهذه النسخة الاحتياطية بعد الآن.</string>
     <string name="lab_eeda5e88">مرات التشغيل: %1$s</string>
     <string name="lab_eee0fc1f">قائمة Steam في الزاوية العلوية اليسرى، وقائمة الوصول السريع في الزاوية العلوية اليمنى.</string>
     <string name="lab_ef041fbb">المحرك</string>

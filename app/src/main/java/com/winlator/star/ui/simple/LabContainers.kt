@@ -62,6 +62,7 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
     val layerCurrentMissing by vm.layerCurrentMissing.collectAsState()
     val layerRemovableOld by vm.layerRemovableOld.collectAsState()
     val layerOldShared by vm.layerOldShared.collectAsState()
+    val layerBackups by vm.layerBackups.collectAsState()
     val layerBusy by vm.layerBusy.collectAsState()
     var backups by remember { mutableStateOf(emptyList<File>()) }
     fun reloadBackups() {
@@ -228,6 +229,35 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
                                 confirm = L("Import %1\$s as a new container?", f.name),
                             ),
                         ),
+                    )
+                } + layerBackups.map { b ->
+                    // The one backup a layer update keeps: Revert (the newest, as the container menu) or Delete.
+                    val oldLabel = ContainerLayerUpdater.layerLabel(b.snapshot.oldEntry, b.container.wineVersion)
+                    MenuEntry(
+                        "lb${b.snapshot.dir.absolutePath}", L("%1\$s: back to %2\$s", b.container.name, oldLabel),
+                        L("Layer update backup") + " · " + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(java.util.Date(b.snapshot.time)) +
+                            " · " + ContainerLayerUpdater.formatSize(b.size),
+                        icon = Icons.Filled.Restore,
+                        actions = buildList {
+                            if (b.newest && b.snapshot.oldEntry != b.container.wineVersion) {
+                                add(
+                                    MenuAction(
+                                        L("Revert layer to %1\$s", oldLabel),
+                                        guarded { vm.revertLayer(b.container, b.snapshot) },
+                                        confirm = L(
+                                            "%1\$s goes back from %2\$s to %3\$s. The registry is restored from the backup taken before the update; games, saves, shortcuts and settings are kept. %4\$s must still be installed.",
+                                            b.container.name, b.container.wineVersion, b.snapshot.oldEntry, oldLabel,
+                                        ),
+                                    ),
+                                )
+                            }
+                            add(
+                                MenuAction(
+                                    L("Delete this backup"), guarded { vm.deleteLayerBackup(b) }, danger = true,
+                                    confirm = L("%1\$s can no longer be reverted to %2\$s with this backup.", b.container.name, oldLabel),
+                                ),
+                            )
+                        },
                     )
                 },
                 empty = L("No container backups in Downloads/Winlator/Backups/Containers."),

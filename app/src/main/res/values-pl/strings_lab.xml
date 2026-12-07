@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Wybrana warstwa nie zawiera winewayland ani jego Turnipa dla Wayland.</string>
     <string name="lab_59d30ee0">Foldery, banki dźwięków, kopie zapasowe, mechanizmy pobierania i zapisy w chmurze.</string>
+    <string name="lab_59da758f">Usuń tę kopię zapasową</string>
     <string name="lab_59db09f5">Log na żywo</string>
     <string name="lab_59f53f56">Metoda</string>
     <string name="lab_5a190e81">Własny plik konfiguracyjny</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s dni temu</string>
     <string name="lab_72f26990">Zainstalowane w compatibilitytools.d</string>
     <string name="lab_7341f15d">Renderowanie kafelkowe GMEM</string>
+    <string name="lab_7386f349">Kopia zapasowa aktualizacji warstwy</string>
     <string name="lab_7393eea4">Tryb bezpieczny OpenGL</string>
     <string name="lab_7398c748">Własny kolor akcentu · X, aby wybrać</string>
     <string name="lab_73a11f48">Kontenery, ustawienia i prefiks w jednym pliku (Ustawienia Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Standardowe konfiguracje</string>
     <string name="lab_9dd27e20">Przed pierwszym uruchomieniem włącz „Wyłącz ograniczenia procesów podrzędnych” („Disable child process restrictions”) w Opcjach programisty.</string>
     <string name="lab_9e37ebbb">Usunąć „%1$s”?</string>
+    <string name="lab_9e4394f9">%1$s: powrót do %2$s</string>
     <string name="lab_9e5d1d40">Szukaj na Steam po nazwie</string>
     <string name="lab_9e74778b">Skopiuj „%1$s” na dysk C</string>
     <string name="lab_9e7ac4ad">Zmienne synchronizacji</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Regulator CPU: performance</string>
     <string name="lab_eea110e2">Automatyczne cofnięcie przy wyjściu / w tle / przy awarii — zawsze włączone, nie można wyłączyć.</string>
     <string name="lab_eea14245">Przypina GPU do najwyższego poziomu mocy. Na Adreno używa należącej do aplikacji właściwości KGSL turbo (bez roota); inne GPU używają przypięcia sysfs z rootem.</string>
+    <string name="lab_eeacd763">Za pomocą tej kopii zapasowej nie będzie już można cofnąć %1$s do %2$s.</string>
     <string name="lab_eeda5e88">Uruchomienia: %1$s</string>
     <string name="lab_eee0fc1f">Menu Steam w lewym górnym rogu, menu Szybkiego dostępu w prawym górnym.</string>
     <string name="lab_ef041fbb">Mechanizm</string>

@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. 선택한 레이어에 winewayland 및 해당 Wayland Turnip이 포함되어 있지 않습니다.</string>
     <string name="lab_59d30ee0">폴더, 사운드 뱅크, 백업, 다운로드 엔진 및 클라우드 세이브.</string>
+    <string name="lab_59da758f">이 백업 삭제</string>
     <string name="lab_59db09f5">실시간 로그</string>
     <string name="lab_59f53f56">방법</string>
     <string name="lab_5a190e81">사용자 지정 구성 파일</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s일 전</string>
     <string name="lab_72f26990">compatibilitytools.d에 설치됨</string>
     <string name="lab_7341f15d">GMEM 타일 렌더링</string>
+    <string name="lab_7386f349">레이어 업데이트 백업</string>
     <string name="lab_7393eea4">OpenGL 안전 모드</string>
     <string name="lab_7398c748">나만의 강조 색상 · X로 선택</string>
     <string name="lab_73a11f48">컨테이너, 설정, 프리픽스를 하나의 파일로(Classic 설정).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">기본 구성</string>
     <string name="lab_9dd27e20">처음 실행하기 전에 개발자 옵션에서 \"하위 프로세스 제한 사용 중지\"를 켜세요.</string>
     <string name="lab_9e37ebbb">\"%1$s\"을(를) 제거할까요?</string>
+    <string name="lab_9e4394f9">%1$s: %2$s(으)로 되돌리기</string>
     <string name="lab_9e5d1d40">이름으로 Steam 검색</string>
     <string name="lab_9e74778b">\"%1$s\"을(를) C 드라이브로 복사</string>
     <string name="lab_9e7ac4ad">동기화 변수</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU 거버너: performance</string>
     <string name="lab_eea110e2">종료 / 백그라운드 / 충돌 시 자동 복원 — 항상 켜져 있으며 끌 수 없습니다.</string>
     <string name="lab_eea14245">GPU를 최고 전력 수준에 고정합니다. Adreno에서는 앱 소유 KGSL turbo 속성을 사용하며(루트 불필요), 다른 GPU는 루트 sysfs 고정을 사용합니다.</string>
+    <string name="lab_eeacd763">이 백업으로는 더 이상 %1$s을(를) %2$s(으)로 되돌릴 수 없습니다.</string>
     <string name="lab_eeda5e88">실행 %1$s회</string>
     <string name="lab_eee0fc1f">왼쪽 위에 Steam 메뉴, 오른쪽 위에 빠른 액세스 메뉴.</string>
     <string name="lab_ef041fbb">엔진</string>

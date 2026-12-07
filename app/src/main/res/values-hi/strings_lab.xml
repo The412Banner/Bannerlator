@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">। चुनी गई लेयर में winewayland और उसका Wayland Turnip शामिल नहीं है।</string>
     <string name="lab_59d30ee0">फ़ोल्डर, साउंड बैंक, बैकअप, डाउनलोड इंजन और क्लाउड सेव।</string>
+    <string name="lab_59da758f">यह बैकअप हटाएं</string>
     <string name="lab_59db09f5">लाइव लॉग</string>
     <string name="lab_59f53f56">तरीका</string>
     <string name="lab_5a190e81">कस्टम कॉन्फ़िग फ़ाइल</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s दिन पहले</string>
     <string name="lab_72f26990">compatibilitytools.d में इंस्टॉल है</string>
     <string name="lab_7341f15d">GMEM टाइल्ड रेंडरिंग</string>
+    <string name="lab_7386f349">लेयर अपडेट बैकअप</string>
     <string name="lab_7393eea4">OpenGL सेफ़ मोड</string>
     <string name="lab_7398c748">आपका अपना एक्सेंट रंग · चुनने के लिए X</string>
     <string name="lab_73a11f48">कंटेनर, सेटिंग और प्रीफ़िक्स एक फ़ाइल में (क्लासिक सेटिंग)।</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">स्टॉक कॉन्फ़िग</string>
     <string name="lab_9dd27e20">पहले लॉन्च से पहले डेवलपर विकल्प में \"Disable child process restrictions\" चालू करें।</string>
     <string name="lab_9e37ebbb">\"%1$s\" हटाएं?</string>
+    <string name="lab_9e4394f9">%1$s: %2$s पर वापस</string>
     <string name="lab_9e5d1d40">नाम से Steam पर खोजें</string>
     <string name="lab_9e74778b">\"%1$s\" को ड्राइव C पर कॉपी करें</string>
     <string name="lab_9e7ac4ad">सिंक वेरिएबल</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU गवर्नर: performance</string>
     <string name="lab_eea110e2">बाहर निकलने / बैकग्राउंड / क्रैश पर अपने आप वापस — हमेशा चालू, बंद नहीं किया जा सकता।</string>
     <string name="lab_eea14245">GPU को उसके सबसे ऊंचे पावर लेवल पर पिन करता है। Adreno पर यह ऐप की अपनी KGSL टर्बो प्रॉपर्टी इस्तेमाल करता है (बिना root); दूसरे GPU root sysfs पिन इस्तेमाल करते हैं।</string>
+    <string name="lab_eeacd763">इस बैकअप से %1$s को अब %2$s पर वापस नहीं ले जाया जा सकेगा।</string>
     <string name="lab_eeda5e88">%1$s लॉन्च</string>
     <string name="lab_eee0fc1f">ऊपर बाएं कोने में Steam का मेन्यू, ऊपर दाएं में उसका क्विक एक्सेस मेन्यू।</string>
     <string name="lab_ef041fbb">इंजन</string>

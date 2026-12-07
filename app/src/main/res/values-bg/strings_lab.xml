@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Избраният слой не съдържа winewayland и неговия Wayland Turnip.</string>
     <string name="lab_59d30ee0">Папки, звукови банки, резервни копия, механизми за изтегляне и записи в облака.</string>
+    <string name="lab_59da758f">Изтрий това резервно копие</string>
     <string name="lab_59db09f5">Журнал на живо</string>
     <string name="lab_59f53f56">Метод</string>
     <string name="lab_5a190e81">Персонализиран конфигурационен файл</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">преди %1$s дни</string>
     <string name="lab_72f26990">Инсталирано в compatibilitytools.d</string>
     <string name="lab_7341f15d">Плочково рендериране GMEM</string>
+    <string name="lab_7386f349">Резервно копие от актуализация на слоя</string>
     <string name="lab_7393eea4">Безопасен режим за OpenGL</string>
     <string name="lab_7398c748">Собствен акцентен цвят · X за избор</string>
     <string name="lab_73a11f48">Контейнери, настройки и префикс в един файл (класически Настройки).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Стандартни конфигурации</string>
     <string name="lab_9dd27e20">Включете „Disable child process restrictions“ в Опции за програмисти преди първото стартиране.</string>
     <string name="lab_9e37ebbb">Премахване на „%1$s“?</string>
+    <string name="lab_9e4394f9">%1$s: обратно към %2$s</string>
     <string name="lab_9e5d1d40">Търси в Steam по име</string>
     <string name="lab_9e74778b">Копирай „%1$s“ на Диск C</string>
     <string name="lab_9e7ac4ad">Променливи за синхронизация</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Автоматично връщане при изход / фон / срив — винаги включено, не може да се изключи.</string>
     <string name="lab_eea14245">Закача GPU на най-високото ниво на мощност. При Adreno използва собственото на приложението свойство KGSL turbo (без root); другите GPU използват закачане чрез sysfs с root.</string>
+    <string name="lab_eeacd763">%1$s вече няма да може да се върне към %2$s с това резервно копие.</string>
     <string name="lab_eeda5e88">%1$s стартирания</string>
     <string name="lab_eee0fc1f">Менюто на Steam в горния ляв ъгъл, менюто му за бърз достъп в горния десен.</string>
     <string name="lab_ef041fbb">Ядро</string>

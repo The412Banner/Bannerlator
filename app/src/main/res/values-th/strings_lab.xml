@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. เลเยอร์ที่เลือกไม่มี winewayland และ Wayland Turnip ของเลเยอร์นั้น</string>
     <string name="lab_59d30ee0">โฟลเดอร์ ซาวด์แบงก์ ข้อมูลสำรอง เอนจินดาวน์โหลด และเซฟบนคลาวด์</string>
+    <string name="lab_59da758f">ลบข้อมูลสำรองนี้</string>
     <string name="lab_59db09f5">ล็อกสด</string>
     <string name="lab_59f53f56">วิธีการ</string>
     <string name="lab_5a190e81">ไฟล์การตั้งค่าแบบกำหนดเอง</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">%1$s วันที่แล้ว</string>
     <string name="lab_72f26990">ติดตั้งใน compatibilitytools.d</string>
     <string name="lab_7341f15d">การเรนเดอร์แบบไทล์ GMEM</string>
+    <string name="lab_7386f349">ข้อมูลสำรองการอัปเดตเลเยอร์</string>
     <string name="lab_7393eea4">โหมดปลอดภัย OpenGL</string>
     <string name="lab_7398c748">สีเน้นของคุณเอง · กด X เพื่อเลือก</string>
     <string name="lab_73a11f48">คอนเทนเนอร์ การตั้งค่า และ prefix ในไฟล์เดียว (การตั้งค่า Classic)</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">การตั้งค่าต้นฉบับ</string>
     <string name="lab_9dd27e20">เปิด \"ปิดใช้ข้อจำกัดโปรเซสลูก\" ในตัวเลือกสำหรับนักพัฒนาก่อนเปิดครั้งแรก</string>
     <string name="lab_9e37ebbb">ลบ \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: กลับไปเป็น %2$s</string>
     <string name="lab_9e5d1d40">ค้นหาใน Steam ตามชื่อ</string>
     <string name="lab_9e74778b">คัดลอก \"%1$s\" ไปไดรฟ์ C</string>
     <string name="lab_9e7ac4ad">ตัวแปรการซิงค์</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">คืนค่าอัตโนมัติเมื่อออก / ไปเบื้องหลัง / ขัดข้อง — เปิดเสมอ ปิดไม่ได้</string>
     <string name="lab_eea14245">ล็อก GPU ไว้ที่ระดับพลังงานสูงสุด บน Adreno จะใช้คุณสมบัติ KGSL turbo ของแอป (ไม่ต้องรูท) GPU อื่นใช้การล็อกผ่าน sysfs แบบรูท</string>
+    <string name="lab_eeacd763">จะย้อน %1$s กลับไปเป็น %2$s ด้วยข้อมูลสำรองนี้ไม่ได้อีก</string>
     <string name="lab_eeda5e88">เปิด %1$s ครั้ง</string>
     <string name="lab_eee0fc1f">เมนู Steam ที่มุมซ้ายบน และ Quick Access Menu ที่มุมขวาบน</string>
     <string name="lab_ef041fbb">เอนจิน</string>

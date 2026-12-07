@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Stratul selectat nu include winewayland și Turnip-ul său pentru Wayland.</string>
     <string name="lab_59d30ee0">Foldere, bănci de sunete, backupuri, motoare de descărcare și salvări în cloud.</string>
+    <string name="lab_59da758f">Șterge acest backup</string>
     <string name="lab_59db09f5">Jurnal live</string>
     <string name="lab_59f53f56">Metodă</string>
     <string name="lab_5a190e81">Fișier de configurare personalizat</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">acum %1$s zile</string>
     <string name="lab_72f26990">Instalat în compatibilitytools.d</string>
     <string name="lab_7341f15d">Randare pe dale GMEM</string>
+    <string name="lab_7386f349">Backup de actualizare a stratului</string>
     <string name="lab_7393eea4">Mod sigur OpenGL</string>
     <string name="lab_7398c748">Culoare de accent proprie · X pentru a o alege</string>
     <string name="lab_73a11f48">Containere, setări și prefix într-un singur fișier (setările Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Configurații standard</string>
     <string name="lab_9dd27e20">Activează „Dezactivează restricțiile pentru procesele copil” în Opțiuni dezvoltator înainte de prima lansare.</string>
     <string name="lab_9e37ebbb">Elimini „%1$s”?</string>
+    <string name="lab_9e4394f9">%1$s: înapoi la %2$s</string>
     <string name="lab_9e5d1d40">Caută pe Steam după nume</string>
     <string name="lab_9e74778b">Copiază „%1$s” pe unitatea C</string>
     <string name="lab_9e7ac4ad">Variabile de sincronizare</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Guvernator CPU: performance</string>
     <string name="lab_eea110e2">Revenire automată la ieșire / fundal / blocare — mereu activă, nu poate fi dezactivată.</string>
     <string name="lab_eea14245">Fixează GPU-ul la cel mai înalt nivel de putere. Pe Adreno folosește proprietatea turbo KGSL deținută de aplicație (fără root); alte GPU-uri folosesc fixarea sysfs cu root.</string>
+    <string name="lab_eeacd763">%1$s nu mai poate fi readus la %2$s cu acest backup.</string>
     <string name="lab_eeda5e88">%1$s lansări</string>
     <string name="lab_eee0fc1f">Meniul Steam în colțul din stânga sus, Meniul de acces rapid în dreapta sus.</string>
     <string name="lab_ef041fbb">Motor</string>

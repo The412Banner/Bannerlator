@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. A camada selecionada não inclui o winewayland e o seu Turnip para Wayland.</string>
     <string name="lab_59d30ee0">Pastas, bancos de sons, backups, motores de download e salvamentos na nuvem.</string>
+    <string name="lab_59da758f">Excluir este backup</string>
     <string name="lab_59db09f5">Log ao vivo</string>
     <string name="lab_59f53f56">Método</string>
     <string name="lab_5a190e81">Arquivo de configuração personalizado</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">há %1$s dias</string>
     <string name="lab_72f26990">Instalado em compatibilitytools.d</string>
     <string name="lab_7341f15d">Renderização em tiles GMEM</string>
+    <string name="lab_7386f349">Backup da atualização de camada</string>
     <string name="lab_7393eea4">Modo seguro do OpenGL</string>
     <string name="lab_7398c748">Sua própria cor de destaque · X para escolher</string>
     <string name="lab_73a11f48">Contêineres, configurações e prefixo em um só arquivo (Configurações do Classic).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Configurações originais</string>
     <string name="lab_9dd27e20">Ative \"Desativar restrições de processos filhos\" nas Opções do desenvolvedor antes da primeira inicialização.</string>
     <string name="lab_9e37ebbb">Remover \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: voltar para %2$s</string>
     <string name="lab_9e5d1d40">Buscar na Steam pelo nome</string>
     <string name="lab_9e74778b">Copiar \"%1$s\" para a Unidade C</string>
     <string name="lab_9e7ac4ad">Variáveis de sincronização</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">Governador da CPU: performance</string>
     <string name="lab_eea110e2">Reversão automática ao sair / em segundo plano / em falha — sempre ativada, não pode ser desativada.</string>
     <string name="lab_eea14245">Fixa a GPU no nível de energia máximo. No Adreno, isso usa a propriedade KGSL turbo do app (sem root); outras GPUs usam a fixação sysfs com root.</string>
+    <string name="lab_eeacd763">%1$s não poderá mais ser revertido para %2$s com este backup.</string>
     <string name="lab_eeda5e88">%1$s inicializações</string>
     <string name="lab_eee0fc1f">O menu da Steam no canto superior esquerdo e o Menu de Acesso Rápido dela no canto superior direito.</string>
     <string name="lab_ef041fbb">Mecanismo</string>

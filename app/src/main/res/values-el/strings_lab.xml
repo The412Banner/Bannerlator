@@ -1254,6 +1254,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Το επιλεγμένο επίπεδο δεν περιλαμβάνει το winewayland και το Turnip του για Wayland.</string>
     <string name="lab_59d30ee0">Φάκελοι, τράπεζες ήχων, αντίγραφα ασφαλείας, μηχανές λήψης και αποθηκεύσεις στο cloud.</string>
+    <string name="lab_59da758f">Διαγραφή αυτού του αντιγράφου ασφαλείας</string>
     <string name="lab_59db09f5">Ζωντανό αρχείο καταγραφής</string>
     <string name="lab_59f53f56">Μέθοδος</string>
     <string name="lab_5a190e81">Προσαρμοσμένο αρχείο ρυθμίσεων</string>
@@ -1628,6 +1629,7 @@
     <string name="lab_72ca24e4">πριν από %1$s ημέρες</string>
     <string name="lab_72f26990">Εγκατεστημένο στο compatibilitytools.d</string>
     <string name="lab_7341f15d">Απόδοση σε πλακίδια GMEM</string>
+    <string name="lab_7386f349">Αντίγραφο ασφαλείας ενημέρωσης επιπέδου</string>
     <string name="lab_7393eea4">Ασφαλής λειτουργία OpenGL</string>
     <string name="lab_7398c748">Δικό σας χρώμα έμφασης · X για επιλογή</string>
     <string name="lab_73a11f48">Κοντέινερ, ρυθμίσεις και prefix σε ένα αρχείο (κλασικές Ρυθμίσεις).</string>
@@ -2232,6 +2234,7 @@
     <string name="lab_9dc1a059">Βασικές ρυθμίσεις</string>
     <string name="lab_9dd27e20">Ενεργοποιήστε το «Disable child process restrictions» στις Επιλογές προγραμματιστή πριν από την πρώτη εκκίνηση.</string>
     <string name="lab_9e37ebbb">Αφαίρεση του «%1$s»;</string>
+    <string name="lab_9e4394f9">%1$s: επιστροφή στο %2$s</string>
     <string name="lab_9e5d1d40">Αναζήτηση στο Steam με όνομα</string>
     <string name="lab_9e74778b">Αντιγραφή του «%1$s» στη μονάδα C</string>
     <string name="lab_9e7ac4ad">Μεταβλητές συγχρονισμού</string>
@@ -3369,6 +3372,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Αυτόματη επαναφορά στην έξοδο / στο παρασκήνιο / σε κατάρρευση — πάντα ενεργή, δεν απενεργοποιείται.</string>
     <string name="lab_eea14245">Κλειδώνει τη GPU στο ανώτατο επίπεδο ισχύος. Σε Adreno χρησιμοποιεί την ιδιότητα KGSL turbo της εφαρμογής (χωρίς root)· οι άλλες GPU χρησιμοποιούν το κλείδωμα sysfs με root.</string>
+    <string name="lab_eeacd763">Το %1$s δεν θα μπορεί πλέον να επανέλθει στο %2$s με αυτό το αντίγραφο ασφαλείας.</string>
     <string name="lab_eeda5e88">%1$s εκκινήσεις</string>
     <string name="lab_eee0fc1f">Το μενού του Steam στην πάνω αριστερή γωνία, το μενού Γρήγορης πρόσβασης στην πάνω δεξιά.</string>
     <string name="lab_ef041fbb">Μηχανή</string>

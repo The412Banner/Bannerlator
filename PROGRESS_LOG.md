@@ -7,6 +7,7 @@
 - Also: proton-wine Wine-side fix (bcrypt zero IV, 667f31eb on proton_11.14.1-DroidDeck; other Wine 11 parents prepared) = fix A. User decision 2026-12-07: both fixes.
 - Device test (Pocket FIT, pubg build of run 47924770269 = 8f873cb5, installed 16:49 EST, user OK): after one app start the imagefs libgnutls.so went 56377c88 -> 22817f98 (stamp written, temp dir gone, owner 10225 mode 771, app label). bcrypt-test.exe (the game's calls) on the UNFIXED v19 Wine layer: encrypt matches the zero-IV reference, decrypt of 1200 bytes OK, plaintext matches, no crash, 0 nettle lines / FATAL. Before (16:22, same app, old library): decrypt aborted with the nettle assertion. Not tested: the game itself, other GnuTLS users (TLS in launchers).
 - Merged 2026-12-07 ~17:0x EST (user: "merge apk fix to main"): fix/gnutls-accel rebased on main 7568f671 (log-only conflict) and main fast-forwarded to it. Backup refs/backup/20261207/main-before-gnutls-accel = 7568f671. Code == the device-tested build 8f873cb5 (diff without PROGRESS_LOG empty). Not yet tested with the game itself (Aizen has the test build).
+- Main CI after the merge: run 47929878717 GREEN (standard / pubg / antutu / ludashi), headSha 64d7c350 asserted.
 - Open: Aizen game test; DroidDeck-Bionic pack (copies the imagefs GnuTLS) = follow-up; release = user word.
 
 ## 2026-12-07 — MERGED feat/layer-update-remove-old into main (fast-forward)

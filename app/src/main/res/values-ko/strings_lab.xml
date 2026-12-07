@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">내 파일</string>
     <string name="lab_a59e2986">Xalia 끔 (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">클라이언트를 Steam Deck에서처럼 동작하게 하고 빠른 액세스 메뉴를 추가합니다. 게임이 컨트롤러 입력을 받지 못하게 됩니다.</string>
+    <string name="lab_a5bf7fe0">%1$s(으)로 업데이트하고 %2$s 제거</string>
     <string name="lab_a5c40805">패드</string>
     <string name="lab_a5d209ff">카탈로그 %1$s</string>
     <string name="lab_a5d4b1b1">게임 실행 중</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">설치할 항목 선택</string>
     <string name="lab_b2171e85">스케일링 필터</string>
     <string name="lab_b2181670">바인딩 %1$s개</string>
+    <string name="lab_b21f69d7">%1$s이(가) %2$s에서 %3$s(으)로 이동한 뒤 %4$s 레이어가 삭제됩니다(약 %5$s 확보).</string>
     <string name="lab_b244c6c5">%1$s · 먼저 게임을 다운로드하세요</string>
     <string name="lab_b25fbff1">Turnip sysmem 렌더링</string>
     <string name="lab_b271357b">모든 새 %1$s 컨테이너가 이것으로 시작합니다.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">트리거 L·R</string>
     <string name="lab_ec1e0733">x86-64 기본값</string>
+    <string name="lab_ec1e68d1">다른 컨테이너가 아직 사용 중이므로 %1$s은(는) 설치된 상태로 유지됩니다.</string>
     <string name="lab_ec20e5b5">구성 %1$s개 공유함</string>
     <string name="lab_ec6a7b74">오디오 초기화</string>
     <string name="lab_ec6c1bfd">Wine 게임용 마우스와 키보드, 디스플레이 서버 내부 설정 및 실험적 스위치.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">이 기기에 보관</string>
     <string name="lab_f1cb7e99">레이아웃 없음 선택, 시간 제한, 햅틱, 불투명도</string>
     <string name="lab_f1d9afad">저장하지 않고 나갈까요?</string>
+    <string name="lab_f1de581c">이후에는 되돌릴 수 없습니다. 이 컨테이너와 이전에 %1$s에서 업데이트된 모든 컨테이너는 더 이상 되돌아갈 수 없습니다. 나중에 %1$s을(를) 다시 설치하면 레이어는 돌아오지만 되돌리기 기능은 돌아오지 않습니다.</string>
     <string name="lab_f1e67473">가져와서 병합하는 중…</string>
     <string name="lab_f1e70842">압축 풀기</string>
     <string name="lab_f226e62c">%1$s개 켜짐</string>

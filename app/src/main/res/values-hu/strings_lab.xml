@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Saját fájl</string>
     <string name="lab_a59e2986">Xalia ki (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">A kliens úgy működik, mint egy Steam Decken, a Gyors elérés menüvel. A játékok nem kapják meg a kontrollert.</string>
+    <string name="lab_a5bf7fe0">Frissítés erre: %1$s, és a(z) %2$s eltávolítása</string>
     <string name="lab_a5c40805">Kontroller</string>
     <string name="lab_a5d209ff">katalógus: %1$s</string>
     <string name="lab_a5d4b1b1">egy játék fut rajta</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Válaszd ki, mit telepítesz</string>
     <string name="lab_b2171e85">Méretezési szűrő</string>
     <string name="lab_b2181670">Kiosztások: %1$s</string>
+    <string name="lab_b21f69d7">%1$s átkerül innen: %2$s, ide: %3$s, majd a %4$s réteg törlődik (~%5$s szabadul fel).</string>
     <string name="lab_b244c6c5">%1$s · előbb töltsd le a játékot</string>
     <string name="lab_b25fbff1">Turnip sysmem renderelés</string>
     <string name="lab_b271357b">Minden új %1$s konténer ezzel indul.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Ravaszok L·R</string>
     <string name="lab_ec1e0733">x86-64 alapértékek</string>
+    <string name="lab_ec1e68d1">A %1$s telepítve marad, mert más konténerek még használják.</string>
     <string name="lab_ec20e5b5">%1$s konfiguráció megosztva</string>
     <string name="lab_ec6a7b74">Hang visszaállítása</string>
     <string name="lab_ec6c1bfd">Egér és billentyűzet Wine-játékokhoz, a megjelenítőszerver belső beállításai és kísérleti kapcsolók.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Megtartás ezen az eszközön</string>
     <string name="lab_f1cb7e99">Az „elrendezés nélkül” választás, időkorlát, haptika és átlátszatlanság</string>
     <string name="lab_f1d9afad">Kilépsz mentés nélkül?</string>
+    <string name="lab_f1de581c">Utána nem tudsz visszaállni: ez a konténer és minden konténer, amelyet korábban a(z) %1$s rétegről frissítettek, már nem térhet vissza hozzá. Ha később újratelepíted a(z) %1$s réteget, a réteg visszakerül, a visszaállítás lehetősége nem.</string>
     <string name="lab_f1e67473">Lekérés és egyesítés…</string>
     <string name="lab_f1e70842">Kibontás</string>
     <string name="lab_f226e62c">%1$s bekapcsolva</string>

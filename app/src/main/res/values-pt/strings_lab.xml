@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Seu arquivo</string>
     <string name="lab_a59e2986">Xalia desligado (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Faz o cliente se comportar como em um Steam Deck, com o Menu de Acesso Rápido. Os jogos deixam de receber o controle.</string>
+    <string name="lab_a5bf7fe0">Atualizar para %1$s e remover %2$s</string>
     <string name="lab_a5c40805">Controle</string>
     <string name="lab_a5d209ff">catálogo %1$s</string>
     <string name="lab_a5d4b1b1">há um jogo rodando nele</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Escolha o que instalar</string>
     <string name="lab_b2171e85">Filtro de escala</string>
     <string name="lab_b2181670">%1$s mapeamentos</string>
+    <string name="lab_b21f69d7">%1$s passa de %2$s para %3$s e, em seguida, a camada %4$s é excluída (libera ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · baixe o jogo primeiro</string>
     <string name="lab_b25fbff1">Renderização sysmem do Turnip</string>
     <string name="lab_b271357b">Todo novo contêiner %1$s começa com ele.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Gatilhos L·R</string>
     <string name="lab_ec1e0733">Padrões do x86-64</string>
+    <string name="lab_ec1e68d1">%1$s continua instalada porque outros contêineres ainda a usam.</string>
     <string name="lab_ec20e5b5">%1$s configurações compartilhadas</string>
     <string name="lab_ec6a7b74">Redefinir áudio</string>
     <string name="lab_ec6c1bfd">Mouse e teclado para jogos Wine, detalhes internos do servidor de exibição e opções experimentais.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Manter neste dispositivo</string>
     <string name="lab_f1cb7e99">Escolher nenhum layout, tempo limite, resposta tátil e opacidade</string>
     <string name="lab_f1d9afad">Sair sem salvar?</string>
+    <string name="lab_f1de581c">Depois não será possível reverter: este contêiner, e qualquer contêiner atualizado antes a partir de %1$s, não poderá mais voltar para ela. Reinstalar %1$s depois traz a camada de volta, não a reversão.</string>
     <string name="lab_f1e67473">Obtendo e mesclando…</string>
     <string name="lab_f1e70842">Extrair</string>
     <string name="lab_f226e62c">%1$s ativados</string>

@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">ไฟล์ของคุณ</string>
     <string name="lab_a59e2986">ปิด Xalia (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">ทำให้ไคลเอนต์ทำงานเหมือนบน Steam Deck พร้อม Quick Access Menu เกมจะไม่ได้รับคอนโทรลเลอร์อีก</string>
+    <string name="lab_a5bf7fe0">อัปเดตเป็น %1$s และลบ %2$s</string>
     <string name="lab_a5c40805">จอย</string>
     <string name="lab_a5d209ff">แค็ตตาล็อก %1$s</string>
     <string name="lab_a5d4b1b1">มีเกมกำลังทำงานอยู่</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">เลือกสิ่งที่จะติดตั้ง</string>
     <string name="lab_b2171e85">ตัวกรองการปรับขนาด</string>
     <string name="lab_b2181670">กำหนดปุ่ม %1$s รายการ</string>
+    <string name="lab_b21f69d7">%1$s ย้ายจาก %2$s ไป %3$s แล้วเลเยอร์ %4$s จะถูกลบ (เพิ่มพื้นที่ว่าง ~%5$s)</string>
     <string name="lab_b244c6c5">%1$s · ดาวน์โหลดเกมก่อน</string>
     <string name="lab_b25fbff1">การเรนเดอร์ sysmem ของ Turnip</string>
     <string name="lab_b271357b">คอนเทนเนอร์ %1$s ใหม่ทุกตัวจะเริ่มด้วยค่านี้</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">ทริกเกอร์ L·R</string>
     <string name="lab_ec1e0733">ค่าเริ่มต้น x86-64</string>
+    <string name="lab_ec1e68d1">%1$s ยังคงติดตั้งอยู่เพราะคอนเทนเนอร์อื่นยังใช้งานอยู่</string>
     <string name="lab_ec20e5b5">แชร์การตั้งค่าแล้ว %1$s รายการ</string>
     <string name="lab_ec6a7b74">รีเซ็ตเสียง</string>
     <string name="lab_ec6c1bfd">เมาส์และคีย์บอร์ดสำหรับเกม Wine ส่วนภายในของเซิร์ฟเวอร์แสดงผล และสวิตช์ทดลอง</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">เก็บไว้บนอุปกรณ์นี้</string>
     <string name="lab_f1cb7e99">การไม่เลือกเค้าโครง ระยะหมดเวลา การสั่นตอบสนอง และความโปร่งใส</string>
     <string name="lab_f1d9afad">ออกโดยไม่บันทึกไหม</string>
+    <string name="lab_f1de581c">หลังจากนั้นจะย้อนกลับไม่ได้: คอนเทนเนอร์นี้และคอนเทนเนอร์ใดก็ตามที่เคยอัปเดตจาก %1$s จะกลับไปใช้ไม่ได้อีก การติดตั้ง %1$s ใหม่ภายหลังจะได้เลเยอร์คืน แต่ไม่ได้ความสามารถในการย้อนกลับคืน</string>
     <string name="lab_f1e67473">กำลังดึงและรวม…</string>
     <string name="lab_f1e70842">แตกไฟล์</string>
     <string name="lab_f226e62c">เปิดอยู่ %1$s</string>

@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">你的文件</string>
     <string name="lab_a59e2986">关闭 Xalia（PROTON_USE_XALIA=0）</string>
     <string name="lab_a5a1eccc">让客户端表现得像在 Steam Deck 上一样，并带有快速访问菜单。游戏将不再接收手柄输入。</string>
+    <string name="lab_a5bf7fe0">更新到 %1$s 并移除 %2$s</string>
     <string name="lab_a5c40805">手柄</string>
     <string name="lab_a5d209ff">目录 %1$s</string>
     <string name="lab_a5d4b1b1">有游戏正在使用</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">选择要安装的内容</string>
     <string name="lab_b2171e85">缩放滤镜</string>
     <string name="lab_b2181670">%1$s 个绑定</string>
+    <string name="lab_b21f69d7">%1$s 将从 %2$s 移到 %3$s，然后删除 %4$s 层（释放约 %5$s）。</string>
     <string name="lab_b244c6c5">%1$s · 请先下载游戏</string>
     <string name="lab_b25fbff1">Turnip sysmem 渲染</string>
     <string name="lab_b271357b">每个新的 %1$s 容器都会以此开始。</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">扳机 L·R</string>
     <string name="lab_ec1e0733">x86-64 默认值</string>
+    <string name="lab_ec1e68d1">由于其他容器仍在使用，%1$s 会保持安装。</string>
     <string name="lab_ec20e5b5">已分享 %1$s 个配置</string>
     <string name="lab_ec6a7b74">重置音频</string>
     <string name="lab_ec6c1bfd">Wine 游戏的鼠标和键盘、显示服务器内部设置和实验性开关。</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">保留在此设备上</string>
     <string name="lab_f1cb7e99">选择“无布局”、超时、触感反馈和不透明度</string>
     <string name="lab_f1d9afad">不保存就离开？</string>
+    <string name="lab_f1de581c">之后将无法回退：此容器，以及之前从 %1$s 更新的任何容器，都无法再回到它。之后重新安装 %1$s 只会恢复该层，不会恢复回退功能。</string>
     <string name="lab_f1e67473">正在获取并合并…</string>
     <string name="lab_f1e70842">解压</string>
     <string name="lab_f226e62c">%1$s 个已开启</string>

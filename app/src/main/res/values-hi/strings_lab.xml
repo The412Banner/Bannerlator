@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">आपकी फ़ाइल</string>
     <string name="lab_a59e2986">Xalia बंद (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">क्लाइंट को Steam Deck जैसा चलाता है, क्विक एक्सेस मेन्यू के साथ। गेम को कंट्रोलर मिलना बंद हो जाता है।</string>
+    <string name="lab_a5bf7fe0">%1$s पर अपडेट करें और %2$s हटाएं</string>
     <string name="lab_a5c40805">पैड</string>
     <string name="lab_a5d209ff">कैटलॉग %1$s</string>
     <string name="lab_a5d4b1b1">इस पर एक गेम चल रहा है</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">चुनें कि क्या इंस्टॉल करना है</string>
     <string name="lab_b2171e85">स्केलिंग फ़िल्टर</string>
     <string name="lab_b2181670">%1$s बाइंडिंग</string>
+    <string name="lab_b21f69d7">%1$s, %2$s से %3$s पर जाता है, फिर %4$s लेयर हटा दी जाती है (~%5$s खाली होता है)।</string>
     <string name="lab_b244c6c5">%1$s · पहले गेम डाउनलोड करें</string>
     <string name="lab_b25fbff1">Turnip sysmem रेंडरिंग</string>
     <string name="lab_b271357b">हर नया %1$s कंटेनर इसी से शुरू होता है।</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">ट्रिगर L·R</string>
     <string name="lab_ec1e0733">x86-64 डिफ़ॉल्ट</string>
+    <string name="lab_ec1e68d1">%1$s इंस्टॉल रहती है क्योंकि दूसरे कंटेनर अभी भी इसका इस्तेमाल करते हैं।</string>
     <string name="lab_ec20e5b5">%1$s कॉन्फ़िग शेयर किए</string>
     <string name="lab_ec6a7b74">ऑडियो रीसेट करें</string>
     <string name="lab_ec6c1bfd">Wine गेम के लिए माउस और कीबोर्ड, डिस्प्ले सर्वर की अंदरूनी सेटिंग और प्रायोगिक स्विच।</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">इस डिवाइस पर रखें</string>
     <string name="lab_f1cb7e99">कोई लेआउट न चुनना, टाइमआउट, हैप्टिक्स और ओपैसिटी</string>
     <string name="lab_f1d9afad">सेव किए बिना निकलें?</string>
+    <string name="lab_f1de581c">इसके बाद आप वापस नहीं जा सकते: यह कंटेनर, और पहले %1$s से अपडेट हुआ कोई भी कंटेनर, अब उस पर वापस नहीं जा सकता। बाद में %1$s दोबारा इंस्टॉल करने से लेयर वापस आती है, वापस जाने का विकल्प नहीं।</string>
     <string name="lab_f1e67473">लाया और मर्ज किया जा रहा है…</string>
     <string name="lab_f1e70842">एक्सट्रैक्ट करें</string>
     <string name="lab_f226e62c">%1$s चालू</string>

@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">ملفك</string>
     <string name="lab_a59e2986">إيقاف Xalia (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">يجعل العميل يتصرف كما على Steam Deck، مع قائمة الوصول السريع. تتوقف الألعاب عن تلقي وحدة التحكم.</string>
+    <string name="lab_a5bf7fe0">التحديث إلى %1$s وإزالة %2$s</string>
     <string name="lab_a5c40805">يد التحكم</string>
     <string name="lab_a5d209ff">الكتالوج %1$s</string>
     <string name="lab_a5d4b1b1">تعمل عليه لعبة</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">اختيار ما يُثبَّت</string>
     <string name="lab_b2171e85">مرشِّح التكبير</string>
     <string name="lab_b2181670">التعيينات: %1$s</string>
+    <string name="lab_b21f69d7">ينتقل %1$s من %2$s إلى %3$s، ثم تُحذف الطبقة %4$s (يحرّر ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · نزّل اللعبة أولًا</string>
     <string name="lab_b25fbff1">العرض عبر sysmem في Turnip</string>
     <string name="lab_b271357b">تبدأ كل حاوية %1$s جديدة بهذا.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">الزنادان L·R</string>
     <string name="lab_ec1e0733">افتراضيات x86-64</string>
+    <string name="lab_ec1e68d1">تبقى %1$s مثبّتة لأن حاويات أخرى لا تزال تستخدمها.</string>
     <string name="lab_ec20e5b5">تمت مشاركة الإعدادات: %1$s</string>
     <string name="lab_ec6a7b74">إعادة ضبط الصوت</string>
     <string name="lab_ec6c1bfd">الفأرة ولوحة المفاتيح لألعاب Wine، والتفاصيل الداخلية لخادم العرض، والخيارات التجريبية.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">الاحتفاظ على هذا الجهاز</string>
     <string name="lab_f1cb7e99">اختيار «بلا تخطيط»، والمهلة، والاستجابة اللمسية، والعتامة</string>
     <string name="lab_f1d9afad">المغادرة دون حفظ؟</string>
+    <string name="lab_f1de581c">لا يمكنك التراجع بعد ذلك: هذه الحاوية، وأي حاوية سبق تحديثها من %1$s، لن تستطيع العودة إليها. إعادة تثبيت %1$s لاحقًا تعيد الطبقة، لكن لا تعيد إمكانية التراجع.</string>
     <string name="lab_f1e67473">جارٍ الجلب والدمج…</string>
     <string name="lab_f1e70842">استخراج</string>
     <string name="lab_f226e62c">%1$s مفعّل</string>

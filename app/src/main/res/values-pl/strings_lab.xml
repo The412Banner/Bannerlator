@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Twój plik</string>
     <string name="lab_a59e2986">Xalia wył. (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Klient działa jak na Steam Decku, z menu Szybkiego dostępu. Gry przestają otrzymywać kontroler.</string>
+    <string name="lab_a5bf7fe0">Zaktualizuj do %1$s i usuń %2$s</string>
     <string name="lab_a5c40805">Pad</string>
     <string name="lab_a5d209ff">katalog %1$s</string>
     <string name="lab_a5d4b1b1">działa na nim gra</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Wybierz, co zainstalować</string>
     <string name="lab_b2171e85">Filtr skalowania</string>
     <string name="lab_b2181670">Przypisania: %1$s</string>
+    <string name="lab_b21f69d7">%1$s przechodzi z %2$s na %3$s, a potem warstwa %4$s zostaje usunięta (zwalnia ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · najpierw pobierz grę</string>
     <string name="lab_b25fbff1">Renderowanie sysmem w Turnip</string>
     <string name="lab_b271357b">Każdy nowy kontener %1$s zaczyna z tym.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Spusty L·R</string>
     <string name="lab_ec1e0733">Domyślne x86-64</string>
+    <string name="lab_ec1e68d1">%1$s pozostaje zainstalowana, bo inne kontenery nadal jej używają.</string>
     <string name="lab_ec20e5b5">Udostępnione konfiguracje: %1$s</string>
     <string name="lab_ec6a7b74">Resetuj dźwięk</string>
     <string name="lab_ec6c1bfd">Mysz i klawiatura dla gier Wine, wnętrze serwera wyświetlania i przełączniki eksperymentalne.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Zachowaj na tym urządzeniu</string>
     <string name="lab_f1cb7e99">Wybór „brak układu”, limit czasu, haptyka i przezroczystość</string>
     <string name="lab_f1d9afad">Wyjść bez zapisywania?</string>
+    <string name="lab_f1de581c">Potem nie da się cofnąć: ten kontener i każdy kontener zaktualizowany wcześniej z %1$s nie będą mogły do niej wrócić. Ponowna instalacja %1$s później przywraca warstwę, ale nie możliwość cofnięcia.</string>
     <string name="lab_f1e67473">Pobieranie i scalanie…</string>
     <string name="lab_f1e70842">Wypakuj</string>
     <string name="lab_f226e62c">Włączone: %1$s</string>

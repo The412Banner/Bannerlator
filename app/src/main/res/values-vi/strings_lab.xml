@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Tệp của bạn</string>
     <string name="lab_a59e2986">Tắt Xalia (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Làm client hoạt động như trên Steam Deck, có Menu truy cập nhanh. Game không còn nhận tay cầm.</string>
+    <string name="lab_a5bf7fe0">Cập nhật lên %1$s và gỡ %2$s</string>
     <string name="lab_a5c40805">Tay cầm</string>
     <string name="lab_a5d209ff">danh mục %1$s</string>
     <string name="lab_a5d4b1b1">đang có game chạy</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Chọn nội dung cần cài</string>
     <string name="lab_b2171e85">Bộ lọc chia tỷ lệ</string>
     <string name="lab_b2181670">%1$s gán phím</string>
+    <string name="lab_b21f69d7">%1$s chuyển từ %2$s sang %3$s, sau đó lớp %4$s bị xóa (giải phóng ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · hãy tải game trước</string>
     <string name="lab_b25fbff1">Kết xuất sysmem của Turnip</string>
     <string name="lab_b271357b">Mọi container %1$s mới đều bắt đầu với nó.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Cò L·R</string>
     <string name="lab_ec1e0733">Mặc định x86-64</string>
+    <string name="lab_ec1e68d1">%1$s vẫn được giữ cài vì các container khác vẫn đang dùng.</string>
     <string name="lab_ec20e5b5">Đã chia sẻ %1$s cấu hình</string>
     <string name="lab_ec6a7b74">Đặt lại âm thanh</string>
     <string name="lab_ec6c1bfd">Chuột và bàn phím cho game Wine, thông số nội bộ của máy chủ hiển thị và các công tắc thử nghiệm.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Giữ trên thiết bị này</string>
     <string name="lab_f1cb7e99">Chọn không bố cục, thời gian chờ, phản hồi rung và độ mờ</string>
     <string name="lab_f1d9afad">Thoát mà không lưu?</string>
+    <string name="lab_f1de581c">Sau đó bạn không thể hoàn nguyên: container này, và mọi container từng được cập nhật từ %1$s trước đây, không thể quay lại nữa. Cài lại %1$s sau này sẽ đưa lớp trở lại, nhưng không đưa lại khả năng hoàn nguyên.</string>
     <string name="lab_f1e67473">Đang lấy và hợp nhất…</string>
     <string name="lab_f1e70842">Giải nén</string>
     <string name="lab_f226e62c">%1$s đang bật</string>

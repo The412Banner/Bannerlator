@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Ваш файл</string>
     <string name="lab_a59e2986">Xalia вимк. (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Клієнт поводиться як на Steam Deck, з меню швидкого доступу. Ігри перестають отримувати контролер.</string>
+    <string name="lab_a5bf7fe0">Оновити до %1$s і видалити %2$s</string>
     <string name="lab_a5c40805">Геймпад</string>
     <string name="lab_a5d209ff">каталог %1$s</string>
     <string name="lab_a5d4b1b1">на ньому запущено гру</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Виберіть, що встановити</string>
     <string name="lab_b2171e85">Фільтр масштабування</string>
     <string name="lab_b2181670">Прив’язок: %1$s</string>
+    <string name="lab_b21f69d7">%1$s переходить з %2$s на %3$s, потім шар %4$s видаляється (звільняє ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · спершу завантажте гру</string>
     <string name="lab_b25fbff1">Рендеринг Turnip у sysmem</string>
     <string name="lab_b271357b">З ним створюється кожен новий контейнер %1$s.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Тригери L·R</string>
     <string name="lab_ec1e0733">Стандартні налаштування x86-64</string>
+    <string name="lab_ec1e68d1">%1$s залишається встановленим, бо його ще використовують інші контейнери.</string>
     <string name="lab_ec20e5b5">Опубліковано конфігурацій: %1$s</string>
     <string name="lab_ec6a7b74">Скинути звук</string>
     <string name="lab_ec6c1bfd">Миша й клавіатура для ігор Wine, внутрішні налаштування дисплейного сервера й експериментальні перемикачі.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Залишити на цьому пристрої</string>
     <string name="lab_f1cb7e99">Вибір «без розкладки», тайм-аут, вібровідгук і непрозорість</string>
     <string name="lab_f1d9afad">Вийти без збереження?</string>
+    <string name="lab_f1de581c">Потім повернутися не вийде: цей контейнер і будь-який контейнер, раніше оновлений з %1$s, більше не зможуть до нього повернутися. Повторне встановлення %1$s поверне шар, але не можливість повернення.</string>
     <string name="lab_f1e67473">Отримання й об’єднання…</string>
     <string name="lab_f1e70842">Видобути</string>
     <string name="lab_f226e62c">Увімк.: %1$s</string>

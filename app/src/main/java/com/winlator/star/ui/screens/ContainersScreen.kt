@@ -134,6 +134,8 @@ fun ContainersScreen(
     val layerDownload by vm.layerDownload.collectAsState()
     val layerSnapshots by vm.layerSnapshots.collectAsState()
     val layerCurrentMissing by vm.layerCurrentMissing.collectAsState()
+    val layerRemovableOld by vm.layerRemovableOld.collectAsState()
+    val layerOldShared by vm.layerOldShared.collectAsState()
     val layerBusy by vm.layerBusy.collectAsState()
     val context = LocalContext.current
     val activity = context as Activity
@@ -264,6 +266,8 @@ fun ContainersScreen(
                                 container, target,
                                 revertable = container.id !in layerCurrentMissing,
                                 remote = layerUpdateRemote[container.id]?.takeIf { it.entryName == target },
+                                removableOldSize = layerRemovableOld[container.id],
+                                oldShared = container.id in layerOldShared,
                             )
                         },
                         onRevertLayer = { snapshot -> confirmDialog = ConfirmAction.RevertLayer(container, snapshot) },
@@ -410,18 +414,60 @@ fun ContainersScreen(
                                 else
                                     "The $oldLabel layer is no longer installed on this device, so this update cannot be " +
                                         "reverted afterwards (a registry backup is still taken). ") +
+                                "Make sure nothing is running in this container." +
+                                (if (action.removableOldSize != null)
+                                    "\n\n\"Update & remove $oldLabel\" also deletes the $oldLabel layer after the update " +
+                                        "(frees ~${ContainerLayerUpdater.formatSize(action.removableOldSize)}). That one cannot be reverted."
+                                else if (action.oldShared)
+                                    "\n\nThe $oldLabel layer stays installed because other containers still use it."
+                                else "")
+                        )
+                    },
+                    confirmButton = {
+                        Row {
+                            if (action.removableOldSize != null) {
+                                TextButton(onClick = {
+                                    confirmDialog = ConfirmAction.UpdateLayerRemoveOld(action, action.removableOldSize)
+                                }) { Text("Update & remove $oldLabel") }
+                            }
+                            TextButton(onClick = {
+                                confirmDialog = null
+                                if (remote != null) vm.downloadAndUpdateLayer(action.container, remote)
+                                else vm.updateLayer(action.container, action.target)
+                            }) { Text(if (remote != null) "Download & update" else "Update") }
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { confirmDialog = null }) { Text("Cancel") }
+                    },
+                )
+            }
+            is ConfirmAction.UpdateLayerRemoveOld -> {
+                val up = action.update
+                val newLabel = ContainerLayerUpdater.layerLabel(up.target, up.container.wineVersion)
+                val oldLabel = ContainerLayerUpdater.layerLabel(up.container.wineVersion, up.target)
+                OutlinedAlertDialog(
+                    onDismissRequest = { confirmDialog = null },
+                    title = { Text("Update and delete $oldLabel?") },
+                    text = {
+                        Text(
+                            "\"${up.container.name}\" is updated to $newLabel, then the $oldLabel layer " +
+                                "(${up.container.wineVersion}) is deleted. This frees ~${ContainerLayerUpdater.formatSize(action.oldSize)}.\n\n" +
+                                "You can't revert afterwards: this container, and any container that was updated from " +
+                                "$oldLabel before, can no longer go back to it. Reinstalling $oldLabel later brings the " +
+                                "layer back, not the revert.\n\n" +
                                 "Make sure nothing is running in this container."
                         )
                     },
                     confirmButton = {
                         TextButton(onClick = {
                             confirmDialog = null
-                            if (remote != null) vm.downloadAndUpdateLayer(action.container, remote)
-                            else vm.updateLayer(action.container, action.target)
-                        }) { Text(if (remote != null) "Download & update" else "Update") }
+                            if (up.remote != null) vm.downloadAndUpdateLayer(up.container, up.remote, removeOld = true)
+                            else vm.updateLayer(up.container, up.target, removeOld = true)
+                        }) { Text("Update & delete") }
                     },
                     dismissButton = {
-                        TextButton(onClick = { confirmDialog = null }) { Text("Cancel") }
+                        TextButton(onClick = { confirmDialog = up }) { Text("Back") }
                     },
                 )
             }
@@ -465,6 +511,8 @@ fun ContainersScreen(
                                 action.container, action.target,
                                 revertable = action.container.id !in layerCurrentMissing,
                                 remote = action.remote,
+                                removableOldSize = layerRemovableOld[action.container.id],
+                                oldShared = action.container.id in layerOldShared,
                             )
                         }) { Text(if (action.remote != null) "Download & update to $newLabel…" else "Update to $newLabel…") }
                     },
@@ -950,7 +998,13 @@ private sealed class ConfirmAction {
         val target: String,
         val revertable: Boolean = true,
         val remote: ContainerLayerUpdater.CatalogCandidate? = null,
+        /** Size of the current layer when "Update & remove" may delete it (no other container uses it). */
+        val removableOldSize: Long? = null,
+        /** The current layer stays because other containers still run on it. */
+        val oldShared: Boolean = false,
     ) : ConfirmAction()
+    /** Second step of "Update & remove": the warning that the old layer is deleted and there is no revert. */
+    data class UpdateLayerRemoveOld(val update: UpdateLayer, val oldSize: Long) : ConfirmAction()
     /** Revert a previous layer update using its [snapshot]. */
     data class RevertLayer(val container: Container, val snapshot: ContainerLayerUpdater.Snapshot) : ConfirmAction()
     /** The "?" explainer next to the card's update button. */

@@ -60,6 +60,8 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
     val layerDownload by vm.layerDownload.collectAsState()
     val layerSnapshots by vm.layerSnapshots.collectAsState()
     val layerCurrentMissing by vm.layerCurrentMissing.collectAsState()
+    val layerRemovableOld by vm.layerRemovableOld.collectAsState()
+    val layerOldShared by vm.layerOldShared.collectAsState()
     val layerBusy by vm.layerBusy.collectAsState()
     var backups by remember { mutableStateOf(emptyList<File>()) }
     fun reloadBackups() {
@@ -143,9 +145,20 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
                         MenuAction(
                             if (remote != null) L("Download and update layer to %1\$s", newLabel) else L("Update layer to %1\$s", newLabel),
                             guarded { if (remote != null) vm.downloadAndUpdateLayer(c, remote) else vm.updateLayer(c, target) },
-                            confirm = layerUpdateBody(c, target, remote, revertable = c.id !in layerCurrentMissing),
+                            confirm = layerUpdateBody(c, target, remote, revertable = c.id !in layerCurrentMissing, oldShared = c.id in layerOldShared),
                         ),
                     )
+                    // "Update & remove": deletes the old layer after the update (only when no other container uses it).
+                    layerRemovableOld[c.id]?.let { oldSize ->
+                        add(
+                            MenuAction(
+                                L("Update to %1\$s and remove %2\$s", newLabel, ContainerLayerUpdater.layerLabel(c.wineVersion, target)),
+                                guarded { if (remote != null) vm.downloadAndUpdateLayer(c, remote, removeOld = true) else vm.updateLayer(c, target, removeOld = true) },
+                                danger = true,
+                                confirm = layerRemoveOldBody(c, target, remote, oldSize),
+                            ),
+                        )
+                    }
                     // Classic's "?" beside Update layer.
                     add(MenuAction(L("About layer updates"), { layerHelp = c }))
                 }
@@ -260,7 +273,7 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
             val newLabel = ContainerLayerUpdater.layerLabel(target, c.wineVersion)
             SimpleConfirm(
                 title = if (remote != null) L("Download and update layer to %1\$s", newLabel) else L("Update layer to %1\$s", newLabel),
-                body = layerUpdateBody(c, target, remote, revertable),
+                body = layerUpdateBody(c, target, remote, revertable, oldShared = c.id in layerOldShared),
                 danger = false,
                 onDismiss = { layerConfirm = null },
             ) {
@@ -386,7 +399,7 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
 }
 
 /** Classic's update-layer confirm: what moves, the download, what changes, what is kept, and whether it can be reverted. */
-private fun layerUpdateBody(c: Container, target: String, remote: ContainerLayerUpdater.CatalogCandidate?, revertable: Boolean): String {
+private fun layerUpdateBody(c: Container, target: String, remote: ContainerLayerUpdater.CatalogCandidate?, revertable: Boolean, oldShared: Boolean = false): String {
     val newLabel = ContainerLayerUpdater.layerLabel(target, c.wineVersion)
     val oldLabel = ContainerLayerUpdater.layerLabel(c.wineVersion, target)
     val size = remote?.sizeBytes?.let { " (~" + ContainerLayerUpdater.formatSize(it) + ")" } ?: ""
@@ -397,6 +410,20 @@ private fun layerUpdateBody(c: Container, target: String, remote: ContainerLayer
         L("What is kept: games, saves, shortcuts and container settings."),
         if (revertable) L("The %1\$s layer stays installed and a backup of the registry is taken, so you can revert from this menu.", oldLabel)
         else L("The %1\$s layer is no longer installed on this device, so this update cannot be reverted afterwards (a registry backup is still taken).", oldLabel),
+        L("Make sure nothing is running in this container."),
+        if (oldShared) L("%1\$s stays installed because other containers still use it.", oldLabel) else null,
+    ).joinToString("\n\n")
+}
+
+/** Classic's "Update & remove" warning: the update, the download if any, then the old layer is deleted and cannot be reverted to. */
+private fun layerRemoveOldBody(c: Container, target: String, remote: ContainerLayerUpdater.CatalogCandidate?, oldSize: Long): String {
+    val newLabel = ContainerLayerUpdater.layerLabel(target, c.wineVersion)
+    val oldLabel = ContainerLayerUpdater.layerLabel(c.wineVersion, target)
+    val size = remote?.sizeBytes?.let { " (~" + ContainerLayerUpdater.formatSize(it) + ")" } ?: ""
+    return listOfNotNull(
+        L("%1\$s moves from %2\$s to %3\$s, then the %4\$s layer is deleted (frees ~%5\$s).", c.name, c.wineVersion, target, oldLabel, ContainerLayerUpdater.formatSize(oldSize)),
+        remote?.let { L("The %1\$s layer is not on this device yet: it is downloaded from the catalog%2\$s and installed first, then the container is updated.", newLabel, size) },
+        L("You can't revert afterwards: this container, and any container that was updated from %1\$s before, can no longer go back to it. Reinstalling %1\$s later brings the layer back, not the revert.", oldLabel),
         L("Make sure nothing is running in this container."),
     ).joinToString("\n\n")
 }

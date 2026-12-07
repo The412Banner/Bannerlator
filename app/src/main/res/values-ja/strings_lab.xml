@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">選択したファイル</string>
     <string name="lab_a59e2986">Xalia オフ（PROTON_USE_XALIA=0）</string>
     <string name="lab_a5a1eccc">クライアントを Steam Deck と同じように動作させ、クイックアクセスメニューを追加します。ゲームにはコントローラーの入力が届かなくなります。</string>
+    <string name="lab_a5bf7fe0">%1$s に更新して %2$s を削除</string>
     <string name="lab_a5c40805">パッド</string>
     <string name="lab_a5d209ff">カタログ %1$s</string>
     <string name="lab_a5d4b1b1">ゲームが実行中</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">インストールするものを選択</string>
     <string name="lab_b2171e85">スケーリングフィルター</string>
     <string name="lab_b2181670">%1$s件の割り当て</string>
+    <string name="lab_b21f69d7">%1$s は %2$s から %3$s に移動し、その後 %4$s レイヤーが削除されます（約 %5$s を解放）。</string>
     <string name="lab_b244c6c5">%1$s · 先にゲームをダウンロードしてください</string>
     <string name="lab_b25fbff1">Turnip の sysmem レンダリング</string>
     <string name="lab_b271357b">新しい %1$s コンテナはすべてこれで始まります。</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">トリガー L·R</string>
     <string name="lab_ec1e0733">x86-64 のデフォルト</string>
+    <string name="lab_ec1e68d1">ほかのコンテナがまだ使用しているため、%1$s はインストールされたまま残ります。</string>
     <string name="lab_ec20e5b5">%1$s 件の設定を共有しました</string>
     <string name="lab_ec6a7b74">オーディオをリセット</string>
     <string name="lab_ec6c1bfd">Wine ゲームのマウスとキーボード、ディスプレイサーバーの内部設定、実験的なスイッチ。</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">このデバイスに残す</string>
     <string name="lab_f1cb7e99">レイアウトなしの選択、タイムアウト、触覚フィードバック、不透明度</string>
     <string name="lab_f1d9afad">保存せずに終了しますか？</string>
+    <string name="lab_f1de581c">その後は元に戻せません。このコンテナと、以前に %1$s から更新されたコンテナは、もう戻れません。あとで %1$s を再インストールするとレイヤーは戻りますが、元に戻す機能は戻りません。</string>
     <string name="lab_f1e67473">取得してマージ中…</string>
     <string name="lab_f1e70842">展開</string>
     <string name="lab_f226e62c">%1$s 個オン</string>

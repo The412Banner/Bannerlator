@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Tu archivo</string>
     <string name="lab_a59e2986">Xalia desactivado (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Hace que el cliente se comporte como en una Steam Deck, con el menú de acceso rápido. Los juegos dejan de recibir el control.</string>
+    <string name="lab_a5bf7fe0">Actualizar a %1$s y eliminar %2$s</string>
     <string name="lab_a5c40805">Control</string>
     <string name="lab_a5d209ff">catálogo %1$s</string>
     <string name="lab_a5d4b1b1">hay un juego ejecutándose en él</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Elige qué instalar</string>
     <string name="lab_b2171e85">Filtro de escalado</string>
     <string name="lab_b2181670">%1$s asignaciones</string>
+    <string name="lab_b21f69d7">%1$s pasa de %2$s a %3$s y luego se elimina la capa %4$s (libera ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · descarga primero el juego</string>
     <string name="lab_b25fbff1">Renderizado sysmem de Turnip</string>
     <string name="lab_b271357b">Todos los contenedores %1$s nuevos empiezan con él.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Gatillos L·R</string>
     <string name="lab_ec1e0733">Valores predeterminados de x86-64</string>
+    <string name="lab_ec1e68d1">%1$s sigue instalada porque otros contenedores todavía la usan.</string>
     <string name="lab_ec20e5b5">%1$s configuraciones compartidas</string>
     <string name="lab_ec6a7b74">Restablecer audio</string>
     <string name="lab_ec6c1bfd">Mouse y teclado para juegos de Wine, detalles internos del servidor gráfico e interruptores experimentales.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Conservar en este dispositivo</string>
     <string name="lab_f1cb7e99">Elegir ninguna disposición, el tiempo de espera, la respuesta háptica y la opacidad</string>
     <string name="lab_f1d9afad">¿Salir sin guardar?</string>
+    <string name="lab_f1de581c">Después no podrás revertir: este contenedor, y cualquier contenedor que se actualizó antes desde %1$s, ya no podrá volver a ella. Reinstalar %1$s más tarde recupera la capa, no la reversión.</string>
     <string name="lab_f1e67473">Obteniendo y combinando…</string>
     <string name="lab_f1e70842">Extraer</string>
     <string name="lab_f226e62c">%1$s activos</string>

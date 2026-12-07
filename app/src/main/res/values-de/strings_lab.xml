@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Deine Datei</string>
     <string name="lab_a59e2986">Xalia aus (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Lässt den Client wie auf einem Steam Deck arbeiten, mit dem Schnellzugriffsmenü. Spiele erhalten den Controller nicht mehr.</string>
+    <string name="lab_a5bf7fe0">Auf %1$s aktualisieren und %2$s entfernen</string>
     <string name="lab_a5c40805">Gamepad</string>
     <string name="lab_a5d209ff">Katalog %1$s</string>
     <string name="lab_a5d4b1b1">ein Spiel läuft darauf</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Wählen, was installiert wird</string>
     <string name="lab_b2171e85">Skalierungsfilter</string>
     <string name="lab_b2181670">%1$s Belegungen</string>
+    <string name="lab_b21f69d7">%1$s wechselt von %2$s zu %3$s, danach wird der Layer %4$s gelöscht (gibt ~%5$s frei).</string>
     <string name="lab_b244c6c5">%1$s · lade zuerst das Spiel herunter</string>
     <string name="lab_b25fbff1">Turnip-Sysmem-Rendering</string>
     <string name="lab_b271357b">Jeder neue %1$s-Container startet damit.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Trigger L·R</string>
     <string name="lab_ec1e0733">x86-64-Standards</string>
+    <string name="lab_ec1e68d1">%1$s bleibt installiert, weil andere Container ihn noch nutzen.</string>
     <string name="lab_ec20e5b5">%1$s Konfigurationen geteilt</string>
     <string name="lab_ec6a7b74">Audio zurücksetzen</string>
     <string name="lab_ec6c1bfd">Maus und Tastatur für Wine-Spiele, Interna des Anzeigeservers und experimentelle Schalter.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Auf diesem Gerät behalten</string>
     <string name="lab_f1cb7e99">Die Wahl \"kein Layout\", Zeitlimit, Haptik und Deckkraft</string>
     <string name="lab_f1d9afad">Ohne Speichern verlassen?</string>
+    <string name="lab_f1de581c">Danach kannst du nicht mehr zurücksetzen: Dieser Container und jeder Container, der früher von %1$s aktualisiert wurde, kann nicht mehr dorthin zurück. Wenn du %1$s später neu installierst, kommt der Layer zurück, aber nicht das Zurücksetzen.</string>
     <string name="lab_f1e67473">Wird abgerufen und zusammengeführt…</string>
     <string name="lab_f1e70842">Entpacken</string>
     <string name="lab_f226e62c">%1$s an</string>

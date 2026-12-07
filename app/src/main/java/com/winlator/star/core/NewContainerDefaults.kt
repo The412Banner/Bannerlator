@@ -81,6 +81,17 @@ object NewContainerDefaults {
         prefs(context).edit().putString(layerKey(arch), entry).putString(KEY_LAYER_ARCH, arch).apply()
     }
 
+    /** Points every arch's default layer that names [oldEntry] at [newEntry] (the old layer is being deleted). */
+    fun replaceLayer(context: Context, oldEntry: String, newEntry: String) {
+        val p = prefs(context)
+        val e = p.edit()
+        var changed = false
+        for (a in listOf(ARCH_ARM64EC, ARCH_X86_64)) {
+            if (p.getString(layerKey(a), null) == oldEntry) { e.putString(layerKey(a), newEntry); changed = true }
+        }
+        if (changed) e.apply()
+    }
+
     fun clearLayer(context: Context, arch: String) {
         val e = prefs(context).edit().remove(layerKey(arch))
         if (prefs(context).getString(KEY_LAYER_ARCH, null) == arch) e.remove(KEY_LAYER_ARCH)

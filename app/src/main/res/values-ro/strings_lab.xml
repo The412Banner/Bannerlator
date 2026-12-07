@@ -2330,6 +2330,7 @@
     <string name="lab_a593c4da">Fișierul tău</string>
     <string name="lab_a59e2986">Xalia dezactivat (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Face clientul să se comporte ca pe un Steam Deck, cu Meniul de acces rapid. Jocurile nu mai primesc controllerul.</string>
+    <string name="lab_a5bf7fe0">Actualizează la %1$s și elimină %2$s</string>
     <string name="lab_a5c40805">Gamepad</string>
     <string name="lab_a5d209ff">catalogul %1$s</string>
     <string name="lab_a5d4b1b1">un joc rulează pe el</string>
@@ -2507,6 +2508,7 @@
     <string name="lab_b21242cb">Alege ce să instalezi</string>
     <string name="lab_b2171e85">Filtru de scalare</string>
     <string name="lab_b2181670">Mapări: %1$s</string>
+    <string name="lab_b21f69d7">%1$s trece de la %2$s la %3$s, apoi stratul %4$s este șters (eliberează ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · descarcă mai întâi jocul</string>
     <string name="lab_b25fbff1">Randare sysmem Turnip</string>
     <string name="lab_b271357b">Fiecare container %1$s nou pornește cu el.</string>
@@ -3329,6 +3331,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Trăgaciuri L·R</string>
     <string name="lab_ec1e0733">Implicite x86-64</string>
+    <string name="lab_ec1e68d1">%1$s rămâne instalat pentru că alte containere încă îl folosesc.</string>
     <string name="lab_ec20e5b5">%1$s configurații partajate</string>
     <string name="lab_ec6a7b74">Resetează sunetul</string>
     <string name="lab_ec6c1bfd">Mouse și tastatură pentru jocurile Wine, detalii interne ale serverului de afișare și comutatoare experimentale.</string>
@@ -3417,6 +3420,7 @@
     <string name="lab_f1c7fdd8">Păstrează pe acest dispozitiv</string>
     <string name="lab_f1cb7e99">Alegerea niciunui aranjament, timpul de expirare, feedbackul haptic și opacitatea</string>
     <string name="lab_f1d9afad">Ieși fără să salvezi?</string>
+    <string name="lab_f1de581c">După aceea nu mai poți reveni: acest container și orice container actualizat anterior de la %1$s nu se mai pot întoarce la el. Reinstalarea %1$s mai târziu aduce înapoi stratul, nu și revenirea.</string>
     <string name="lab_f1e67473">Se preia și se îmbină…</string>
     <string name="lab_f1e70842">Extrage</string>
     <string name="lab_f226e62c">%1$s activate</string>

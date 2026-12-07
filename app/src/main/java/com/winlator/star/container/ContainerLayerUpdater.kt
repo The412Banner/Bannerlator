@@ -6,6 +6,7 @@ import com.winlator.star.contents.ContentProfile
 import com.winlator.star.contents.ContentsManager
 import com.winlator.star.core.FileUtils
 import com.winlator.star.core.ProcessHelper
+import com.winlator.star.core.NewContainerDefaults
 import com.winlator.star.core.WineInfo
 import com.winlator.star.xenvironment.ImageFs
 import org.json.JSONObject
@@ -108,6 +109,52 @@ class ContainerLayerUpdater(private val context: Context) {
         // the catalog row mirrors (the profile is re-read after download — see the ViewModel).
         val entryName = "${entry.type}-${best.versionName}-${best.verCode}"
         return CatalogCandidate(entryName, best.remoteUrl, best.verCode, best)
+    }
+
+    /**
+     * Whether [oldEntry] may be deleted once [container] has moved off it ("Update & remove old"): an
+     * installed contents layer (never the bundled Wine) that no other container in [containers] runs on.
+     */
+    fun canRemoveOld(contentsManager: ContentsManager, containers: List<Container>, container: Container, oldEntry: String): Boolean {
+        if (WineInfo.isMainWineVersion(oldEntry) || parseEntry(oldEntry) == null) return false
+        val profile = contentsManager.getProfileByEntryName(oldEntry) ?: return false
+        if (!ContentsManager.getInstallDir(context, profile).isDirectory) return false
+        return containers.none { it.id != container.id && it.wineVersion == oldEntry }
+    }
+
+    /** Size on disk of the installed layer [entry], or 0 when it is not installed. */
+    fun installedSize(contentsManager: ContentsManager, entry: String): Long {
+        val profile = contentsManager.getProfileByEntryName(entry) ?: return 0
+        return ContentsManager.getInstallDir(context, profile).walkBottomUp().filter { it.isFile }.sumOf { it.length() }
+    }
+
+    /**
+     * Delete [oldEntry] after [container] moved to [newEntry] (the "Update & remove old" path). Re-checks
+     * [canRemoveOld] against [containers] (read fresh by the caller), points a new-container default that
+     * named [oldEntry] at [newEntry], drops every snapshot in [containers] whose revert goes back to
+     * [oldEntry] (it could no longer work), then removes the layer. Returns the bytes freed; on failure
+     * the layer is still installed.
+     */
+    fun removeOldLayer(contentsManager: ContentsManager, containers: List<Container>, container: Container, oldEntry: String, newEntry: String): Result<Long> {
+        val current = containers.firstOrNull { it.id == container.id }?.wineVersion ?: container.wineVersion
+        if (current != newEntry) return fail("$oldEntry kept: \"${container.name}\" is not on $newEntry")
+        if (!canRemoveOld(contentsManager, containers, container, oldEntry)) return fail("$oldEntry kept: another container uses it, or it is not installed")
+        val profile = contentsManager.getProfileByEntryName(oldEntry) ?: return fail("$oldEntry kept: not installed")
+        val dir = ContentsManager.getInstallDir(context, profile)
+        val size = installedSize(contentsManager, oldEntry)
+        NewContainerDefaults.replaceLayer(context, oldEntry, newEntry)
+        for (c in containers) dropSnapshotsTo(c, oldEntry)
+        contentsManager.removeContent(profile)
+        if (dir.exists()) return fail("Couldn't delete $oldEntry")
+        Log.i(TAG, "Removed $oldEntry after \"${container.name}\" moved to $newEntry (${formatSize(size)})")
+        return Result.success(size)
+    }
+
+    /** Removes [container]'s snapshots whose revert would go back to [entry], and the backup folder once empty. */
+    private fun dropSnapshotsTo(container: Container, entry: String) {
+        val root = File(container.rootDir, BACKUP_DIR)
+        root.listFiles { f -> f.isDirectory }?.forEach { dir -> if (readManifest(dir)?.oldEntry == entry) FileUtils.delete(dir) }
+        if (root.isDirectory && root.list()?.isEmpty() == true) root.delete()
     }
 
     /** The most recent snapshot taken by [update] for [container], or null. */

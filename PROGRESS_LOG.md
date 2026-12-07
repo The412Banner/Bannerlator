@@ -9,6 +9,8 @@
   layer sizes under 100 MB with one decimal. 8 new Lab texts in all 32 languages.
 - Proof: Lab DEVICE-PROVEN on the FIT (remove v18 912 MB, shared guard, keep-newest, delete, Revert visibility, 3.8 MB). Not
   device-tested: Classic dialogs, the download-and-update path, the default-layer move. Not released.
+- Main CI run 47923383361 GREEN (16:41 EST, headSha dd18f8ad, ludashi/pubg/antutu/standard). Test containers 4-7 and the test layers
+  were removed from the FIT afterwards (user "delete containers"); Proton 11.0-14.1 -19 and -20 stay installed.
 
 ## 2026-12-07 — Layer update backups: list + delete, keep only the newest (feat/layer-update-remove-old 3dfcb30c3, CI pending, NOT device-tested)
 - **Why:** user (FIT session, ~14:10 EST): the layer update backups stack up (one ~4 MB registry snapshot per update, never

@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Rumble test on 31218531: pad found, 8/9 steps (testbuild/dinput-neuralscale, FIT)
+- Installed 31218531 on FIT/Elite (pubg, sha 83681875) + Red Magic (standard, sha 2512e2b1) 18:45 EST; CI green incl. the 3 new enum checks in all 5 Wine cases.
+- DInputRumbleTest 18:58 EST: 1 controller, 1 with force feedback (DLL: EnumDevices FF filter -> 0 of Wine's own + 1 BANNERIN pad); caps 0xcf05, 10 effect types; steps 1-3 and 5-9 DI_OK; controller.txt: 142 rumble requests reached the app (labelled "from Direct XInput": same BXR1 port, label to fix).
+- Step 4 (GUID_Square) DIERR_DEVICENOTREG: same as Wine with an SDL force-feedback pad (bus_sdl.c: no SDL_HAPTIC_SQUARE), by design so far.
+- EnumObjects(DIDFT_AXIS | DIDFT_FFACTUATOR) DIERR_INVALIDPARAM: Wine's dinput_device_EnumObjects rejects the flag for every device (Windows accepts it).
+- Next (user pick): offer Square ourselves, answer DIDFT_FFACTUATOR / DIDFT_FFEFFECTTRIGGER in EnumObjects, mark trigger buttons like Wine, fix the report label. User's feel of each step not reported yet.
+
 ## 2026-12-06 — Rumble test found the DIEDFL_FORCEFEEDBACK gap, fix 31218531 (testbuild/dinput-neuralscale, building)
 - DInputRumbleTest on c1f446ad (FIT, 18:26 EST): 1 controller, 0 with force feedback, although the new DLL loaded (1.0.0+88626aa63c4a, launch mode direct).
 - Cause: EnumDevices was forwarded to Wine, which filters DIEDFL_FORCEFEEDBACK on guidFFDriver (dlls/dinput/dinput.c try_enum_device); the pad has none in Wine. The CI stand-in ignored EnumDevices flags, so the tests could not see it.

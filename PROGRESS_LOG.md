@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — MERGED testbuild/dinput-neuralscale into main (fast-forward)
+- User 19:5x EST: "merge it to main"; asked about scope (NeuralScale not device-proven) and picked "Merge everything now".
+- Backup refs/backup/20261206/main-before-dinput-neuralscale = 3b051498. main fast-forwarded 3b051498 -> 385c8329 (78 commits, 44 non-log). App code == the tested build b9f9e03f (diff outside PROGRESS_LOG empty).
+- In it: Direct XInput rewritten in Rust (DEVICE-PROVEN FIT, DiRT Showdown direct + rumble); Direct DInput with live switch (DEVICE-PROVEN FIT, Streets of Rage Remake); DirectInput vibration through the app's effect engine incl. DIEDFL_FORCEFEEDBACK listing, square wave, DIDFT_FF* object filters, report label (DEVICE-PROVEN FIT with DInputRumbleTest 9/9, all felt); NeuralScale upscaler + NPU pack + resolution display (NOT device-proven: Elite NPU never got a frame, Red Magic Cyberpunk FSR 3.1 path engaged at 426x240 -> 1280x720 with a blocky picture); tools/rumbletest.
+- Not tested: Elite / Red Magic controller paths, a real DirectInput force-feedback game, the live Direct/Wine switch during an effect; X/Y names vs offsets in Wine's EnumObjects answer after SetDataFormat (seen in the rumble test).
+- Not released (3.3.1 stays Latest). Branch testbuild/dinput-neuralscale kept (delete = user word).
+
 ## 2026-12-06 — Rumble test 9/9 on b9f9e03f (testbuild/dinput-neuralscale, Pocket FIT)
 - CI green (BANNERIN-DInput 47721358253, 56 distinct ok, 0 fail; artifacts 47721357600). Installed FIT/Elite pubg (sha 57b5dbe0) 19:31 EST and Red Magic standard (sha 521186ca) 19:32 EST; FIT waited for peer session root-8f to finish its DroidDeck test (its background DroidDeck Steam session left alone).
 - DInputRumbleTest 19:41 EST: 9 of 9 steps. Log: EnumObjects(DIDFT_AXIS | DIDFT_FFACTUATOR) -> DI_OK, 2 actuators; 11 effect types incl. GUID_Square; step 4 (square) CreateEffect + Start DI_OK. controller.txt: 143 rumble requests, "143 from Direct DInput's effects". No crash.

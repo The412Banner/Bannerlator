@@ -26,7 +26,9 @@
   confirming, ContainerLayerUpdater logged the update (-18 -> -20, 1429 builtin files refreshed) and "Removed
   Proton-11.0-14.1-arm64ec-18 ... (912 MB)" 94 ms later; contents/Proton now holds -19 and -20, container 6 is on -20 and
   has no snapshot left (no revert). Crash buffer 0, no FATAL. DEVICE-PROVEN for the Lab removable case.
-- **Open:** shared case (container 5 on v19: remove hidden + "v19 stays" text), Classic dialogs, default-layer move (no
+- **Device test 2 (user, Lab, 14:06 EST):** container 5 (v19, shared with Container-1/3) menu shows only "Update layer to v20",
+  no remove option: shared guard DEVICE-PROVEN ("v19 stays" line inside the update confirm not opened).
+- **Open:** Classic dialogs, default-layer move (no
   default set on the FIT), download-and-update path; merge = user word.
 
 ## 2026-12-06 — MERGED testbuild/dinput-neuralscale into main (fast-forward)

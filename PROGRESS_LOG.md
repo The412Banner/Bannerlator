@@ -5,6 +5,7 @@
 - DInputRumbleTest 18:58 EST: 1 controller, 1 with force feedback (DLL: EnumDevices FF filter -> 0 of Wine's own + 1 BANNERIN pad); caps 0xcf05, 10 effect types; steps 1-3 and 5-9 DI_OK; controller.txt: 142 rumble requests reached the app (labelled "from Direct XInput": same BXR1 port, label to fix).
 - Step 4 (GUID_Square) DIERR_DEVICENOTREG: same as Wine with an SDL force-feedback pad (bus_sdl.c: no SDL_HAPTIC_SQUARE), by design so far.
 - EnumObjects(DIDFT_AXIS | DIDFT_FFACTUATOR) DIERR_INVALIDPARAM: Wine's dinput_device_EnumObjects rejects the flag for every device (Windows accepts it).
+- User 19:0x EST: "I felt it on all but that one" -> DirectInput vibration DEVICE-PROVEN on the Pocket FIT (all 8 started steps felt; Square gave nothing). Not checked: live Direct/Wine switch mid-effect, a real DirectInput force-feedback game, Elite / Red Magic.
 - Next (user pick): offer Square ourselves, answer DIDFT_FFACTUATOR / DIDFT_FFEFFECTTRIGGER in EnumObjects, mark trigger buttons like Wine, fix the report label. User's feel of each step not reported yet.
 
 ## 2026-12-06 — Rumble test found the DIEDFL_FORCEFEEDBACK gap, fix 31218531 (testbuild/dinput-neuralscale, building)

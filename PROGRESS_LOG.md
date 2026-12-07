@@ -18,7 +18,12 @@
 - **Found in the test, fixed after:** Revert was offered for the v18 backup although v18 was no longer installed (fd073165: Revert
   only when the old layer is installed, list + container menu); sizes floored (3.8 MB showed "3 MB"; 16fac2f8: one decimal under
   100 MB, rounded above; formatter used only by the container/layer screens). Not built yet.
-- **Open:** build + install (ask) of fd073165/16fac2f8, merge = user word.
+- **Build 2:** run 47917800394 GREEN 16:11 EST (d107ad0f); installed on the FIT 16:18 EST (user "install"), installed sha == staged a5506a51.
+- **Device test 4 (driven by Claude on the user's word, Lab, 16:19-16:20 EST):** planted one backup in container 6 (back to -19,
+  installed) and one in container 7 (back to -18, not installed). Backups tab: both rows "3.8 MB" (size fix DEVICE-PROVEN); the
+  v19 row offers Revert layer to v19 + Delete, the v18 row offers only Delete (Revert fix DEVICE-PROVEN); container menus match
+  (backup-test no Revert, remove-old-test "Revert layer to v19"). Crash buffer 0, no FATAL/ANR since the install.
+- **Open:** Classic dialogs not device-tested; download-and-update path and the default-layer move not exercised; merge = user word.
 
 ## 2026-12-07 — Update & remove the old layer (feat/layer-update-remove-old 30c6dbd0, CI pending, NOT device-tested, not merged)
 - **Why:** user (FIT session, shortly before 12:45 EST): change the layer update popup to offer "update and remove old",

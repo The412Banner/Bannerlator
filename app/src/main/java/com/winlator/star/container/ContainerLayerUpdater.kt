@@ -419,7 +419,8 @@ class ContainerLayerUpdater(private val context: Context) {
         /** "1.2 GB" / "340 MB" for the download hint. */
         fun formatSize(bytes: Long): String = when {
             bytes >= 1L shl 30 -> String.format("%.1f GB", bytes / (1024.0 * 1024 * 1024))
-            bytes >= 1L shl 20 -> "${bytes / (1024 * 1024)} MB"
+            bytes >= 100L shl 20 -> "${(bytes + (1L shl 19)) / (1024 * 1024)} MB"
+            bytes >= 1L shl 20 -> String.format("%.1f MB", bytes / (1024.0 * 1024))
             else -> "${(bytes + 1023) / 1024} KB"
         }
         private const val MANIFEST = "manifest.json"

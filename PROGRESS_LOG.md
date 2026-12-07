@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-06 — Square wave, DIDFT_FF* object filters, report label (testbuild/dinput-neuralscale b9f9e03f, building)
+- User "yes" to the three follow-ups from the rumble test.
+- Square: offered (11 effect types); the engine plays FF_SQUARE. Wine lacks it only because SDL has no SDL_HAPTIC_SQUARE.
+- EnumObjects with DIDFT_FFACTUATOR / DIDFT_FFEFFECTTRIGGER answered like Windows (Wine refuses both for every device); buttons marked as effect triggers like joystick_hid.c; only while this DLL offers force feedback.
+- Report: the DLL's rumble datagrams carry a source byte (2); the app counts them as "from Direct DInput's effects".
+- Local: DLLs 0 warnings, host tests pass, test exes build. CI: BANNERIN-DInput 47721358253, bannerin check 47721358188, artifacts 47721357600.
+
 ## 2026-12-06 — Rumble test on 31218531: pad found, 8/9 steps (testbuild/dinput-neuralscale, FIT)
 - Installed 31218531 on FIT/Elite (pubg, sha 83681875) + Red Magic (standard, sha 2512e2b1) 18:45 EST; CI green incl. the 3 new enum checks in all 5 Wine cases.
 - DInputRumbleTest 18:58 EST: 1 controller, 1 with force feedback (DLL: EnumDevices FF filter -> 0 of Wine's own + 1 BANNERIN pad); caps 0xcf05, 10 effect types; steps 1-3 and 5-9 DI_OK; controller.txt: 142 rumble requests reached the app (labelled "from Direct XInput": same BXR1 port, label to fix).

@@ -21,7 +21,13 @@
 - **Test setup (root, Bannerlator closed):** v20 + v18 DD-Proton 14.1 layers installed (entries -20 / -18); test container 4
   moved from the old 1916 test layer to v20 and the 1916 layer deleted (its code beat 20 as update target); test container 6
   "remove-old-test" on v18 (copy of container 5). Containers 1-3 (user) untouched.
-- **Open:** UI test of the popup (container 6: Update & remove v18; container 5: remove hidden, "v19 stays"), merge = user word.
+- **Device test 1 (user, Lab, 14:00 EST):** container 6 menu showed "Update layer to v20" and the red "Update to v20 and
+  remove v18"; the confirm text read "... the v18 layer is deleted (frees ~912 MB)" + the no-revert paragraph. After
+  confirming, ContainerLayerUpdater logged the update (-18 -> -20, 1429 builtin files refreshed) and "Removed
+  Proton-11.0-14.1-arm64ec-18 ... (912 MB)" 94 ms later; contents/Proton now holds -19 and -20, container 6 is on -20 and
+  has no snapshot left (no revert). Crash buffer 0, no FATAL. DEVICE-PROVEN for the Lab removable case.
+- **Open:** shared case (container 5 on v19: remove hidden + "v19 stays" text), Classic dialogs, default-layer move (no
+  default set on the FIT), download-and-update path; merge = user word.
 
 ## 2026-12-06 — MERGED testbuild/dinput-neuralscale into main (fast-forward)
 - User 19:5x EST: "merge it to main"; asked about scope (NeuralScale not device-proven) and picked "Merge everything now".

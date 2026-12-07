@@ -8,7 +8,17 @@
   deleteLayerBackup. Lab Backups tab: one row per layer update backup ("<container>: back to <layer>", "Layer update backup
   · date · size") with Revert (newest only, existing text) and Delete (danger, confirm). Classic: new top-bar button "Layer
   update backups" (beside Import container) -> list with Revert / Delete + a delete confirm. 4 new Lab texts x 32 languages.
-- **Open:** CI build, install (ask), device test, merge = user word.
+- **CI:** build-artifacts run 47906965619 GREEN 15:15 EST (an earlier dispatch, 47899742016, sat queued through the 14:14-15:03 EST
+  GitHub Actions outage). Installed on the FIT 15:19 EST (user "install when done"), installed sha == staged 20c486df.
+- **Device test 3 (user, Lab, 15:29-15:58 EST):** test container 7 "backup-test" (copy of container 5, v19) with a planted older
+  backup (-18 -> -19). Backups tab listed "backup-test: back to v18 · Layer update backup · 12/6/26 3:19 PM · 3 MB"; after the
+  normal update to v20 only "backup-test: back to v19 · 12/7/26 3:30 PM" was left (keep-newest DEVICE-PROVEN; one snapshot dir on
+  disk); Delete this backup -> toast "Deleted the layer backup of "backup-test" (back to v19)", tab count 0, folder gone
+  (DEVICE-PROVEN).
+- **Found in the test, fixed after:** Revert was offered for the v18 backup although v18 was no longer installed (fd073165: Revert
+  only when the old layer is installed, list + container menu); sizes floored (3.8 MB showed "3 MB"; 16fac2f8: one decimal under
+  100 MB, rounded above; formatter used only by the container/layer screens). Not built yet.
+- **Open:** build + install (ask) of fd073165/16fac2f8, merge = user word.
 
 ## 2026-12-07 — Update & remove the old layer (feat/layer-update-remove-old 30c6dbd0, CI pending, NOT device-tested, not merged)
 - **Why:** user (FIT session, shortly before 12:45 EST): change the layer update popup to offer "update and remove old",

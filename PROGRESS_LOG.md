@@ -15,7 +15,13 @@
   updateLayer / downloadAndUpdateLayer take removeOld; scan fills layerRemovableOld (id -> size) and layerOldShared.
 - **Test plan (FIT):** container on the v18 DD-Proton 14.1 layer (Download/DroidDeck-proton-11.0-14.1-arm64ec-v18-bf990de3.wcp)
   -> Update & remove to v19: v18 deleted, revert gone, default moved; option hidden when another container shares the layer.
-- **Open:** CI build, install (ask), device test, merge = user word.
+- **CI:** build-artifacts run 47885100143 GREEN (ludashi/pubg/antutu/standard), headSha 85c4f56e.
+- **Installed (FIT, 2026-12-07 13:24 EST, user yes):** pubg APK sha256 c320a196 == installed base.apk; same own-key signer
+  as the installed build (update, data kept).
+- **Test setup (root, Bannerlator closed):** v20 + v18 DD-Proton 14.1 layers installed (entries -20 / -18); test container 4
+  moved from the old 1916 test layer to v20 and the 1916 layer deleted (its code beat 20 as update target); test container 6
+  "remove-old-test" on v18 (copy of container 5). Containers 1-3 (user) untouched.
+- **Open:** UI test of the popup (container 6: Update & remove v18; container 5: remove hidden, "v19 stays"), merge = user word.
 
 ## 2026-12-06 — MERGED testbuild/dinput-neuralscale into main (fast-forward)
 - User 19:5x EST: "merge it to main"; asked about scope (NeuralScale not device-proven) and picked "Merge everything now".

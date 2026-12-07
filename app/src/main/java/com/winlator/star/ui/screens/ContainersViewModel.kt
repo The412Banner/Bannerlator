@@ -71,7 +71,14 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
     val layerOldShared: StateFlow<Set<Int>> = _layerOldShared
 
     /** One layer-update backup for the Backups list; [newest] = the one "Revert layer" uses. */
-    data class LayerBackup(val container: Container, val snapshot: ContainerLayerUpdater.Snapshot, val size: Long, val newest: Boolean)
+    data class LayerBackup(
+        val container: Container,
+        val snapshot: ContainerLayerUpdater.Snapshot,
+        val size: Long,
+        val newest: Boolean,
+        /** The layer this backup goes back to is still installed (Revert can work). */
+        val oldInstalled: Boolean,
+    )
     private val _layerBackups = MutableStateFlow<List<LayerBackup>>(emptyList())
     val layerBackups: StateFlow<List<LayerBackup>> = _layerBackups
 
@@ -110,13 +117,13 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
                     if (cur == null || !ContentsManager.getInstallDir(getApplication(), cur).isDirectory) currentMissing.add(c.id)
                 }
                 layerUpdater.latestSnapshot(c)
-                    ?.takeIf { it.oldEntry != c.wineVersion }
+                    ?.takeIf { it.oldEntry != c.wineVersion && isInstalled(contents, it.oldEntry) }
                     ?.let { snapshots[c.id] = it }
             }
             _layerUpdates.value = updates
             _layerSnapshots.value = snapshots
             _layerBackups.value = list.flatMap { c ->
-                layerUpdater.snapshots(c).mapIndexed { i, s -> LayerBackup(c, s, layerUpdater.snapshotSize(s), i == 0) }
+                layerUpdater.snapshots(c).mapIndexed { i, s -> LayerBackup(c, s, layerUpdater.snapshotSize(s), i == 0, isInstalled(contents, s.oldEntry)) }
             }.sortedByDescending { it.snapshot.time }
             _layerCurrentMissing.value = currentMissing
 
@@ -267,6 +274,10 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
             layerUpdater.revert(contents, container, snapshot)
         }
     }
+
+    /** Whether the layer [entry] is installed on this device (a revert to it can work). */
+    private fun isInstalled(contents: ContentsManager, entry: String): Boolean =
+        contents.getProfileByEntryName(entry)?.let { ContentsManager.getInstallDir(getApplication(), it).isDirectory } == true
 
     /** Deletes one layer-update backup from the Backups list; the revert it allowed is gone. */
     fun deleteLayerBackup(backup: LayerBackup) {

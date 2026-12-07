@@ -239,7 +239,7 @@ internal fun SimpleContainersPage(onNavigate: (String) -> Unit, onBack: () -> Un
                             " · " + ContainerLayerUpdater.formatSize(b.size),
                         icon = Icons.Filled.Restore,
                         actions = buildList {
-                            if (b.newest && b.snapshot.oldEntry != b.container.wineVersion) {
+                            if (b.newest && b.oldInstalled && b.snapshot.oldEntry != b.container.wineVersion) {
                                 add(
                                     MenuAction(
                                         L("Revert layer to %1\$s", oldLabel),

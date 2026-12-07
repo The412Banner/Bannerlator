@@ -344,7 +344,7 @@ fun ContainersScreen(
                                 color = OnSurfaceVariant,
                             )
                             Row {
-                                if (b.newest && b.snapshot.oldEntry != b.container.wineVersion) {
+                                if (b.newest && b.oldInstalled && b.snapshot.oldEntry != b.container.wineVersion) {
                                     TextButton(
                                         onClick = { showLayerBackups = false; confirmDialog = ConfirmAction.RevertLayer(b.container, b.snapshot) },
                                         modifier = Modifier.xmbStop(CircleShape),

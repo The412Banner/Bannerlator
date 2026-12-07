@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — MERGED feat/layer-update-remove-old into main (fast-forward)
+- User 16:2x EST: "merge now". Backup refs/backup/20261207/main-before-layer-update-remove-old = cf0ec0d4. main fast-forwarded
+  cf0ec0d4 -> dd18f8ad (11 commits). App code == the build tested on the FIT (d107ad0f, run 47917800394; only this log differs).
+- In it: layer update popup "Update & remove <old>" with a no-revert warning (only when no other container uses the old layer;
+  default layer moved; snapshots to the deleted layer dropped); layer update backups listed in Lab's Backups tab and a Classic
+  "Layer update backups" button (Revert newest when its layer is installed / Delete); each update keeps only the newest backup;
+  layer sizes under 100 MB with one decimal. 8 new Lab texts in all 32 languages.
+- Proof: Lab DEVICE-PROVEN on the FIT (remove v18 912 MB, shared guard, keep-newest, delete, Revert visibility, 3.8 MB). Not
+  device-tested: Classic dialogs, the download-and-update path, the default-layer move. Not released.
+
 ## 2026-12-07 — Layer update backups: list + delete, keep only the newest (feat/layer-update-remove-old 3dfcb30c3, CI pending, NOT device-tested)
 - **Why:** user (FIT session, ~14:10 EST): the layer update backups stack up (one ~4 MB registry snapshot per update, never
   pruned) and the Backups tab only shows container exports; "do it, on the same branch".

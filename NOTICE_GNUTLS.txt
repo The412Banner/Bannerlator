@@ -1,0 +1,21 @@
+GnuTLS library bundled as an asset (gnutls-accel.tzst)
+======================================================
+
+Purpose
+-------
+Replaces the imagefs libgnutls.so with the same GnuTLS version built with aarch64 hardware acceleration.
+Wine's bcrypt, secur32 and crypt32 use it for encryption and TLS. Details: tools/gnutls-accel/README.md.
+
+File in this APK (app/src/main/assets/)
+  gnutls-accel.tzst   zstd tar with libgnutls.so (GnuTLS 3.8.9, aarch64 Android (bionic) shared library)
+                      libgnutls.so sha256 22817f98eae76fd11ea512df967fec1d4ce5359eeb508038a26d47fbeb9ad8bf
+
+Products and licences
+---------------------
+GnuTLS 3.8.9    https://www.gnutls.org  (Nikos Mavrogiannopoulos, Daiki Ueno, Free Software Foundation and
+                the GnuTLS contributors)
+  Source: https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/gnutls-3.8.9.tar.xz
+          sha256 69e113d802d1670c4d5ac1b99040b1f2d5c7c05daec5003813c049b5184820ed   (unmodified)
+  The GnuTLS library is licensed under the GNU Lesser General Public License, version 2.1 or (at your
+  option) any later version. Build script: tools/gnutls-accel/build.sh. The library is loaded at run time
+  and can be replaced by the user.

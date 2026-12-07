@@ -1,5 +1,22 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — Update & remove the old layer (feat/layer-update-remove-old 30c6dbd0, CI pending, NOT device-tested, not merged)
+- **Why:** user (FIT session, shortly before 12:45 EST): change the layer update popup to offer "update and remove old",
+  with an explanation that it cannot be reverted. Today the updater never deletes a layer, so every update since v15
+  leaves the old layer installed (~1 GB each) plus a registry snapshot per container.
+- **Built:** Classic popup: "Update & remove <old>" button (only when the old layer is installed and no other container
+  runs on it), then a warning step ("Update and delete <old>?": frees ~size, no revert for this container or any container
+  updated from it before, reinstalling brings the layer back but not the revert) with Update & delete / Back. When other
+  containers use the old layer the popup says it stays. Lab: same choice as a danger menu action with the warning as its
+  confirm; 4 new Lab texts in all 32 languages (lab_strings.py check clean).
+- **Code:** ContainerLayerUpdater.canRemoveOld / installedSize / removeOldLayer (+ dropSnapshotsTo): re-checks the other
+  containers (read fresh) after the update, NewContainerDefaults.replaceLayer moves a default that named the old layer to
+  the new one, drops snapshots whose revert targets the old layer, then ContentsManager.removeContent. ViewModel:
+  updateLayer / downloadAndUpdateLayer take removeOld; scan fills layerRemovableOld (id -> size) and layerOldShared.
+- **Test plan (FIT):** container on the v18 DD-Proton 14.1 layer (Download/DroidDeck-proton-11.0-14.1-arm64ec-v18-bf990de3.wcp)
+  -> Update & remove to v19: v18 deleted, revert gone, default moved; option hidden when another container shares the layer.
+- **Open:** CI build, install (ask), device test, merge = user word.
+
 ## 2026-12-06 — MERGED testbuild/dinput-neuralscale into main (fast-forward)
 - User 19:5x EST: "merge it to main"; asked about scope (NeuralScale not device-proven) and picked "Merge everything now".
 - Backup refs/backup/20261206/main-before-dinput-neuralscale = 3b051498. main fast-forwarded 3b051498 -> 385c8329 (78 commits, 44 non-log). App code == the tested build b9f9e03f (diff outside PROGRESS_LOG empty).

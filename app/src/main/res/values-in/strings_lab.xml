@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Video Anda</string>
     <string name="lab_076e01bd">Pulihkan save…</string>
     <string name="lab_078777fb">Didokumentasikan oleh build ini</string>
+    <string name="lab_07a324a7">Seberapa besar beban kontrol sentuh — disimpan di Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Satu kali tekan Kembali tetap membuka panel dalam game.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Clock GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Perbaikan: gunakan %1$s</string>
     <string name="lab_345b88a3">Kecepatan kursor</string>
     <string name="lab_346090f3">Belum ada Box64EC terinstal. Unduh di bawah (Unduhan penerjemah).</string>
+    <string name="lab_3469072c">Penggambaran kontrol</string>
     <string name="lab_3482cb34">Default ARM64EC</string>
     <string name="lab_34ac46af">Instalasi gagal</string>
     <string name="lab_34dee5b9">Sudah masuk · %1$s game</string>

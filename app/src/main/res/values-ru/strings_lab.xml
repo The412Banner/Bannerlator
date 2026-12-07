@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Ваше видео</string>
     <string name="lab_076e01bd">Восстановить сохранение…</string>
     <string name="lab_078777fb">Описано в этой сборке</string>
+    <string name="lab_07a324a7">Сколько стоит сенсорное управление — сохраняется в Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Одно нажатие «Назад» по-прежнему открывает игровую панель.</string>
     <string name="lab_07b46bb4">winepulse · %1$s мс</string>
     <string name="lab_07c4030f">Частота GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Исправление: используйте %1$s</string>
     <string name="lab_345b88a3">Скорость курсора</string>
     <string name="lab_346090f3">Box64EC не установлен. Скачайте его ниже (Загрузки трансляторов).</string>
+    <string name="lab_3469072c">Отрисовка управления</string>
     <string name="lab_3482cb34">Настройки ARM64EC по умолчанию</string>
     <string name="lab_34ac46af">Ошибка установки</string>
     <string name="lab_34dee5b9">Вход выполнен · игр: %1$s</string>

@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Votre vidéo</string>
     <string name="lab_076e01bd">Restaurer une sauvegarde…</string>
     <string name="lab_078777fb">Documenté par ce build</string>
+    <string name="lab_07a324a7">Ce que coûtent les commandes tactiles — enregistré dans Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Un appui sur Retour ouvre toujours le menu latéral en jeu.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Horloge GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Correctif : utiliser %1$s</string>
     <string name="lab_345b88a3">Vitesse du curseur</string>
     <string name="lab_346090f3">Aucun Box64EC installé. Téléchargez-en un ci-dessous (Téléchargements des traducteurs).</string>
+    <string name="lab_3469072c">Affichage des commandes</string>
     <string name="lab_3482cb34">Valeurs par défaut ARM64EC</string>
     <string name="lab_34ac46af">Échec de l\'installation</string>
     <string name="lab_34dee5b9">Connecté · %1$s jeux</string>

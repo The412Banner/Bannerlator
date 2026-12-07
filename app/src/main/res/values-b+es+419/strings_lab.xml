@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Tu video</string>
     <string name="lab_076e01bd">Restaurar una partida…</string>
     <string name="lab_078777fb">Documentado por esta versión</string>
+    <string name="lab_07a324a7">Cuánto consumen los controles táctiles — se guarda en Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Presionar Atrás una vez sigue abriendo el panel lateral del juego.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Frecuencia de la GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Solución: usar %1$s</string>
     <string name="lab_345b88a3">Velocidad del cursor</string>
     <string name="lab_346090f3">No hay ningún Box64EC instalado. Descarga uno abajo (Descargas de traductores).</string>
+    <string name="lab_3469072c">Dibujo de controles</string>
     <string name="lab_3482cb34">Valores predeterminados de ARM64EC</string>
     <string name="lab_34ac46af">Error en la instalación</string>
     <string name="lab_34dee5b9">Sesión iniciada · %1$s juegos</string>

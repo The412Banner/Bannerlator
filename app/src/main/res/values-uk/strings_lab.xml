@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Ваше відео</string>
     <string name="lab_076e01bd">Відновити збереження…</string>
     <string name="lab_078777fb">Описано в цій збірці</string>
+    <string name="lab_07a324a7">Скільки коштує сенсорне керування — зберігається в Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Одне натискання «Назад» і надалі відкриває ігрову панель.</string>
     <string name="lab_07b46bb4">winepulse · %1$s мс</string>
     <string name="lab_07c4030f">Частота GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Виправлення: використовуйте %1$s</string>
     <string name="lab_345b88a3">Швидкість курсора</string>
     <string name="lab_346090f3">Box64EC не встановлено. Завантажте його нижче (Завантаження трансляторів).</string>
+    <string name="lab_3469072c">Відмальовування керування</string>
     <string name="lab_3482cb34">Стандартні налаштування ARM64EC</string>
     <string name="lab_34ac46af">Помилка встановлення</string>
     <string name="lab_34dee5b9">Вхід виконано · ігор: %1$s</string>

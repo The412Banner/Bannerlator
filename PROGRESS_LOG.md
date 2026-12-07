@@ -1,5 +1,17 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — On-screen controls: Fast drawing + controls log for testers (feat/osc-no-lag, building)
+- Why: moving the on-screen stick costs FPS (Rio A825 video 12-02: ~290 -> ~210 fps, CPU-bound, GPU went DOWN; a Bluetooth pad sending the same updates had no drop). Cause in code: every redraw re-ran the drawing code of EVERY control (InputControlsView.onDraw loop), and each stick sample asked for a redraw; touch is unbuffered (every touch sample, up to the panel's touch rate). User (12-07): build it on one branch off main for testers, with debug logs saved to Downloads.
+- Built (off main cf0ec0d4):
+  - "Fast" drawing (default; Classic keeps the old loop): each control keeps its recorded drawing (OscRenderCache, android.graphics.RenderNode, Android 10+ + hardware canvas; older Android / software canvas = Classic). ControlElement's 18 per-control redraw requests go through invalidateElement(this), so a frame only re-runs the drawing code of the control that changed; any other invalidate() redraws all controls as before. Same draw code, same order, same picture. Editor always Classic.
+  - Stick: a knob move under half a pixel is not redrawn; a stick update with the same value as the last one is not sent (at the source, InputControlsView.handleStickInput; WinHandler's republish paths untouched). Fast mode only.
+  - Setting "Controls drawing" Fast / Classic: pref osc_draw_mode, in both in-game menus (Classic Controls tab HudChipRow, Lab LabInGameControls IgPickRow), live switch.
+  - On-screen controls log (OscPerfLog): Log Manager switch "On-screen controls" (both screens, ON by default in this build), one file per launch in Download/Bannerlator/osc-logs/osc-<game>-<time>.txt, rewritten every 15 s + at exit, media-scanned. Per drawing mode: game FPS while touching the controls vs not (fpsCounter sampled every 500 ms, touch window 300 ms), overlay draws + time, controls recorded vs reused, touch/move events, stick updates sent vs skipped, sub-pixel skips; 10-second rows; setup (device, SoC, Android, screen modes, display backend, container, Direct XInput/DInput, opacity, profile).
+  - Translations: "Controls drawing" + the log hint in all 32 locales ("Fast", "Classic", "On-screen controls" already existed).
+- Not built: step 2 ("draw the controls inside the game picture"); see the renderer map below - deferred pending the user's call.
+- Renderer map (Explore agent, file:line in the session notes): 7 final-picture paths, no shared hook; zero-copy/scanout paths (Wayland layer mode, Vulkan FLIP, ASR, GL native) have no GPU pass to draw into (would need an extra SurfaceControl layer, measured to push the FIT to GPU composition, or the slower copy path); the OSC shares the activity window layer with the HUD/drawer/Wayland cursor, so removing it alone does not remove a composited layer; drawing in the renderer would tie the controls to the present queue (more visual lag with FG).
+- NOT compiled locally (BL builds on CI); NOT device-tested.
+
 ## 2026-12-06 — MERGED testbuild/dinput-neuralscale into main (fast-forward)
 - User 19:5x EST: "merge it to main"; asked about scope (NeuralScale not device-proven) and picked "Merge everything now".
 - Backup refs/backup/20261206/main-before-dinput-neuralscale = 3b051498. main fast-forwarded 3b051498 -> 385c8329 (78 commits, 44 non-log). App code == the tested build b9f9e03f (diff outside PROGRESS_LOG empty).

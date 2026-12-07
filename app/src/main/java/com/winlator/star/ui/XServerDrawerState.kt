@@ -479,6 +479,9 @@ object XServerDrawerState {
     // On-screen controls overlay opacity (0..1), tuned live from the Controls tab.
     private val _overlayOpacity = MutableStateFlow(0.75f)
     val overlayOpacity: StateFlow<Float> = _overlayOpacity
+    // How the on-screen controls are drawn: "fast" (default) or "classic" (InputControlsView.DRAW_MODE_*).
+    private val _oscDrawMode = MutableStateFlow("fast")
+    val oscDrawMode: StateFlow<String> = _oscDrawMode
 
     // Per-profile on-screen controls accent. When controlsFollowTheme is true the controls follow
     // the app theme accent; when false they use controlsAccentColor (ARGB). Both mirror the active
@@ -605,6 +608,9 @@ object XServerDrawerState {
     // Fired when the Controls-tab opacity slider moves; the activity reads overlayOpacity,
     // applies it to the live InputControlsView and persists the pref.
     @JvmField var onOverlayOpacityChange: Runnable? = null
+    // Fired when the Controls-tab "Controls drawing" choice changes; the activity reads oscDrawMode,
+    // applies it to the live InputControlsView and persists the pref.
+    @JvmField var onOscDrawModeChange: Runnable? = null
     // Fired when the Controls-tab "Follow app theme" toggle or custom color changes; the activity
     // reads controlsFollowTheme/controlsAccentColor, writes them onto the ACTIVE ControlsProfile,
     // saves it, and invalidates the InputControlsView for a live redraw.
@@ -710,6 +716,8 @@ object XServerDrawerState {
     fun setFpsConfig(v: String) { _fpsConfig.value = v }
     fun setOverlayOpacity(v: Float) { _overlayOpacity.value = v }
     fun getOverlayOpacityValue(): Float = _overlayOpacity.value
+    fun setOscDrawMode(v: String) { _oscDrawMode.value = v }
+    fun getOscDrawModeValue(): String = _oscDrawMode.value
     fun setControlsFollowTheme(v: Boolean) { _controlsFollowTheme.value = v }
     fun getControlsFollowThemeValue(): Boolean = _controlsFollowTheme.value
     fun setControlsAccentColor(v: Int) { _controlsAccentColor.value = v }
@@ -863,6 +871,7 @@ object XServerDrawerState {
         _fpsExpanded.value = false
         _fpsConfig.value = ""
         _overlayOpacity.value = 0.75f
+        _oscDrawMode.value = "fast"
         _controlsFollowTheme.value = true
         _controlsAccentColor.value = 0xFF0055FF.toInt()
         _sustainedPerfMode.value = false
@@ -896,6 +905,7 @@ object XServerDrawerState {
         onManualRefreshChange = null
         onRefreshRatePoll = null
         onOverlayOpacityChange = null
+        onOscDrawModeChange = null
         onControlsColorChange = null
         onSustainedPerfModeChange = null
         onPerfPriorityBoostChange = null

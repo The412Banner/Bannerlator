@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">내 동영상</string>
     <string name="lab_076e01bd">세이브 복원…</string>
     <string name="lab_078777fb">이 빌드에 문서화됨</string>
+    <string name="lab_07a324a7">터치 컨트롤의 부하 — Download/Bannerlator/osc-logs에 저장</string>
     <string name="lab_07a88d47">뒤로를 한 번 누르면 여전히 게임 내 서랍이 열립니다.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU 클럭</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">해결: %1$s 사용</string>
     <string name="lab_345b88a3">커서 속도</string>
     <string name="lab_346090f3">Box64EC가 설치되어 있지 않습니다. 아래에서 다운로드하세요(변환기 다운로드).</string>
+    <string name="lab_3469072c">컨트롤 그리기</string>
     <string name="lab_3482cb34">ARM64EC 기본값</string>
     <string name="lab_34ac46af">설치 실패</string>
     <string name="lab_34dee5b9">로그인됨 · 게임 %1$s개</string>

@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Din video</string>
     <string name="lab_076e01bd">Gendan et gemt spil…</string>
     <string name="lab_078777fb">Dokumenteret af dette build</string>
+    <string name="lab_07a324a7">Hvor meget berøringskontrollerne koster — gemmes i Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Ét tryk på Tilbage åbner stadig menuen i spillet.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU-frekvens</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Løsning: brug %1$s</string>
     <string name="lab_345b88a3">Markørhastighed</string>
     <string name="lab_346090f3">Ingen Box64EC installeret. Download en nedenfor (Oversætter-downloads).</string>
+    <string name="lab_3469072c">Tegning af kontroller</string>
     <string name="lab_3482cb34">ARM64EC-standardværdier</string>
     <string name="lab_34ac46af">Installation mislykkedes</string>
     <string name="lab_34dee5b9">Logget ind · %1$s spil</string>

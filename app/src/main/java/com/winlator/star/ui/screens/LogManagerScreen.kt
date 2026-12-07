@@ -119,6 +119,9 @@ fun LogManagerScreen(onClose: () -> Unit, showOptions: Boolean = true, inDeckToo
         mutableStateOf(prefs.getBoolean(com.winlator.star.core.ControllerLog.PREF_KEY, false))
     }
     var steamLite by remember { mutableStateOf(prefs.getBoolean("enable_steamlite_logs", false)) }
+    var oscLogs by remember {
+        mutableStateOf(prefs.getBoolean(com.winlator.star.core.OscPerfLog.PREF_KEY, com.winlator.star.core.OscPerfLog.PREF_DEFAULT))
+    }
     var headlessSteam by remember { mutableStateOf(prefs.getBoolean("enable_headless_steam_logs", false)) }
     var ubisoftReport by remember { mutableStateOf(prefs.getBoolean(UbisoftDiag.PREF_REPORT, false)) }
     var ubisoftDeep by remember { mutableStateOf(prefs.getBoolean(UbisoftDiag.PREF_DEEP_TRACE, false)) }
@@ -308,6 +311,11 @@ fun LogManagerScreen(onClose: () -> Unit, showOptions: Boolean = true, inDeckToo
                     hint = "For controls that don't work — written when the game exits",
                     onInfo = { info = "Controller input" to LogCopy.CONTROLLER }) {
                     controllerLogs = it; putBool(com.winlator.star.core.ControllerLog.PREF_KEY, it)
+                }
+                LogToggle("On-screen controls", oscLogs,
+                    hint = "How much the touch controls cost — saved to Download/Bannerlator/osc-logs",
+                    onInfo = { info = "On-screen controls" to LogCopy.OSC }) {
+                    oscLogs = it; putBool(com.winlator.star.core.OscPerfLog.PREF_KEY, it)
                 }
                 LogToggle("SteamLite (Steam client)", steamLite,
                     hint = "Only when a game launches through SteamLite",
@@ -1382,6 +1390,15 @@ internal object LogCopy {
         "driver were picked, which features are missing, why a shader failed.\n\n" +
         "This is the log to check for black screens, missing textures or a game that refuses a " +
         "graphics feature. Safe to leave on."
+
+    const val OSC =
+        "Little to no performance cost.\n\n" +
+        "Records how much the on-screen controls cost while you play: the game's FPS while you touch " +
+        "the controls and while you don't, for each Controls drawing mode, and how often the controls " +
+        "were redrawn.\n\n" +
+        "One file per game launch in Download/Bannerlator/osc-logs, saved every 15 seconds. To compare, " +
+        "switch Controls drawing in the in-game menu (Controls tab) and play the same spot again. " +
+        "Nothing is recorded while this is off."
 
     const val CONTROLLER =
         "Little to no performance cost.\n\n" +

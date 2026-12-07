@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">الفيديو الخاص بك</string>
     <string name="lab_076e01bd">استعادة ملف حفظ…</string>
     <string name="lab_078777fb">موثّق في هذا الإصدار</string>
+    <string name="lab_07a324a7">مقدار ما تستهلكه عناصر التحكم باللمس — يُحفظ في Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">ضغطة واحدة على الرجوع لا تزال تفتح الدرج أثناء اللعب.</string>
     <string name="lab_07b46bb4">winepulse · %1$s مللي ثانية</string>
     <string name="lab_07c4030f">تردد GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">الإصلاح: استخدام %1$s</string>
     <string name="lab_345b88a3">سرعة المؤشر</string>
     <string name="lab_346090f3">لا يوجد Box64EC مثبّت. نزّل واحدًا أدناه (تنزيلات المترجم).</string>
+    <string name="lab_3469072c">رسم عناصر التحكم</string>
     <string name="lab_3482cb34">افتراضيات ARM64EC</string>
     <string name="lab_34ac46af">فشل التثبيت</string>
     <string name="lab_34dee5b9">تم تسجيل الدخول · الألعاب: %1$s</string>

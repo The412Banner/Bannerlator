@@ -1887,7 +1887,7 @@ public class ControlElement {
         if (elapsed >= 0 && elapsed < GRID_FLASH_DURATION_MS) {
             float flashAlpha = 1.0f - (float)elapsed / GRID_FLASH_DURATION_MS;
             int flashColor = Color.argb((int)(255 * flashAlpha), 255, 255, 255);
-            inputControlsView.invalidate();
+            inputControlsView.invalidateElement(this);
             return pressed ? blendColors(fillColor, flashColor) : flashColor;
         }
 
@@ -2315,7 +2315,7 @@ public class ControlElement {
         activeExpandableChild = childIndex;
         states[childIndex] = true;
         pressBindingSlot(childIndex);
-        inputControlsView.invalidate();
+        inputControlsView.invalidateElement(this);
         return true;
     }
 
@@ -2329,7 +2329,7 @@ public class ControlElement {
         states[activeExpandableChild] = false;
         activeExpandableChild = -1;
         currentPointerId = -1;
-        inputControlsView.invalidate();
+        inputControlsView.invalidateElement(this);
         return true;
     }
 
@@ -2526,7 +2526,7 @@ public class ControlElement {
             currentPointerId = pointerId;
             if (type == Type.BUTTON) {
                 states[0] = true;
-                inputControlsView.invalidate();
+                inputControlsView.invalidateElement(this);
                 if (isKeepButtonPressedAfterMinTime()) touchTime = System.currentTimeMillis();
                 if (!toggleSwitch || !selected || isAndroidKeyboardButton()) {
                     pressBindingSlot(0);
@@ -2552,7 +2552,7 @@ public class ControlElement {
                 lastFingerY = y;
                 // Bindings are W/A/S/D style directional
                 states[0] = false; states[1] = false; states[2] = false; states[3] = false;
-                inputControlsView.invalidate();
+                inputControlsView.invalidateElement(this);
                 return true;
             }
             else if (type == Type.MOUSE_AREA) {
@@ -2571,7 +2571,7 @@ public class ControlElement {
                     // Record press time for flash animation
                     setCellPressTime(cellIndex, System.currentTimeMillis());
                     pressBindingSlot(cellIndex);
-                    inputControlsView.invalidate();
+                    inputControlsView.invalidateElement(this);
                 }
                 return true;
             }
@@ -2614,7 +2614,7 @@ public class ControlElement {
             states[cell] = true;
             setCellPressTime(cell, System.currentTimeMillis());
             pressBindingSlot(cell);
-            inputControlsView.invalidate();
+            inputControlsView.invalidateElement(this);
         }
         return true;
     }
@@ -2637,7 +2637,7 @@ public class ControlElement {
                 pressBindingSlot(newCell);
             }
         }
-        inputControlsView.invalidate();
+        inputControlsView.invalidateElement(this);
         return true;
     }
 
@@ -2649,7 +2649,7 @@ public class ControlElement {
             states[cell] = false;
             releaseBindingSlot(cell);
         }
-        inputControlsView.invalidate();
+        inputControlsView.invalidateElement(this);
         return true;
     }
 
@@ -2761,7 +2761,7 @@ public class ControlElement {
         currentPosition = null;
         mouseAreaLastPos = null;
         touchTime = null;
-        inputControlsView.invalidate();
+        inputControlsView.invalidateElement(this);
     }
 
     public boolean handleTouchMove(int pointerId, float x, float y) {
@@ -2849,7 +2849,7 @@ public class ControlElement {
                         this.states[i] = state;
                     }
                 }
-                inputControlsView.invalidate();
+                inputControlsView.invalidateElement(this);
                 return true;
             }
 
@@ -2888,14 +2888,19 @@ public class ControlElement {
                         pressBindingSlot(newCell);
                     }
                 }
-                inputControlsView.invalidate();
+                inputControlsView.invalidateElement(this);
                 return true;
             }
 
             if (type == Type.STICK) {
                 if (currentPosition == null) currentPosition = new PointF();
-                currentPosition.x = boundingBox.left + deltaX * radius + radius;
-                currentPosition.y = boundingBox.top + deltaY * radius + radius;
+                float knobX = boundingBox.left + deltaX * radius + radius;
+                float knobY = boundingBox.top + deltaY * radius + radius;
+                // Fast drawing: a knob that moves less than half a pixel looks the same, so it is not redrawn.
+                boolean knobMoved = !inputControlsView.isFastDraw()
+                        || Math.abs(knobX - currentPosition.x) >= 0.5f || Math.abs(knobY - currentPosition.y) >= 0.5f;
+                currentPosition.x = knobX;
+                currentPosition.y = knobY;
 
                 // Directional thumb bindings use unified axes; all others dispatch per slot.
                 Binding firstBinding = getBindingAt(0);
@@ -2939,7 +2944,8 @@ public class ControlElement {
                     }
                 }
 
-                inputControlsView.invalidate();
+                if (knobMoved) inputControlsView.invalidateElement(this);
+                else com.winlator.star.core.OscPerfLog.subPixelSkip();
             }
             else if (type == Type.TRACKPAD) {
                 // Directional thumb bindings use unified axes; all others dispatch per slot.
@@ -3013,7 +3019,7 @@ public class ControlElement {
                     handleBindingSlot(i, state, value);
                     this.states[i] = state;
                 }
-                inputControlsView.invalidate();
+                inputControlsView.invalidateElement(this);
             }
 
             return true;
@@ -3032,7 +3038,7 @@ public class ControlElement {
         if (pointerId == currentPointerId) {
             if (type == Type.BUTTON) {
                 states[0] = false;
-                inputControlsView.invalidate();
+                inputControlsView.invalidateElement(this);
                 if (isKeepButtonPressedAfterMinTime() && touchTime != null) {
                     selected = (System.currentTimeMillis() - (long)touchTime) > BUTTON_MIN_TIME_TO_KEEP_PRESSED;
                     if (!selected) {
@@ -3073,13 +3079,13 @@ public class ControlElement {
                         lastFingerX = 0;
                         lastFingerY = 0;
                     }
-                    inputControlsView.invalidate();
+                    inputControlsView.invalidateElement(this);
                 }
                 else if (type == Type.MOUSE_AREA) {
                     mouseAreaLastPos = null;
                 }
                 else if (type == Type.BUTTON_GRID) {
-                    inputControlsView.invalidate();
+                    inputControlsView.invalidateElement(this);
                 }
 
                 if (currentPosition != null) currentPosition = null;
@@ -3112,6 +3118,6 @@ public class ControlElement {
         }
         currentPosition.set(x, y);
         // Optionally invalidate the view to trigger a redraw
-        inputControlsView.invalidate();
+        inputControlsView.invalidateElement(this);
     }
 }

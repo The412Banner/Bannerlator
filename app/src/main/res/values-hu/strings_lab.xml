@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Saját videó</string>
     <string name="lab_076e01bd">Mentés visszaállítása…</string>
     <string name="lab_078777fb">Ez a build dokumentálja</string>
+    <string name="lab_07a324a7">Mennyit fogyasztanak az érintéses vezérlők — mentés ide: Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Egy Vissza gombnyomás továbbra is megnyitja a játék közbeni oldalsó menüt.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU órajele</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Javítás: használd ezt: %1$s</string>
     <string name="lab_345b88a3">Kurzor sebessége</string>
     <string name="lab_346090f3">Nincs telepítve Box64EC. Tölts le egyet lent (Fordítók letöltése).</string>
+    <string name="lab_3469072c">Vezérlők rajzolása</string>
     <string name="lab_3482cb34">ARM64EC alapértékek</string>
     <string name="lab_34ac46af">A telepítés sikertelen</string>
     <string name="lab_34dee5b9">Bejelentkezve · %1$s játék</string>

@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Dein Video</string>
     <string name="lab_076e01bd">Spielstand wiederherstellen…</string>
     <string name="lab_078777fb">Von diesem Build dokumentiert</string>
+    <string name="lab_07a324a7">Wie viel die Touch-Steuerung kostet — gespeichert in Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Einmal Zurück öffnet weiterhin das Seitenmenü im Spiel.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU-Takt</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Lösung: %1$s verwenden</string>
     <string name="lab_345b88a3">Cursorgeschwindigkeit</string>
     <string name="lab_346090f3">Kein Box64EC installiert. Lade unten eines herunter (Übersetzer-Downloads).</string>
+    <string name="lab_3469072c">Zeichnen der Steuerung</string>
     <string name="lab_3482cb34">ARM64EC-Standards</string>
     <string name="lab_34ac46af">Installation fehlgeschlagen</string>
     <string name="lab_34dee5b9">Angemeldet · %1$s Spiele</string>

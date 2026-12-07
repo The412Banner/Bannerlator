@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">你的视频</string>
     <string name="lab_076e01bd">还原存档…</string>
     <string name="lab_078777fb">此版本记录的</string>
+    <string name="lab_07a324a7">触控按键的开销 — 保存到 Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">按一次返回键仍会打开游戏内抽屉菜单。</string>
     <string name="lab_07b46bb4">winepulse · %1$s 毫秒</string>
     <string name="lab_07c4030f">GPU 频率</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">修复：使用 %1$s</string>
     <string name="lab_345b88a3">光标速度</string>
     <string name="lab_346090f3">未安装 Box64EC。请在下方下载（转译器下载）。</string>
+    <string name="lab_3469072c">控件绘制方式</string>
     <string name="lab_3482cb34">ARM64EC 默认值</string>
     <string name="lab_34ac46af">安装失败</string>
     <string name="lab_34dee5b9">已登录 · %1$s 个游戏</string>

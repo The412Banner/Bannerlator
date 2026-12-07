@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Videoclipul tău</string>
     <string name="lab_076e01bd">Restaurează o salvare…</string>
     <string name="lab_078777fb">Documentat de această versiune</string>
+    <string name="lab_07a324a7">Cât costă comenzile tactile — salvat în Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">O apăsare pe Înapoi deschide în continuare panoul din joc.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Frecvență GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Remediere: folosește %1$s</string>
     <string name="lab_345b88a3">Viteza cursorului</string>
     <string name="lab_346090f3">Niciun Box64EC instalat. Descarcă unul mai jos (Descărcări translatoare).</string>
+    <string name="lab_3469072c">Desenarea comenzilor</string>
     <string name="lab_3482cb34">Implicite ARM64EC</string>
     <string name="lab_34ac46af">Instalarea a eșuat</string>
     <string name="lab_34dee5b9">Conectat · %1$s jocuri</string>

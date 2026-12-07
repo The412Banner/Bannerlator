@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Video của bạn</string>
     <string name="lab_076e01bd">Khôi phục bản lưu…</string>
     <string name="lab_078777fb">Được ghi trong bản build này</string>
+    <string name="lab_07a324a7">Nút cảm ứng tốn bao nhiêu tài nguyên — lưu tại Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Nhấn Quay lại một lần vẫn mở ngăn kéo trong game.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Xung nhịp GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Cách sửa: dùng %1$s</string>
     <string name="lab_345b88a3">Tốc độ con trỏ</string>
     <string name="lab_346090f3">Chưa cài Box64EC. Tải một bản bên dưới (Tải trình dịch).</string>
+    <string name="lab_3469072c">Vẽ nút điều khiển</string>
     <string name="lab_3482cb34">Mặc định ARM64EC</string>
     <string name="lab_34ac46af">Cài đặt thất bại</string>
     <string name="lab_34dee5b9">Đã đăng nhập · %1$s game</string>

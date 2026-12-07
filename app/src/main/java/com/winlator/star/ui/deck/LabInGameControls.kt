@@ -78,6 +78,7 @@ internal fun LabControlsPanel(state: XServerDrawerState, kind: InGameSessionKind
     val initTimeout by XServerDialogState.timeoutEnabled.collectAsState()
     val initHaptics by XServerDialogState.hapticsEnabled.collectAsState()
     val initOverlayOpacity by state.overlayOpacity.collectAsState()
+    val oscDrawMode by state.oscDrawMode.collectAsState()
     val controlsFollowTheme by state.controlsFollowTheme.collectAsState()
     val initControlsAccent by state.controlsAccentColor.collectAsState()
     val pad by XServerDialogState.pad.collectAsState()
@@ -157,6 +158,17 @@ internal fun LabControlsPanel(state: XServerDrawerState, kind: InGameSessionKind
                     onFinished = {},
                     scopes = listOf(SaveScope.ALL),
                 )
+                IgDivider()
+                // Fast redraws only the control that changed; Classic redraws every control each time.
+                IgPickRow(
+                    title = L("Controls drawing"),
+                    options = listOf(L("Fast"), L("Classic")),
+                    selected = if (oscDrawMode == "classic") 1 else 0,
+                    scopes = listOf(SaveScope.ALL),
+                ) { idx ->
+                    state.setOscDrawMode(if (idx == 1) "classic" else "fast")
+                    state.onOscDrawModeChange?.run()
+                }
             }
 
             // Per-profile accent: follow the app theme (default) or a custom accent for the active profile.

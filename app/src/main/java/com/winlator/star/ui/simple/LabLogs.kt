@@ -202,6 +202,9 @@ private fun labLogSections(onOpen: ((String) -> Unit)?, flat: Boolean): List<Men
     var box64Logs by remember { mutableStateOf(prefs.getBoolean("enable_box64_logs", false)) }
     var dxvkLogs by remember { mutableStateOf(prefs.getBoolean("enable_dxvk_logs", true)) }
     var controllerLogs by remember { mutableStateOf(prefs.getBoolean(ControllerLog.PREF_KEY, false)) }
+    var oscLogs by remember {
+        mutableStateOf(prefs.getBoolean(com.winlator.star.core.OscPerfLog.PREF_KEY, com.winlator.star.core.OscPerfLog.PREF_DEFAULT))
+    }
     var steamLite by remember { mutableStateOf(prefs.getBoolean("enable_steamlite_logs", false)) }
     var headlessSteam by remember { mutableStateOf(prefs.getBoolean("enable_headless_steam_logs", false)) }
     var ubisoftReport by remember { mutableStateOf(prefs.getBoolean(UbisoftDiag.PREF_REPORT, false)) }
@@ -328,6 +331,9 @@ private fun labLogSections(onOpen: ((String) -> Unit)?, flat: Boolean): List<Men
         }
         toggle("controller", L("Controller input"), L("For controls that don't work — written when the game exits"), controllerLogs, L("Controller input") to LogCopy.CONTROLLER) {
             controllerLogs = !controllerLogs; putBool(ControllerLog.PREF_KEY, controllerLogs)
+        }
+        toggle("osc", L("On-screen controls"), L("How much the touch controls cost — saved to Download/Bannerlator/osc-logs"), oscLogs, L("On-screen controls") to LogCopy.OSC) {
+            oscLogs = !oscLogs; putBool(com.winlator.star.core.OscPerfLog.PREF_KEY, oscLogs)
         }
         toggle("steamlite", L("SteamLite (Steam client)"), L("Only when a game launches through SteamLite"), steamLite, L("SteamLite (Steam client)") to LogCopy.STEAMLITE) {
             steamLite = !steamLite; putBool("enable_steamlite_logs", steamLite)

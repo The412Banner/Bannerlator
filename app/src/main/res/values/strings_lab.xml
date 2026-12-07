@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Your video</string>
     <string name="lab_076e01bd">Restore a save…</string>
     <string name="lab_078777fb">Documented by this build</string>
+    <string name="lab_07a324a7">How much the touch controls cost — saved to Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">One Back press still opens the in-game drawer.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU clock</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Fix: use %1$s</string>
     <string name="lab_345b88a3">Cursor speed</string>
     <string name="lab_346090f3">No Box64EC installed. Download one below (Translator downloads).</string>
+    <string name="lab_3469072c">Controls drawing</string>
     <string name="lab_3482cb34">ARM64EC defaults</string>
     <string name="lab_34ac46af">Install failed</string>
     <string name="lab_34dee5b9">Signed in · %1$s games</string>

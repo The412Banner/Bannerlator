@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Kendi videonuz</string>
     <string name="lab_076e01bd">Bir kaydı geri yükle…</string>
     <string name="lab_078777fb">Bu derlemede belgelenmiş</string>
+    <string name="lab_07a324a7">Dokunmatik kontrollerin maliyeti — Download/Bannerlator/osc-logs klasörüne kaydedilir</string>
     <string name="lab_07a88d47">Tek bir Geri basışı oyun içi çekmeceyi yine açar.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU saat hızı</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Düzeltme: %1$s kullan</string>
     <string name="lab_345b88a3">İmleç hızı</string>
     <string name="lab_346090f3">Box64EC yüklü değil. Aşağıdan bir tane indirin (Çevirici indirmeleri).</string>
+    <string name="lab_3469072c">Kontrollerin çizimi</string>
     <string name="lab_3482cb34">ARM64EC varsayılanları</string>
     <string name="lab_34ac46af">Yükleme başarısız</string>
     <string name="lab_34dee5b9">Oturum açık · %1$s oyun</string>

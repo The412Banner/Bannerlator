@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Din video</string>
     <string name="lab_076e01bd">Återställ en sparfil…</string>
     <string name="lab_078777fb">Dokumenterat av det här bygget</string>
+    <string name="lab_07a324a7">Hur mycket pekkontrollerna kostar — sparas i Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Ett tryck på Bakåt öppnar fortfarande lådan i spelet.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU-klocka</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Åtgärd: använd %1$s</string>
     <string name="lab_345b88a3">Markörhastighet</string>
     <string name="lab_346090f3">Ingen Box64EC installerad. Ladda ned en nedan (Översättarhämtningar).</string>
+    <string name="lab_3469072c">Ritning av kontroller</string>
     <string name="lab_3482cb34">ARM64EC-standardvärden</string>
     <string name="lab_34ac46af">Installationen misslyckades</string>
     <string name="lab_34dee5b9">Inloggad · %1$s spel</string>

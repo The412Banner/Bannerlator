@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Jouw video</string>
     <string name="lab_076e01bd">Savegame herstellen…</string>
     <string name="lab_078777fb">Gedocumenteerd door deze build</string>
+    <string name="lab_07a324a7">Hoeveel de aanraakbediening kost — opgeslagen in Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Eén keer op Terug drukken opent nog steeds de lade in de game.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU-klok</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Oplossing: %1$s gebruiken</string>
     <string name="lab_345b88a3">Cursorsnelheid</string>
     <string name="lab_346090f3">Geen Box64EC geïnstalleerd. Download er hieronder een (Vertalerdownloads).</string>
+    <string name="lab_3469072c">Tekenen van bediening</string>
     <string name="lab_3482cb34">ARM64EC-standaardwaarden</string>
     <string name="lab_34ac46af">Installatie mislukt</string>
     <string name="lab_34dee5b9">Aangemeld · %1$s games</string>

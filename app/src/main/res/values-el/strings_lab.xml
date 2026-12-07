@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Δικό σας βίντεο</string>
     <string name="lab_076e01bd">Επαναφορά αποθήκευσης…</string>
     <string name="lab_078777fb">Τεκμηριωμένο από αυτό το build</string>
+    <string name="lab_07a324a7">Πόσο κοστίζουν τα χειριστήρια αφής — αποθηκεύεται στο Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Ένα πάτημα του Πίσω εξακολουθεί να ανοίγει το πλευρικό μενού μέσα στο παιχνίδι.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Συχνότητα GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Διόρθωση: χρήση %1$s</string>
     <string name="lab_345b88a3">Ταχύτητα δείκτη</string>
     <string name="lab_346090f3">Δεν υπάρχει εγκατεστημένο Box64EC. Κατεβάστε ένα παρακάτω (Λήψεις μεταφραστών).</string>
+    <string name="lab_3469072c">Σχεδίαση χειριστηρίων</string>
     <string name="lab_3482cb34">Προεπιλογές ARM64EC</string>
     <string name="lab_34ac46af">Η εγκατάσταση απέτυχε</string>
     <string name="lab_34dee5b9">Συνδεδεμένος · %1$s παιχνίδια</string>

@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Twoje wideo</string>
     <string name="lab_076e01bd">Przywróć zapis…</string>
     <string name="lab_078777fb">Udokumentowane w tej wersji</string>
+    <string name="lab_07a324a7">Ile kosztuje sterowanie dotykowe — zapisywane w Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Jedno naciśnięcie Wstecz nadal otwiera panel boczny w grze.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Zegar GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Poprawka: użyj %1$s</string>
     <string name="lab_345b88a3">Szybkość kursora</string>
     <string name="lab_346090f3">Brak zainstalowanego Box64EC. Pobierz go poniżej (Pobieranie translatorów).</string>
+    <string name="lab_3469072c">Rysowanie sterowania</string>
     <string name="lab_3482cb34">Domyślne ARM64EC</string>
     <string name="lab_34ac46af">Instalacja nie powiodła się</string>
     <string name="lab_34dee5b9">Zalogowano · gry: %1$s</string>

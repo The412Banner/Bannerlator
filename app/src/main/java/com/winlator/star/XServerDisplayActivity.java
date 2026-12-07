@@ -2342,6 +2342,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
         state.onScreenEffects          = () -> showScreenEffectsDialog();
         state.onGraphicEngine          = () -> { XServerDrawerState.INSTANCE.selectTab(com.winlator.star.ui.TabType.GRAPHICS); runOnUiThread(() -> drawerLayout.openDrawer(GravityCompat.START)); };
         state.onVibration              = () -> showVibrationDialog();
+        state.onOscDrawModeChange      = () -> {
+            String m = XServerDrawerState.INSTANCE.getOscDrawModeValue();
+            if (inputControlsView != null) inputControlsView.setDrawMode(m);
+            preferences.edit().putString(InputControlsView.PREF_DRAW_MODE, m).apply();
+            com.winlator.star.core.OscPerfLog.modeChanged(m);
+        };
         state.onOverlayOpacityChange   = () -> {
             float v = XServerDrawerState.INSTANCE.getOverlayOpacityValue();
             if (inputControlsView != null) inputControlsView.setOverlayOpacity(v); // setter invalidates → live redraw
@@ -6028,6 +6034,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 // the main thread. (Teardown above stays on-main; it's short.)
                 preloaderDialog.hint(getString(R.string.saving_on_exit));
                 new Thread(() -> {
+                    // On-screen controls log: written now (no-op unless this launch began one).
+                    try { com.winlator.star.core.OscPerfLog.finish(getApplicationContext()); } catch (Throwable ignored) {}
                     // Controller input log: first, because it is quick and the network steps below may be
                     // cut short by a user who swipes the app away. No-op unless this launch began one.
                     if (com.winlator.star.core.ControllerLog.isActive()) {
@@ -8077,6 +8085,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         sessionInForeground = false;
+        timeoutHandler.removeCallbacks(oscPerfSampler);
+        try { com.winlator.star.core.OscPerfLog.finish(getApplicationContext()); } catch (Throwable ignored) {}
         if (accountGameSessionCounted) {
             accountGameSessionCounted = false;
             com.winlator.star.store.SteamAccountStore.INSTANCE.gameSessionClosed();
@@ -13648,6 +13658,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
         com.winlator.star.netdrive.NetStreamTag.attach(this, rootView);
 
         inputControlsView.setVisualStyle(VisualStyle.GAMEHUB);
+        // How the on-screen controls are drawn (Settings / in-game Controls tab): Fast by default.
+        String oscDrawMode = preferences.getString(InputControlsView.PREF_DRAW_MODE, InputControlsView.DEFAULT_DRAW_MODE);
+        inputControlsView.setDrawMode(oscDrawMode);
+        XServerDrawerState.INSTANCE.setOscDrawMode(inputControlsView.getDrawMode());
+        startOscPerfLog();
 
         // Wayland mode: touchpadView and inputControlsView stay above the compositor surface, exactly
         // like on X11. Their input goes to the X server, whose input sink forwards it to the compositor,
@@ -17235,6 +17250,45 @@ return true;
             Log.i("XServerDisplayActivity", "wayland: session log folder " + (dir != null ? dir : "Download/Wayland-logs"));
         } catch (Throwable t) {
             Log.w("XServerDisplayActivity", "wayland: session log folder not set", t);
+        }
+    }
+
+    // ---- On-screen controls log (Log Manager; com.winlator.star.core.OscPerfLog) ----------------
+    private final Runnable oscPerfSampler = new Runnable() {
+        private long lastFlush = android.os.SystemClock.uptimeMillis();
+        @Override public void run() {
+            if (!com.winlator.star.core.OscPerfLog.isActive()) return;
+            com.winlator.star.core.OscPerfLog.sampleFps(fpsCounter.getCurrentFPS());
+            long now = android.os.SystemClock.uptimeMillis();
+            if (now - lastFlush >= com.winlator.star.core.OscPerfLog.FLUSH_MS) {
+                lastFlush = now;
+                com.winlator.star.core.OscPerfLog.flush(XServerDisplayActivity.this);
+            }
+            timeoutHandler.postDelayed(this, 500);
+        }
+    };
+
+    private void startOscPerfLog() {
+        try {
+            com.winlator.star.core.OscPerfLog.begin(this, preferences, currentLogGameName(),
+                    inputControlsView != null ? inputControlsView.getDrawMode() : null);
+            if (!com.winlator.star.core.OscPerfLog.isActive()) return;
+            com.winlator.star.core.OscPerfLog.setup("session", gamescopeMode ? "Linux (gamescope)" : "Wine");
+            com.winlator.star.core.OscPerfLog.setup("display", waylandMode ? "Wayland" : "X11");
+            if (container != null) {
+                com.winlator.star.core.OscPerfLog.setup("container", container.getName() + " (" + container.getWineVersion() + ")");
+                com.winlator.star.core.OscPerfLog.setup("Direct XInput / Direct DInput",
+                        container.isBannerinXInput() + " / " + container.isBannerinDInput() + " (container; a game can override)");
+            }
+            if (inputControlsView != null) {
+                com.winlator.star.core.OscPerfLog.setup("overlay opacity", String.valueOf(inputControlsView.getOverlayOpacity()));
+                com.winlator.star.core.OscPerfLog.setup("Fast drawing possible", android.os.Build.VERSION.SDK_INT >= 29
+                        ? "yes" : "no (needs Android 10+), Classic is used");
+            }
+            timeoutHandler.removeCallbacks(oscPerfSampler);
+            timeoutHandler.postDelayed(oscPerfSampler, 500);
+        } catch (Throwable t) {
+            Log.w("XServerDisplayActivity", "on-screen controls log start errored", t);
         }
     }
 

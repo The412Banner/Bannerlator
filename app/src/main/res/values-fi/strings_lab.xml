@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Oma video</string>
     <string name="lab_076e01bd">Palauta tallennus…</string>
     <string name="lab_078777fb">Tämän koontiversion dokumentoima</string>
+    <string name="lab_07a324a7">Paljonko kosketusohjaimet kuluttavat — tallennetaan kansioon Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Yksi Back-painallus avaa edelleen pelin valikon.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU:n kellotaajuus</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Korjaus: käytä %1$s</string>
     <string name="lab_345b88a3">Osoittimen nopeus</string>
     <string name="lab_346090f3">Box64EC:tä ei ole asennettu. Lataa sellainen alta (Kääntäjien lataukset).</string>
+    <string name="lab_3469072c">Ohjainten piirto</string>
     <string name="lab_3482cb34">ARM64EC-oletukset</string>
     <string name="lab_34ac46af">Asennus epäonnistui</string>
     <string name="lab_34dee5b9">Kirjautunut · %1$s peliä</string>

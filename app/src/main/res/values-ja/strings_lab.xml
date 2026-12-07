@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">選択した動画</string>
     <string name="lab_076e01bd">セーブデータを復元…</string>
     <string name="lab_078777fb">このビルドで文書化済み</string>
+    <string name="lab_07a324a7">タッチ操作の負荷 — Download/Bannerlator/osc-logs に保存</string>
     <string name="lab_07a88d47">戻るを 1 回押すと、これまでどおりゲーム内ドロワーが開きます。</string>
     <string name="lab_07b46bb4">winepulse · %1$s ミリ秒</string>
     <string name="lab_07c4030f">GPU クロック</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">修正: %1$s を使用</string>
     <string name="lab_345b88a3">カーソル速度</string>
     <string name="lab_346090f3">Box64EC がインストールされていません。下の「トランスレーターのダウンロード」からダウンロードしてください。</string>
+    <string name="lab_3469072c">コントロールの描画</string>
     <string name="lab_3482cb34">ARM64EC のデフォルト</string>
     <string name="lab_34ac46af">インストールに失敗しました</string>
     <string name="lab_34dee5b9">サインイン済み · %1$s本</string>

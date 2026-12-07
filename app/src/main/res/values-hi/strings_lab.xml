@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">आपका वीडियो</string>
     <string name="lab_076e01bd">सेव रीस्टोर करें…</string>
     <string name="lab_078777fb">इस बिल्ड में दर्ज</string>
+    <string name="lab_07a324a7">टच नियंत्रणों की लागत कितनी है — Download/Bannerlator/osc-logs में सहेजा जाता है</string>
     <string name="lab_07a88d47">एक बार Back दबाने से अब भी इन-गेम ड्रॉअर खुलता है।</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU क्लॉक</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">समाधान: %1$s इस्तेमाल करें</string>
     <string name="lab_345b88a3">कर्सर स्पीड</string>
     <string name="lab_346090f3">कोई Box64EC इंस्टॉल नहीं है। नीचे से एक डाउनलोड करें (ट्रांसलेटर डाउनलोड)।</string>
+    <string name="lab_3469072c">नियंत्रणों का चित्रण</string>
     <string name="lab_3482cb34">ARM64EC डिफ़ॉल्ट</string>
     <string name="lab_34ac46af">इंस्टॉल विफल</string>
     <string name="lab_34dee5b9">साइन इन है · %1$s गेम</string>

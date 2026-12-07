@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Il tuo video</string>
     <string name="lab_076e01bd">Ripristina un salvataggio…</string>
     <string name="lab_078777fb">Documentato da questa build</string>
+    <string name="lab_07a324a7">Quanto costano i controlli touch — salvato in Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Una pressione di Indietro apre comunque il menu laterale in gioco.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Clock GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Correzione: usa %1$s</string>
     <string name="lab_345b88a3">Velocità del cursore</string>
     <string name="lab_346090f3">Nessun Box64EC installato. Scaricane uno qui sotto (Download dei traduttori).</string>
+    <string name="lab_3469072c">Disegno dei controlli</string>
     <string name="lab_3482cb34">Predefiniti ARM64EC</string>
     <string name="lab_34ac46af">Installazione non riuscita</string>
     <string name="lab_34dee5b9">Accesso effettuato · %1$s giochi</string>

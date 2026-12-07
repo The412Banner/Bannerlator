@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Ваше видео</string>
     <string name="lab_076e01bd">Възстанови запис…</string>
     <string name="lab_078777fb">Документирано от тази компилация</string>
+    <string name="lab_07a324a7">Колко струват сензорните контроли — запазва се в Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Едно натискане на Назад все още отваря страничното меню в играта.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Такт на GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Решение: използвайте %1$s</string>
     <string name="lab_345b88a3">Скорост на курсора</string>
     <string name="lab_346090f3">Няма инсталиран Box64EC. Изтеглете го по-долу (Изтегляне на транслатори).</string>
+    <string name="lab_3469072c">Изчертаване на контролите</string>
     <string name="lab_3482cb34">Стандартни за ARM64EC</string>
     <string name="lab_34ac46af">Инсталирането е неуспешно</string>
     <string name="lab_34dee5b9">Влезли сте · игри: %1$s</string>

@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">วิดีโอของคุณ</string>
     <string name="lab_076e01bd">คืนค่าเซฟเกม…</string>
     <string name="lab_078777fb">มีเอกสารในบิลด์นี้</string>
+    <string name="lab_07a324a7">ปุ่มควบคุมแบบสัมผัสใช้ทรัพยากรเท่าไร — บันทึกไว้ที่ Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">กด Back หนึ่งครั้งยังเปิดแถบเมนูในเกมได้</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">สัญญาณนาฬิกา GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">วิธีแก้: ใช้ %1$s</string>
     <string name="lab_345b88a3">ความเร็วเคอร์เซอร์</string>
     <string name="lab_346090f3">ยังไม่ได้ติดตั้ง Box64EC ดาวน์โหลดได้ด้านล่าง (ดาวน์โหลดตัวแปล)</string>
+    <string name="lab_3469072c">การวาดปุ่มควบคุม</string>
     <string name="lab_3482cb34">ค่าเริ่มต้น ARM64EC</string>
     <string name="lab_34ac46af">ติดตั้งไม่สำเร็จ</string>
     <string name="lab_34dee5b9">ลงชื่อเข้าใช้แล้ว · %1$s เกม</string>

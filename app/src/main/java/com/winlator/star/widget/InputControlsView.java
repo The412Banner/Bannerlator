@@ -95,6 +95,21 @@ public class InputControlsView extends View {
     private final Map<ExternalController, PointF> controllerMouseMoveOffsets = new IdentityHashMap<>();
     private boolean showTouchscreenControls = true;
 
+    // --- How the controls are drawn (Settings / in-game menu "Controls drawing") ---------------------
+    // CLASSIC: every control's drawing code runs on every redraw (the original loop in onDraw).
+    // FAST: each control keeps its recorded drawing (OscRenderCache, Android 10+); a redraw only runs
+    // the drawing code of the controls that changed (invalidateElement), the rest replay. A stick
+    // move that changes nothing on screen or in the controller state is skipped.
+    public static final String DRAW_MODE_CLASSIC = "classic";
+    public static final String DRAW_MODE_FAST = "fast";
+    public static final String PREF_DRAW_MODE = "osc_draw_mode";
+    public static final String DEFAULT_DRAW_MODE = DRAW_MODE_FAST;
+    private String drawMode = DEFAULT_DRAW_MODE;
+    private Object renderCache;                 // OscRenderCache on Android 10+, else null
+    private boolean allElementsDirty = true;
+    private final Set<ControlElement> dirtyElements = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Set<ControlElement> recordNow = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+
     // --- Handheld 50/50 split (issue #413) -----------------------------------------------------------
     // When Screen Alignment is TOP/BOTTOM on a foldable, the game renders in one half of the panel and
     // this overlay OWNS the other half as a full-size controller. We do NOT transform the controls — we
@@ -263,6 +278,55 @@ public class InputControlsView extends View {
         return overlayOpacity;
     }
 
+    /** "classic" or "fast" (anything else = fast). Applies at once. */
+    public void setDrawMode(String mode) {
+        String m = DRAW_MODE_CLASSIC.equals(mode) ? DRAW_MODE_CLASSIC : DRAW_MODE_FAST;
+        if (m.equals(drawMode)) return;
+        drawMode = m;
+        if (DRAW_MODE_CLASSIC.equals(m)) clearRenderCache();
+        invalidate();
+    }
+
+    public String getDrawMode() {
+        return drawMode;
+    }
+
+    /** FAST drawing is what will run (the setting, Android 10+, not the editor). */
+    public boolean isFastDraw() {
+        return !editMode && DRAW_MODE_FAST.equals(drawMode) && android.os.Build.VERSION.SDK_INT >= 29;
+    }
+
+    /** Any redraw not routed through {@link #invalidateElement} redraws every control, as before. */
+    @Override
+    public void invalidate() {
+        allElementsDirty = true;
+        super.invalidate();
+    }
+
+    /** Redraw for a change of this one control only (pressed / released / stick moved). */
+    public void invalidateElement(ControlElement element) {
+        if (element == null || !isFastDraw()) {
+            invalidate();
+            return;
+        }
+        dirtyElements.add(element);
+        com.winlator.star.core.OscPerfLog.elementInvalidate();
+        super.invalidate();
+    }
+
+    private void clearRenderCache() {
+        if (renderCache != null && android.os.Build.VERSION.SDK_INT >= 29) ((OscRenderCache) renderCache).clear();
+        renderCache = null;
+        allElementsDirty = true;
+        dirtyElements.clear();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        clearRenderCache();
+        super.onDetachedFromWindow();
+    }
+
     public boolean isEditMode() {
         return editMode;
     }
@@ -331,10 +395,31 @@ public class InputControlsView extends View {
                 profile.loadElements(this);
                 notifyProfileElementsLoaded();
             }
-            for (ControlElement element : profile.getElements()) {
-                if (isElementHiddenByGroup(element)) continue;
-                element.draw(canvas);
+            long drawStart = System.nanoTime();
+            if (isFastDraw() && canvas.isHardwareAccelerated()) {
+                if (renderCache == null) {
+                    renderCache = new OscRenderCache();
+                    allElementsDirty = true;
+                }
+                // Take this frame's dirty set first: a control can ask to be drawn again while it draws
+                // (the grid press flash), and that request belongs to the next frame.
+                boolean all = allElementsDirty;
+                recordNow.clear();
+                recordNow.addAll(dirtyElements);
+                allElementsDirty = false;
+                dirtyElements.clear();
+                ((OscRenderCache) renderCache).draw(canvas, profile.getElements(), this::isElementHiddenByGroup,
+                        all, recordNow, width, height);
+            } else {
+                if (renderCache != null) clearRenderCache();
+                allElementsDirty = false;
+                dirtyElements.clear();
+                for (ControlElement element : profile.getElements()) {
+                    if (isElementHiddenByGroup(element)) continue;
+                    element.draw(canvas);
+                }
             }
+            if (!editMode) com.winlator.star.core.OscPerfLog.draw(System.nanoTime() - drawStart);
             if (expandedElement != null && isElementHiddenByGroup(expandedElement)) {
                 expandedElement.setExpanded(false);
                 expandedElement = null;
@@ -524,6 +609,7 @@ public class InputControlsView extends View {
     }
 
     public synchronized void setProfile(ControlsProfile profile) {
+        if (!editMode) com.winlator.star.core.OscPerfLog.event("controls profile: " + (profile == null ? "none" : profile.getName()));
         releaseAllInputs();
         stopMouseMoveTimer();
         if (profile != null) {
@@ -1216,6 +1302,7 @@ public class InputControlsView extends View {
         }
 
         if (!editMode && profile != null && showTouchscreenControls) {
+            com.winlator.star.core.OscPerfLog.touch(actionMasked == MotionEvent.ACTION_MOVE);
             // On-screen buttons and sticks get each touch sample as it arrives for the rest of this gesture, not batched to vsync.
             if (actionMasked == MotionEvent.ACTION_DOWN) requestUnbufferedDispatch(event);
             int actionIndex = event.getActionIndex();
@@ -1664,6 +1751,18 @@ public class InputControlsView extends View {
 
     public void handleStickInput(ControlElement owner, Binding firstBinding, float deltaX, float deltaY) {
         if (!isThumbBinding(firstBinding)) return;
+        if (isFastDraw()) {
+            // Same stick, same binding, same value as the last update: the controller state would not
+            // change, so there is nothing to send (Fast mode only; Classic sends every sample as before).
+            VirtualStickState last = activeVirtualSticks.get(owner);
+            boolean unchanged = last != null ? (last.binding == firstBinding && last.x == deltaX && last.y == deltaY)
+                    : (deltaX == 0 && deltaY == 0);
+            if (unchanged) {
+                com.winlator.star.core.OscPerfLog.stickUpdate(false);
+                return;
+            }
+            com.winlator.star.core.OscPerfLog.stickUpdate(true);
+        }
         if (deltaX == 0 && deltaY == 0) activeVirtualSticks.remove(owner);
         else activeVirtualSticks.put(owner, new VirtualStickState(firstBinding, deltaX, deltaY));
 

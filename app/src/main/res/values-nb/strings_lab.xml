@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Din video</string>
     <string name="lab_076e01bd">Gjenopprett et lagret spill…</string>
     <string name="lab_078777fb">Dokumentert av dette bygget</string>
+    <string name="lab_07a324a7">Hvor mye berøringskontrollene koster — lagres i Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Ett trykk på Tilbake åpner fortsatt menyen i spillet.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">GPU-frekvens</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Løsning: bruk %1$s</string>
     <string name="lab_345b88a3">Pekerhastighet</string>
     <string name="lab_346090f3">Ingen Box64EC installert. Last ned en nedenfor (Oversetternedlastinger).</string>
+    <string name="lab_3469072c">Tegning av kontroller</string>
     <string name="lab_3482cb34">ARM64EC-standardverdier</string>
     <string name="lab_34ac46af">Installasjonen mislyktes</string>
     <string name="lab_34dee5b9">Logget på · %1$s spill</string>

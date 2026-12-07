@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Vaše video</string>
     <string name="lab_076e01bd">Obnovit uloženou hru…</string>
     <string name="lab_078777fb">Zdokumentováno tímto sestavením</string>
+    <string name="lab_07a324a7">Kolik stojí dotykové ovládání — ukládá se do Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Jedno stisknutí Zpět stále otevře herní panel.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Takt GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Oprava: použijte %1$s</string>
     <string name="lab_345b88a3">Rychlost kurzoru</string>
     <string name="lab_346090f3">Není nainstalován žádný Box64EC. Stáhněte ho níže (Stahování překladačů).</string>
+    <string name="lab_3469072c">Vykreslování ovládání</string>
     <string name="lab_3482cb34">Výchozí pro ARM64EC</string>
     <string name="lab_34ac46af">Instalace selhala</string>
     <string name="lab_34dee5b9">Přihlášeno · hry: %1$s</string>

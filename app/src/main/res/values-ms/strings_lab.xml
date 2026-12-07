@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">Video anda</string>
     <string name="lab_076e01bd">Pulihkan simpanan…</string>
     <string name="lab_078777fb">Didokumenkan oleh binaan ini</string>
+    <string name="lab_07a324a7">Berapa banyak kos kawalan sentuh — disimpan dalam Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Satu tekanan Kembali masih membuka panel dalam permainan.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Jam GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Pembaikan: guna %1$s</string>
     <string name="lab_345b88a3">Kelajuan kursor</string>
     <string name="lab_346090f3">Tiada Box64EC dipasang. Muat turun satu di bawah (Muat turun penterjemah).</string>
+    <string name="lab_3469072c">Lukisan kawalan</string>
     <string name="lab_3482cb34">Lalai ARM64EC</string>
     <string name="lab_34ac46af">Pemasangan gagal</string>
     <string name="lab_34dee5b9">Sudah log masuk · %1$s permainan</string>

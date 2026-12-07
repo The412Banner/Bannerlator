@@ -110,6 +110,7 @@
     <string name="lab_075ffd70">O seu vídeo</string>
     <string name="lab_076e01bd">Restaurar uma gravação…</string>
     <string name="lab_078777fb">Documentado por esta compilação</string>
+    <string name="lab_07a324a7">Quanto consomem os controlos táteis — guardado em Download/Bannerlator/osc-logs</string>
     <string name="lab_07a88d47">Premir Voltar uma vez continua a abrir a gaveta do jogo.</string>
     <string name="lab_07b46bb4">winepulse · %1$s ms</string>
     <string name="lab_07c4030f">Frequência da GPU</string>
@@ -756,6 +757,7 @@
     <string name="lab_344f88ad">Correção: usar %1$s</string>
     <string name="lab_345b88a3">Velocidade do cursor</string>
     <string name="lab_346090f3">Nenhum Box64EC instalado. Transfira um abaixo (Transferências do tradutor).</string>
+    <string name="lab_3469072c">Desenho dos controlos</string>
     <string name="lab_3482cb34">Predefinições ARM64EC</string>
     <string name="lab_34ac46af">A instalação falhou</string>
     <string name="lab_34dee5b9">Sessão iniciada · %1$s jogos</string>

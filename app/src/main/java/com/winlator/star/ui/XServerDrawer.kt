@@ -4086,6 +4086,7 @@ internal fun ControlsContent(
     val isWaylandSession by state.isWaylandMode.collectAsState()
     val isMouseDisabled by state.isMouseDisabled.collectAsState()
     val initOverlayOpacity by state.overlayOpacity.collectAsState()
+    val oscDrawMode by state.oscDrawMode.collectAsState()
     val controlsFollowTheme by state.controlsFollowTheme.collectAsState()
     val initControlsAccent by state.controlsAccentColor.collectAsState()
 
@@ -4183,6 +4184,16 @@ internal fun ControlsContent(
                 },
                 format = { "${(it * 100).toInt()}%" },
             )
+
+            // How the controls are drawn: Fast redraws only the control that changed; Classic redraws all.
+            HudChipRow(
+                label = "Controls drawing",
+                options = listOf("Fast", "Classic"),
+                selected = if (oscDrawMode == "classic") 1 else 0,
+            ) { idx ->
+                state.setOscDrawMode(if (idx == 1) "classic" else "fast")
+                state.onOscDrawModeChange?.run()
+            }
 
             // On-screen controls accent — per-profile override. Follow the app theme (default) or pick a
             // custom accent for the active profile; idle controls stay white, pressed auto-brightens.

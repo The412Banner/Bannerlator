@@ -321,12 +321,6 @@ public class InputControlsView extends View {
         dirtyElements.clear();
     }
 
-    @Override
-    protected void onDetachedFromWindow() {
-        clearRenderCache();
-        super.onDetachedFromWindow();
-    }
-
     public boolean isEditMode() {
         return editMode;
     }
@@ -872,6 +866,7 @@ public class InputControlsView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
+        clearRenderCache();
         cancelEditorLongPress();
         releaseAllInputs();
         stopMouseMoveTimer();

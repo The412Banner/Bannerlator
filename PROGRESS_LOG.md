@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — Layer update backups: list + delete, keep only the newest (feat/layer-update-remove-old 3dfcb30c3, CI pending, NOT device-tested)
+- **Why:** user (FIT session, ~14:10 EST): the layer update backups stack up (one ~4 MB registry snapshot per update, never
+  pruned) and the Backups tab only shows container exports; "do it, on the same branch".
+- **Built:** ContainerLayerUpdater.snapshots / snapshotSize / deleteSnapshot; swap() deletes the container's older snapshots
+  after writing the new one (only the newest is kept). ViewModel layerBackups (all containers, newest first) +
+  deleteLayerBackup. Lab Backups tab: one row per layer update backup ("<container>: back to <layer>", "Layer update backup
+  · date · size") with Revert (newest only, existing text) and Delete (danger, confirm). Classic: new top-bar button "Layer
+  update backups" (beside Import container) -> list with Revert / Delete + a delete confirm. 4 new Lab texts x 32 languages.
+- **Open:** CI build, install (ask), device test, merge = user word.
+
 ## 2026-12-07 — Update & remove the old layer (feat/layer-update-remove-old 30c6dbd0, CI pending, NOT device-tested, not merged)
 - **Why:** user (FIT session, shortly before 12:45 EST): change the layer update popup to offer "update and remove old",
   with an explanation that it cannot be reverted. Today the updater never deletes a layer, so every update since v15

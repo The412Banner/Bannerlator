@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (feat/wayland-system-driver, BUILT, NOT device-tested)
+- Why: user (Red Magic 12 Pro): "what if I want system driver when I select it?" / "why can't we make system drivers work?". With System in Wayland mode the screen stayed black: the compositor forced VK_EXT_image_drm_format_modifier at vkCreateDevice and Qualcomm's driver lacks only that one (12-03 log: "driver MISSING ... vkCreateDevice failed"); the adapter refused System on Adreno, and its legacy swapchains (DRM_FORMAT_MOD_INVALID dma-bufs) could not be read anyway.
+- User 2026-12-07 ~21:5x EST: "doit, yes new branch". Branch feat/wayland-system-driver off main bbe64612.
+- d226f510:
+  - compositor vk_present.c: dma-buf extensions enabled only when the driver has them; no modifier path -> VK_ANDROID_external_memory_android_hardware_buffer (+ EXT_queue_family_foreign) and vkp_image_import_ahb() imports the game's AHardwareBuffer (banner_ahb_v1) for the copy path; the layer pool imports its gralloc buffers the same way (sc_layer.c); dma-buf modifier list empty on such a driver. Turnip unchanged.
+  - adapter asset = bionic-vulkan-wrapper banner/wayland-wsi-system ce499e8 (off banner/wayland-wsi-hdr d89f546), CI 47974139447 green (4 variants; package check "gralloc swapchains for drivers without DRM format modifiers: in"), sha 90970c31: on a driver without modifiers every Wayland dma-buf swapchain image is a gralloc buffer imported as an AHardwareBuffer and sent to the compositor (banner_ahb_v1, whatever the zero-copy switch says); UBWC request only on QTI gralloc; BGRA chains use HAL_PIXEL_FORMAT_BGRA_8888 (5). BANNER_WSI_AHB=0 turns it off. Patch file banner/system/banner_wayland_system.patch, applied after the HDR patch (BANNER_NO_SYSTEM_PATCH=1 = without).
+  - WaylandAdapter.unusableReason: System and Qualcomm blobs allowed under the adapter (new isSystem()); WaylandDriverProbe skips System (no .so); GraphicsSettings blob note removed (adapter note shows instead).
+- Checks so far: compositor files syntax-checked with clang (aarch64-linux-android29, no new warnings); adapter patch applies on ba48795 + HDR patch; adapter CI green. App build: next.
+- Untested: everything on a device (System on RM12: AIO 8 APIs, HDR, a game, zero-copy on/off, windowed copy path; Turnip regression; Mali System; imported blob drivers).
+
 ## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
 - Why: Red Magic 12 Pro (A850) AIO HDR card: with HDR output on, the compositor offered HDR10 but games on the adapter only got SRGB surfaces (adapter = Pipetto wrapper-25, Mesa 25.0 WSI without Wayland colour management). The layers' bundled Wayland Turnips (Mesa 26.3) do HDR but do not know the A850 (black screen). HDR10 proven with an imported Banners-AIO Wayland r4 (20:11 EST).
 - User decisions 2026-12-07: adapter stays the default; Banners-AIO Wayland replaces all bundled options and lives in the APK (one copy, works with every installed layer).

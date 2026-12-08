@@ -7232,7 +7232,7 @@ internal fun ShortcutSettingsDialogScreen(
                                 // The row above is live on this path and "System"/a missing driver is a
                                 // black screen here too, so the same warning applies - it used to be
                                 // inside the Wayland-only branch below.
-                                if (compositorDriverUnusable(compositorVersion, compositorChoices, compositorChoicesLoaded)) {
+                                if (compositorDriverUnusable(compositorVersion, compositorChoices, compositorChoicesLoaded, linux = true)) {
                                     Text(
                                         "The display driver above cannot show this session. \"System\" or a driver that is no "
                                             + "longer installed leaves the compositor on the system Vulkan, which shows a black screen.",

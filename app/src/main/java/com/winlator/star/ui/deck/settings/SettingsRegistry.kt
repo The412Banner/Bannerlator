@@ -276,7 +276,7 @@ internal object SettingsRegistry {
         return when {
             vm != null && vm.compositorDriverSearching -> T("Looking for an installed Turnip that can import the game's frames…")
             compositorDriverMaliSystem(version, loaded) -> MALI_SYSTEM_DRIVER_NOTE
-            compositorDriverUnusable(version, loaded, true) ->
+            compositorDriverUnusable(version, loaded, true, linux = env.isLinuxEntry) ->
                 if (env.isLinuxEntry) T("This driver cannot show the session. \"System\" or a driver that is no longer installed leaves the compositor on the system Vulkan, which shows a black screen.")
                 // The XMB editor has a "Get more" link on this row; the plain Deck, Lab and Classic still list the download below.
                 else if (!com.winlator.star.ui.theme.AppThemeState.deckXmbHome.value) T("Wayland needs a Turnip driver here. \"System\" or a missing driver cannot import the game's frames and shows a black screen. Download one below (Download a Turnip driver).")

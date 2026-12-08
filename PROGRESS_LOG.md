@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (branch feat/wayland-hdr-aio, CI green, adapter HDR DEVICE-PROVEN on the Red Magic)
+## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
 - Why: Red Magic 12 Pro (A850) AIO HDR card: with HDR output on, the compositor offered HDR10 but games on the adapter only got SRGB surfaces (adapter = Pipetto wrapper-25, Mesa 25.0 WSI without Wayland colour management). The layers' bundled Wayland Turnips (Mesa 26.3) do HDR but do not know the A850 (black screen). HDR10 proven with an imported Banners-AIO Wayland r4 (20:11 EST).
 - User decisions 2026-12-07: adapter stays the default; Banners-AIO Wayland replaces all bundled options and lives in the APK (one copy, works with every installed layer).
 - ddd31e96: adapter asset = bionic-vulkan-wrapper banner/wayland-wsi-hdr dd041ed (upstream Mesa 789507c9 + 4b663d56 + 6 fixes ported onto the banner-patched tree; VK_EXT_hdr_metadata served by the WSI), CI 47963357046, sha 42c81801.
@@ -8,7 +8,8 @@
 - First test (52afdd7b, adapter dd041ed): black screen, compositor protocol error "primaries 1 were not advertised": the port missed upstream 779c8d16 (no sRGB colour surface when the compositor does not offer sRGB); fixed with 779c8d16 + 14339554 + 892cf427 in adapter d89f546 (sha 08028918), commit 3b2c06d9, CI 47968838875 green.
 - Red Magic 12 Pro 21:24 EST (3b2c06d9 standard, user installed): AIO HDR card on the Adapter (Wrapper(Turnip Adreno 850), folder wayland_adapter/080289186f01) = HDR10 ON; compositor log: game bound wp_color_manager_v1, 10-bit AHB swapchain, BT.2020/PQ image description applied, display layer BT2020_PQ with mastering metadata, "HDR on screen: yes" (HDR/SDR ratio 1.43). No protocol errors.
 - Red Magic 12 Pro 21:28 EST: Wayland game driver "Banners-AIO (bundled)" (one bundled entry in the editor) = HDR10 ON; driver from the APK copy files/wayland_aio/b79b158dcc15 (Turnip Adreno 850), BT2020_PQ on the display layer, "HDR on screen: yes" (HDR/SDR ratio 2.68). Old layer Turnips not used.
-- Open: CI build; Red Magic test (AIO HDR card on the adapter = HDR10; bundled AIO on System driver = no black screen); merge = user word; layers' bundled copies removal = later.
+- Merged 2026-12-07 ~21:3x EST (user: "merge our work into main"): main fast-forwarded f5b27970 -> this branch; backup refs/backup/20261207/main-before-wayland-hdr-aio = f5b27970. Code == the device-tested build 3b2c06d9 (diff without PROGRESS_LOG empty).
+- Open: System driver on Wayland (investigation started); a real HDR game + SDR regression check; layers' bundled copies removal = later; release = user word.
 
 ## 2026-12-07 — GnuTLS with hardware acceleration in the imagefs (MERGED into main, CI green, DEVICE-PROVEN on the FIT with the test program, not released)
 - Why: A Plague Tale: Requiem save loads abort in Bannerlator (BannerHub report from Aizen, S25 Ultra): `cbc.c:72: nettle_cbc_decrypt ... assertion "!(length % block_size)" failed`. +bcrypt trace: AES-128-CBC decrypt of 1200 bytes, no IV. Cause: the imagefs GnuTLS 3.8.9 is a Termux build with `--disable-hardware-acceleration`; its generic CBC path uses the IV size as the block size, so no IV = 0 = nettle abort. Same as #407/#477 (Innocence). Works in DroidDeck-Proton (Ubuntu GnuTLS) and Bruno's Winlator.

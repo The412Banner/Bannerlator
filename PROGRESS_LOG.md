@@ -1,10 +1,12 @@
 # Star-Compose — Progress Log
 
-## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (branch feat/wayland-hdr-aio, CI pending, not device-tested)
+## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (branch feat/wayland-hdr-aio, CI green, adapter HDR DEVICE-PROVEN on the Red Magic)
 - Why: Red Magic 12 Pro (A850) AIO HDR card: with HDR output on, the compositor offered HDR10 but games on the adapter only got SRGB surfaces (adapter = Pipetto wrapper-25, Mesa 25.0 WSI without Wayland colour management). The layers' bundled Wayland Turnips (Mesa 26.3) do HDR but do not know the A850 (black screen). HDR10 proven with an imported Banners-AIO Wayland r4 (20:11 EST).
 - User decisions 2026-12-07: adapter stays the default; Banners-AIO Wayland replaces all bundled options and lives in the APK (one copy, works with every installed layer).
 - ddd31e96: adapter asset = bionic-vulkan-wrapper banner/wayland-wsi-hdr dd041ed (upstream Mesa 789507c9 + 4b663d56 + 6 fixes ported onto the banner-patched tree; VK_EXT_hdr_metadata served by the WSI), CI 47963357046, sha 42c81801.
 - next commit: assets/wayland/aio (Banners-AIO Wayland r4) + core/WaylandAio.java + WaylandGameDriver: bundled-* and Auto-without-adapter -> AIO on Adreno; one "Banners-AIO (bundled)" editor entry.
+- First test (52afdd7b, adapter dd041ed): black screen, compositor protocol error "primaries 1 were not advertised": the port missed upstream 779c8d16 (no sRGB colour surface when the compositor does not offer sRGB); fixed with 779c8d16 + 14339554 + 892cf427 in adapter d89f546 (sha 08028918), commit 3b2c06d9, CI 47968838875 green.
+- Red Magic 12 Pro 21:24 EST (3b2c06d9 standard, user installed): AIO HDR card on the Adapter (Wrapper(Turnip Adreno 850), folder wayland_adapter/080289186f01) = HDR10 ON; compositor log: game bound wp_color_manager_v1, 10-bit AHB swapchain, BT.2020/PQ image description applied, display layer BT2020_PQ with mastering metadata, "HDR on screen: yes" (HDR/SDR ratio 1.43). No protocol errors.
 - Open: CI build; Red Magic test (AIO HDR card on the adapter = HDR10; bundled AIO on System driver = no black screen); merge = user word; layers' bundled copies removal = later.
 
 ## 2026-12-07 — GnuTLS with hardware acceleration in the imagefs (MERGED into main, CI green, DEVICE-PROVEN on the FIT with the test program, not released)

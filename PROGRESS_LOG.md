@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (branch feat/wayland-hdr-aio, CI pending, not device-tested)
+- Why: Red Magic 12 Pro (A850) AIO HDR card: with HDR output on, the compositor offered HDR10 but games on the adapter only got SRGB surfaces (adapter = Pipetto wrapper-25, Mesa 25.0 WSI without Wayland colour management). The layers' bundled Wayland Turnips (Mesa 26.3) do HDR but do not know the A850 (black screen). HDR10 proven with an imported Banners-AIO Wayland r4 (20:11 EST).
+- User decisions 2026-12-07: adapter stays the default; Banners-AIO Wayland replaces all bundled options and lives in the APK (one copy, works with every installed layer).
+- ddd31e96: adapter asset = bionic-vulkan-wrapper banner/wayland-wsi-hdr dd041ed (upstream Mesa 789507c9 + 4b663d56 + 6 fixes ported onto the banner-patched tree; VK_EXT_hdr_metadata served by the WSI), CI 47963357046, sha 42c81801.
+- next commit: assets/wayland/aio (Banners-AIO Wayland r4) + core/WaylandAio.java + WaylandGameDriver: bundled-* and Auto-without-adapter -> AIO on Adreno; one "Banners-AIO (bundled)" editor entry.
+- Open: CI build; Red Magic test (AIO HDR card on the adapter = HDR10; bundled AIO on System driver = no black screen); merge = user word; layers' bundled copies removal = later.
+
 ## 2026-12-07 — GnuTLS with hardware acceleration in the imagefs (MERGED into main, CI green, DEVICE-PROVEN on the FIT with the test program, not released)
 - Why: A Plague Tale: Requiem save loads abort in Bannerlator (BannerHub report from Aizen, S25 Ultra): `cbc.c:72: nettle_cbc_decrypt ... assertion "!(length % block_size)" failed`. +bcrypt trace: AES-128-CBC decrypt of 1200 bytes, no IV. Cause: the imagefs GnuTLS 3.8.9 is a Termux build with `--disable-hardware-acceleration`; its generic CBC path uses the IV size as the block size, so no IV = 0 = nettle abort. Same as #407/#477 (Innocence). Works in DroidDeck-Proton (Ubuntu GnuTLS) and Bruno's Winlator.
 - Change: asset gnutls-accel.tzst (GnuTLS 3.8.9, aarch64 acceleration, built in Termux on the Pocket FIT from the checksum-verified source with Termux's 3.8.9 options except acceleration ON; recipe tools/gnutls-accel/, NOTICE_GNUTLS.txt) + ImageFsInstaller.installGnutlsAccel() (stamp .gnutls-3.8.9-accel-1, extract beside, rename over usr/lib/libgnutls.so) in stageBundledComponents, installIfNeeded and both installFromAssets paths.

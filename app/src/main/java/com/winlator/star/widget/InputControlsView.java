@@ -1298,8 +1298,10 @@ public class InputControlsView extends View {
 
         if (!editMode && profile != null && showTouchscreenControls) {
             com.winlator.star.core.OscPerfLog.touch(actionMasked == MotionEvent.ACTION_MOVE);
-            // On-screen buttons and sticks get each touch sample as it arrives for the rest of this gesture, not batched to vsync.
-            if (actionMasked == MotionEvent.ACTION_DOWN) requestUnbufferedDispatch(event);
+            // Classic: on-screen buttons and sticks get each touch sample as it arrives for the rest of this
+            // gesture (240+ per second on many phones). Fast: Android batches the samples to one per display
+            // frame, which is as often as the controls are drawn and costs far less CPU while a stick moves.
+            if (actionMasked == MotionEvent.ACTION_DOWN && !isFastDraw()) requestUnbufferedDispatch(event);
             int actionIndex = event.getActionIndex();
             int pointerId = event.getPointerId(actionIndex);
             boolean handled = false;

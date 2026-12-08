@@ -51,6 +51,10 @@ public class ControlElement {
     private static final long GRID_FLASH_DURATION_MS = 150;
     public static final int MAX_EXPANDABLE_CHILDREN = 10;
     public static final int MAX_COMBO_BINDINGS = 10;
+    // What draw(Canvas, int) paints of a STICK: all of it, the base only, or the knob only (at rest).
+    public static final int DRAW_ALL = 0;
+    public static final int DRAW_BASE = 1;
+    public static final int DRAW_KNOB = 2;
     public enum Type {
         BUTTON, D_PAD, RANGE_BUTTON, STICK, TRACKPAD, DYNAMIC_STICK, MOUSE_AREA, BUTTON_GRID, EXPANDABLE_BUTTON;
 
@@ -843,8 +847,21 @@ public class ControlElement {
     }
 
     public void draw(Canvas canvas) {
+        draw(canvas, DRAW_ALL);
+    }
+
+    /**
+     * DRAW_BASE / DRAW_KNOB split a STICK into its base and its knob (Fast drawing shows the knob of a held
+     * stick as its own view, see InputControlsView.moveStickKnob). DRAW_KNOB draws the knob at rest, on the
+     * stick's centre. Other controls draw everything for DRAW_BASE and nothing for DRAW_KNOB.
+     */
+    public void draw(Canvas canvas, int phase) {
+        if (phase != DRAW_ALL && !hasSeparateKnob()) {
+            if (phase == DRAW_KNOB) return;
+            phase = DRAW_ALL;
+        }
         if (inputControlsView.getVisualStyle() == VisualStyle.GAMEHUB) {
-            drawGameHub(canvas);
+            drawGameHub(canvas, phase);
             return;
         }
         int snappingSize = inputControlsView.getSnappingSize();
@@ -1156,37 +1173,41 @@ public class ControlElement {
                 float outerRadius = boundingBox.height() * 0.5f;
                 float stickRadiusPx = snappingSize * 1.8f * scale;
 
-                // Dead zone indicator
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Color.argb(40, 255, 0, 0));
-                canvas.drawCircle(cx, cy, stickRadiusPx * deadZone, paint);
+                if (phase != DRAW_KNOB) {
+                    // Dead zone indicator
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(Color.argb(40, 255, 0, 0));
+                    canvas.drawCircle(cx, cy, stickRadiusPx * deadZone, paint);
 
-                // Outer circle - black fill
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(blackFill);
-                canvas.drawCircle(cx, cy, outerRadius, paint);
+                    // Outer circle - black fill
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(blackFill);
+                    canvas.drawCircle(cx, cy, outerRadius, paint);
 
-                // Outer circle - light blue stroke
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setColor(inputControlsView.getAccentColor());
-                paint.setStrokeWidth(strokeWidth);
-                canvas.drawCircle(cx, cy, outerRadius, paint);
+                    // Outer circle - light blue stroke
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setColor(inputControlsView.getAccentColor());
+                    paint.setStrokeWidth(strokeWidth);
+                    canvas.drawCircle(cx, cy, outerRadius, paint);
+                }
 
-                // Inner thumbstick
-                float thumbstickX = getCurrentPosition().x;
-                float thumbstickY = getCurrentPosition().y;
-                short thumbRadius = (short) (snappingSize * 3.5f * scale);
+                if (phase != DRAW_BASE) {
+                    // Inner thumbstick (keep getKnobExtent() in step with these sizes)
+                    float thumbstickX = phase == DRAW_KNOB ? cx : getCurrentPosition().x;
+                    float thumbstickY = phase == DRAW_KNOB ? cy : getCurrentPosition().y;
+                    short thumbRadius = (short) (snappingSize * 3.5f * scale);
 
-                // Thumb - black fill
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(blackFill);
-                canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius, paint);
+                    // Thumb - black fill
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(blackFill);
+                    canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius, paint);
 
-                // Thumb - light blue stroke
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setColor(inputControlsView.getAccentColor());
-                paint.setStrokeWidth(strokeWidth);
-                canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius + strokeWidth * 0.5f, paint);
+                    // Thumb - light blue stroke
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setColor(inputControlsView.getAccentColor());
+                    paint.setStrokeWidth(strokeWidth);
+                    canvas.drawCircle(thumbstickX, thumbstickY, thumbRadius + strokeWidth * 0.5f, paint);
+                }
 
                 paint.setColor(oldColor);
                 break;
@@ -1368,6 +1389,40 @@ public class ControlElement {
                 || (toggleSwitch && selected);
     }
 
+    /** A STICK can draw its base and its knob apart (draw phases DRAW_BASE / DRAW_KNOB). */
+    public boolean hasSeparateKnob() {
+        return type == Type.STICK;
+    }
+
+    /** Where the STICK knob's centre is drawn now, in the view's pixels (the stick's centre at rest). */
+    public float getKnobX() {
+        return isKnobOffCentre() ? currentPosition.x : getBoundingBox().centerX();
+    }
+
+    public float getKnobY() {
+        return isKnobOffCentre() ? currentPosition.y : getBoundingBox().centerY();
+    }
+
+    // Same rule as the STICK drawing: Original draws the knob at currentPosition, GameHub only while engaged.
+    // A missing currentPosition means the centre in both (getCurrentPosition() starts it at x, y).
+    private boolean isKnobOffCentre() {
+        return currentPosition != null
+                && (inputControlsView.getVisualStyle() != VisualStyle.GAMEHUB || isEngaged());
+    }
+
+    /** Distance from the STICK knob's centre that holds all of its pixels, stroke and anti-aliasing included. */
+    public int getKnobExtent() {
+        int snappingSize = inputControlsView.getSnappingSize();
+        float outer;
+        if (inputControlsView.getVisualStyle() == VisualStyle.GAMEHUB) {
+            outer = getBoundingBox().height() * 0.5f * 0.48f; // thumb radius; its stroke lies inside it
+        } else {
+            short thumbRadius = (short) (snappingSize * 3.5f * scale);
+            outer = thumbRadius + snappingSize * 0.25f;        // stroke circle radius + half the stroke width
+        }
+        return (int) Math.ceil(outer) + 2;
+    }
+
     private int resolveAccentColor() {
         // Phase 4: drive the GAMEHUB glass style off the live theme accent (full opacity)
         // instead of the hardcoded blue fallback. Never -1 now → the hasAccent path is live.
@@ -1384,7 +1439,7 @@ public class ControlElement {
         return GameHubLayout.triggerShapeFor(GameHubLayout.roleFor(this));
     }
 
-    private void drawGameHub(Canvas canvas) {
+    private void drawGameHub(Canvas canvas, int phase) {
         int snappingSize = inputControlsView.getSnappingSize();
         Paint paint = inputControlsView.getPaint();
         float effectiveOpacity = inputControlsView.isEditMode() ? Math.max(0.15f, 1.0f) : 1.0f;
@@ -1507,46 +1562,51 @@ public class ControlElement {
                 float ringRadius = boundingBox.height() * 0.5f;
                 float stickRadiusPx = snappingSize * 1.8f * scale;
 
-                // Dead zone indicator
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(Color.argb(40, 255, 0, 0));
-                canvas.drawCircle(cx, cy, stickRadiusPx * deadZone, paint);
-
-                int ringFillAlpha = fillAlpha;
-                int ringFill = Color.argb(ringFillAlpha, 0, 0, 0);
-
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(ringFill);
-                canvas.drawCircle(cx, cy, ringRadius, paint);
-
-
-                if (glassEdgeAlpha > 0) {
-                    paint.setShader(new RadialGradient(
-                            cx, cy, ringRadius,
-                            Color.argb(0, 0, 0, 0), Color.argb(glassEdgeAlpha, 0, 0, 0),
-                            Shader.TileMode.CLAMP));
+                if (phase != DRAW_KNOB) {
+                    // Dead zone indicator
                     paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(Color.argb(40, 255, 0, 0));
+                    canvas.drawCircle(cx, cy, stickRadiusPx * deadZone, paint);
+
+                    int ringFillAlpha = fillAlpha;
+                    int ringFill = Color.argb(ringFillAlpha, 0, 0, 0);
+
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(ringFill);
                     canvas.drawCircle(cx, cy, ringRadius, paint);
-                    paint.setShader(null);
+
+
+                    if (glassEdgeAlpha > 0) {
+                        paint.setShader(new RadialGradient(
+                                cx, cy, ringRadius,
+                                Color.argb(0, 0, 0, 0), Color.argb(glassEdgeAlpha, 0, 0, 0),
+                                Shader.TileMode.CLAMP));
+                        paint.setStyle(Paint.Style.FILL);
+                        canvas.drawCircle(cx, cy, ringRadius, paint);
+                        paint.setShader(null);
+                    }
+
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setColor(engaged ? pressedStrokeColor : strokeColor);
+                    canvas.drawCircle(cx, cy, ringRadius - strokeWidth * 0.5f, paint);
                 }
 
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setColor(engaged ? pressedStrokeColor : strokeColor);
-                canvas.drawCircle(cx, cy, ringRadius - strokeWidth * 0.5f, paint);
-
-                float thumbX = engaged ? getCurrentPosition().x : cx;
-                float thumbY = engaged ? getCurrentPosition().y : cy;
-                float thumbRadius = ringRadius * 0.48f;
-                int thumbFillAlpha = (int) ((engaged ? 100 : 77) * gameHubDim * effectiveOpacity);
-                int thumbFill = hasAccent
-                        ? Color.argb(thumbFillAlpha, Color.red(accent), Color.green(accent), Color.blue(accent))
-                        : Color.argb(thumbFillAlpha, 0x1C, 0x85, 0xFE);
-                paint.setStyle(Paint.Style.FILL);
-                paint.setColor(thumbFill);
-                canvas.drawCircle(thumbX, thumbY, thumbRadius, paint);
-                paint.setStyle(Paint.Style.STROKE);
-                paint.setColor(engaged ? pressedStrokeColor : strokeColor);
-                canvas.drawCircle(thumbX, thumbY, thumbRadius - strokeWidth * 0.5f, paint);
+                if (phase != DRAW_BASE) {
+                    // Keep getKnobExtent() in step with these sizes.
+                    float thumbX = phase == DRAW_KNOB ? cx : engaged ? getCurrentPosition().x : cx;
+                    float thumbY = phase == DRAW_KNOB ? cy : engaged ? getCurrentPosition().y : cy;
+                    float thumbRadius = ringRadius * 0.48f;
+                    int thumbFillAlpha = (int) ((engaged ? 100 : 77) * gameHubDim * effectiveOpacity);
+                    int thumbFill = hasAccent
+                            ? Color.argb(thumbFillAlpha, Color.red(accent), Color.green(accent), Color.blue(accent))
+                            : Color.argb(thumbFillAlpha, 0x1C, 0x85, 0xFE);
+                    paint.setStyle(Paint.Style.FILL);
+                    paint.setColor(thumbFill);
+                    canvas.drawCircle(thumbX, thumbY, thumbRadius, paint);
+                    paint.setStyle(Paint.Style.STROKE);
+                    paint.setColor(engaged ? pressedStrokeColor : strokeColor);
+                    canvas.drawCircle(thumbX, thumbY, thumbRadius - strokeWidth * 0.5f, paint);
+                }
                 break;
             }
             case D_PAD: {
@@ -2762,6 +2822,7 @@ public class ControlElement {
         mouseAreaLastPos = null;
         touchTime = null;
         inputControlsView.invalidateElement(this);
+        if (type == Type.STICK) inputControlsView.releaseStickKnob(this);
     }
 
     public boolean handleTouchMove(int pointerId, float x, float y) {
@@ -2944,7 +3005,7 @@ public class ControlElement {
                     }
                 }
 
-                if (knobMoved) inputControlsView.invalidateElement(this);
+                if (knobMoved) inputControlsView.moveStickKnob(this);
                 else com.winlator.star.core.OscPerfLog.subPixelSkip();
             }
             else if (type == Type.TRACKPAD) {
@@ -3091,6 +3152,7 @@ public class ControlElement {
                 if (currentPosition != null) currentPosition = null;
             }
             currentPointerId = -1;
+            if (type == Type.STICK) inputControlsView.releaseStickKnob(this);
             return true;
         }
         return false;

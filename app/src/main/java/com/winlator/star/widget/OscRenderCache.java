@@ -28,6 +28,8 @@ import java.util.Set;
 @RequiresApi(29)
 final class OscRenderCache {
     private final Map<ControlElement, RenderNode> nodes = new IdentityHashMap<>();
+    // Controls whose node holds only the base (a held stick whose knob is its own view).
+    private final Set<ControlElement> recordedBase = Collections.newSetFromMap(new IdentityHashMap<>());
 
     interface Hidden {
         boolean isHidden(ControlElement element);
@@ -35,16 +37,19 @@ final class OscRenderCache {
 
     /**
      * Draws {@code elements} in order onto the view's {@code canvas}. Controls in {@code dirty} (or
-     * all when {@code all}) are recorded again first; the rest replay their last recording.
+     * all when {@code all}) are recorded again first; the rest replay their last recording. Controls in
+     * {@code baseOnly} are recorded without their knob ({@link ControlElement#DRAW_BASE}).
      */
     void draw(Canvas canvas, List<ControlElement> elements, Hidden hidden, boolean all,
-              Set<ControlElement> dirty, int width, int height) {
+              Set<ControlElement> dirty, Set<ControlElement> baseOnly, int width, int height) {
         long t0 = System.nanoTime();
         int recorded = 0, reused = 0;
         for (ControlElement element : elements) {
             if (hidden.isHidden(element)) continue;
             RenderNode node = nodes.get(element);
+            boolean base = baseOnly.contains(element);
             boolean record = all || node == null || dirty.contains(element)
+                    || base != recordedBase.contains(element)
                     || node.getWidth() != width || node.getHeight() != height;
             if (node == null) {
                 node = new RenderNode("osc-control");
@@ -54,10 +59,12 @@ final class OscRenderCache {
                 node.setPosition(0, 0, width, height);
                 RecordingCanvas rc = node.beginRecording(width, height);
                 try {
-                    element.draw(rc);
+                    element.draw(rc, base ? ControlElement.DRAW_BASE : ControlElement.DRAW_ALL);
                 } finally {
                     node.endRecording();
                 }
+                if (base) recordedBase.add(element);
+                else recordedBase.remove(element);
                 recorded++;
             } else {
                 reused++;
@@ -75,6 +82,7 @@ final class OscRenderCache {
         nodes.entrySet().removeIf(entry -> {
             if (present.contains(entry.getKey())) return false;
             entry.getValue().discardDisplayList();
+            recordedBase.remove(entry.getKey());
             return true;
         });
     }
@@ -82,5 +90,6 @@ final class OscRenderCache {
     void clear() {
         for (RenderNode node : nodes.values()) node.discardDisplayList();
         nodes.clear();
+        recordedBase.clear();
     }
 }

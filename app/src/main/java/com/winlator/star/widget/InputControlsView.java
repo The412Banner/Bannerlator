@@ -60,7 +60,9 @@ import java.util.Set;
 import java.util.Timer;
 import java.util.TimerTask;
 
-public class InputControlsView extends View {
+// A ViewGroup only to host the knob views of held sticks (OscKnobView, Fast drawing); it measures and
+// takes input like the plain View it was: onMeasure is View's, every touch is intercepted.
+public class InputControlsView extends ViewGroup {
     public interface OnEditorElementSettingsRequested {
         void onSettingsRequested(ControlElement element);
     }
@@ -109,6 +111,11 @@ public class InputControlsView extends View {
     private boolean allElementsDirty = true;
     private final Set<ControlElement> dirtyElements = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
     private final Set<ControlElement> recordNow = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    // FAST: the knob of each stick a finger holds is its own small child view (OscKnobView) that is only
+    // moved, so a stick move does not record the overlay again; that control's node keeps just the base.
+    // Free knob views stay as children for the next hold.
+    private final Map<ControlElement, OscKnobView> heldKnobs = new IdentityHashMap<>();
+    private boolean staleKnobCheckPosted;
 
     // --- Handheld 50/50 split (issue #413) -----------------------------------------------------------
     // When Screen Alignment is TOP/BOTTOM on a foldable, the game renders in one half of the panel and
@@ -230,6 +237,7 @@ public class InputControlsView extends View {
     }
 
     private void initView() {
+        setWillNotDraw(false); // a ViewGroup skips onDraw by default
         setClickable(true);
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -282,6 +290,7 @@ public class InputControlsView extends View {
     public void setDrawMode(String mode) {
         String m = DRAW_MODE_CLASSIC.equals(mode) ? DRAW_MODE_CLASSIC : DRAW_MODE_FAST;
         if (m.equals(drawMode)) return;
+        releaseAllKnobs();
         drawMode = m;
         if (DRAW_MODE_CLASSIC.equals(m)) clearRenderCache();
         invalidate();
@@ -300,6 +309,11 @@ public class InputControlsView extends View {
     @Override
     public void invalidate() {
         allElementsDirty = true;
+        // Held knobs use the same colours as the overlay (opacity, accent): record them again too.
+        // (null only while the superclass constructor runs)
+        if (heldKnobs != null && !heldKnobs.isEmpty()) {
+            for (OscKnobView knob : heldKnobs.values()) knob.invalidate();
+        }
         super.invalidate();
     }
 
@@ -321,6 +335,98 @@ public class InputControlsView extends View {
         dirtyElements.clear();
     }
 
+    /**
+     * A STICK's knob moved (every move that changes it, the first at touch down). FAST: the knob of a held
+     * stick is an OscKnobView that is only moved (setTranslationX/Y); its control is recorded once more,
+     * as the base. Otherwise the control is redrawn as before.
+     */
+    public void moveStickKnob(ControlElement element) {
+        if (element == null || !element.hasSeparateKnob() || !isFastDraw() || !isUiThread()) {
+            invalidateElement(element);
+            return;
+        }
+        OscKnobView knob = heldKnobs.get(element);
+        if (knob != null) {
+            knob.moveTo(element.getKnobX(), element.getKnobY());
+            com.winlator.star.core.OscPerfLog.knobMove();
+            return;
+        }
+        knob = takeKnobView();
+        heldKnobs.put(element, knob);
+        knob.bind(element);
+        invalidateElement(element);
+    }
+
+    /** The stick was let go: its knob goes back into the control's own drawing (at rest). */
+    public void releaseStickKnob(ControlElement element) {
+        if (heldKnobs.isEmpty()) return;
+        if (!isUiThread()) {
+            post(() -> releaseStickKnob(element));
+            return;
+        }
+        OscKnobView knob = heldKnobs.remove(element);
+        if (knob == null) return;
+        knob.unbind();
+        invalidateElement(element);
+    }
+
+    private void releaseAllKnobs() {
+        if (heldKnobs.isEmpty()) return;
+        if (!isUiThread()) {
+            post(this::releaseAllKnobs);
+            return;
+        }
+        for (OscKnobView knob : heldKnobs.values()) knob.unbind();
+        heldKnobs.clear();
+        invalidate();
+    }
+
+    private OscKnobView takeKnobView() {
+        for (int i = 0, n = getChildCount(); i < n; i++) {
+            View child = getChildAt(i);
+            if (child instanceof OscKnobView && !((OscKnobView) child).isBound()) return (OscKnobView) child;
+        }
+        OscKnobView knob = new OscKnobView(getContext());
+        addView(knob, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        return knob;
+    }
+
+    private boolean hasStaleKnob() {
+        for (ControlElement element : heldKnobs.keySet()) {
+            if (isKnobStale(element)) return true;
+        }
+        return false;
+    }
+
+    // Not Fast any more, controls hidden or gone, the stick's group hidden, or the profile reloaded
+    // (its elements are new objects).
+    private boolean isKnobStale(ControlElement element) {
+        if (!isFastDraw() || profile == null || !showTouchscreenControls || !profile.isElementsLoaded()
+                || isElementHiddenByGroup(element)) return true;
+        for (ControlElement current : profile.getElements()) {
+            if (current == element) return false;
+        }
+        return true;
+    }
+
+    private void dropStaleKnobs() {
+        staleKnobCheckPosted = false;
+        boolean dropped = false;
+        java.util.Iterator<Map.Entry<ControlElement, OscKnobView>> it = heldKnobs.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<ControlElement, OscKnobView> entry = it.next();
+            if (!isKnobStale(entry.getKey())) continue;
+            entry.getValue().unbind();
+            it.remove();
+            dropped = true;
+        }
+        if (dropped) invalidate();
+    }
+
+    private static boolean isUiThread() {
+        return android.os.Looper.myLooper() == android.os.Looper.getMainLooper();
+    }
+
     public boolean isEditMode() {
         return editMode;
     }
@@ -330,7 +436,9 @@ public class InputControlsView extends View {
     }
 
     public void setVisualStyle(VisualStyle style) {
-        visualStyle = style != null ? style : VisualStyle.GAMEHUB;
+        VisualStyle newStyle = style != null ? style : VisualStyle.GAMEHUB;
+        if (newStyle != visualStyle) releaseAllKnobs(); // the knob's size differs per style
+        visualStyle = newStyle;
         invalidate();
     }
 
@@ -348,8 +456,34 @@ public class InputControlsView extends View {
             int h = MeasureSpec.getSize(heightMeasureSpec);
             setMeasuredDimension(w, h / 2);
         } else {
-            super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec); // View.onMeasure (ViewGroup has none)
         }
+        for (int i = 0, n = getChildCount(); i < n; i++) {
+            View child = getChildAt(i);
+            int size = child instanceof OscKnobView ? ((OscKnobView) child).getSize() : 0;
+            int spec = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY);
+            child.measure(spec, spec);
+        }
+    }
+
+    // Knob views sit at 0,0; their translation puts them over the knob.
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        for (int i = 0, n = getChildCount(); i < n; i++) {
+            View child = getChildAt(i);
+            child.layout(0, 0, child.getMeasuredWidth(), child.getMeasuredHeight());
+        }
+    }
+
+    // Children never take input: every touch and hover event goes to this view's own handlers.
+    @Override
+    public boolean onInterceptTouchEvent(MotionEvent event) {
+        return true;
+    }
+
+    @Override
+    public boolean onInterceptHoverEvent(MotionEvent event) {
+        return true;
     }
 
     @Override
@@ -359,6 +493,7 @@ public class InputControlsView extends View {
         // getMaxHeight(), which the resolution-independent control fractions are materialized against.
         // Drop the cached load so onDraw re-lays-out the profile against the new size, then redraw.
         if (profile != null) profile.invalidateElements();
+        releaseAllKnobs();
         invalidate();
     }
 
@@ -403,14 +538,15 @@ public class InputControlsView extends View {
                 allElementsDirty = false;
                 dirtyElements.clear();
                 ((OscRenderCache) renderCache).draw(canvas, profile.getElements(), this::isElementHiddenByGroup,
-                        all, recordNow, width, height);
+                        all, recordNow, heldKnobs.keySet(), width, height);
             } else {
                 if (renderCache != null) clearRenderCache();
                 allElementsDirty = false;
                 dirtyElements.clear();
                 for (ControlElement element : profile.getElements()) {
                     if (isElementHiddenByGroup(element)) continue;
-                    element.draw(canvas);
+                    // heldKnobs is empty unless Fast mode runs on a software canvas
+                    element.draw(canvas, heldKnobs.containsKey(element) ? ControlElement.DRAW_BASE : ControlElement.DRAW_ALL);
                 }
             }
             if (!editMode) com.winlator.star.core.OscPerfLog.draw(System.nanoTime() - drawStart);
@@ -430,6 +566,13 @@ public class InputControlsView extends View {
         if (editMode && editorLongPressElement != null && !editorLongPressTriggered) {
             drawEditorLongPressPreview(canvas);
             postInvalidateOnAnimation();
+        }
+
+        // A knob view left up by a reloaded profile, a hidden group or a mode change: taken down after
+        // this frame (views are not changed while drawing).
+        if (!heldKnobs.isEmpty() && !staleKnobCheckPosted && hasStaleKnob()) {
+            staleKnobCheckPosted = true;
+            post(this::dropStaleKnobs);
         }
 
         super.onDraw(canvas);
@@ -671,6 +814,7 @@ public class InputControlsView extends View {
                 element.releaseActiveInputs();
             }
         }
+        releaseAllKnobs();
         activeVirtualBindings.clear();
         activeVirtualSticks.clear();
         activeVirtualMouseBindings.clear();

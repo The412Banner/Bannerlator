@@ -58,7 +58,7 @@ public final class OscPerfLog {
 
     /** Per drawing mode totals, so modes switched in one session compare side by side. */
     private static final class ModeStats {
-        long draws, drawNs, drawNsMax, recorded, reused, elementInvalidates, subPixelSkips;
+        long draws, drawNs, drawNsMax, recorded, reused, elementInvalidates, subPixelSkips, knobMoves;
         long touchEvents, moveEvents, stickUpdates, stickDuplicateSkips;
         long idleSamples, touchSamples;
         double idleFps, touchFps;
@@ -200,6 +200,16 @@ public final class OscPerfLog {
         }
     }
 
+    /** Fast mode: a held stick's knob view was moved (no overlay redraw). */
+    public static void knobMove() {
+        OscPerfLog log = active;
+        if (log == null) return;
+        synchronized (log) {
+            log.cur().knobMoves++;
+            log.row.knobMoves++;
+        }
+    }
+
     /** A stick position reached the controller state ({@code sent}) or was skipped as unchanged. */
     public static void stickUpdate(boolean sent) {
         OscPerfLog log = active;
@@ -319,15 +329,15 @@ public final class OscPerfLog {
         if (rows.size() < MAX_ROWS && (row.draws > 0 || row.touchEvents > 0 || row.idleSamples + row.touchSamples > 0)) {
             double sec = span / 1000.0;
             rows.add(String.format(Locale.ENGLISH,
-                    "%s  %-8s fps idle %5s touch %5s | touch/s %5.0f move/s %5.0f | draws/s %4.0f avg %5.0f us max %6.0f us | recorded/s %5.0f reused/s %6.0f | stick sent/s %5.0f same/s %4.0f | sub-px skips %d",
+                    "%s  %-8s fps idle %5s touch %5s | touch/s %5.0f move/s %5.0f | draws/s %4.0f avg %5.0f us max %6.0f us | recorded/s %5.0f reused/s %6.0f | stick sent/s %5.0f same/s %4.0f | knob moves/s %5.0f | sub-px skips %d",
                     stamp(), mode, fmtFps(row.idleFps, row.idleSamples), fmtFps(row.touchFps, row.touchSamples),
                     row.touchEvents / sec, row.moveEvents / sec, row.draws / sec,
                     row.draws > 0 ? row.drawNs / 1000.0 / row.draws : 0.0, row.drawNsMax / 1000.0,
                     row.recorded / sec, row.reused / sec, row.stickUpdates / sec, row.stickDuplicateSkips / sec,
-                    row.subPixelSkips));
+                    row.knobMoves / sec, row.subPixelSkips));
         }
         rowStartUp = now;
-        row.draws = row.drawNs = row.drawNsMax = row.recorded = row.reused = row.elementInvalidates = row.subPixelSkips = 0;
+        row.draws = row.drawNs = row.drawNsMax = row.recorded = row.reused = row.elementInvalidates = row.subPixelSkips = row.knobMoves = 0;
         row.touchEvents = row.moveEvents = row.stickUpdates = row.stickDuplicateSkips = 0;
         row.idleSamples = row.touchSamples = 0;
         row.idleFps = row.touchFps = 0;
@@ -355,9 +365,9 @@ public final class OscPerfLog {
                     e.getKey(), m.ms / 1000, fmtFps(m.idleFps, m.idleSamples), m.idleSamples,
                     fmtFps(m.touchFps, m.touchSamples), m.touchSamples, drop));
             sb.append(String.format(Locale.ENGLISH,
-                    "          overlay: %d draws, avg %.0f us, max %.0f us | controls recorded %d, reused %d | touch events %d (moves %d) | stick updates sent %d, skipped as unchanged %d | sub-pixel moves skipped %d\n",
+                    "          overlay: %d draws, avg %.0f us, max %.0f us | controls recorded %d, reused %d | touch events %d (moves %d) | stick updates sent %d, skipped as unchanged %d | stick knob moved as its own view %d | sub-pixel moves skipped %d\n",
                     m.draws, m.draws > 0 ? m.drawNs / 1000.0 / m.draws : 0.0, m.drawNsMax / 1000.0,
-                    m.recorded, m.reused, m.touchEvents, m.moveEvents, m.stickUpdates, m.stickDuplicateSkips, m.subPixelSkips));
+                    m.recorded, m.reused, m.touchEvents, m.moveEvents, m.stickUpdates, m.stickDuplicateSkips, m.knobMoves, m.subPixelSkips));
         }
         sb.append("\nTo compare: play the same spot, then switch Controls drawing in the in-game menu\n")
           .append("(Controls tab) and play again; each mode gets its own line above.\n\n");

@@ -2917,7 +2917,7 @@ public class ControlElement {
                         this.states[i] = state;
                     }
                 }
-                inputControlsView.invalidateElement(this);
+                inputControlsView.invalidateElementMove(this);
                 return true;
             }
 
@@ -2956,7 +2956,7 @@ public class ControlElement {
                         pressBindingSlot(newCell);
                     }
                 }
-                inputControlsView.invalidateElement(this);
+                inputControlsView.invalidateElementMove(this);
                 return true;
             }
 
@@ -3093,7 +3093,7 @@ public class ControlElement {
                     handleBindingSlot(i, state, value);
                     this.states[i] = state;
                 }
-                inputControlsView.invalidateElement(this);
+                inputControlsView.invalidateElementMove(this);
             }
 
             return true;

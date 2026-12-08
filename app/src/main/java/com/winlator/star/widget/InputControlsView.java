@@ -328,6 +328,49 @@ public class InputControlsView extends ViewGroup {
         super.invalidate();
     }
 
+    // FAST: a control that keeps moving under a finger (stick knob, dynamic stick, D-pad, grid) is redrawn
+    // at most 60 times a second. Its input is not limited: the game still gets every change as it happens.
+    // Touch down and release are not limited, so a knob never shows twice or goes missing for a frame.
+    private static final long MOVE_FRAME_NS = 16_666_667L;
+    private long lastMoveFrameNs;
+    private boolean moveFramePending;
+    private final java.util.Set<ControlElement> movedElements =
+            java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+    private final Runnable moveFrameRunnable = this::runMoveFrame;
+
+    /** Redraw for a control that moved while held (see MOVE_FRAME_NS). */
+    public void invalidateElementMove(ControlElement element) {
+        if (element == null || !isFastDraw() || !isUiThread()) {
+            invalidateElement(element);
+            return;
+        }
+        movedElements.add(element);
+        long wait = lastMoveFrameNs + MOVE_FRAME_NS - System.nanoTime();
+        if (wait <= 0) {
+            if (moveFramePending) removeCallbacks(moveFrameRunnable);
+            runMoveFrame();
+        } else if (!moveFramePending) {
+            moveFramePending = true;
+            postDelayed(moveFrameRunnable, (wait + 999_999L) / 1_000_000L);
+        }
+    }
+
+    private void runMoveFrame() {
+        moveFramePending = false;
+        lastMoveFrameNs = System.nanoTime();
+        if (movedElements.isEmpty()) return;
+        for (ControlElement element : movedElements) {
+            OscKnobView knob = heldKnobs.get(element);
+            if (knob != null) {
+                knob.moveTo(element.getKnobX(), element.getKnobY());
+                com.winlator.star.core.OscPerfLog.knobMove();
+            } else {
+                invalidateElement(element);
+            }
+        }
+        movedElements.clear();
+    }
+
     private void clearRenderCache() {
         if (renderCache != null && android.os.Build.VERSION.SDK_INT >= 29) ((OscRenderCache) renderCache).clear();
         renderCache = null;
@@ -342,13 +385,12 @@ public class InputControlsView extends ViewGroup {
      */
     public void moveStickKnob(ControlElement element) {
         if (element == null || !element.hasSeparateKnob() || !isFastDraw() || !isUiThread()) {
-            invalidateElement(element);
+            invalidateElementMove(element);
             return;
         }
         OscKnobView knob = heldKnobs.get(element);
         if (knob != null) {
-            knob.moveTo(element.getKnobX(), element.getKnobY());
-            com.winlator.star.core.OscPerfLog.knobMove();
+            invalidateElementMove(element); // moves the knob view, at most 60 times a second
             return;
         }
         knob = takeKnobView();
@@ -378,6 +420,7 @@ public class InputControlsView extends ViewGroup {
         }
         for (OscKnobView knob : heldKnobs.values()) knob.unbind();
         heldKnobs.clear();
+        movedElements.clear();
         invalidate();
     }
 

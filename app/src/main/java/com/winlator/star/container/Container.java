@@ -693,6 +693,7 @@ public class Container {
     public static final String WAYLAND_GAME_DRIVER_BUNDLED_A8XX_SMXZ = "bundled-a8xx-smxz"; // StevenMXZ Gen8 recipe, rebuilt for Wayland
     public static final String WAYLAND_GAME_DRIVER_BUNDLED_A8XX_WHITE = "bundled-a8xx-white"; // whitebelyash Mainline recipe, rebuilt for Wayland
     public static final String WAYLAND_GAME_DRIVER_BUNDLED_A8XX_UPSTREAM = "bundled-a8xx-upstream"; // pure Mesa main, no device patches
+    public static final String WAYLAND_GAME_DRIVER_BUNDLED_AIO = "bundled-aio"; // the APK's Banners-AIO Wayland driver (WaylandAio); the bundled-* values above resolve to it too
     public static final String WAYLAND_GAME_DRIVER_IMPORTED_PREFIX = "imported:";
 
     public String getWaylandGameDriver() {

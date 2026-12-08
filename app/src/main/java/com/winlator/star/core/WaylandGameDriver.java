@@ -59,7 +59,7 @@ public final class WaylandGameDriver {
     public static final String HELP_TEXT =
             "The Vulkan driver the game renders on when the display backend is Wayland. Adapter = your " +
             "graphics driver above, through the app's Wayland adapter (one pick for everything; the normal " +
-            "path). Bundled = the Wayland Turnips inside the Proton, by GPU. Imported drivers must be " +
+            "path). Bundled = Banners-AIO, the Wayland Turnip inside the app (every Adreno, HDR10). Imported drivers must be " +
             "Wayland/Linux builds (a Turnip zip made for Android will not work here).";
 
     /** The one sentence over the fallback choices in the editors' expander. */
@@ -68,10 +68,13 @@ public final class WaylandGameDriver {
             "the normal path and is used automatically when nothing else is chosen.";
 
     /** The editors' expander title for the fallback choices. */
-    public static final String FALLBACK_EXPANDER = "Advanced: use a layer-bundled or imported Wayland driver instead";
+    public static final String FALLBACK_EXPANDER = "Advanced: use the bundled or an imported Wayland driver instead";
 
     /** Editor label of the adapter choice. */
     public static final String ADAPTER_LABEL = "Adapter (uses your graphics driver)";
+
+    /** Editor label of the bundled Banners-AIO choice (and of the old bundled-* values, which resolve to it). */
+    public static final String AIO_LABEL = "Banners-AIO (bundled)";
 
     /** The launch-time decision. */
     public static final class Resolution {
@@ -106,6 +109,31 @@ public final class WaylandGameDriver {
     }
 
     private static String cachedAutoVariant = null;
+    private static Boolean cachedIsAdreno = null;
+
+    /** Whether this device's GPU is an Adreno (the bundled Banners-AIO driver only runs there). Cached; same probe as {@link #autoVariant}. */
+    public static synchronized boolean isAdreno(Context context) {
+        if (cachedIsAdreno == null) {
+            String renderer;
+            try { renderer = GPUInformation.getRenderer(null, context); }
+            catch (Throwable t) { renderer = ""; }
+            cachedIsAdreno = renderer != null && renderer.toLowerCase(java.util.Locale.ROOT).contains("adreno");
+        }
+        return cachedIsAdreno;
+    }
+
+    /** "bundled" or any "bundled-*" value (the old layer variants and bundled-aio). */
+    public static boolean isBundledChoice(String choice) {
+        return Container.WAYLAND_GAME_DRIVER_BUNDLED.equals(choice) || (choice != null && choice.startsWith("bundled-"));
+    }
+
+    /** The APK's Banners-AIO for {@code choice}, or null when the APK has none, the GPU is not an Adreno or the install failed. */
+    private static Resolution aioResolution(Context context, String choice) {
+        if (!WaylandAio.isBundled(context) || !isAdreno(context)) return null;
+        String icd = WaylandAio.ensureInstalled(context);
+        if (icd == null) { Log.w(TAG, "bundled Banners-AIO could not be installed; using the layer's Wayland Turnip"); return null; }
+        return new Resolution(choice, VARIANT_PLAIN, icd);
+    }
 
     /**
      * The variant Auto resolves to on this device. The first call runs the native renderer probe
@@ -181,7 +209,13 @@ public final class WaylandGameDriver {
             Log.w(TAG, "imported Wayland game driver '" + id + "' is not installed; falling back to auto");
             choice = Container.WAYLAND_GAME_DRIVER_AUTO;
         }
+        if (isBundledChoice(choice) || Container.WAYLAND_GAME_DRIVER_AUTO.equals(choice)) {
+            // Every bundled choice, and Auto when the adapter is not used, is the APK's Banners-AIO on an Adreno.
+            Resolution aio = aioResolution(context, isBundledChoice(choice) ? Container.WAYLAND_GAME_DRIVER_BUNDLED_AIO : choice);
+            if (aio != null) return aio;
+        }
         switch (choice) {
+            case Container.WAYLAND_GAME_DRIVER_BUNDLED_AIO:  break; // no APK copy / not an Adreno: by GPU below
             case Container.WAYLAND_GAME_DRIVER_BUNDLED:      return new Resolution(choice, VARIANT_PLAIN, null);
             case Container.WAYLAND_GAME_DRIVER_BUNDLED_A7XX: return new Resolution(choice, VARIANT_A7XX, null);
             case Container.WAYLAND_GAME_DRIVER_BUNDLED_A8XX: return new Resolution(choice, VARIANT_A8XX, null);
@@ -213,7 +247,8 @@ public final class WaylandGameDriver {
         else if (!r.variant.isEmpty()) envVars.put(ENV_VARIANT, r.variant);
         Log.i(TAG, "wayland game driver: " + r.choice + " → variant=" + (r.variant.isEmpty() ? "plain" : r.variant)
                 + " icd=" + (r.icdPath != null ? r.icdPath : "none")
-                + (r.adapter ? " (adapter " + WaylandAdapter.version(context) + " on " + graphicsDriverId + ")" : ""));
+                + (r.adapter ? " (adapter " + WaylandAdapter.version(context) + " on " + graphicsDriverId + ")" : "")
+                + (r.icdPath != null && r.icdPath.contains("/" + WaylandAio.DIR_NAME + "/") ? " (bundled " + WaylandAio.version(context) + ")" : ""));
     }
 
     // ── Editor options (shared by the container, shortcut and XMB editors) ───────────────────────
@@ -249,6 +284,12 @@ public final class WaylandGameDriver {
     public static List<String> optionValues(Context context) {
         ArrayList<String> values = new ArrayList<>();
         values.add(WaylandAdapter.isBundled(context) ? Container.WAYLAND_GAME_DRIVER_ADAPTER : Container.WAYLAND_GAME_DRIVER_AUTO);
+        if (WaylandAio.isBundled(context)) {
+            values.add(Container.WAYLAND_GAME_DRIVER_BUNDLED_AIO);
+            for (String id : new WaylandGameDriverManager(context).enumerateInstalledDrivers())
+                values.add(Container.WAYLAND_GAME_DRIVER_IMPORTED_PREFIX + id);
+            return values;
+        }
         values.add(Container.WAYLAND_GAME_DRIVER_BUNDLED);
         values.add(Container.WAYLAND_GAME_DRIVER_BUNDLED_A7XX);
         values.add(Container.WAYLAND_GAME_DRIVER_BUNDLED_A8XX);
@@ -274,6 +315,7 @@ public final class WaylandGameDriver {
             return autoVariant == null ? "Auto (by GPU)" : "Auto (by GPU: " + variantShortName(autoVariant) + ")";
         }
         if (Container.WAYLAND_GAME_DRIVER_ADAPTER.equals(value)) return ADAPTER_LABEL;
+        if (isBundledChoice(value) && WaylandAio.isBundled(context)) return AIO_LABEL;
         switch (value) {
             case Container.WAYLAND_GAME_DRIVER_BUNDLED:      return variantLabel(VARIANT_PLAIN);
             case Container.WAYLAND_GAME_DRIVER_BUNDLED_A7XX: return variantLabel(VARIANT_A7XX);
@@ -308,6 +350,7 @@ public final class WaylandGameDriver {
     public static String editorChoice(Context context, String stored) {
         if (isAdapterChoice(stored))
             return WaylandAdapter.isBundled(context) ? Container.WAYLAND_GAME_DRIVER_ADAPTER : Container.WAYLAND_GAME_DRIVER_AUTO;
+        if (isBundledChoice(stored) && WaylandAio.isBundled(context)) return Container.WAYLAND_GAME_DRIVER_BUNDLED_AIO;
         return stored;
     }
 

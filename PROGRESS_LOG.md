@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (feat/wayland-system-driver, BUILT, NOT device-tested)
+## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
 - Why: user (Red Magic 12 Pro): "what if I want system driver when I select it?" / "why can't we make system drivers work?". With System in Wayland mode the screen stayed black: the compositor forced VK_EXT_image_drm_format_modifier at vkCreateDevice and Qualcomm's driver lacks only that one (12-03 log: "driver MISSING ... vkCreateDevice failed"); the adapter refused System on Adreno, and its legacy swapchains (DRM_FORMAT_MOD_INVALID dma-bufs) could not be read anyway.
 - User 2026-12-07 ~21:5x EST: "doit, yes new branch". Branch feat/wayland-system-driver off main bbe64612.
 - d226f510:
@@ -15,6 +15,8 @@
 - DX8 fails: DXVK v3.2-gplasync "DxvkGraphicsPipeline: Failed to compile pipeline: -13" on its fixed-function (FF VS/FS) pipeline = Qualcomm's shader compiler with DXVK 3.2's D3D8 path, not the display path (DX8 also fails with DXVK 3.2 on Turnip, Elite/RM12 earlier; 2.4.1 worked on the Elite).
 - DEVICE-PROVEN: System on Wayland (RM12, windowed copy path + HDR). Not yet: fullscreen zero-copy, a real game, Turnip regression on this build, Mali, blobs. Merge = user word.
 - RED MAGIC 22:41-22:42 EST God of War (user, Graphics Driver = System): ran full screen on the display layer: 1280x720 10-bit gralloc swapchain (layout unread: the RM12 gralloc handle is 2 fds / 38 ints, not QTI 'gmsm', so no UBWC request), 122-274 zero-copy frames per 10 s, 16-28 fps on screen; game did not ask for HDR (its own HDR option / DXVK_HDR not on). No pipeline/device errors in wine_debug.log; app exit EXIT_SELF code 0 (normal). => fullscreen zero-copy path on System DEVICE-PROVEN too. No Turnip fps comparison made.
+- Merged 2026-12-07 ~22:5x EST (user: "merge it to main"): main fast-forwarded bbe64612 -> this branch; backup refs/backup/20261207/main-before-wayland-system-driver = bbe64612. Code == the device-tested build bf4b3f0b (diff without PROGRESS_LOG empty). Adapter source stays on bionic-vulkan-wrapper banner/wayland-wsi-system ce499e85 (named in adapter.json). Not released.
+- Open: DX8 on System (try DXVK 2.4.1), Turnip regression check on this build, Mali System, imported Qualcomm blobs, RM12 gralloc handle reader (UBWC request), System vs Turnip fps.
 - Untested: everything on a device (System on RM12: AIO 8 APIs, HDR, a game, zero-copy on/off, windowed copy path; Turnip regression; Mali System; imported blob drivers).
 
 ## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)

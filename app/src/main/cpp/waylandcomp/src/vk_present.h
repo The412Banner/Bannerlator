@@ -64,6 +64,14 @@ struct vkp_image *vkp_image_import_dmabuf(int fd, uint32_t drm_format, uint64_t 
                                           int w, int h, uint32_t stride, uint32_t offset,
                                           int as_blit_dst);
 int vkp_image_is_dmabuf(const struct vkp_image *img);
+// 1 when the compositor's driver has no dma-buf modifier import but imports gralloc buffers
+// (Qualcomm's own driver): client frames that carry an AHardwareBuffer go through
+// vkp_image_import_ahb, the layer pool too. Brings the device up.
+int vkp_gralloc_import(void);
+// Import a gralloc buffer (w x h, as AHardwareBuffer_describe reports it); as_blit_dst as for
+// vkp_image_import_dmabuf. The buffer stays the caller's; the image keeps its memory alive.
+struct AHardwareBuffer;
+struct vkp_image *vkp_image_import_ahb(struct AHardwareBuffer *ahb, int w, int h, int as_blit_dst);
 
 // Create a host-visible image and copy BGRA/XRGB8888 pixels into it. NULL on failure.
 struct vkp_image *vkp_image_create_shm(int w, int h);

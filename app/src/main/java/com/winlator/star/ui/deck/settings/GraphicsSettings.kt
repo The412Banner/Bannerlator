@@ -1032,11 +1032,8 @@ internal class GraphicsLists(private val context: Context) {
 
     /** What the Wayland game driver [choice] means with the compositor driver [compositor], as the classic editors say it. */
     fun waylandDriveNote(choice: String, compositor: String): String? = driveNotes.getOrPut("$choice|$compositor") {
-        val blob = runCatching { WaylandAdapter.isProprietaryBlob(context, compositor) }.getOrDefault(false)
-        val adapter = choice == Container.WAYLAND_GAME_DRIVER_ADAPTER
+        // Qualcomm's own driver (System or a blob) now runs under the adapter too (gralloc buffers).
         when {
-            blob -> L("Qualcomm's own driver can't put Wayland frames on screen, so the screen uses a bundled Turnip") +
-                if (adapter) L(" and the game renders on the bundled Wayland Turnip (the adapter needs a Turnip driver).") else "."
             runCatching { WaylandGameDriver.adapterActive(context, choice, compositor) }.getOrDefault(false) ->
                 L("The game renders on the graphics driver above, through the Wayland adapter.")
             else -> null

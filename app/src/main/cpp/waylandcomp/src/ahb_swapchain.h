@@ -73,6 +73,9 @@ void ahb_swapchain_set_client_fence(int on);
 int ahb_swapchain_advertised(void);
 /* The AHARDWAREBUFFER_FORMAT_* of the game's buffer behind b, 0 when it has none. */
 uint32_t ahb_swapchain_ahb_format(const struct dmabuf_buffer *b);
+/* The buffer's AHardwareBuffer (still owned by this file), NULL when none was attached. For a
+ * compositor driver that imports gralloc buffers instead of dma-bufs (vkp_image_import_ahb). */
+struct AHardwareBuffer *ahb_swapchain_ahb(const struct dmabuf_buffer *b);
 
 /* ---- sc_layer.c -> ahb_swapchain.c (SurfaceFlinger's callback thread): the layer let go of the
  * buffer behind `token`; release_fd (owned by the callee, -1 = none) signals when the display is

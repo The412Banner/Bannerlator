@@ -117,11 +117,11 @@ public final class WaylandDriverProbe {
 
     /**
      * The absolute .so path the probe wants for {@code driverId}, or null when the adapter cannot sit on it
-     * anyway (System, a Qualcomm blob, missing — {@link WaylandAdapter#unusableReason}).
+     * anyway (missing — {@link WaylandAdapter#unusableReason}) or it is the System driver.
      */
     public static String libPath(Context context, String driverId) {
         if (WaylandAdapter.unusableReason(context, driverId) != null) return null;
-        if (WaylandAdapter.isMaliSystem(driverId)) return null; // no AdrenoTools .so to load
+        if (WaylandAdapter.isSystem(driverId)) return null; // no AdrenoTools .so to load
         try {
             AdrenotoolsManager atm = new AdrenotoolsManager(context);
             String lib = atm.getLibraryName(driverId);
@@ -203,9 +203,9 @@ public final class WaylandDriverProbe {
             store(context, driverId, r.json);
             return r;
         }
-        // The probe loads an AdrenoTools .so by path; the Mali System driver has none. Not stored, and
+        // The probe loads an AdrenoTools .so by path; the System driver has none. Not stored, and
         // with no report the Auto profile injects nothing (WaylandAdapterSettings.resolve).
-        if (WaylandAdapter.isMaliSystem(driverId)) return failed(driverId, "the probe does not measure the System driver");
+        if (WaylandAdapter.isSystem(driverId)) return failed(driverId, "the probe does not measure the System driver");
         String libPath = libPath(context, driverId);
         if (libPath == null) {
             Report r = failed(driverId, "the driver's library file is missing");

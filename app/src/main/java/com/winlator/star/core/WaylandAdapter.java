@@ -188,28 +188,25 @@ public final class WaylandAdapter {
         }
     }
 
+    /** True for "System" (or no driver set): the phone's own Vulkan driver, no AdrenoTools .so. */
+    public static boolean isSystem(String driverId) {
+        return driverId == null || driverId.isEmpty() || driverId.equals("System");
+    }
+
     /**
      * Why the adapter can't run the game on {@code driverId} (the container's / shortcut's graphics
-     * driver), or null when it can. It needs an installed AdrenoTools Mesa driver underneath:
-     * <ul>
-     *   <li>"System" — no ADRENOTOOLS_* reaches the guest, so the wrapper would sit on the system
-     *       Qualcomm driver, which exports no DRM format modifiers → the compositor can't import the
-     *       frames;</li>
-     *   <li>a Qualcomm blob (v819) — the same missing dma-buf/modifier support;</li>
-     *   <li>an id that isn't installed / names no library.</li>
-     * </ul>
-     * In all three the launch keeps the old Auto (bundled Wayland Turnip) for the game.
+     * driver), or null when it can: only for an id that isn't installed / names no library, where the
+     * launch keeps the old Auto (bundled Wayland driver) for the game.
      * <p>
-     * Exception: "System" picked on purpose on an Arm Mali GPU ({@link #isMaliSystem}). No bundled
-     * Turnip runs there, so the adapter sits on the phone's own driver (the wrapper loads the system
-     * libvulkan when no ADRENOTOOLS_* is set), the same driver the compositor uses for that pick.
+     * "System" (the wrapper loads the system libvulkan when no ADRENOTOOLS_* is set) and a Qualcomm
+     * blob (v819) are fine: Qualcomm's driver exports no DRM format modifiers, so the adapter's
+     * swapchains are gralloc buffers it imports as AHardwareBuffers and hands to the compositor
+     * (banner_ahb_v1), and the compositor imports those the same way (vk_present.c,
+     * vkp_image_import_ahb) - adapter source bionic-vulkan-wrapper banner/wayland-wsi-system. On an
+     * Arm Mali GPU "System" works as before.
      */
     public static String unusableReason(Context context, String driverId) {
-        if (isMaliSystem(driverId)) return null;
-        if (driverId == null || driverId.isEmpty() || driverId.equals("System"))
-            return "the graphics driver is System";
-        if (isProprietaryBlob(context, driverId))
-            return "the graphics driver is the proprietary Qualcomm driver (" + driverId + ")";
+        if (isSystem(driverId) || isProprietaryBlob(context, driverId)) return null;
         try {
             String lib = new AdrenotoolsManager(context).getLibraryName(driverId);
             if (lib == null || lib.isEmpty()) return "the graphics driver " + driverId + " is not installed";

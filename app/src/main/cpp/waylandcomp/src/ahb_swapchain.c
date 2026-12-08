@@ -308,6 +308,11 @@ uint32_t ahb_swapchain_ahb_format(const struct dmabuf_buffer *b) {
     return ab ? ab->format : 0;
 }
 
+struct AHardwareBuffer *ahb_swapchain_ahb(const struct dmabuf_buffer *b) {
+    struct ahb_buf *ab = b ? *banner_dmabuf_ahb_slot((struct dmabuf_buffer *)b) : NULL;
+    return ab ? ab->ahb : NULL;
+}
+
 /* ---- banner_ahb_v1 */
 
 static void ahb_destroy(struct wl_client *c, struct wl_resource *r) { wl_resource_destroy(r); }

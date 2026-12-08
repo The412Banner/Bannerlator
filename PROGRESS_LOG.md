@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-08 — On-screen controls: 60 fps limit for moving controls + touch batched per frame (feat/osc-no-lag, building)
+- Why: user "lock it at 60" (controls redraw at most 60 times a second; input not limited) and "build steps 1 and 2" of the proper fix (cost of moving an on-screen stick: full overlay redraw, raw touch rate).
+- What changed (Fast drawing only; Classic and the editor unchanged):
+  - Touch samples of on-screen control gestures come batched to one per display frame (no requestUnbufferedDispatch in Fast; 7f69ec22e).
+  - A held stick's knob is its own small view moved with setTranslationX/Y (4f723abd5, 5c5997d11; see the entry below).
+  - Moving controls (held knob position, dynamic stick, D-pad, button grid) redraw at most every 16.7 ms (InputControlsView.invalidateElementMove); touch down / release stay immediate.
+  - Branch synced with main 9321d6d46 first (dd36672ec; backup refs/backup/20261208/feat-osc-no-lag-before-main-sync = 360157e0b).
+- Not tested on a device. Not compiled locally (no Android SDK here); CI builds it.
+
 ## 2026-12-08 — On-screen controls: held stick knob as its own small view (feat/osc-no-lag, not built yet)
 - Why: in Fast drawing every stick move still re-recorded that control and re-ran InputControlsView.onDraw, so the whole full-screen overlay display list changed and Android's renderer repainted (and re-composited) the entire overlay every frame while a finger moved a stick.
 - What changed (4f723abd + 5c5997d1, ~13:05 EST):

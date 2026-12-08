@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. لا تتضمن الطبقة المحددة winewayland وTurnip الخاص بـ Wayland.</string>
     <string name="lab_59d30ee0">المجلدات وبنوك الأصوات والنسخ الاحتياطية ومحركات التنزيل وملفات الحفظ السحابية.</string>
+    <string name="lab_59da758f">حذف هذه النسخة الاحتياطية</string>
     <string name="lab_59db09f5">السجل المباشر</string>
     <string name="lab_59f53f56">الطريقة</string>
     <string name="lab_5a190e81">ملف إعدادات مخصص</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">منذ %1$s أيام</string>
     <string name="lab_72f26990">مثبّت في compatibilitytools.d</string>
     <string name="lab_7341f15d">عرض GMEM المجزّأ</string>
+    <string name="lab_7386f349">نسخة احتياطية لتحديث الطبقة</string>
     <string name="lab_7393eea4">الوضع الآمن لـ OpenGL</string>
     <string name="lab_7398c748">لون التمييز الخاص بك · اضغط X لاختياره</string>
     <string name="lab_73a11f48">الحاويات والإعدادات وبادئة Wine في ملف واحد (إعدادات Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">الإعدادات الأصلية</string>
     <string name="lab_9dd27e20">فعّل \"تعطيل قيود العمليات الفرعية\" في خيارات المطور قبل التشغيل الأول.</string>
     <string name="lab_9e37ebbb">إزالة \"%1$s\"؟</string>
+    <string name="lab_9e4394f9">%1$s: العودة إلى %2$s</string>
     <string name="lab_9e5d1d40">البحث في Steam بالاسم</string>
     <string name="lab_9e74778b">نسخ \"%1$s\" إلى محرك الأقراص C</string>
     <string name="lab_9e7ac4ad">متغيرات المزامنة</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">ملفك</string>
     <string name="lab_a59e2986">إيقاف Xalia (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">يجعل العميل يتصرف كما على Steam Deck، مع قائمة الوصول السريع. تتوقف الألعاب عن تلقي وحدة التحكم.</string>
+    <string name="lab_a5bf7fe0">التحديث إلى %1$s وإزالة %2$s</string>
     <string name="lab_a5c40805">يد التحكم</string>
     <string name="lab_a5d209ff">الكتالوج %1$s</string>
     <string name="lab_a5d4b1b1">تعمل عليه لعبة</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">اختيار ما يُثبَّت</string>
     <string name="lab_b2171e85">مرشِّح التكبير</string>
     <string name="lab_b2181670">التعيينات: %1$s</string>
+    <string name="lab_b21f69d7">ينتقل %1$s من %2$s إلى %3$s، ثم تُحذف الطبقة %4$s (يحرّر ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · نزّل اللعبة أولًا</string>
     <string name="lab_b25fbff1">العرض عبر sysmem في Turnip</string>
     <string name="lab_b271357b">تبدأ كل حاوية %1$s جديدة بهذا.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">الزنادان L·R</string>
     <string name="lab_ec1e0733">افتراضيات x86-64</string>
+    <string name="lab_ec1e68d1">تبقى %1$s مثبّتة لأن حاويات أخرى لا تزال تستخدمها.</string>
     <string name="lab_ec20e5b5">تمت مشاركة الإعدادات: %1$s</string>
     <string name="lab_ec6a7b74">إعادة ضبط الصوت</string>
     <string name="lab_ec6c1bfd">الفأرة ولوحة المفاتيح لألعاب Wine، والتفاصيل الداخلية لخادم العرض، والخيارات التجريبية.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">منظّم CPU: الأداء</string>
     <string name="lab_eea110e2">إرجاع تلقائي عند الخروج / الانتقال للخلفية / التعطل — مفعّل دائمًا، لا يمكن تعطيله.</string>
     <string name="lab_eea14245">يثبّت GPU على أعلى مستوى طاقة. على Adreno يستخدم خاصية KGSL turbo التابعة للتطبيق (دون الجذر)؛ وتستخدم وحدات GPU الأخرى تثبيت sysfs عبر الجذر.</string>
+    <string name="lab_eeacd763">لن يمكن إرجاع %1$s إلى %2$s بهذه النسخة الاحتياطية بعد الآن.</string>
     <string name="lab_eeda5e88">مرات التشغيل: %1$s</string>
     <string name="lab_eee0fc1f">قائمة Steam في الزاوية العلوية اليسرى، وقائمة الوصول السريع في الزاوية العلوية اليمنى.</string>
     <string name="lab_ef041fbb">المحرك</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">الاحتفاظ على هذا الجهاز</string>
     <string name="lab_f1cb7e99">اختيار «بلا تخطيط»، والمهلة، والاستجابة اللمسية، والعتامة</string>
     <string name="lab_f1d9afad">المغادرة دون حفظ؟</string>
+    <string name="lab_f1de581c">لا يمكنك التراجع بعد ذلك: هذه الحاوية، وأي حاوية سبق تحديثها من %1$s، لن تستطيع العودة إليها. إعادة تثبيت %1$s لاحقًا تعيد الطبقة، لكن لا تعيد إمكانية التراجع.</string>
     <string name="lab_f1e67473">جارٍ الجلب والدمج…</string>
     <string name="lab_f1e70842">استخراج</string>
     <string name="lab_f226e62c">%1$s مفعّل</string>

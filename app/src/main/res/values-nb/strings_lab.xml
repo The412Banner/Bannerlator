@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Det valgte laget inneholder ikke winewayland og tilhørende Wayland-Turnip.</string>
     <string name="lab_59d30ee0">Mapper, lydbanker, sikkerhetskopier, nedlastingsmotorer og skylagringer.</string>
+    <string name="lab_59da758f">Slett denne sikkerhetskopien</string>
     <string name="lab_59db09f5">Direktelogg</string>
     <string name="lab_59f53f56">Metode</string>
     <string name="lab_5a190e81">Egendefinert konfigurasjonsfil</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">for %1$s dager siden</string>
     <string name="lab_72f26990">Installert i compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM-flisgjengivelse</string>
+    <string name="lab_7386f349">Sikkerhetskopi fra lagoppdatering</string>
     <string name="lab_7393eea4">Sikker modus for OpenGL</string>
     <string name="lab_7398c748">Din egen aksentfarge · X for å velge den</string>
     <string name="lab_73a11f48">Containere, innstillinger og prefiks i én fil (Innstillinger i Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Standardkonfigurasjoner</string>
     <string name="lab_9dd27e20">Slå på «Deaktiver begrensninger for underordnede prosesser» i Utvikleralternativer før første oppstart.</string>
     <string name="lab_9e37ebbb">Fjerne «%1$s»?</string>
+    <string name="lab_9e4394f9">%1$s: tilbake til %2$s</string>
     <string name="lab_9e5d1d40">Søk på Steam etter navn</string>
     <string name="lab_9e74778b">Kopier «%1$s» til stasjon C</string>
     <string name="lab_9e7ac4ad">Synkroniseringsvariabler</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Din fil</string>
     <string name="lab_a59e2986">Xalia av (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Får klienten til å oppføre seg som på en Steam Deck, med Quick Access Menu. Spill slutter å motta kontrolleren.</string>
+    <string name="lab_a5bf7fe0">Oppdater til %1$s og fjern %2$s</string>
     <string name="lab_a5c40805">Kontroller</string>
     <string name="lab_a5d209ff">katalog %1$s</string>
     <string name="lab_a5d4b1b1">et spill kjører på den</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Velg hva som skal installeres</string>
     <string name="lab_b2171e85">Skaleringsfilter</string>
     <string name="lab_b2181670">%1$s tilordninger</string>
+    <string name="lab_b21f69d7">%1$s flyttes fra %2$s til %3$s, deretter slettes laget %4$s (frigjør ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · last ned spillet først</string>
     <string name="lab_b25fbff1">Turnip sysmem-gjengivelse</string>
     <string name="lab_b271357b">Alle nye %1$s-containere starter med den.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Avtrekkere L·R</string>
     <string name="lab_ec1e0733">x86-64-standardverdier</string>
+    <string name="lab_ec1e68d1">%1$s forblir installert fordi andre containere fortsatt bruker det.</string>
     <string name="lab_ec20e5b5">Delte %1$s konfigurasjoner</string>
     <string name="lab_ec6a7b74">Tilbakestill lyd</string>
     <string name="lab_ec6c1bfd">Mus og tastatur for Wine-spill, interne detaljer for visningsserveren og eksperimentelle brytere.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU-regulator: performance</string>
     <string name="lab_eea110e2">Tilbakestilles automatisk ved avslutning / bakgrunn / krasj — alltid på, kan ikke deaktiveres.</string>
     <string name="lab_eea14245">Låser GPU-en til høyeste effektnivå. På Adreno brukes appens egen KGSL-turboegenskap (uten root); andre GPU-er bruker root-sysfs-låsen.</string>
+    <string name="lab_eeacd763">%1$s kan ikke lenger tilbakestilles til %2$s med denne sikkerhetskopien.</string>
     <string name="lab_eeda5e88">%1$s oppstarter</string>
     <string name="lab_eee0fc1f">Steams meny i øvre venstre hjørne, Quick Access Menu i øvre høyre.</string>
     <string name="lab_ef041fbb">Motor</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Behold på denne enheten</string>
     <string name="lab_f1cb7e99">Valg av ingen oppsett, tidsavbrudd, haptikk og opasitet</string>
     <string name="lab_f1d9afad">Gå ut uten å lagre?</string>
+    <string name="lab_f1de581c">Etterpå kan du ikke tilbakestille: denne containeren, og alle containere som tidligere ble oppdatert fra %1$s, kan ikke lenger gå tilbake til det. Installerer du %1$s på nytt senere, kommer laget tilbake, men ikke tilbakestillingen.</string>
     <string name="lab_f1e67473">Henter og slår sammen…</string>
     <string name="lab_f1e70842">Pakk ut</string>
     <string name="lab_f226e62c">%1$s på</string>

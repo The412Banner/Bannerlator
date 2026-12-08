@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Το επιλεγμένο επίπεδο δεν περιλαμβάνει το winewayland και το Turnip του για Wayland.</string>
     <string name="lab_59d30ee0">Φάκελοι, τράπεζες ήχων, αντίγραφα ασφαλείας, μηχανές λήψης και αποθηκεύσεις στο cloud.</string>
+    <string name="lab_59da758f">Διαγραφή αυτού του αντιγράφου ασφαλείας</string>
     <string name="lab_59db09f5">Ζωντανό αρχείο καταγραφής</string>
     <string name="lab_59f53f56">Μέθοδος</string>
     <string name="lab_5a190e81">Προσαρμοσμένο αρχείο ρυθμίσεων</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">πριν από %1$s ημέρες</string>
     <string name="lab_72f26990">Εγκατεστημένο στο compatibilitytools.d</string>
     <string name="lab_7341f15d">Απόδοση σε πλακίδια GMEM</string>
+    <string name="lab_7386f349">Αντίγραφο ασφαλείας ενημέρωσης επιπέδου</string>
     <string name="lab_7393eea4">Ασφαλής λειτουργία OpenGL</string>
     <string name="lab_7398c748">Δικό σας χρώμα έμφασης · X για επιλογή</string>
     <string name="lab_73a11f48">Κοντέινερ, ρυθμίσεις και prefix σε ένα αρχείο (κλασικές Ρυθμίσεις).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Βασικές ρυθμίσεις</string>
     <string name="lab_9dd27e20">Ενεργοποιήστε το «Disable child process restrictions» στις Επιλογές προγραμματιστή πριν από την πρώτη εκκίνηση.</string>
     <string name="lab_9e37ebbb">Αφαίρεση του «%1$s»;</string>
+    <string name="lab_9e4394f9">%1$s: επιστροφή στο %2$s</string>
     <string name="lab_9e5d1d40">Αναζήτηση στο Steam με όνομα</string>
     <string name="lab_9e74778b">Αντιγραφή του «%1$s» στη μονάδα C</string>
     <string name="lab_9e7ac4ad">Μεταβλητές συγχρονισμού</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Δικό σας αρχείο</string>
     <string name="lab_a59e2986">Xalia ανενεργό (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Κάνει το client να συμπεριφέρεται όπως σε Steam Deck, με το μενού Γρήγορης πρόσβασης. Τα παιχνίδια σταματούν να λαμβάνουν το χειριστήριο.</string>
+    <string name="lab_a5bf7fe0">Ενημέρωση σε %1$s και αφαίρεση του %2$s</string>
     <string name="lab_a5c40805">Χειριστήριο</string>
     <string name="lab_a5d209ff">κατάλογος %1$s</string>
     <string name="lab_a5d4b1b1">τρέχει ένα παιχνίδι σε αυτό</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Επιλέξτε τι θα εγκατασταθεί</string>
     <string name="lab_b2171e85">Φίλτρο κλιμάκωσης</string>
     <string name="lab_b2181670">Αντιστοιχίσεις: %1$s</string>
+    <string name="lab_b21f69d7">Το %1$s μετακινείται από %2$s σε %3$s και μετά διαγράφεται το επίπεδο %4$s (ελευθερώνει ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · κατεβάστε πρώτα το παιχνίδι</string>
     <string name="lab_b25fbff1">Απόδοση sysmem του Turnip</string>
     <string name="lab_b271357b">Κάθε νέο κοντέινερ %1$s ξεκινά με αυτό.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Σκανδάλες L·R</string>
     <string name="lab_ec1e0733">Προεπιλογές x86-64</string>
+    <string name="lab_ec1e68d1">Το %1$s μένει εγκατεστημένο επειδή άλλα κοντέινερ το χρησιμοποιούν ακόμη.</string>
     <string name="lab_ec20e5b5">Κοινοποιήθηκαν %1$s ρυθμίσεις</string>
     <string name="lab_ec6a7b74">Επαναφορά ήχου</string>
     <string name="lab_ec6c1bfd">Ποντίκι και πληκτρολόγιο για παιχνίδια Wine, εσωτερικά του διακομιστή οθόνης και πειραματικοί διακόπτες.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Αυτόματη επαναφορά στην έξοδο / στο παρασκήνιο / σε κατάρρευση — πάντα ενεργή, δεν απενεργοποιείται.</string>
     <string name="lab_eea14245">Κλειδώνει τη GPU στο ανώτατο επίπεδο ισχύος. Σε Adreno χρησιμοποιεί την ιδιότητα KGSL turbo της εφαρμογής (χωρίς root)· οι άλλες GPU χρησιμοποιούν το κλείδωμα sysfs με root.</string>
+    <string name="lab_eeacd763">Το %1$s δεν θα μπορεί πλέον να επανέλθει στο %2$s με αυτό το αντίγραφο ασφαλείας.</string>
     <string name="lab_eeda5e88">%1$s εκκινήσεις</string>
     <string name="lab_eee0fc1f">Το μενού του Steam στην πάνω αριστερή γωνία, το μενού Γρήγορης πρόσβασης στην πάνω δεξιά.</string>
     <string name="lab_ef041fbb">Μηχανή</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Διατήρηση σε αυτή τη συσκευή</string>
     <string name="lab_f1cb7e99">Επιλογή «χωρίς διάταξη», χρονικό όριο, απτική απόκριση και διαφάνεια</string>
     <string name="lab_f1d9afad">Έξοδος χωρίς αποθήκευση;</string>
+    <string name="lab_f1de581c">Μετά δεν θα μπορείτε να κάνετε επαναφορά: αυτό το κοντέινερ, και κάθε κοντέινερ που ενημερώθηκε νωρίτερα από το %1$s, δεν μπορεί πλέον να επιστρέψει σε αυτό. Η επανεγκατάσταση του %1$s αργότερα φέρνει πίσω το επίπεδο, όχι τη δυνατότητα επαναφοράς.</string>
     <string name="lab_f1e67473">Λήψη και συγχώνευση…</string>
     <string name="lab_f1e70842">Εξαγωγή</string>
     <string name="lab_f226e62c">%1$s ενεργά</string>

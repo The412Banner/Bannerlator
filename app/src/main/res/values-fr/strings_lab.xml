@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. La couche sélectionnée n\'inclut pas winewayland ni son Turnip Wayland.</string>
     <string name="lab_59d30ee0">Dossiers, banques de sons, sauvegardes, moteurs de téléchargement et sauvegardes cloud.</string>
+    <string name="lab_59da758f">Supprimer cette sauvegarde</string>
     <string name="lab_59db09f5">Journal en direct</string>
     <string name="lab_59f53f56">Méthode</string>
     <string name="lab_5a190e81">Fichier de config personnalisé</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">il y a %1$s jours</string>
     <string name="lab_72f26990">Installé dans compatibilitytools.d</string>
     <string name="lab_7341f15d">Rendu en tuiles GMEM</string>
+    <string name="lab_7386f349">Sauvegarde de mise à jour de couche</string>
     <string name="lab_7393eea4">Mode sûr OpenGL</string>
     <string name="lab_7398c748">Votre couleur d\'accentuation · X pour la choisir</string>
     <string name="lab_73a11f48">Conteneurs, paramètres et préfixe dans un seul fichier (paramètres de Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Configs standard</string>
     <string name="lab_9dd27e20">Activez « Désactiver les restrictions sur les processus enfants » dans les Options pour les développeurs avant le premier lancement.</string>
     <string name="lab_9e37ebbb">Supprimer « %1$s » ?</string>
+    <string name="lab_9e4394f9">%1$s : retour à %2$s</string>
     <string name="lab_9e5d1d40">Rechercher sur Steam par nom</string>
     <string name="lab_9e74778b">Copier « %1$s » sur le lecteur C</string>
     <string name="lab_9e7ac4ad">Variables de synchronisation</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Votre fichier</string>
     <string name="lab_a59e2986">Xalia désactivé (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Fait fonctionner le client comme sur un Steam Deck, avec le menu d\'accès rapide. Les jeux ne reçoivent plus la manette.</string>
+    <string name="lab_a5bf7fe0">Mettre à jour vers %1$s et supprimer %2$s</string>
     <string name="lab_a5c40805">Manette</string>
     <string name="lab_a5d209ff">catalogue %1$s</string>
     <string name="lab_a5d4b1b1">un jeu est en cours dessus</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Choisir quoi installer</string>
     <string name="lab_b2171e85">Filtre de mise à l\'échelle</string>
     <string name="lab_b2181670">%1$s assignations</string>
+    <string name="lab_b21f69d7">%1$s passe de %2$s à %3$s, puis la couche %4$s est supprimée (libère ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · téléchargez d\'abord le jeu</string>
     <string name="lab_b25fbff1">Rendu sysmem Turnip</string>
     <string name="lab_b271357b">Chaque nouveau conteneur %1$s démarre avec.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Gâchettes L·R</string>
     <string name="lab_ec1e0733">Valeurs par défaut x86-64</string>
+    <string name="lab_ec1e68d1">%1$s reste installée car d\'autres conteneurs l\'utilisent encore.</string>
     <string name="lab_ec20e5b5">%1$s configs partagées</string>
     <string name="lab_ec6a7b74">Réinitialiser l\'audio</string>
     <string name="lab_ec6c1bfd">Souris et clavier pour les jeux Wine, fonctionnement interne du serveur d\'affichage et options expérimentales.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">Gouverneur CPU : performance</string>
     <string name="lab_eea110e2">Rétablissement auto à la sortie / en arrière-plan / en cas de plantage — toujours actif, ne peut pas être désactivé.</string>
     <string name="lab_eea14245">Fixe le GPU à son niveau de puissance maximal. Sur Adreno, cela utilise la propriété turbo KGSL propre à l\'app (sans root) ; les autres GPU utilisent le verrouillage sysfs root.</string>
+    <string name="lab_eeacd763">%1$s ne pourra plus revenir à %2$s avec cette sauvegarde.</string>
     <string name="lab_eeda5e88">%1$s lancements</string>
     <string name="lab_eee0fc1f">Le menu Steam dans le coin supérieur gauche, son menu d\'accès rapide en haut à droite.</string>
     <string name="lab_ef041fbb">Moteur</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Garder sur cet appareil</string>
     <string name="lab_f1cb7e99">Le choix \"aucune disposition\", délai, retour haptique et opacité</string>
     <string name="lab_f1d9afad">Quitter sans enregistrer ?</string>
+    <string name="lab_f1de581c">Vous ne pourrez plus revenir en arrière : ce conteneur, et tout conteneur mis à jour auparavant depuis %1$s, ne pourra plus y revenir. Réinstaller %1$s plus tard rétablit la couche, pas le retour en arrière.</string>
     <string name="lab_f1e67473">Récupération et fusion…</string>
     <string name="lab_f1e70842">Extraire</string>
     <string name="lab_f226e62c">%1$s activés</string>

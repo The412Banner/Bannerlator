@@ -3858,21 +3858,22 @@ internal fun importedDriverVersions(context: Context): List<String> =
     }.getOrDefault(emptyList())
 
 /**
- * What the Wayland "Compositor driver" picker offers: the config dialog's version list
- * (supported bundled + imported) minus "System" — both edit the same `version` key, so they must
- * agree.
+ * What the Wayland "Compositor driver" picker offers: "System" + the config dialog's version list
+ * (supported bundled + imported) — both edit the same `version` key, so they must agree.
  */
 internal suspend fun compositorDriverChoices(context: Context): List<String> =
-    (maliSystemChoice() + supportedBundledDriverVersions(context) + importedDriverVersions(context)).distinct()
+    (systemChoice() + supportedBundledDriverVersions(context) + importedDriverVersions(context)).distinct()
 
 /**
- * On an Arm Mali GPU the picker also offers "System" (the phone's own Mali Vulkan driver): no
- * bundled Turnip runs there, and with the Mali (PanVK) adapter switches some vendor drivers may
- * import the game's frames. Picked explicitly, it is kept as-is (never refilled, and the launch
- * does not swap in a bundled Turnip for it). Everywhere else "System" stays out of the list.
+ * "System" (the phone's own Vulkan driver) is offered on every GPU. On Qualcomm the compositor and
+ * the adapter now take the game's frames as gralloc buffers (vk_present.c vkp_image_import_ahb,
+ * adapter banner/wayland-wsi-system), so it can show a Wine game; on Arm Mali it runs with the Mali
+ * (PanVK) adapter switches. Picked explicitly, it is kept as-is (never refilled). An EMPTY version
+ * (new containers) is still filled with the best Turnip ([defaultCompositorDriver]). Linux-runtime
+ * sessions cannot use it on Qualcomm: their Linux drivers send no gralloc buffers
+ * ([compositorDriverUnusable] with linux = true).
  */
-internal suspend fun maliSystemChoice(): List<String> =
-    if (withContext(Dispatchers.IO) { com.winlator.star.core.MaliPanvk.isMaliGpu() }) listOf("System") else emptyList()
+internal fun systemChoice(): List<String> = listOf("System")
 
 /**
  * What the Wayland "Compositor driver" field shows for the stored `version`. The picker leaves
@@ -3890,15 +3891,17 @@ internal fun compositorDriverLabel(version: String, choices: List<String>, choic
 }
 
 /**
- * True when [version] cannot drive the Wayland compositor: empty, "System" where the picker does
- * not offer it (it does only on Mali, see [maliSystemChoice]), or an id the picker doesn't offer.
+ * True when [version] cannot drive the Wayland compositor: empty, an id the picker doesn't offer,
+ * or - for a Linux-runtime session ([linux]) off Mali - "System" (see [systemChoice]).
  */
-internal fun compositorDriverUnusable(version: String, choices: List<String>, choicesLoaded: Boolean): Boolean =
-    version.isEmpty() || (version == "System" && "System" !in choices) || (choicesLoaded && version !in choices)
+internal fun compositorDriverUnusable(version: String, choices: List<String>, choicesLoaded: Boolean,
+                                      linux: Boolean = false): Boolean =
+    version.isEmpty() || (choicesLoaded && version !in choices) ||
+        (version == "System" && linux && !com.winlator.star.core.MaliPanvk.isMaliGpu())
 
-/** "System" picked on a Mali GPU, where the picker offers it: experimental, so the form says so. */
+/** "System" picked on a Mali GPU: experimental, so the form says so. */
 internal fun compositorDriverMaliSystem(version: String, choices: List<String>): Boolean =
-    version == "System" && "System" in choices
+    version == "System" && "System" in choices && com.winlator.star.core.MaliPanvk.isMaliGpu()
 
 internal const val MALI_SYSTEM_DRIVER_NOTE =
     "\"System\" uses your phone's own Mali Vulkan driver. Experimental on Wayland: it may show a black " +

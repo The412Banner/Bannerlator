@@ -222,6 +222,14 @@ static int g_swap_fail_logged;
 extern void banner_on_first_frame(void);
 
 static char g_gpu_name[VK_MAX_PHYSICAL_DEVICE_NAME_SIZE];
+/* How client frames come in. g_dmabuf_mods: the driver has the dma-buf + explicit modifier path
+ * (Turnip, Mali). Without it (Qualcomm's own driver lacks VK_EXT_image_drm_format_modifier) the
+ * device is still created, and game frames that carry their AHardwareBuffer (banner_ahb_v1) are
+ * imported through VK_ANDROID_external_memory_android_hardware_buffer instead (g_gralloc_import):
+ * the driver reads gralloc's own layout, UBWC or linear, from the buffer. */
+static int g_dmabuf_mods = 1;
+static int g_gralloc_import;
+static PFN_vkGetAndroidHardwareBufferPropertiesANDROID g_get_ahb_props;
 const char *vkp_gpu_name(void) { return g_gpu_name; }
 
 /* DRM fourccs name the channels of a little-endian 32-bit word: XRGB8888 is B,G,R,X in memory
@@ -494,18 +502,38 @@ static int dev_init(void) {
     }
     g_vk.GetPhysicalDeviceMemoryProperties(g_pd, &g_memprops);
 
-    /* Verify the dmabuf-import extensions are present, and log any that are missing. */
-    const char *dev_exts[9] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME, "VK_KHR_external_memory_fd",
-                               "VK_EXT_external_memory_dma_buf", "VK_EXT_image_drm_format_modifier",
-                               "VK_KHR_image_format_list", NULL, NULL, NULL, NULL};
-    uint32_t n_dev_exts = 5;
+    /* The dma-buf import extensions: enable the ones the driver has and log the missing ones. A
+     * missing one no longer fails the device (it used to be passed to vkCreateDevice anyway, which
+     * refused it: the whole compositor died on Qualcomm's driver); frames then come in as gralloc
+     * buffers when the driver can import those (g_gralloc_import). */
+    static const char *const dmabuf_exts[4] = {"VK_KHR_external_memory_fd", "VK_EXT_external_memory_dma_buf",
+                                               "VK_EXT_image_drm_format_modifier", "VK_KHR_image_format_list"};
+    const char *dev_exts[12] = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};
+    uint32_t n_dev_exts = 1;
     uint32_t ne = 0;
     g_vk.EnumerateDeviceExtensionProperties(g_pd, NULL, &ne, NULL);
     VkExtensionProperties *exts = calloc(ne ? ne : 1, sizeof(*exts));
     g_vk.EnumerateDeviceExtensionProperties(g_pd, NULL, &ne, exts);
-    for (unsigned i = 0; i < 5; i++)
-        if (!has_ext(exts, ne, dev_exts[i]))
-            LOGE("present: driver MISSING %s (dmabuf import will fail)", dev_exts[i]);
+    int dmabuf_have[4];
+    for (unsigned i = 0; i < 4; i++) {
+        dmabuf_have[i] = has_ext(exts, ne, dmabuf_exts[i]);
+        if (dmabuf_have[i]) dev_exts[n_dev_exts++] = dmabuf_exts[i];
+        else LOGE("present: driver MISSING %s (dmabuf import will fail)", dmabuf_exts[i]);
+    }
+    g_dmabuf_mods = dmabuf_have[0] && dmabuf_have[1] && dmabuf_have[2];
+    g_gralloc_import = 0;
+    if (!g_dmabuf_mods && has_ext(exts, ne, "VK_ANDROID_external_memory_android_hardware_buffer")) {
+        g_gralloc_import = 1;
+        dev_exts[n_dev_exts++] = "VK_ANDROID_external_memory_android_hardware_buffer";
+        if (has_ext(exts, ne, "VK_EXT_queue_family_foreign")) dev_exts[n_dev_exts++] = "VK_EXT_queue_family_foreign";
+    }
+    if (!g_dmabuf_mods)
+        banner_log("gpu", g_gralloc_import
+                   ? "the compositor's driver (%s) has no dma-buf modifier import: game frames come in as gralloc "
+                     "buffers (VK_ANDROID_external_memory_android_hardware_buffer); programs without them cannot be shown"
+                   : "the compositor's driver (%s) can import neither dma-bufs with modifiers nor gralloc buffers: "
+                     "only shared-memory (wl_shm) windows can be shown",
+                   g_gpu_name);
     /* HDR sessions only: the HDR10 swapchain (frame generation) can carry the game's metadata. */
     int want_hdr_md = 0;
     if (banner_color_requested()) {
@@ -572,6 +600,15 @@ static int dev_init(void) {
         banner_log("gpu", "compositor queue priority: default (this driver has no VK_KHR_global_priority)");
     vk_loader_load_device(g_dev);
     g_vk.GetDeviceQueue(g_dev, g_qfam, 0, &g_queue);
+    if (g_gralloc_import) {
+        g_get_ahb_props = (PFN_vkGetAndroidHardwareBufferPropertiesANDROID)
+            g_vk.GetDeviceProcAddr(g_dev, "vkGetAndroidHardwareBufferPropertiesANDROID");
+        if (!g_get_ahb_props) {
+            g_gralloc_import = 0;
+            banner_log("error", "the compositor's driver lists VK_ANDROID_external_memory_android_hardware_buffer "
+                       "but has no vkGetAndroidHardwareBufferPropertiesANDROID: gralloc frames cannot be imported");
+        }
+    }
     if (want_fence_fd)
         g_get_fence_fd = (PFN_vkGetFenceFdKHR)g_vk.GetDeviceProcAddr(g_dev, "vkGetFenceFdKHR");
     if (want_sem_fd) {
@@ -997,7 +1034,7 @@ static int modifier_importable(VkFormat fmt, uint64_t modifier, VkImageUsageFlag
 }
 
 int vkp_dmabuf_modifiers(uint32_t drm_format, uint64_t *out, int max) {
-    if (max <= 0 || dev_init() != 0 || !g_vk.GetPhysicalDeviceFormatProperties2) return 0;
+    if (max <= 0 || dev_init() != 0 || !g_dmabuf_mods || !g_vk.GetPhysicalDeviceFormatProperties2) return 0;
     VkFormat fmt = drm_to_vk(drm_format);
     VkDrmFormatModifierPropertiesListEXT list = {
         .sType = VK_STRUCTURE_TYPE_DRM_FORMAT_MODIFIER_PROPERTIES_LIST_EXT};
@@ -1040,6 +1077,7 @@ struct vkp_image *vkp_image_import_dmabuf(int fd, uint32_t drm_format, uint64_t 
                                           uint32_t stride, uint32_t offset, int as_blit_dst) {
     if (modifier == MOD_INVALID || w <= 0 || h <= 0) return NULL;
     if (dev_init() != 0) return NULL;
+    if (!g_dmabuf_mods) return NULL; /* the driver has no explicit-modifier import (vkp_image_import_ahb) */
 
     struct vkp_image *img = calloc(1, sizeof(*img));
     if (!img) return NULL;
@@ -1109,6 +1147,82 @@ struct vkp_image *vkp_image_import_dmabuf(int fd, uint32_t drm_format, uint64_t 
     if (br != VK_SUCCESS) {
         LOGE("%s: vkBindImageMemory(%s dma-buf) -> %s", as_blit_dst ? "layer" : "dmabuf",
              vkp_modifier_name(modifier), vk_result_name(br));
+        g_vk.FreeMemory(g_dev, img->mem, NULL); g_vk.DestroyImage(g_dev, img->image, NULL);
+        free(img); return NULL;
+    }
+    return img;
+}
+
+int vkp_gralloc_import(void) { return dev_init() == 0 && g_gralloc_import; }
+
+/* A gralloc buffer as an image: a game frame (banner_ahb_v1) or, as_blit_dst, a layer pool buffer.
+ * The driver takes the format and the layout (UBWC or linear) from the buffer itself; only formats
+ * it maps to a VkFormat are taken (no external formats). Same roles and ownership as a dma-buf
+ * import (dmabuf = 1: owned by the foreign queue family between frames). */
+struct vkp_image *vkp_image_import_ahb(struct AHardwareBuffer *ahb, int w, int h, int as_blit_dst) {
+    if (!ahb || w <= 0 || h <= 0 || dev_init() != 0 || !g_gralloc_import) return NULL;
+    const char *role = as_blit_dst ? "layer" : "gralloc";
+    VkAndroidHardwareBufferFormatPropertiesANDROID fp = {
+        .sType = VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_FORMAT_PROPERTIES_ANDROID};
+    VkAndroidHardwareBufferPropertiesANDROID ap = {
+        .sType = VK_STRUCTURE_TYPE_ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID, .pNext = &fp};
+    VkResult pr = g_get_ahb_props(g_dev, ahb, &ap);
+    if (pr != VK_SUCCESS || fp.format == VK_FORMAT_UNDEFINED) {
+        LOGE("%s: vkGetAndroidHardwareBufferPropertiesANDROID -> %s (format %d)", role, vk_result_name(pr),
+             (int)fp.format);
+        return NULL;
+    }
+
+    struct vkp_image *img = calloc(1, sizeof(*img));
+    if (!img) return NULL;
+    img->w = w; img->h = h; img->dmabuf = 1; img->blit_dst = as_blit_dst ? 1 : 0;
+    img->fmt = fp.format;
+    const VkImageUsageFlags sampled_usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT;
+    const VkFormatFeatureFlags need = VK_FORMAT_FEATURE_SAMPLED_IMAGE_BIT |
+                                      VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT;
+    img->sampled = !as_blit_dst && (fp.formatFeatures & need) == need;
+
+    VkExternalMemoryImageCreateInfo extImg = {
+        .sType = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO,
+        .handleTypes = VK_EXTERNAL_MEMORY_HANDLE_TYPE_ANDROID_HARDWARE_BUFFER_BIT_ANDROID};
+    VkImageCreateInfo ici = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO, .pNext = &extImg,
+        .imageType = VK_IMAGE_TYPE_2D, .format = img->fmt, .extent = {w, h, 1},
+        .mipLevels = 1, .arrayLayers = 1, .samples = VK_SAMPLE_COUNT_1_BIT,
+        .tiling = VK_IMAGE_TILING_OPTIMAL,
+        .usage = as_blit_dst ? VK_IMAGE_USAGE_TRANSFER_DST_BIT
+                 : img->sampled ? sampled_usage : VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+        .sharingMode = VK_SHARING_MODE_EXCLUSIVE, .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED};
+    VkResult cr = g_vk.CreateImage(g_dev, &ici, NULL, &img->image);
+    if (cr != VK_SUCCESS) {
+        LOGE("%s: vkCreateImage(gralloc %dx%d, format %d) -> %s", role, w, h, (int)img->fmt, vk_result_name(cr));
+        free(img); return NULL;
+    }
+    VkMemoryRequirements req;
+    g_vk.GetImageMemoryRequirements(g_dev, img->image, &req);
+    uint32_t bits = ap.memoryTypeBits & req.memoryTypeBits;
+    if (!bits) bits = ap.memoryTypeBits;
+    int idx = -1;
+    for (int i = 0; i < 32; i++) if (bits & (1u << i)) { idx = i; break; }
+    if (idx < 0) {
+        LOGE("%s: no memory type can import the gralloc buffer (buffer types %#x)", role, ap.memoryTypeBits);
+        g_vk.DestroyImage(g_dev, img->image, NULL); free(img); return NULL;
+    }
+    VkMemoryDedicatedAllocateInfo ded = {.sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
+                                         .image = img->image};
+    VkImportAndroidHardwareBufferInfoANDROID imp = {
+        .sType = VK_STRUCTURE_TYPE_IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID, .pNext = &ded, .buffer = ahb};
+    VkMemoryAllocateInfo mai = {.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO, .pNext = &imp,
+                                .allocationSize = ap.allocationSize, .memoryTypeIndex = (uint32_t)idx};
+    VkResult mr = g_vk.AllocateMemory(g_dev, &mai, NULL, &img->mem);
+    if (mr != VK_SUCCESS) {
+        LOGE("%s: importing the gralloc buffer (%dx%d, %llu bytes) -> %s", role, w, h,
+             (unsigned long long)ap.allocationSize, vk_result_name(mr));
+        g_vk.DestroyImage(g_dev, img->image, NULL); free(img); return NULL;
+    }
+    VkResult br = g_vk.BindImageMemory(g_dev, img->image, img->mem, 0);
+    if (br != VK_SUCCESS) {
+        LOGE("%s: vkBindImageMemory(gralloc) -> %s", role, vk_result_name(br));
         g_vk.FreeMemory(g_dev, img->mem, NULL); g_vk.DestroyImage(g_dev, img->image, NULL);
         free(img); return NULL;
     }

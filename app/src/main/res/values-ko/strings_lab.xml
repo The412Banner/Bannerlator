@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. 선택한 레이어에 winewayland 및 해당 Wayland Turnip이 포함되어 있지 않습니다.</string>
     <string name="lab_59d30ee0">폴더, 사운드 뱅크, 백업, 다운로드 엔진 및 클라우드 세이브.</string>
+    <string name="lab_59da758f">이 백업 삭제</string>
     <string name="lab_59db09f5">실시간 로그</string>
     <string name="lab_59f53f56">방법</string>
     <string name="lab_5a190e81">사용자 지정 구성 파일</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s일 전</string>
     <string name="lab_72f26990">compatibilitytools.d에 설치됨</string>
     <string name="lab_7341f15d">GMEM 타일 렌더링</string>
+    <string name="lab_7386f349">레이어 업데이트 백업</string>
     <string name="lab_7393eea4">OpenGL 안전 모드</string>
     <string name="lab_7398c748">나만의 강조 색상 · X로 선택</string>
     <string name="lab_73a11f48">컨테이너, 설정, 프리픽스를 하나의 파일로(Classic 설정).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">기본 구성</string>
     <string name="lab_9dd27e20">처음 실행하기 전에 개발자 옵션에서 \"하위 프로세스 제한 사용 중지\"를 켜세요.</string>
     <string name="lab_9e37ebbb">\"%1$s\"을(를) 제거할까요?</string>
+    <string name="lab_9e4394f9">%1$s: %2$s(으)로 되돌리기</string>
     <string name="lab_9e5d1d40">이름으로 Steam 검색</string>
     <string name="lab_9e74778b">\"%1$s\"을(를) C 드라이브로 복사</string>
     <string name="lab_9e7ac4ad">동기화 변수</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">내 파일</string>
     <string name="lab_a59e2986">Xalia 끔 (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">클라이언트를 Steam Deck에서처럼 동작하게 하고 빠른 액세스 메뉴를 추가합니다. 게임이 컨트롤러 입력을 받지 못하게 됩니다.</string>
+    <string name="lab_a5bf7fe0">%1$s(으)로 업데이트하고 %2$s 제거</string>
     <string name="lab_a5c40805">패드</string>
     <string name="lab_a5d209ff">카탈로그 %1$s</string>
     <string name="lab_a5d4b1b1">게임 실행 중</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">설치할 항목 선택</string>
     <string name="lab_b2171e85">스케일링 필터</string>
     <string name="lab_b2181670">바인딩 %1$s개</string>
+    <string name="lab_b21f69d7">%1$s이(가) %2$s에서 %3$s(으)로 이동한 뒤 %4$s 레이어가 삭제됩니다(약 %5$s 확보).</string>
     <string name="lab_b244c6c5">%1$s · 먼저 게임을 다운로드하세요</string>
     <string name="lab_b25fbff1">Turnip sysmem 렌더링</string>
     <string name="lab_b271357b">모든 새 %1$s 컨테이너가 이것으로 시작합니다.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">트리거 L·R</string>
     <string name="lab_ec1e0733">x86-64 기본값</string>
+    <string name="lab_ec1e68d1">다른 컨테이너가 아직 사용 중이므로 %1$s은(는) 설치된 상태로 유지됩니다.</string>
     <string name="lab_ec20e5b5">구성 %1$s개 공유함</string>
     <string name="lab_ec6a7b74">오디오 초기화</string>
     <string name="lab_ec6c1bfd">Wine 게임용 마우스와 키보드, 디스플레이 서버 내부 설정 및 실험적 스위치.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU 거버너: performance</string>
     <string name="lab_eea110e2">종료 / 백그라운드 / 충돌 시 자동 복원 — 항상 켜져 있으며 끌 수 없습니다.</string>
     <string name="lab_eea14245">GPU를 최고 전력 수준에 고정합니다. Adreno에서는 앱 소유 KGSL turbo 속성을 사용하며(루트 불필요), 다른 GPU는 루트 sysfs 고정을 사용합니다.</string>
+    <string name="lab_eeacd763">이 백업으로는 더 이상 %1$s을(를) %2$s(으)로 되돌릴 수 없습니다.</string>
     <string name="lab_eeda5e88">실행 %1$s회</string>
     <string name="lab_eee0fc1f">왼쪽 위에 Steam 메뉴, 오른쪽 위에 빠른 액세스 메뉴.</string>
     <string name="lab_ef041fbb">엔진</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">이 기기에 보관</string>
     <string name="lab_f1cb7e99">레이아웃 없음 선택, 시간 제한, 햅틱, 불투명도</string>
     <string name="lab_f1d9afad">저장하지 않고 나갈까요?</string>
+    <string name="lab_f1de581c">이후에는 되돌릴 수 없습니다. 이 컨테이너와 이전에 %1$s에서 업데이트된 모든 컨테이너는 더 이상 되돌아갈 수 없습니다. 나중에 %1$s을(를) 다시 설치하면 레이어는 돌아오지만 되돌리기 기능은 돌아오지 않습니다.</string>
     <string name="lab_f1e67473">가져와서 병합하는 중…</string>
     <string name="lab_f1e70842">압축 풀기</string>
     <string name="lab_f226e62c">%1$s개 켜짐</string>

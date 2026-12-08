@@ -63,6 +63,25 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
     /** Containers whose CURRENT layer is no longer installed: an update cannot be reverted. */
     val layerCurrentMissing: StateFlow<Set<Int>> = _layerCurrentMissing
 
+    // "Update & remove old": containers whose current layer could be deleted after the update (nobody
+    // else runs on it), mapped to its size on disk; and containers whose layer stays because others use it.
+    private val _layerRemovableOld = MutableStateFlow<Map<Int, Long>>(emptyMap())
+    val layerRemovableOld: StateFlow<Map<Int, Long>> = _layerRemovableOld
+    private val _layerOldShared = MutableStateFlow<Set<Int>>(emptySet())
+    val layerOldShared: StateFlow<Set<Int>> = _layerOldShared
+
+    /** One layer-update backup for the Backups list; [newest] = the one "Revert layer" uses. */
+    data class LayerBackup(
+        val container: Container,
+        val snapshot: ContainerLayerUpdater.Snapshot,
+        val size: Long,
+        val newest: Boolean,
+        /** The layer this backup goes back to is still installed (Revert can work). */
+        val oldInstalled: Boolean,
+    )
+    private val _layerBackups = MutableStateFlow<List<LayerBackup>>(emptyList())
+    val layerBackups: StateFlow<List<LayerBackup>> = _layerBackups
+
     // Blocking progress text while an update/revert runs (null = idle).
     private val _layerBusy = MutableStateFlow<String?>(null)
     val layerBusy: StateFlow<String?> = _layerBusy
@@ -98,11 +117,14 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
                     if (cur == null || !ContentsManager.getInstallDir(getApplication(), cur).isDirectory) currentMissing.add(c.id)
                 }
                 layerUpdater.latestSnapshot(c)
-                    ?.takeIf { it.oldEntry != c.wineVersion }
+                    ?.takeIf { it.oldEntry != c.wineVersion && isInstalled(contents, it.oldEntry) }
                     ?.let { snapshots[c.id] = it }
             }
             _layerUpdates.value = updates
             _layerSnapshots.value = snapshots
+            _layerBackups.value = list.flatMap { c ->
+                layerUpdater.snapshots(c).mapIndexed { i, s -> LayerBackup(c, s, layerUpdater.snapshotSize(s), i == 0, isInstalled(contents, s.oldEntry)) }
+            }.sortedByDescending { it.snapshot.time }
             _layerCurrentMissing.value = currentMissing
 
             // Catalog tier: containers on a contents layer with no installed candidate. Any failure
@@ -117,6 +139,15 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             _layerUpdateRemote.value = remote
+            val removable = HashMap<Int, Long>()
+            val shared = HashSet<Int>()
+            for (c in list) {
+                if (c.id !in updates && c.id !in remote) continue
+                if (layerUpdater.canRemoveOld(contents, list, c, c.wineVersion)) removable[c.id] = layerUpdater.installedSize(contents, c.wineVersion)
+                else if (list.any { it.id != c.id && it.wineVersion == c.wineVersion }) shared.add(c.id)
+            }
+            _layerRemovableOld.value = removable
+            _layerOldShared.value = shared
         }
     }
 
@@ -165,9 +196,20 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
         null
     }
 
-    fun updateLayer(container: Container, targetEntry: String) {
+    /**
+     * [removeOld] = "Update & remove old": once the update succeeded, the container's previous layer is
+     * deleted too (ContainerLayerUpdater.removeOldLayer re-checks that no other container uses it).
+     */
+    fun updateLayer(container: Container, targetEntry: String, removeOld: Boolean = false) {
+        val oldEntry = container.wineVersion
         runLayerJob("Updating layer to ${ContainerLayerUpdater.layerLabel(targetEntry, container.wineVersion)}…") { contents ->
-            layerUpdater.update(contents, container, targetEntry)
+            layerUpdater.update(contents, container, targetEntry).map { msg ->
+                if (!removeOld) msg
+                else layerUpdater.removeOldLayer(contents, ContainerManager(getApplication()).getContainers().toList(), container, oldEntry, targetEntry).fold(
+                    onSuccess = { bytes -> "$msg; removed $oldEntry (${ContainerLayerUpdater.formatSize(bytes)} freed)" },
+                    onFailure = { e -> "$msg; ${e.message ?: "$oldEntry kept"}" },
+                )
+            }
         }
     }
 
@@ -177,7 +219,7 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
      * then run the ordinary [updateLayer] against the entry that landed on disk. A failed or cancelled
      * download leaves its dialog up with the error and never touches the container.
      */
-    fun downloadAndUpdateLayer(container: Container, candidate: ContainerLayerUpdater.CatalogCandidate) {
+    fun downloadAndUpdateLayer(container: Container, candidate: ContainerLayerUpdater.CatalogCandidate, removeOld: Boolean = false) {
         if (_layerBusy.value != null || _layerDownload.value != null) return
         val app = getApplication<Application>()
         val key = ContentsManager.getEntryName(candidate.profile)
@@ -212,7 +254,7 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
                 refresh()
                 return@launch
             }
-            updateLayer(container, candidate.entryName)
+            updateLayer(container, candidate.entryName, removeOld)
         }
     }
 
@@ -230,6 +272,19 @@ class ContainersViewModel(app: Application) : AndroidViewModel(app) {
     fun revertLayer(container: Container, snapshot: ContainerLayerUpdater.Snapshot) {
         runLayerJob("Reverting layer to ${ContainerLayerUpdater.layerLabel(snapshot.oldEntry, container.wineVersion)}…") { contents ->
             layerUpdater.revert(contents, container, snapshot)
+        }
+    }
+
+    /** Whether the layer [entry] is installed on this device (a revert to it can work). */
+    private fun isInstalled(contents: ContentsManager, entry: String): Boolean =
+        contents.getProfileByEntryName(entry)?.let { ContentsManager.getInstallDir(getApplication(), it).isDirectory } == true
+
+    /** Deletes one layer-update backup from the Backups list; the revert it allowed is gone. */
+    fun deleteLayerBackup(backup: LayerBackup) {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { layerUpdater.deleteSnapshot(backup.snapshot) }
+            _message.value = "Deleted the layer backup of \"${backup.container.name}\" (back to ${ContainerLayerUpdater.layerLabel(backup.snapshot.oldEntry, backup.container.wineVersion)})"
+            refresh()
         }
     }
 

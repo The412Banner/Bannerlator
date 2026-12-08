@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. เลเยอร์ที่เลือกไม่มี winewayland และ Wayland Turnip ของเลเยอร์นั้น</string>
     <string name="lab_59d30ee0">โฟลเดอร์ ซาวด์แบงก์ ข้อมูลสำรอง เอนจินดาวน์โหลด และเซฟบนคลาวด์</string>
+    <string name="lab_59da758f">ลบข้อมูลสำรองนี้</string>
     <string name="lab_59db09f5">ล็อกสด</string>
     <string name="lab_59f53f56">วิธีการ</string>
     <string name="lab_5a190e81">ไฟล์การตั้งค่าแบบกำหนดเอง</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s วันที่แล้ว</string>
     <string name="lab_72f26990">ติดตั้งใน compatibilitytools.d</string>
     <string name="lab_7341f15d">การเรนเดอร์แบบไทล์ GMEM</string>
+    <string name="lab_7386f349">ข้อมูลสำรองการอัปเดตเลเยอร์</string>
     <string name="lab_7393eea4">โหมดปลอดภัย OpenGL</string>
     <string name="lab_7398c748">สีเน้นของคุณเอง · กด X เพื่อเลือก</string>
     <string name="lab_73a11f48">คอนเทนเนอร์ การตั้งค่า และ prefix ในไฟล์เดียว (การตั้งค่า Classic)</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">การตั้งค่าต้นฉบับ</string>
     <string name="lab_9dd27e20">เปิด \"ปิดใช้ข้อจำกัดโปรเซสลูก\" ในตัวเลือกสำหรับนักพัฒนาก่อนเปิดครั้งแรก</string>
     <string name="lab_9e37ebbb">ลบ \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: กลับไปเป็น %2$s</string>
     <string name="lab_9e5d1d40">ค้นหาใน Steam ตามชื่อ</string>
     <string name="lab_9e74778b">คัดลอก \"%1$s\" ไปไดรฟ์ C</string>
     <string name="lab_9e7ac4ad">ตัวแปรการซิงค์</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">ไฟล์ของคุณ</string>
     <string name="lab_a59e2986">ปิด Xalia (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">ทำให้ไคลเอนต์ทำงานเหมือนบน Steam Deck พร้อม Quick Access Menu เกมจะไม่ได้รับคอนโทรลเลอร์อีก</string>
+    <string name="lab_a5bf7fe0">อัปเดตเป็น %1$s และลบ %2$s</string>
     <string name="lab_a5c40805">จอย</string>
     <string name="lab_a5d209ff">แค็ตตาล็อก %1$s</string>
     <string name="lab_a5d4b1b1">มีเกมกำลังทำงานอยู่</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">เลือกสิ่งที่จะติดตั้ง</string>
     <string name="lab_b2171e85">ตัวกรองการปรับขนาด</string>
     <string name="lab_b2181670">กำหนดปุ่ม %1$s รายการ</string>
+    <string name="lab_b21f69d7">%1$s ย้ายจาก %2$s ไป %3$s แล้วเลเยอร์ %4$s จะถูกลบ (เพิ่มพื้นที่ว่าง ~%5$s)</string>
     <string name="lab_b244c6c5">%1$s · ดาวน์โหลดเกมก่อน</string>
     <string name="lab_b25fbff1">การเรนเดอร์ sysmem ของ Turnip</string>
     <string name="lab_b271357b">คอนเทนเนอร์ %1$s ใหม่ทุกตัวจะเริ่มด้วยค่านี้</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">ทริกเกอร์ L·R</string>
     <string name="lab_ec1e0733">ค่าเริ่มต้น x86-64</string>
+    <string name="lab_ec1e68d1">%1$s ยังคงติดตั้งอยู่เพราะคอนเทนเนอร์อื่นยังใช้งานอยู่</string>
     <string name="lab_ec20e5b5">แชร์การตั้งค่าแล้ว %1$s รายการ</string>
     <string name="lab_ec6a7b74">รีเซ็ตเสียง</string>
     <string name="lab_ec6c1bfd">เมาส์และคีย์บอร์ดสำหรับเกม Wine ส่วนภายในของเซิร์ฟเวอร์แสดงผล และสวิตช์ทดลอง</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">คืนค่าอัตโนมัติเมื่อออก / ไปเบื้องหลัง / ขัดข้อง — เปิดเสมอ ปิดไม่ได้</string>
     <string name="lab_eea14245">ล็อก GPU ไว้ที่ระดับพลังงานสูงสุด บน Adreno จะใช้คุณสมบัติ KGSL turbo ของแอป (ไม่ต้องรูท) GPU อื่นใช้การล็อกผ่าน sysfs แบบรูท</string>
+    <string name="lab_eeacd763">จะย้อน %1$s กลับไปเป็น %2$s ด้วยข้อมูลสำรองนี้ไม่ได้อีก</string>
     <string name="lab_eeda5e88">เปิด %1$s ครั้ง</string>
     <string name="lab_eee0fc1f">เมนู Steam ที่มุมซ้ายบน และ Quick Access Menu ที่มุมขวาบน</string>
     <string name="lab_ef041fbb">เอนจิน</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">เก็บไว้บนอุปกรณ์นี้</string>
     <string name="lab_f1cb7e99">การไม่เลือกเค้าโครง ระยะหมดเวลา การสั่นตอบสนอง และความโปร่งใส</string>
     <string name="lab_f1d9afad">ออกโดยไม่บันทึกไหม</string>
+    <string name="lab_f1de581c">หลังจากนั้นจะย้อนกลับไม่ได้: คอนเทนเนอร์นี้และคอนเทนเนอร์ใดก็ตามที่เคยอัปเดตจาก %1$s จะกลับไปใช้ไม่ได้อีก การติดตั้ง %1$s ใหม่ภายหลังจะได้เลเยอร์คืน แต่ไม่ได้ความสามารถในการย้อนกลับคืน</string>
     <string name="lab_f1e67473">กำลังดึงและรวม…</string>
     <string name="lab_f1e70842">แตกไฟล์</string>
     <string name="lab_f226e62c">เปิดอยู่ %1$s</string>

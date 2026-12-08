@@ -113,6 +113,7 @@ public abstract class ImageFsInstaller {
         installWinFgLayer(context, imageFs);
         installLsfgVkLayer(context, imageFs);
         installFFmpeg8(context, imageFs);
+        installGnutlsAccel(context, imageFs);
     }
 
     // XIAOMI/HYPEROS ONLY. Our imagefs ships a build-time libjpeg.so -> libjpeg.so.8 symlink.
@@ -213,6 +214,29 @@ public abstract class ImageFsInstaller {
         }
     }
 
+    // Replaces the imagefs libgnutls.so (GnuTLS 3.8.9, Termux build without hardware acceleration) with the
+    // same version built with aarch64 acceleration (tools/gnutls-accel). The old build aborts the process when
+    // Wine's bcrypt decrypts without an IV (nettle cbc.c assertion), e.g. A Plague Tale save loading.
+    // Extracted beside the library and renamed over it; the versioned stamp makes it run once.
+    public static void installGnutlsAccel(Context context, ImageFs imageFs) {
+        try {
+            File libDir = imageFs.getLibDir();
+            File stamp = new File(libDir, ".gnutls-3.8.9-accel-1");
+            if (stamp.isFile()) return;
+            File tmp = new File(libDir, ".gnutls-accel-tmp");
+            FileUtils.delete(tmp);
+            if (!tmp.mkdirs()) { Log.e("ImageFsInstaller", "gnutls-accel: cannot create " + tmp); return; }
+            boolean ok = TarCompressorUtils.extract(TarCompressorUtils.Type.ZSTD, context, "gnutls-accel.tzst", tmp);
+            File lib = new File(tmp, "libgnutls.so");
+            ok = ok && lib.isFile() && lib.renameTo(new File(libDir, "libgnutls.so"));
+            FileUtils.delete(tmp);
+            if (!ok) { Log.e("ImageFsInstaller", "gnutls-accel stage failed"); return; }
+            stamp.createNewFile();
+        } catch (Exception e) {
+            Log.e("ImageFsInstaller", "Failed to stage gnutls-accel", e);
+        }
+    }
+
     private static void symlinkLib(File libDir, String target, String link) {
         new File(libDir, link).delete();
         FileUtils.symlink(target, new File(libDir, link).getAbsolutePath());
@@ -269,6 +293,7 @@ public abstract class ImageFsInstaller {
                 installWinFgLayer(activity, imageFs);
                 installLsfgVkLayer(activity, imageFs);
                 installFFmpeg8(activity, imageFs);
+                installGnutlsAccel(activity, imageFs);
                 // Progress is derived from an estimated content length and the post-extraction
                 // steps above report nothing, so the bar otherwise stalls around 98%. Snap to
                 // 100% now that everything is truly done, before the dialog closes.
@@ -289,6 +314,7 @@ public abstract class ImageFsInstaller {
             installWinFgLayer(activity, imageFs);
             installLsfgVkLayer(activity, imageFs);
             installFFmpeg8(activity, imageFs);
+            installGnutlsAccel(activity, imageFs);
         }
     }
 
@@ -329,6 +355,7 @@ public abstract class ImageFsInstaller {
                 installWinFgLayer(activity, imageFs);
                 installLsfgVkLayer(activity, imageFs);
                 installFFmpeg8(activity, imageFs);
+                installGnutlsAccel(activity, imageFs);
             } else {
                 AppUtils.showToast(activity, R.string.unable_to_install_system_files);
             }

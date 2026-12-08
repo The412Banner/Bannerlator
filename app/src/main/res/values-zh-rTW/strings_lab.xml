@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">。所選的層不包含 winewayland 及其 Wayland Turnip。</string>
     <string name="lab_59d30ee0">資料夾、音色庫、備份、下載引擎和雲端存檔。</string>
+    <string name="lab_59da758f">刪除此備份</string>
     <string name="lab_59db09f5">即時日誌</string>
     <string name="lab_59f53f56">方式</string>
     <string name="lab_5a190e81">自訂組態檔</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s 天前</string>
     <string name="lab_72f26990">已安裝到 compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM 分塊渲染</string>
+    <string name="lab_7386f349">層更新備份</string>
     <string name="lab_7393eea4">OpenGL 安全模式</string>
     <string name="lab_7398c748">自訂強調色 · 按 X 選取</string>
     <string name="lab_73a11f48">將容器、設定和 Wine 前綴存成一個檔案（Classic 設定）。</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">原版組態</string>
     <string name="lab_9dd27e20">請在首次啟動前，於開發人員選項中開啟「停用子處理程序限制」。</string>
     <string name="lab_9e37ebbb">要移除「%1$s」嗎？</string>
+    <string name="lab_9e4394f9">%1$s：退回至 %2$s</string>
     <string name="lab_9e5d1d40">依名稱搜尋 Steam</string>
     <string name="lab_9e74778b">將「%1$s」複製到 C 磁碟機</string>
     <string name="lab_9e7ac4ad">同步變數</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">你的檔案</string>
     <string name="lab_a59e2986">關閉 Xalia（PROTON_USE_XALIA=0）</string>
     <string name="lab_a5a1eccc">讓用戶端的行為如同在 Steam Deck 上，並提供快速存取選單。遊戲將不再接收控制器輸入。</string>
+    <string name="lab_a5bf7fe0">更新至 %1$s 並移除 %2$s</string>
     <string name="lab_a5c40805">控制器</string>
     <string name="lab_a5d209ff">目錄 %1$s</string>
     <string name="lab_a5d4b1b1">有遊戲正在使用</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">選擇要安裝的項目</string>
     <string name="lab_b2171e85">縮放濾鏡</string>
     <string name="lab_b2181670">%1$s 個綁定</string>
+    <string name="lab_b21f69d7">%1$s 會從 %2$s 移到 %3$s，然後刪除 %4$s 層（釋放約 %5$s）。</string>
     <string name="lab_b244c6c5">%1$s · 請先下載遊戲</string>
     <string name="lab_b25fbff1">Turnip sysmem 渲染</string>
     <string name="lab_b271357b">每個新的 %1$s 容器都會預設使用它。</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">扳機鍵 L·R</string>
     <string name="lab_ec1e0733">x86-64 預設值</string>
+    <string name="lab_ec1e68d1">由於其他容器仍在使用，%1$s 會保持安裝。</string>
     <string name="lab_ec20e5b5">已分享 %1$s 個組態</string>
     <string name="lab_ec6a7b74">重設音訊</string>
     <string name="lab_ec6c1bfd">Wine 遊戲的滑鼠與鍵盤、顯示伺服器內部設定與實驗性開關。</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU 調速器：performance</string>
     <string name="lab_eea110e2">結束 / 轉到背景 / 當機時自動復原 — 一律開啟，無法停用。</string>
     <string name="lab_eea14245">將 GPU 固定在最高功率等級。在 Adreno 上會使用應用程式擁有的 KGSL turbo 屬性（不需 root）；其他 GPU 則使用 root sysfs 固定。</string>
+    <string name="lab_eeacd763">%1$s 將無法再用此備份退回至 %2$s。</string>
     <string name="lab_eeda5e88">%1$s 次啟動</string>
     <string name="lab_eee0fc1f">左上角是 Steam 選單，右上角是其快速存取選單。</string>
     <string name="lab_ef041fbb">引擎</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">保留在此裝置上</string>
     <string name="lab_f1cb7e99">選擇「無版面配置」、逾時、觸覺回饋和不透明度</string>
     <string name="lab_f1d9afad">要不儲存就離開嗎？</string>
+    <string name="lab_f1de581c">之後將無法退回：此容器，以及之前從 %1$s 更新的任何容器，都無法再回到它。之後重新安裝 %1$s 只會恢復該層，不會恢復退回功能。</string>
     <string name="lab_f1e67473">正在取得並合併…</string>
     <string name="lab_f1e70842">解壓縮</string>
     <string name="lab_f226e62c">%1$s 個已開啟</string>

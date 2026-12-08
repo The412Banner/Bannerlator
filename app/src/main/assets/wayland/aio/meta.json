@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "name": "Banners-AIO (all SoC) v27.0.0-20261207-r4-Wayland",
+  "description": "Wayland build: Banners-AIO: one Turnip driver for every Adreno (6xx, 7xx, 710/720/722, 8xx). Each GPU family keeps its own fixes. Linux-style Vulkan ICD (KGSL, Wayland WSI, bionic) for Bannerlator Wayland containers - import it as a Wayland game driver. Not an AdrenoTools / X11 driver.",
+  "author": "The412Banner",
+  "packageVersion": "4",
+  "vendor": "Mesa",
+  "driverVersion": "Vulkan 1.4.370",
+  "minApi": 29,
+  "kind": "wayland-game-driver"
+}

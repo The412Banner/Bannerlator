@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Vybraná vrstva neobsahuje winewayland ani jeho Turnip pro Wayland.</string>
     <string name="lab_59d30ee0">Složky, zvukové banky, zálohy, jádra stahování a uložené hry v cloudu.</string>
+    <string name="lab_59da758f">Smazat tuto zálohu</string>
     <string name="lab_59db09f5">Živý protokol</string>
     <string name="lab_59f53f56">Metoda</string>
     <string name="lab_5a190e81">Vlastní konfigurační soubor</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">před %1$s dny</string>
     <string name="lab_72f26990">Nainstalováno v compatibilitytools.d</string>
     <string name="lab_7341f15d">Dlaždicové vykreslování GMEM</string>
+    <string name="lab_7386f349">Záloha aktualizace vrstvy</string>
     <string name="lab_7393eea4">Bezpečný režim OpenGL</string>
     <string name="lab_7398c748">Vlastní barva zvýraznění · X pro výběr</string>
     <string name="lab_73a11f48">Kontejnery, nastavení a prefix v jednom souboru (nastavení Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Výchozí konfigurace</string>
     <string name="lab_9dd27e20">Před prvním spuštěním zapněte v Možnostech pro vývojáře „Disable child process restrictions“ (zakázat omezení podřízených procesů).</string>
     <string name="lab_9e37ebbb">Odebrat „%1$s“?</string>
+    <string name="lab_9e4394f9">%1$s: zpět na %2$s</string>
     <string name="lab_9e5d1d40">Hledat na Steamu podle názvu</string>
     <string name="lab_9e74778b">Zkopírovat „%1$s“ na jednotku C</string>
     <string name="lab_9e7ac4ad">Proměnné synchronizace</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Váš soubor</string>
     <string name="lab_a59e2986">Xalia vypnuto (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Klient se chová jako na Steam Decku, s nabídkou Rychlý přístup. Hry přestanou dostávat vstup z ovladače.</string>
+    <string name="lab_a5bf7fe0">Aktualizovat na %1$s a odebrat %2$s</string>
     <string name="lab_a5c40805">Ovladač</string>
     <string name="lab_a5d209ff">katalog %1$s</string>
     <string name="lab_a5d4b1b1">běží na něm hra</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Vyberte, co nainstalovat</string>
     <string name="lab_b2171e85">Filtr škálování</string>
     <string name="lab_b2181670">Přiřazení: %1$s</string>
+    <string name="lab_b21f69d7">%1$s přechází z %2$s na %3$s a potom se vrstva %4$s smaže (uvolní ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · nejprve stáhněte hru</string>
     <string name="lab_b25fbff1">Vykreslování sysmem v Turnipu</string>
     <string name="lab_b271357b">Každý nový kontejner %1$s s tím začne.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Spouště L·R</string>
     <string name="lab_ec1e0733">Výchozí pro x86-64</string>
+    <string name="lab_ec1e68d1">%1$s zůstane nainstalovaná, protože ji stále používají jiné kontejnery.</string>
     <string name="lab_ec20e5b5">Sdílené konfigurace: %1$s</string>
     <string name="lab_ec6a7b74">Resetovat zvuk</string>
     <string name="lab_ec6c1bfd">Myš a klávesnice pro hry ve Wine, vnitřnosti zobrazovacího serveru a experimentální přepínače.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">Governor CPU: performance</string>
     <string name="lab_eea110e2">Automatické vrácení při ukončení / na pozadí / při pádu — vždy zapnuto, nelze vypnout.</string>
     <string name="lab_eea14245">Připne GPU na nejvyšší úroveň výkonu. Na Adreno to využívá vlastnost KGSL turbo patřící aplikaci (bez rootu); jiná GPU používají připnutí přes sysfs s rootem.</string>
+    <string name="lab_eeacd763">%1$s už s touto zálohou nepůjde vrátit na %2$s.</string>
     <string name="lab_eeda5e88">Spuštění: %1$s</string>
     <string name="lab_eee0fc1f">Menu Steamu v levém horním rohu, jeho nabídka Rychlý přístup v pravém horním.</string>
     <string name="lab_ef041fbb">Jádro</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Ponechat v tomto zařízení</string>
     <string name="lab_f1cb7e99">Volba žádného rozložení, časový limit, haptika a průhlednost</string>
     <string name="lab_f1d9afad">Odejít bez uložení?</string>
+    <string name="lab_f1de581c">Potom se už nepůjde vrátit: tento kontejner ani žádný kontejner dříve aktualizovaný z %1$s se k ní už nemůže vrátit. Pozdější přeinstalace %1$s vrátí vrstvu, ne možnost návratu.</string>
     <string name="lab_f1e67473">Načítání a slučování…</string>
     <string name="lab_f1e70842">Rozbalit</string>
     <string name="lab_f226e62c">Zapnuto: %1$s</string>

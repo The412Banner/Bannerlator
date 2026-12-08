@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Избраният слой не съдържа winewayland и неговия Wayland Turnip.</string>
     <string name="lab_59d30ee0">Папки, звукови банки, резервни копия, механизми за изтегляне и записи в облака.</string>
+    <string name="lab_59da758f">Изтрий това резервно копие</string>
     <string name="lab_59db09f5">Журнал на живо</string>
     <string name="lab_59f53f56">Метод</string>
     <string name="lab_5a190e81">Персонализиран конфигурационен файл</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">преди %1$s дни</string>
     <string name="lab_72f26990">Инсталирано в compatibilitytools.d</string>
     <string name="lab_7341f15d">Плочково рендериране GMEM</string>
+    <string name="lab_7386f349">Резервно копие от актуализация на слоя</string>
     <string name="lab_7393eea4">Безопасен режим за OpenGL</string>
     <string name="lab_7398c748">Собствен акцентен цвят · X за избор</string>
     <string name="lab_73a11f48">Контейнери, настройки и префикс в един файл (класически Настройки).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Стандартни конфигурации</string>
     <string name="lab_9dd27e20">Включете „Disable child process restrictions“ в Опции за програмисти преди първото стартиране.</string>
     <string name="lab_9e37ebbb">Премахване на „%1$s“?</string>
+    <string name="lab_9e4394f9">%1$s: обратно към %2$s</string>
     <string name="lab_9e5d1d40">Търси в Steam по име</string>
     <string name="lab_9e74778b">Копирай „%1$s“ на Диск C</string>
     <string name="lab_9e7ac4ad">Променливи за синхронизация</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Ваш файл</string>
     <string name="lab_a59e2986">Xalia изкл. (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Кара клиента да работи като на Steam Deck, с менюто за бърз достъп. Игрите спират да получават контролера.</string>
+    <string name="lab_a5bf7fe0">Актуализирай до %1$s и премахни %2$s</string>
     <string name="lab_a5c40805">Контролер</string>
     <string name="lab_a5d209ff">каталог %1$s</string>
     <string name="lab_a5d4b1b1">на него работи игра</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Изберете какво да се инсталира</string>
     <string name="lab_b2171e85">Филтър за мащабиране</string>
     <string name="lab_b2181670">Назначения: %1$s</string>
+    <string name="lab_b21f69d7">%1$s се премества от %2$s в %3$s, след това слоят %4$s се изтрива (освобождава ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · първо изтеглете играта</string>
     <string name="lab_b25fbff1">Рендериране на Turnip в sysmem</string>
     <string name="lab_b271357b">Всеки нов контейнер %1$s започва с него.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Спусъци L·R</string>
     <string name="lab_ec1e0733">Стандартни за x86-64</string>
+    <string name="lab_ec1e68d1">%1$s остава инсталиран, защото други контейнери още го използват.</string>
     <string name="lab_ec20e5b5">Споделени конфигурации: %1$s</string>
     <string name="lab_ec6a7b74">Нулирай звука</string>
     <string name="lab_ec6c1bfd">Мишка и клавиатура за игри с Wine, вътрешни настройки на сървъра за показване и експериментални превключватели.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Автоматично връщане при изход / фон / срив — винаги включено, не може да се изключи.</string>
     <string name="lab_eea14245">Закача GPU на най-високото ниво на мощност. При Adreno използва собственото на приложението свойство KGSL turbo (без root); другите GPU използват закачане чрез sysfs с root.</string>
+    <string name="lab_eeacd763">%1$s вече няма да може да се върне към %2$s с това резервно копие.</string>
     <string name="lab_eeda5e88">%1$s стартирания</string>
     <string name="lab_eee0fc1f">Менюто на Steam в горния ляв ъгъл, менюто му за бърз достъп в горния десен.</string>
     <string name="lab_ef041fbb">Ядро</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Остави на това устройство</string>
     <string name="lab_f1cb7e99">Изборът „без подредба“, време за изчакване, хаптика и прозрачност</string>
     <string name="lab_f1d9afad">Изход без запазване?</string>
+    <string name="lab_f1de581c">След това няма връщане: този контейнер и всеки контейнер, актуализиран преди това от %1$s, вече не може да се върне към него. Повторното инсталиране на %1$s по-късно връща слоя, но не и възможността за връщане.</string>
     <string name="lab_f1e67473">Изтегляне и сливане…</string>
     <string name="lab_f1e70842">Извлечи</string>
     <string name="lab_f226e62c">%1$s включено</string>

@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. The selected layer does not include winewayland and its Wayland Turnip.</string>
     <string name="lab_59d30ee0">Folders, sound banks, backups, download engines and cloud saves.</string>
+    <string name="lab_59da758f">Delete this backup</string>
     <string name="lab_59db09f5">Live log</string>
     <string name="lab_59f53f56">Method</string>
     <string name="lab_5a190e81">Custom config file</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s days ago</string>
     <string name="lab_72f26990">Installed in compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM tiled rendering</string>
+    <string name="lab_7386f349">Layer update backup</string>
     <string name="lab_7393eea4">OpenGL safe mode</string>
     <string name="lab_7398c748">Your own accent colour · X to pick it</string>
     <string name="lab_73a11f48">Containers, settings and prefix in one file (classic Settings).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Stock configs</string>
     <string name="lab_9dd27e20">Turn on \"Disable child process restrictions\" in Developer options before the first launch.</string>
     <string name="lab_9e37ebbb">Remove \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: back to %2$s</string>
     <string name="lab_9e5d1d40">Search Steam by name</string>
     <string name="lab_9e74778b">Copy \"%1$s\" to Drive C</string>
     <string name="lab_9e7ac4ad">Sync variables</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Your file</string>
     <string name="lab_a59e2986">Xalia off (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Makes the client behave as on a Steam Deck, with the Quick Access Menu. Games stop receiving the controller.</string>
+    <string name="lab_a5bf7fe0">Update to %1$s and remove %2$s</string>
     <string name="lab_a5c40805">Pad</string>
     <string name="lab_a5d209ff">catalog %1$s</string>
     <string name="lab_a5d4b1b1">a game is running on it</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Choose what to install</string>
     <string name="lab_b2171e85">Scaling filter</string>
     <string name="lab_b2181670">%1$s bindings</string>
+    <string name="lab_b21f69d7">%1$s moves from %2$s to %3$s, then the %4$s layer is deleted (frees ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · download the game first</string>
     <string name="lab_b25fbff1">Turnip sysmem rendering</string>
     <string name="lab_b271357b">Every new %1$s container starts with it.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Triggers L·R</string>
     <string name="lab_ec1e0733">x86-64 defaults</string>
+    <string name="lab_ec1e68d1">%1$s stays installed because other containers still use it.</string>
     <string name="lab_ec20e5b5">Shared %1$s configs</string>
     <string name="lab_ec6a7b74">Reset audio</string>
     <string name="lab_ec6c1bfd">Mouse and keyboard for Wine games, display server internals and experimental switches.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Auto-revert on exit / background / crash — always on, can\'t be disabled.</string>
     <string name="lab_eea14245">Pins the GPU to its top power level. On Adreno this uses the app-owned KGSL turbo property (no root); other GPUs use the root sysfs pin.</string>
+    <string name="lab_eeacd763">%1$s can no longer be reverted to %2$s with this backup.</string>
     <string name="lab_eeda5e88">%1$s launches</string>
     <string name="lab_eee0fc1f">Steam\'s menu in the top-left corner, its Quick Access Menu in the top-right.</string>
     <string name="lab_ef041fbb">Engine</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Keep on this device</string>
     <string name="lab_f1cb7e99">Choosing no layout, timeout, haptics and opacity</string>
     <string name="lab_f1d9afad">Leave without saving?</string>
+    <string name="lab_f1de581c">You can\'t revert afterwards: this container, and any container that was updated from %1$s before, can no longer go back to it. Reinstalling %1$s later brings the layer back, not the revert.</string>
     <string name="lab_f1e67473">Fetching and merging…</string>
     <string name="lab_f1e70842">Extract</string>
     <string name="lab_f226e62c">%1$s on</string>

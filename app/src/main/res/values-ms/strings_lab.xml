@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Lapisan yang dipilih tidak termasuk winewayland dan Wayland Turnipnya.</string>
     <string name="lab_59d30ee0">Folder, bank bunyi, sandaran, enjin muat turun dan simpanan awan.</string>
+    <string name="lab_59da758f">Padam sandaran ini</string>
     <string name="lab_59db09f5">Log langsung</string>
     <string name="lab_59f53f56">Kaedah</string>
     <string name="lab_5a190e81">Fail konfigurasi tersuai</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s hari lalu</string>
     <string name="lab_72f26990">Dipasang dalam compatibilitytools.d</string>
     <string name="lab_7341f15d">Pemaparan berjubin GMEM</string>
+    <string name="lab_7386f349">Sandaran kemas kini lapisan</string>
     <string name="lab_7393eea4">Mod selamat OpenGL</string>
     <string name="lab_7398c748">Warna aksen anda sendiri · X untuk memilihnya</string>
     <string name="lab_73a11f48">Container, tetapan dan prefix dalam satu fail (Tetapan Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Konfigurasi asal</string>
     <string name="lab_9dd27e20">Hidupkan \"Disable child process restrictions\" dalam Pilihan pembangun sebelum pelancaran pertama.</string>
     <string name="lab_9e37ebbb">Alih keluar \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: kembali ke %2$s</string>
     <string name="lab_9e5d1d40">Cari Steam mengikut nama</string>
     <string name="lab_9e74778b">Salin \"%1$s\" ke Drive C</string>
     <string name="lab_9e7ac4ad">Pemboleh ubah segerak</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Fail anda</string>
     <string name="lab_a59e2986">Xalia dimatikan (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Menjadikan klien berkelakuan seperti pada Steam Deck, dengan Quick Access Menu. Permainan berhenti menerima pengawal.</string>
+    <string name="lab_a5bf7fe0">Kemas kini ke %1$s dan buang %2$s</string>
     <string name="lab_a5c40805">Pad permainan</string>
     <string name="lab_a5d209ff">katalog %1$s</string>
     <string name="lab_a5d4b1b1">ada permainan sedang berjalan padanya</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Pilih apa yang hendak dipasang</string>
     <string name="lab_b2171e85">Penapis penskalaan</string>
     <string name="lab_b2181670">%1$s pemetaan butang</string>
+    <string name="lab_b21f69d7">%1$s berpindah daripada %2$s ke %3$s, kemudian lapisan %4$s dipadam (membebaskan ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · muat turun permainan dahulu</string>
     <string name="lab_b25fbff1">Pemaparan sysmem Turnip</string>
     <string name="lab_b271357b">Setiap container %1$s baharu bermula dengannya.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Picu L·R</string>
     <string name="lab_ec1e0733">Lalai x86-64</string>
+    <string name="lab_ec1e68d1">%1$s kekal dipasang kerana container lain masih menggunakannya.</string>
     <string name="lab_ec20e5b5">%1$s konfigurasi dikongsi</string>
     <string name="lab_ec6a7b74">Set semula audio</string>
     <string name="lab_ec6c1bfd">Tetikus dan papan kekunci untuk permainan Wine, dalaman pelayan paparan dan suis eksperimen.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Balik automatik semasa keluar / latar belakang / ranap — sentiasa hidup, tidak boleh dilumpuhkan.</string>
     <string name="lab_eea14245">Mengunci GPU pada tahap kuasa tertingginya. Pada Adreno ini menggunakan sifat turbo KGSL milik apl (tanpa root); GPU lain menggunakan pin sysfs root.</string>
+    <string name="lab_eeacd763">%1$s tidak lagi boleh dibalikkan ke %2$s dengan sandaran ini.</string>
     <string name="lab_eeda5e88">%1$s pelancaran</string>
     <string name="lab_eee0fc1f">Menu Steam di penjuru kiri atas, Quick Access Menu di kanan atas.</string>
     <string name="lab_ef041fbb">Enjin</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Simpan pada peranti ini</string>
     <string name="lab_f1cb7e99">Memilih tiada susun atur, had masa, haptik dan kelegapan</string>
     <string name="lab_f1d9afad">Keluar tanpa menyimpan?</string>
+    <string name="lab_f1de581c">Selepas itu anda tidak boleh membalikkannya: container ini, dan mana-mana container yang dikemas kini daripada %1$s sebelum ini, tidak boleh kembali kepadanya lagi. Memasang semula %1$s kemudian mengembalikan lapisan, bukan pembalikan.</string>
     <string name="lab_f1e67473">Mengambil dan menggabungkan…</string>
     <string name="lab_f1e70842">Ekstrak</string>
     <string name="lab_f226e62c">%1$s hidup</string>

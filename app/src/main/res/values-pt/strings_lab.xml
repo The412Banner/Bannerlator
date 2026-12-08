@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. A camada selecionada não inclui o winewayland e o seu Turnip para Wayland.</string>
     <string name="lab_59d30ee0">Pastas, bancos de sons, backups, motores de download e salvamentos na nuvem.</string>
+    <string name="lab_59da758f">Excluir este backup</string>
     <string name="lab_59db09f5">Log ao vivo</string>
     <string name="lab_59f53f56">Método</string>
     <string name="lab_5a190e81">Arquivo de configuração personalizado</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">há %1$s dias</string>
     <string name="lab_72f26990">Instalado em compatibilitytools.d</string>
     <string name="lab_7341f15d">Renderização em tiles GMEM</string>
+    <string name="lab_7386f349">Backup da atualização de camada</string>
     <string name="lab_7393eea4">Modo seguro do OpenGL</string>
     <string name="lab_7398c748">Sua própria cor de destaque · X para escolher</string>
     <string name="lab_73a11f48">Contêineres, configurações e prefixo em um só arquivo (Configurações do Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Configurações originais</string>
     <string name="lab_9dd27e20">Ative \"Desativar restrições de processos filhos\" nas Opções do desenvolvedor antes da primeira inicialização.</string>
     <string name="lab_9e37ebbb">Remover \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: voltar para %2$s</string>
     <string name="lab_9e5d1d40">Buscar na Steam pelo nome</string>
     <string name="lab_9e74778b">Copiar \"%1$s\" para a Unidade C</string>
     <string name="lab_9e7ac4ad">Variáveis de sincronização</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Seu arquivo</string>
     <string name="lab_a59e2986">Xalia desligado (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Faz o cliente se comportar como em um Steam Deck, com o Menu de Acesso Rápido. Os jogos deixam de receber o controle.</string>
+    <string name="lab_a5bf7fe0">Atualizar para %1$s e remover %2$s</string>
     <string name="lab_a5c40805">Controle</string>
     <string name="lab_a5d209ff">catálogo %1$s</string>
     <string name="lab_a5d4b1b1">há um jogo rodando nele</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Escolha o que instalar</string>
     <string name="lab_b2171e85">Filtro de escala</string>
     <string name="lab_b2181670">%1$s mapeamentos</string>
+    <string name="lab_b21f69d7">%1$s passa de %2$s para %3$s e, em seguida, a camada %4$s é excluída (libera ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · baixe o jogo primeiro</string>
     <string name="lab_b25fbff1">Renderização sysmem do Turnip</string>
     <string name="lab_b271357b">Todo novo contêiner %1$s começa com ele.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Gatilhos L·R</string>
     <string name="lab_ec1e0733">Padrões do x86-64</string>
+    <string name="lab_ec1e68d1">%1$s continua instalada porque outros contêineres ainda a usam.</string>
     <string name="lab_ec20e5b5">%1$s configurações compartilhadas</string>
     <string name="lab_ec6a7b74">Redefinir áudio</string>
     <string name="lab_ec6c1bfd">Mouse e teclado para jogos Wine, detalhes internos do servidor de exibição e opções experimentais.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">Governador da CPU: performance</string>
     <string name="lab_eea110e2">Reversão automática ao sair / em segundo plano / em falha — sempre ativada, não pode ser desativada.</string>
     <string name="lab_eea14245">Fixa a GPU no nível de energia máximo. No Adreno, isso usa a propriedade KGSL turbo do app (sem root); outras GPUs usam a fixação sysfs com root.</string>
+    <string name="lab_eeacd763">%1$s não poderá mais ser revertido para %2$s com este backup.</string>
     <string name="lab_eeda5e88">%1$s inicializações</string>
     <string name="lab_eee0fc1f">O menu da Steam no canto superior esquerdo e o Menu de Acesso Rápido dela no canto superior direito.</string>
     <string name="lab_ef041fbb">Mecanismo</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Manter neste dispositivo</string>
     <string name="lab_f1cb7e99">Escolher nenhum layout, tempo limite, resposta tátil e opacidade</string>
     <string name="lab_f1d9afad">Sair sem salvar?</string>
+    <string name="lab_f1de581c">Depois não será possível reverter: este contêiner, e qualquer contêiner atualizado antes a partir de %1$s, não poderá mais voltar para ela. Reinstalar %1$s depois traz a camada de volta, não a reversão.</string>
     <string name="lab_f1e67473">Obtendo e mesclando…</string>
     <string name="lab_f1e70842">Extrair</string>
     <string name="lab_f226e62c">%1$s ativados</string>

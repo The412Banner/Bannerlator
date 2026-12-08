@@ -1,5 +1,113 @@
 # Star-Compose — Progress Log
 
+## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
+- Why: user (Red Magic 12 Pro): "what if I want system driver when I select it?" / "why can't we make system drivers work?". With System in Wayland mode the screen stayed black: the compositor forced VK_EXT_image_drm_format_modifier at vkCreateDevice and Qualcomm's driver lacks only that one (12-03 log: "driver MISSING ... vkCreateDevice failed"); the adapter refused System on Adreno, and its legacy swapchains (DRM_FORMAT_MOD_INVALID dma-bufs) could not be read anyway.
+- User 2026-12-07 ~21:5x EST: "doit, yes new branch". Branch feat/wayland-system-driver off main bbe64612.
+- d226f510:
+  - compositor vk_present.c: dma-buf extensions enabled only when the driver has them; no modifier path -> VK_ANDROID_external_memory_android_hardware_buffer (+ EXT_queue_family_foreign) and vkp_image_import_ahb() imports the game's AHardwareBuffer (banner_ahb_v1) for the copy path; the layer pool imports its gralloc buffers the same way (sc_layer.c); dma-buf modifier list empty on such a driver. Turnip unchanged.
+  - adapter asset = bionic-vulkan-wrapper banner/wayland-wsi-system ce499e8 (off banner/wayland-wsi-hdr d89f546), CI 47974139447 green (4 variants; package check "gralloc swapchains for drivers without DRM format modifiers: in"), sha 90970c31: on a driver without modifiers every Wayland dma-buf swapchain image is a gralloc buffer imported as an AHardwareBuffer and sent to the compositor (banner_ahb_v1, whatever the zero-copy switch says); UBWC request only on QTI gralloc; BGRA chains use HAL_PIXEL_FORMAT_BGRA_8888 (5). BANNER_WSI_AHB=0 turns it off. Patch file banner/system/banner_wayland_system.patch, applied after the HDR patch (BANNER_NO_SYSTEM_PATCH=1 = without).
+  - WaylandAdapter.unusableReason: System and Qualcomm blobs allowed under the adapter (new isSystem()); WaylandDriverProbe skips System (no .so); GraphicsSettings blob note removed (adapter note shows instead).
+- Checks so far: compositor files syntax-checked with clang (aarch64-linux-android29, no new warnings); adapter patch applies on ba48795 + HDR patch; adapter CI green. App build: next.
+- App build 1: run 47975013346 GREEN (72a084f6), standard APK staged on the RM12 (sha c6e2d7ac). User 22:13 EST (screenshot, Lab game settings): the Graphics Driver list has no "System" -> the Wayland picker only offered System on Mali (maliSystemChoice), the editor refilled a System pick with a Turnip, and the launch put the compositor on a bundled Turnip. User: "fix it then, same branch".
+- Next commit: "System" listed on every GPU (systemChoice), an explicit pick kept in the editor (ContainerDetailViewModel) and at launch (XServerDisplayActivity systemPick, was maliSystemPick); empty version still auto-filled; Linux-runtime sessions off Mali still treat System as unusable (compositorDriverUnusable linux = true); Mali note only on Mali.
+- Commit 6ba7c54d + log bf4b3f0b; rebuild run 47977798220 GREEN x4; standard APK (sha edeb8f17) installed on the RM12 by the user ~22:35 EST.
+- RED MAGIC 22:37-22:38 EST, AIO with Graphics Driver = System, Wayland game driver Adapter, windowed 1280x720: user "aio works all API except dx8", "hdr worked also". Logs (Download/Bannerlator/AIO): compositor "renders on Adreno (TM) 850 with the system Vulkan driver" + "no dma-buf modifier import: game frames come in as gralloc buffers"; game "Found device: Wrapper(Adreno (TM) 850)", wrapper "explicit DRM format modifiers off (drm_format_modifier=0 dma_buf=1)"; AHB swapchains RGBA8888, RGBA1010102 and BGRA (format 5) all arrive; "the compositor imported it" (gralloc import path) for 8-bit and 10-bit; HDR: 384 frames shown as BT2020_PQ (composed picture, 10-bit UBWC layer pool imported as gralloc), display HDR/SDR ratio 2.68; 96-109 fps on screen. Window was not fullscreen: 0 zero-copy frames (fullscreen layer path not exercised).
+- DX8 fails: DXVK v3.2-gplasync "DxvkGraphicsPipeline: Failed to compile pipeline: -13" on its fixed-function (FF VS/FS) pipeline = Qualcomm's shader compiler with DXVK 3.2's D3D8 path, not the display path (DX8 also fails with DXVK 3.2 on Turnip, Elite/RM12 earlier; 2.4.1 worked on the Elite).
+- DEVICE-PROVEN: System on Wayland (RM12, windowed copy path + HDR). Not yet: fullscreen zero-copy, a real game, Turnip regression on this build, Mali, blobs. Merge = user word.
+- RED MAGIC 22:41-22:42 EST God of War (user, Graphics Driver = System): ran full screen on the display layer: 1280x720 10-bit gralloc swapchain (layout unread: the RM12 gralloc handle is 2 fds / 38 ints, not QTI 'gmsm', so no UBWC request), 122-274 zero-copy frames per 10 s, 16-28 fps on screen; game did not ask for HDR (its own HDR option / DXVK_HDR not on). No pipeline/device errors in wine_debug.log; app exit EXIT_SELF code 0 (normal). => fullscreen zero-copy path on System DEVICE-PROVEN too. No Turnip fps comparison made.
+- Merged 2026-12-07 ~22:5x EST (user: "merge it to main"): main fast-forwarded bbe64612 -> this branch; backup refs/backup/20261207/main-before-wayland-system-driver = bbe64612. Code == the device-tested build bf4b3f0b (diff without PROGRESS_LOG empty). Adapter source stays on bionic-vulkan-wrapper banner/wayland-wsi-system ce499e85 (named in adapter.json). Not released.
+- Open: DX8 on System (try DXVK 2.4.1), Turnip regression check on this build, Mali System, imported Qualcomm blobs, RM12 gralloc handle reader (UBWC request), System vs Turnip fps.
+- Untested: everything on a device (System on RM12: AIO 8 APIs, HDR, a game, zero-copy on/off, windowed copy path; Turnip regression; Mali System; imported blob drivers).
+
+## 2026-12-07 — Wayland: HDR adapter + bundled Banners-AIO (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
+- Why: Red Magic 12 Pro (A850) AIO HDR card: with HDR output on, the compositor offered HDR10 but games on the adapter only got SRGB surfaces (adapter = Pipetto wrapper-25, Mesa 25.0 WSI without Wayland colour management). The layers' bundled Wayland Turnips (Mesa 26.3) do HDR but do not know the A850 (black screen). HDR10 proven with an imported Banners-AIO Wayland r4 (20:11 EST).
+- User decisions 2026-12-07: adapter stays the default; Banners-AIO Wayland replaces all bundled options and lives in the APK (one copy, works with every installed layer).
+- ddd31e96: adapter asset = bionic-vulkan-wrapper banner/wayland-wsi-hdr dd041ed (upstream Mesa 789507c9 + 4b663d56 + 6 fixes ported onto the banner-patched tree; VK_EXT_hdr_metadata served by the WSI), CI 47963357046, sha 42c81801.
+- next commit: assets/wayland/aio (Banners-AIO Wayland r4) + core/WaylandAio.java + WaylandGameDriver: bundled-* and Auto-without-adapter -> AIO on Adreno; one "Banners-AIO (bundled)" editor entry.
+- First test (52afdd7b, adapter dd041ed): black screen, compositor protocol error "primaries 1 were not advertised": the port missed upstream 779c8d16 (no sRGB colour surface when the compositor does not offer sRGB); fixed with 779c8d16 + 14339554 + 892cf427 in adapter d89f546 (sha 08028918), commit 3b2c06d9, CI 47968838875 green.
+- Red Magic 12 Pro 21:24 EST (3b2c06d9 standard, user installed): AIO HDR card on the Adapter (Wrapper(Turnip Adreno 850), folder wayland_adapter/080289186f01) = HDR10 ON; compositor log: game bound wp_color_manager_v1, 10-bit AHB swapchain, BT.2020/PQ image description applied, display layer BT2020_PQ with mastering metadata, "HDR on screen: yes" (HDR/SDR ratio 1.43). No protocol errors.
+- Red Magic 12 Pro 21:28 EST: Wayland game driver "Banners-AIO (bundled)" (one bundled entry in the editor) = HDR10 ON; driver from the APK copy files/wayland_aio/b79b158dcc15 (Turnip Adreno 850), BT2020_PQ on the display layer, "HDR on screen: yes" (HDR/SDR ratio 2.68). Old layer Turnips not used.
+- Merged 2026-12-07 ~21:3x EST (user: "merge our work into main"): main fast-forwarded f5b27970 -> this branch; backup refs/backup/20261207/main-before-wayland-hdr-aio = f5b27970. Code == the device-tested build 3b2c06d9 (diff without PROGRESS_LOG empty).
+- Open: System driver on Wayland (investigation started); a real HDR game + SDR regression check; layers' bundled copies removal = later; release = user word.
+
+## 2026-12-07 — GnuTLS with hardware acceleration in the imagefs (MERGED into main, CI green, DEVICE-PROVEN on the FIT with the test program, not released)
+- Why: A Plague Tale: Requiem save loads abort in Bannerlator (BannerHub report from Aizen, S25 Ultra): `cbc.c:72: nettle_cbc_decrypt ... assertion "!(length % block_size)" failed`. +bcrypt trace: AES-128-CBC decrypt of 1200 bytes, no IV. Cause: the imagefs GnuTLS 3.8.9 is a Termux build with `--disable-hardware-acceleration`; its generic CBC path uses the IV size as the block size, so no IV = 0 = nettle abort. Same as #407/#477 (Innocence). Works in DroidDeck-Proton (Ubuntu GnuTLS) and Bruno's Winlator.
+- Change: asset gnutls-accel.tzst (GnuTLS 3.8.9, aarch64 acceleration, built in Termux on the Pocket FIT from the checksum-verified source with Termux's 3.8.9 options except acceleration ON; recipe tools/gnutls-accel/, NOTICE_GNUTLS.txt) + ImageFsInstaller.installGnutlsAccel() (stamp .gnutls-3.8.9-accel-1, extract beside, rename over usr/lib/libgnutls.so) in stageBundledComponents, installIfNeeded and both installFromAssets paths.
+- Proof so far: native test on the FIT with the imagefs libraries: old GnuTLS aborts without an IV; new GnuTLS logs "Aarch64 AES was detected", does not abort, and gives the same output as the old one with an explicit zero IV. App build and in-app test NOT done (GitHub Actions stuck: startup failures / runs queued since ~14:14 EST).
+- Also: proton-wine Wine-side fix (bcrypt zero IV, 667f31eb on proton_11.14.1-DroidDeck; other Wine 11 parents prepared) = fix A. User decision 2026-12-07: both fixes.
+- Device test (Pocket FIT, pubg build of run 47924770269 = 8f873cb5, installed 16:49 EST, user OK): after one app start the imagefs libgnutls.so went 56377c88 -> 22817f98 (stamp written, temp dir gone, owner 10225 mode 771, app label). bcrypt-test.exe (the game's calls) on the UNFIXED v19 Wine layer: encrypt matches the zero-IV reference, decrypt of 1200 bytes OK, plaintext matches, no crash, 0 nettle lines / FATAL. Before (16:22, same app, old library): decrypt aborted with the nettle assertion. Not tested: the game itself, other GnuTLS users (TLS in launchers).
+- Merged 2026-12-07 ~17:0x EST (user: "merge apk fix to main"): fix/gnutls-accel rebased on main 7568f671 (log-only conflict) and main fast-forwarded to it. Backup refs/backup/20261207/main-before-gnutls-accel = 7568f671. Code == the device-tested build 8f873cb5 (diff without PROGRESS_LOG empty). Not yet tested with the game itself (Aizen has the test build).
+- Main CI after the merge: run 47929878717 GREEN (standard / pubg / antutu / ludashi), headSha 64d7c350 asserted.
+- Open: Aizen game test; DroidDeck-Bionic pack (copies the imagefs GnuTLS) = follow-up; release = user word.
+
+## 2026-12-07 — MERGED feat/layer-update-remove-old into main (fast-forward)
+- User 16:2x EST: "merge now". Backup refs/backup/20261207/main-before-layer-update-remove-old = cf0ec0d4. main fast-forwarded
+  cf0ec0d4 -> dd18f8ad (11 commits). App code == the build tested on the FIT (d107ad0f, run 47917800394; only this log differs).
+- In it: layer update popup "Update & remove <old>" with a no-revert warning (only when no other container uses the old layer;
+  default layer moved; snapshots to the deleted layer dropped); layer update backups listed in Lab's Backups tab and a Classic
+  "Layer update backups" button (Revert newest when its layer is installed / Delete); each update keeps only the newest backup;
+  layer sizes under 100 MB with one decimal. 8 new Lab texts in all 32 languages.
+- Proof: Lab DEVICE-PROVEN on the FIT (remove v18 912 MB, shared guard, keep-newest, delete, Revert visibility, 3.8 MB). Not
+  device-tested: Classic dialogs, the download-and-update path, the default-layer move. Not released.
+- Main CI run 47923383361 GREEN (16:41 EST, headSha dd18f8ad, ludashi/pubg/antutu/standard). Test containers 4-7 and the test layers
+  were removed from the FIT afterwards (user "delete containers"); Proton 11.0-14.1 -19 and -20 stay installed.
+
+## 2026-12-07 — Layer update backups: list + delete, keep only the newest (feat/layer-update-remove-old 3dfcb30c3, CI pending, NOT device-tested)
+- **Why:** user (FIT session, ~14:10 EST): the layer update backups stack up (one ~4 MB registry snapshot per update, never
+  pruned) and the Backups tab only shows container exports; "do it, on the same branch".
+- **Built:** ContainerLayerUpdater.snapshots / snapshotSize / deleteSnapshot; swap() deletes the container's older snapshots
+  after writing the new one (only the newest is kept). ViewModel layerBackups (all containers, newest first) +
+  deleteLayerBackup. Lab Backups tab: one row per layer update backup ("<container>: back to <layer>", "Layer update backup
+  · date · size") with Revert (newest only, existing text) and Delete (danger, confirm). Classic: new top-bar button "Layer
+  update backups" (beside Import container) -> list with Revert / Delete + a delete confirm. 4 new Lab texts x 32 languages.
+- **CI:** build-artifacts run 47906965619 GREEN 15:15 EST (an earlier dispatch, 47899742016, sat queued through the 14:14-15:03 EST
+  GitHub Actions outage). Installed on the FIT 15:19 EST (user "install when done"), installed sha == staged 20c486df.
+- **Device test 3 (user, Lab, 15:29-15:58 EST):** test container 7 "backup-test" (copy of container 5, v19) with a planted older
+  backup (-18 -> -19). Backups tab listed "backup-test: back to v18 · Layer update backup · 12/6/26 3:19 PM · 3 MB"; after the
+  normal update to v20 only "backup-test: back to v19 · 12/7/26 3:30 PM" was left (keep-newest DEVICE-PROVEN; one snapshot dir on
+  disk); Delete this backup -> toast "Deleted the layer backup of "backup-test" (back to v19)", tab count 0, folder gone
+  (DEVICE-PROVEN).
+- **Found in the test, fixed after:** Revert was offered for the v18 backup although v18 was no longer installed (fd073165: Revert
+  only when the old layer is installed, list + container menu); sizes floored (3.8 MB showed "3 MB"; 16fac2f8: one decimal under
+  100 MB, rounded above; formatter used only by the container/layer screens). Not built yet.
+- **Build 2:** run 47917800394 GREEN 16:11 EST (d107ad0f); installed on the FIT 16:18 EST (user "install"), installed sha == staged a5506a51.
+- **Device test 4 (driven by Claude on the user's word, Lab, 16:19-16:20 EST):** planted one backup in container 6 (back to -19,
+  installed) and one in container 7 (back to -18, not installed). Backups tab: both rows "3.8 MB" (size fix DEVICE-PROVEN); the
+  v19 row offers Revert layer to v19 + Delete, the v18 row offers only Delete (Revert fix DEVICE-PROVEN); container menus match
+  (backup-test no Revert, remove-old-test "Revert layer to v19"). Crash buffer 0, no FATAL/ANR since the install.
+- **Open:** Classic dialogs not device-tested; download-and-update path and the default-layer move not exercised; merge = user word.
+
+## 2026-12-07 — Update & remove the old layer (feat/layer-update-remove-old 30c6dbd0, CI pending, NOT device-tested, not merged)
+- **Why:** user (FIT session, shortly before 12:45 EST): change the layer update popup to offer "update and remove old",
+  with an explanation that it cannot be reverted. Today the updater never deletes a layer, so every update since v15
+  leaves the old layer installed (~1 GB each) plus a registry snapshot per container.
+- **Built:** Classic popup: "Update & remove <old>" button (only when the old layer is installed and no other container
+  runs on it), then a warning step ("Update and delete <old>?": frees ~size, no revert for this container or any container
+  updated from it before, reinstalling brings the layer back but not the revert) with Update & delete / Back. When other
+  containers use the old layer the popup says it stays. Lab: same choice as a danger menu action with the warning as its
+  confirm; 4 new Lab texts in all 32 languages (lab_strings.py check clean).
+- **Code:** ContainerLayerUpdater.canRemoveOld / installedSize / removeOldLayer (+ dropSnapshotsTo): re-checks the other
+  containers (read fresh) after the update, NewContainerDefaults.replaceLayer moves a default that named the old layer to
+  the new one, drops snapshots whose revert targets the old layer, then ContentsManager.removeContent. ViewModel:
+  updateLayer / downloadAndUpdateLayer take removeOld; scan fills layerRemovableOld (id -> size) and layerOldShared.
+- **Test plan (FIT):** container on the v18 DD-Proton 14.1 layer (Download/DroidDeck-proton-11.0-14.1-arm64ec-v18-bf990de3.wcp)
+  -> Update & remove to v19: v18 deleted, revert gone, default moved; option hidden when another container shares the layer.
+- **CI:** build-artifacts run 47885100143 GREEN (ludashi/pubg/antutu/standard), headSha 85c4f56e.
+- **Installed (FIT, 2026-12-07 13:24 EST, user yes):** pubg APK sha256 c320a196 == installed base.apk; same own-key signer
+  as the installed build (update, data kept).
+- **Test setup (root, Bannerlator closed):** v20 + v18 DD-Proton 14.1 layers installed (entries -20 / -18); test container 4
+  moved from the old 1916 test layer to v20 and the 1916 layer deleted (its code beat 20 as update target); test container 6
+  "remove-old-test" on v18 (copy of container 5). Containers 1-3 (user) untouched.
+- **Device test 1 (user, Lab, 14:00 EST):** container 6 menu showed "Update layer to v20" and the red "Update to v20 and
+  remove v18"; the confirm text read "... the v18 layer is deleted (frees ~912 MB)" + the no-revert paragraph. After
+  confirming, ContainerLayerUpdater logged the update (-18 -> -20, 1429 builtin files refreshed) and "Removed
+  Proton-11.0-14.1-arm64ec-18 ... (912 MB)" 94 ms later; contents/Proton now holds -19 and -20, container 6 is on -20 and
+  has no snapshot left (no revert). Crash buffer 0, no FATAL. DEVICE-PROVEN for the Lab removable case.
+- **Device test 2 (user, Lab, 14:06 EST):** container 5 (v19, shared with Container-1/3) menu shows only "Update layer to v20",
+  no remove option: shared guard DEVICE-PROVEN ("v19 stays" line inside the update confirm not opened).
+- **Open:** Classic dialogs, default-layer move (no
+  default set on the FIT), download-and-update path; merge = user word.
+
 ## 2026-12-07 — On-screen controls: Fast drawing + controls log for testers (feat/osc-no-lag, building)
 - Why: moving the on-screen stick costs FPS (Rio A825 video 12-02: ~290 -> ~210 fps, CPU-bound, GPU went DOWN; a Bluetooth pad sending the same updates had no drop). Cause in code: every redraw re-ran the drawing code of EVERY control (InputControlsView.onDraw loop), and each stick sample asked for a redraw; touch is unbuffered (every touch sample, up to the panel's touch rate). User (12-07): build it on one branch off main for testers, with debug logs saved to Downloads.
 - Built (off main cf0ec0d4):

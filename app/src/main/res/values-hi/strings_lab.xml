@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">। चुनी गई लेयर में winewayland और उसका Wayland Turnip शामिल नहीं है।</string>
     <string name="lab_59d30ee0">फ़ोल्डर, साउंड बैंक, बैकअप, डाउनलोड इंजन और क्लाउड सेव।</string>
+    <string name="lab_59da758f">यह बैकअप हटाएं</string>
     <string name="lab_59db09f5">लाइव लॉग</string>
     <string name="lab_59f53f56">तरीका</string>
     <string name="lab_5a190e81">कस्टम कॉन्फ़िग फ़ाइल</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s दिन पहले</string>
     <string name="lab_72f26990">compatibilitytools.d में इंस्टॉल है</string>
     <string name="lab_7341f15d">GMEM टाइल्ड रेंडरिंग</string>
+    <string name="lab_7386f349">लेयर अपडेट बैकअप</string>
     <string name="lab_7393eea4">OpenGL सेफ़ मोड</string>
     <string name="lab_7398c748">आपका अपना एक्सेंट रंग · चुनने के लिए X</string>
     <string name="lab_73a11f48">कंटेनर, सेटिंग और प्रीफ़िक्स एक फ़ाइल में (क्लासिक सेटिंग)।</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">स्टॉक कॉन्फ़िग</string>
     <string name="lab_9dd27e20">पहले लॉन्च से पहले डेवलपर विकल्प में \"Disable child process restrictions\" चालू करें।</string>
     <string name="lab_9e37ebbb">\"%1$s\" हटाएं?</string>
+    <string name="lab_9e4394f9">%1$s: %2$s पर वापस</string>
     <string name="lab_9e5d1d40">नाम से Steam पर खोजें</string>
     <string name="lab_9e74778b">\"%1$s\" को ड्राइव C पर कॉपी करें</string>
     <string name="lab_9e7ac4ad">सिंक वेरिएबल</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">आपकी फ़ाइल</string>
     <string name="lab_a59e2986">Xalia बंद (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">क्लाइंट को Steam Deck जैसा चलाता है, क्विक एक्सेस मेन्यू के साथ। गेम को कंट्रोलर मिलना बंद हो जाता है।</string>
+    <string name="lab_a5bf7fe0">%1$s पर अपडेट करें और %2$s हटाएं</string>
     <string name="lab_a5c40805">पैड</string>
     <string name="lab_a5d209ff">कैटलॉग %1$s</string>
     <string name="lab_a5d4b1b1">इस पर एक गेम चल रहा है</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">चुनें कि क्या इंस्टॉल करना है</string>
     <string name="lab_b2171e85">स्केलिंग फ़िल्टर</string>
     <string name="lab_b2181670">%1$s बाइंडिंग</string>
+    <string name="lab_b21f69d7">%1$s, %2$s से %3$s पर जाता है, फिर %4$s लेयर हटा दी जाती है (~%5$s खाली होता है)।</string>
     <string name="lab_b244c6c5">%1$s · पहले गेम डाउनलोड करें</string>
     <string name="lab_b25fbff1">Turnip sysmem रेंडरिंग</string>
     <string name="lab_b271357b">हर नया %1$s कंटेनर इसी से शुरू होता है।</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">ट्रिगर L·R</string>
     <string name="lab_ec1e0733">x86-64 डिफ़ॉल्ट</string>
+    <string name="lab_ec1e68d1">%1$s इंस्टॉल रहती है क्योंकि दूसरे कंटेनर अभी भी इसका इस्तेमाल करते हैं।</string>
     <string name="lab_ec20e5b5">%1$s कॉन्फ़िग शेयर किए</string>
     <string name="lab_ec6a7b74">ऑडियो रीसेट करें</string>
     <string name="lab_ec6c1bfd">Wine गेम के लिए माउस और कीबोर्ड, डिस्प्ले सर्वर की अंदरूनी सेटिंग और प्रायोगिक स्विच।</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU गवर्नर: performance</string>
     <string name="lab_eea110e2">बाहर निकलने / बैकग्राउंड / क्रैश पर अपने आप वापस — हमेशा चालू, बंद नहीं किया जा सकता।</string>
     <string name="lab_eea14245">GPU को उसके सबसे ऊंचे पावर लेवल पर पिन करता है। Adreno पर यह ऐप की अपनी KGSL टर्बो प्रॉपर्टी इस्तेमाल करता है (बिना root); दूसरे GPU root sysfs पिन इस्तेमाल करते हैं।</string>
+    <string name="lab_eeacd763">इस बैकअप से %1$s को अब %2$s पर वापस नहीं ले जाया जा सकेगा।</string>
     <string name="lab_eeda5e88">%1$s लॉन्च</string>
     <string name="lab_eee0fc1f">ऊपर बाएं कोने में Steam का मेन्यू, ऊपर दाएं में उसका क्विक एक्सेस मेन्यू।</string>
     <string name="lab_ef041fbb">इंजन</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">इस डिवाइस पर रखें</string>
     <string name="lab_f1cb7e99">कोई लेआउट न चुनना, टाइमआउट, हैप्टिक्स और ओपैसिटी</string>
     <string name="lab_f1d9afad">सेव किए बिना निकलें?</string>
+    <string name="lab_f1de581c">इसके बाद आप वापस नहीं जा सकते: यह कंटेनर, और पहले %1$s से अपडेट हुआ कोई भी कंटेनर, अब उस पर वापस नहीं जा सकता। बाद में %1$s दोबारा इंस्टॉल करने से लेयर वापस आती है, वापस जाने का विकल्प नहीं।</string>
     <string name="lab_f1e67473">लाया और मर्ज किया जा रहा है…</string>
     <string name="lab_f1e70842">एक्सट्रैक्ट करें</string>
     <string name="lab_f226e62c">%1$s चालू</string>

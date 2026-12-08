@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Layer yang dipilih tidak menyertakan winewayland dan Wayland Turnip-nya.</string>
     <string name="lab_59d30ee0">Folder, bank suara, cadangan, mesin unduhan, dan save cloud.</string>
+    <string name="lab_59da758f">Hapus cadangan ini</string>
     <string name="lab_59db09f5">Log langsung</string>
     <string name="lab_59f53f56">Metode</string>
     <string name="lab_5a190e81">File konfigurasi kustom</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s hari lalu</string>
     <string name="lab_72f26990">Terinstal di compatibilitytools.d</string>
     <string name="lab_7341f15d">Rendering tile GMEM</string>
+    <string name="lab_7386f349">Cadangan pembaruan layer</string>
     <string name="lab_7393eea4">Mode aman OpenGL</string>
     <string name="lab_7398c748">Warna aksen Anda sendiri · X untuk memilih</string>
     <string name="lab_73a11f48">Container, setelan, dan prefix dalam satu file (Setelan Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Konfigurasi bawaan</string>
     <string name="lab_9dd27e20">Aktifkan \"Disable child process restrictions\" di Opsi developer sebelum peluncuran pertama.</string>
     <string name="lab_9e37ebbb">Hapus \"%1$s\"?</string>
+    <string name="lab_9e4394f9">%1$s: kembali ke %2$s</string>
     <string name="lab_9e5d1d40">Cari di Steam berdasarkan nama</string>
     <string name="lab_9e74778b">Salin \"%1$s\" ke Drive C</string>
     <string name="lab_9e7ac4ad">Variabel sinkronisasi</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">File Anda</string>
     <string name="lab_a59e2986">Xalia nonaktif (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Membuat klien berperilaku seperti di Steam Deck, dengan Quick Access Menu. Game berhenti menerima pengontrol.</string>
+    <string name="lab_a5bf7fe0">Perbarui ke %1$s dan hapus %2$s</string>
     <string name="lab_a5c40805">Gamepad</string>
     <string name="lab_a5d209ff">katalog %1$s</string>
     <string name="lab_a5d4b1b1">ada game yang berjalan di dalamnya</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Pilih yang akan diinstal</string>
     <string name="lab_b2171e85">Filter penskalaan</string>
     <string name="lab_b2181670">%1$s pemetaan tombol</string>
+    <string name="lab_b21f69d7">%1$s pindah dari %2$s ke %3$s, lalu layer %4$s dihapus (membebaskan ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · unduh game-nya dulu</string>
     <string name="lab_b25fbff1">Rendering sysmem Turnip</string>
     <string name="lab_b271357b">Setiap container %1$s baru dimulai dengannya.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Pemicu L·R</string>
     <string name="lab_ec1e0733">Default x86-64</string>
+    <string name="lab_ec1e68d1">%1$s tetap terinstal karena container lain masih menggunakannya.</string>
     <string name="lab_ec20e5b5">%1$s konfigurasi dibagikan</string>
     <string name="lab_ec6a7b74">Setel ulang audio</string>
     <string name="lab_ec6c1bfd">Mouse dan keyboard untuk game Wine, internal server tampilan, dan sakelar eksperimental.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Kembali otomatis saat keluar / di latar belakang / crash — selalu aktif, tidak bisa dinonaktifkan.</string>
     <string name="lab_eea14245">Mengunci GPU di level daya tertingginya. Di Adreno ini memakai properti turbo KGSL milik aplikasi (tanpa root); GPU lain memakai penguncian sysfs root.</string>
+    <string name="lab_eeacd763">%1$s tidak bisa lagi dikembalikan ke %2$s dengan cadangan ini.</string>
     <string name="lab_eeda5e88">%1$s peluncuran</string>
     <string name="lab_eee0fc1f">Menu Steam di pojok kiri atas, Quick Access Menu-nya di kanan atas.</string>
     <string name="lab_ef041fbb">Mesin</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Simpan di perangkat ini</string>
     <string name="lab_f1cb7e99">Memilih tanpa tata letak, batas waktu, haptik, dan opasitas</string>
     <string name="lab_f1d9afad">Keluar tanpa menyimpan?</string>
+    <string name="lab_f1de581c">Setelah itu Anda tidak bisa mengembalikannya: container ini, dan container mana pun yang sebelumnya diperbarui dari %1$s, tidak bisa kembali ke sana lagi. Menginstal ulang %1$s nanti mengembalikan layer-nya, bukan kemampuan untuk mengembalikan.</string>
     <string name="lab_f1e67473">Mengambil dan menggabungkan…</string>
     <string name="lab_f1e70842">Ekstrak</string>
     <string name="lab_f226e62c">%1$s aktif</string>

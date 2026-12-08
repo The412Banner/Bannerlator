@@ -421,6 +421,23 @@ static int alloc_slot(struct layer *l, struct slot *s, int w, int h, uint32_t fm
         AHardwareBuffer_Desc got; AHardwareBuffer_describe(ahb, &got);
         const struct banner_native_handle *nh = api.getNativeHandle(ahb);
         uint64_t mod = MOD_LINEAR;
+        struct vkp_image *img = NULL;
+        if (vkp_gralloc_import()) {
+            /* Qualcomm's own driver: it reads the buffer's layout from gralloc itself, so any tier
+             * imports as is; the modifier is only named in the log lines (best guess when unread). */
+            if (!sniff_modifier(nh, &mod)) mod = tier == TIER_UBWC ? MOD_QCOM_COMPRESSED : MOD_LINEAR;
+            struct vkp_image *gimg = vkp_image_import_ahb(ahb, w, h, 1);
+            if (!gimg) {
+                banner_log("layer", "%s: import of a %dx%d gralloc pool buffer (%s) into the compositor's driver failed",
+                           l->name, w, h, tier_name(tier));
+                AHardwareBuffer_release(ahb);
+                if (tier < TIER_LINEAR) { l->alloc_tier = tier + 1; continue; }
+                g_alloc_failed = 1;
+                return -1;
+            }
+            img = gimg;
+            goto imported;
+        }
         if (!sniff_modifier(nh, &mod)) {
             /* Not a handle we can read: the only layout we can assume is linear, and only if the buffer
              * was asked for with a CPU bit (gralloc must not have compressed it). */
@@ -436,8 +453,8 @@ static int alloc_slot(struct layer *l, struct slot *s, int w, int h, uint32_t fm
         int fd = (nh && nh->numFds > 0) ? nh->data[0] : -1;
         /* The test create: vkp_image_import_dmabuf creates the image with gralloc's explicit layout, so a
          * layout the compositor's Turnip refuses falls back a tier instead of drawing garbage. */
-        struct vkp_image *img = fd >= 0 ? vkp_image_import_dmabuf(fd, fmt == AHB_RGB10A2 ? DRM_ABGR2101010 : DRM_ABGR8888,
-                                                                  mod, w, h, got.stride * 4, 0, 1) : NULL;
+        img = fd >= 0 ? vkp_image_import_dmabuf(fd, fmt == AHB_RGB10A2 ? DRM_ABGR2101010 : DRM_ABGR8888,
+                                                mod, w, h, got.stride * 4, 0, 1) : NULL;
         if (!img) {
             banner_log("layer", "%s: import of a %s %dx%d pool buffer (stride %u px) into the compositor's Turnip failed",
                        l->name, mod == MOD_QCOM_COMPRESSED ? "UBWC" : "linear", w, h, got.stride);
@@ -446,6 +463,7 @@ static int alloc_slot(struct layer *l, struct slot *s, int w, int h, uint32_t fm
             g_alloc_failed = 1;
             return -1;
         }
+    imported:
         s->ahb = ahb; s->img = img; s->w = w; s->h = h; s->fmt = fmt; s->release_fd = -1; s->busy = 0;
         l->pool_modifier = mod;
         if (l->logged_w != w || l->logged_h != h || l->logged_fmt != fmt || l->logged_mod != mod ||

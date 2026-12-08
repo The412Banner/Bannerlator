@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Вибраний шар не містить winewayland і його Wayland Turnip.</string>
     <string name="lab_59d30ee0">Папки, звукові банки, резервні копії, рушії завантаження й хмарні збереження.</string>
+    <string name="lab_59da758f">Видалити цю резервну копію</string>
     <string name="lab_59db09f5">Журнал у реальному часі</string>
     <string name="lab_59f53f56">Метод</string>
     <string name="lab_5a190e81">Власний файл конфігурації</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s дн. тому</string>
     <string name="lab_72f26990">Встановлено в compatibilitytools.d</string>
     <string name="lab_7341f15d">Тайловий рендеринг GMEM</string>
+    <string name="lab_7386f349">Резервна копія оновлення шару</string>
     <string name="lab_7393eea4">Безпечний режим OpenGL</string>
     <string name="lab_7398c748">Власний акцентний колір · X — вибрати</string>
     <string name="lab_73a11f48">Контейнери, налаштування й префікс в одному файлі (класичні налаштування).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Стандартні конфігурації</string>
     <string name="lab_9dd27e20">Перед першим запуском увімкніть «Вимкнути обмеження дочірніх процесів» у параметрах розробника.</string>
     <string name="lab_9e37ebbb">Видалити «%1$s»?</string>
+    <string name="lab_9e4394f9">%1$s: назад до %2$s</string>
     <string name="lab_9e5d1d40">Знайти в Steam за назвою</string>
     <string name="lab_9e74778b">Копіювати «%1$s» на диск C</string>
     <string name="lab_9e7ac4ad">Змінні синхронізації</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Ваш файл</string>
     <string name="lab_a59e2986">Xalia вимк. (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Клієнт поводиться як на Steam Deck, з меню швидкого доступу. Ігри перестають отримувати контролер.</string>
+    <string name="lab_a5bf7fe0">Оновити до %1$s і видалити %2$s</string>
     <string name="lab_a5c40805">Геймпад</string>
     <string name="lab_a5d209ff">каталог %1$s</string>
     <string name="lab_a5d4b1b1">на ньому запущено гру</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Виберіть, що встановити</string>
     <string name="lab_b2171e85">Фільтр масштабування</string>
     <string name="lab_b2181670">Прив’язок: %1$s</string>
+    <string name="lab_b21f69d7">%1$s переходить з %2$s на %3$s, потім шар %4$s видаляється (звільняє ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · спершу завантажте гру</string>
     <string name="lab_b25fbff1">Рендеринг Turnip у sysmem</string>
     <string name="lab_b271357b">З ним створюється кожен новий контейнер %1$s.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Тригери L·R</string>
     <string name="lab_ec1e0733">Стандартні налаштування x86-64</string>
+    <string name="lab_ec1e68d1">%1$s залишається встановленим, бо його ще використовують інші контейнери.</string>
     <string name="lab_ec20e5b5">Опубліковано конфігурацій: %1$s</string>
     <string name="lab_ec6a7b74">Скинути звук</string>
     <string name="lab_ec6c1bfd">Миша й клавіатура для ігор Wine, внутрішні налаштування дисплейного сервера й експериментальні перемикачі.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">Регулятор CPU: performance</string>
     <string name="lab_eea110e2">Автовідкат під час виходу / у фоні / при збої — завжди ввімкнено, вимкнути не можна.</string>
     <string name="lab_eea14245">Фіксує GPU на максимальному рівні потужності. На Adreno використовується власна властивість додатка KGSL turbo (без root); на інших GPU — фіксація через sysfs із root.</string>
+    <string name="lab_eeacd763">З цією резервною копією %1$s більше не можна буде повернути до %2$s.</string>
     <string name="lab_eeda5e88">Запусків: %1$s</string>
     <string name="lab_eee0fc1f">Меню Steam у лівому верхньому куті, його меню швидкого доступу — у правому верхньому.</string>
     <string name="lab_ef041fbb">Рушій</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Залишити на цьому пристрої</string>
     <string name="lab_f1cb7e99">Вибір «без розкладки», тайм-аут, вібровідгук і непрозорість</string>
     <string name="lab_f1d9afad">Вийти без збереження?</string>
+    <string name="lab_f1de581c">Потім повернутися не вийде: цей контейнер і будь-який контейнер, раніше оновлений з %1$s, більше не зможуть до нього повернутися. Повторне встановлення %1$s поверне шар, але не можливість повернення.</string>
     <string name="lab_f1e67473">Отримання й об’єднання…</string>
     <string name="lab_f1e70842">Видобути</string>
     <string name="lab_f226e62c">Увімк.: %1$s</string>

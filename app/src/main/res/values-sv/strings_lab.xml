@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Det valda lagret innehåller inte winewayland och dess Wayland-Turnip.</string>
     <string name="lab_59d30ee0">Mappar, ljudbanker, säkerhetskopior, nedladdningsmotorer och molnsparningar.</string>
+    <string name="lab_59da758f">Ta bort den här säkerhetskopian</string>
     <string name="lab_59db09f5">Livelogg</string>
     <string name="lab_59f53f56">Metod</string>
     <string name="lab_5a190e81">Anpassad konfigurationsfil</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">för %1$s dagar sedan</string>
     <string name="lab_72f26990">Installerad i compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM-rutrendering</string>
+    <string name="lab_7386f349">Säkerhetskopia från lageruppdatering</string>
     <string name="lab_7393eea4">Säkert läge för OpenGL</string>
     <string name="lab_7398c748">Din egen accentfärg · X för att välja den</string>
     <string name="lab_73a11f48">Containrar, inställningar och prefix i en fil (klassiska Inställningar).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Standardkonfigurationer</string>
     <string name="lab_9dd27e20">Aktivera ”Inaktivera begränsningar för underordnade processer” i Utvecklaralternativ före första starten.</string>
     <string name="lab_9e37ebbb">Ta bort ”%1$s”?</string>
+    <string name="lab_9e4394f9">%1$s: tillbaka till %2$s</string>
     <string name="lab_9e5d1d40">Sök på Steam efter namn</string>
     <string name="lab_9e74778b">Kopiera ”%1$s” till enhet C</string>
     <string name="lab_9e7ac4ad">Synkroniseringsvariabler</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Din fil</string>
     <string name="lab_a59e2986">Xalia av (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Får klienten att bete sig som på en Steam Deck, med snabbåtkomstmenyn. Spel slutar få handkontrollen.</string>
+    <string name="lab_a5bf7fe0">Uppdatera till %1$s och ta bort %2$s</string>
     <string name="lab_a5c40805">Handkontroll</string>
     <string name="lab_a5d209ff">katalog %1$s</string>
     <string name="lab_a5d4b1b1">ett spel körs på den</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Välj vad som ska installeras</string>
     <string name="lab_b2171e85">Skalningsfilter</string>
     <string name="lab_b2181670">%1$s bindningar</string>
+    <string name="lab_b21f69d7">%1$s flyttas från %2$s till %3$s, sedan raderas lagret %4$s (frigör ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · ladda ned spelet först</string>
     <string name="lab_b25fbff1">Turnip sysmem-rendering</string>
     <string name="lab_b271357b">Varje ny %1$s-container börjar med den.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Avtryckare L·R</string>
     <string name="lab_ec1e0733">x86-64-standardvärden</string>
+    <string name="lab_ec1e68d1">%1$s förblir installerat eftersom andra containrar fortfarande använder det.</string>
     <string name="lab_ec20e5b5">Delade %1$s konfigurationer</string>
     <string name="lab_ec6a7b74">Återställ ljud</string>
     <string name="lab_ec6c1bfd">Mus och tangentbord för Wine-spel, skärmserverns interna delar och experimentella brytare.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU-regulator: performance</string>
     <string name="lab_eea110e2">Återställs automatiskt vid avslut / bakgrund / krasch — alltid på, kan inte inaktiveras.</string>
     <string name="lab_eea14245">Låser GPU:n på dess högsta effektnivå. På Adreno används appens egen KGSL-turboegenskap (ingen root); andra GPU:er använder root-låsning via sysfs.</string>
+    <string name="lab_eeacd763">%1$s kan inte längre återställas till %2$s med den här säkerhetskopian.</string>
     <string name="lab_eeda5e88">%1$s starter</string>
     <string name="lab_eee0fc1f">Steams meny i övre vänstra hörnet, snabbåtkomstmenyn i övre högra.</string>
     <string name="lab_ef041fbb">Motor</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Behåll på den här enheten</string>
     <string name="lab_f1cb7e99">Val av ingen layout, tidsgräns, haptik och opacitet</string>
     <string name="lab_f1d9afad">Lämna utan att spara?</string>
+    <string name="lab_f1de581c">Efteråt kan du inte återgå: den här containern, och alla containrar som tidigare uppdaterats från %1$s, kan inte längre gå tillbaka till det. Installerar du om %1$s senare kommer lagret tillbaka, men inte återgången.</string>
     <string name="lab_f1e67473">Hämtar och sammanfogar…</string>
     <string name="lab_f1e70842">Extrahera</string>
     <string name="lab_f226e62c">%1$s på</string>

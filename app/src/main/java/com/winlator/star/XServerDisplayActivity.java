@@ -11001,21 +11001,26 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // extensions either and gave a fresh install the very same black screen, device-seen
         // 2026-09-22) so a clean install boots. (The problem is WinNative's c01a89f0; it
         // downloads a driver, we already ship several.)
-        // Except on a Mali GPU where "System" was picked on purpose (the picker offers it there,
-        // see ContainerDetailScreen.maliSystemChoice): the user asked for the phone's own driver.
-        boolean maliSystemPick = false;
+        // Except where "System" was picked on purpose (the picker offers it, see
+        // ContainerDetailScreen.systemChoice): the user asked for the phone's own driver. On Mali it
+        // runs with the PanVK switches; on Qualcomm the compositor imports the game's gralloc buffers
+        // (vk_present.c vkp_image_import_ahb) that the adapter sends on that driver. Not for a Linux
+        // runtime session off Mali: its Linux drivers send dma-bufs only, which Qualcomm's driver
+        // cannot import, so it keeps the bundled Turnip below. An EMPTY version still falls back.
+        boolean systemPick = false;
         try {
             String gdcPick = (shortcut != null)
                     ? shortcut.getExtra("graphicsDriverConfig", container.getGraphicsDriverConfig())
                     : container.getGraphicsDriverConfig();
-            maliSystemPick = "System".equals(com.winlator.star.contentdialog.GraphicsDriverConfigDialog.getVersion(gdcPick))
-                    && com.winlator.star.core.MaliPanvk.isMaliGpu();
+            boolean mali = com.winlator.star.core.MaliPanvk.isMaliGpu();
+            systemPick = "System".equals(com.winlator.star.contentdialog.GraphicsDriverConfigDialog.getVersion(gdcPick))
+                    && (mali || !isLinuxRuntimeSession());
         } catch (Exception ignored) {}
-        if (maliSystemPick) {
-            Log.w("XServerDisplayActivity", "wayland: Mali with \"System\" picked: the compositor uses the system "
-                    + "Vulkan driver (experimental; no bundled Turnip fallback)");
+        if (systemPick) {
+            Log.w("XServerDisplayActivity", "wayland: \"System\" picked: the compositor uses the system Vulkan "
+                    + "driver (no bundled Turnip fallback)");
         }
-        if (!maliSystemPick && (libraryName == null || libraryName.isEmpty())) {
+        if (!systemPick && (libraryName == null || libraryName.isEmpty())) {
             try {
                 com.winlator.star.contents.AdrenotoolsManager atm =
                         new com.winlator.star.contents.AdrenotoolsManager(this);
@@ -15295,8 +15300,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // Wayland GAME driver (winewayland sets VK_ICD_FILENAMES itself). Resolve the container's
     // waylandGameDriver extra (shortcut override first) into the Proton's BANNER_WAYLAND_VK_VARIANT /
     // BANNER_WAYLAND_VK_ICD contract — adapter hands over the bundled Wayland adapter, which loads the
-    // adrenotools driver exported just above (so that one pick feeds compositor AND game; System / a
-    // Qualcomm blob → Auto, logged), Auto maps the device GPU to a bundled variant, imported: hands over
+    // adrenotools driver exported just above (so that one pick feeds compositor AND game; on System the
+    // adapter loads the phone's own driver), Auto maps the device GPU to a bundled variant, imported: hands over
     // an imported Linux ICD (missing import → Auto, logged). No-op on X11; waylandMode is final by here.
     com.winlator.star.core.WaylandGameDriver.applyToLaunchEnv(this, envVars, container, shortcut, guestWayland(),
             adrenoToolsDriverId);

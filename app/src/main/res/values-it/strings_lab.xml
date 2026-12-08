@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Il layer selezionato non include winewayland e il suo Turnip Wayland.</string>
     <string name="lab_59d30ee0">Cartelle, banchi suoni, backup, motori di download e salvataggi cloud.</string>
+    <string name="lab_59da758f">Elimina questo backup</string>
     <string name="lab_59db09f5">Log in tempo reale</string>
     <string name="lab_59f53f56">Metodo</string>
     <string name="lab_5a190e81">File di configurazione personalizzato</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s giorni fa</string>
     <string name="lab_72f26990">Installato in compatibilitytools.d</string>
     <string name="lab_7341f15d">Rendering a tile GMEM</string>
+    <string name="lab_7386f349">Backup dell\'aggiornamento del layer</string>
     <string name="lab_7393eea4">Modalità sicura OpenGL</string>
     <string name="lab_7398c748">Il tuo colore di accento · X per sceglierlo</string>
     <string name="lab_73a11f48">Container, impostazioni e prefisso in un unico file (impostazioni di Classic).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Configurazioni standard</string>
     <string name="lab_9dd27e20">Attiva «Disattiva restrizioni processi secondari» nelle Opzioni sviluppatore prima del primo avvio.</string>
     <string name="lab_9e37ebbb">Rimuovere «%1$s»?</string>
+    <string name="lab_9e4394f9">%1$s: torna a %2$s</string>
     <string name="lab_9e5d1d40">Cerca su Steam per nome</string>
     <string name="lab_9e74778b">Copia «%1$s» nell\'unità C</string>
     <string name="lab_9e7ac4ad">Variabili di sincronizzazione</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Il tuo file</string>
     <string name="lab_a59e2986">Xalia disattivato (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Fa funzionare il client come su uno Steam Deck, con il menu di accesso rapido. I giochi non ricevono più il controller.</string>
+    <string name="lab_a5bf7fe0">Aggiorna a %1$s e rimuovi %2$s</string>
     <string name="lab_a5c40805">Controller</string>
     <string name="lab_a5d209ff">catalogo %1$s</string>
     <string name="lab_a5d4b1b1">un gioco è in esecuzione</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Scegli cosa installare</string>
     <string name="lab_b2171e85">Filtro di ridimensionamento</string>
     <string name="lab_b2181670">%1$s assegnazioni</string>
+    <string name="lab_b21f69d7">%1$s passa da %2$s a %3$s, poi il layer %4$s viene eliminato (libera ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · scarica prima il gioco</string>
     <string name="lab_b25fbff1">Rendering sysmem di Turnip</string>
     <string name="lab_b271357b">Ogni nuovo container %1$s parte con questo.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Grilletti L·R</string>
     <string name="lab_ec1e0733">Predefiniti x86-64</string>
+    <string name="lab_ec1e68d1">%1$s resta installato perché altri container lo usano ancora.</string>
     <string name="lab_ec20e5b5">%1$s configurazioni condivise</string>
     <string name="lab_ec6a7b74">Reimposta audio</string>
     <string name="lab_ec6c1bfd">Mouse e tastiera per i giochi Wine, dettagli interni del server grafico e opzioni sperimentali.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">Governor CPU: performance</string>
     <string name="lab_eea110e2">Ripristino automatico all\'uscita / in background / in caso di crash — sempre attivo, non può essere disattivato.</string>
     <string name="lab_eea14245">Blocca la GPU al livello di potenza massimo. Su Adreno usa la proprietà turbo KGSL dell\'app (senza root); le altre GPU usano il blocco sysfs con root.</string>
+    <string name="lab_eeacd763">%1$s non potrà più tornare a %2$s con questo backup.</string>
     <string name="lab_eeda5e88">%1$s avvii</string>
     <string name="lab_eee0fc1f">Il menu di Steam nell\'angolo in alto a sinistra, il suo menu di accesso rapido in alto a destra.</string>
     <string name="lab_ef041fbb">Motore</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Mantieni su questo dispositivo</string>
     <string name="lab_f1cb7e99">La scelta \"nessun layout\", timeout, feedback aptico e opacità</string>
     <string name="lab_f1d9afad">Uscire senza salvare?</string>
+    <string name="lab_f1de581c">Dopo non potrai tornare indietro: questo container, e ogni container aggiornato in precedenza da %1$s, non potrà più tornarci. Reinstallare %1$s in seguito riporta il layer, non il ripristino.</string>
     <string name="lab_f1e67473">Recupero e unione…</string>
     <string name="lab_f1e70842">Estrai</string>
     <string name="lab_f226e62c">%1$s attivi</string>

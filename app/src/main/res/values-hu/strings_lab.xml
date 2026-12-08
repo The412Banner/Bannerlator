@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. A kiválasztott réteg nem tartalmazza a winewayland-et és a hozzá tartozó Wayland Turnipot.</string>
     <string name="lab_59d30ee0">Mappák, hangbankok, biztonsági mentések, letöltőmotorok és felhőmentések.</string>
+    <string name="lab_59da758f">Biztonsági mentés törlése</string>
     <string name="lab_59db09f5">Élő napló</string>
     <string name="lab_59f53f56">Módszer</string>
     <string name="lab_5a190e81">Egyéni konfigurációs fájl</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s napja</string>
     <string name="lab_72f26990">Telepítve: compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM csempés renderelés</string>
+    <string name="lab_7386f349">Rétegfrissítési biztonsági mentés</string>
     <string name="lab_7393eea4">OpenGL biztonságos mód</string>
     <string name="lab_7398c748">Saját kiemelőszín · X a kiválasztáshoz</string>
     <string name="lab_73a11f48">Konténerek, beállítások és prefix egy fájlban (klasszikus Beállítások).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Gyári konfigurációk</string>
     <string name="lab_9dd27e20">Az első indítás előtt kapcsold be a Fejlesztői beállításokban a „Gyermekfolyamat-korlátozások letiltása” opciót.</string>
     <string name="lab_9e37ebbb">Eltávolítod: „%1$s”?</string>
+    <string name="lab_9e4394f9">%1$s: vissza erre: %2$s</string>
     <string name="lab_9e5d1d40">Keresés a Steamen név alapján</string>
     <string name="lab_9e74778b">„%1$s” másolása a C meghajtóra</string>
     <string name="lab_9e7ac4ad">Szinkronizálási változók</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Saját fájl</string>
     <string name="lab_a59e2986">Xalia ki (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">A kliens úgy működik, mint egy Steam Decken, a Gyors elérés menüvel. A játékok nem kapják meg a kontrollert.</string>
+    <string name="lab_a5bf7fe0">Frissítés erre: %1$s, és a(z) %2$s eltávolítása</string>
     <string name="lab_a5c40805">Kontroller</string>
     <string name="lab_a5d209ff">katalógus: %1$s</string>
     <string name="lab_a5d4b1b1">egy játék fut rajta</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Válaszd ki, mit telepítesz</string>
     <string name="lab_b2171e85">Méretezési szűrő</string>
     <string name="lab_b2181670">Kiosztások: %1$s</string>
+    <string name="lab_b21f69d7">%1$s átkerül innen: %2$s, ide: %3$s, majd a %4$s réteg törlődik (~%5$s szabadul fel).</string>
     <string name="lab_b244c6c5">%1$s · előbb töltsd le a játékot</string>
     <string name="lab_b25fbff1">Turnip sysmem renderelés</string>
     <string name="lab_b271357b">Minden új %1$s konténer ezzel indul.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Ravaszok L·R</string>
     <string name="lab_ec1e0733">x86-64 alapértékek</string>
+    <string name="lab_ec1e68d1">A %1$s telepítve marad, mert más konténerek még használják.</string>
     <string name="lab_ec20e5b5">%1$s konfiguráció megosztva</string>
     <string name="lab_ec6a7b74">Hang visszaállítása</string>
     <string name="lab_ec6c1bfd">Egér és billentyűzet Wine-játékokhoz, a megjelenítőszerver belső beállításai és kísérleti kapcsolók.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU governor: performance</string>
     <string name="lab_eea110e2">Automatikus visszaállítás kilépéskor / háttérbe kerüléskor / összeomláskor — mindig be van kapcsolva, nem tiltható le.</string>
     <string name="lab_eea14245">A GPU-t a legmagasabb teljesítményszintjére rögzíti. Adrenón az alkalmazás saját KGSL turbo tulajdonságát használja (root nélkül); más GPU-k a root sysfs rögzítést használják.</string>
+    <string name="lab_eeacd763">Ezzel a biztonsági mentéssel a(z) %1$s már nem állítható vissza erre: %2$s.</string>
     <string name="lab_eeda5e88">%1$s indítás</string>
     <string name="lab_eee0fc1f">A Steam menüje a bal felső sarokban, a Gyors elérés menüje a jobb felsőben.</string>
     <string name="lab_ef041fbb">Motor</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Megtartás ezen az eszközön</string>
     <string name="lab_f1cb7e99">Az „elrendezés nélkül” választás, időkorlát, haptika és átlátszatlanság</string>
     <string name="lab_f1d9afad">Kilépsz mentés nélkül?</string>
+    <string name="lab_f1de581c">Utána nem tudsz visszaállni: ez a konténer és minden konténer, amelyet korábban a(z) %1$s rétegről frissítettek, már nem térhet vissza hozzá. Ha később újratelepíted a(z) %1$s réteget, a réteg visszakerül, a visszaállítás lehetősége nem.</string>
     <string name="lab_f1e67473">Lekérés és egyesítés…</string>
     <string name="lab_f1e70842">Kibontás</string>
     <string name="lab_f226e62c">%1$s bekapcsolva</string>

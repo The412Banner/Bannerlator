@@ -990,12 +990,16 @@ static void take_dmabuf(struct surface *s, struct dmabuf_buffer *b, struct wl_re
         wl_resource_add_destroy_listener(buffer, &s->dmabuf_destroy);
     }
     if (!b->img && !b->import_failed && b->n_planes >= 1) {
-        b->img = vkp_image_from_dmabuf(b->fd[0], b->format, b->modifier, b->width, b->height,
-                                       b->stride[0], b->offset[0]);
+        /* Qualcomm's own driver as the compositor's: no dma-buf modifier import, so the frame is
+         * imported through its AHardwareBuffer when the game's driver attached one. */
+        struct AHardwareBuffer *gb = vkp_gralloc_import() ? ahb_swapchain_ahb(b) : NULL;
+        b->img = gb ? vkp_image_import_ahb(gb, b->width, b->height, 0)
+                    : vkp_image_from_dmabuf(b->fd[0], b->format, b->modifier, b->width, b->height,
+                                            b->stride[0], b->offset[0]);
         if (b->img && g_zero_copy) sc_layer_probe_dmabuf_fd(b->fd[0]);
         if (!b->img) {
             b->import_failed = 1;
-            WLOGE("dmabuf import failed (%dx%d fmt=0x%08x mod=0x%llx)", b->width, b->height,
+            WLOGE("%s import failed (%dx%d fmt=0x%08x mod=0x%llx)", gb ? "gralloc" : "dmabuf", b->width, b->height,
                   b->format, (unsigned long long)b->modifier);
         }
     }

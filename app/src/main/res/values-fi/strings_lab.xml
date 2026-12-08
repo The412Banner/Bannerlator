@@ -1256,6 +1256,7 @@
     <string name="lab_599bf724">Lab</string>
     <string name="lab_59a9cd76">. Valittu kerros ei sisällä winewaylandia eikä sen Wayland-Turnipia.</string>
     <string name="lab_59d30ee0">Kansiot, äänipankit, varmuuskopiot, latausmoottorit ja pilvitallennukset.</string>
+    <string name="lab_59da758f">Poista tämä varmuuskopio</string>
     <string name="lab_59db09f5">Reaaliaikainen loki</string>
     <string name="lab_59f53f56">Menetelmä</string>
     <string name="lab_5a190e81">Mukautettu asetustiedosto</string>
@@ -1630,6 +1631,7 @@
     <string name="lab_72ca24e4">%1$s päivää sitten</string>
     <string name="lab_72f26990">Asennettu kansioon compatibilitytools.d</string>
     <string name="lab_7341f15d">GMEM-laattarenderöinti</string>
+    <string name="lab_7386f349">Kerrospäivityksen varmuuskopio</string>
     <string name="lab_7393eea4">OpenGL:n vikasietotila</string>
     <string name="lab_7398c748">Oma korostusvärisi · valitse X:llä</string>
     <string name="lab_73a11f48">Kontit, asetukset ja prefiksi yhdessä tiedostossa (Classicin asetukset).</string>
@@ -2234,6 +2236,7 @@
     <string name="lab_9dc1a059">Vakioasetukset</string>
     <string name="lab_9dd27e20">Ota käyttöön ”Poista aliprosessien rajoitukset käytöstä” kehittäjäasetuksista ennen ensimmäistä käynnistystä.</string>
     <string name="lab_9e37ebbb">Poistetaanko ”%1$s”?</string>
+    <string name="lab_9e4394f9">%1$s: takaisin kerrokseen %2$s</string>
     <string name="lab_9e5d1d40">Hae Steamista nimellä</string>
     <string name="lab_9e74778b">Kopioi ”%1$s” asemalle C</string>
     <string name="lab_9e7ac4ad">Synkronointimuuttujat</string>
@@ -2332,6 +2335,7 @@
     <string name="lab_a593c4da">Oma tiedosto</string>
     <string name="lab_a59e2986">Xalia pois (PROTON_USE_XALIA=0)</string>
     <string name="lab_a5a1eccc">Saa asiakasohjelman toimimaan kuten Steam Deckillä, Quick Access Menun kanssa. Pelit lakkaavat saamasta ohjainta.</string>
+    <string name="lab_a5bf7fe0">Päivitä versioon %1$s ja poista %2$s</string>
     <string name="lab_a5c40805">Ohjain</string>
     <string name="lab_a5d209ff">luettelo %1$s</string>
     <string name="lab_a5d4b1b1">sillä on käynnissä peli</string>
@@ -2509,6 +2513,7 @@
     <string name="lab_b21242cb">Valitse asennettavat</string>
     <string name="lab_b2171e85">Skaalaussuodatin</string>
     <string name="lab_b2181670">%1$s määritystä</string>
+    <string name="lab_b21f69d7">%1$s muuttuu: %2$s → %3$s, minkä jälkeen kerros %4$s poistetaan (vapauttaa ~%5$s).</string>
     <string name="lab_b244c6c5">%1$s · lataa peli ensin</string>
     <string name="lab_b25fbff1">Turnipin sysmem-renderöinti</string>
     <string name="lab_b271357b">Jokainen uusi %1$s-kontti alkaa sillä.</string>
@@ -3331,6 +3336,7 @@
     <string name="lab_ebfc68a3">FPS .1</string>
     <string name="lab_ec15cd6d">Liipaisimet L·R</string>
     <string name="lab_ec1e0733">x86-64-oletukset</string>
+    <string name="lab_ec1e68d1">%1$s pysyy asennettuna, koska muut kontit käyttävät sitä vielä.</string>
     <string name="lab_ec20e5b5">Jaettu %1$s asetustiedostoa</string>
     <string name="lab_ec6a7b74">Nollaa ääni</string>
     <string name="lab_ec6c1bfd">Hiiri ja näppäimistö Wine-peleille, näyttöpalvelimen sisäiset asetukset ja kokeelliset kytkimet.</string>
@@ -3368,6 +3374,7 @@
     <string name="lab_ee7d2e18">CPU-säädin: performance</string>
     <string name="lab_eea110e2">Palautuu automaattisesti poistuttaessa / taustalla / kaatuessa — aina päällä, ei voi poistaa käytöstä.</string>
     <string name="lab_eea14245">Lukitsee GPU:n korkeimmalle tehotasolleen. Adrenossa tämä käyttää sovelluksen omaa KGSL-turbo-ominaisuutta (ei rootia); muut GPU:t käyttävät rootin sysfs-lukitusta.</string>
+    <string name="lab_eeacd763">%1$s: paluu kerrokseen %2$s ei enää onnistu tällä varmuuskopiolla.</string>
     <string name="lab_eeda5e88">%1$s käynnistystä</string>
     <string name="lab_eee0fc1f">Steamin valikko vasemmassa yläkulmassa, sen Quick Access Menu oikeassa yläkulmassa.</string>
     <string name="lab_ef041fbb">Moottori</string>
@@ -3419,6 +3426,7 @@
     <string name="lab_f1c7fdd8">Säilytä tällä laitteella</string>
     <string name="lab_f1cb7e99">Ei asettelua -valinta, aikakatkaisu, haptiikka ja peittävyys</string>
     <string name="lab_f1d9afad">Poistutaanko tallentamatta?</string>
+    <string name="lab_f1de581c">Sen jälkeen et voi palata: tämä kontti ja kaikki kontit, jotka on aiemmin päivitetty versiosta %1$s, eivät voi enää palata siihen. Version %1$s asentaminen myöhemmin uudelleen palauttaa kerroksen, mutta ei paluumahdollisuutta.</string>
     <string name="lab_f1e67473">Haetaan ja yhdistetään…</string>
     <string name="lab_f1e70842">Pura</string>
     <string name="lab_f226e62c">%1$s päällä</string>

@@ -1,5 +1,18 @@
 # Star-Compose — Progress Log
 
+## 2026-12-08 — On-screen controls: held stick knob as its own small view (feat/osc-no-lag, not built yet)
+- Why: in Fast drawing every stick move still re-recorded that control and re-ran InputControlsView.onDraw, so the whole full-screen overlay display list changed and Android's renderer repainted (and re-composited) the entire overlay every frame while a finger moved a stick.
+- What changed (4f723abd + 5c5997d1, ~13:05 EST):
+  - The knob of a held STICK is drawn once into a small child view (new OscKnobView, 2 x knob radius square) and moved with setTranslationX/Y: a render-thread property change; the overlay is not recorded again and only the knob's old + new area is repainted. The stick base stays in the cached drawing (recorded as base only at touch down, back to the full drawing at release).
+  - ControlElement.draw(Canvas, phase): DRAW_ALL (default for every existing caller), DRAW_BASE, DRAW_KNOB; STICK split in both visual styles (Original + GameHub) with the same draw calls in the same order. getKnobX/Y + getKnobExtent (knob radius + stroke + 2 px).
+  - InputControlsView extends ViewGroup (was View) only to host the knob views: onMeasure stays View's, setWillNotDraw(false), every touch/hover intercepted so onTouchEvent gets exactly what it got before. Picked over sibling views in the activity root: children follow the overlay's visibility toggles, half-screen alignment offset and clipping with no code outside this class.
+  - Knob views are pooled (INVISIBLE when free). Taken down on release, releaseActiveControls (profile switch, hide, timeout, edit mode, cancel, detach), draw mode / visual style / size change; a check after each overlay draw drops a knob whose stick is gone (profile reload) or hidden by its group. Opacity/accent redraws re-record held knobs.
+  - Classic + editor: no knob views (unchanged). DYNAMIC_STICK (GameHub eases its ring inside draw) and TRACKPAD (nothing moves) stay on the old path. Stick input path (handleStickInput) unchanged.
+  - Fix: the half-pixel skip compared each sample with the previous sample, so a slow steady drag never redrew and the knob fell behind the finger; now measured from where the knob was last drawn.
+  - OscPerfLog: "knob moves/s" in the 10-second rows, "stick knob moved as its own view" per mode.
+- Known difference: a held knob draws above every other control and the expanded-button overlay (not at its place in the control order); only visible where controls overlap.
+- Not tested: NOT compiled locally (no Android SDK here, CI builds it); NOT device-tested (look of both styles while dragging/releasing, multi-touch two sticks, profile switch / hide / rotation mid-drag, FPS vs the previous Fast build in the OSC log).
+
 ## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
 - Why: user (Red Magic 12 Pro): "what if I want system driver when I select it?" / "why can't we make system drivers work?". With System in Wayland mode the screen stayed black: the compositor forced VK_EXT_image_drm_format_modifier at vkCreateDevice and Qualcomm's driver lacks only that one (12-03 log: "driver MISSING ... vkCreateDevice failed"); the adapter refused System on Adreno, and its legacy swapchains (DRM_FORMAT_MOD_INVALID dma-bufs) could not be read anyway.
 - User 2026-12-07 ~21:5x EST: "doit, yes new branch". Branch feat/wayland-system-driver off main bbe64612.

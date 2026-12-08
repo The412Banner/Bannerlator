@@ -123,6 +123,10 @@ public class ControlElement {
     private Range range;
     private byte orientation;
     private PointF currentPosition;
+    // STICK, Fast drawing: where the knob was last drawn, so the half-pixel skip measures from the screen.
+    private boolean knobShown;
+    private float shownKnobX;
+    private float shownKnobY;
     private RangeScroller scroller;
     private CubicBezierInterpolator interpolator;
     private Object touchTime;
@@ -2822,7 +2826,10 @@ public class ControlElement {
         mouseAreaLastPos = null;
         touchTime = null;
         inputControlsView.invalidateElement(this);
-        if (type == Type.STICK) inputControlsView.releaseStickKnob(this);
+        if (type == Type.STICK) {
+            knobShown = false;
+            inputControlsView.releaseStickKnob(this);
+        }
     }
 
     public boolean handleTouchMove(int pointerId, float x, float y) {
@@ -2957,9 +2964,10 @@ public class ControlElement {
                 if (currentPosition == null) currentPosition = new PointF();
                 float knobX = boundingBox.left + deltaX * radius + radius;
                 float knobY = boundingBox.top + deltaY * radius + radius;
-                // Fast drawing: a knob that moves less than half a pixel looks the same, so it is not redrawn.
-                boolean knobMoved = !inputControlsView.isFastDraw()
-                        || Math.abs(knobX - currentPosition.x) >= 0.5f || Math.abs(knobY - currentPosition.y) >= 0.5f;
+                // Fast drawing: a knob less than half a pixel from where it was last drawn looks the same, so it
+                // is not redrawn. (Measured from the drawn spot, not the last sample: slow drags add up.)
+                boolean knobMoved = !inputControlsView.isFastDraw() || !knobShown
+                        || Math.abs(knobX - shownKnobX) >= 0.5f || Math.abs(knobY - shownKnobY) >= 0.5f;
                 currentPosition.x = knobX;
                 currentPosition.y = knobY;
 
@@ -3005,7 +3013,12 @@ public class ControlElement {
                     }
                 }
 
-                if (knobMoved) inputControlsView.moveStickKnob(this);
+                if (knobMoved) {
+                    knobShown = true;
+                    shownKnobX = knobX;
+                    shownKnobY = knobY;
+                    inputControlsView.moveStickKnob(this);
+                }
                 else com.winlator.star.core.OscPerfLog.subPixelSkip();
             }
             else if (type == Type.TRACKPAD) {
@@ -3152,7 +3165,10 @@ public class ControlElement {
                 if (currentPosition != null) currentPosition = null;
             }
             currentPointerId = -1;
-            if (type == Type.STICK) inputControlsView.releaseStickKnob(this);
+            if (type == Type.STICK) {
+                knobShown = false;
+                inputControlsView.releaseStickKnob(this);
+            }
             return true;
         }
         return false;

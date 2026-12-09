@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">等待遊戲：請在遊戲的圖形設定中選擇 DLSS、XeSS 或 FSR</string>
     <string name="neuralscale_npu_off">此裝置的 NPU 已關閉</string>
     <string name="neuralscale_npu_off_odin">NPU 已關閉：請透過 設定 › Run script as Root 執行 NPU 指令碼（Odin3Portal-Tools）</string>
+    <string name="neuralscale_prep">準備 NPU</string>
+    <string name="neuralscale_prep_ready">NPU 已就緒（FSR 4 Lite + Full）</string>
+    <string name="neuralscale_prep_running">正在準備 NPU：%1$s…</string>
+    <string name="neuralscale_prep_failed">NPU 準備失敗</string>
 </resources>

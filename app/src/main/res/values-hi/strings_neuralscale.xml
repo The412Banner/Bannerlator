@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">गेम की प्रतीक्षा: उसकी ग्राफ़िक्स सेटिंग्स में DLSS, XeSS या FSR चुनें</string>
     <string name="neuralscale_npu_off">इस डिवाइस पर NPU बंद है</string>
     <string name="neuralscale_npu_off_odin">NPU बंद है: सेटिंग्स › Run script as Root से NPU स्क्रिप्ट (Odin3Portal-Tools) चलाएँ</string>
+    <string name="neuralscale_prep">NPU तैयार करें</string>
+    <string name="neuralscale_prep_ready">NPU तैयार है (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">NPU तैयार हो रहा है: %1$s…</string>
+    <string name="neuralscale_prep_failed">NPU तैयार करना विफल रहा</string>
 </resources>

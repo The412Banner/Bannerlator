@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">ゲーム待機中：ゲームのグラフィック設定で DLSS、XeSS、FSR のいずれかを選んでください</string>
     <string name="neuralscale_npu_off">このデバイスでは NPU がオフです</string>
     <string name="neuralscale_npu_off_odin">NPU がオフです：設定 › Run script as Root から NPU スクリプト（Odin3Portal-Tools）を実行してください</string>
+    <string name="neuralscale_prep">NPU を準備</string>
+    <string name="neuralscale_prep_ready">NPU 準備完了（FSR 4 Lite + Full）</string>
+    <string name="neuralscale_prep_running">NPU を準備中：%1$s…</string>
+    <string name="neuralscale_prep_failed">NPU の準備に失敗しました</string>
 </resources>

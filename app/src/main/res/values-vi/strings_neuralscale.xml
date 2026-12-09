@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">Đang chờ trò chơi: chọn DLSS, XeSS hoặc FSR trong cài đặt đồ họa của trò chơi</string>
     <string name="neuralscale_npu_off">NPU đang tắt trên thiết bị này</string>
     <string name="neuralscale_npu_off_odin">NPU đang tắt: chạy script NPU (Odin3Portal-Tools) qua Cài đặt › Run script as Root</string>
+    <string name="neuralscale_prep">Chuẩn bị NPU</string>
+    <string name="neuralscale_prep_ready">NPU đã sẵn sàng (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Đang chuẩn bị NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Chuẩn bị NPU thất bại</string>
 </resources>

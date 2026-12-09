@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">Venter på spillet: velg DLSS, XeSS eller FSR i grafikkinnstillingene</string>
     <string name="neuralscale_npu_off">NPU er slått av på denne enheten</string>
     <string name="neuralscale_npu_off_odin">NPU er slått av: kjør NPU-skriptet (Odin3Portal-Tools) via Innstillinger › Run script as Root</string>
+    <string name="neuralscale_prep">Klargjør NPU</string>
+    <string name="neuralscale_prep_ready">NPU klar (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Klargjør NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Klargjøring av NPU mislyktes</string>
 </resources>

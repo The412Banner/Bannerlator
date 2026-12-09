@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">Czekam na grę: wybierz DLSS, XeSS lub FSR w jej ustawieniach grafiki</string>
     <string name="neuralscale_npu_off">NPU jest wyłączone na tym urządzeniu</string>
     <string name="neuralscale_npu_off_odin">NPU jest wyłączone: uruchom skrypt NPU (Odin3Portal-Tools) przez Ustawienia › Run script as Root</string>
+    <string name="neuralscale_prep">Przygotuj NPU</string>
+    <string name="neuralscale_prep_ready">NPU gotowe (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Przygotowywanie NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Przygotowanie NPU nie powiodło się</string>
 </resources>

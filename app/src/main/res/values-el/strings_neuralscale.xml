@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">Αναμονή για το παιχνίδι: επιλέξτε DLSS, XeSS ή FSR στις ρυθμίσεις γραφικών του</string>
     <string name="neuralscale_npu_off">Η NPU είναι απενεργοποιημένη σε αυτή τη συσκευή</string>
     <string name="neuralscale_npu_off_odin">Η NPU είναι απενεργοποιημένη: εκτελέστε το σενάριο NPU (Odin3Portal-Tools) από Ρυθμίσεις › Run script as Root</string>
+    <string name="neuralscale_prep">Προετοιμασία NPU</string>
+    <string name="neuralscale_prep_ready">Η NPU είναι έτοιμη (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Προετοιμασία NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Η προετοιμασία της NPU απέτυχε</string>
 </resources>

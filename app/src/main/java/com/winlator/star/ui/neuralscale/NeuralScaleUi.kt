@@ -48,6 +48,7 @@ object NeuralScaleUi {
     const val ID_NPU_SYNC = "nsNpuSync"
     const val ID_SHARPNESS = "nsSharpness"
     const val ID_GPU_SPOOF = "nsGpuSpoof"
+    const val ID_PREP = "nsNpuPrep"
 
     val ENGINES: List<NeuralScaleEngine> = NeuralScaleEngine.values().toList()
     val POWERS: List<String> = NeuralScaleSettings.POWERS
@@ -97,6 +98,19 @@ object NeuralScaleUi {
     fun downloadShown(settings: NeuralScaleSettings, allowDownload: Boolean): Boolean =
         allowDownload && settings.onOrAuto && NeuralScaleNpuState.support?.state == NpuState.PACK_NEEDED
 
+    /** The "Prepare NPU" row is shown: the upscaler can run and runs on a usable NPU. */
+    fun prepShown(settings: NeuralScaleSettings, npu: NpuSupport?): Boolean =
+        settings.onOrAuto && settings.useNpu && npu?.usable == true
+
+    /** "Prepare NPU", "Preparing NPU: FSR 4 Full…", "NPU ready (FSR 4 Lite + Full)" or "NPU preparation failed". */
+    internal fun prepLabel(p: com.winlator.star.core.neuralscale.NeuralScaleCache.PrepState?, text: NsText): String = when {
+        p == null -> text(R.string.neuralscale_prep)
+        p.running != null -> text(R.string.neuralscale_prep_running, if (p.running == "full") "FSR 4 Full" else "FSR 4 Lite")
+        p.allReady -> text(R.string.neuralscale_prep_ready)
+        p.failed != null -> text(R.string.neuralscale_prep_failed)
+        else -> text(R.string.neuralscale_prep)
+    }
+
     /** The focusable controls [NeuralScaleBlock] draws for [settings], in order. [useContainer]: the game has its own values. */
     fun visibleIds(settings: NeuralScaleSettings, useContainer: Boolean, allowDownload: Boolean): List<String> = buildList {
         if (useContainer) add(ID_USE_CONTAINER)
@@ -105,6 +119,7 @@ object NeuralScaleUi {
         add(ID_ENGINE)
         add(ID_USE_NPU)
         if (downloadShown(settings, allowDownload) && NeuralScaleNpuState.progress == null) add(ID_DOWNLOAD)
+        if (prepShown(settings, NeuralScaleNpuState.support)) add(ID_PREP)
         add(ID_NPU_POWER)
         add(ID_NPU_SYNC)
         add(ID_SHARPNESS)
@@ -226,7 +241,11 @@ object NeuralScaleNpuState {
                         main.post {
                             progress = null
                             error = if (ok) null else (err ?: "?")
-                            if (ok) recheck(app)
+                            if (ok) {
+                                recheck(app)
+                                // Build the NPU graphs now, not in the first game.
+                                com.winlator.star.core.neuralscale.NeuralScaleCache.prepare(app)
+                            }
                             onDone?.invoke(ok, err)
                         }
                     },

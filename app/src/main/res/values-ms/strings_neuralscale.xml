@@ -60,4 +60,8 @@
     <string name="neuralscale_status_waiting">Menunggu permainan: pilih DLSS, XeSS atau FSR dalam tetapan grafiknya</string>
     <string name="neuralscale_npu_off">NPU dimatikan pada peranti ini</string>
     <string name="neuralscale_npu_off_odin">NPU dimatikan: jalankan skrip NPU (Odin3Portal-Tools) melalui Tetapan › Run script as Root</string>
+    <string name="neuralscale_prep">Sediakan NPU</string>
+    <string name="neuralscale_prep_ready">NPU sedia (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Menyediakan NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Penyediaan NPU gagal</string>
 </resources>

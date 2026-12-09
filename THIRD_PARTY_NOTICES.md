@@ -40,3 +40,7 @@ commit `6d102e3386093368311ae5a1592a44b04d535591`, by michaelisomer-cyber (a for
   `app/src/main/cpp/neuralscale/LICENSES/Qualcomm-SGSR-BSD-3-Clause.txt`.
 - **Qualcomm QNN / QAIRT HTP runtime**: **not** in this repository or the APK. The NPU engines use the phone's own
   QNN runtime or a separate NPU pack that carries Qualcomm's own licence.
+- **Pre-built NPU graphs** (`assets/neuralscale/npu-graphs/<key>/*_cache.bin`): the FSR 4.1.2 Lite and FSR 4.1.1 Full
+  graphs above, compiled for Hexagon HTP v79 on an AYN Odin 3 Portal by the layer's own on-device compile (QAIRT
+  2.48.40 from the NPU pack). Shipped so a v79 phone does not compile them in its first game; used only with that
+  NPU pack and upscaler data version (the folder name), otherwise compiled on the device as before.

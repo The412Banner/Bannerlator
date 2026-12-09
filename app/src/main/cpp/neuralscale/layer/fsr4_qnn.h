@@ -80,6 +80,9 @@ int          wl_fsr4_qnn_set_power_mode(const char *power_mode);
 const char  *wl_fsr4_qnn_get_power_mode(void);
 void         wl_fsr4_pin_worker_non_prime(const char *worker_name);
 const char  *wl_fsr4_qnn_last_error(void);
+// Builds one graph's cache file without a session (Bannerlator NeuralScalePrepService). 2 = there already, 1 = built, 0 = failed.
+int          wl_fsr4_qnn_precompile(const char *fsr4_dir, const char *wpack_rel, const char *cache_rel,
+                                    const char *graph_name, const char *power_mode);
 void         wl_fsr4_qnn_free(wl_fsr4_qnn *q);
 
 // ---- Clean-room QNN C ABI definitions (QAIRT 2.47+ / HTP v81) ----

@@ -128,6 +128,23 @@ fun NeuralScaleBlock(
             if (err != null) kit.Line(text(R.string.neuralscale_npu_download_failed, err))
         }
     }
+    if (NeuralScaleUi.prepShown(settings, npu)) {
+        // The NPU graphs built ahead of time (core.neuralscale.NeuralScaleCache), so no game waits for a compile.
+        var prep by remember { mutableStateOf<com.winlator.star.core.neuralscale.NeuralScaleCache.PrepState?>(null) }
+        LaunchedEffect(Unit) {
+            val app = context.applicationContext
+            while (true) {
+                prep = withContext(Dispatchers.IO) {
+                    runCatching { com.winlator.star.core.neuralscale.NeuralScaleCache.state(app) }.getOrNull()
+                }
+                delay(1000)
+            }
+        }
+        kit.Gap()
+        kit.Action(NeuralScaleUi.ID_PREP, NeuralScaleUi.prepLabel(prep, text), prep?.running == null) {
+            com.winlator.star.core.neuralscale.NeuralScaleCache.prepare(context)
+        }
+    }
     kit.Gap()
     kit.Choice(
         NeuralScaleUi.ID_NPU_POWER, text(R.string.neuralscale_npu_power),

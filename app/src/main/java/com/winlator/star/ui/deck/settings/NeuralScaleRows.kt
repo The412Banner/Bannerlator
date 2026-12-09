@@ -2,9 +2,18 @@ package com.winlator.star.ui.deck.settings
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import com.winlator.star.core.neuralscale.NeuralScaleCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import com.winlator.star.R
 import com.winlator.star.core.neuralscale.NeuralScaleEngine
 import com.winlator.star.core.neuralscale.NeuralScaleKeys
@@ -35,6 +44,7 @@ internal object NeuralScaleRows {
     const val EXTRA_DOWNLOAD = "ns-download"
     const val EXTRA_USE_CONTAINER = "ns-use-container"
     const val EXTRA_SIZES = "ns-sizes"
+    const val EXTRA_PREP = "ns-prep"
 
     private val t = NsText.LAB
 
@@ -182,6 +192,26 @@ internal class DeckNeuralScaleSection(
                     enabled = !busy,
                     error = !busy && err != null,
                     onClick = { NeuralScaleNpuState.download(env.context) },
+                )
+            }
+            lines += line
+        }
+        if (on && access.value(NeuralScaleRows.ID_USE_NPU) == "1" && NeuralScaleNpuState.support?.usable == true) {
+            keys += NeuralScaleRows.EXTRA_PREP
+            val line: @Composable () -> Unit = {
+                var prep by remember { mutableStateOf<NeuralScaleCache.PrepState?>(null) }
+                LaunchedEffect(Unit) {
+                    val app = env.context.applicationContext
+                    while (true) {
+                        prep = withContext(Dispatchers.IO) { runCatching { NeuralScaleCache.state(app) }.getOrNull() }
+                        delay(1000)
+                    }
+                }
+                DeckLine(
+                    label = NeuralScaleUi.prepLabel(prep, t),
+                    icon = Icons.Filled.Memory,
+                    enabled = prep?.running == null,
+                    onClick = { NeuralScaleCache.prepare(env.context) },
                 )
             }
             lines += line

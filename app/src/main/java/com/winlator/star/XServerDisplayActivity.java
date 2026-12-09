@@ -9611,19 +9611,18 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
     }
 
-    /** D3DGear capture hook (core.D3DGearHook; launch worker thread, after the user's env vars are merged):
-     *  a d3dgear64.dll beside the game's EXE (The Crew 2) gets WINEDLLOVERRIDES d3dgear64=d, since its
-     *  swapchain hook crashes the game under Wine; a user's own d3dgear64 entry is kept. One "d3dgear" line
-     *  in the session log, only when the DLL is there. */
+    /** The Crew 2's D3DGear capture hook (core.D3DGearHook; launch worker thread, after the user's env vars
+     *  are merged): when the shortcut's EXE is The Crew 2's, WINEDLLOVERRIDES gains d3dgear64=d, since the
+     *  d3dgear64.dll it ships crashes it under Wine; a user's own d3dgear64 entry is kept. Other games: no
+     *  change. One "d3dgear" line in the session log for The Crew 2. */
     private void applyD3DGearHookEnv(EnvVars envVars) {
         try {
-            File dll = com.winlator.star.core.D3DGearHook.find(gameExeFolders());
-            if (dll == null) return;
+            if (!com.winlator.star.core.D3DGearHook.appliesTo(shortcutExeBasename())) return;
             String before = envVars.has("WINEDLLOVERRIDES") ? envVars.get("WINEDLLOVERRIDES") : "";
             com.winlator.star.core.D3DGearHook.Overrides o = com.winlator.star.core.D3DGearHook.overrides(before);
             if (!o.value.equals(before)) envVars.put("WINEDLLOVERRIDES", o.value);
-            logSessionLine("d3dgear", "the game folder has " + dll.getName() + " (D3DGear capture hook, crashes the game under Wine): "
-                    + (o.kept ? "your WINEDLLOVERRIDES entry for it is kept" : "turned off") + "; WINEDLLOVERRIDES=" + o.value);
+            logSessionLine("d3dgear", "The Crew 2: D3DGear capture hook (d3dgear64.dll, crashes the game under Wine) "
+                    + (o.kept ? "left to your WINEDLLOVERRIDES entry" : "turned off") + "; WINEDLLOVERRIDES=" + o.value);
         } catch (Throwable t) {
             Log.w("XServerDisplayActivity", "D3DGear hook check failed", t);
         }

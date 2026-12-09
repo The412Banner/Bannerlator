@@ -1,33 +1,32 @@
 package com.winlator.star.core;
 
-import java.io.File;
-import java.util.List;
 import java.util.Locale;
 
 /**
- * D3DGear's capture DLL ({@code d3dgear64.dll}) left beside a game's EXE (The Crew 2 ships it). The game
- * loads it from its folder and it hooks the D3D/DXGI swapchain; under Wine that hook makes the game crash
- * or stop drawing as soon as it creates its window (Bannerlator: the game's crash handler fires at the same
- * second D3DGear logs "D3D10 game is detected"). Turning the DLL off ({@code d3dgear64=d}) lets the game run;
- * it only loses D3DGear's own recording. Same rule as DroidDeck's d3dgear_hook (Droid-Deck/DroidDeck #1627).
+ * The Crew 2 ships D3DGear's capture DLL ({@code d3dgear64.dll}) in its folder and loads it at runtime. Its
+ * D3D/DXGI swapchain hook crashes the game under Wine as soon as it creates its window (the game's crash
+ * handler fires at the same second D3DGear logs "D3D10 game is detected"). Turning the DLL off
+ * ({@code d3dgear64=d}) lets the game run; it only loses D3DGear's own recording. Applied to The Crew 2
+ * only (its EXE or its BattlEye launcher), by the user's choice; DroidDeck has the same fix (#1627).
  */
 public final class D3DGearHook {
     public static final String DLL = "d3dgear64";
     public static final String OFF = "d";
+    private static final String[] THE_CREW_2_EXES = {"thecrew2.exe", "thecrew2_be.exe"};
 
     private D3DGearHook() {}
 
-    /** The d3dgear64.dll in one of these folders (name matched case-insensitively), or null. */
-    public static File find(List<File> dirs) {
-        if (dirs == null) return null;
-        for (File dir : dirs) {
-            File[] files = dir != null ? dir.listFiles() : null;
-            if (files == null) continue;
-            for (File f : files) {
-                if (f.isFile() && f.getName().toLowerCase(Locale.ROOT).equals(DLL + ".dll")) return f;
-            }
-        }
-        return null;
+    /** True when the shortcut's EXE is The Crew 2's: a Windows or Android path or a bare name; launch
+     *  arguments after ".exe" and surrounding quotes are ignored (like shortcutExeBasename). */
+    public static boolean appliesTo(String exePath) {
+        if (exePath == null) return false;
+        String p = exePath.trim().replace('"', ' ').trim().replace('\\', '/').toLowerCase(Locale.ROOT);
+        int e = p.indexOf(".exe");
+        if (e < 0) return false;
+        String full = p.substring(0, e + 4);
+        String name = full.substring(full.lastIndexOf('/') + 1);
+        for (String exe : THE_CREW_2_EXES) if (exe.equals(name)) return true;
+        return false;
     }
 
     /** WINEDLLOVERRIDES after turning the hook off: {@code d3dgear64=d} appended, unless the user's own

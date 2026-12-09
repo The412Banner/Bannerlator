@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-08 — The Crew 2: D3DGear capture hook turned off automatically (fix/d3dgear-hook-off, building)
+- Why: user on the AYN Odin 3 Portal (BL 3.3.1 pubg, Wayland): The Crew 2 crashed at its first frame, 3 runs 22:25/22:27/22:28 EST. Each run: game's own MiniDumpWriteDump + Ubisoft Exception_*.breport, app EXIT_SELF code 0. D3DGear.log (Temp) logs "D3D10 game is detected" at the same second as every crash; d3dgear64.dll (D3DGear 5.0.0.2164) sits in the game folder, TheCrew2.exe neither imports nor names it (loaded at runtime). Same cause DroidDeck fixed in #1627 (10-26, black screen there).
+- User test: shortcut env WINEDLLOVERRIDES=d3dgear64=d -> game runs. User: "build a fix to automatically add that for users running the game, new branch, build it, install when done, merge to main".
+- 9e442134: core/D3DGearHook.java (find d3dgear64.dll beside the EXE, case-insensitive; overrides() appends d3dgear64=d, user's own entry kept via GameXInputDlls.named) + XServerDisplayActivity.applyD3DGearHookEnv after applyBannerinDInputEnv (session log line "d3dgear") + D3DGearHookTest.kt.
+- Checked: real D3DGearHook + GameXInputDlls compiled with javac --release 17 (FIT JDK) + 15 checks incl. the real launch order string = all pass. No CI workflow runs unit tests; the APK build will compile XServerDisplayActivity.
+- Next: CI build-artifacts, install on the Odin (user yes), remove the manual variable, game launch check, merge.
+
 ## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
 - Why: user (Red Magic 12 Pro): "what if I want system driver when I select it?" / "why can't we make system drivers work?". With System in Wayland mode the screen stayed black: the compositor forced VK_EXT_image_drm_format_modifier at vkCreateDevice and Qualcomm's driver lacks only that one (12-03 log: "driver MISSING ... vkCreateDevice failed"); the adapter refused System on Adreno, and its legacy swapchains (DRM_FORMAT_MOD_INVALID dma-bufs) could not be read anyway.
 - User 2026-12-07 ~21:5x EST: "doit, yes new branch". Branch feat/wayland-system-driver off main bbe64612.

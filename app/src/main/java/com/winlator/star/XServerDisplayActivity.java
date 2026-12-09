@@ -9611,6 +9611,24 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
     }
 
+    /** D3DGear capture hook (core.D3DGearHook; launch worker thread, after the user's env vars are merged):
+     *  a d3dgear64.dll beside the game's EXE (The Crew 2) gets WINEDLLOVERRIDES d3dgear64=d, since its
+     *  swapchain hook crashes the game under Wine; a user's own d3dgear64 entry is kept. One "d3dgear" line
+     *  in the session log, only when the DLL is there. */
+    private void applyD3DGearHookEnv(EnvVars envVars) {
+        try {
+            File dll = com.winlator.star.core.D3DGearHook.find(gameExeFolders());
+            if (dll == null) return;
+            String before = envVars.has("WINEDLLOVERRIDES") ? envVars.get("WINEDLLOVERRIDES") : "";
+            com.winlator.star.core.D3DGearHook.Overrides o = com.winlator.star.core.D3DGearHook.overrides(before);
+            if (!o.value.equals(before)) envVars.put("WINEDLLOVERRIDES", o.value);
+            logSessionLine("d3dgear", "the game folder has " + dll.getName() + " (D3DGear capture hook, crashes the game under Wine): "
+                    + (o.kept ? "your WINEDLLOVERRIDES entry for it is kept" : "turned off") + "; WINEDLLOVERRIDES=" + o.value);
+        } catch (Throwable t) {
+            Log.w("XServerDisplayActivity", "D3DGear hook check failed", t);
+        }
+    }
+
     /** Direct DInput (BANNERIN, core.BannerinDInput; launch worker thread, after the user's env vars are
      *  merged): when setupWineSystemFiles put the dlls in the prefix (Direct DInput on, or in-game switching),
      *  WINEDLLOVERRIDES gains dinput,dinput8=n,b (a user's own entry for either is kept: a "Prefer
@@ -12582,6 +12600,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             applyUnrealHdrEnv(envVars);
             applyBannerinXInputEnv(envVars);
             applyBannerinDInputEnv(envVars);
+            applyD3DGearHookEnv(envVars);
             applyControllerLogEnv(envVars);
             applyGameModsEnv(envVars);
             if (guestWayland()) applyWaylandGpuSpoofEnv(envVars);

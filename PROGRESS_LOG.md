@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-09 — NeuralScale: NPU on the Dragonwing Q-8750 / AYN Odin 3 Portal (fix/odin-npu-cq8725, CI running)
+- Why: user on the Odin 3 Portal (ro.soc.model CQ8725S, platform sun; NPU switched on with the Odin3Portal-Tools odinnpu module): Cyberpunk with the upscaler at 09:12 EST ran "FSR 4.1 Lite (GPU) ... no usable NPU (unsupported)". NeuralScaleNpu.socArch() knew only SM8750/SM8850 model names (platform fallback only when the model is empty), so the app hid the pack, set WINLATOR_FSR4_NPU=0 and used GPU engines. The native layer already found v79 via ro.board.platform.
+- Proof the NPU path works on this chip (09:25-09:38 EST, root workaround, no APK change): NPU pack neuralscale-npu-v2 installed by hand + shortcut env WINLATOR_FSR4_NPU=1 / HTP_ARCH=v79 / own ctrl file fsr4_1_lite_npu, game DLSS Quality. Status: FSR4.1-Lite-NPU active=1 npu=1 api=DLSS (DX12) 852x479 -> 1280x720, GPU 3.7 ms + NPU 5.3 ms, on-device graph compile + cache (603 KB); benchmark avg 29.97 fps (game FSR 2.1 Quality runs earlier: 25.0-26.1; not like-for-like: textures + driver changed). Game did not exit by itself after the benchmark (also seen in DroidDeck with FSR4 NPU; open).
+- da4a0fe7: socArch maps CQ8725* to v79 like SM8750 (NPU still offered only when /dev/fastrpc-cdsp exists = CDSP on); SocNames names CQ8725S "Dragonwing Q-8750".
+- CI build-artifacts 48327745102 (headSha da4a0fe7). User: "yes build and merge in when green". NOT device-tested with the new build yet (install = ask).
+
 ## 2026-12-08 — The Crew 2: D3DGear capture hook turned off automatically (MERGED into main, DEVICE-PROVEN on the Odin, not released)
 - Why: user on the AYN Odin 3 Portal (BL 3.3.1 pubg, Wayland): The Crew 2 crashed at its first frame, 3 runs 22:25/22:27/22:28 EST. Each run: game's own MiniDumpWriteDump + Ubisoft Exception_*.breport, app EXIT_SELF code 0. D3DGear.log (Temp) logs "D3D10 game is detected" at the same second as every crash; d3dgear64.dll (D3DGear 5.0.0.2164) sits in the game folder, TheCrew2.exe neither imports nor names it (loaded at runtime). Same cause DroidDeck fixed in #1627 (10-26, black screen there).
 - User test: shortcut env WINEDLLOVERRIDES=d3dgear64=d -> game runs. User: "build a fix to automatically add that for users running the game, new branch, build it, install when done, merge to main".

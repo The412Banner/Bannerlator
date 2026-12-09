@@ -84,11 +84,13 @@ internal object NeuralScaleNpu {
         return archs.singleOrNull()?.let { "v$it" }
     }
 
-    /** The HTP generation the NPU pack carries files for: v79 on the Snapdragon 8 Elite, v81 on the 8 Elite Gen 5 / 8 Gen 5. */
+    /** The HTP generation the NPU pack carries files for: v79 on the Snapdragon 8 Elite, v81 on the 8 Elite Gen 5 / 8 Gen 5.
+     *  CQ8725S = Dragonwing Q-8750 (AYN Odin 3 Portal): an 8 Elite part (platform "sun", HTP v79). Its NPU is off
+     *  at stock and only usable when the CDSP was switched on (then /dev/fastrpc-cdsp exists, checked in [support]). */
     internal fun socArch(model: String, platform: String): String? {
         val soc = SocNames.normalizedModel(model)
         return when {
-            soc.startsWith("SM8750") -> "v79"
+            soc.startsWith("SM8750") || soc.startsWith("CQ8725") -> "v79"
             soc.startsWith("SM8850") || soc.startsWith("SM8845") -> "v81"
             soc.isEmpty() && platform.equals("sun", ignoreCase = true) -> "v79"
             soc.isEmpty() && platform.equals("canoe", ignoreCase = true) -> "v81"

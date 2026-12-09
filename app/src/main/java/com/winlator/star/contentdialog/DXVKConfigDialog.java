@@ -28,7 +28,8 @@ public class DXVKConfigDialog {
     public static final int DXVK_TYPE_NONE = 0;
     public static final int DXVK_TYPE_ASYNC = 1;
     public static final int DXVK_TYPE_GPLASYNC = 2;
-    public static final String[] VKD3D_FEATURE_LEVEL = {"12_0", "12_1", "12_2", "11_1", "11_0", "10_1", "10_0", "9_3", "9_2", "9_1"};
+    // "Auto" first: VKD3D_FEATURE_LEVEL stays unset and vkd3d-proton reports the driver's own level (core.Vkd3dFeatureLevel).
+    public static final String[] VKD3D_FEATURE_LEVEL = com.winlator.star.core.Vkd3dFeatureLevel.CHOICES;
     // VEGAS knowledge-layer assets bundled in assets/vegas_*.json (fork)
     public static final String VEGAS_KNOWLEDGE_ASSET = "vegas_knowledge.json";
     public static final String VEGAS_KEY_CATALOG_ASSET = "vegas_key_catalog.json";
@@ -411,7 +412,9 @@ public class DXVKConfigDialog {
             envVars.put("DXVK_ASYNC", "1");
         if (!config.get("asyncCache").isEmpty() && !config.get("asyncCache").equals("0"))
             envVars.put("DXVK_GPLASYNCCACHE", "1");
-        envVars.put("VKD3D_FEATURE_LEVEL", config.get("vkd3dLevel"));
+        // Auto leaves VKD3D_FEATURE_LEVEL unset (a forced 12_1 promised ROVs Turnip cannot compile; see core.Vkd3dFeatureLevel).
+        String vkd3dLevel = config.get("vkd3dLevel");
+        if (!com.winlator.star.core.Vkd3dFeatureLevel.isAuto(vkd3dLevel)) envVars.put("VKD3D_FEATURE_LEVEL", vkd3dLevel);
         envVars.put("DXVK_STATE_CACHE_PATH", context.getFilesDir() + "/imagefs/" + ImageFs.CACHE_PATH);
 
         // Co-locate the DXVK/DXGI (and VKD3D-Proton) logs in the same user-chosen folder as

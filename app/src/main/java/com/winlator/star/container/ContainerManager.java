@@ -61,6 +61,7 @@ public class ContainerManager {
         loadContainers();
         migrateGyroPrefsToContainers();
         migrateVkd3dShaderModelDefault();
+        migrateVkd3dLevelAuto();
         isInitialized = true;
     }
 
@@ -101,6 +102,77 @@ public class ContainerManager {
         if (patched > 0) Log.i("ContainerManager", "Added VKD3D_SHADER_MODEL=6_6 to " + patched + " container(s)/profile(s)");
 
         prefs.edit().putBoolean("vkd3d_sm66_default_added", true).apply();
+    }
+
+    // One-shot: the old default VKD3D feature level 12_1 becomes Auto (core.Vkd3dFeatureLevel) in every
+    // container, every shortcut's own dxwrapperConfig and the saved "New Container Defaults" profiles, so
+    // an update covers existing setups the way a fresh install does. 12_1 made vkd3d-proton promise ROVs that
+    // Turnip cannot compile (A Plague Tale: Requiem aborted after its intro). Any other level is left alone.
+    // Keyed on "vkd3d_level_auto_migrated": a user who picks 12_1 again afterwards keeps it.
+    private void migrateVkd3dLevelAuto() {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
+        if (prefs.getBoolean("vkd3d_level_auto_migrated", false)) return;
+
+        int containersPatched = 0, shortcutsPatched = 0, profilesPatched = 0;
+        for (Container container : snapshotContainers()) {
+            try {
+                String moved = com.winlator.star.core.Vkd3dFeatureLevel.migrateConfig(container.getDXWrapperConfig());
+                if (moved != null) {
+                    container.setDXWrapperConfig(moved);
+                    container.saveData();
+                    containersPatched++;
+                }
+                File desktopDir = container.getDesktopDir();
+                File[] files = desktopDir.isDirectory() ? desktopDir.listFiles() : null;
+                if (files == null) continue;
+                for (File file : files) {
+                    if (!file.isFile() || !file.getName().endsWith(".desktop")) continue;
+                    try {
+                        if (migrateShortcutVkd3dLevel(file)) shortcutsPatched++;
+                    } catch (Exception e) {
+                        Log.w("ContainerManager", "VKD3D level migration: skipped shortcut " + file.getName(), e);
+                    }
+                }
+            } catch (Exception e) {
+                Log.w("ContainerManager", "VKD3D level migration: skipped container " + container.id, e);
+            }
+        }
+        for (String arch : new String[]{com.winlator.star.core.NewContainerDefaults.ARCH_ARM64EC,
+                                        com.winlator.star.core.NewContainerDefaults.ARCH_X86_64}) {
+            String json = com.winlator.star.core.NewContainerDefaults.INSTANCE.load(context, arch);
+            if (json == null) continue;
+            try {
+                JSONObject profile = new JSONObject(json);
+                String moved = com.winlator.star.core.Vkd3dFeatureLevel.migrateConfig(profile.optString("dxwrapperConfig", ""));
+                if (moved == null) continue;
+                profile.put("dxwrapperConfig", moved);
+                com.winlator.star.core.NewContainerDefaults.INSTANCE.save(context, arch, profile.toString());
+                profilesPatched++;
+            } catch (JSONException e) {
+                Log.w("ContainerManager", "VKD3D level migration: skipped unreadable defaults profile for " + arch, e);
+            }
+        }
+        Log.i("ContainerManager", "VKD3D feature level 12_1 -> Auto: " + containersPatched + " container(s), "
+                + shortcutsPatched + " shortcut(s), " + profilesPatched + " profile(s)");
+
+        prefs.edit().putBoolean("vkd3d_level_auto_migrated", true).apply();
+    }
+
+    // A shortcut's own dxwrapperConfig line ([Extra Data]) with vkd3dLevel=12_1 rewritten to Auto, in place;
+    // every other line is kept byte for byte. True when the file changed.
+    private static boolean migrateShortcutVkd3dLevel(File file) {
+        String text = FileUtils.readString(file);
+        if (text == null || !text.contains("vkd3dLevel=" + com.winlator.star.core.Vkd3dFeatureLevel.OLD_DEFAULT)) return false;
+        String[] lines = text.split("\n", -1);
+        boolean changed = false;
+        for (int i = 0; i < lines.length; i++) {
+            if (!lines[i].startsWith("dxwrapperConfig=")) continue;
+            String moved = com.winlator.star.core.Vkd3dFeatureLevel.migrateConfig(lines[i].substring("dxwrapperConfig=".length()));
+            if (moved == null) continue;
+            lines[i] = "dxwrapperConfig=" + moved;
+            changed = true;
+        }
+        return changed && FileUtils.writeString(file, String.join("\n", lines));
     }
 
     // One-shot migration of the old GLOBAL gyro prefs onto every container. The gyro settings used to

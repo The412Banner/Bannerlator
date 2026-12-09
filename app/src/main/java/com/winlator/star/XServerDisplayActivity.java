@@ -9628,6 +9628,38 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
     }
 
+    /** Per-game VKD3D feature level (core.Vkd3dFeatureLevel; launch worker thread, after the user's env vars
+     *  are merged): with the level on Auto (VKD3D_FEATURE_LEVEL unset, vkd3d-proton reports the driver's own),
+     *  the few games that need a higher one get it, DroidDeck's list. A level set by the user, the container
+     *  or the shortcut is kept. One "vkd3d" line in the session log for those games. */
+    private void applyVkd3dGameLevelEnv(EnvVars envVars) {
+        try {
+            if (envVars.has("VKD3D_FEATURE_LEVEL")) return;
+            String appId = "";
+            if (shortcut != null) {
+                appId = shortcut.getExtra("app_id", "").trim();
+                if (appId.isEmpty()) appId = shortcut.getExtra("steamAppId", "").trim();
+            }
+            com.winlator.star.core.Vkd3dFeatureLevel.GameLevel g =
+                    com.winlator.star.core.Vkd3dFeatureLevel.forGame(shortcutExeBasename(), appId);
+            if (g == null) return;
+            envVars.put("VKD3D_FEATURE_LEVEL", g.level);
+            StringBuilder line = new StringBuilder(g.note).append(": VKD3D_FEATURE_LEVEL=").append(g.level);
+            if (g.shaderModel != null) {
+                String sm = envVars.has("VKD3D_SHADER_MODEL") ? envVars.get("VKD3D_SHADER_MODEL") : null;
+                if (com.winlator.star.core.Vkd3dFeatureLevel.shaderModelIsDefault(sm)) {
+                    envVars.put("VKD3D_SHADER_MODEL", g.shaderModel);
+                    line.append(", VKD3D_SHADER_MODEL=").append(g.shaderModel);
+                } else {
+                    line.append(", your VKD3D_SHADER_MODEL=").append(sm).append(" kept");
+                }
+            }
+            logSessionLine("vkd3d", line.toString());
+        } catch (Throwable t) {
+            Log.w("XServerDisplayActivity", "VKD3D per-game feature level check failed", t);
+        }
+    }
+
     /** Direct DInput (BANNERIN, core.BannerinDInput; launch worker thread, after the user's env vars are
      *  merged): when setupWineSystemFiles put the dlls in the prefix (Direct DInput on, or in-game switching),
      *  WINEDLLOVERRIDES gains dinput,dinput8=n,b (a user's own entry for either is kept: a "Prefer
@@ -12600,6 +12632,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             applyBannerinXInputEnv(envVars);
             applyBannerinDInputEnv(envVars);
             applyD3DGearHookEnv(envVars);
+            applyVkd3dGameLevelEnv(envVars);
             applyControllerLogEnv(envVars);
             applyGameModsEnv(envVars);
             if (guestWayland()) applyWaylandGpuSpoofEnv(envVars);

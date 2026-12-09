@@ -118,8 +118,10 @@ internal object NeuralScaleCache {
 
     private fun statusFile(context: Context) = File(NeuralScaleControl.runDir(context), PREP_STATUS)
 
-    /** What the settings and the in-game menu show. [known] false: no key yet (data never unpacked) or no usable NPU. */
-    class PrepState(val known: Boolean, val ready: Set<String>, val running: String?, val failed: String?) {
+    /** What the settings and the in-game menu show. [known] false: no key yet (data never unpacked) or no usable NPU.
+     *  [fraction] 0..1 while it runs: exact at each finished graph, in between estimated from that graph's last build
+     *  time on this device (never past the next finished point). */
+    class PrepState(val known: Boolean, val ready: Set<String>, val running: String?, val failed: String?, val fraction: Float? = null) {
         val allReady: Boolean get() = known && GRAPHS.all { it.id in ready }
     }
 
@@ -130,7 +132,15 @@ internal object NeuralScaleCache {
         val fresh = (st["ts"]?.toLongOrNull() ?: 0L).let { System.currentTimeMillis() - it < PREP_STALE_MS }
         val running = if (st["state"] == "running" && fresh) st["graph"] ?: "" else null
         val failed = if (st["state"] == "failed") st["error"] ?: "" else null
-        return PrepState(key != null, ready, running, failed)
+        val fraction = if (running == null) null else {
+            val total = (st["total"]?.toIntOrNull() ?: 1).coerceAtLeast(1)
+            val index = (st["index"]?.toIntOrNull() ?: 0).coerceIn(0, total - 1)
+            val since = st["since"]?.toLongOrNull() ?: System.currentTimeMillis()
+            val expect = (st["expect"]?.toLongOrNull() ?: 5000L).coerceAtLeast(500L)
+            val within = ((System.currentTimeMillis() - since).toFloat() / expect).coerceIn(0f, 0.95f)
+            (index + within) / total
+        }
+        return PrepState(key != null, ready, running, failed, fraction)
     }
 
     private fun readStatus(context: Context): Map<String, String> =
@@ -139,12 +149,32 @@ internal object NeuralScaleCache {
             if (eq <= 0) null else l.substring(0, eq) to l.substring(eq + 1)
         }.toMap()
 
-    fun writeStatus(context: Context, state: String, graph: String?, error: String? = null) {
+    /** [index] of [total] graphs this run builds; [expectMs] = that graph's last build time on this device. */
+    fun writeStatus(context: Context, state: String, graph: String?, error: String? = null,
+                    index: Int = 0, total: Int = 1, expectMs: Long = 0L) {
         runCatching {
             NeuralScaleControl.runDir(context).mkdirs()
             val tmp = File(NeuralScaleControl.runDir(context), "$PREP_STATUS.tmp")
-            tmp.writeText("state=$state\ngraph=${graph ?: ""}\nerror=${error ?: ""}\nts=${System.currentTimeMillis()}\n")
+            val now = System.currentTimeMillis()
+            tmp.writeText("state=$state\ngraph=${graph ?: ""}\nerror=${error ?: ""}\nts=$now\n" +
+                "index=$index\ntotal=$total\nsince=$now\nexpect=$expectMs\n")
             tmp.renameTo(statusFile(context))
+        }
+    }
+
+    private fun timesFile(context: Context) = File(root(context).parentFile, "prep_times.properties")
+
+    /** How long [g] took to build last time on this device (first time: about what the Odin 3 Portal takes). */
+    fun expectedMs(context: Context, g: Graph): Long =
+        runCatching { timesFile(context).readLines() }.getOrDefault(emptyList())
+            .firstOrNull { it.startsWith("${g.id}=") }?.substringAfter('=')?.toLongOrNull()
+            ?: if (g === FULL) 4500L else 5000L
+
+    fun rememberMs(context: Context, g: Graph, ms: Long) {
+        runCatching {
+            val f = timesFile(context)
+            val lines = (if (f.isFile) f.readLines() else emptyList()).filterNot { it.startsWith("${g.id}=") } + "${g.id}=$ms"
+            f.writeText(lines.joinToString("\n") + "\n")
         }
     }
 

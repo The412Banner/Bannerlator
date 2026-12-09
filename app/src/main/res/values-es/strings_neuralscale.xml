@@ -64,4 +64,6 @@
     <string name="neuralscale_prep_ready">NPU lista (FSR 4 Lite + Full)</string>
     <string name="neuralscale_prep_running">Preparando NPU: %1$s…</string>
     <string name="neuralscale_prep_failed">Error al preparar la NPU</string>
+    <string name="neuralscale_prep_progress">Preparando… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Lista · %1$d %%</string>
 </resources>

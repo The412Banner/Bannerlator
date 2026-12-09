@@ -64,4 +64,6 @@
     <string name="neuralscale_prep_ready">NPU 준비됨 (FSR 4 Lite + Full)</string>
     <string name="neuralscale_prep_running">NPU 준비 중: %1$s…</string>
     <string name="neuralscale_prep_failed">NPU 준비 실패</string>
+    <string name="neuralscale_prep_progress">준비 중… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">준비됨 · %1$d %%</string>
 </resources>

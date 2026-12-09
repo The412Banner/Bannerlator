@@ -64,4 +64,6 @@
     <string name="neuralscale_prep_ready">NPU klar (FSR 4 Lite + Full)</string>
     <string name="neuralscale_prep_running">Klargjør NPU: %1$s…</string>
     <string name="neuralscale_prep_failed">Klargjøring av NPU mislyktes</string>
+    <string name="neuralscale_prep_progress">Klargjør… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Klar · %1$d %%</string>
 </resources>

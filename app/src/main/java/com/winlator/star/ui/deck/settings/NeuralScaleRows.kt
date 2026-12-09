@@ -204,11 +204,12 @@ internal class DeckNeuralScaleSection(
                     val app = env.context.applicationContext
                     while (true) {
                         prep = withContext(Dispatchers.IO) { runCatching { NeuralScaleCache.state(app) }.getOrNull() }
-                        delay(1000)
+                        delay(if (prep?.running != null) 250 else 1000)
                     }
                 }
                 DeckLine(
                     label = NeuralScaleUi.prepLabel(prep, t),
+                    hint = if (prep?.running != null) NeuralScaleUi.prepButtonText(prep, t) else null,
                     icon = Icons.Filled.Memory,
                     enabled = prep?.running == null,
                     onClick = { NeuralScaleCache.prepare(env.context) },

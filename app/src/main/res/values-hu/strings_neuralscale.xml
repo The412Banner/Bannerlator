@@ -64,4 +64,6 @@
     <string name="neuralscale_prep_ready">Az NPU kész (FSR 4 Lite + Full)</string>
     <string name="neuralscale_prep_running">NPU előkészítése: %1$s…</string>
     <string name="neuralscale_prep_failed">Az NPU előkészítése nem sikerült</string>
+    <string name="neuralscale_prep_progress">Előkészítés… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Kész · %1$d %%</string>
 </resources>

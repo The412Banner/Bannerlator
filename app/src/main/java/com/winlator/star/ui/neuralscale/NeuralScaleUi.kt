@@ -111,6 +111,20 @@ object NeuralScaleUi {
         else -> text(R.string.neuralscale_prep)
     }
 
+    /** The Prepare button's text: "Prepare NPU", "Preparing… 37 %", "Ready · 100 %". */
+    internal fun prepButtonText(p: com.winlator.star.core.neuralscale.NeuralScaleCache.PrepState?, text: NsText): String = when {
+        p?.running != null -> text(R.string.neuralscale_prep_progress, ((p.fraction ?: 0f) * 100f).toInt().coerceIn(0, 99))
+        p?.allReady == true -> text(R.string.neuralscale_prep_button_ready, 100)
+        else -> text(R.string.neuralscale_prep)
+    }
+
+    /** The button's fill: 0..1 while it builds, 1 when both graphs are saved, null otherwise (plain button). */
+    internal fun prepProgress(p: com.winlator.star.core.neuralscale.NeuralScaleCache.PrepState?): Float? = when {
+        p?.running != null -> p.fraction ?: 0f
+        p?.allReady == true -> 1f
+        else -> null
+    }
+
     /** The focusable controls [NeuralScaleBlock] draws for [settings], in order. [useContainer]: the game has its own values. */
     fun visibleIds(settings: NeuralScaleSettings, useContainer: Boolean, allowDownload: Boolean): List<String> = buildList {
         if (useContainer) add(ID_USE_CONTAINER)

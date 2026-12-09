@@ -54,14 +54,15 @@ class NeuralScalePrepService : Service() {
 
         val wanted = NeuralScaleCache.GRAPHS.filter { ids.isEmpty() || it.id in ids }.sortedBy { g -> ids.indexOf(g.id).let { if (it < 0) 99 else it } }
         var failed: String? = null
-        for (g in wanted) {
-            if (NeuralScaleCache.cached(ctx, key, g) != null) continue
-            NeuralScaleCache.writeStatus(ctx, "running", g.id)
+        val todo = wanted.filter { NeuralScaleCache.cached(ctx, key, it) == null }
+        for ((i, g) in todo.withIndex()) {
+            NeuralScaleCache.writeStatus(ctx, "running", g.id, index = i, total = todo.size, expectMs = NeuralScaleCache.expectedMs(ctx, g))
             val t0 = System.nanoTime()
             var rc = NeuralScalePrepNative.nativePrecompile(data.absolutePath, g.wpack, g.cache, g.name, "balanced")
             if (rc == 0) rc = NeuralScalePrepNative.nativePrecompile(data.absolutePath, g.fbWpack, g.fbCache, g.fbName, "balanced")
             val ms = (System.nanoTime() - t0) / 1_000_000
             if (rc == 0) failed = NeuralScalePrepNative.nativeLastError()
+            else if (rc == 1) NeuralScaleCache.rememberMs(ctx, g, ms)
             Log.i(TAG, "NPU graph ${g.id}: ${if (rc == 0) "failed ($failed)" else "ready"} in $ms ms")
         }
         NeuralScaleCache.writeStatus(ctx, if (failed == null) "done" else "failed", null, failed)

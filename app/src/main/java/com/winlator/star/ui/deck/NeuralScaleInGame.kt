@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import com.winlator.star.R
 import com.winlator.star.ui.neuralscale.NeuralScaleLivePanel
+import com.winlator.star.ui.neuralscale.NsFillButton
 import com.winlator.star.ui.neuralscale.NsRowKit
 import com.winlator.star.ui.neuralscale.NsText
 import kotlin.math.roundToInt
@@ -37,6 +38,12 @@ private class IgNsRows(private val scope: SaveScope) : NsRowKit {
     @Composable
     override fun Action(id: String, label: String, enabled: Boolean, onClick: () -> Unit) =
         IgRow(label, enabled = enabled) { IgButton(label, null, onClick, enabled = enabled) }
+
+    /** The in-game Prepare NPU row: the button itself fills while the NPU graphs build, and stays full when ready. */
+    @Composable
+    override fun ProgressAction(id: String, label: String, buttonText: String, progress: Float?, enabled: Boolean, onClick: () -> Unit) =
+        if (progress == null) IgRow(label, enabled = enabled) { IgButton(buttonText, null, onClick, enabled = enabled) }
+        else IgRow(label, enabled = true) { NsFillButton(buttonText, progress, enabled, onClick) }
 
     @Composable
     override fun Line(text: String) = IgInfo(text)

@@ -1688,6 +1688,47 @@ static int compile_wpack_to_cache_locked(const char *fsr4_dir, const uint8_t *wp
     return compile_wpack_attempt_locked(fsr4_dir, wpk, wpk_sz, cache_rel, graph_name, 0);
 }
 
+// Bannerlator: builds one graph's cache ahead of time, outside a game (NeuralScalePrepService, own process), so a
+// session or a live engine switch loads it instead of compiling under g_rt_mu while frames wait for that lock.
+// 2 = the cache was there already, 1 = built, 0 = failed (wl_fsr4_qnn_last_error()).
+int wl_fsr4_qnn_precompile(const char *fsr4_dir, const char *wpack_rel, const char *cache_rel,
+                           const char *graph_name, const char *power_mode) {
+    set_qnn_err("none");
+    if (!fsr4_dir || !*fsr4_dir || !wpack_rel || !cache_rel) {
+        set_qnn_err("qnn_nodir");
+        return 0;
+    }
+    char cache_path[700];
+    snprintf(cache_path, sizeof cache_path, "%s/%s", fsr4_dir, cache_rel);
+    if (access(cache_path, R_OK) == 0) return 2;
+    char wpk_path[640];
+    snprintf(wpk_path, sizeof wpk_path, "%s/%s", fsr4_dir, wpack_rel);
+    size_t wpk_sz = 0;
+    uint8_t *wpk = read_bin_file(wpk_path, &wpk_sz);
+    if (!wpk || wpk_sz < sizeof(WlWpkHeader) + WL_FSR4_PASS0_WB_BYTES) {
+        set_qnn_err("qnn_wpack_open");
+        free(wpk);
+        return 0;
+    }
+    WlWpkHeader hdr;
+    memcpy(&hdr, wpk, sizeof hdr);
+    if (hdr.magic != WPK_MAGIC || hdr.version != 1u) {
+        set_qnn_err("qnn_wpack_hdr");
+        free(wpk);
+        return 0;
+    }
+    pthread_mutex_lock(&g_rt_mu);
+    int ok = 0;
+    if (rt_acquire_locked(fsr4_dir, power_mode)) {
+        ok = compile_wpack_to_cache_locked(fsr4_dir, wpk, wpk_sz, cache_rel, graph_name);
+        rt_release_locked();
+    }
+    pthread_mutex_unlock(&g_rt_mu);
+    free(wpk);
+    F4_LOGI("precompile %s: %s", graph_name ? graph_name : cache_rel, ok ? "cache built" : g_qnn_last_err);
+    return ok ? 1 : 0;
+}
+
 wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_layout(const char *fsr4_dir, const char *wpack_rel,
                                            const char *cache_rel, const char *graph_name,
                                            const char *power_mode,

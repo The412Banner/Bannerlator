@@ -178,6 +178,7 @@ private fun graphicsItems(game: Boolean): List<CItem> = listOf(
             CMatch(pre(NeuralScaleRows.PREFIX)),
             CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_res_title), { it == NeuralScaleRows.EXTRA_SIZES }),
             CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_npu_download), { it == NeuralScaleRows.EXTRA_DOWNLOAD }),
+            CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_prep), { it == NeuralScaleRows.EXTRA_PREP }),
             CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_use_container), { it == NeuralScaleRows.EXTRA_USE_CONTAINER }),
         ),
     ),

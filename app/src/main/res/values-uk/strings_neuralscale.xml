@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Очікування гри: виберіть DLSS, XeSS або FSR у її налаштуваннях графіки</string>
     <string name="neuralscale_npu_off">NPU вимкнено на цьому пристрої</string>
     <string name="neuralscale_npu_off_odin">NPU вимкнено: запустіть скрипт NPU (Odin3Portal-Tools) через Налаштування › Run script as Root</string>
+    <string name="neuralscale_prep">Підготувати NPU</string>
+    <string name="neuralscale_prep_ready">NPU готовий (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Підготовка NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Не вдалося підготувати NPU</string>
+    <string name="neuralscale_prep_progress">Підготовка… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Готово · %1$d %%</string>
 </resources>

@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Wachten op de game: kies DLSS, XeSS of FSR in de grafische instellingen</string>
     <string name="neuralscale_npu_off">NPU staat uit op dit apparaat</string>
     <string name="neuralscale_npu_off_odin">NPU staat uit: voer het NPU-script (Odin3Portal-Tools) uit via Instellingen › Run script as Root</string>
+    <string name="neuralscale_prep">NPU voorbereiden</string>
+    <string name="neuralscale_prep_ready">NPU klaar (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">NPU voorbereiden: %1$s…</string>
+    <string name="neuralscale_prep_failed">NPU voorbereiden mislukt</string>
+    <string name="neuralscale_prep_progress">Voorbereiden… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Klaar · %1$d %%</string>
 </resources>

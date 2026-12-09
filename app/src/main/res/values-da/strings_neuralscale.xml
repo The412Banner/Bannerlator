@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Venter på spillet: vælg DLSS, XeSS eller FSR i spillets grafikindstillinger</string>
     <string name="neuralscale_npu_off">NPU er slået fra på denne enhed</string>
     <string name="neuralscale_npu_off_odin">NPU er slået fra: kør NPU-scriptet (Odin3Portal-Tools) via Indstillinger › Run script as Root</string>
+    <string name="neuralscale_prep">Forbered NPU</string>
+    <string name="neuralscale_prep_ready">NPU klar (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Forbereder NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Forberedelse af NPU mislykkedes</string>
+    <string name="neuralscale_prep_progress">Forbereder… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Klar · %1$d %%</string>
 </resources>

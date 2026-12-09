@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Várakozás a játékra: válaszd a DLSS, XeSS vagy FSR lehetőséget a grafikai beállításaiban</string>
     <string name="neuralscale_npu_off">Az NPU ki van kapcsolva ezen az eszközön</string>
     <string name="neuralscale_npu_off_odin">Az NPU ki van kapcsolva: futtasd az NPU-szkriptet (Odin3Portal-Tools) a Beállítások › Run script as Root menüben</string>
+    <string name="neuralscale_prep">NPU előkészítése</string>
+    <string name="neuralscale_prep_ready">Az NPU kész (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">NPU előkészítése: %1$s…</string>
+    <string name="neuralscale_prep_failed">Az NPU előkészítése nem sikerült</string>
+    <string name="neuralscale_prep_progress">Előkészítés… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Kész · %1$d %%</string>
 </resources>

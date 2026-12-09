@@ -8,6 +8,7 @@ add_library(VkLayer_winlator_fsr4_npu SHARED
     fsr3_gpu.c
     sgsr2_gpu.c
     fsr4_qnn.c
+    nsprep_jni.c
 )
 
 target_include_directories(VkLayer_winlator_fsr4_npu PRIVATE

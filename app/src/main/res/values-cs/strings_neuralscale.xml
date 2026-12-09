@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Čeká se na hru: v jejím nastavení grafiky zvolte DLSS, XeSS nebo FSR</string>
     <string name="neuralscale_npu_off">NPU je na tomto zařízení vypnutá</string>
     <string name="neuralscale_npu_off_odin">NPU je vypnutá: spusťte skript NPU (Odin3Portal-Tools) přes Nastavení › Run script as Root</string>
+    <string name="neuralscale_prep">Připravit NPU</string>
+    <string name="neuralscale_prep_ready">NPU připravena (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Příprava NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Příprava NPU selhala</string>
+    <string name="neuralscale_prep_progress">Připravuje se… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Připraveno · %1$d %%</string>
 </resources>

@@ -158,6 +158,15 @@ object NeuralScaleManager {
 
         val data = File(core, "fsr4")
         linkNpu(context, data, runtime == NeuralScaleNpu.Runtime.PACK)
+        // NPU graph caches outside the data folder (kept across app updates), shipped graphs copied in; the graph this
+        // session does not start with is built in the prep process, so a later switch to it does not stall the game.
+        val cacheKey = NeuralScaleCache.key(context, npu, runtime)
+        NeuralScaleCache.link(context, data, cacheKey)
+        if (cacheKey != null && npu.usable && settings.useNpu) {
+            val starts = if (settings.engine == NeuralScaleEngine.FSR4_FULL) NeuralScaleCache.FULL else NeuralScaleCache.LITE
+            val missing = NeuralScaleCache.GRAPHS.filter { it !== starts && NeuralScaleCache.cached(context, cacheKey, it) == null }
+            if (missing.isNotEmpty()) NeuralScaleCache.prepare(context, missing.map { it.id })
+        }
         writeManifest(context, imageFs, layer)
         val dlls = File(core, "dll")
         val builtin = writeBuiltins(imageFs, dlls)
@@ -223,8 +232,9 @@ object NeuralScaleManager {
         FileUtils.writeString(File(staging, ".stamp"), stamp)
         val old = File(root, "core.old")
         if (old.exists()) FileUtils.delete(old)
-        // The NPU links in core/fsr4 point into the pack; only the links go with the old tree.
+        // The NPU links in core/fsr4 point into the pack and the cache folder; only the links go with the old tree.
         unlinkNpu(File(core, "fsr4"))
+        NeuralScaleCache.unlink(File(core, "fsr4"))
         if (core.exists() && !core.renameTo(old)) {
             FileUtils.delete(staging)
             return null
@@ -238,6 +248,12 @@ object NeuralScaleManager {
         Log.i(TAG, "upscaler data unpacked: " + runCatching { File(core, "VERSION").readText().trim() }.getOrDefault("?"))
         return core
     }
+
+    /** [ensureCore] for NeuralScalePrepService (no game session). */
+    internal fun unpackCore(context: Context): File? = ensureCore(context)
+
+    /** [linkNpu] for NeuralScalePrepService. */
+    internal fun linkNpuData(context: Context, data: File, pack: Boolean) = linkNpu(context, data, pack)
 
     private fun isLink(f: File) = runCatching { Files.isSymbolicLink(f.toPath()) }.getOrDefault(false)
 

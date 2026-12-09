@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Odotetaan peliä: valitse DLSS, XeSS tai FSR pelin grafiikka-asetuksista</string>
     <string name="neuralscale_npu_off">NPU on pois päältä tässä laitteessa</string>
     <string name="neuralscale_npu_off_odin">NPU on pois päältä: suorita NPU-skripti (Odin3Portal-Tools) kohdasta Asetukset › Run script as Root</string>
+    <string name="neuralscale_prep">Valmistele NPU</string>
+    <string name="neuralscale_prep_ready">NPU valmis (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Valmistellaan NPU:ta: %1$s…</string>
+    <string name="neuralscale_prep_failed">NPU:n valmistelu epäonnistui</string>
+    <string name="neuralscale_prep_progress">Valmistellaan… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Valmis · %1$d %%</string>
 </resources>

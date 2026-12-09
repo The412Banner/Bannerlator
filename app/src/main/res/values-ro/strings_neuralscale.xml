@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Se așteaptă jocul: alege DLSS, XeSS sau FSR în setările grafice ale jocului</string>
     <string name="neuralscale_npu_off">NPU este oprit pe acest dispozitiv</string>
     <string name="neuralscale_npu_off_odin">NPU este oprit: rulează scriptul NPU (Odin3Portal-Tools) din Setări › Run script as Root</string>
+    <string name="neuralscale_prep">Pregătește NPU</string>
+    <string name="neuralscale_prep_ready">NPU pregătit (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Se pregătește NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">Pregătirea NPU a eșuat</string>
+    <string name="neuralscale_prep_progress">Se pregătește… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Gata · %1$d %%</string>
 </resources>

@@ -3,6 +3,17 @@
 // look it uses ([NsRowKit]); the rows, their order, what is greyed out and why are decided here.
 package com.winlator.star.ui.neuralscale
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +58,13 @@ interface NsRowKit {
     @Composable fun Slider(id: String, label: String, value: Int, enabled: Boolean, onChange: (Int) -> Unit, onFinished: () -> Unit)
 
     @Composable fun Action(id: String, label: String, enabled: Boolean, onClick: () -> Unit)
+
+    /**
+     * A button whose background fills with [progress] (0..1) behind [buttonText]; null = no fill. [label] is the row's
+     * text. Hosts without their own look show a plain [Action].
+     */
+    @Composable fun ProgressAction(id: String, label: String, buttonText: String, progress: Float?, enabled: Boolean, onClick: () -> Unit) =
+        Action(id, buttonText, enabled, onClick)
 
     /** A line of text that takes no focus. */
     @Composable fun Line(text: String)
@@ -126,6 +144,24 @@ fun NeuralScaleBlock(
         else {
             kit.Action(NeuralScaleUi.ID_DOWNLOAD, NeuralScaleUi.downloadLabel(context, text), true) { NeuralScaleNpuState.download(context) }
             if (err != null) kit.Line(text(R.string.neuralscale_npu_download_failed, err))
+        }
+    }
+    if (NeuralScaleUi.prepShown(settings, npu)) {
+        // The NPU graphs built ahead of time (core.neuralscale.NeuralScaleCache), so no game waits for a compile.
+        var prep by remember { mutableStateOf<com.winlator.star.core.neuralscale.NeuralScaleCache.PrepState?>(null) }
+        LaunchedEffect(Unit) {
+            val app = context.applicationContext
+            while (true) {
+                prep = withContext(Dispatchers.IO) {
+                    runCatching { com.winlator.star.core.neuralscale.NeuralScaleCache.state(app) }.getOrNull()
+                }
+                delay(if (prep?.running != null) 250 else 1000)
+            }
+        }
+        kit.Gap()
+        kit.ProgressAction(NeuralScaleUi.ID_PREP, NeuralScaleUi.prepLabel(prep, text), NeuralScaleUi.prepButtonText(prep, text),
+            NeuralScaleUi.prepProgress(prep), prep?.running == null) {
+            com.winlator.star.core.neuralscale.NeuralScaleCache.prepare(context)
         }
     }
     kit.Gap()
@@ -237,6 +273,20 @@ open class MaterialNsRows : NsRowKit {
         OutlinedButton(onClick = onClick, enabled = enabled) { Text(label) }
     }
 
+    /** While it fills: the filled button (not focusable, it is disabled then); otherwise the host's own [Action]. */
+    @Composable
+    override fun ProgressAction(id: String, label: String, buttonText: String, progress: Float?, enabled: Boolean, onClick: () -> Unit) {
+        if (progress == null || progress >= 1f) {
+            Action(id, buttonText, enabled, onClick)
+            return
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Text(label, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            NsFillButton(buttonText, progress, enabled, onClick)
+        }
+    }
+
     @Composable
     override fun Line(text: String) = ReasonText(text)
 
@@ -251,6 +301,33 @@ open class MaterialNsRows : NsRowKit {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp),
         )
+    }
+}
+
+/**
+ * A button that fills from the left with [progress] (0..1) behind [text]: the "Prepare NPU" button while the NPU graphs
+ * build. The fill glides between the polled values.
+ */
+@Composable
+fun NsFillButton(text: String, progress: Float, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shown by animateFloatAsState(progress.coerceIn(0f, 1f), tween(400, easing = LinearEasing), label = "nsFill")
+    val shape = RoundedCornerShape(10.dp)
+    val cs = MaterialTheme.colorScheme
+    Box(
+        modifier
+            .widthIn(min = 200.dp)
+            .height(40.dp)
+            .clip(shape)
+            .background(cs.surfaceVariant)
+            .border(1.dp, cs.outlineVariant, shape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.matchParentSize()) {
+            Box(Modifier.fillMaxHeight().fillMaxWidth(shown).background(cs.primary))
+        }
+        Text(text, color = if (shown >= 0.5f) cs.onPrimary else cs.onSurface, style = MaterialTheme.typography.labelLarge,
+            modifier = Modifier.padding(horizontal = 16.dp))
     }
 }
 

@@ -60,4 +60,10 @@
     <string name="neuralscale_status_waiting">Oyun bekleniyor: oyunun grafik ayarlarında DLSS, XeSS veya FSR seçin</string>
     <string name="neuralscale_npu_off">Bu cihazda NPU kapalı</string>
     <string name="neuralscale_npu_off_odin">NPU kapalı: NPU betiğini (Odin3Portal-Tools) Ayarlar › Run script as Root ile çalıştırın</string>
+    <string name="neuralscale_prep">NPU\'yu hazırla</string>
+    <string name="neuralscale_prep_ready">NPU hazır (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">NPU hazırlanıyor: %1$s…</string>
+    <string name="neuralscale_prep_failed">NPU hazırlanamadı</string>
+    <string name="neuralscale_prep_progress">Hazırlanıyor… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Hazır · %1$d %%</string>
 </resources>

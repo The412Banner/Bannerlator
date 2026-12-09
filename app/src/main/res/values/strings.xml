@@ -2938,4 +2938,10 @@ trying for speed, <b>notemplates</b> if you get driver crashes.
     <string name="neuralscale_status_waiting">Waiting for the game: pick DLSS, XeSS or FSR in its graphics settings</string>
     <string name="neuralscale_npu_off">NPU switched off on this device</string>
     <string name="neuralscale_npu_off_odin">NPU switched off: run the NPU script (Odin3Portal-Tools) with Settings › Run script as Root</string>
+    <string name="neuralscale_prep">Prepare NPU</string>
+    <string name="neuralscale_prep_ready">NPU ready (FSR 4 Lite + Full)</string>
+    <string name="neuralscale_prep_running">Preparing NPU: %1$s…</string>
+    <string name="neuralscale_prep_failed">NPU preparation failed</string>
+    <string name="neuralscale_prep_progress">Preparing… %1$d %%</string>
+    <string name="neuralscale_prep_button_ready">Ready · %1$d %%</string>
 </resources>

@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">الدقة</string>
     <string name="neuralscale_res_output">يُكبَّر إلى %1$s (حجم الشاشة)</string>
     <string name="neuralscale_res_modes">تعرض اللعبة حسب وضع DLSS / FSR / XeSS فيها: الجودة ~%1$s · متوازن ~%2$s · الأداء ~%3$s · أداء فائق ~%4$s</string>
+    <string name="neuralscale_mode_auto">تلقائي</string>
+    <string name="neuralscale_mode_on">تشغيل</string>
+    <string name="neuralscale_mode_off">إيقاف</string>
+    <string name="neuralscale_next_launch">يُطبَّق عند التشغيل التالي</string>
+    <string name="neuralscale_status_waiting">بانتظار اللعبة: اختر DLSS أو XeSS أو FSR في إعدادات الرسومات الخاصة بها</string>
+    <string name="neuralscale_npu_off">وحدة NPU متوقفة على هذا الجهاز</string>
+    <string name="neuralscale_npu_off_odin">وحدة NPU متوقفة: شغّل سكربت NPU (Odin3Portal-Tools) عبر الإعدادات › Run script as Root</string>
 </resources>

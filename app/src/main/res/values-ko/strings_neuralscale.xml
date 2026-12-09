@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">해상도</string>
     <string name="neuralscale_res_output">%1$s(화면 크기)로 업스케일</string>
     <string name="neuralscale_res_modes">게임은 DLSS / FSR / XeSS 모드에 따라 렌더링합니다: 품질 ~%1$s · 균형 ~%2$s · 성능 ~%3$s · 울트라 성능 ~%4$s</string>
+    <string name="neuralscale_mode_auto">자동</string>
+    <string name="neuralscale_mode_on">켜기</string>
+    <string name="neuralscale_mode_off">끄기</string>
+    <string name="neuralscale_next_launch">다음 실행 시 적용됩니다</string>
+    <string name="neuralscale_status_waiting">게임 대기 중: 게임의 그래픽 설정에서 DLSS, XeSS 또는 FSR을 선택하세요</string>
+    <string name="neuralscale_npu_off">이 기기에서 NPU가 꺼져 있습니다</string>
+    <string name="neuralscale_npu_off_odin">NPU가 꺼져 있습니다: 설정 › Run script as Root에서 NPU 스크립트(Odin3Portal-Tools)를 실행하세요</string>
 </resources>

@@ -95,11 +95,28 @@ object NeuralScaleManager {
      * prefix goes back. Never throws.
      */
     @JvmStatic
-    fun prepare(context: Context, imageFs: ImageFs, prefixDir: File, container: Container?, shortcut: Shortcut?): Launch {
+    @JvmOverloads
+    fun prepare(context: Context, imageFs: ImageFs, prefixDir: File, container: Container?, shortcut: Shortcut?,
+                gameDirs: List<File> = emptyList()): Launch {
         val settings = try { NeuralScale.settingsFor(container, shortcut) } catch (t: Throwable) { NeuralScaleSettings.DEFAULT }
         return try {
-            if (!settings.enabled) Launch(settings, null, false, off(context, imageFs, prefixDir))
-            else on(context, imageFs, prefixDir, settings)
+            // Auto: on for a game whose folder has DLSS / XeSS / FSR files; the NVIDIA spoof only with DLSS files.
+            val found = NeuralScaleGameScan.scan(gameDirs)
+            NeuralScaleControl.gameHasUpscaler = found.any
+            val autoNote = if (!settings.auto || gameDirs.isEmpty()) null
+                else if (found.any) "auto: the game has ${found.names.joinToString(", ")}" +
+                    (if (settings.gpuSpoof && !found.dlss) " (no DLSS files: NVIDIA spoof off)" else "")
+                else "auto: off (no DLSS / XeSS / FSR files in the game folder)"
+            val effective = if (settings.auto) settings.copy(enabled = found.any, gpuSpoof = settings.gpuSpoof && found.dlss)
+                else settings
+            if (!effective.enabled) {
+                val undo = off(context, imageFs, prefixDir)
+                Launch(settings, null, false, listOfNotNull(autoNote, undo).joinToString("; ").ifEmpty { null })
+            } else {
+                val l = on(context, imageFs, prefixDir, effective)
+                if (autoNote == null) l
+                else Launch(l.settings, l.npu, l.on, autoNote + (l.detail?.let { "; $it" } ?: ""), l.runtime, l.dataDir, l.builtinDir)
+            }
         } catch (t: Throwable) {
             Log.e(TAG, "upscaler setup failed", t)
             val undo = runCatching { off(context, imageFs, prefixDir) }.getOrNull()

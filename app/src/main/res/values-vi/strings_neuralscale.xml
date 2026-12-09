@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Độ phân giải</string>
     <string name="neuralscale_res_output">Nâng lên %1$s (kích thước màn hình)</string>
     <string name="neuralscale_res_modes">Trò chơi kết xuất theo chế độ DLSS / FSR / XeSS của nó: Chất lượng ~%1$s · Cân bằng ~%2$s · Hiệu năng ~%3$s · Hiệu năng cực cao ~%4$s</string>
+    <string name="neuralscale_mode_auto">Tự động</string>
+    <string name="neuralscale_mode_on">Bật</string>
+    <string name="neuralscale_mode_off">Tắt</string>
+    <string name="neuralscale_next_launch">Có hiệu lực ở lần khởi chạy tiếp theo</string>
+    <string name="neuralscale_status_waiting">Đang chờ trò chơi: chọn DLSS, XeSS hoặc FSR trong cài đặt đồ họa của trò chơi</string>
+    <string name="neuralscale_npu_off">NPU đang tắt trên thiết bị này</string>
+    <string name="neuralscale_npu_off_odin">NPU đang tắt: chạy script NPU (Odin3Portal-Tools) qua Cài đặt › Run script as Root</string>
 </resources>

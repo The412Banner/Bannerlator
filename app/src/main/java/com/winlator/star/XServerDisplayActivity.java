@@ -9125,7 +9125,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         nvapiSync = com.winlator.star.core.DxvkNvapi.sync(this, new File(imageFs.getRootDir(), ImageFs.WINEPREFIX),
                 com.winlator.star.core.UnrealHdr.usesDxvkNvapi(unrealHdrMode));
         neuralScaleLaunch = com.winlator.star.core.neuralscale.NeuralScaleManager.prepare(this, imageFs,
-                new File(imageFs.getRootDir(), ImageFs.WINEPREFIX), container, shortcut);
+                new File(imageFs.getRootDir(), ImageFs.WINEPREFIX), container, shortcut, gameExeFolders());
 
         // Direct XInput (BANNERIN): the BANNERIN-XInput dlls into this prefix (system32 + syswow64), or
         // the prefix's own xinput dlls back when the setting is off (core.BannerinXInput). Every launch,

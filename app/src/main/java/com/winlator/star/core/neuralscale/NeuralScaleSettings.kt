@@ -5,8 +5,9 @@ package com.winlator.star.core.neuralscale
 
 /** Keys stored in a container's extras and, as per-game overrides, in a shortcut's extras. */
 object NeuralScaleKeys {
-    /** "1" = upscaler on. */
+    /** "1" = upscaler on, "0" = off, "auto" or unset = on for games whose folder has DLSS / XeSS / FSR files. */
     const val ENABLED = "nsUpscaler"
+    const val ENABLED_AUTO = "auto"
     /** One of [NeuralScaleEngine.id]. */
     const val ENGINE = "nsEngine"
     /** "1" = run on the NPU when the device has a usable one; the GPU is used otherwise or when the NPU is late. */
@@ -47,7 +48,22 @@ data class NeuralScaleSettings(
     val gpuSpoof: Boolean = true,
     val npuPower: String = POWER_BALANCED,
     val npuSync: String = SYNC_ASYNC,
+    /** Auto: the launch turns the upscaler on when the game folder has DLSS / XeSS / FSR files ([enabled] is then
+     *  decided per launch), and the NVIDIA spoof only when it has DLSS files. Off when the user picked On or Off. */
+    val auto: Boolean = true,
 ) {
+    /** The upscaler row's value: [MODE_AUTO], [MODE_ON] or [MODE_OFF]. */
+    val mode: String get() = if (auto) MODE_AUTO else if (enabled) MODE_ON else MODE_OFF
+
+    fun withMode(m: String): NeuralScaleSettings = when (m) {
+        MODE_ON -> copy(auto = false, enabled = true)
+        MODE_OFF -> copy(auto = false, enabled = false)
+        else -> copy(auto = true, enabled = false)
+    }
+
+    /** On, or Auto (on for games that have upscaler files): the engine rows apply. */
+    val onOrAuto: Boolean get() = enabled || auto
+
     /**
      * The backend id NeuralScale's layer understands (WINLATOR_FSR4_BACKEND values in Fsr4NpuManager v6).
      * [npuUsable] = the device has a usable NPU right now (see [NpuSupport.usable]); without it every engine runs on the GPU.
@@ -64,7 +80,7 @@ data class NeuralScaleSettings(
     }
 
     fun toExtras(): Map<String, String> = mapOf(
-        NeuralScaleKeys.ENABLED to if (enabled) "1" else "0",
+        NeuralScaleKeys.ENABLED to if (auto) NeuralScaleKeys.ENABLED_AUTO else if (enabled) "1" else "0",
         NeuralScaleKeys.ENGINE to engine.id,
         NeuralScaleKeys.USE_NPU to if (useNpu) "1" else "0",
         NeuralScaleKeys.SHARPNESS to sharpness.coerceIn(0, 100).toString(),
@@ -82,6 +98,10 @@ data class NeuralScaleSettings(
         val POWERS = listOf(POWER_TURBO, POWER_BURST, POWER_BALANCED, POWER_LOW)
         const val SYNC_ASYNC = "async"
         const val SYNC_SYNC = "sync"
+        const val MODE_AUTO = "auto"
+        const val MODE_ON = "1"
+        const val MODE_OFF = "0"
+        val MODES = listOf(MODE_AUTO, MODE_ON, MODE_OFF)
 
         val DEFAULT = NeuralScaleSettings()
 
@@ -93,8 +113,11 @@ data class NeuralScaleSettings(
             fun v(key: String): String? = shortcut?.invoke(key)?.takeIf { it.isNotEmpty() }
                 ?: container(key)?.takeIf { it.isNotEmpty() }
             val d = DEFAULT
+            val en = v(NeuralScaleKeys.ENABLED)
+            val explicit = en == "1" || en == "true" || en == "0" || en == "false"
             return NeuralScaleSettings(
-                enabled = v(NeuralScaleKeys.ENABLED)?.let { it == "1" || it == "true" } ?: d.enabled,
+                enabled = explicit && (en == "1" || en == "true"),
+                auto = !explicit,
                 engine = v(NeuralScaleKeys.ENGINE)?.let { NeuralScaleEngine.fromId(it) } ?: d.engine,
                 useNpu = v(NeuralScaleKeys.USE_NPU)?.let { it == "1" || it == "true" } ?: d.useNpu,
                 sharpness = v(NeuralScaleKeys.SHARPNESS)?.toIntOrNull()?.coerceIn(0, 100) ?: d.sharpness,
@@ -150,4 +173,6 @@ data class NeuralScaleStatus(
     val npuMs: Float?,
     /** True when an NPU engine was asked for but the frame ran on the GPU. */
     val gpuFallback: Boolean,
+    /** The layer runs and is on, but the game sends it no frames (its own DLSS / XeSS / FSR option is off). */
+    val waiting: Boolean = false,
 )

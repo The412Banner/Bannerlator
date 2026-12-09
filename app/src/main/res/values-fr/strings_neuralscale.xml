@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Résolution</string>
     <string name="neuralscale_res_output">Mis à l’échelle en %1$s (taille de l’écran)</string>
     <string name="neuralscale_res_modes">Le jeu effectue le rendu selon son mode DLSS / FSR / XeSS : Qualité ~%1$s · Équilibré ~%2$s · Performance ~%3$s · Ultra performance ~%4$s</string>
+    <string name="neuralscale_mode_auto">Auto</string>
+    <string name="neuralscale_mode_on">Activé</string>
+    <string name="neuralscale_mode_off">Désactivé</string>
+    <string name="neuralscale_next_launch">Prend effet au prochain lancement</string>
+    <string name="neuralscale_status_waiting">En attente du jeu : choisissez DLSS, XeSS ou FSR dans ses réglages graphiques</string>
+    <string name="neuralscale_npu_off">NPU désactivé sur cet appareil</string>
+    <string name="neuralscale_npu_off_odin">NPU désactivé : lancez le script NPU (Odin3Portal-Tools) via Paramètres › Run script as Root</string>
 </resources>

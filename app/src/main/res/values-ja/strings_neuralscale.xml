@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">解像度</string>
     <string name="neuralscale_res_output">%1$s にアップスケール（画面サイズ）</string>
     <string name="neuralscale_res_modes">ゲームは DLSS / FSR / XeSS のモードに応じて描画します: クオリティ ~%1$s · バランス ~%2$s · パフォーマンス ~%3$s · ウルトラパフォーマンス ~%4$s</string>
+    <string name="neuralscale_mode_auto">自動</string>
+    <string name="neuralscale_mode_on">オン</string>
+    <string name="neuralscale_mode_off">オフ</string>
+    <string name="neuralscale_next_launch">次回の起動時に反映されます</string>
+    <string name="neuralscale_status_waiting">ゲーム待機中：ゲームのグラフィック設定で DLSS、XeSS、FSR のいずれかを選んでください</string>
+    <string name="neuralscale_npu_off">このデバイスでは NPU がオフです</string>
+    <string name="neuralscale_npu_off_odin">NPU がオフです：設定 › Run script as Root から NPU スクリプト（Odin3Portal-Tools）を実行してください</string>
 </resources>

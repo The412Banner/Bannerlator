@@ -53,7 +53,7 @@ internal object NeuralScaleNpu {
     private fun detect(): Hardware {
         val system = runCatching { systemNpuArch() }.onFailure { Log.w(TAG, "vendor QNN check failed", it) }.getOrNull()
         val pack = runCatching { socArch(SocNames.model(), prop("ro.board.platform")) }.getOrNull()
-        val fastRpc = FASTRPC_NODES.any { File(it).exists() } && CDSPRPC_LIBS.any { File(it).isFile }
+        val fastRpc = fastRpcNow()
         val hw = Hardware(system, pack, fastRpc)
         Log.i(TAG, "NPU: system runtime ${system ?: "none"}, pack arch ${pack ?: "none"}, FastRPC $fastRpc")
         return hw
@@ -65,6 +65,10 @@ internal object NeuralScaleNpu {
     private val SYSTEM_STUB = Regex("libQnnHtpV(\\d{2,3})Stub\\.so")
 
     private fun prop(name: String): String = com.winlator.star.deviceinfo.GpuInfo.systemProperty(name)
+
+    /** FastRPC to the compute DSP is there now. Checked on every [support] call: on the AYN Odin 3 Portal the NPU is
+     *  off at stock and its device node appears only once it is switched on (Odin3Portal-Tools, also after the app started). */
+    private fun fastRpcNow(): Boolean = FASTRPC_NODES.any { File(it).exists() } && CDSPRPC_LIBS.any { File(it).isFile }
 
     /**
      * The HTP generation of the phone's own QNN runtime, when the vendor offers it to apps (listed in
@@ -108,9 +112,13 @@ internal object NeuralScaleNpu {
         val label = { arch: String -> context.getString(R.string.neuralscale_npu_label, arch) }
         return when {
             hw.systemArch != null -> NpuSupport(NpuState.SYSTEM, hw.systemArch, label(hw.systemArch))
-            hw.packArch != null && hw.fastRpc ->
+            hw.packArch != null && (hw.fastRpc || fastRpcNow()) ->
                 NpuSupport(if (packReady(context, hw.packArch)) NpuState.PACK_READY else NpuState.PACK_NEEDED,
                     hw.packArch, label(hw.packArch))
+            // A chip with the NPU pack's HTP generation whose NPU is switched off (Odin 3 Portal at stock).
+            hw.packArch != null -> NpuSupport(NpuState.UNSUPPORTED, hw.packArch, context.getString(
+                if (SocNames.normalizedModel(SocNames.model()).startsWith("CQ8725")) R.string.neuralscale_npu_off_odin
+                else R.string.neuralscale_npu_off))
             else -> NpuSupport(NpuState.UNSUPPORTED, null, context.getString(R.string.neuralscale_npu_unsupported))
         }
     }

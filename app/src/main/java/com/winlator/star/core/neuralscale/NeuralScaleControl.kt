@@ -24,6 +24,10 @@ internal object NeuralScaleControl {
     @Volatile private var requested: NeuralScaleSettings = NeuralScaleSettings.DEFAULT
     @Volatile private var npuUsable = false
 
+    /** The game of the last launch has DLSS / XeSS / FSR files (NeuralScaleGameScan): the in-game menus show the
+     *  upscaler for it even when it started without it (changes then apply at the next launch). */
+    @Volatile var gameHasUpscaler = false
+
     /** A session starts with the upscaler on: the control file says what the launch settings say. */
     fun begin(context: Context, settings: NeuralScaleSettings, npuUsableNow: Boolean) {
         npuUsable = npuUsableNow
@@ -55,7 +59,8 @@ internal object NeuralScaleControl {
     fun controlText(settings: NeuralScaleSettings, npuUsable: Boolean): String {
         val backend = settings.backendId(npuUsable)
         return String.format(Locale.ROOT, "enabled=%d\nbackend=%s\nengine=%s\nnpu_sync=%s\nsharpness=%.2f\n",
-            if (settings.enabled) 1 else 0, backend, backend, settings.npuSync,
+            // Auto in a running session = the launch turned it on for this game.
+            if (settings.enabled || settings.auto) 1 else 0, backend, backend, settings.npuSync,
             settings.sharpness.coerceIn(0, 100) / 100f)
     }
 
@@ -105,6 +110,7 @@ internal object NeuralScaleControl {
             gpuMs = if (active) ms(values["gpu_us"]) else null,
             npuMs = if (active && npu) ms(values["htp_us"]) else null,
             gpuFallback = active && askedNpu && !npu,
+            waiting = enabled && values["active"] != "1",
         )
     }
 

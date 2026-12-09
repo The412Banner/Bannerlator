@@ -60,6 +60,9 @@ object NeuralScaleLive {
     /** Sends [settings] to the running game (engine, NPU on/off, sharpness, ...); takes effect within ~200 ms. */
     fun apply(context: Context, settings: NeuralScaleSettings) = NeuralScaleControl.write(context, settings)
 
+    /** The running game's folder has DLSS / XeSS / FSR files (checked at its launch). */
+    fun gameHasUpscaler(): Boolean = NeuralScaleControl.gameHasUpscaler
+
     /** Latest status from the layer, or null when no game is running with the upscaler. */
     fun status(context: Context): NeuralScaleStatus? = NeuralScaleControl.readStatus(context)
 }

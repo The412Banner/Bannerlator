@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Rezoluție</string>
     <string name="neuralscale_res_output">Scalat la %1$s (dimensiunea ecranului)</string>
     <string name="neuralscale_res_modes">Jocul randează după modul său DLSS / FSR / XeSS: Calitate ~%1$s · Echilibrat ~%2$s · Performanță ~%3$s · Ultra performanță ~%4$s</string>
+    <string name="neuralscale_mode_auto">Automat</string>
+    <string name="neuralscale_mode_on">Pornit</string>
+    <string name="neuralscale_mode_off">Oprit</string>
+    <string name="neuralscale_next_launch">Se aplică la următoarea pornire</string>
+    <string name="neuralscale_status_waiting">Se așteaptă jocul: alege DLSS, XeSS sau FSR în setările grafice ale jocului</string>
+    <string name="neuralscale_npu_off">NPU este oprit pe acest dispozitiv</string>
+    <string name="neuralscale_npu_off_odin">NPU este oprit: rulează scriptul NPU (Odin3Portal-Tools) din Setări › Run script as Root</string>
 </resources>

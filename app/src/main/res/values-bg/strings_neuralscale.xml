@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Резолюция</string>
     <string name="neuralscale_res_output">Мащабира се до %1$s (размер на екрана)</string>
     <string name="neuralscale_res_modes">Играта рендерира според своя режим DLSS / FSR / XeSS: Качество ~%1$s · Баланс ~%2$s · Производителност ~%3$s · Ултра производителност ~%4$s</string>
+    <string name="neuralscale_mode_auto">Авто</string>
+    <string name="neuralscale_mode_on">Вкл.</string>
+    <string name="neuralscale_mode_off">Изкл.</string>
+    <string name="neuralscale_next_launch">Влиза в сила при следващото стартиране</string>
+    <string name="neuralscale_status_waiting">Изчакване на играта: изберете DLSS, XeSS или FSR в графичните ѝ настройки</string>
+    <string name="neuralscale_npu_off">NPU е изключен на това устройство</string>
+    <string name="neuralscale_npu_off_odin">NPU е изключен: стартирайте NPU скрипта (Odin3Portal-Tools) чрез Настройки › Run script as Root</string>
 </resources>

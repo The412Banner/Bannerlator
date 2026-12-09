@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Upplösning</string>
     <string name="neuralscale_res_output">Uppskalat till %1$s (skärmstorlek)</string>
     <string name="neuralscale_res_modes">Spelet renderar enligt sitt DLSS / FSR / XeSS-läge: Kvalitet ~%1$s · Balanserad ~%2$s · Prestanda ~%3$s · Ultraprestanda ~%4$s</string>
+    <string name="neuralscale_mode_auto">Auto</string>
+    <string name="neuralscale_mode_on">På</string>
+    <string name="neuralscale_mode_off">Av</string>
+    <string name="neuralscale_next_launch">Gäller från nästa start</string>
+    <string name="neuralscale_status_waiting">Väntar på spelet: välj DLSS, XeSS eller FSR i spelets grafikinställningar</string>
+    <string name="neuralscale_npu_off">NPU är avstängd på den här enheten</string>
+    <string name="neuralscale_npu_off_odin">NPU är avstängd: kör NPU-skriptet (Odin3Portal-Tools) via Inställningar › Run script as Root</string>
 </resources>

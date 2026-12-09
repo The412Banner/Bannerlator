@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Resoluutio</string>
     <string name="neuralscale_res_output">Skaalattu kokoon %1$s (näytön koko)</string>
     <string name="neuralscale_res_modes">Peli renderöi DLSS / FSR / XeSS -tilansa mukaan: Laatu ~%1$s · Tasapainoinen ~%2$s · Suorituskyky ~%3$s · Ultrasuorituskyky ~%4$s</string>
+    <string name="neuralscale_mode_auto">Automaattinen</string>
+    <string name="neuralscale_mode_on">Päällä</string>
+    <string name="neuralscale_mode_off">Pois</string>
+    <string name="neuralscale_next_launch">Tulee voimaan seuraavalla käynnistyskerralla</string>
+    <string name="neuralscale_status_waiting">Odotetaan peliä: valitse DLSS, XeSS tai FSR pelin grafiikka-asetuksista</string>
+    <string name="neuralscale_npu_off">NPU on pois päältä tässä laitteessa</string>
+    <string name="neuralscale_npu_off_odin">NPU on pois päältä: suorita NPU-skripti (Odin3Portal-Tools) kohdasta Asetukset › Run script as Root</string>
 </resources>

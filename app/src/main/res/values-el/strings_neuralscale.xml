@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Ανάλυση</string>
     <string name="neuralscale_res_output">Κλιμάκωση σε %1$s (μέγεθος οθόνης)</string>
     <string name="neuralscale_res_modes">Το παιχνίδι αποδίδει ανάλογα με τη λειτουργία DLSS / FSR / XeSS: Ποιότητα ~%1$s · Ισορροπία ~%2$s · Απόδοση ~%3$s · Υπέρτατη απόδοση ~%4$s</string>
+    <string name="neuralscale_mode_auto">Αυτόματο</string>
+    <string name="neuralscale_mode_on">Ενεργό</string>
+    <string name="neuralscale_mode_off">Ανενεργό</string>
+    <string name="neuralscale_next_launch">Εφαρμόζεται στην επόμενη εκκίνηση</string>
+    <string name="neuralscale_status_waiting">Αναμονή για το παιχνίδι: επιλέξτε DLSS, XeSS ή FSR στις ρυθμίσεις γραφικών του</string>
+    <string name="neuralscale_npu_off">Η NPU είναι απενεργοποιημένη σε αυτή τη συσκευή</string>
+    <string name="neuralscale_npu_off_odin">Η NPU είναι απενεργοποιημένη: εκτελέστε το σενάριο NPU (Odin3Portal-Tools) από Ρυθμίσεις › Run script as Root</string>
 </resources>

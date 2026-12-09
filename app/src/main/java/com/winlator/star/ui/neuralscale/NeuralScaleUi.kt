@@ -68,6 +68,15 @@ object NeuralScaleUi {
         else -> R.string.neuralscale_power_balanced
     }
 
+    /** The upscaler row: Auto (on for games with DLSS / XeSS / FSR files), On, Off. */
+    val MODES: List<String> = NeuralScaleSettings.MODES
+
+    fun modeLabel(m: String): Int = when (m) {
+        NeuralScaleSettings.MODE_ON -> R.string.neuralscale_mode_on
+        NeuralScaleSettings.MODE_OFF -> R.string.neuralscale_mode_off
+        else -> R.string.neuralscale_mode_auto
+    }
+
     fun syncLabel(s: String): Int =
         if (s == NeuralScaleSettings.SYNC_SYNC) R.string.neuralscale_sync_sync else R.string.neuralscale_sync_async
 
@@ -86,13 +95,13 @@ object NeuralScaleUi {
 
     /** The download line is shown: the device needs the NPU pack and the screen may download it. */
     fun downloadShown(settings: NeuralScaleSettings, allowDownload: Boolean): Boolean =
-        allowDownload && settings.enabled && NeuralScaleNpuState.support?.state == NpuState.PACK_NEEDED
+        allowDownload && settings.onOrAuto && NeuralScaleNpuState.support?.state == NpuState.PACK_NEEDED
 
     /** The focusable controls [NeuralScaleBlock] draws for [settings], in order. [useContainer]: the game has its own values. */
     fun visibleIds(settings: NeuralScaleSettings, useContainer: Boolean, allowDownload: Boolean): List<String> = buildList {
         if (useContainer) add(ID_USE_CONTAINER)
         add(ID_ENABLED)
-        if (!settings.enabled) return@buildList
+        if (!settings.onOrAuto) return@buildList
         add(ID_ENGINE)
         add(ID_USE_NPU)
         if (downloadShown(settings, allowDownload) && NeuralScaleNpuState.progress == null) add(ID_DOWNLOAD)
@@ -113,6 +122,7 @@ object NeuralScaleUi {
 
     /** One line about the running upscaler: engine, sizes, GPU / NPU ms and "GPU fallback". */
     fun statusLine(st: NeuralScaleStatus?, text: NsText): String {
+        if (st != null && !st.active && st.waiting) return text(R.string.neuralscale_status_waiting)
         if (st == null || !st.active) return text(R.string.neuralscale_status_idle)
         fun ms(v: Float) = String.format(Locale.getDefault(), "%.1f", v)
         val parts = buildList {

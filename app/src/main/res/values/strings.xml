@@ -2931,4 +2931,11 @@ trying for speed, <b>notemplates</b> if you get driver crashes.
     <string name="neuralscale_res_title">Resolution</string>
     <string name="neuralscale_res_output">Upscaled to %1$s (screen size)</string>
     <string name="neuralscale_res_modes">Game renders at, by its DLSS / FSR / XeSS mode: Quality ~%1$s · Balanced ~%2$s · Performance ~%3$s · Ultra performance ~%4$s</string>
+    <string name="neuralscale_mode_auto">Auto</string>
+    <string name="neuralscale_mode_on">On</string>
+    <string name="neuralscale_mode_off">Off</string>
+    <string name="neuralscale_next_launch">Takes effect at the next launch</string>
+    <string name="neuralscale_status_waiting">Waiting for the game: pick DLSS, XeSS or FSR in its graphics settings</string>
+    <string name="neuralscale_npu_off">NPU switched off on this device</string>
+    <string name="neuralscale_npu_off_odin">NPU switched off: run the NPU script (Odin3Portal-Tools) with Settings › Run script as Root</string>
 </resources>

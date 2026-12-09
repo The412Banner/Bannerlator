@@ -63,6 +63,8 @@ class NsOverride(val overridden: Boolean, val onUseContainer: () -> Unit)
  * settings, null for a container or the running game. [allowDownload] offers the NPU pack download (not in game).
  * [status] is a line about the running upscaler, null for none. [screenSize] ("1920x1080") adds the output size and the
  * render sizes of the games' quality modes (the settings screens; the running game shows its real sizes in [status]).
+ * [inGame]: drawn in a running game's menu; [sessionActive]: that game runs with the upscaler (else every change waits
+ * for the next launch, and the NVIDIA spoof always does).
  */
 @Composable
 fun NeuralScaleBlock(
@@ -75,6 +77,8 @@ fun NeuralScaleBlock(
     commitOnFinish: Boolean = false,
     status: String? = null,
     screenSize: String? = null,
+    inGame: Boolean = false,
+    sessionActive: Boolean = false,
 ) {
     val context = LocalContext.current
     LaunchedEffect(Unit) { NeuralScaleNpuState.ensure(context) }
@@ -86,10 +90,19 @@ fun NeuralScaleBlock(
         else kit.Line(text(R.string.neuralscale_same_as_container))
         kit.Gap()
     }
-    kit.Toggle(NeuralScaleUi.ID_ENABLED, text(R.string.neuralscale_enabled), settings.enabled, true, null) {
-        onChange(current.copy(enabled = it))
+    val nextLaunch = text(R.string.neuralscale_next_launch)
+    kit.Choice(
+        NeuralScaleUi.ID_ENABLED, text(R.string.neuralscale_enabled),
+        NeuralScaleUi.MODES.map { it to text(NeuralScaleUi.modeLabel(it)) },
+        settings.mode, true, if (inGame && !sessionActive) nextLaunch else null,
+    ) { onChange(current.withMode(it)) }
+    if (!settings.onOrAuto) {
+        if (status != null && inGame) {
+            kit.Gap()
+            kit.Line(status)
+        }
+        return
     }
-    if (!settings.enabled) return
 
     kit.Gap()
     kit.Choice(
@@ -139,7 +152,7 @@ fun NeuralScaleBlock(
         onFinished = { if (commitOnFinish && sharp != current.sharpness) onChange(current.copy(sharpness = sharp)) },
     )
     kit.Gap()
-    kit.Toggle(NeuralScaleUi.ID_GPU_SPOOF, text(R.string.neuralscale_gpu_spoof), settings.gpuSpoof, true, null) {
+    kit.Toggle(NeuralScaleUi.ID_GPU_SPOOF, text(R.string.neuralscale_gpu_spoof), settings.gpuSpoof, true, if (inGame) nextLaunch else null) {
         onChange(current.copy(gpuSpoof = it))
     }
     val sizes = NeuralScaleUi.resolutionLines(screenSize, text)
@@ -269,7 +282,9 @@ fun NeuralScaleLivePanel(
             delay(1000)
         }
     }
-    if (!active && !settings.enabled) return
+    // Shown while the game runs with the upscaler, or when it is switched on for this game, or the game has DLSS / XeSS /
+    // FSR files (changes then apply at the next launch).
+    if (!active && !settings.enabled && !com.winlator.star.core.neuralscale.NeuralScaleLive.gameHasUpscaler()) return
     frame {
         NeuralScaleBlock(
             settings = settings,
@@ -285,6 +300,8 @@ fun NeuralScaleLivePanel(
             allowDownload = false,
             commitOnFinish = true,
             status = status,
+            inGame = true,
+            sessionActive = active,
         )
     }
 }

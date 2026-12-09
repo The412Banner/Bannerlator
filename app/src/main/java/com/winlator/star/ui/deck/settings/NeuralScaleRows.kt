@@ -52,7 +52,15 @@ internal object NeuralScaleRows {
     private fun vm(get: (NeuralScaleSettings) -> String, set: (NeuralScaleSettings, String) -> NeuralScaleSettings) =
         VmBinding(get = { _, vm -> get(vm.neuralScale) }, set = { _, vm, v -> vm.neuralScale = set(vm.neuralScale, v) })
 
-    private fun on(values: (String) -> String) = values(ID_ENABLED) == "1"
+    /** On or Auto: the engine rows apply. */
+    private fun on(values: (String) -> String) = values(ID_ENABLED) != NeuralScaleSettings.MODE_OFF
+
+    /** A stored upscaler value as the row's: "1", "0" or "auto". */
+    private fun mode(v: String): String = when (v) {
+        "1", "true" -> NeuralScaleSettings.MODE_ON
+        "0", "false" -> NeuralScaleSettings.MODE_OFF
+        else -> NeuralScaleSettings.MODE_AUTO
+    }
 
     /** Why the NPU rows are greyed out for the engine shown, or null when they can be used. Starts the NPU check once. */
     private fun npuReason(env: SettingsEnv, values: (String) -> String): String? {
@@ -66,9 +74,9 @@ internal object NeuralScaleRows {
             SettingDef(
                 id = ID_ENABLED, category = "graphics", group = group, level = SIMPLE,
                 label = t(R.string.neuralscale_enabled), tech = NeuralScaleKeys.ENABLED,
-                control = { _, _ -> Control.Toggle },
-                vm = vm({ onOff(it.enabled) }, { s, v -> s.copy(enabled = v == "1") }),
-                game = key10(NeuralScaleKeys.ENABLED),
+                control = { _, _ -> Control.Segmented(NeuralScaleUi.MODES.map { Opt(it, t(NeuralScaleUi.modeLabel(it))) }) },
+                vm = vm({ it.mode }, { s, v -> s.withMode(mode(v)) }),
+                game = key(NeuralScaleKeys.ENABLED) { mode(it) },
             ),
             SettingDef(
                 id = ID_ENGINE, category = "graphics", group = group, level = SIMPLE,
@@ -153,7 +161,7 @@ internal class DeckNeuralScaleSection(
         NeuralScaleRows.IDS.mapNotNull { access.def(it) }.filter { source.origin(it) == Origin.SET_HERE }
 
     private fun items(): List<PageExtra> {
-        val on = access.value(NeuralScaleRows.ID_ENABLED) == "1"
+        val on = access.value(NeuralScaleRows.ID_ENABLED) != NeuralScaleSettings.MODE_OFF
         val lines = mutableListOf<@Composable () -> Unit>()
         val keys = mutableListOf<String>()
         val sizes = if (on) NeuralScaleUi.resolutionLines(access.value("display.resolution"), t) else emptyList()

@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">分辨率</string>
     <string name="neuralscale_res_output">放大到 %1$s（屏幕尺寸）</string>
     <string name="neuralscale_res_modes">游戏按其 DLSS / FSR / XeSS 模式渲染：质量 ~%1$s · 平衡 ~%2$s · 性能 ~%3$s · 超级性能 ~%4$s</string>
+    <string name="neuralscale_mode_auto">自动</string>
+    <string name="neuralscale_mode_on">开</string>
+    <string name="neuralscale_mode_off">关</string>
+    <string name="neuralscale_next_launch">下次启动时生效</string>
+    <string name="neuralscale_status_waiting">等待游戏：请在游戏的图形设置中选择 DLSS、XeSS 或 FSR</string>
+    <string name="neuralscale_npu_off">此设备的 NPU 已关闭</string>
+    <string name="neuralscale_npu_off_odin">NPU 已关闭：请通过 设置 › Run script as Root 运行 NPU 脚本（Odin3Portal-Tools）</string>
 </resources>

@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">ความละเอียด</string>
     <string name="neuralscale_res_output">อัปสเกลเป็น %1$s (ขนาดหน้าจอ)</string>
     <string name="neuralscale_res_modes">เกมเรนเดอร์ตามโหมด DLSS / FSR / XeSS ของเกม: คุณภาพ ~%1$s · สมดุล ~%2$s · ประสิทธิภาพ ~%3$s · ประสิทธิภาพสูงสุด ~%4$s</string>
+    <string name="neuralscale_mode_auto">อัตโนมัติ</string>
+    <string name="neuralscale_mode_on">เปิด</string>
+    <string name="neuralscale_mode_off">ปิด</string>
+    <string name="neuralscale_next_launch">มีผลเมื่อเปิดครั้งถัดไป</string>
+    <string name="neuralscale_status_waiting">กำลังรอเกม: เลือก DLSS, XeSS หรือ FSR ในการตั้งค่ากราฟิกของเกม</string>
+    <string name="neuralscale_npu_off">NPU ปิดอยู่บนอุปกรณ์นี้</string>
+    <string name="neuralscale_npu_off_odin">NPU ปิดอยู่: เรียกใช้สคริปต์ NPU (Odin3Portal-Tools) ผ่าน การตั้งค่า › Run script as Root</string>
 </resources>

@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Felbontás</string>
     <string name="neuralscale_res_output">Felskálázva erre: %1$s (képernyőméret)</string>
     <string name="neuralscale_res_modes">A játék a DLSS / FSR / XeSS módja szerint renderel: Minőség ~%1$s · Kiegyensúlyozott ~%2$s · Teljesítmény ~%3$s · Ultra teljesítmény ~%4$s</string>
+    <string name="neuralscale_mode_auto">Automatikus</string>
+    <string name="neuralscale_mode_on">Be</string>
+    <string name="neuralscale_mode_off">Ki</string>
+    <string name="neuralscale_next_launch">A következő indításkor lép életbe</string>
+    <string name="neuralscale_status_waiting">Várakozás a játékra: válaszd a DLSS, XeSS vagy FSR lehetőséget a grafikai beállításaiban</string>
+    <string name="neuralscale_npu_off">Az NPU ki van kapcsolva ezen az eszközön</string>
+    <string name="neuralscale_npu_off_odin">Az NPU ki van kapcsolva: futtasd az NPU-szkriptet (Odin3Portal-Tools) a Beállítások › Run script as Root menüben</string>
 </resources>

@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Rozlišení</string>
     <string name="neuralscale_res_output">Zvětšeno na %1$s (velikost obrazovky)</string>
     <string name="neuralscale_res_modes">Hra vykresluje podle svého režimu DLSS / FSR / XeSS: Kvalita ~%1$s · Vyvážený ~%2$s · Výkon ~%3$s · Ultra výkon ~%4$s</string>
+    <string name="neuralscale_mode_auto">Automaticky</string>
+    <string name="neuralscale_mode_on">Zapnuto</string>
+    <string name="neuralscale_mode_off">Vypnuto</string>
+    <string name="neuralscale_next_launch">Projeví se při příštím spuštění</string>
+    <string name="neuralscale_status_waiting">Čeká se na hru: v jejím nastavení grafiky zvolte DLSS, XeSS nebo FSR</string>
+    <string name="neuralscale_npu_off">NPU je na tomto zařízení vypnutá</string>
+    <string name="neuralscale_npu_off_odin">NPU je vypnutá: spusťte skript NPU (Odin3Portal-Tools) přes Nastavení › Run script as Root</string>
 </resources>

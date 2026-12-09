@@ -53,4 +53,11 @@
     <string name="neuralscale_res_title">Resolutie</string>
     <string name="neuralscale_res_output">Opgeschaald naar %1$s (schermgrootte)</string>
     <string name="neuralscale_res_modes">Het spel rendert volgens zijn DLSS / FSR / XeSS-modus: Kwaliteit ~%1$s · Gebalanceerd ~%2$s · Prestaties ~%3$s · Ultraprestaties ~%4$s</string>
+    <string name="neuralscale_mode_auto">Auto</string>
+    <string name="neuralscale_mode_on">Aan</string>
+    <string name="neuralscale_mode_off">Uit</string>
+    <string name="neuralscale_next_launch">Wordt actief bij de volgende start</string>
+    <string name="neuralscale_status_waiting">Wachten op de game: kies DLSS, XeSS of FSR in de grafische instellingen</string>
+    <string name="neuralscale_npu_off">NPU staat uit op dit apparaat</string>
+    <string name="neuralscale_npu_off_odin">NPU staat uit: voer het NPU-script (Odin3Portal-Tools) uit via Instellingen › Run script as Root</string>
 </resources>

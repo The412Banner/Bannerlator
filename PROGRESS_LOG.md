@@ -5,7 +5,9 @@
 - User test: shortcut env WINEDLLOVERRIDES=d3dgear64=d -> game runs. User: "build a fix to automatically add that for users running the game, new branch, build it, install when done, merge to main".
 - 9e442134: core/D3DGearHook.java (find d3dgear64.dll beside the EXE, case-insensitive; overrides() appends d3dgear64=d, user's own entry kept via GameXInputDlls.named) + XServerDisplayActivity.applyD3DGearHookEnv after applyBannerinDInputEnv (session log line "d3dgear") + D3DGearHookTest.kt.
 - Checked: real D3DGearHook + GameXInputDlls compiled with javac --release 17 (FIT JDK) + 15 checks incl. the real launch order string = all pass. No CI workflow runs unit tests; the APK build will compile XServerDisplayActivity.
-- Next: CI build-artifacts, install on the Odin (user yes), remove the manual variable, game launch check, merge.
+- CI build-artifacts 48222858658 (d6b456ac) GREEN x4; pubg APK staged on the Odin (classes5.dex has D3DGearHook). NOT installed: user 22:5x EST "this fix needs to be specific for the crew 2 not just any game with that file".
+- Follow-up commit: D3DGearHook.appliesTo(exe) = TheCrew2.exe / TheCrew2_BE.exe only (any case, args after .exe ignored, via shortcutExeBasename); the DLL scan is gone. FIT javac check 21/21 pass. Old staged APK deleted.
+- Next: CI build, install on the Odin (user yes), remove the manual variable, game launch check, merge.
 
 ## 2026-12-07 — Wayland: System (Qualcomm) graphics driver (MERGED into main, CI green, DEVICE-PROVEN on the Red Magic, not released)
 - Why: user (Red Magic 12 Pro): "what if I want system driver when I select it?" / "why can't we make system drivers work?". With System in Wayland mode the screen stayed black: the compositor forced VK_EXT_image_drm_format_modifier at vkCreateDevice and Qualcomm's driver lacks only that one (12-03 log: "driver MISSING ... vkCreateDevice failed"); the adapter refused System on Adreno, and its legacy swapchains (DRM_FORMAT_MOD_INVALID dma-bufs) could not be read anyway.

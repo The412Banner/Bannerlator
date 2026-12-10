@@ -8114,6 +8114,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
         // Release the no-root Samsung Galaxy performance boost on game exit (no-op off Samsung).
         com.winlator.star.perf.galaxy.GalaxyPerfManager.stop();
+        com.winlator.star.perf.GameThreadHints.stop();
         // Clear the cross-vendor "game is running" signal.
         com.winlator.star.perf.GameModeSignal.exitGameplay(this);
         unregisterGyroSensor();
@@ -13267,6 +13268,14 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // Cross-vendor "a game is running" signal -> lets each OEM's own game-mode booster engage
         // (OnePlus/OPPO/Red Magic/Xiaomi/Pixel/...). No-op below Android 13. No jar, no root.
         com.winlator.star.perf.GameModeSignal.enterGameplay(this);
+
+        // Game thread hints (from DroidDeck): an ADPF hint session on the game's busiest threads so the
+        // phone keeps their CPU clocks up. Snapdragon 8 Elite only; global switch in Performance settings.
+        Log.i("XServerDisplayActivity", com.winlator.star.perf.GameThreadHints.start(this,
+            new com.winlator.star.perf.GameThreadHints.Pace() {
+                @Override public float fps() { return sessionFpsOn ? sessionFps.getCurrentFPS() : 0f; }
+                @Override public int refreshHz() { return XServerDrawerState.INSTANCE.getCurrentRefreshRate().getValue(); }
+            }));
 
         // Standalone FPS limiter (guest-side, via the X11 Present extension): apply the resolved
         // per-game/container value up front, independent of the frame-gen engine. The in-game toggle

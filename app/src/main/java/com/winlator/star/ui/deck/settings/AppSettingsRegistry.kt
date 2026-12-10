@@ -322,6 +322,8 @@ internal object AppSettingsRegistry {
             { PerformanceSettings.perfPriorityBoost.value }, { PerformanceSettings.setPerfPriorityBoost(it) }),
         perf("app.performance.bigCores", T("Prefer big CPU cores"), null,
             { PerformanceSettings.preferBigCores.value }, { PerformanceSettings.setPreferBigCores(it) }),
+        perf("app.performance.threadHints", T("Game thread hints"), T("Asks Android to keep the game's busiest threads fast. Snapdragon 8 Elite only."),
+            { PerformanceSettings.gameThreadHints.value }, { PerformanceSettings.setGameThreadHints(it) }),
         app(
             "app.performance.box64Preset", "app.performance", T("Translator presets"), T("Default Box64 preset"), ADVANCED,
             hint = T("Used by new containers."), tech = "box64_preset",

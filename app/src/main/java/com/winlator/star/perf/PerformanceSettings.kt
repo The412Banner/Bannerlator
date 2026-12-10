@@ -27,6 +27,8 @@ object PerformanceSettings {
     private const val KEY_SUSTAINED = "global_sustainedPerfMode"
     private const val KEY_PRIORITY = "global_perfPriorityBoost"
     private const val KEY_BIG_CORES = "global_preferBigCores"
+    // Game thread hints (GameThreadHints): device-wide, default ON. Not one of the per-game keys.
+    private const val KEY_THREAD_HINTS = "global_gameThreadHints"
     // In-game Performance dialog translucency (see PerformanceDashboardDialog). Device-wide, not
     // per-game: it's a display preference, not a perf setting. Clamped to a readable floor.
     private const val KEY_DIALOG_OPACITY = "perf_dialog_opacity"
@@ -66,6 +68,9 @@ object PerformanceSettings {
     private val _preferBigCores = MutableStateFlow(false)
     val preferBigCores: StateFlow<Boolean> = _preferBigCores.asStateFlow()
 
+    private val _gameThreadHints = MutableStateFlow(true)
+    val gameThreadHints: StateFlow<Boolean> = _gameThreadHints.asStateFlow()
+
     private val _dialogOpacity = MutableStateFlow(1f)
     val dialogOpacity: StateFlow<Float> = _dialogOpacity.asStateFlow()
     fun setDialogOpacity(v: Float) {
@@ -93,6 +98,7 @@ object PerformanceSettings {
         _sustainedPerfMode.value = prefs.getBoolean(KEY_SUSTAINED, false)
         _perfPriorityBoost.value = prefs.getBoolean(KEY_PRIORITY, false)
         _preferBigCores.value = prefs.getBoolean(KEY_BIG_CORES, false)
+        _gameThreadHints.value = prefs.getBoolean(KEY_THREAD_HINTS, true)
         _dialogOpacity.value = prefs.getFloat(KEY_DIALOG_OPACITY, 1f).coerceIn(OPACITY_MIN, 1f)
         for (key in PerfRootApplier.ROOT_KEYS) {
             rootDefaults[key] = MutableStateFlow(prefs.getBoolean("global_$key", false))
@@ -102,6 +108,7 @@ object PerformanceSettings {
     fun setSustainedPerfMode(v: Boolean) = put(KEY_SUSTAINED, v, _sustainedPerfMode)
     fun setPerfPriorityBoost(v: Boolean) = put(KEY_PRIORITY, v, _perfPriorityBoost)
     fun setPreferBigCores(v: Boolean) = put(KEY_BIG_CORES, v, _preferBigCores)
+    fun setGameThreadHints(v: Boolean) = put(KEY_THREAD_HINTS, v, _gameThreadHints)
 
     /** Stable global-default flow for a root toggle key (see PerfRootApplier.ROOT_KEYS). */
     fun rootDefaultFlow(key: String): StateFlow<Boolean> = flowFor(key)

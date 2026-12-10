@@ -61,6 +61,7 @@ fun PerformanceSettingsScreen(onClose: () -> Unit) {
     val sustained by PerformanceSettings.sustainedPerfMode.collectAsState()
     val priority by PerformanceSettings.perfPriorityBoost.collectAsState()
     val bigCores by PerformanceSettings.preferBigCores.collectAsState()
+    val threadHints by PerformanceSettings.gameThreadHints.collectAsState()
     val rootState by PerformanceSettings.rootState.collectAsState()
     val harnessProven by PerformanceSettings.harnessProven.collectAsState()
     // "Auto deep-clean on launch" (Tier 2) global default — persisted via the same root-default store.
@@ -108,6 +109,8 @@ fun PerformanceSettingsScreen(onClose: () -> Unit) {
                     onInfo = { info = "Thread Priority Boost" to PerfCopy.PRIORITY }) { PerformanceSettings.setPerfPriorityBoost(it) }
                 PerfToggle("Prefer Big Cores", bigCores,
                     onInfo = { info = "Prefer Big Cores" to PerfCopy.BIG_CORES }) { PerformanceSettings.setPreferBigCores(it) }
+                PerfToggle("Game Thread Hints", threadHints,
+                    onInfo = { info = "Game Thread Hints" to PerfCopy.THREAD_HINTS }) { PerformanceSettings.setGameThreadHints(it) }
                 // GPU pin lives here (not in the root card) because it now has a non-root path on
                 // Adreno. It still upgrades itself to the stronger sysfs pin when root is granted.
                 RootToggle(PerfRootApplier.KEY_GPU_CLOCK_LOCK, "Lock GPU to max clock", granted, harnessProven,
@@ -311,6 +314,10 @@ internal object PerfCopy {
     const val SUSTAINED = "Keeps clock speeds steady instead of spiking and dropping, so long sessions stay smoother. Safe, no root."
     const val PRIORITY = "Gives the game's rendering higher priority than other apps for more CPU time. Safe, no root."
     const val BIG_CORES = "Pins the game to your fastest CPU cores instead of the efficiency cores. Safe, no root."
+    const val THREAD_HINTS =
+        "Asks Android to keep the game's busiest threads fast, so the phone does not lower the CPU clocks " +
+        "under them. Rests while the game holds the screen's frame rate, in power saving and when very hot. " +
+        "Snapdragon 8 Elite only. Safe, no root. From DroidDeck."
     const val CPU_GOV = "Forces the CPU to run fast instead of ramping on demand. Faster, more heat and battery. (Root)"
     const val CPU_FREQ = "Pins the CPU at max clock so it never slows down. Top performance, highest heat/battery. (Root)"
     const val CORES_ONLINE = "Stops cores being put to sleep, keeping every core available. (Root)"
@@ -352,6 +359,7 @@ internal fun explainAllBody(): String = buildString {
     append("• Sustained Performance Mode\n${PerfCopy.SUSTAINED}\n\n")
     append("• Thread Priority Boost\n${PerfCopy.PRIORITY}\n\n")
     append("• Prefer Big Cores\n${PerfCopy.BIG_CORES}\n\n")
+    append("• Game Thread Hints\n${PerfCopy.THREAD_HINTS}\n\n")
     append("• Lock GPU to max clock\n${PerfCopy.GPU_CLOCK}\n\n")
     append("\nRequires root\n\n")
     append("• CPU governor → performance\n${PerfCopy.CPU_GOV}\n\n")

@@ -2,6 +2,7 @@ package com.winlator.star.ui.simple
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -336,10 +337,14 @@ internal fun LabGamePage(path: String, onNavigate: (String) -> Unit, onBack: () 
                         }
                     }
                 }
-                // This game's caches: the shader cache, FEX's code cache and their size (A: the next value, X: every value).
-                cacheQuick.chunked(cols).forEach { row ->
+                // This game's caches: the shader cache, FEX's code cache and their size (A: the next value, X: every value),
+                // then Prepare shaders (Wine games).
+                val cacheItems: List<@Composable (Modifier) -> Unit> =
+                    cacheQuick.map { (def, label) -> { m: Modifier -> QuickTile(def, label, m) } } +
+                        (if (wine) listOf<@Composable (Modifier) -> Unit>({ m -> PrepareShadersTile(shortcut, resumeTick, locked, m) }) else emptyList())
+                cacheItems.chunked(cols).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { (def, label) -> QuickTile(def, label, Modifier.weight(1f).height(tileH)) }
+                        row.forEach { it(Modifier.weight(1f).height(tileH)) }
                         repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
@@ -463,4 +468,80 @@ private fun renamedFrom(path: String, exe: String?, list: List<Shortcut>, known:
     val dir = File(path).parent ?: return null
     val found = list.filter { it.file.path != path && it.file.path !in known && it.file.parent == dir && it.path == exe }
     return found.singleOrNull() ?: found.firstOrNull { it.file.path == LabArt.selected?.file?.path }
+}
+
+/**
+ * The game page's Prepare shaders tile (core.PrepareShaders): compiles the pipelines recorded while the game played,
+ * with the driver of that launch, so its shader cache is warm before it starts. A starts it (and cancels it while it
+ * runs); after a driver change it is marked to run at the next start, where the launch has that driver's setup.
+ */
+@Composable
+private fun PrepareShadersTile(shortcut: Shortcut, tick: Int, locked: Boolean, m: Modifier) {
+    val context = LocalContext.current
+    val jobs by com.winlator.star.core.PrepareShaders.jobs.collectAsState()
+    val job = jobs[shortcut.file.path]
+    val running = job != null && !job.finished
+    val state = remember(shortcut.file.path, tick, job?.finished, job?.error) {
+        com.winlator.star.core.PrepareShaders.state(context, shortcut)
+    }
+    var marked by remember(shortcut.file.path, tick) { mutableStateOf(com.winlator.star.core.PrepareShaders.markedForNextStart(shortcut)) }
+    val accent = MaterialTheme.colorScheme.primary
+    val p = job?.progress
+    val pct = if (p != null && p.total > 0) (p.done * 100 / p.total) else 0
+    fun act() {
+        if (locked) return
+        when {
+            running -> com.winlator.star.core.PrepareShaders.cancel()
+            state is com.winlator.star.core.PrepareShaders.State.Recorded -> com.winlator.star.core.PrepareShaders.start(context, shortcut)
+            state is com.winlator.star.core.PrepareShaders.State.DriverChanged -> {
+                marked = !marked
+                com.winlator.star.core.PrepareShaders.markForNextStart(shortcut, marked)
+            }
+            else -> {}
+        }
+    }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = m.labPanel().labTile(onClick = { act() }).then(if (locked) Modifier.alpha(0.45f) else Modifier).padding(12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LabTileLabel(if (running) L("Preparing shaders · %1\$s%%", pct) else L("Prepare shaders"))
+            Spacer(Modifier.weight(1f))
+            if (running && p != null && p.done > 0 && p.total > 0) {
+                val elapsed = System.currentTimeMillis() - p.startedAt
+                val left = elapsed * (p.total - p.done) / p.done / 1000
+                Text(if (left >= 60) L("%1\$s min left", (left + 59) / 60) else L("%1\$s s left", left), color = SimpleMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val (text, dim) = when {
+                running -> (if (p != null && p.total > 0) "${"%,d".format(p.done)} / ${"%,d".format(p.total)}" else L("Starting…")) to false
+                job?.error != null && job.finished -> job.error to true
+                state is com.winlator.star.core.PrepareShaders.State.Recorded && state.preparedAt > 0 ->
+                    L("Ready ✓ · %1\$s s", state.preparedSeconds) to false
+                state is com.winlator.star.core.PrepareShaders.State.Recorded -> L("Recorded") to false
+                state is com.winlator.star.core.PrepareShaders.State.DriverChanged -> (if (marked) L("At next start ✓") else L("Driver changed")) to false
+                state is com.winlator.star.core.PrepareShaders.State.NotRecorded -> L("Play once first") to true
+                else -> L("Shader cache off") to true
+            }
+            Text(text, color = if (dim) SimpleMuted else SimpleStrong, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            val label = when {
+                running -> L("Cancel")
+                state is com.winlator.star.core.PrepareShaders.State.Recorded && state.preparedAt > 0 -> L("Again")
+                state is com.winlator.star.core.PrepareShaders.State.Recorded -> L("Prepare")
+                state is com.winlator.star.core.PrepareShaders.State.DriverChanged -> if (marked) L("Undo") else L("Prepare")
+                else -> null
+            }
+            if (label != null) {
+                val primary = !running && !(state is com.winlator.star.core.PrepareShaders.State.Recorded && state.preparedAt > 0) && !marked
+                LabButton(label, primary = primary, icon = if (primary) Icons.Filled.PlayArrow else null) { act() }
+            }
+        }
+        if (running) {
+            Box(Modifier.fillMaxWidth().height(4.dp).background(SimpleCard, SimpleShape)) {
+                Box(Modifier.fillMaxWidth(pct / 100f).height(4.dp).background(accent, SimpleShape))
+            }
+        }
+    }
 }

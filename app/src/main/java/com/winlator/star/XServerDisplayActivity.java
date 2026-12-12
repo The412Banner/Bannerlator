@@ -9997,7 +9997,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     }
 
     /** A folder name for this game's caches that stays the same across launches: its name and its program's path hash. */
-    private static String gameCacheKey(com.winlator.star.container.Shortcut s) {
+    public static String gameCacheKey(com.winlator.star.container.Shortcut s) {
         String name = safeCacheName(s.name);
         if (name.length() > 40) name = name.substring(0, 40);
         String path = s.path != null ? s.path : s.file.getPath();
@@ -10029,6 +10029,17 @@ public class XServerDisplayActivity extends AppCompatActivity {
         sb.append("#driver=").append(gameCacheDriverIdentity(shortcut, container)).append('\n');
         if (!FileUtils.writeString(new File(dir, "launch-env.txt"), sb.toString()))
             Log.w("XServerDisplayActivity", "caches: could not save the Prepare shaders env");
+        // Marked on the game page after a driver change: compile the recorded pipelines now, with this launch's driver
+        // setup, before the game starts (launch worker thread, right before startEnvironmentComponents).
+        if (com.winlator.star.core.PrepareShaders.INSTANCE.markedForNextStart(shortcut)) {
+            com.winlator.star.core.PrepareShaders.INSTANCE.markForNextStart(shortcut, false);
+            preloaderDialog.step(4, "Preparing shaders…");
+            String err = com.winlator.star.core.PrepareShaders.INSTANCE.run(this, shortcut, p -> {
+                if (p.getTotal() > 0) preloaderDialog.step(4, "Preparing shaders… " + (p.getDone() * 100 / p.getTotal()) + "%");
+                return kotlin.Unit.INSTANCE;
+            });
+            Log.i("XServerDisplayActivity", "caches: prepare at start " + (err == null ? "done" : "stopped: " + err));
+        }
     }
 
     /** The game's driver pick as the game page compares it ("Driver changed"): graphics driver + Wayland game driver. */

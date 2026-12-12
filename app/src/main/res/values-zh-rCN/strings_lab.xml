@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL：快速</string>
     <string name="lab_04e55ba9">选择图片：%1$s</string>
     <string name="lab_04e68e47">已关闭，但这些帧无法在此进行色调映射：它们保持 HDR。</string>
+    <string name="lab_04e80ce4">有创建快捷方式的界面</string>
     <string name="lab_04fc2b5b">图片</string>
     <string name="lab_052396d7">DirectAudio 为实验性功能</string>
     <string name="lab_0526e39f">L1 / R1 切换页面，X 在快捷菜单和游戏菜单之间切换，B 关闭。</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">图像上的面板</string>
     <string name="lab_3760451e">以大屏幕模式启动</string>
     <string name="lab_37704085">未安装 Box64EC。使用“获取更多”下载一个。</string>
+    <string name="lab_3775a36f">创建快捷方式…</string>
     <string name="lab_3776c976">原生渲染</string>
     <string name="lab_377702f6">触摸</string>
     <string name="lab_3792e798">此次更新会更改的内容：只会将容器内 Wine 自身的文件刷新到新版本。DXVK、FEX/Box64 和游戏安装的任何内容都保持不变；Wine 会在下次启动时完成自己的前缀更新。</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">过扫描 / 安全区域</string>
     <string name="lab_40228d33">仅当游戏通过无界面 Steam 启动时</string>
     <string name="lab_402660bb">手指滑到控件上即可按下——无需抬起手指即可连按按键和滚动方向键。</string>
+    <string name="lab_4034e1d1">打开应用自己的快捷方式界面</string>
     <string name="lab_403b0762">手柄输入</string>
     <string name="lab_403ef6d9">↺ 将所有游戏覆盖设置重置为全局</string>
     <string name="lab_404d7b9e">完整</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">容器名称</string>
     <string name="lab_6058f9ec">帧生成（AI）</string>
     <string name="lab_60593979">鼠标跳转覆盖</string>
+    <string name="lab_60686af8">快捷方式</string>
     <string name="lab_60956808">正在加载配置…</string>
     <string name="lab_60a2b36e">让 DirectX 游戏识别到另一张显卡。“设备”会保留真实显卡。</string>
     <string name="lab_60ab0718">震动强度</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">通过 Goldberg 启动时与 Steam 云同步</string>
     <string name="lab_915c9049">重置</string>
     <string name="lab_9189dfa0">在 SD 卡上</string>
+    <string name="lab_91cb7b09">应用为主屏幕上的单个游戏创建的快捷方式，Android 无法列出。</string>
     <string name="lab_91d1835c">配置文件：%1$s</string>
     <string name="lab_91d46515">退出时自动上传到 GOG 云</string>
     <string name="lab_91e64d33">保持频率稳定，避免 SoC 骤升后降频。无需 root。</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">封装层加载的 Turnip 或 Adreno 驱动。可在“内容 › GPU 驱动”中导入更多。</string>
     <string name="lab_d75853d2">当前：</string>
     <string name="lab_d77fdf4c">搜索此文件夹</string>
+    <string name="lab_d78e5dca">快捷方式</string>
     <string name="lab_d7c10300">最近的崩溃 / 退出原因</string>
     <string name="lab_d7de2b01">仅在听到爆音时自动增大</string>
     <string name="lab_d7de8377">填充 → 原生</string>

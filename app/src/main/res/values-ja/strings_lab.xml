@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: 高速</string>
     <string name="lab_04e55ba9">画像を選択: %1$s</string>
     <string name="lab_04e68e47">オフですが、これらのフレームはここではトーンマッピングできないため HDR のままです。</string>
+    <string name="lab_04e80ce4">ショートカット作成画面があります</string>
     <string name="lab_04fc2b5b">画像</string>
     <string name="lab_052396d7">DirectAudio は実験的機能です</string>
     <string name="lab_0526e39f">L1 / R1 でページ切り替え、X でクイックメニューとゲームメニューを切り替え、B で閉じます。</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">アート上のパネル</string>
     <string name="lab_3760451e">Big Picture で起動</string>
     <string name="lab_37704085">Box64EC がインストールされていません。「さらに入手」からダウンロードしてください。</string>
+    <string name="lab_3775a36f">ショートカットを作成…</string>
     <string name="lab_3776c976">ネイティブレンダリング</string>
     <string name="lab_377702f6">タッチ</string>
     <string name="lab_3792e798">この更新で変わるもの: コンテナ内の Wine 自身のファイルだけが新しいバージョンに更新されます。DXVK、FEX/Box64、ゲームがインストールしたものはそのままです。Wine は次回の起動時に自身のプレフィックス更新を完了します。</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">オーバースキャン / セーフエリア</string>
     <string name="lab_40228d33">ゲームがヘッドレスSteam 経由で起動するときのみ</string>
     <string name="lab_402660bb">指を操作部の上に滑らせると押せます — 指を離さずにボタンを続けて押したり、十字キーを転がすように操作できます。</string>
+    <string name="lab_4034e1d1">アプリ独自のショートカット画面を開きます</string>
     <string name="lab_403b0762">コントローラー入力</string>
     <string name="lab_403ef6d9">↺ すべてのゲームの上書きをグローバルにリセット</string>
     <string name="lab_404d7b9e">フル</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">コンテナ名</string>
     <string name="lab_6058f9ec">フレーム生成（AI）</string>
     <string name="lab_60593979">マウスワープの上書き</string>
+    <string name="lab_60686af8">ショートカット</string>
     <string name="lab_60956808">設定を読み込み中…</string>
     <string name="lab_60a2b36e">DirectX のゲームに別のグラフィックカードとして見せます。「デバイス」では実際のものを使います。</string>
     <string name="lab_60ab0718">振動の強度</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Goldberg での起動時に Steam クラウドと同期</string>
     <string name="lab_915c9049">リセット</string>
     <string name="lab_9189dfa0">SD カード上</string>
+    <string name="lab_91cb7b09">アプリがホーム画面に単一のゲーム用に作るショートカットは、Android では一覧表示できません。</string>
     <string name="lab_91d1835c">プロファイル：%1$s</string>
     <string name="lab_91d46515">終了時に GOG クラウドへ自動アップロード</string>
     <string name="lab_91e64d33">クロックを安定させ、SoC の急上昇とスロットリングを防ぎます。root 不要。</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">ラッパーが読み込む Turnip または Adreno ドライバー。追加のインポートは コンテンツ › GPUドライバー で行います。</string>
     <string name="lab_d75853d2">現在: </string>
     <string name="lab_d77fdf4c">このフォルダーを検索</string>
+    <string name="lab_d78e5dca">ショートカット</string>
     <string name="lab_d7c10300">直近のクラッシュ / 終了理由</string>
     <string name="lab_d7de2b01">ノイズが聞こえた場合のみ自動で拡大</string>
     <string name="lab_d7de8377">フィル → ネイティブ</string>

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Nopea</string>
     <string name="lab_04e55ba9">Valitse kuva: %1$s</string>
     <string name="lab_04e68e47">Pois, mutta näitä kuvia ei voi sävykartoittaa tässä: ne pysyvät HDR-kuvina.</string>
+    <string name="lab_04e80ce4">sillä on pikakuvakkeen luontinäyttö</string>
     <string name="lab_04fc2b5b">Kuva</string>
     <string name="lab_052396d7">DirectAudio on kokeellinen</string>
     <string name="lab_0526e39f">L1 / R1 vaihtaa sivua, X vaihtaa pikavalikon ja pelivalikon välillä, B sulkee.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Paneelit kuvan päällä</string>
     <string name="lab_3760451e">Käynnistä Big Picture -tilassa</string>
     <string name="lab_37704085">Box64EC:tä ei ole asennettu. Lataa se kohdasta Hae lisää.</string>
+    <string name="lab_3775a36f">Luo pikakuvake…</string>
     <string name="lab_3776c976">Natiivi renderöinti</string>
     <string name="lab_377702f6">Kosketus</string>
     <string name="lab_3792e798">Mitä päivitys muuttaa: vain kontin sisällä olevat Winen omat tiedostot päivitetään uuteen versioon. DXVK, FEX/Box64 ja kaikki pelin asentama jätetään ennalleen; Wine viimeistelee oman prefiksipäivityksensä seuraavassa käynnistyksessä.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Ylipyyhkäisy / turva-alue</string>
     <string name="lab_40228d33">Vain, kun peli käynnistetään Steam ilman käyttöliittymää -tilassa</string>
     <string name="lab_402660bb">Liu\'uta sormi ohjaimen päälle painaaksesi sitä — ketjuta painikkeita ja pyöritä ristiohjainta nostamatta sormea.</string>
+    <string name="lab_4034e1d1">Avaa sovelluksen oman pikakuvakenäytön</string>
     <string name="lab_403b0762">Ohjaimen syöte</string>
     <string name="lab_403ef6d9">↺ Palauta kaikki pelikohtaiset ohitukset yleisiin</string>
     <string name="lab_404d7b9e">Täysi</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Kontin nimi</string>
     <string name="lab_6058f9ec">Ruutugenerointi (tekoäly)</string>
     <string name="lab_60593979">Hiiren warp-ohitus</string>
+    <string name="lab_60686af8">Pikakuvakkeet</string>
     <string name="lab_60956808">Ladataan asetuksia…</string>
     <string name="lab_60a2b36e">Saa DirectX-pelit näkemään toisen näytönohjaimen. Laite-valinta pitää todellisen näytönohjaimen.</string>
     <string name="lab_60ab0718">Tärinän intensiteetti</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Synkronoi Steam Cloudin kanssa Goldberg-käynnistyksissä</string>
     <string name="lab_915c9049">Palauta</string>
     <string name="lab_9189dfa0">SD-kortilla</string>
+    <string name="lab_91cb7b09">Sovellusten yksittäisille peleille aloitusnäytölle tekemiä pikakuvakkeita Android ei voi listata.</string>
     <string name="lab_91d1835c">Profiili: %1$s</string>
     <string name="lab_91d46515">Lähetä automaattisesti GOG-pilveen poistuttaessa</string>
     <string name="lab_91e64d33">Pitää kellotaajuuden vakaana, jotta SoC ei piikkaa ja rajoitu. Ei vaadi rootia.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Turnip- tai Adreno-ajuri, jonka wrapper lataa. Tuo lisää kohdassa Sisältö › GPU-ajurit.</string>
     <string name="lab_d75853d2">Nyt: </string>
     <string name="lab_d77fdf4c">Hae tästä kansiosta</string>
+    <string name="lab_d78e5dca">Pikakuvake</string>
     <string name="lab_d7c10300">Viimeisin kaatuminen / lopetuksen syyt</string>
     <string name="lab_d7de2b01">Kasvata automaattisesti vain, jos kuuluu rätinää</string>
     <string name="lab_d7de8377">Täytä → natiivi</string>

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Gyors</string>
     <string name="lab_04e55ba9">Kép kiválasztása: %1$s</string>
     <string name="lab_04e68e47">Ki, de ezek a képkockák itt nem tónusleképezhetők: HDR-ek maradnak.</string>
+    <string name="lab_04e80ce4">van parancsikon-létrehozó képernyője</string>
     <string name="lab_04fc2b5b">Kép</string>
     <string name="lab_052396d7">A DirectAudio kísérleti</string>
     <string name="lab_0526e39f">L1 / R1: lapozás, X: váltás a gyorsmenü és a játékmenü között, B: bezárás.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Panelek a grafika felett</string>
     <string name="lab_3760451e">Indítás Big Picture módban</string>
     <string name="lab_37704085">Nincs telepített Box64EC. A letöltéshez használd a Továbbiak beszerzése opciót.</string>
+    <string name="lab_3775a36f">Parancsikon létrehozása…</string>
     <string name="lab_3776c976">Natív renderelés</string>
     <string name="lab_377702f6">Érintés</string>
     <string name="lab_3792e798">Mit változtat a frissítés: csak a Wine saját fájljai frissülnek a konténeren belül az új verzióra. A DXVK, a FEX/Box64 és bármi, amit egy játék telepített, változatlan marad; a Wine a következő indításkor befejezi a saját prefixfrissítését.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Túlpásztázás / biztonságos terület</string>
     <string name="lab_40228d33">Csak ha egy játék Felület nélküli Steamen keresztül indul</string>
     <string name="lab_402660bb">Csúsztasd az ujjad egy vezérlőre a megnyomásához — láncolj gombokat, és görgesd a D-padet felemelés nélkül.</string>
+    <string name="lab_4034e1d1">Megnyitja az alkalmazás saját parancsikon-képernyőjét</string>
     <string name="lab_403b0762">Kontroller-bemenet</string>
     <string name="lab_403ef6d9">↺ Minden játékfelülbírálás visszaállítása globálisra</string>
     <string name="lab_404d7b9e">Teljes</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Konténer neve</string>
     <string name="lab_6058f9ec">Képkocka-generálás (AI)</string>
     <string name="lab_60593979">Mouse Warp felülbírálása</string>
+    <string name="lab_60686af8">Parancsikonok</string>
     <string name="lab_60956808">Konfigurációk betöltése…</string>
     <string name="lab_60a2b36e">A DirectX-játékok egy másik videokártyát látnak. Az Eszköz a valódit hagyja meg.</string>
     <string name="lab_60ab0718">Rezgés intenzitása</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Szinkronizálás a Steam Clouddal Goldberg-indításoknál</string>
     <string name="lab_915c9049">Visszaállítás</string>
     <string name="lab_9189dfa0">SD-kártyán</string>
+    <string name="lab_91cb7b09">Az alkalmazások által egyes játékokhoz a kezdőképernyőn létrehozott parancsikonokat az Android nem tudja listázni.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Automatikus feltöltés a GOG-felhőbe kilépéskor</string>
     <string name="lab_91e64d33">Stabil órajelet tart, hogy a SoC ne ugorjon meg, majd fojtódjon vissza. Nem kell hozzá root.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">A wrapper által betöltött Turnip vagy Adreno illesztőprogram. Továbbiakat a Tartalom › GPU-illesztőprogramok alatt importálhatsz.</string>
     <string name="lab_d75853d2">Jelenleg: </string>
     <string name="lab_d77fdf4c">Keresés ebben a mappában</string>
+    <string name="lab_d78e5dca">Parancsikon</string>
     <string name="lab_d7c10300">Utolsó összeomlás / kilépési okok</string>
     <string name="lab_d7de2b01">Automatikus növelés csak recsegés esetén</string>
     <string name="lab_d7de8377">Kitöltés → natív</string>

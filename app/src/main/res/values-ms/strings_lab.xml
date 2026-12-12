@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Pantas</string>
     <string name="lab_04e55ba9">Pilih imej: %1$s</string>
     <string name="lab_04e68e47">Mati, tetapi bingkai ini tidak boleh dipeta ton di sini: ia kekal HDR.</string>
+    <string name="lab_04e80ce4">mempunyai skrin cipta pintasan</string>
     <string name="lab_04fc2b5b">Imej</string>
     <string name="lab_052396d7">DirectAudio masih percubaan</string>
     <string name="lab_0526e39f">L1 / R1 tukar halaman, X menukar antara menu pantas dan menu permainan, B menutup.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Panel di atas gambar</string>
     <string name="lab_3760451e">Mula dalam Big Picture</string>
     <string name="lab_37704085">Tiada Box64EC dipasang. Gunakan Dapatkan lagi untuk memuat turun satu.</string>
+    <string name="lab_3775a36f">Cipta pintasan…</string>
     <string name="lab_3776c976">Pemaparan asli</string>
     <string name="lab_377702f6">Sentuhan</string>
     <string name="lab_3792e798">Apa yang diubah oleh kemas kini: hanya fail Wine sendiri dalam container disegar semula ke versi baharu. DXVK, FEX/Box64 dan apa-apa yang dipasang permainan tidak diusik; Wine menyelesaikan kemas kini prefixnya sendiri pada pelancaran seterusnya.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / kawasan selamat</string>
     <string name="lab_40228d33">Hanya apabila permainan dilancarkan melalui Headless Steam</string>
     <string name="lab_402660bb">Luncurkan jari ke kawalan untuk menekannya — rangkaikan butang dan gulingkan d-pad tanpa mengangkat jari.</string>
+    <string name="lab_4034e1d1">Membuka skrin pintasan aplikasi itu sendiri</string>
     <string name="lab_403b0762">Input pengawal</string>
     <string name="lab_403ef6d9">↺ Set semula semua pengatasan permainan ke global</string>
     <string name="lab_404d7b9e">Penuh</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Nama container</string>
     <string name="lab_6058f9ec">Penjanaan Bingkai (AI)</string>
     <string name="lab_60593979">Paksa Mouse Warp</string>
+    <string name="lab_60686af8">Pintasan</string>
     <string name="lab_60956808">Memuatkan konfigurasi…</string>
     <string name="lab_60a2b36e">Menjadikan permainan DirectX melihat kad grafik lain. Peranti mengekalkan yang sebenar.</string>
     <string name="lab_60ab0718">Keamatan getaran</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Segerakkan dengan Steam Cloud semasa pelancaran Goldberg</string>
     <string name="lab_915c9049">Set semula</string>
     <string name="lab_9189dfa0">Pada kad SD</string>
+    <string name="lab_91cb7b09">Pintasan yang dibuat apl untuk permainan tunggal pada skrin utama tidak dapat disenaraikan oleh Android.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Muat naik automatik ke awan GOG semasa keluar</string>
     <string name="lab_91e64d33">Mengekalkan jam yang stabil supaya SoC tidak melonjak lalu didikit. Tiada root diperlukan.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Pemacu Turnip atau Adreno yang dimuatkan wrapper. Import lagi dalam Kandungan › Pemacu GPU.</string>
     <string name="lab_d75853d2">Kini: </string>
     <string name="lab_d77fdf4c">Cari folder ini</string>
+    <string name="lab_d78e5dca">Pintasan</string>
     <string name="lab_d7c10300">Ranap terakhir / sebab keluar</string>
     <string name="lab_d7de2b01">Membesar secara automatik hanya jika terdengar bunyi berderak</string>
     <string name="lab_d7de8377">Isi → asli</string>

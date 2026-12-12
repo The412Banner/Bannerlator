@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Rask</string>
     <string name="lab_04e55ba9">Velg et bilde: %1$s</string>
     <string name="lab_04e68e47">Av, men disse bildene kan ikke tonetilordnes her: de forblir HDR.</string>
+    <string name="lab_04e80ce4">har en skjerm for å lage snarvei</string>
     <string name="lab_04fc2b5b">Bilde</string>
     <string name="lab_052396d7">DirectAudio er eksperimentell</string>
     <string name="lab_0526e39f">L1 / R1 bytter side, X bytter mellom hurtigmeny og spillmeny, B lukker.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Paneler over bildet</string>
     <string name="lab_3760451e">Start i Big Picture</string>
     <string name="lab_37704085">Ingen Box64EC installert. Bruk Hent flere for å laste ned en.</string>
+    <string name="lab_3775a36f">Lag en snarvei…</string>
     <string name="lab_3776c976">Innebygd gjengivelse</string>
     <string name="lab_377702f6">Berøring</string>
     <string name="lab_3792e798">Hva oppdateringen endrer: bare Wines egne filer i containeren oppdateres til den nye versjonen. DXVK, FEX/Box64 og alt et spill har installert, blir som det er; Wine fullfører sin egen prefiksoppdatering ved neste oppstart.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / sikkert område</string>
     <string name="lab_40228d33">Bare når et spill startes via Steam uten grensesnitt</string>
     <string name="lab_402660bb">Skyv en finger over på en kontroll for å trykke på den — kjed sammen knapper og rull på styrekorset uten å løfte.</string>
+    <string name="lab_4034e1d1">Åpner appens egen snarveisskjerm</string>
     <string name="lab_403b0762">Kontrollerinndata</string>
     <string name="lab_403ef6d9">↺ Tilbakestill alle spilloverstyringer til global</string>
     <string name="lab_404d7b9e">Fullstendig</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Containernavn</string>
     <string name="lab_6058f9ec">Bildegenerering (AI)</string>
     <string name="lab_60593979">Overstyr muse-warp</string>
+    <string name="lab_60686af8">Snarveier</string>
     <string name="lab_60956808">Laster inn konfigurasjoner…</string>
     <string name="lab_60a2b36e">Får DirectX-spill til å se et annet grafikkort. Enhet beholder det ekte grafikkortet.</string>
     <string name="lab_60ab0718">Vibrasjonsintensitet</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Synkroniser med Steam Cloud ved Goldberg-oppstarter</string>
     <string name="lab_915c9049">Tilbakestill</string>
     <string name="lab_9189dfa0">På SD-kort</string>
+    <string name="lab_91cb7b09">Snarveier som apper lager for enkeltspill på startskjermen, kan ikke vises i en liste av Android.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Last opp automatisk til GOG-skyen ved avslutning</string>
     <string name="lab_91e64d33">Holder en stabil frekvens slik at SoC-en ikke svinger mellom topper og struping. Krever ikke root.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Turnip- eller Adreno-driveren wrapperen laster inn. Importer flere under Innhold › GPU-drivere.</string>
     <string name="lab_d75853d2">For øyeblikket: </string>
     <string name="lab_d77fdf4c">Søk i denne mappen</string>
+    <string name="lab_d78e5dca">Snarvei</string>
     <string name="lab_d7c10300">Siste krasj / avslutningsårsaker</string>
     <string name="lab_d7de2b01">Øk automatisk bare hvis det høres knitring</string>
     <string name="lab_d7de8377">Fyll → opprinnelig</string>

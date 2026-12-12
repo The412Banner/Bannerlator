@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: سريع</string>
     <string name="lab_04e55ba9">اختر صورة: %1$s</string>
     <string name="lab_04e68e47">معطّل، لكن لا يمكن تعيين نغمات هذه الإطارات هنا: تبقى HDR.</string>
+    <string name="lab_04e80ce4">لديه شاشة إنشاء اختصار</string>
     <string name="lab_04fc2b5b">صورة</string>
     <string name="lab_052396d7">DirectAudio ميزة تجريبية</string>
     <string name="lab_0526e39f">L1 / R1 لتغيير الصفحة، وX للتبديل بين القائمة السريعة وقائمة اللعبة، وB للإغلاق.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">اللوحات فوق الصور</string>
     <string name="lab_3760451e">ابدأ في وضع Big Picture</string>
     <string name="lab_37704085">لا يوجد Box64EC مثبّت. استخدم الحصول على المزيد لتنزيل واحد.</string>
+    <string name="lab_3775a36f">إنشاء اختصار…</string>
     <string name="lab_3776c976">العرض الأصلي</string>
     <string name="lab_377702f6">اللمس</string>
     <string name="lab_3792e798">ما يغيّره التحديث: تُحدَّث ملفات Wine الخاصة داخل الحاوية فقط إلى الإصدار الجديد. تُترك DXVK وFEX/Box64 وأي شيء ثبّتته لعبة كما هي؛ ويُكمل Wine تحديث البادئة الخاص به عند التشغيل التالي.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">المسح الزائد / المنطقة الآمنة</string>
     <string name="lab_40228d33">فقط عند تشغيل لعبة عبر Steam دون واجهة</string>
     <string name="lab_402660bb">مرّر إصبعك على عنصر تحكم للضغط عليه — اربط الأزرار وأدِر لوحة الاتجاهات دون رفع إصبعك.</string>
+    <string name="lab_4034e1d1">يفتح شاشة الاختصار الخاصة بالتطبيق</string>
     <string name="lab_403b0762">إدخال وحدة التحكم</string>
     <string name="lab_403ef6d9">↺ إعادة ضبط كل تجاوزات الألعاب إلى العام</string>
     <string name="lab_404d7b9e">كامل</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">اسم الحاوية</string>
     <string name="lab_6058f9ec">توليد الإطارات (ذكاء اصطناعي)</string>
     <string name="lab_60593979">تجاوز Warp الفأرة</string>
+    <string name="lab_60686af8">الاختصارات</string>
     <string name="lab_60956808">جارٍ تحميل الإعدادات…</string>
     <string name="lab_60a2b36e">يجعل ألعاب DirectX ترى بطاقة رسومات أخرى. «الجهاز» يُبقي البطاقة الحقيقية.</string>
     <string name="lab_60ab0718">شدة الاهتزاز</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">المزامنة مع Steam Cloud أثناء تشغيلات Goldberg</string>
     <string name="lab_915c9049">إعادة ضبط</string>
     <string name="lab_9189dfa0">على بطاقة SD</string>
+    <string name="lab_91cb7b09">الاختصارات التي تنشئها التطبيقات لألعاب فردية على الشاشة الرئيسية لا يمكن أن يعرضها Android.</string>
     <string name="lab_91d1835c">ملف التعريف: %1$s</string>
     <string name="lab_91d46515">رفع تلقائي إلى سحابة GOG عند الخروج</string>
     <string name="lab_91e64d33">يثبّت ترددًا مستقرًا كي لا يقفز SoC ثم يُخنق. لا يحتاج إلى صلاحيات الجذر.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">برنامج تشغيل Turnip أو Adreno الذي يحمّله المغلّف. استورد المزيد من المحتوى › برامج تشغيل GPU.</string>
     <string name="lab_d75853d2">حاليًا: </string>
     <string name="lab_d77fdf4c">البحث في هذا المجلد</string>
+    <string name="lab_d78e5dca">اختصار</string>
     <string name="lab_d7c10300">آخر تعطّل / أسباب الخروج</string>
     <string name="lab_d7de2b01">التوسيع التلقائي فقط عند سماع طقطقة</string>
     <string name="lab_d7de8377">ملء → أصلي</string>

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: 빠름</string>
     <string name="lab_04e55ba9">이미지 선택: %1$s</string>
     <string name="lab_04e68e47">꺼짐, 하지만 이 프레임은 여기서 톤 매핑할 수 없어 HDR로 유지됩니다.</string>
+    <string name="lab_04e80ce4">바로가기 만들기 화면이 있음</string>
     <string name="lab_04fc2b5b">이미지</string>
     <string name="lab_052396d7">DirectAudio는 실험적 기능입니다</string>
     <string name="lab_0526e39f">L1 / R1으로 페이지 전환, X로 빠른 메뉴와 게임 메뉴 전환, B로 닫기.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">아트 위 패널</string>
     <string name="lab_3760451e">Big Picture로 시작</string>
     <string name="lab_37704085">설치된 Box64EC가 없습니다. 더 받기로 다운로드하세요.</string>
+    <string name="lab_3775a36f">바로가기 만들기…</string>
     <string name="lab_3776c976">네이티브 렌더링</string>
     <string name="lab_377702f6">터치</string>
     <string name="lab_3792e798">업데이트로 바뀌는 것: 컨테이너 안의 Wine 자체 파일만 새 버전으로 새로 고쳐집니다. DXVK, FEX/Box64 및 게임이 설치한 항목은 그대로 유지되며, Wine은 다음 실행 시 자체 프리픽스 업데이트를 완료합니다.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">오버스캔 / 안전 영역</string>
     <string name="lab_40228d33">게임이 Headless Steam으로 실행될 때만</string>
     <string name="lab_402660bb">손가락을 컨트롤 위로 밀면 눌립니다 — 손을 떼지 않고 버튼을 연속으로 누르고 방향 패드를 굴릴 수 있습니다.</string>
+    <string name="lab_4034e1d1">앱 자체의 바로가기 화면을 엽니다</string>
     <string name="lab_403b0762">컨트롤러 입력</string>
     <string name="lab_403ef6d9">↺ 모든 게임 재정의를 전역 설정으로 초기화</string>
     <string name="lab_404d7b9e">전체</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">컨테이너 이름</string>
     <string name="lab_6058f9ec">프레임 생성 (AI)</string>
     <string name="lab_60593979">마우스 워프 재정의</string>
+    <string name="lab_60686af8">바로가기</string>
     <string name="lab_60956808">구성 불러오는 중…</string>
     <string name="lab_60a2b36e">DirectX 게임이 다른 그래픽 카드를 인식하게 합니다. \'기기\'는 실제 카드를 유지합니다.</string>
     <string name="lab_60ab0718">진동 강도</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Goldberg 실행 중 Steam 클라우드와 동기화</string>
     <string name="lab_915c9049">초기화</string>
     <string name="lab_9189dfa0">SD 카드에 있음</string>
+    <string name="lab_91cb7b09">앱이 홈 화면에 단일 게임용으로 만든 바로가기는 Android가 목록으로 표시할 수 없습니다.</string>
     <string name="lab_91d1835c">프로필: %1$s</string>
     <string name="lab_91d46515">종료 시 GOG 클라우드에 자동 업로드</string>
     <string name="lab_91e64d33">SoC가 급상승 후 스로틀링되지 않도록 클럭을 안정적으로 유지합니다. 루트가 필요하지 않습니다.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">래퍼가 로드하는 Turnip 또는 Adreno 드라이버. 더 가져오려면 콘텐츠 › GPU 드라이버로 가세요.</string>
     <string name="lab_d75853d2">현재: </string>
     <string name="lab_d77fdf4c">이 폴더 검색</string>
+    <string name="lab_d78e5dca">바로가기</string>
     <string name="lab_d7c10300">마지막 충돌 / 종료 사유</string>
     <string name="lab_d7de2b01">지직거림이 들릴 때만 자동 확대</string>
     <string name="lab_d7de8377">채우기 → 네이티브</string>

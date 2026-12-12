@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Rychlé</string>
     <string name="lab_04e55ba9">Vybrat obrázek: %1$s</string>
     <string name="lab_04e68e47">Vypnuto, ale tyto snímky zde nelze tónově mapovat: zůstávají v HDR.</string>
+    <string name="lab_04e80ce4">má obrazovku pro vytvoření zástupce</string>
     <string name="lab_04fc2b5b">Obrázek</string>
     <string name="lab_052396d7">DirectAudio je experimentální</string>
     <string name="lab_0526e39f">L1 / R1 mění stránku, X přepíná mezi rychlým menu a herním menu, B zavírá.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Panely nad grafikou</string>
     <string name="lab_3760451e">Spustit v režimu Big Picture</string>
     <string name="lab_37704085">Box64EC není nainstalován. Stáhněte ho přes Získat další.</string>
+    <string name="lab_3775a36f">Vytvořit zástupce…</string>
     <string name="lab_3776c976">Nativní vykreslování</string>
     <string name="lab_377702f6">Dotyk</string>
     <string name="lab_3792e798">Co aktualizace změní: na novou verzi se obnoví jen vlastní soubory Wine uvnitř kontejneru. DXVK, FEX/Box64 a vše, co nainstalovala hra, zůstane beze změny; Wine dokončí vlastní aktualizaci prefixu při příštím spuštění.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / bezpečná oblast</string>
     <string name="lab_40228d33">Jen když se hra spouští přes Steam bez rozhraní</string>
     <string name="lab_402660bb">Posunutím prstu na ovládací prvek ho stisknete — řetězte tlačítka a kružte po křížovém ovladači bez zvednutí prstu.</string>
+    <string name="lab_4034e1d1">Otevře vlastní obrazovku zástupce aplikace</string>
     <string name="lab_403b0762">Vstup ovladače</string>
     <string name="lab_403ef6d9">↺ Obnovit všechna přepsání her na globální</string>
     <string name="lab_404d7b9e">Plné</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Název kontejneru</string>
     <string name="lab_6058f9ec">Generování snímků (AI)</string>
     <string name="lab_60593979">Přepsání Mouse Warp</string>
+    <string name="lab_60686af8">Zástupci</string>
     <string name="lab_60956808">Načítání konfigurací…</string>
     <string name="lab_60a2b36e">Hry s DirectX uvidí jinou grafickou kartu. Zařízení ponechá skutečnou.</string>
     <string name="lab_60ab0718">Intenzita vibrací</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Synchronizovat se Steam Cloud při spuštění přes Goldberg</string>
     <string name="lab_915c9049">Obnovit</string>
     <string name="lab_9189dfa0">Na SD kartě</string>
+    <string name="lab_91cb7b09">Zástupce, které aplikace vytvářejí pro jednotlivé hry na domovské obrazovce, nemůže Android vypsat.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Automaticky nahrávat do cloudu GOG při ukončení</string>
     <string name="lab_91e64d33">Drží stabilní takt, aby SoC nevyskakoval a neškrtil se. Root není potřeba.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Ovladač Turnip nebo Adreno, který wrapper načte. Další importujte v Obsah › Ovladače GPU.</string>
     <string name="lab_d75853d2">Aktuálně: </string>
     <string name="lab_d77fdf4c">Hledat v této složce</string>
+    <string name="lab_d78e5dca">Zástupce</string>
     <string name="lab_d7c10300">Poslední pád / důvody ukončení</string>
     <string name="lab_d7de2b01">Automaticky zvětšit jen při praskání</string>
     <string name="lab_d7de8377">Vyplnit → nativní</string>

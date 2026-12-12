@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: veloce</string>
     <string name="lab_04e55ba9">Scegli un\'immagine: %1$s</string>
     <string name="lab_04e68e47">Disattivato, ma questi frame non possono essere convertiti qui: restano in HDR.</string>
+    <string name="lab_04e80ce4">ha una schermata per creare il collegamento</string>
     <string name="lab_04fc2b5b">Immagine</string>
     <string name="lab_052396d7">DirectAudio è sperimentale</string>
     <string name="lab_0526e39f">L1 / R1 cambiano pagina, X alterna menu rapido e menu del gioco, B chiude.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Pannelli sull\'artwork</string>
     <string name="lab_3760451e">Avvia in Big Picture</string>
     <string name="lab_37704085">Nessun Box64EC installato. Usa Ottieni altri per scaricarne uno.</string>
+    <string name="lab_3775a36f">Crea un collegamento…</string>
     <string name="lab_3776c976">Rendering nativo</string>
     <string name="lab_377702f6">Tocco</string>
     <string name="lab_3792e798">Cosa cambia l\'aggiornamento: vengono aggiornati alla nuova versione solo i file di Wine all\'interno del container. DXVK, FEX/Box64 e tutto ciò che un gioco ha installato restano come sono; Wine completa il proprio aggiornamento del prefisso al prossimo avvio.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / area sicura</string>
     <string name="lab_40228d33">Solo quando un gioco si avvia tramite Headless Steam</string>
     <string name="lab_402660bb">Fai scorrere un dito su un controllo per premerlo — concatena i pulsanti e ruota sulla croce direzionale senza sollevare il dito.</string>
+    <string name="lab_4034e1d1">Apre la schermata dei collegamenti dell\'app</string>
     <string name="lab_403b0762">Input del controller</string>
     <string name="lab_403ef6d9">↺ Ripristina tutte le personalizzazioni dei giochi al globale</string>
     <string name="lab_404d7b9e">Completo</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Nome del container</string>
     <string name="lab_6058f9ec">Generazione frame (IA)</string>
     <string name="lab_60593979">Override warp del mouse</string>
+    <string name="lab_60686af8">Collegamenti</string>
     <string name="lab_60956808">Caricamento delle configurazioni…</string>
     <string name="lab_60a2b36e">Fa vedere ai giochi DirectX un\'altra scheda grafica. Dispositivo mantiene quella reale.</string>
     <string name="lab_60ab0718">Intensità della vibrazione</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Sincronizza con Steam Cloud durante gli avvii con Goldberg</string>
     <string name="lab_915c9049">Ripristina</string>
     <string name="lab_9189dfa0">Sulla scheda SD</string>
+    <string name="lab_91cb7b09">Android non può elencare i collegamenti che le app creano per i singoli giochi nella schermata Home.</string>
     <string name="lab_91d1835c">Profilo: %1$s</string>
     <string name="lab_91d46515">Carica automaticamente sul cloud GOG all\'uscita</string>
     <string name="lab_91e64d33">Mantiene un clock stabile così il SoC non ha picchi seguiti da throttling. Root non richiesto.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Il driver Turnip o Adreno caricato dal wrapper. Importane altri in Contenuti › Driver GPU.</string>
     <string name="lab_d75853d2">Attualmente: </string>
     <string name="lab_d77fdf4c">Cerca in questa cartella</string>
+    <string name="lab_d78e5dca">Collegamento</string>
     <string name="lab_d7c10300">Ultimo crash / motivi di uscita</string>
     <string name="lab_d7de2b01">Aumenta automaticamente solo se sente crepitii</string>
     <string name="lab_d7de8377">Riempi → nativo</string>

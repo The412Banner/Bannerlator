@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Hızlı</string>
     <string name="lab_04e55ba9">Görsel seçin: %1$s</string>
     <string name="lab_04e68e47">Kapalı, ancak bu kareler burada ton eşlenemez: HDR olarak kalır.</string>
+    <string name="lab_04e80ce4">kısayol oluşturma ekranı var</string>
     <string name="lab_04fc2b5b">Görsel</string>
     <string name="lab_052396d7">DirectAudio deneyseldir</string>
     <string name="lab_0526e39f">L1 / R1 sayfa değiştirir, X hızlı menü ile oyun menüsü arasında geçiş yapar, B kapatır.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Görsel üzerindeki paneller</string>
     <string name="lab_3760451e">Big Picture\'da başlat</string>
     <string name="lab_37704085">Box64EC yüklü değil. İndirmek için Daha fazla al\'ı kullanın.</string>
+    <string name="lab_3775a36f">Kısayol oluştur…</string>
     <string name="lab_3776c976">Yerel işleme</string>
     <string name="lab_377702f6">Dokunma</string>
     <string name="lab_3792e798">Güncellemenin değiştirdikleri: yalnızca konteynerin içindeki Wine\'ın kendi dosyaları yeni sürüme yenilenir. DXVK, FEX/Box64 ve bir oyunun yüklediği her şey olduğu gibi bırakılır; Wine kendi önek güncellemesini bir sonraki başlatmada tamamlar.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Taşma / güvenli alan</string>
     <string name="lab_40228d33">Yalnızca bir oyun Arayüzsüz Steam üzerinden başlatıldığında</string>
     <string name="lab_402660bb">Basmak için parmağınızı bir kontrolün üzerine kaydırın — parmağınızı kaldırmadan düğmeleri zincirleyin ve yön tuşlarını döndürün.</string>
+    <string name="lab_4034e1d1">Uygulamanın kendi kısayol ekranını açar</string>
     <string name="lab_403b0762">Kumanda girişi</string>
     <string name="lab_403ef6d9">↺ Tüm oyun geçersiz kılmalarını genel ayara sıfırla</string>
     <string name="lab_404d7b9e">Tam</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Konteyner adı</string>
     <string name="lab_6058f9ec">Kare oluşturma (YZ)</string>
     <string name="lab_60593979">Fare warp geçersiz kılma</string>
+    <string name="lab_60686af8">Kısayollar</string>
     <string name="lab_60956808">Yapılandırmalar yükleniyor…</string>
     <string name="lab_60a2b36e">DirectX oyunlarının başka bir ekran kartı görmesini sağlar. Cihaz, gerçek olanı korur.</string>
     <string name="lab_60ab0718">Titreşim yoğunluğu</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Goldberg başlatmalarında Steam Cloud ile eşitle</string>
     <string name="lab_915c9049">Sıfırla</string>
     <string name="lab_9189dfa0">SD kartta</string>
+    <string name="lab_91cb7b09">Uygulamaların ana ekranda tek oyunlar için oluşturduğu kısayollar Android tarafından listelenemez.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Çıkışta GOG bulutuna otomatik yükle</string>
     <string name="lab_91e64d33">SoC ani yükselip kısılmasın diye sabit bir saat hızı tutar. Root gerekmez.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Sarmalayıcının yüklediği Turnip veya Adreno sürücüsü. Daha fazlasını İçerikler › GPU sürücüleri bölümünden içe aktarın.</string>
     <string name="lab_d75853d2">Şu an: </string>
     <string name="lab_d77fdf4c">Bu klasörde ara</string>
+    <string name="lab_d78e5dca">Kısayol</string>
     <string name="lab_d7c10300">Son çökme / çıkış nedenleri</string>
     <string name="lab_d7de2b01">Yalnızca cızırtı duyarsa otomatik büyüt</string>
     <string name="lab_d7de8377">Doldur → yerel</string>

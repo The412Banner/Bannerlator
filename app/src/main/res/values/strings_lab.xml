@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Fast</string>
     <string name="lab_04e55ba9">Pick an image: %1$s</string>
     <string name="lab_04e68e47">Off, but these frames cannot be tone-mapped here: they stay HDR.</string>
+    <string name="lab_04e80ce4">has a create-shortcut screen</string>
     <string name="lab_04fc2b5b">Image</string>
     <string name="lab_052396d7">DirectAudio is experimental</string>
     <string name="lab_0526e39f">L1 / R1 change page, X swaps quick menu and game menu, B closes.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Panels over art</string>
     <string name="lab_3760451e">Start in Big Picture</string>
     <string name="lab_37704085">No Box64EC installed. Use Get more to download one.</string>
+    <string name="lab_3775a36f">Create a shortcut…</string>
     <string name="lab_3776c976">Native rendering</string>
     <string name="lab_377702f6">Touch</string>
     <string name="lab_3792e798">What the update changes: only Wine\'s own files inside the container are refreshed to the new version. DXVK, FEX/Box64 and anything a game installed are left as they are; Wine finishes its own prefix update on the next launch.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / safe area</string>
     <string name="lab_40228d33">Only when a game launches through Headless Steam</string>
     <string name="lab_402660bb">Slide a finger onto a control to press it — chain buttons and roll the d-pad without lifting.</string>
+    <string name="lab_4034e1d1">Opens the app\'s own shortcut screen</string>
     <string name="lab_403b0762">Controller input</string>
     <string name="lab_403ef6d9">↺ Reset all game overrides to global</string>
     <string name="lab_404d7b9e">Full</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Container name</string>
     <string name="lab_6058f9ec">Frame Generation (AI)</string>
     <string name="lab_60593979">Mouse Warp Override</string>
+    <string name="lab_60686af8">Shortcuts</string>
     <string name="lab_60956808">Loading configs…</string>
     <string name="lab_60a2b36e">Makes DirectX games see another graphics card. Device keeps the real one.</string>
     <string name="lab_60ab0718">Vibration intensity</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Sync with Steam Cloud during Goldberg launches</string>
     <string name="lab_915c9049">Reset</string>
     <string name="lab_9189dfa0">On SD card</string>
+    <string name="lab_91cb7b09">Shortcuts that apps make for single games on the home screen can\'t be listed by Android.</string>
     <string name="lab_91d1835c">Profile: %1$s</string>
     <string name="lab_91d46515">Auto-upload to GOG cloud on exit</string>
     <string name="lab_91e64d33">Holds a stable clock so the SoC doesn\'t spike-and-throttle. No root required.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">The Turnip or Adreno driver the wrapper loads. Import more in Contents › GPU drivers.</string>
     <string name="lab_d75853d2">Currently: </string>
     <string name="lab_d77fdf4c">Search this folder</string>
+    <string name="lab_d78e5dca">Shortcut</string>
     <string name="lab_d7c10300">Last crash / exit reasons</string>
     <string name="lab_d7de2b01">Auto-grow only if it hears crackle</string>
     <string name="lab_d7de8377">Fill → native</string>

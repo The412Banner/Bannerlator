@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Snabb</string>
     <string name="lab_04e55ba9">Välj en bild: %1$s</string>
     <string name="lab_04e68e47">Av, men de här bildrutorna kan inte tonmappas här: de förblir HDR.</string>
+    <string name="lab_04e80ce4">har en skärm för att skapa genväg</string>
     <string name="lab_04fc2b5b">Bild</string>
     <string name="lab_052396d7">DirectAudio är experimentellt</string>
     <string name="lab_0526e39f">L1 / R1 byter sida, X växlar mellan snabbmeny och spelmeny, B stänger.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Paneler över bilden</string>
     <string name="lab_3760451e">Starta i Big Picture</string>
     <string name="lab_37704085">Ingen Box64EC installerad. Använd Hämta fler för att ladda ned en.</string>
+    <string name="lab_3775a36f">Skapa en genväg…</string>
     <string name="lab_3776c976">Inbyggd rendering</string>
     <string name="lab_377702f6">Pekskärm</string>
     <string name="lab_3792e798">Vad uppdateringen ändrar: endast Wines egna filer i containern förnyas till den nya versionen. DXVK, FEX/Box64 och allt som ett spel installerat lämnas som det är; Wine slutför sin egen prefixuppdatering vid nästa start.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / säkert område</string>
     <string name="lab_40228d33">Bara när ett spel startas via Steam utan gränssnitt</string>
     <string name="lab_402660bb">Dra ett finger till en kontroll för att trycka på den — kedja knappar och rulla styrkorset utan att lyfta.</string>
+    <string name="lab_4034e1d1">Öppnar appens egna genvägsskärm</string>
     <string name="lab_403b0762">Handkontrollens indata</string>
     <string name="lab_403ef6d9">↺ Återställ alla åsidosättningar per spel till global</string>
     <string name="lab_404d7b9e">Fullständig</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Containernamn</string>
     <string name="lab_6058f9ec">Bildgenerering (AI)</string>
     <string name="lab_60593979">Åsidosätt muswarp</string>
+    <string name="lab_60686af8">Genvägar</string>
     <string name="lab_60956808">Läser in konfigurationer…</string>
     <string name="lab_60a2b36e">Får DirectX-spel att se ett annat grafikkort. Enhet behåller det riktiga.</string>
     <string name="lab_60ab0718">Vibrationsintensitet</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Synka med Steam Cloud vid Goldberg-starter</string>
     <string name="lab_915c9049">Återställ</string>
     <string name="lab_9189dfa0">På SD-kort</string>
+    <string name="lab_91cb7b09">Genvägar som appar skapar för enskilda spel på hemskärmen kan inte listas av Android.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Ladda upp automatiskt till GOG-molnet vid avslut</string>
     <string name="lab_91e64d33">Håller en stabil klocka så att SoC:n inte toppar och stryps. Kräver inte root.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Turnip- eller Adreno-drivrutinen som wrappern läser in. Importera fler i Innehåll › GPU-drivrutiner.</string>
     <string name="lab_d75853d2">För närvarande: </string>
     <string name="lab_d77fdf4c">Sök i den här mappen</string>
+    <string name="lab_d78e5dca">Genväg</string>
     <string name="lab_d7c10300">Senaste krasch / avslutsorsaker</string>
     <string name="lab_d7de2b01">Väx automatiskt bara om det knastrar</string>
     <string name="lab_d7de8377">Fyll → ursprunglig</string>

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Rapid</string>
     <string name="lab_04e55ba9">Alege o imagine: %1$s</string>
     <string name="lab_04e68e47">Dezactivat, dar aceste cadre nu pot fi convertite tonal aici: rămân HDR.</string>
+    <string name="lab_04e80ce4">are un ecran de creare a unei scurtături</string>
     <string name="lab_04fc2b5b">Imagine</string>
     <string name="lab_052396d7">DirectAudio este experimental</string>
     <string name="lab_0526e39f">L1 / R1 schimbă pagina, X comută între meniul rapid și meniul jocului, B închide.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Panouri peste grafică</string>
     <string name="lab_3760451e">Pornește în Big Picture</string>
     <string name="lab_37704085">Niciun Box64EC instalat. Folosește Obține mai multe pentru a descărca unul.</string>
+    <string name="lab_3775a36f">Creează o scurtătură…</string>
     <string name="lab_3776c976">Randare nativă</string>
     <string name="lab_377702f6">Atingere</string>
     <string name="lab_3792e798">Ce schimbă actualizarea: doar fișierele proprii ale Wine din container sunt reîmprospătate la noua versiune. DXVK, FEX/Box64 și orice a instalat un joc rămân cum sunt; Wine își termină propria actualizare a prefixului la următoarea lansare.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / zonă sigură</string>
     <string name="lab_40228d33">Doar când un joc se lansează prin Steam fără interfață</string>
     <string name="lab_402660bb">Glisează un deget pe o comandă pentru a o apăsa — înlănțuie butoane și rotește d-pad-ul fără să ridici degetul.</string>
+    <string name="lab_4034e1d1">Deschide ecranul de scurtături al aplicației</string>
     <string name="lab_403b0762">Intrare controller</string>
     <string name="lab_403ef6d9">↺ Resetează toate suprascrierile jocurilor la global</string>
     <string name="lab_404d7b9e">Complet</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Nume container</string>
     <string name="lab_6058f9ec">Generare de cadre (AI)</string>
     <string name="lab_60593979">Suprascriere Mouse Warp</string>
+    <string name="lab_60686af8">Scurtături</string>
     <string name="lab_60956808">Se încarcă configurațiile…</string>
     <string name="lab_60a2b36e">Face jocurile DirectX să vadă altă placă grafică. Dispozitiv o păstrează pe cea reală.</string>
     <string name="lab_60ab0718">Intensitatea vibrațiilor</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Sincronizează cu Steam Cloud la lansările Goldberg</string>
     <string name="lab_915c9049">Resetează</string>
     <string name="lab_9189dfa0">Pe cardul SD</string>
+    <string name="lab_91cb7b09">Scurtăturile pe care aplicațiile le creează pentru jocuri individuale pe ecranul de pornire nu pot fi listate de Android.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Încarcă automat în cloud-ul GOG la ieșire</string>
     <string name="lab_91e64d33">Menține o frecvență stabilă ca SoC-ul să nu urce brusc și apoi să se încetinească termic. Nu necesită root.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Driverul Turnip sau Adreno pe care îl încarcă wrapperul. Importă altele în Conținut › Drivere GPU.</string>
     <string name="lab_d75853d2">Acum: </string>
     <string name="lab_d77fdf4c">Caută în acest folder</string>
+    <string name="lab_d78e5dca">Scurtătură</string>
     <string name="lab_d7c10300">Ultima blocare / motive de ieșire</string>
     <string name="lab_d7de2b01">Crește automat doar dacă aude pârâituri</string>
     <string name="lab_d7de8377">Umplere → nativ</string>

@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: rápido</string>
     <string name="lab_04e55ba9">Elegir una imagen: %1$s</string>
     <string name="lab_04e68e47">Desactivado, pero estos fotogramas no se pueden mapear de tonos aquí: siguen en HDR.</string>
+    <string name="lab_04e80ce4">tiene una pantalla para crear un acceso directo</string>
     <string name="lab_04fc2b5b">Imagen</string>
     <string name="lab_052396d7">DirectAudio es experimental</string>
     <string name="lab_0526e39f">L1 / R1 cambian de página, X alterna entre el menú rápido y el menú del juego, B cierra.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Paneles sobre el arte</string>
     <string name="lab_3760451e">Iniciar en Big Picture</string>
     <string name="lab_37704085">No hay ningún Box64EC instalado. Usa Obtener más para descargar uno.</string>
+    <string name="lab_3775a36f">Crear un acceso directo…</string>
     <string name="lab_3776c976">Renderizado nativo</string>
     <string name="lab_377702f6">Táctil</string>
     <string name="lab_3792e798">Qué cambia la actualización: solo se actualizan a la versión nueva los archivos propios de Wine dentro del contenedor. DXVK, FEX/Box64 y todo lo que haya instalado un juego se quedan como están; Wine termina su propia actualización del prefijo en el próximo inicio.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Sobrebarrido / área segura</string>
     <string name="lab_40228d33">Solo cuando un juego se inicia con Headless Steam</string>
     <string name="lab_402660bb">Desliza un dedo sobre un control para pulsarlo: encadena botones y gira la cruceta sin levantarlo.</string>
+    <string name="lab_4034e1d1">Abre la pantalla de accesos directos de la propia app</string>
     <string name="lab_403b0762">Entrada del mando</string>
     <string name="lab_403ef6d9">↺ Restablecer al global todos los ajustes propios de los juegos</string>
     <string name="lab_404d7b9e">Completo</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Nombre del contenedor</string>
     <string name="lab_6058f9ec">Generación de fotogramas (IA)</string>
     <string name="lab_60593979">Anular warp del ratón</string>
+    <string name="lab_60686af8">Accesos directos</string>
     <string name="lab_60956808">Cargando configuraciones…</string>
     <string name="lab_60a2b36e">Hace que los juegos DirectX vean otra tarjeta gráfica. Dispositivo mantiene la real.</string>
     <string name="lab_60ab0718">Intensidad de vibración</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Sincronizar con Steam Cloud en los inicios con Goldberg</string>
     <string name="lab_915c9049">Restablecer</string>
     <string name="lab_9189dfa0">En la tarjeta SD</string>
+    <string name="lab_91cb7b09">Android no puede mostrar los accesos directos que las apps crean para juegos sueltos en la pantalla de inicio.</string>
     <string name="lab_91d1835c">Perfil: %1$s</string>
     <string name="lab_91d46515">Subir automáticamente a la nube de GOG al salir</string>
     <string name="lab_91e64d33">Mantiene una frecuencia estable para que el SoC no se dispare y luego se limite. No requiere root.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">El controlador Turnip o Adreno que carga el wrapper. Importa más en Contenidos › Controladores de GPU.</string>
     <string name="lab_d75853d2">Actualmente: </string>
     <string name="lab_d77fdf4c">Buscar en esta carpeta</string>
+    <string name="lab_d78e5dca">Acceso directo</string>
     <string name="lab_d7c10300">Último fallo / motivos de salida</string>
     <string name="lab_d7de2b01">Ampliar automáticamente solo si oye chasquidos</string>
     <string name="lab_d7de8377">Rellenar → nativo</string>

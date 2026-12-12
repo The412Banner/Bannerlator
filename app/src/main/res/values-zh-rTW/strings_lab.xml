@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL：快速</string>
     <string name="lab_04e55ba9">選取圖片：%1$s</string>
     <string name="lab_04e68e47">關閉，但這些畫格無法在此進行色調對應：會維持 HDR。</string>
+    <string name="lab_04e80ce4">有建立捷徑的畫面</string>
     <string name="lab_04fc2b5b">圖片</string>
     <string name="lab_052396d7">DirectAudio 為實驗性功能</string>
     <string name="lab_0526e39f">L1 / R1 切換頁面，X 在快速選單和遊戲選單之間切換，B 關閉。</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">圖像上的面板</string>
     <string name="lab_3760451e">以大螢幕模式啟動</string>
     <string name="lab_37704085">未安裝 Box64EC。請使用「取得更多」下載一個。</string>
+    <string name="lab_3775a36f">建立捷徑…</string>
     <string name="lab_3776c976">原生渲染</string>
     <string name="lab_377702f6">觸控</string>
     <string name="lab_3792e798">更新的變更內容：只有容器內 Wine 本身的檔案會重新整理為新版本。DXVK、FEX/Box64 及遊戲安裝的任何內容都會維持原狀；Wine 會在下次啟動時完成自己的前綴更新。</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">過掃描 / 安全區域</string>
     <string name="lab_40228d33">僅在遊戲透過無介面 Steam 啟動時</string>
     <string name="lab_402660bb">將手指滑到按鍵上即可按下 — 不需抬起手指就能連續按按鈕、轉動十字鍵。</string>
+    <string name="lab_4034e1d1">開啟應用程式自己的捷徑畫面</string>
     <string name="lab_403b0762">控制器輸入</string>
     <string name="lab_403ef6d9">↺ 將所有遊戲覆寫重設為全域設定</string>
     <string name="lab_404d7b9e">完整</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">容器名稱</string>
     <string name="lab_6058f9ec">畫格生成（AI）</string>
     <string name="lab_60593979">滑鼠跳轉覆寫</string>
+    <string name="lab_60686af8">捷徑</string>
     <string name="lab_60956808">正在載入組態…</string>
     <string name="lab_60a2b36e">讓 DirectX 遊戲偵測到另一張顯示卡。「裝置」會保留實際的顯示卡。</string>
     <string name="lab_60ab0718">震動強度</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">透過 Goldberg 啟動時與 Steam 雲端同步</string>
     <string name="lab_915c9049">重設</string>
     <string name="lab_9189dfa0">在 SD 卡上</string>
+    <string name="lab_91cb7b09">應用程式在主畫面為單一遊戲建立的捷徑，Android 無法列出。</string>
     <string name="lab_91d1835c">設定檔：%1$s</string>
     <string name="lab_91d46515">結束時自動上傳到 GOG 雲端</string>
     <string name="lab_91e64d33">維持穩定時脈，避免 SoC 頻率暴衝後降頻。不需 root。</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">封裝層載入的 Turnip 或 Adreno 驅動程式。可在「內容 › GPU 驅動程式」中匯入更多。</string>
     <string name="lab_d75853d2">目前：</string>
     <string name="lab_d77fdf4c">搜尋此資料夾</string>
+    <string name="lab_d78e5dca">捷徑</string>
     <string name="lab_d7c10300">上次當機 / 結束原因</string>
     <string name="lab_d7de2b01">僅在出現爆音時自動加大</string>
     <string name="lab_d7de8377">填滿 → 原生</string>

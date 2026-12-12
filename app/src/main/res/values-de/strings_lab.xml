@@ -76,6 +76,7 @@
     <string name="lab_04accfcf">OpenGL: Schnell</string>
     <string name="lab_04e55ba9">Bild auswählen: %1$s</string>
     <string name="lab_04e68e47">Aus, aber diese Frames können hier nicht tonemapped werden: Sie bleiben HDR.</string>
+    <string name="lab_04e80ce4">hat eine Seite zum Erstellen einer Verknüpfung</string>
     <string name="lab_04fc2b5b">Bild</string>
     <string name="lab_052396d7">DirectAudio ist experimentell</string>
     <string name="lab_0526e39f">L1 / R1 wechseln die Seite, X wechselt zwischen Schnellmenü und Spielmenü, B schließt.</string>
@@ -782,6 +783,7 @@
     <string name="lab_37232683">Panels über dem Artwork</string>
     <string name="lab_3760451e">In Big Picture starten</string>
     <string name="lab_37704085">Kein Box64EC installiert. Lade mit „Mehr holen“ eins herunter.</string>
+    <string name="lab_3775a36f">Verknüpfung erstellen…</string>
     <string name="lab_3776c976">Natives Rendering</string>
     <string name="lab_377702f6">Touch</string>
     <string name="lab_3792e798">Was das Update ändert: Nur Wines eigene Dateien im Container werden auf die neue Version erneuert. DXVK, FEX/Box64 und alles, was ein Spiel installiert hat, bleiben, wie sie sind; Wine schließt sein eigenes Prefix-Update beim nächsten Start ab.</string>
@@ -917,6 +919,7 @@
     <string name="lab_401a5016">Overscan / sicherer Bereich</string>
     <string name="lab_40228d33">Nur wenn ein Spiel über Steam ohne Oberfläche startet</string>
     <string name="lab_402660bb">Schiebe einen Finger auf ein Steuerelement, um es zu drücken – Tasten verketten und das Steuerkreuz rollen, ohne abzusetzen.</string>
+    <string name="lab_4034e1d1">Öffnet die eigene Verknüpfungsseite der App</string>
     <string name="lab_403b0762">Controller-Eingabe</string>
     <string name="lab_403ef6d9">↺ Alle Spiel-Überschreibungen auf global zurücksetzen</string>
     <string name="lab_404d7b9e">Voll</string>
@@ -1350,6 +1353,7 @@
     <string name="lab_603e914f">Containername</string>
     <string name="lab_6058f9ec">Frame-Generierung (KI)</string>
     <string name="lab_60593979">Maus-Warp überschreiben</string>
+    <string name="lab_60686af8">Verknüpfungen</string>
     <string name="lab_60956808">Konfigurationen werden geladen…</string>
     <string name="lab_60a2b36e">Lässt DirectX-Spiele eine andere Grafikkarte sehen. Gerät behält die echte.</string>
     <string name="lab_60ab0718">Vibrationsintensität</string>
@@ -2056,6 +2060,7 @@
     <string name="lab_914624be">Bei Goldberg-Starts mit der Steam Cloud synchronisieren</string>
     <string name="lab_915c9049">Zurücksetzen</string>
     <string name="lab_9189dfa0">Auf SD-Karte</string>
+    <string name="lab_91cb7b09">Verknüpfungen, die Apps für einzelne Spiele auf dem Startbildschirm anlegen, kann Android nicht auflisten.</string>
     <string name="lab_91d1835c">Profil: %1$s</string>
     <string name="lab_91d46515">Beim Beenden automatisch in die GOG-Cloud hochladen</string>
     <string name="lab_91e64d33">Hält einen stabilen Takt, damit der SoC nicht hochschießt und drosselt. Kein Root nötig.</string>
@@ -3044,6 +3049,7 @@
     <string name="lab_d73ee22e">Der Turnip- oder Adreno-Treiber, den der Wrapper lädt. Weitere importierst du unter Inhalte › GPU-Treiber.</string>
     <string name="lab_d75853d2">Derzeit: </string>
     <string name="lab_d77fdf4c">Diesen Ordner durchsuchen</string>
+    <string name="lab_d78e5dca">Verknüpfung</string>
     <string name="lab_d7c10300">Letzter Absturz / Beendigungsgründe</string>
     <string name="lab_d7de2b01">Nur vergrößern, wenn Knistern zu hören ist</string>
     <string name="lab_d7de8377">Füllen → nativ</string>

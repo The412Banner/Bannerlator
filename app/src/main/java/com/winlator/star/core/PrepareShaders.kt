@@ -150,10 +150,10 @@ object PrepareShaders {
         env["BANNER_WAYLAND_VK_ICD"]?.takeIf { it.isNotEmpty() }?.let { env["VK_ICD_FILENAMES"] = it }
         // The same shader cache folder, through this game's container (the launch path goes through the home link).
         env["MESA_SHADER_CACHE_DIR"] = dir.parentFile!!.absolutePath
-        // The launch env does not carry the guest's library path (the launcher adds it later): without it the replay
-        // would load Android's own Vulkan loader and compile for the system driver instead of the game's.
-        val lib = imageFs.libDir.absolutePath
-        env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH"]?.takeIf { it.isNotEmpty() }?.let { "$lib:$it" } ?: lib
+        // The guest library path as the launch set it (saved with the env): without it the replay would load Android's
+        // own Vulkan loader and compile for the system driver. Older saves have none: the imagefs libraries then.
+        env["LD_LIBRARY_PATH"] = env["LD_LIBRARY_PATH"]?.takeIf { it.isNotEmpty() }
+            ?: (imageFs.libDir.absolutePath + ":/system/lib64")
         env.putIfAbsent("HOME", File(imageFs.rootDir, "home/xuser").absolutePath)
         env.putIfAbsent("TMPDIR", context.cacheDir.absolutePath)
         env.remove(ImageFsInstaller.FOSSILIZE_ENABLE_ENV)

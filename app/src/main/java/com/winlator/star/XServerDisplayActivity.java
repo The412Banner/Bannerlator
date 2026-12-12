@@ -10027,6 +10027,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
             String k = kv.substring(0, eq);
             for (String p : PREPARE_ENV_PREFIXES) if (k.startsWith(p)) { sb.append(kv).append('\n'); break; }
         }
+        // The launcher adds the guest library path later (GuestProgramLauncherComponent): the same value here, so the
+        // replay loads the guest Vulkan loader and, on Wayland, the Wine layer's libwayland-client the adapter needs.
+        if (!envVars.has("LD_LIBRARY_PATH")) {
+            String lib = imageFs.getRootDir().getPath() + "/usr/lib:/system/lib64";
+            if (waylandMode && imageFs.getWinePath() != null) lib = imageFs.getWinePath() + "/lib:" + lib;
+            sb.append("LD_LIBRARY_PATH=").append(lib).append('\n');
+        }
         sb.append("#driver=").append(gameCacheDriverIdentity(shortcut, container)).append('\n');
         if (!FileUtils.writeString(new File(dir, "launch-env.txt"), sb.toString()))
             Log.w("XServerDisplayActivity", "caches: could not save the Prepare shaders env");
@@ -10043,9 +10050,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
     }
 
-    /** The game's driver pick as the game page compares it ("Driver changed"): graphics driver + Wayland game driver. */
+    /** The game's driver pick as the game page compares it ("Driver changed"): graphics driver + its version (the
+     *  AdrenoTools driver id) + Wayland game driver + display backend. */
     public static String gameCacheDriverIdentity(com.winlator.star.container.Shortcut s, Container c) {
+        String version = com.winlator.star.contentdialog.GraphicsDriverConfigDialog.getVersion(
+                orContainer(s.getExtra("graphicsDriverConfig"), c.getGraphicsDriverConfig()));
         return orContainer(s.getExtra("graphicsDriver"), c.getGraphicsDriver()) + "|"
+                + (version != null ? version : "") + "|"
                 + orContainer(s.getExtra("waylandGameDriver"), c.getWaylandGameDriver()) + "|"
                 + orContainer(s.getExtra("displayBackend"), c.getDisplayBackend());
     }

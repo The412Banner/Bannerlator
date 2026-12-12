@@ -159,8 +159,10 @@ public abstract class ImageFsInstaller {
                     + "    \"library_path\": \"../../../lib/libVkLayer_fossilize.so\",\n"
                     + "    \"api_version\": \"1.3.0\",\n    \"implementation_version\": \"1\",\n"
                     + "    \"description\": \"Fossilize pipeline recorder (Prepare shaders)\",\n"
-                    + "    \"functions\": { \"vkGetInstanceProcAddr\": \"VK_LAYER_fossilize_GetInstanceProcAddr\","
-                    + " \"vkGetDeviceProcAddr\": \"VK_LAYER_fossilize_GetDeviceProcAddr\" },\n"
+                    // The Android build exports the plain vkGet*ProcAddr names (device-checked 2026-12-12:
+                    // the VK_LAYER_fossilize_* names left the layer out of the chain without an error).
+                    + "    \"functions\": { \"vkGetInstanceProcAddr\": \"vkGetInstanceProcAddr\","
+                    + " \"vkGetDeviceProcAddr\": \"vkGetDeviceProcAddr\" },\n"
                     + "    \"enable_environment\": { \"" + FOSSILIZE_ENABLE_ENV + "\": \"1\" },\n"
                     + "    \"disable_environment\": { \"BL_FOSSILIZE_DISABLE\": \"1\" }\n  }\n}\n");
             FileUtils.writeString(stamp, want);

@@ -285,6 +285,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private XServer xServer;
     private InputControlsManager inputControlsManager;
     private ImageFs imageFs;
+    /** This launch's Prepare shaders folder (recordings + the launch env replay uses), or null. */
+    private File gameCachePrepareDir;
     private FrameRating frameRating = null;
     private FrameRatingHorizontal frameRatingHorizontal = null;
     private PerfHudView perfHud = null;          // GameHub-style HUD (used when hudStyle=gamehub instead of the two above)
@@ -9955,6 +9957,15 @@ public class XServerDisplayActivity extends AppCompatActivity {
             putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_DISABLE", "false", said);
             putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_DIR", dir.getAbsolutePath(), said);
             putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_MAX_SIZE", size, said);
+            // Prepare shaders: Fossilize records the game's pipelines next to its cache (implicit layer, BL_FOSSILIZE=1).
+            if (ImageFsInstaller.fossilizeReady(imageFs) && !own.has("BL_FOSSILIZE_DISABLE")) {
+                File rec = new File(dir, "prepare");
+                if (rec.isDirectory() || rec.mkdirs()) {
+                    putGameCacheEnv(envVars, own, ImageFsInstaller.FOSSILIZE_ENABLE_ENV, "1", said);
+                    putGameCacheEnv(envVars, own, "FOSSILIZE_DUMP_PATH", new File(rec, "record").getAbsolutePath(), said);
+                    gameCachePrepareDir = rec;
+                }
+            }
         } else {
             putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_DISABLE", "true", said);
             putGameCacheEnv(envVars, own, "VKD3D_SHADER_CACHE_PATH", "0", said);
@@ -9995,6 +10006,40 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     private static String safeCacheName(String s) {
         return s == null ? "" : s.replaceAll("[^A-Za-z0-9._-]+", "_").replaceAll("^_+|_+$", "");
+    }
+
+    /** Env keys fossilize-replay needs to build pipelines exactly as the game did (the Vulkan loader, ICD and layers,
+     *  the AdrenoTools driver, Mesa / Turnip / wrapper options, this game's shader cache). */
+    private static final String[] PREPARE_ENV_PREFIXES = {
+            "VK_", "BANNER_WAYLAND_VK", "MESA_", "TU_", "FD_", "ADRENOTOOLS_", "WRAPPER_", "ZINK_", "LD_LIBRARY_PATH",
+            "HOME", "TMPDIR", "XDG_", "LANG", "PATH",
+    };
+
+    /** prepare/launch-env.txt: the launch's driver env (KEY=VALUE per line) + the driver it used, for Prepare shaders. */
+    private void writeGameCachePrepareEnv(EnvVars envVars) {
+        File dir = gameCachePrepareDir;
+        if (dir == null || shortcut == null) return;
+        StringBuilder sb = new StringBuilder();
+        for (String kv : envVars.toStringArray()) {
+            int eq = kv.indexOf('=');
+            if (eq <= 0) continue;
+            String k = kv.substring(0, eq);
+            for (String p : PREPARE_ENV_PREFIXES) if (k.startsWith(p)) { sb.append(kv).append('\n'); break; }
+        }
+        sb.append("#driver=").append(gameCacheDriverIdentity(shortcut, container)).append('\n');
+        if (!FileUtils.writeString(new File(dir, "launch-env.txt"), sb.toString()))
+            Log.w("XServerDisplayActivity", "caches: could not save the Prepare shaders env");
+    }
+
+    /** The game's driver pick as the game page compares it ("Driver changed"): graphics driver + Wayland game driver. */
+    public static String gameCacheDriverIdentity(com.winlator.star.container.Shortcut s, Container c) {
+        return orContainer(s.getExtra("graphicsDriver"), c.getGraphicsDriver()) + "|"
+                + orContainer(s.getExtra("waylandGameDriver"), c.getWaylandGameDriver()) + "|"
+                + orContainer(s.getExtra("displayBackend"), c.getDisplayBackend());
+    }
+
+    private static String orContainer(String game, String container) {
+        return game != null && !game.isEmpty() ? game : (container != null ? container : "");
     }
 
     /** {@code key=value} into the launch env unless the user's own env vars set {@code key} (theirs wins);
@@ -13077,6 +13122,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             Log.i("XServerDisplayActivity", "Turnip game options: " + String.join(" ", turnipGameOpts));
         }
 
+        // Prepare shaders replays with the driver setup of this launch: its Vulkan / driver env, saved next to the recordings.
+        writeGameCachePrepareEnv(envVars);
         // Pass final envVars to the launcher
         guestProgramLauncherComponent.setEnvVars(envVars);
         // Direct XInput's mode/flags for BANNERIN's control block (the launcher writes it with the slots'

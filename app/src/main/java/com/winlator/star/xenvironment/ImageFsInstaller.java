@@ -114,6 +114,57 @@ public abstract class ImageFsInstaller {
         installLsfgVkLayer(context, imageFs);
         installFFmpeg8(context, imageFs);
         installGnutlsAccel(context, imageFs);
+        installFossilize(context, imageFs);
+    }
+
+    /** The recording layer's name (implicit, only on when the launch sets {@link #FOSSILIZE_ENABLE_ENV}=1). */
+    public static final String FOSSILIZE_ENABLE_ENV = "BL_FOSSILIZE";
+
+    /** True once the Fossilize layer and fossilize-replay are staged (Prepare shaders can record and replay). */
+    public static boolean fossilizeReady(ImageFs imageFs) {
+        return new File(imageFs.getLibDir(), "libVkLayer_fossilize.so").isFile()
+                && new File(imageFs.getBinDir(), "fossilize-replay").canExecute();
+    }
+
+    // Stages Valve's Fossilize (MIT; assets/fossilize, built by .github/workflows/build-fossilize.yml) for the game
+    // page's Prepare shaders: the layer records a game's pipelines while it plays (implicit layer, only on with
+    // BL_FOSSILIZE=1, which the launch sets when the game's shader cache is on) and fossilize-replay compiles them
+    // again with the game's driver, so the shader cache is warm before the next start. Same idea as DroidDeck's
+    // Prepare shaders (building on @Oldair13's work, Droid-Deck/DroidDeck#3043). Idempotent via a stamp.
+    public static void installFossilize(Context context, ImageFs imageFs) {
+        try {
+            String layerAsset = "fossilize/libVkLayer_fossilize.so", replayAsset = "fossilize/fossilize-replay";
+            if (FileUtils.getSize(context, layerAsset) <= 0 || FileUtils.getSize(context, replayAsset) <= 0) return;
+            File stamp = new File(imageFs.getLibDir(), ".fossilize-stamp");
+            String want = assetStamp(context, layerAsset) + "/" + assetStamp(context, replayAsset);
+            File soDst = new File(imageFs.getLibDir(), "libVkLayer_fossilize.so");
+            File binDst = new File(imageFs.getBinDir(), "fossilize-replay");
+            if (!(stampMatches(stamp, want) && soDst.isFile() && binDst.canExecute())) {
+                File soTmp = new File(soDst.getParentFile(), "libVkLayer_fossilize.so.staging");
+                FileUtils.copy(context, layerAsset, soTmp);
+                if (!soTmp.renameTo(soDst)) { soTmp.delete(); Log.e("ImageFsInstaller", "Failed to stage the Fossilize layer"); return; }
+                binDst.getParentFile().mkdirs();
+                File binTmp = new File(binDst.getParentFile(), "fossilize-replay.staging");
+                FileUtils.copy(context, replayAsset, binTmp);
+                binTmp.setExecutable(true, false);
+                if (!binTmp.renameTo(binDst)) { binTmp.delete(); Log.e("ImageFsInstaller", "Failed to stage fossilize-replay"); return; }
+                binDst.setExecutable(true, false);
+                Log.i("ImageFsInstaller", "Staged Fossilize (layer " + soDst.length() + " B, replay " + binDst.length() + " B)");
+            }
+            File manifestDir = new File(imageFs.getRootDir(), "usr/share/vulkan/implicit_layer.d");
+            manifestDir.mkdirs();
+            FileUtils.writeString(new File(manifestDir, "VkLayer_fossilize.json"),
+                    "{\n  \"file_format_version\": \"1.0.0\",\n  \"layer\": {\n"
+                    + "    \"name\": \"VK_LAYER_fossilize\",\n    \"type\": \"GLOBAL\",\n"
+                    + "    \"library_path\": \"../../../lib/libVkLayer_fossilize.so\",\n"
+                    + "    \"api_version\": \"1.3.0\",\n    \"implementation_version\": \"1\",\n"
+                    + "    \"description\": \"Fossilize pipeline recorder (Prepare shaders)\",\n"
+                    + "    \"enable_environment\": { \"" + FOSSILIZE_ENABLE_ENV + "\": \"1\" },\n"
+                    + "    \"disable_environment\": { \"BL_FOSSILIZE_DISABLE\": \"1\" }\n  }\n}\n");
+            FileUtils.writeString(stamp, want);
+        } catch (Exception e) {
+            Log.e("ImageFsInstaller", "Failed to stage Fossilize", e);
+        }
     }
 
     // XIAOMI/HYPEROS ONLY. Our imagefs ships a build-time libjpeg.so -> libjpeg.so.8 symlink.

@@ -1,0 +1,94 @@
+name: Build Fossilize (shader record + replay for Prepare shaders)
+
+# Standalone NDK build of Valve's Fossilize (MIT) for arm64-v8a: the Vulkan layer that records a game's
+# pipelines while it plays (libVkLayer_fossilize.so) and fossilize-replay, which compiles them again before
+# a launch so the driver's shader cache is warm (the game page's Prepare shaders). Same idea as DroidDeck's
+# Prepare shaders (tools/fossilize, building on @Oldair13's work in Droid-Deck/DroidDeck#3043); this build
+# targets Bannerlator's Android image instead of a Linux guest.
+#
+# Fossilize reads its options from Android system properties when built for Android. Bannerlator starts
+# games with its own environment (like Linux), so the layer is patched to read the usual FOSSILIZE_*
+# environment variables on Android too.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/game-caches
+    paths:
+      - .github/workflows/build-fossilize.yml
+
+permissions:
+  contents: read
+
+env:
+  NDK_PKG: "ndk;27.2.12479018"
+  NDK_VER: "27.2.12479018"
+  # Same Fossilize commit DroidDeck pins (tools/fossilize/release.env).
+  FOSSILIZE_COMMIT: "556da9ff7d7616704dda515756219ab1dab693ec"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install NDK
+        run: |
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK_ROOT"
+          if [ ! -f "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" ]; then
+            curl -sL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o /tmp/cmdline-tools.zip
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools/
+            mkdir -p "$SDK_ROOT/cmdline-tools"
+            mv /tmp/cmdline-tools/cmdline-tools "$SDK_ROOT/cmdline-tools/latest" 2>/dev/null || true
+          fi
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "${NDK_PKG}" > /dev/null
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/${NDK_VER}" >> $GITHUB_ENV
+
+      - name: Install ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Fetch Fossilize
+        run: |
+          git clone https://github.com/ValveSoftware/Fossilize.git fossilize
+          cd fossilize
+          git checkout "$FOSSILIZE_COMMIT"
+          git submodule update --init --recursive
+
+      - name: Read FOSSILIZE_* environment variables on Android
+        run: |
+          cd fossilize
+          f=layer/instance.cpp
+          sed -i 's/^#ifdef ANDROID$/#if defined(ANDROID) \&\& !defined(FOSSILIZE_BL_ENV)/; s/^#ifndef ANDROID$/#if !defined(ANDROID) || defined(FOSSILIZE_BL_ENV)/' "$f"
+          grep -n "FOSSILIZE_BL_ENV" "$f"
+          test "$(grep -c FOSSILIZE_BL_ENV "$f")" -ge 3
+
+      - name: Build (arm64-v8a)
+        run: |
+          cd fossilize
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=28 -DANDROID_STL=c++_static \
+            -DANDROID_CPP_FEATURES=exceptions -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_FLAGS="-DFOSSILIZE_BL_ENV" -DCMAKE_CXX_FLAGS="-DFOSSILIZE_BL_ENV" \
+            -DFOSSILIZE_LAYER_APK=OFF -DFOSSILIZE_CLI=ON -DFOSSILIZE_TESTS=OFF
+          ninja -C build
+          find build -maxdepth 3 -type f \( -name "*.so" -o -name "*.json" -o -perm -u+x \) | grep -v CMakeFiles | head -40
+
+      - name: Collect
+        run: |
+          mkdir -p out/licenses
+          cd fossilize
+          cp "$(find build -name libVkLayer_fossilize.so | head -1)" ../out/
+          j="$(find build -name 'VkLayer_fossilize.json' | head -1)"; [ -n "$j" ] && cp "$j" ../out/ || true
+          for t in fossilize-replay fossilize-list; do p="$(find build -type f -name "$t" | head -1)"; [ -n "$p" ] && cp "$p" ../out/; done
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip" ../out/libVkLayer_fossilize.so ../out/fossilize-replay ../out/fossilize-list 2>/dev/null || true
+          cp LICENSE ../out/licenses/Fossilize-LICENSE.txt
+          for d in volk rapidjson miniz; do l="$(find cli layer . -maxdepth 4 -ipath "*$d*" -iname 'LICENSE*' 2>/dev/null | head -1)"; [ -n "$l" ] && cp "$l" "../out/licenses/$d-LICENSE.txt"; done
+          echo "commit $FOSSILIZE_COMMIT" > ../out/VERSION.txt
+          ls -la ../out ../out/licenses
+          file ../out/* | head
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fossilize-android-arm64
+          path: out/

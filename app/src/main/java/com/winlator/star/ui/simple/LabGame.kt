@@ -89,6 +89,13 @@ private val QUICK = listOf(
     listOf("input.controlsProfile") to L("Controls"),
 )
 
+/** The game page's cache tiles (a row of their own under the FPS tile): both caches are on by default for every game. */
+private val CACHE_QUICK = listOf(
+    "performance.shaderCache" to L("Shader cache"),
+    "performance.fexCache" to L("FEX cache"),
+    "performance.cacheSize" to L("Cache size"),
+)
+
 /** One of the game page's tiles that opens something: its label, what it shows and how many lines that takes. [blocked]: greyed out, it only says why. */
 private class NavTile(val label: String, val value: String, val lines: Int, val blocked: Boolean = false, val onClick: () -> Unit)
 
@@ -182,6 +189,7 @@ internal fun LabGamePage(path: String, onNavigate: (String) -> Unit, onBack: () 
     val values: (String) -> String = { id -> byId[id]?.takeIf { source.shows(it) }?.let { source.value(it) } ?: "" }
     fun applies(d: SettingDef) = source.shows(d) && env.world in d.worlds && d.visible(env, values)
     val quick = QUICK.mapNotNull { (ids, label) -> ids.firstNotNullOfOrNull { id -> defs.firstOrNull { it.id == id && applies(it) } }?.let { it to label } }
+    val cacheQuick = CACHE_QUICK.mapNotNull { (id, label) -> defs.firstOrNull { it.id == id && applies(it) }?.let { it to label } }
     val stats = remember(resumeTick) { readPlayStats(context, listOf(shortcut)) }[shortcut.file.path]
     LaunchedEffect(shortcut.path) { exe = shortcut.path }
     // Moves, mods and the Container tile are Wine things, as in the Classic menu and editor.
@@ -326,6 +334,13 @@ internal fun LabGamePage(path: String, onNavigate: (String) -> Unit, onBack: () 
                                 color = SimpleStrong, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1,
                             )
                         }
+                    }
+                }
+                // This game's caches: the shader cache, FEX's code cache and their size (A: the next value, X: every value).
+                cacheQuick.chunked(cols).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        row.forEach { (def, label) -> QuickTile(def, label, Modifier.weight(1f).height(tileH)) }
+                        repeat(cols - row.size) { Spacer(Modifier.weight(1f)) }
                     }
                 }
                 // Its Game details (genres, release year, Metacritic, description), as the launch screen shows them.

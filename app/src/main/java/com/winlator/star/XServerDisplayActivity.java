@@ -9927,6 +9927,76 @@ public class XServerDisplayActivity extends AppCompatActivity {
         return count == 0 ? "" : count + ":" + cores;
     }
 
+    /** The game's caches (shortcut extras shaderCache / fexCache / cacheSize, both on and 1 GB by default; the game page
+     *  tiles and Game settings › Caches set them). Shader cache: Mesa keeps this game's compiled shaders in a folder of its
+     *  own (so one big game cannot push another's out) with the chosen size; off also stops VKD3D-Proton's cache file.
+     *  FEX code cache: FEX_DISKCACHE in a folder per FEX version and game (another FEX build's cache is never read).
+     *  The container's own MESA_SHADER_CACHE_* defaults are replaced; a key in the game's own env vars wins. One
+     *  "caches" line in the log. Desktop sessions (no shortcut) keep the container's values. */
+    private void applyGameCacheEnv(EnvVars envVars) {
+        if (shortcut == null) return;
+        EnvVars own = new EnvVars(shortcut.getExtra("envVars", ""));
+        java.util.List<String> said = new java.util.ArrayList<>();
+        boolean shader = !"0".equals(shortcut.getExtra("shaderCache"));
+        boolean fex = !"0".equals(shortcut.getExtra("fexCache"));
+        String size = shortcut.getExtra("cacheSize");
+        long bytes;
+        switch (size) {
+            case "512M": bytes = 512L << 20; break;
+            case "2G": bytes = 2L << 30; break;
+            case "4G": bytes = 4L << 30; break;
+            case "8G": bytes = 8L << 30; break;
+            default: size = "1G"; bytes = 1L << 30; break;
+        }
+        String key = gameCacheKey(shortcut);
+        if (shader) {
+            File dir = new File(imageFs.getRootDir(), ImageFs.CACHE_PATH + "/bl-shader-cache/" + key);
+            if (!dir.isDirectory() && !dir.mkdirs()) Log.w("XServerDisplayActivity", "caches: could not create " + dir);
+            putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_DISABLE", "false", said);
+            putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_DIR", dir.getAbsolutePath(), said);
+            putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_MAX_SIZE", size, said);
+        } else {
+            putGameCacheEnv(envVars, own, "MESA_SHADER_CACHE_DISABLE", "true", said);
+            putGameCacheEnv(envVars, own, "VKD3D_SHADER_CACHE_PATH", "0", said);
+        }
+        if (fex) {
+            String fexId = safeCacheName(shortcut.getExtra("fexcoreVersion", container.getFEXCoreVersion()));
+            if (fexId.isEmpty()) fexId = "default";
+            String rel = "AppData/Local/fex-emu/bl-cache/" + fexId + "/" + key;
+            File dir = new File(imageFs.getRootDir(), ImageFs.WINEPREFIX + "/drive_c/users/" + ImageFs.USER + "/" + rel);
+            if (!dir.isDirectory() && !dir.mkdirs()) Log.w("XServerDisplayActivity", "caches: could not create " + dir);
+            putGameCacheEnv(envVars, own, "FEX_DISKCACHE", "1", said);
+            putGameCacheEnv(envVars, own, "FEX_DISKCACHEPATH", "C:\\users\\" + ImageFs.USER + "\\" + rel.replace('/', '\\'), said);
+            putGameCacheEnv(envVars, own, "FEX_DISKCACHEMAXFILESIZE", Long.toString(bytes), said);
+        } else {
+            putGameCacheEnv(envVars, own, "FEX_DISKCACHE", "0", said);
+        }
+        Log.i("XServerDisplayActivity", "caches: shader " + (shader ? "on" : "off") + ", FEX " + (fex ? "on" : "off")
+                + ", size " + size + " - " + String.join(" ", said));
+    }
+
+    /** {@code key=value} into the launch env unless the game's own env vars ({@code own}) set {@code key}. */
+    private static void putGameCacheEnv(EnvVars envVars, EnvVars own, String key, String value, java.util.List<String> said) {
+        if (own.has(key)) {
+            said.add(key + "=" + own.get(key) + " (yours, kept)");
+        } else {
+            envVars.put(key, value);
+            said.add(key + "=" + value);
+        }
+    }
+
+    /** A folder name for this game's caches that stays the same across launches: its name and its program's path hash. */
+    private static String gameCacheKey(com.winlator.star.container.Shortcut s) {
+        String name = safeCacheName(s.name);
+        if (name.length() > 40) name = name.substring(0, 40);
+        String path = s.path != null ? s.path : s.file.getPath();
+        return (name.isEmpty() ? "game" : name) + "-" + String.format(java.util.Locale.ENGLISH, "%08x", path.hashCode());
+    }
+
+    private static String safeCacheName(String s) {
+        return s == null ? "" : s.replaceAll("[^A-Za-z0-9._-]+", "_").replaceAll("^_+|_+$", "");
+    }
+
     /** {@code key=value} into the launch env unless the user's own env vars set {@code key} (theirs wins);
      *  either way one "key=value" note for the log. */
     private static void putUnlessUsers(EnvVars envVars, String key, String value, java.util.List<String> said) {
@@ -12639,6 +12709,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             if (guestWayland()) applyWaylandGpuSpoofEnv(envVars);
             // NeuralScale upscaler: after the GPU spoof, so a spoof or env var of the user's wins over its DLSS spoof.
             applyNeuralScaleEnv(envVars);
+            // This game's caches (game page / Game settings › Caches): after both user env merges, so the game's own env vars win.
+            applyGameCacheEnv(envVars);
 
             // OpenGL safe mode (Wayland only, default ON): GALLIUM_THREAD=0 removes Mesa's
             // u_threaded_context helper thread. That thread is a plain pthread with no Wine TEB, so a

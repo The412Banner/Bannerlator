@@ -68,6 +68,14 @@ import java.util.Locale
 // Linux runtime row.
 
 internal object SettingsRegistry {
+    /** Shortcut extras of the per-game caches (game page tiles, Game settings › Caches); read at launch too. */
+    const val SHADER_CACHE_KEY = "shaderCache"
+    const val FEX_CACHE_KEY = "fexCache"
+    const val CACHE_SIZE_KEY = "cacheSize"
+    const val CACHE_SIZE_DEFAULT = "1G"
+    val CACHE_SIZES = listOf("512M", "1G", "2G", "4G", "8G")
+    fun cacheSizeLabel(v: String): String = when (v) { "512M" -> "512 MB"; else -> v.removeSuffix("G") + " GB" }
+
 
     val categories: List<SettingsCategory> = listOf(
         SettingsCategory("game", T("Game"), T("Name and launch options for this one game."), Icons.Filled.SportsEsports),
@@ -905,6 +913,38 @@ internal object SettingsRegistry {
             vm = vmString({ it.rendererDriverId }, { vm, v -> vm.rendererDriverId = v }),
             game = key("rendererDriverId"),
             visible = { env, values -> vulkanRenderer(env, values) },
+        ),
+
+        // Caches (per game only, both on by default): XServerDisplayActivity.applyGameCacheEnv turns them into the
+        // launch env (Mesa's shader cache in a folder of this game's own, FEX's code cache per FEX version and game).
+        SettingDef(
+            id = "performance.shaderCache", category = "performance", group = T("Caches"), level = SIMPLE,
+            label = T("Shader cache"), tech = T("Mesa + VKD3D shader cache"),
+            help = T("Keeps the game's compiled shaders between starts so it loads faster and stutters less. Each game has its own cache. A different GPU driver builds them again."),
+            control = { _, _ -> Control.Toggle },
+            game = builtIn10(SHADER_CACHE_KEY, true),
+            visible = { env, _ -> gameScope(env) },
+        ),
+        SettingDef(
+            id = "performance.fexCache", category = "performance", group = T("Caches"), level = SIMPLE,
+            label = T("FEX code cache"), tech = T("FEX_DISKCACHE"),
+            help = T("Keeps the game code FEX has translated between starts, so less has to be translated again. Each FEX version has its own cache."),
+            control = { _, _ -> Control.Toggle },
+            game = builtIn10(FEX_CACHE_KEY, true),
+            visible = { env, _ -> gameScope(env) },
+        ),
+        SettingDef(
+            id = "performance.cacheSize", category = "performance", group = T("Caches"), level = SIMPLE,
+            label = T("Cache size"), tech = T("MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE"),
+            help = T("The most each of this game's caches may use. When full, the oldest entries make room."),
+            control = { _, _ -> Control.Segmented(CACHE_SIZES.map { Opt(it, cacheSizeLabel(it)) }) },
+            game = GameBinding(
+                listOf(CACHE_SIZE_KEY),
+                read = { e -> e.get(CACHE_SIZE_KEY)?.takeIf { it in CACHE_SIZES } },
+                write = { e, v -> e.put(CACHE_SIZE_KEY, v) },
+                inherit = Inherit.BUILT_IN, inherited = { CACHE_SIZE_DEFAULT },
+            ),
+            visible = { env, _ -> gameScope(env) },
         ),
 
         // Performance

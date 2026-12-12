@@ -9977,7 +9977,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             File dir = new File(imageFs.getRootDir(), ImageFs.WINEPREFIX + "/drive_c/users/" + ImageFs.USER + "/" + rel);
             if (!dir.isDirectory() && !dir.mkdirs()) Log.w("XServerDisplayActivity", "caches: could not create " + dir);
             putGameCacheEnv(envVars, own, "FEX_DISKCACHE", "1", said);
-            putGameCacheEnv(envVars, own, "FEX_DISKCACHEPATH", "C:\\users\\" + ImageFs.USER + "\\" + rel.replace('/', '\\'), said);
+            // FEX appends its own folder name to this path as is, so it needs the trailing backslash.
+            putGameCacheEnv(envVars, own, "FEX_DISKCACHEPATH", "C:\\users\\" + ImageFs.USER + "\\" + rel.replace('/', '\\') + "\\", said);
             putGameCacheEnv(envVars, own, "FEX_DISKCACHEMAXFILESIZE", Long.toString(bytes), said);
         } else {
             putGameCacheEnv(envVars, own, "FEX_DISKCACHE", "0", said);

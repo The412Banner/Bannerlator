@@ -340,8 +340,8 @@ internal fun LabGamePage(path: String, onNavigate: (String) -> Unit, onBack: () 
                 // This game's caches: the shader cache, FEX's code cache and their size (A: the next value, X: every value),
                 // then Prepare shaders (Wine games).
                 val cacheItems: List<@Composable (Modifier) -> Unit> =
-                    cacheQuick.map { (def, label) -> { m: Modifier -> QuickTile(def, label, m) } } +
-                        (if (wine) listOf<@Composable (Modifier) -> Unit>({ m -> PrepareShadersTile(shortcut, resumeTick, locked, m) }) else emptyList())
+                    cacheQuick.map { (def, label) -> @Composable { m: Modifier -> QuickTile(def, label, m) } } +
+                        (if (wine) listOf(@Composable { m: Modifier -> PrepareShadersTile(shortcut, resumeTick, locked, m) }) else emptyList())
                 cacheItems.chunked(cols).forEach { row ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         row.forEach { it(Modifier.weight(1f).height(tileH)) }

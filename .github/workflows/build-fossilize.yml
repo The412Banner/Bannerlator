@@ -1,4 +1,5 @@
 name: Build Fossilize (shader record + replay for Prepare shaders)
+# (push trigger: commit messages here must not carry the skip-ci marker, or the run never starts)
 
 # Standalone NDK build of Valve's Fossilize (MIT) for arm64-v8a: the Vulkan layer that records a game's
 # pipelines while it plays (libVkLayer_fossilize.so) and fossilize-replay, which compiles them again before

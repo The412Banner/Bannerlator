@@ -80,7 +80,7 @@ static const int kVtUser_BIsSubscribedApp       = 0x5A8; // bool BIsSubscribedAp
 static const int kVtEngine_GetIClientUserStats  = 0xA8;  // IClientUserStats*(hUser,hPipe)
 static const int kVtStats_GetNumAchievements    = 0x18;  // uint32(CGameID)              [high]
 static const int kVtStats_GetAchievementName    = 0x20;  // const char*(CGameID, uint32) [high]
-static const int kVtStats_RequestCurrentStats   = 0x28;  // bool(CGameID)                [high]
+static const int kVtStats_RequestCurrentStats   = 0x28;  // bool(CGameID[, bool])        [high]
 static const int kVtStats_GetAchievement        = 0x60;  // bool(CGameID,const char*,bool*) [med]
 static const int kVtStats_SetAchievement        = 0x68;  // bool(CGameID, const char*)   [high]
 static const int kVtStats_StoreStats            = 0x80;  // bool(CGameID)                [med]
@@ -1406,14 +1406,16 @@ static void wn_fire_achievements(void* engine, int hUser, int pipe, uint32_t app
     // pGameId and is called with &gameId, and works). Passing it by value made the
     // client deref the appId (220) as an address → AV read fault_addr=0xdc. Take a
     // pointer for the CGameID arg and pass &gameId at every call site below.
-    typedef bool        (WN_THISCALL *ReqFn)  (void*, void*);
+    // The 11157027 client added a trailing bool (handed to its stats job); false = the older
+    // build's behaviour, and the older build ignores the extra argument.
+    typedef bool        (WN_THISCALL *ReqFn)  (void*, void*, bool);
     typedef uint32_t    (WN_THISCALL *NumFn)  (void*, void*);
     typedef const char* (WN_THISCALL *NameFn) (void*, void*, uint32_t);
     typedef bool        (WN_THISCALL *GetFn)  (void*, void*, const char*, bool*);
     typedef bool        (WN_THISCALL *SetFn)  (void*, void*, const char*);
     typedef bool        (WN_THISCALL *StoreFn)(void*, void*);
 
-    bool rq = ((ReqFn) pReq)(stats, &gameId);
+    bool rq = ((ReqFn) pReq)(stats, &gameId, false);
     log_line("[wn-launcher] achievement: RequestCurrentStats(gameId=%llu) -> %d",
              (unsigned long long) gameId, rq ? 1 : 0);
     bool statsReady = false;

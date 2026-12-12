@@ -47,20 +47,29 @@ typedef void (*log_fn_t)(const char* fmt, ...);
 
 // ── vftable slots ──────────────────────────────────────────────────────────────────────────────
 static const int kVtEngine_GetIClientControllerSerialized = 66;   // IClientEngine (hUser, hPipe)
-static const int kVtCtrl_EnableDeviceCallbacks            = 10;   // (appid, 0)
-static const int kVtCtrl_GetNumConnectedControllers       = 22;   // ()
-static const int kVtCtrl_LoadConfigFromVDFString          = 38;   // (0, appid, vdf, 0, 0)
-static const int kVtCtrl_ActivateConfig                   = 40;   // (0, appid, true)
-static const int kVtCtrl_EnumerateControllers             = 102;  // (0, 0)
+// Per client build. The 11157027 build moved three methods; matched by the method ids each
+// IClientControllerSerializedMap proxy slot writes (same id = same method), not by position.
+struct CtrlSlots {
+    uintptr_t   mapRva;          // IClientControllerSerializedMap vftable
+    uintptr_t   implRva;         // CSteamControllerSerialized vftable
+    int         enableDeviceCallbacks;      // (appid, 0)
+    int         getNumConnectedControllers; // ()
+    int         loadConfigFromVDFString;    // (0, appid, vdf, 0, 0)
+    int         activateConfig;             // (0, appid, true)
+    int         enumerateControllers;       // (0, 0)
+    const char* build;
+};
+static const CtrlSlots kCtrlBuilds[] = {
+    { 0x12f2360, 0x13172b8, 10, 22, 38, 40, 102, "10.52.09.55 (linked 2026-03-13)" },
+    { 0x133b2d8, 0x1362978, 10, 22, 34, 37, 101, "11157027 (linked 2026-10-21)" },
+};
+static const size_t kCtrlBuildCount = sizeof kCtrlBuilds / sizeof kCtrlBuilds[0];
 
 // Vftable RVAs the pin accepts. In-process callers (us) get the client's own proxy class
 // `IClientControllerSerializedMap` (each slot serialises the call into a message for the controller
 // thread); its vftable has the interface's slot order (157 entries = 2 + the 155 named methods).
-// `CSteamControllerSerialized` is the implementation behind it. Both read off the same build.
-static const uintptr_t kKnownVftRva[] = {
-    0x12f2360,   // IClientControllerSerializedMap — steamclient64.dll 10.52.09.55 (linked 2026-03-13), the SteamLite package build (device-observed)
-    0x13172b8,   // CSteamControllerSerialized   — same build
-};
+// `CSteamControllerSerialized` is the implementation behind it. Both read off the same build;
+// kCtrlBuilds above pins each build's two vftables and carries its slots.
 
 static const int kCbSteamInputDeviceConnected     = 2801;
 static const int kCbSteamInputDeviceDisconnected  = 2802;
@@ -73,6 +82,7 @@ static bool        g_enabled = false;
 static std::string g_vdfPath;
 static std::string g_vdf;
 static void*       g_ctrl = NULL;        // IClientControllerSerialized*, only once pinned
+static const CtrlSlots* g_slots = NULL; // the pinned build's slots
 static uint32_t    g_appId = 0;
 static int         g_reactivations = 0;
 static DWORD       g_activatedAt = 0;
@@ -152,7 +162,7 @@ static int num_controllers() {
     if (!g_ctrl) return -1;
     void** vt = *(void***) g_ctrl;
     typedef int (SI_THISCALL *NumFn)(void* self);
-    return ((NumFn) vt[kVtCtrl_GetNumConnectedControllers])(g_ctrl);
+    return ((NumFn) vt[g_slots->getNumConnectedControllers])(g_ctrl);
 }
 
 static void load_and_activate(const char* why) {
@@ -161,11 +171,11 @@ static void load_and_activate(const char* why) {
     if (!g_vdf.empty()) {
         typedef uint64_t (SI_THISCALL *LoadFn)(void* self, uint32_t zero, uint32_t appId,
                                                const char* vdf, uint64_t a, uint64_t b);
-        ((LoadFn) vt[kVtCtrl_LoadConfigFromVDFString])(g_ctrl, 0, g_appId, g_vdf.c_str(), 0, 0);
+        ((LoadFn) vt[g_slots->loadConfigFromVDFString])(g_ctrl, 0, g_appId, g_vdf.c_str(), 0, 0);
         logf("LoadConfigFromVDFString(0, %u, %u bytes) done (%s)", g_appId, (unsigned) g_vdf.size(), why);
     }
     typedef uint64_t (SI_THISCALL *ActivateFn)(void* self, uint32_t zero, uint32_t appId, bool b);
-    ((ActivateFn) vt[kVtCtrl_ActivateConfig])(g_ctrl, 0, g_appId, true);
+    ((ActivateFn) vt[g_slots->activateConfig])(g_ctrl, 0, g_appId, true);
     logf("ActivateConfig(0, %u, true) done (%s)", g_appId, why);
     g_activatedAt = GetTickCount();
 }
@@ -188,9 +198,10 @@ static void activate(void* engine, int hUser, int pipe, uint32_t appId) {
     HMODULE   lsc = GetModuleHandleA("steamclient64.dll");
     uintptr_t vft = (uintptr_t) *(void**) ctrl;
     uintptr_t rva = lsc ? vft - (uintptr_t) lsc : 0;
-    bool known = false;
-    for (size_t i = 0; i < sizeof kKnownVftRva / sizeof kKnownVftRva[0]; ++i)
-        if (rva == kKnownVftRva[i]) known = true;
+    const CtrlSlots* pinned = NULL;
+    for (size_t i = 0; i < kCtrlBuildCount; ++i)
+        if (rva == kCtrlBuilds[i].mapRva || rva == kCtrlBuilds[i].implRva) pinned = &kCtrlBuilds[i];
+    bool known = pinned != NULL;
     const char* unp = getenv("WN_STEAM_INPUT_UNPINNED");
     bool forced = unp && *unp && strcmp(unp, "0") != 0;
     if (!known && !forced) {
@@ -198,18 +209,19 @@ static void activate(void* engine, int hUser, int pipe, uint32_t appId) {
              "skipping Steam Input (WN_STEAM_INPUT_UNPINNED=1 to force)", ctrl, (unsigned long long) rva);
         return;
     }
-    logf("IClientControllerSerialized=%p vtable rva=%llx%s", ctrl, (unsigned long long) rva,
-         known ? "" : " (UNPINNED — forced)");
+    g_slots = known ? pinned : &kCtrlBuilds[kCtrlBuildCount - 1];
+    logf("IClientControllerSerialized=%p vtable rva=%llx build %s%s", ctrl, (unsigned long long) rva,
+         g_slots->build, known ? "" : " (UNPINNED — forced, newest slots)");
     g_ctrl = ctrl;
 
     sdl_ensure();
 
     void** vt = *(void***) ctrl;
     typedef void (SI_THISCALL *EnableCbFn)(void* self, uint32_t appId, uint32_t zero);
-    ((EnableCbFn) vt[kVtCtrl_EnableDeviceCallbacks])(ctrl, appId, 0);
+    ((EnableCbFn) vt[g_slots->enableDeviceCallbacks])(ctrl, appId, 0);
     logf("EnableDeviceCallbacks(%u) done", appId);
     typedef void (SI_THISCALL *EnumFn)(void* self, uint32_t a, uint32_t b);
-    ((EnumFn) vt[kVtCtrl_EnumerateControllers])(ctrl, 0, 0);
+    ((EnumFn) vt[g_slots->enumerateControllers])(ctrl, 0, 0);
     logf("EnumerateControllers done");
 
     // Let the client's controller thread pick the pads up (bounded 3 s; a game without a pad still launches).

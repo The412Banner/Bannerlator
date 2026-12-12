@@ -16,3 +16,10 @@ Only steam.exe is ours; the Valve client files in the package are not GPL (VALVE
 Agent p7 (2026-10-05): `steam_input.h` — Steam Input activation for the launched app (WN_STEAM_INPUT=1 /
 WN_STEAM_INPUT_VDF), header-only, inert without the env; see docs/STEAMLITE_STEAM_INPUT.md. CI builds this
 tree with `.github/workflows/build-steamlite-agent.yml` (same build line).
+
+Agent p11 (2026-12-12): works with Valve client build 11157027 (steamclient64.dll linked 2026-10-21) as well
+as 10.52.09.55. Checked against both binaries by the method ids in the client's IClient*Map proxies: the
+IClientEngine, IClientUser, IClientAppManager, IClientApps, IClientUtils and IClientUserStats slots the agent
+uses did not move; IClientControllerSerialized moved LoadConfigFromVDFString 38->34, ActivateConfig 40->37 and
+EnumerateControllers 102->101, so steam_input.h now picks the slots by the pinned vftable's build; and
+IClientUserStats::RequestCurrentStats takes a trailing bool in 11157027, passed as false.

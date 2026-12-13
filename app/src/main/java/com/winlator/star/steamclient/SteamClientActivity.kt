@@ -365,11 +365,12 @@ class SteamClientActivity : ComponentActivity() {
             }
             // Same fixed scale as Steam's own screen, so the store draws at the same size.
             w.setInitialScale(scalePercent)
-            // A page's own viewport tag would override that scale; blank it as the page is built.
-            WebViewCompat.addDocumentStartJavaScript(w, "(function(){function fix(){var l=document.querySelectorAll('meta[name=viewport]');" +
-                "for(var i=0;i<l.length;i++)if(l[i].content)l[i].content='';}" +
-                "try{fix();var o=new MutationObserver(fix);o.observe(document.documentElement,{childList:true,subtree:true});" +
-                "window.addEventListener('load',function(){fix();o.disconnect();});}catch(e){}})();", setOf("*"))
+            // A first load can come up zoomed in (the view is sized after the page starts). The page checks
+            // itself and re-applies its viewport tag when what is shown is narrower than its layout.
+            WebViewCompat.addDocumentStartJavaScript(w, "(function(){if(window.top!==window)return;function chk(){try{var v=window.visualViewport;" +
+                "if(v&&document.head&&v.width<innerWidth*0.95){var m=document.querySelector('meta[name=viewport]');" +
+                "if(!m){m=document.createElement('meta');m.name='viewport';document.head.appendChild(m);}" +
+                "m.content=m.content?'':'width=device-width,initial-scale=1';}}catch(e){}setTimeout(chk,700);}setTimeout(chk,300);})();", setOf("*"))
             w.setBackgroundColor(Color.BLACK)
             w.visibility = View.INVISIBLE
             CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)

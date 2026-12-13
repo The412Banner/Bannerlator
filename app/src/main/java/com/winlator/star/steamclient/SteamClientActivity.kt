@@ -341,6 +341,75 @@ class SteamClientActivity : ComponentActivity() {
         if (st.optBoolean("front")) { st.remove("front"); v.bringToFront() }
     }
 
+    // ---- embedded web views (Steam's store and community pages) ------------------------------
+    private val views = HashMap<Int, WebView>()
+
+    private fun viewEvent(id: Int, event: String, vararg args: Any?) {
+        val arr = JSONArray(); args.forEach { arr.put(it) }
+        mainWeb?.evaluateJavascript("window.__bl&&__bl.bv($id,${JSONObject.quote(event)},$arr)", null)
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun browserView(m: JSONObject) {
+        val id = m.optInt("id")
+        if (m.optString("op") == "create") {
+            val w = WebView(this)
+            w.settings.apply {
+                javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
+                mediaPlaybackRequiresUserGesture = false
+                useWideViewPort = false; loadWithOverviewMode = false
+                setSupportZoom(false); textZoom = 100
+                val ident = m.optString("ua").ifEmpty { "Valve Steam Client" }
+                // Steam's web pages pick their layout from this marker, as in the desktop client.
+                userAgentString = userAgentString.replace(Regex("\\(Linux; Android[^)]*\\)"), "(X11; Linux x86_64; $ident/default/0; )")
+            }
+            w.setInitialScale(scalePercent)
+            w.setBackgroundColor(Color.BLACK)
+            w.visibility = View.INVISIBLE
+            CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
+            w.webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val u = request.url.toString()
+                    if (u.startsWith("steam://")) { viewEvent(id, "steam-url", u); return true }
+                    return !(u.startsWith("http://") || u.startsWith("https://"))
+                }
+                override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                    viewEvent(id, "start-request", url); viewEvent(id, "start-loading", url, true)
+                }
+                override fun onPageFinished(view: WebView, url: String) {
+                    viewEvent(id, "set-title", view.title ?: "")
+                    viewEvent(id, "finished-request", url, view.title ?: "")
+                    viewEvent(id, "can-go-back-forward-changed", view.canGoBack(), view.canGoForward())
+                }
+                override fun onReceivedError(view: WebView, request: WebResourceRequest, error: android.webkit.WebResourceError) {
+                    if (request.isForMainFrame) viewEvent(id, "load-error", error.errorCode, request.url.toString(), error.description?.toString() ?: "")
+                }
+            }
+            w.webChromeClient = WebChromeClient()
+            views[id] = w
+            root.addView(w, FrameLayout.LayoutParams(1, 1))
+            m.optString("url").takeIf { it.isNotEmpty() && it != "about:blank" }?.let { w.loadUrl(it) }
+            return
+        }
+        val w = views[id] ?: return
+        when (m.optString("op")) {
+            "bounds" -> {
+                val k = scalePercent / 100f
+                w.layoutParams = FrameLayout.LayoutParams((m.optDouble("w", 1.0) * k).toInt().coerceAtLeast(1), (m.optDouble("hh", 1.0) * k).toInt().coerceAtLeast(1)).apply {
+                    leftMargin = (m.optDouble("x", 0.0) * k).toInt(); topMargin = (m.optDouble("y", 0.0) * k).toInt()
+                }
+            }
+            "visible" -> { w.visibility = if (m.optBoolean("v")) View.VISIBLE else View.INVISIBLE; if (m.optBoolean("v")) w.bringToFront() }
+            "load" -> w.loadUrl(m.optString("url"))
+            "reload" -> w.reload()
+            "back" -> if (w.canGoBack()) w.goBack()
+            "forward" -> if (w.canGoForward()) w.goForward()
+            "stop" -> w.stopLoading()
+            "focus" -> if (m.optBoolean("v")) w.requestFocus()
+            "destroy" -> { views.remove(id); root.removeView(w); w.destroy() }
+        }
+    }
+
     // ---- messages from the page glue ---------------------------------------------------------
 
     private fun fromGlue(text: String) {
@@ -369,6 +438,7 @@ class SteamClientActivity : ComponentActivity() {
                 applyWindow(h, st)
             }
             "close" -> popups[m.getInt("h")]?.let { removeView(it) }
+            "bv" -> browserView(m)
         }
     }
 
@@ -491,6 +561,7 @@ class SteamClientActivity : ComponentActivity() {
         if (::link.isInitialized) link.close()
         steam?.let { p -> Thread { try { p.destroy(); if (!p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly() } catch (_: Exception) {} }.start() }
         popups.values.forEach { it.destroy() }
+        views.values.forEach { it.destroy() }
         mainWeb?.destroy()
         try { logFile?.close() } catch (_: Exception) {}
         super.onDestroy()

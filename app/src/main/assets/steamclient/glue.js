@@ -183,6 +183,33 @@
   }
   function setWin(h, o) { var w = wins[h]; if (!w) return; for (var k in o) w[k] = o[k]; o.t = 'win'; o.h = h; post(o); }
   function resized(h) { var w = wins[h]; if (w) send(91, h, enc().u(1, h).d(2, w.x).d(3, w.y).d(4, w.w).d(5, w.h)); }
+  // ---- embedded web views (store, community): real Android WebViews laid over the window ------
+  var bvs = {}, bvSeq = 1;
+  function bvCreate(o, h) {
+    var id = bvSeq++, subs = {};
+    var say = function (op, x) { x = x || {}; x.t = 'bv'; x.op = op; x.id = id; post(x); };
+    var v = {
+      __id: id,
+      on: function (ev, cb) { (subs[ev] = subs[ev] || []).push(cb); },
+      off: function (ev, cb) { var l = subs[ev] || [], i = l.indexOf(cb); if (i >= 0) l.splice(i, 1); },
+      SetBounds: function (x, y, w, hh) { say('bounds', { x: x, y: y, w: w, hh: hh }); },
+      SetVisible: function (b) { say('visible', { v: !!b }); },
+      LoadURL: function (u) { say('load', { url: String(u) }); },
+      Reload: function () { say('reload'); }, GoBack: function () { say('back'); }, GoForward: function () { say('forward'); },
+      StopLoad: function () { say('stop'); },
+      SetFocus: function (b) { say('focus', { v: !!b }); }
+    };
+    bvs[id] = { subs: subs };
+    log('BrowserView #' + id + ' ' + (o.strName || '') + ' ' + (o.strInitialURL || ''));
+    say('create', { parent: o.parentPopupBrowserID || h, ua: o.strUserAgentIdentifier || '', url: o.strInitialURL || '' });
+    return lenient('BrowserViewObj', v);
+  }
+  function bvEvent(id, ev, args) {
+    var b = bvs[id]; if (!b) return;
+    if (ev === 'steam-url') { try { SC.URL.ExecuteSteamURL(args[0]); } catch (e) { log('steam url: ' + e); } return; }
+    (b.subs[ev] || []).slice().forEach(function (cb) { try { cb.apply(null, args || []); } catch (e) { logOnce('view listener ' + ev + ': ' + e); } });
+  }
+
   // Controller buttons come from the Android side (__bl.pad) and go to every listener Steam's page set up.
   var padSubs = [];
   function padSub(cb) { padSubs.push(cb); return { unregister: function () { var i = padSubs.indexOf(cb); if (i >= 0) padSubs.splice(i, 1); } }; }
@@ -208,9 +235,9 @@
     };
     var viewSeq = 1;
     var BV = {
-      Create: function (o) { log('BrowserView.Create ' + JSON.stringify(o || {})); return lenient('BrowserViewObj', { on: function () {}, off: function () {} }); },
+      Create: function (o) { return bvCreate(o || {}, h); },
       CreatePopup: function (o) { log('BrowserView.CreatePopup ' + JSON.stringify(o || {})); return { strCreateURL: 'about:blank?browserviewpopup=1&requestid=' + (viewSeq++), browserView: lenient('BrowserViewObj', { on: function () {}, off: function () {} }) }; },
-      Destroy: function () {}
+      Destroy: function (v) { if (v && v.__id) { post({ t: 'bv', op: 'destroy', id: v.__id }); delete bvs[v.__id]; } }
     };
     return {
       Window: lenient('Window', W),
@@ -285,7 +312,7 @@
   wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
   (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
   window.SteamClient = SC;
-  window.__bl = { pad: pad, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
+  window.__bl = { pad: pad, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
   window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
   function nav() {

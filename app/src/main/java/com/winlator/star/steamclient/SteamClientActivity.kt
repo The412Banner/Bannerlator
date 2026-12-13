@@ -571,7 +571,7 @@ class SteamClientActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::link.isInitialized) link.close()
-        steam?.let { p -> Thread { try { p.destroy(); if (!p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly() } catch (_: Exception) {} }.start() }
+        steam?.let { p -> Thread { try { p.destroy(); SteamRuntime.stopAll(); if (p.isAlive) p.destroyForcibly() } catch (_: Exception) {} }.start() }
         (popups.values + views.values + listOfNotNull(mainWeb)).forEach { w ->
             try { (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy() } catch (_: Exception) {}
         }

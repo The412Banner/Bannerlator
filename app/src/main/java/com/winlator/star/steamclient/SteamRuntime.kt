@@ -63,7 +63,33 @@ object SteamRuntime {
         }
     }
 
+    /**
+     * Ends every process of a Steam client session (Steam, its helpers, the hidden display). They run
+     * under the app's own user, so they are found by command line and ended directly; ending only the
+     * starter would leave them running in the background.
+     */
+    fun stopAll() {
+        val found = ArrayList<Int>()
+        File("/proc").listFiles()?.forEach { d ->
+            val pid = d.name.toIntOrNull() ?: return@forEach
+            if (pid == android.os.Process.myPid()) return@forEach
+            try {
+                val cmd = File(d, "cmdline").readBytes().toString(Charsets.UTF_8).replace('\u0000', ' ')
+                if (cmd.startsWith("Xvfb :77 ") || cmd.contains("/Steam/steamrtarm64/") || cmd.contains("bannerlator-steamclient")) found.add(pid)
+            } catch (_: Exception) {}
+        }
+        found.forEach { try { android.os.Process.sendSignal(it, 15) } catch (_: Exception) {} }
+        if (found.isEmpty()) return
+        for (i in 0 until 20) {
+            if (found.none { File("/proc/$it").exists() }) return
+            try { Thread.sleep(100) } catch (_: InterruptedException) { break }
+        }
+        found.forEach { try { android.os.Process.killProcess(it) } catch (_: Exception) {} }
+        try { Thread.sleep(200) } catch (_: InterruptedException) {}
+    }
+
     fun start(context: Context, port: Int): Process {
+        stopAll()
         val root = guestRoot(context)
         val runtimeDir = File(context.cacheDir, "steamclient-rt").apply { mkdirs() }
         val guest = listOf(

@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — 3.3.2 RE-CUT after clean scans (user: "merge also and proceed")
+- Main build 49064543970 (f7b14ff2) GREEN x4; VirusTotal: standard 0/39, pubg 0/52, antutu 0/52, ludashi 0/46 = no flags on any APK.
+- Backup refs/backup/20261213/main-before-3.3.2-recut = f7b14ff2. main fast-forwards to release/3.3.2 (this log). release.yml next: tag 3.3.2, title "Bannerlator 3.3.2", number 3.3.2, make_prerelease false. DO NOT push to main until it ends.
+- RESUME: `gh run list -R The412Banner/Bannerlator --workflow release.yml --limit 1`; verify tag == built commit, Latest, 4 APKs + update.json vc 112, manifest, Bannerlator-updates patches, og:description, VT block; tell root-a9 + root-50 "3.3.2 released, main free".
+
 ## 2026-12-12 — Icon fix MERGED to main; 3.3.2 re-cut after clean scans (user: "merge also and proceed")
 - USER "yes" (install) + "merge also and proceed" ~23:0x EST.
 - Odin: Bannerlator-avast-icons-aeb4a6db-pubg.apk staged /sdcard/Download (sha256 f55a2176, host == device == installed), signer 163f18d1, vc 112; Termux in front, no wineserver (BL process idle in background, closed by the update); pm install -r done. Icons on screen not checked yet.

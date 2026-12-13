@@ -9,7 +9,9 @@ echo "== STEP $(date -u +%H:%M:%S) steam client session starting"
 bash /usr/local/bin/bannerlator-steam-install || { echo "== FAIL Steam download failed"; exit 3; }
 rm -f /tmp/.X77-lock /tmp/.X11-unix/X77
 mkdir -p /tmp/.X11-unix
-Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac &
+# The bridge library is preloaded here too: it turns the lock file's hard link, which Android app
+# storage refuses, into a rename.
+LD_PRELOAD=/usr/local/lib/libblsteamhook.so Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac &
 for _ in $(seq 100); do [ -S /tmp/.X11-unix/X77 ] && break; sleep 0.1; done
 [ -S /tmp/.X11-unix/X77 ] || echo "== WARN display did not come up"
 export DISPLAY=:77 STEAM_RUNTIME=1 STEAM_STEAMRT_RECURSION_GUARD=1

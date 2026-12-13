@@ -183,6 +183,12 @@
   }
   function setWin(h, o) { var w = wins[h]; if (!w) return; for (var k in o) w[k] = o[k]; o.t = 'win'; o.h = h; post(o); }
   function resized(h) { var w = wins[h]; if (w) send(91, h, enc().u(1, h).d(2, w.x).d(3, w.y).d(4, w.w).d(5, w.h)); }
+  // Controller buttons come from the Android side (__bl.pad) and go to every listener Steam's page set up.
+  var padSubs = [];
+  function padSub(cb) { padSubs.push(cb); return { unregister: function () { var i = padSubs.indexOf(cb); if (i >= 0) padSubs.splice(i, 1); } }; }
+  function pad(index, button, pressed) {
+    padSubs.slice().forEach(function (cb) { try { cb(index, button, !!pressed, 0, 0); } catch (e) { logOnce('pad listener: ' + e); } });
+  }
   function localParts(h) {
     var W = {
       ShowWindow: function () { setWin(h, { visible: true }); send(137, h, enc().u(1, h)); },
@@ -209,7 +215,7 @@
     return {
       Window: lenient('Window', W),
       Browser: space('Browser', { GetBrowserID: function () { return h; }, NotifyUserActivation: function () {}, SetBackgroundThrottlingDisabled: function () {}, HideCursorUntilMouseEvent: function () {} }, h),
-      Input: space('Input', {}, h),
+      Input: space('Input', { RegisterForControllerInputMessages: padSub, RegisterForControllerAnalogInputMessages: function () { return { unregister: function () {} }; }, EnableControllerAnalogInputMessages: function () {} }, h),
       BrowserView: lenient('BrowserView', BV)
     };
   }
@@ -279,7 +285,7 @@
   wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
   (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
   window.SteamClient = SC;
-  window.__bl = { rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
+  window.__bl = { pad: pad, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
   window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
   function nav() {

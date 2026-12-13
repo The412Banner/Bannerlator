@@ -260,7 +260,7 @@ class SteamClientActivity : ComponentActivity() {
         w.webChromeClient = object : WebChromeClient() {
             override fun onConsoleMessage(m: ConsoleMessage): Boolean {
                 if (m.messageLevel() != ConsoleMessage.MessageLevel.DEBUG && m.messageLevel() != ConsoleMessage.MessageLevel.TIP)
-                    log("js[${m.messageLevel().name[0]}] ${m.message().take(600)} (${m.sourceId().substringAfterLast('/')}:${m.lineNumber()})")
+                    log("js[${m.messageLevel().name[0]}] ${if (m.message().startsWith("Login:")) "Login: (not logged)" else m.message().take(600)} (${m.sourceId().substringAfterLast('/')}:${m.lineNumber()})")
                 return true
             }
             override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
@@ -420,26 +420,71 @@ class SteamClientActivity : ComponentActivity() {
     private fun frontWeb(): WebView? =
         popups.entries.filter { it.value.visibility == View.VISIBLE }.maxByOrNull { it.key }?.value ?: mainWeb
 
-    /** Controller buttons and Back become the keys Steam's Big Picture page already understands. */
+    /** Android key code -> Steam's controller button number (the page's own gamepad enum). */
+    private fun padButton(keyCode: Int): Int = when (keyCode) {
+        android.view.KeyEvent.KEYCODE_BUTTON_A -> 0
+        android.view.KeyEvent.KEYCODE_BUTTON_B -> 1
+        android.view.KeyEvent.KEYCODE_BUTTON_X -> 2
+        android.view.KeyEvent.KEYCODE_BUTTON_Y -> 3
+        android.view.KeyEvent.KEYCODE_DPAD_UP -> 20
+        android.view.KeyEvent.KEYCODE_DPAD_DOWN -> 21
+        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> 22
+        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> 23
+        android.view.KeyEvent.KEYCODE_BUTTON_THUMBL -> 25
+        android.view.KeyEvent.KEYCODE_BUTTON_L2 -> 28
+        android.view.KeyEvent.KEYCODE_BUTTON_R2 -> 29
+        android.view.KeyEvent.KEYCODE_BUTTON_L1 -> 30
+        android.view.KeyEvent.KEYCODE_BUTTON_R1 -> 31
+        android.view.KeyEvent.KEYCODE_BUTTON_SELECT -> 35
+        android.view.KeyEvent.KEYCODE_BUTTON_START -> 36
+        android.view.KeyEvent.KEYCODE_BUTTON_THUMBR -> 41
+        else -> -1
+    }
+
+    private fun sendPad(button: Int, down: Boolean) {
+        if (!glueReady) return
+        mainWeb?.evaluateJavascript("window.__bl&&__bl.pad(0,$button,${if (down) "true" else "false"})", null)
+    }
+
+    private fun fromPad(source: Int) =
+        source and android.view.InputDevice.SOURCE_GAMEPAD == android.view.InputDevice.SOURCE_GAMEPAD ||
+            source and android.view.InputDevice.SOURCE_JOYSTICK == android.view.InputDevice.SOURCE_JOYSTICK ||
+            source and android.view.InputDevice.SOURCE_DPAD == android.view.InputDevice.SOURCE_DPAD
+
+    /** Controller buttons go to Steam's page as controller input; Back is its Escape (twice = leave). */
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
-        val mapped = when (event.keyCode) {
-            android.view.KeyEvent.KEYCODE_BUTTON_A -> android.view.KeyEvent.KEYCODE_ENTER
-            android.view.KeyEvent.KEYCODE_BUTTON_B -> android.view.KeyEvent.KEYCODE_ESCAPE
-            android.view.KeyEvent.KEYCODE_BACK -> {
-                if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
-                    val now = android.os.SystemClock.uptimeMillis()
-                    if (now - lastBack < 1500) { finish(); return true }
-                    lastBack = now
-                    android.widget.Toast.makeText(this, "Press Back twice to leave Steam", android.widget.Toast.LENGTH_SHORT).show()
-                }
-                android.view.KeyEvent.KEYCODE_ESCAPE
-            }
-            else -> return super.dispatchKeyEvent(event)
+        val button = padButton(event.keyCode)
+        if (button >= 0 && fromPad(event.source)) {
+            if (event.repeatCount == 0 && (event.action == android.view.KeyEvent.ACTION_DOWN || event.action == android.view.KeyEvent.ACTION_UP))
+                sendPad(button, event.action == android.view.KeyEvent.ACTION_DOWN)
+            return true
+        }
+        if (event.keyCode != android.view.KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            val now = android.os.SystemClock.uptimeMillis()
+            if (now - lastBack < 1500) { finish(); return true }
+            lastBack = now
+            android.widget.Toast.makeText(this, "Press Back twice to leave Steam", android.widget.Toast.LENGTH_SHORT).show()
         }
         val web = frontWeb() ?: return true
         if (!web.hasFocus()) web.requestFocus()
-        web.dispatchKeyEvent(android.view.KeyEvent(event.downTime, event.eventTime, event.action, mapped, event.repeatCount, event.metaState))
+        web.dispatchKeyEvent(android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_ESCAPE, event.repeatCount, event.metaState))
         return true
+    }
+
+    private val stickHeld = BooleanArray(4)
+
+    /** Left stick and the d-pad hat steer like Steam's left stick directions. */
+    override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean {
+        if (event.source and android.view.InputDevice.SOURCE_JOYSTICK == android.view.InputDevice.SOURCE_JOYSTICK &&
+            event.action == android.view.MotionEvent.ACTION_MOVE) {
+            val x = event.getAxisValue(android.view.MotionEvent.AXIS_X) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_X)
+            val y = event.getAxisValue(android.view.MotionEvent.AXIS_Y) + event.getAxisValue(android.view.MotionEvent.AXIS_HAT_Y)
+            val want = booleanArrayOf(y < -0.5f, y > 0.5f, x < -0.5f, x > 0.5f)
+            for (k in 0..3) if (want[k] != stickHeld[k]) { stickHeld[k] = want[k]; sendPad(20 + k, want[k]) }
+            return true
+        }
+        return super.dispatchGenericMotionEvent(event)
     }
 
     override fun onDestroy() {

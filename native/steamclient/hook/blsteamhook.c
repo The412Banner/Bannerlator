@@ -203,6 +203,20 @@ static int r_push(void *self, const uint8_t *cmd) {
 
 
 
+// ---- lock files ---------------------------------------------------------------------------
+// Android app storage refuses hard links. The hidden X display (Xvfb) makes its lock file with one,
+// so this library is also preloaded into it: a refused link becomes a rename.
+int link(const char *from, const char *to) {
+    static int (*real)(const char *, const char *);
+    if (!real) real = dlsym(RTLD_NEXT, "link");
+    int r = real(from, to);
+    if (r < 0 && (errno == EACCES || errno == EPERM)) {
+        if (access(to, F_OK) == 0) { errno = EEXIST; return -1; }
+        return rename(from, to);
+    }
+    return r;
+}
+
 // ---- connection owner check ------------------------------------------------------------------
 // Steam decides whether a websocket peer on 127.0.0.1 is its own browser by running
 // "lsof -P -F upnR -i TCP@127.0.0.1:<peer port>". The WebView lives in another Android process

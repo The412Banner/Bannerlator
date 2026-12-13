@@ -79,7 +79,7 @@ Before any **stable release** is published, all changes are **manually debugged 
 |---|---|
 | **App label** | `Bannerlator Bionic` (standard) · `Bannerlator Bionic PuBG` (pubg) · `Bannerlator Bionic Ludashi` (ludashi) · `Bannerlator Bionic AnTuTu` (antutu) |
 | **Packages** | `com.winlator.banner` (standard) · `com.tencent.ig` (pubg) · `com.ludashi.benchmark` (ludashi) · `com.antutu.ABenchMark` (antutu) |
-| **Version** | Bannerlator **V 3.3.1** — built from Star **marcescence** (`versionName 3.3.1`, `versionCode 111`) |
+| **Version** | Bannerlator **V 3.3.2** — built from Star **marcescence** (`versionName 3.3.2`, `versionCode 112`) |
 | **Android SDK** | `compileSdk 34` · `targetSdk 28` · `minSdk 26` (Android 8.0+) |
 | **Lineage** | Winlator → cmod → Bionic Nightly → Star Bionic → **marcescence** → **Bannerlator** |
 
@@ -111,6 +111,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🤖 AI Disclaimer](#-ai-disclaimer)
 - [ℹ️ Information](#ℹ️-information)
 - [🐛 Report a Mali GPU Issue](#-report-a-mali-gpu-game-issue)
+- [🔍 FSR 4 on the NPU, DirectInput controllers, a cache for each game & HDR on Wayland (3.3.2)](#-fsr-4-on-the-npu-directinput-controllers-a-cache-for-each-game--hdr-on-wayland-332)
 - [🔑 Own signing key & clean VirusTotal scans (3.3.1)](#-own-signing-key--clean-virustotal-scans-331)
 - [✨ Neon look, games from other Steam clients, card labels & Lab in 32 languages (3.3.0)](#-neon-look-games-from-other-steam-clients-card-labels--lab-in-32-languages-330)
 - [🖥️ Faster upscalers, frame gen in-game, Wine / Proton list & named cores (3.2.2)](#️-faster-upscalers-frame-gen-in-game-wine--proton-list--named-cores-322)
@@ -141,6 +142,21 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🙏 Credits](#-credits)
 - [⚖️ Disclaimer](#️-disclaimer)
 - [📄 License](#-license)
+
+---
+
+## 🔍 FSR 4 on the NPU, DirectInput controllers, a cache for each game & HDR on Wayland (3.3.2)
+
+**[3.3.2](https://github.com/The412Banner/Bannerlator/releases/tag/3.3.2) is everything since 3.3.1:**
+
+- **NeuralScale upscaler** — games that offer DLSS, XeSS or FSR can use FSR 4.1 or Qualcomm SGSR 2 instead; on phones with a usable NPU (Snapdragon 8 Elite, 8 Elite Gen 5, AYN Odin 3 Portal) the FSR 4 part runs on the NPU. Ported from michaelisomer-cyber's Winlator-NeuralScale.
+- **DirectInput controllers** — *Direct DInput* (DirectInput games read the pad straight from Bannerlator, switchable in game) and DirectInput vibration (on by default); Direct XInput rewritten in Rust.
+- **A cache for each game** — its own shader cache and FEX code cache, on by default (1 GB); *Prepare shaders* (Valve's Fossilize) builds the shaders again after a driver change. Each game builds its shaders once more after the update.
+- **Wayland** — HDR10 output, Qualcomm's own (System) driver, Banners-AIO inside the app, 32-bit OpenGL games on the adapter.
+- **Containers** — *Update & remove* the old layer, and layer update backups you can list, revert and delete.
+- **Fixes** — A Plague Tale: Requiem (saves, crash at start), The Crew 2 (D3DGear hook), DirectX 12 feature level *Auto* by default; game thread hints from DroidDeck on the Snapdragon 8 Elite and the Odin 3 Portal.
+
+Full details are in the [release notes](docs/releases/3.3.2.md).
 
 ---
 
@@ -948,6 +964,9 @@ This build stands on a long chain of prior work — its direct lineage, plus the
 | **redphx** | [Better xCloud](https://github.com/redphx/better-xcloud) (MIT) — the H.264 preference, bitrate cap, sharpening, *Stop quality drops* and the cloud title lists of the **Xbox Cloud Gaming** player (3.1.7). |
 | **Extraction tools** (3.1.9) | **Bulat Ziganshin** (FreeArc unarc), **Christian Schneider** (precomp, with preflate by **Dirk Steinke**, packJPG / packMP3 by **Matthias Stirner**), **Antonio Diaz Diaz** (lunzip), **Markus F.X.J. Oberhumer** (lzop, LZO), **Yann Collet** (LZ4), **Neill Corlett** and **alucryd** (ecm-tools), **kippler** (unalz, xunazo), **Marcel Lemke** (UNACE), **Gareth Davidson** (amiga-lzx), **Lasse Collin** (XZ for Java), **Andrew Kolman** (EggDotNet, which the EGG reader follows) — brought in with BFE's unpack engines; licences in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md). |
 | **POW Games** | **Game Controller Tester** — the controller test program in the container template (3.00 since 3.3.0). |
+| **[michaelisomer-cyber](https://github.com/michaelisomer-cyber)** | [Winlator-NeuralScale](https://github.com/michaelisomer-cyber/Winlator-NeuralScale) (GPL-3.0) — the **NeuralScale** in-game upscaler (3.3.2): its Vulkan layer, the DLSS / XeSS / FSR bridges and the NPU path, ported with fixes from the DroidDeck port. AMD FSR 4 data via [dvj5411](https://github.com/dvj5411)'s [fsr4vk](https://github.com/dvj5411/fsr4vk) (MIT); Qualcomm [Snapdragon GSR](https://github.com/SnapdragonStudios/snapdragon-gsr) (BSD-3-Clause). |
+| **Valve / [Hans-Kristian Arntzen](https://github.com/HansKristian-Work)** | [Fossilize](https://github.com/ValveSoftware/Fossilize) (MIT) — shader recording and replay behind **Prepare shaders** (3.3.2), the same idea as DroidDeck's, building on [Oldair13](https://github.com/Oldair13)'s DroidDeck #3043. |
+| **DroidDeck game thread hints** | Ported in 3.3.2 from [DroidDeck](https://github.com/Droid-Deck/DroidDeck) (GPL-3.0): **[kmnkv1](https://github.com/kmnkv1)** (#682), **[Tapuuk](https://github.com/Tapuuk)** (#2608) and **[xlulx](https://github.com/xlulx)** (#2914); the FEX code cache kept per FEX build follows **xlulx**'s #3849. |
 | **The412Banner** | Full Jetpack Compose UI migration, in-game overlay rewrite, controller-support restore (SDL2 SoName fix + four event files), Box64 edit-dialog fix, theme system, and CI/release infrastructure. **In 2.3**, building on JavaSteam / GameNative / Goldberg, the original engineering is Bannerlator's own: the **cross-store Download Manager**, the **four storefront integrations** (Steam / Epic / GOG / Amazon), the multi-week **Steam session-hardening** work, the depot **OOM fix**, the **Goldberg auto-patch** integration, the store **Material-3 restyle**, and the store-log **credential redaction** (`StoreLog.redactUrl`). **In 2.4**, the **fullscreen aspect-ratio pipeline** (Off/Fit/Stretch/Fill/Integer across all three renderers), the **in-app File-Manager import picker** replacing SAF (with image thumbnails + percent/ETA import progress), the **DLC picker**, the **true-size depot install fix**, **per-game persistence** of scaling / fullscreen / HUD position, and the **container wallpaper picker**. **In 2.5**, the **Mali / BCn hardening** — wiring leegao's bcn_layer (shader-v3) + ETC2-Milestone-2 wrapper into the **"Wrapper + bcn_layer"** and experimental **"Wrapper-gamenative"** drivers, the **BCn Layer Settings** UI, and the **in-game logging overhaul** (copy-logs button, selectable log location, co-located DXVK/VKD3D logs, scrollable debug-channels dialog). **In 2.5.1**, the **SurfaceFlinger colour + crash fix** and per-container / per-game **"Correct SurfaceFlinger colours"** toggle (ASurfaceRenderer R/B-swap fix + GPU converter, ported from GameNative #1620 / #1644), the in-game **FEX runtime indicator** (arm64ec / x86-64 · FEXCore / wowbox64 / Box64 · unixlib / DLL, read live from `/proc/<pid>/maps`), the **FEXCore unixlib (`.so`) auto-match** at launch (per-game version sync + uninstall cleanup), and **18 new Environment Variable presets** (DXVK / VKD3D / Wine / Mesa). **In 2.5.2**, the **Community Configs** system — the in-app catalog browser, per-uploaded-config cards with live upvotes / downloads / comments, the surgical config-apply engine, and the smart inline installer for DXVK / VKD3D / FEXCore + Turnip drivers — plus **two new Proton 11.0-1 x86-64 compatibility layers** (SDK 28 / SDK 35) built and published to the downloadable catalog. Also maintains the [Nightlies WCP Hub](https://github.com/The412Banner/Nightlies) and [Banners-Turnip](https://github.com/The412Banner/Banners-Turnip). |
 
 ### Upstream stack

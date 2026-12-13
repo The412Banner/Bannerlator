@@ -218,7 +218,10 @@ dependencies {
     // storefront to choose top tabs vs. a NavigationRail instead of guessing a dp number.
     // Version comes from the compose-bom above.
     implementation 'androidx.compose.material3:material3-window-size-class'
-    implementation 'androidx.compose.material:material-icons-extended'
+    // Only the icons the app uses: 215 icon files from material-icons-extended 1.6.1 (Apache-2.0) are in
+    // app/src/main/java/androidx/compose/material/icons/, the rest come from material-icons-core. The full
+    // extended library (about 11,000 icons) made the main dex Avast-Mobile flags with RECORD_AUDIO (12-12).
+    implementation 'androidx.compose.material:material-icons-core'
     implementation 'androidx.activity:activity-compose:1.8.2'
     implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0'
     implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.7.0'

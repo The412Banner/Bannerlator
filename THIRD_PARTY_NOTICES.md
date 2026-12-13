@@ -44,3 +44,10 @@ commit `6d102e3386093368311ae5a1592a44b04d535591`, by michaelisomer-cyber (a for
   graphs above, compiled for Hexagon HTP v79 on an AYN Odin 3 Portal by the layer's own on-device compile (QAIRT
   2.48.40 from the NPU pack). Shipped so a v79 phone does not compile them in its first game; used only with that
   NPU pack and upscaler data version (the folder name), otherwise compiled on the device as before.
+
+## Material icons (androidx.compose.material:material-icons-extended 1.6.1)
+
+`app/src/main/java/androidx/compose/material/icons/` holds 215 icon source files copied unchanged from the
+sources jar of `androidx.compose.material:material-icons-extended-android:1.6.1` (Google Maven), the icons
+Bannerlator uses that are not in `material-icons-core`. Copyright The Android Open Source Project, Apache
+License 2.0 (header kept in every file). The full library is no longer a dependency.

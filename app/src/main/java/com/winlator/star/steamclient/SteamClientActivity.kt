@@ -59,6 +59,8 @@ class SteamClientActivity : ComponentActivity() {
     private var mainHandle = 0
     private var mainWeb: WebView? = null
     private var modeHeld = false
+    private var gameStarted = false
+    private var leftForGame = false
     private var nextHandle = 1
     private var glueReady = false
     private var methodsInBoot = 0
@@ -98,6 +100,7 @@ class SteamClientActivity : ComponentActivity() {
         }
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).registerInputDeviceListener(padListener, null) } catch (_: Exception) {}
 
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -134,7 +137,7 @@ class SteamClientActivity : ComponentActivity() {
                     val err = SteamRuntime.prepare(this) { t -> runOnUiThread { status.text = t } }
                     if (err != null) { runOnUiThread { status.text = err; log(err) }; return@Thread }
                     try {
-                        steam = SteamRuntime.start(this, port)
+                        steam = SteamRuntime.start(this, port) { t -> log(t) }
                     } catch (e: Exception) {
                         runOnUiThread { status.text = "Steam could not be started: ${e.message}"; log("start failed: $e") }
                         return@Thread
@@ -307,6 +310,12 @@ class SteamClientActivity : ComponentActivity() {
                 log("Steam store account found, will sign the client in with it")
             }
         } catch (e: Exception) { log("store account: $e") }
+        SteamRuntime.library?.let { lib ->
+            val g = JSONObject()
+            lib.games.keys.forEach { g.put(it, 1) }
+            lib.noShortcut.forEach { g.put(it, 1) }
+            boot.put("games", g)
+        }
         methodsInBoot = methods.size
         scriptHandler?.remove()
         scriptHandler = WebViewCompat.addDocumentStartJavaScript(web, glueSource().replace("/*BOOT*/null", boot.toString()), setOf("https://*.steamloopback.host", "https://steamloopback.host"))
@@ -429,6 +438,7 @@ class SteamClientActivity : ComponentActivity() {
             "ready" -> {
                 glueReady = true
                 status.visibility = View.GONE
+                updatePad()
                 for (i in methodsInBoot until methods.size) methods[i].let { toGlue(CMD_JS_REGISTER_METHOD, it.first, PbWriter().u(1, it.first.toLong()).s(2, it.second).u(3, it.third.toLong()).done()) }
                 methodsInBoot = methods.size
                 held.forEach { toGlue(it.first, it.second, it.third) }
@@ -448,7 +458,95 @@ class SteamClientActivity : ComponentActivity() {
             }
             "close" -> popups[m.getInt("h")]?.let { removeView(it) }
             "bv" -> browserView(m)
+            "play" -> play(m.optString("id"))
         }
+    }
+
+    /**
+     * Play was pressed on one of the app's games: Steam is closed and the game starts the app's
+     * normal way, in its own container with its own settings. Coming back reopens Steam.
+     */
+    private fun play(id: String) {
+        if (gameStarted) return
+        val path = SteamRuntime.library?.games?.get(id)
+        val shortcut = path?.let { p ->
+            try { com.winlator.star.container.ContainerManager(this).loadShortcuts().firstOrNull { it.file.path == p } } catch (e: Exception) { null }
+        }
+        if (shortcut == null) {
+            log("play $id: no shortcut")
+            android.widget.Toast.makeText(this, "Add this game to a container in Bannerlator's Steam store first", android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        log("play $id: ${shortcut.name}")
+        gameStarted = true
+        status.text = shortcut.name
+        status.visibility = View.VISIBLE
+        pad?.let { it.release(); it.visibility = View.GONE }
+        closeSteam()
+        com.winlator.star.ui.screens.launchShortcutNow(this, shortcut)
+    }
+
+    /** Stops Steam and drops its pages; safe to call more than once. */
+    private fun closeSteam() {
+        if (::link.isInitialized) link.close()
+        val p = steam; steam = null
+        val app = applicationContext
+        val own = !external
+        Thread {
+            try { p?.destroy(); if (own) SteamRuntime.stopAll(); if (p != null && p.isAlive) p.destroyForcibly() } catch (_: Exception) {}
+            if (own) SteamLibrarySync.afterSession(app, SteamRuntime.guestRoot(app))
+        }.start()
+        (popups.values + views.values + listOfNotNull(mainWeb)).forEach { w ->
+            try { (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy() } catch (_: Exception) {}
+        }
+        popups.clear(); views.clear(); mainWeb = null; glueReady = false
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (gameStarted) leftForGame = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (leftForGame) { leftForGame = false; gameStarted = false; recreate() }
+        updatePad()
+    }
+
+    // ---- touch buttons: shown while no controller is connected ----
+    private var pad: SteamPadOverlay? = null
+    private val padListener = object : android.hardware.input.InputManager.InputDeviceListener {
+        override fun onInputDeviceAdded(deviceId: Int) = updatePad()
+        override fun onInputDeviceRemoved(deviceId: Int) = updatePad()
+        override fun onInputDeviceChanged(deviceId: Int) = updatePad()
+    }
+
+    private fun controllerConnected(): Boolean = try {
+        android.view.InputDevice.getDeviceIds().any { id ->
+            val d = android.view.InputDevice.getDevice(id)
+            d != null && !d.isVirtual && com.winlator.star.inputcontrols.ExternalController.isGameController(d)
+        }
+    } catch (e: Exception) { false }
+
+    private fun updatePad() {
+        if (!::root.isInitialized || gameStarted) return
+        val want = !controllerConnected()
+        var v = pad
+        if (v == null) {
+            if (!want) return
+            v = SteamPadOverlay(this) { id, down ->
+                when (id) {
+                    SteamPadOverlay.MENU -> if (down && glueReady) mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(0)", null)
+                    SteamPadOverlay.QUICK -> if (down && glueReady) mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(1)", null)
+                    else -> sendPad(id, down)
+                }
+            }
+            v.translationZ = 1000f
+            root.addView(v, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            pad = v
+        }
+        if (!want) v.release()
+        v.visibility = if (want && glueReady) View.VISIBLE else View.GONE
     }
 
     // ---- Steam's local pages -------------------------------------------------------------------
@@ -583,11 +681,8 @@ class SteamClientActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (::link.isInitialized) link.close()
-        steam?.let { p -> Thread { try { p.destroy(); SteamRuntime.stopAll(); if (p.isAlive) p.destroyForcibly() } catch (_: Exception) {} }.start() }
-        (popups.values + views.values + listOfNotNull(mainWeb)).forEach { w ->
-            try { (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy() } catch (_: Exception) {}
-        }
+        try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).unregisterInputDeviceListener(padListener) } catch (_: Exception) {}
+        closeSteam()
         try { logFile?.close() } catch (_: Exception) {}
         super.onDestroy()
     }

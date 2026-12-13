@@ -151,14 +151,20 @@ object SteamRuntime {
         try { Thread.sleep(200) } catch (_: InterruptedException) {}
     }
 
-    fun start(context: Context, port: Int): Process {
+    /** What the last start put in the client's library (see [SteamLibrarySync]). */
+    @Volatile var library: SteamLibrarySync.Result? = null
+
+    fun start(context: Context, port: Int, log: (String) -> Unit = {}): Process {
         stopAll()
         val root = guestRoot(context)
+        val lib = SteamLibrarySync.sync(context, root, log)
+        library = lib
         val runtimeDir = File(context.cacheDir, "steamclient-rt").apply { mkdirs() }
         val guest = listOf(
             "/usr/bin/env", "-i",
             "HOME=/root", "USER=root", "LOGNAME=root", "PATH=/usr/local/bin:/usr/bin:/bin", "LANG=C.UTF-8", "TERM=dumb",
             "XDG_DATA_HOME=/root/.local/share", "TMPDIR=/tmp",
+            "BL_LIBRARY_SPACE=" + com.winlator.star.linux.LinuxSteamLibrary.GUEST_ROOT_SD,
             "BLSTEAM_PORT=$port", "BLSTEAM_LOG=/root/steamclient-bridge.log", "BLSTEAM_CRASHLOG=1",
             "/bin/bash", "/usr/local/bin/bannerlator-steamclient",
         )
@@ -184,6 +190,7 @@ object SteamRuntime {
             val fake = File(fakeProc, name)
             if (fake.isFile && !File(path).canRead()) bind(fake.path + ":" + path)
         }
+        lib.binds.forEach { bind(it) }
         cmd += guest
         val pb = ProcessBuilder(cmd).directory(root).redirectErrorStream(true)
         pb.environment().apply {

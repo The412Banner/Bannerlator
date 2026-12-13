@@ -1,5 +1,39 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — Steam client round 2: small install, library, Play hand-off, touch buttons (feat/steam-native, in test)
+
+**Why:** user order (via the Odin session): cut the Steam screen's download toward ~300 MB, show the app's games in it, Play must
+start the game the app's normal way, touch buttons when no controller, quick-menu button.
+
+**Measured first (no app change):** of the 1.9 GB Steam folder only 267 MB was ever opened; of the 3.2 GB Linux runtime 386 MB
+(238 MB of that Mesa/LLVM, only because Steam insists on GLX at start).
+
+**Built:**
+- 269171d4 hold Mode = quick access menu (0.5 s); 4a950551 the release time counts too (pads that send no repeats).
+- e07be0a3 own libGL stand-in (0.3 MB) so Mesa/LLVM are not needed.
+- 3bff9d3b + fa87525b + a8c0fad3: own small base (`files/steamfs`, 37.9 MB download, built by tools/steamfs/build.sh from
+  linuxfs-r9) and SteamInstaller.kt: the app fetches 15 Steam packages straight from Valve (about 166 MB), unpacks them, writes
+  steam.cfg so Steam does not update itself, and checks Valve's list once a day itself.
+- this commit: SteamLibrarySync.kt (app games as non-Steam games with covers; Steam-store games as installed Steam games through
+  LinuxSteamLibrary; a "Bannerlator" compatibility entry so Windows games are listed), Play hand-off (glue.js catches
+  Apps.RunGame, the Steam screen closes Steam, starts the shortcut with launchShortcutNow and reopens Steam on return),
+  SteamPadOverlay.kt (touch buttons while no controller is connected).
+
+**CI:** 49159057506 failed (my symbol check), 49159972269 green, 49162890592 green (a8c0fad3).
+
+**Device test (Red Magic, a8c0fad3):** fresh first run OK: Steam up about 6.7 min after the tap (most of it the Steam download),
+auto sign-in, home, library (125 games), store, friends panel, exit clean, no leftover processes, no crash, reopen OK.
+On disk 867 MB (was 4.9 GB). Download 37.9 MB base + about 166 MB Steam (was 791 MB + about 355 MB).
+By hand on the phone (not yet from a build): 4 app games show as non-Steam games with covers; Play calls Apps.RunGame with the
+64-bit id (appid << 32 | 0x02000000).
+
+**Open / next:** the small base is NOT published (only the dev file on the Red Magic works; publishing = user word); device test
+of this commit; Steam-store game path untested (no Steam-store game on the Red Magic); old `files/linuxfs` no longer used by the
+Steam screen.
+
+**Resume point:** Red Magic runs a8c0fad3 standard; dev base at /sdcard/Download/Bannerlator/steamfs-dev.tar.zst; hand-made test
+files in the Steam folder are replaced by the app's own on the next start.
+
 ## 2026-12-13 — Steam client in the app (feat/steam-native, in progress, NOT merged)
 
 ### Update 09:35 EST (head 97802af4) — state for the user

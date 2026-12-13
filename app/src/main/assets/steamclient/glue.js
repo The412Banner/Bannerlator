@@ -116,7 +116,19 @@
   // reading; here the Android side does (__bl.sysKey: 0 = Steam menu, 1 = quick menu).
   var sysKeySubs = [];
   function sysKey(k) { sysKeySubs.slice().forEach(function (cb) { try { cb({ eKey: k, nControllerIndex: 0, nAppID: 0 }); } catch (e) { logOnce('system key listener: ' + e); } }); }
+  // Play on one of the app's own games is handed to the app (it starts the game its normal way);
+  // Steam is never asked to start those.
+  var GAMES = BOOT.games || {};
   function makeMethod(owner, name, type) {
+    var f = makeMethod0(owner, name, type);
+    if (name !== 'Apps.RunGame') return f;
+    return function () {
+      var id = String(arguments[0]);
+      if (GAMES[id]) { log('play ' + id); post({ t: 'play', id: id }); return type === 3 ? Promise.resolve() : undefined; }
+      return f.apply(null, arguments);
+    };
+  }
+  function makeMethod0(owner, name, type) {
     if (type === 3) return function () {
       var args = Array.prototype.slice.call(arguments);
       recent.push(owner + ':' + name); if (recent.length > 200) recent.shift();

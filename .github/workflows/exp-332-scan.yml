@@ -43,14 +43,15 @@ jobs:
     - name: Make the copies and pick the files
       run: |
         set -euo pipefail
+        # Round 2 (round 1 = run 49052253059: Avast flags no single dex and A/B were over 650 MB because the
+        # dex went in stored; container_pattern_common.tzst alone = Google + Microsoft Suschil!rfn + Sophos,
+        # the APK without it = Avast only).
         gh run download "$FLAGGED_RUN" -R "$GITHUB_REPOSITORY" -n "$FLAGGED_NAME" -D flagged
         gh run download "$CLEAN_RUN" -R "$GITHUB_REPOSITORY" -n "$CLEAN_NAME" -D clean
         F=$(ls flagged/*.apk); C=$(ls clean/*.apk); ls -l "$F" "$C"
         mkdir -p fdex cdex out
         unzip -q -o "$F" 'classes*.dex' -d fdex
         unzip -q -o "$C" 'classes*.dex' -d cdex
-        echo "dex files (flagged | clean):"
-        for d in fdex/*.dex; do n=$(basename "$d"); echo "$n $(sha256sum < "$d" | cut -c1-12) | $( [ -f cdex/$n ] && sha256sum < cdex/$n | cut -c1-12 || echo none)"; done
         BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
         J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
         P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
@@ -58,30 +59,47 @@ jobs:
           -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P" >/dev/null
         sign() {  # in.apk out-name
           "$BT/zipalign" -f -P 16 4 "$1" aligned.apk
-          "$BT/apksigner" sign --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" --in aligned.apk --out "out/$2.apk"
+          "$BT/apksigner" sign --v4-signing-enabled false --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" \
+            --in aligned.apk --out "out/$2.apk"
           rm -f aligned.apk
           echo "$2: $(du -m "out/$2.apk" | cut -f1) MB"
         }
-        # A: the 3.3.2 APK with the clean build's app code (dex) swapped in
-        cp "$F" a.apk; zip -q -d a.apk 'classes*.dex'; (cd cdex && zip -q -0 ../a.apk classes*.dex); sign a.apk A-332-with-clean-dex; rm a.apk
-        # B: the clean APK with the 3.3.2 app code swapped in
-        cp "$C" b.apk; zip -q -d b.apk 'classes*.dex'; (cd fdex && zip -q -0 ../b.apk classes*.dex); sign b.apk B-clean-with-332-dex; rm b.apk
-        # C: the 3.3.2 APK without its container template (Sophos check)
-        cp "$F" c.apk; zip -q -d c.apk assets/container_pattern_common.tzst; sign c.apk C-332-no-container-pattern; rm c.apk
+        # A: the 3.3.2 APK with the clean build's app code (dex, deflated like the original)
+        cp "$F" a.apk; zip -q -d a.apk 'classes*.dex'; (cd cdex && zip -q -9 ../a.apk classes*.dex); sign a.apk A-332-with-clean-dex; rm a.apk
+        # B: the clean APK with the 3.3.2 app code
+        cp "$C" b.apk; zip -q -d b.apk 'classes*.dex'; (cd fdex && zip -q -9 ../b.apk classes*.dex); sign b.apk B-clean-with-332-dex; rm b.apk
         rm -f t.p12
-        # single files: every 3.3.2 dex whose bytes differ from the clean build, and the container template
-        for d in fdex/*.dex; do n=$(basename "$d"); if ! cmp -s "$d" "cdex/$n"; then cp "$d" "out/332-$n"; fi; done
+        # container template: one archive per part + every Windows program outside Pale Moon on its own
         unzip -q -o "$F" assets/container_pattern_common.tzst -d tpl
-        cp tpl/assets/container_pattern_common.tzst out/332-container_pattern_common.tzst
+        mkdir -p cpc && tar --zstd -xf tpl/assets/container_pattern_common.tzst -C cpc
+        DC=home/xuser/.wine/drive_c
+        part() {  # name, paths (relative to cpc)...
+          local name=$1; shift
+          tar -C cpc --zstd -cf "out/cpc-$name.tzst" "$@"
+          echo "cpc-$name: $(du -k "out/cpc-$name.tzst" | cut -f1) KB"
+        }
+        part palemoon "$DC/PaleMoon"
+        part aio "$DC/AIO Graphics Test v2"
+        part gamecontroller "$DC/Game Controller Test"
+        part syswow64 "$DC/windows/syswow64"
+        (cd cpc && find "$DC/windows" -path "$DC/windows/syswow64" -prune -o -type f -print) > win.txt
+        tar -C cpc --zstd -cf out/cpc-windows-rest.tzst -T win.txt; echo "cpc-windows-rest: $(du -k out/cpc-windows-rest.tzst | cut -f1) KB"
+        (cd cpc && find . -path "./$DC/PaleMoon" -prune -o -path "./$DC/AIO Graphics Test v2" -prune \
+           -o -path "./$DC/Game Controller Test" -prune -o -path "./$DC/windows" -prune -o -type f -print) > rest.txt
+        tar -C cpc --zstd -cf out/cpc-everything-else.tzst -T rest.txt; echo "cpc-everything-else: $(du -k out/cpc-everything-else.tzst | cut -f1) KB"
+        i=0
+        (cd cpc && find "$DC" -path "$DC/PaleMoon" -prune -o -type f \( -iname '*.exe' -o -iname '*.dll' \) -print) | while read -r f; do
+          i=$((i+1)); b=$(basename "$f" | tr ' ' '_'); cp "cpc/$f" "out/pe-$i-$b"
+        done
         ls -l out
 
     - name: Scan them on VirusTotal
       env:
-        VT_TITLE: "3.3.2 source test (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
+        VT_TITLE: "3.3.2 source test round 2 (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
       run: |
         set -euo pipefail
         mkdir -p report
-        python3 -I tools/exp/vt_batch.py report/vt-332.json report/summary.md out/*
+        python3 -I tools/exp/vt_batch.py report/vt-332-r2.json report/summary.md out/*
         cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
 
     - uses: actions/upload-artifact@v7

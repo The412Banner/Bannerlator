@@ -365,6 +365,11 @@ class SteamClientActivity : ComponentActivity() {
             }
             // Same fixed scale as Steam's own screen, so the store draws at the same size.
             w.setInitialScale(scalePercent)
+            // A page's own viewport tag would override that scale; blank it as the page is built.
+            WebViewCompat.addDocumentStartJavaScript(w, "(function(){function fix(){var l=document.querySelectorAll('meta[name=viewport]');" +
+                "for(var i=0;i<l.length;i++)if(l[i].content)l[i].content='';}" +
+                "try{fix();var o=new MutationObserver(fix);o.observe(document.documentElement,{childList:true,subtree:true});" +
+                "window.addEventListener('load',function(){fix();o.disconnect();});}catch(e){}})();", setOf("*"))
             w.setBackgroundColor(Color.BLACK)
             w.visibility = View.INVISIBLE
             CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)

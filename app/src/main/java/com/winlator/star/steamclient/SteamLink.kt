@@ -64,14 +64,18 @@ class SteamLink(
     fun send(cmd: Int, handle: Int, payload: ByteArray) {
         val frame = ByteBuffer.allocate(12 + payload.size).order(ByteOrder.LITTLE_ENDIAN)
         frame.putInt(payload.size).putInt(cmd).putInt(handle).put(payload)
-        writer.execute {
-            try { out?.let { it.write(frame.array()); it.flush() } } catch (_: Exception) {}
-        }
+        if (closed) return
+        try {
+            writer.execute {
+                try { out?.let { it.write(frame.array()); it.flush() } } catch (_: Exception) {}
+            }
+        } catch (_: java.util.concurrent.RejectedExecutionException) {}
     }
 
     fun close() {
+        if (closed) return
         closed = true
-        writer.execute { try { socket?.close() } catch (_: Exception) {} }
+        try { writer.execute { try { socket?.close() } catch (_: Exception) {} } } catch (_: Exception) {}
         writer.shutdown()
     }
 }

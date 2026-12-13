@@ -419,6 +419,7 @@ class SteamClientActivity : ComponentActivity() {
     // ---- messages from the page glue ---------------------------------------------------------
 
     private fun fromGlue(text: String) {
+        if (isDestroyed) return
         val m = try { JSONObject(text) } catch (e: Exception) { return }
         when (m.optString("t")) {
             "f" -> link.send(m.getInt("c"), m.getInt("h"), Base64.decode(m.optString("d"), Base64.DEFAULT))
@@ -571,9 +572,9 @@ class SteamClientActivity : ComponentActivity() {
     override fun onDestroy() {
         if (::link.isInitialized) link.close()
         steam?.let { p -> Thread { try { p.destroy(); if (!p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly() } catch (_: Exception) {} }.start() }
-        popups.values.forEach { it.destroy() }
-        views.values.forEach { it.destroy() }
-        mainWeb?.destroy()
+        (popups.values + views.values + listOfNotNull(mainWeb)).forEach { w ->
+            try { (w.parent as? android.view.ViewGroup)?.removeView(w); w.stopLoading(); w.destroy() } catch (_: Exception) {}
+        }
         try { logFile?.close() } catch (_: Exception) {}
         super.onDestroy()
     }

@@ -299,6 +299,13 @@ class SteamClientActivity : ComponentActivity() {
         val arr = JSONArray()
         methods.forEach { arr.put(JSONArray().put(it.first).put(it.second).put(it.third)) }
         boot.put("methods", arr)
+        try {
+            com.winlator.star.store.SteamPrefs.init(applicationContext)
+            if (com.winlator.star.store.SteamPrefs.isLoggedIn) {
+                boot.put("login", JSONObject().put("name", com.winlator.star.store.SteamPrefs.username).put("token", com.winlator.star.store.SteamPrefs.refreshToken))
+                log("Steam store account found, will sign the client in with it")
+            }
+        } catch (e: Exception) { log("store account: $e") }
         methodsInBoot = methods.size
         scriptHandler?.remove()
         scriptHandler = WebViewCompat.addDocumentStartJavaScript(web, glueSource().replace("/*BOOT*/null", boot.toString()), setOf("https://*.steamloopback.host", "https://steamloopback.host"))
@@ -406,6 +413,33 @@ class SteamClientActivity : ComponentActivity() {
         }
         val textual = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json")
         return WebResourceResponse(mime, if (textual) "utf-8" else null, 200, "OK", headers, opened.stream)
+    }
+
+    private var lastBack = 0L
+
+    private fun frontWeb(): WebView? =
+        popups.entries.filter { it.value.visibility == View.VISIBLE }.maxByOrNull { it.key }?.value ?: mainWeb
+
+    /** Controller buttons and Back become the keys Steam's Big Picture page already understands. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val mapped = when (event.keyCode) {
+            android.view.KeyEvent.KEYCODE_BUTTON_A -> android.view.KeyEvent.KEYCODE_ENTER
+            android.view.KeyEvent.KEYCODE_BUTTON_B -> android.view.KeyEvent.KEYCODE_ESCAPE
+            android.view.KeyEvent.KEYCODE_BACK -> {
+                if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+                    val now = android.os.SystemClock.uptimeMillis()
+                    if (now - lastBack < 1500) { finish(); return true }
+                    lastBack = now
+                    android.widget.Toast.makeText(this, "Press Back twice to leave Steam", android.widget.Toast.LENGTH_SHORT).show()
+                }
+                android.view.KeyEvent.KEYCODE_ESCAPE
+            }
+            else -> return super.dispatchKeyEvent(event)
+        }
+        val web = frontWeb() ?: return true
+        if (!web.hasFocus()) web.requestFocus()
+        web.dispatchKeyEvent(android.view.KeyEvent(event.downTime, event.eventTime, event.action, mapped, event.repeatCount, event.metaState))
+        return true
     }
 
     override fun onDestroy() {

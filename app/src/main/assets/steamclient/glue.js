@@ -172,7 +172,8 @@
     return new Proxy(o || {}, { get: function (t, p) {
       if (p in t || typeof p !== 'string') return t[p];
       if (h && h !== MAIN && types[label + '.' + p] !== undefined) return deferred(h, label + '.' + p);
-      if (/^Register/.test(p) && /^Input$/.test(label)) { logOnce('no-op subscription ' + label + '.' + p); return function () { return { unregister: function () {} }; }; }
+      if (label === 'Input') { logOnce('no-op ' + label + '.' + p); return /^Register/.test(p) ? function () { return { unregister: function () {} }; } : function () {}; }
+      if (p === 'then' || p === 'toJSON') return undefined;
       if (p !== 'then' && p !== 'toJSON') logOnce('missing ' + label + '.' + p);
       return undefined;
     } });
@@ -288,6 +289,21 @@
     send(99, MAIN, e().s(3, document.title));
   }
   window.addEventListener('load', nav);
+  // one sign-in: hand the account the Steam store already uses to the client (once)
+  var LOGIN = BOOT.login; delete BOOT.login;
+  if (LOGIN && LOGIN.token && LOGIN.name) {
+    var tried = false;
+    try {
+      SC.User.RegisterForLoginStateChange(function (acct, state) {
+        if (tried || state !== 1) return;
+        tried = true;
+        log('sign-in: using the Steam store account');
+        SC.Auth.SetLoginToken(LOGIN.token, LOGIN.name).then(function (r) {
+          log('sign-in: result ' + (r && r.result) + (r && r.message ? ' (' + r.message + ')' : ''));
+        }, function (e) { log('sign-in: failed ' + e); });
+      });
+    } catch (e) { log('sign-in: ' + e); }
+  }
   post({ t: 'ready' });
   log('glue ready: ' + (BOOT.methods || []).length + ' methods, screen ' + BOOT.W + 'x' + BOOT.H);
 })();

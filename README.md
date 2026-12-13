@@ -716,7 +716,7 @@ The Steam / Epic / GOG / Amazon sign-ins are a **third-party login system, exact
 <details>
 <summary><b>🧰 Bundled Start-menu utilities</b></summary>
 
-- New containers ship with handy Windows tools in the Start menu — **[Banner File Manager](https://github.com/The412Banner/banner-file-manager)** (our own file manager — see below), **[AIO Graphics Test](https://github.com/The412Banner/AIO-Graphics-Test)**, and **Game Controller Test**.
+- New containers ship with handy Windows tools in the Start menu — **[Banner File Manager](https://github.com/The412Banner/banner-file-manager)** (our own file manager — see below) and **[AIO Graphics Test](https://github.com/The412Banner/AIO-Graphics-Test)**.
 - **`.lnk` working-directory ("Start in") support** so shortcuts for apps that only run from their own folder launch correctly.
 
 </details>
@@ -963,7 +963,7 @@ This build stands on a long chain of prior work — its direct lineage, plus the
 | **UnknownSKL (Jim Kroon)** | [Greenlight](https://github.com/unknownskl/greenlight) (MIT) — the WebRTC client and stream protocol of the **Xbox Cloud Gaming** player (3.1.7), and the cloud-gaming sign-in it follows (xal-node). |
 | **redphx** | [Better xCloud](https://github.com/redphx/better-xcloud) (MIT) — the H.264 preference, bitrate cap, sharpening, *Stop quality drops* and the cloud title lists of the **Xbox Cloud Gaming** player (3.1.7). |
 | **Extraction tools** (3.1.9) | **Bulat Ziganshin** (FreeArc unarc), **Christian Schneider** (precomp, with preflate by **Dirk Steinke**, packJPG / packMP3 by **Matthias Stirner**), **Antonio Diaz Diaz** (lunzip), **Markus F.X.J. Oberhumer** (lzop, LZO), **Yann Collet** (LZ4), **Neill Corlett** and **alucryd** (ecm-tools), **kippler** (unalz, xunazo), **Marcel Lemke** (UNACE), **Gareth Davidson** (amiga-lzx), **Lasse Collin** (XZ for Java), **Andrew Kolman** (EggDotNet, which the EGG reader follows) — brought in with BFE's unpack engines; licences in [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md). |
-| **POW Games** | **Game Controller Tester** — the controller test program in the container template (3.00 since 3.3.0). |
+| **POW Games** | **Game Controller Tester** — the controller test program in the container template from 1.5 to 3.3.1 (3.00 in 3.3.0 and 3.3.1); removed in 3.3.2. |
 | **[michaelisomer-cyber](https://github.com/michaelisomer-cyber)** | [Winlator-NeuralScale](https://github.com/michaelisomer-cyber/Winlator-NeuralScale) (GPL-3.0) — the **NeuralScale** in-game upscaler (3.3.2): its Vulkan layer, the DLSS / XeSS / FSR bridges and the NPU path, ported with fixes from the DroidDeck port. AMD FSR 4 data via [dvj5411](https://github.com/dvj5411)'s [fsr4vk](https://github.com/dvj5411/fsr4vk) (MIT); Qualcomm [Snapdragon GSR](https://github.com/SnapdragonStudios/snapdragon-gsr) (BSD-3-Clause). |
 | **Valve / [Hans-Kristian Arntzen](https://github.com/HansKristian-Work)** | [Fossilize](https://github.com/ValveSoftware/Fossilize) (MIT) — shader recording and replay behind **Prepare shaders** (3.3.2), the same idea as DroidDeck's, building on [Oldair13](https://github.com/Oldair13)'s DroidDeck #3043. |
 | **DroidDeck game thread hints** | Ported in 3.3.2 from [DroidDeck](https://github.com/Droid-Deck/DroidDeck) (GPL-3.0): **[kmnkv1](https://github.com/kmnkv1)** (#682), **[Tapuuk](https://github.com/Tapuuk)** (#2608) and **[xlulx](https://github.com/xlulx)** (#2914); the FEX code cache kept per FEX build follows **xlulx**'s #3849. |

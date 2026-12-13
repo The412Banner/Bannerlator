@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — 3.3.2 STABLE RELEASED + VERIFIED (Latest), VirusTotal clean
+- release.yml 49067654645 SUCCESS (all jobs incl. virustotal); published 2026-12-13 00:06:51 EST; tag 3.3.2 -> 8c19d087 (== main == built), Latest = 3.3.2, not prerelease, not draft.
+- Assets: 4 APKs (607,019,097 B each) + update.json; update.json 3.3.2 / vc 112, 5 highlights, per-package sha256 == asset digests (standard 2ae35fe9, pubg 2e65faa3, antutu 4fccfd32, ludashi 98c2ac01); manifest update.json + update-pre.json = 3.3.2 / 112; Bannerlator-updates 3.3.2 = 32 files. og:description "Bannerlator 3.3.2".
+- VirusTotal block (release page): standard 0/52, pubg 0/51, antutu 0/47, ludashi 0/46 = no flags.
+- Main free again: root-a9 told (root-50 had ended). Odin runs the icon test build aeb4a6db (same code as 3.3.2, vc 112; the updater will not offer 3.3.2 over it).
+- Left (user word): delete tmp/size-3.3.2, exp/vt-332, fix/av-332, fix/avast-icons, release/3.3.2 + worktrees (release-3.3.2, vt-332, av-332, avast-icons); old exp/vt-source-tests; AIO entries missing from the Windows 10 Start menu (separate, not investigated); icons on screen not yet checked by the user.
+
 ## 2026-12-13 — 3.3.2 RE-CUT after clean scans (user: "merge also and proceed")
 - Main build 49064543970 (f7b14ff2) GREEN x4; VirusTotal: standard 0/39, pubg 0/52, antutu 0/52, ludashi 0/46 = no flags on any APK.
 - Backup refs/backup/20261213/main-before-3.3.2-recut = f7b14ff2. main fast-forwards to release/3.3.2 (this log). release.yml next: tag 3.3.2, title "Bannerlator 3.3.2", number 3.3.2, make_prerelease false. DO NOT push to main until it ends.

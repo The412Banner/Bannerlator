@@ -5,7 +5,7 @@ package com.winlator.star.core.neuralscale
 
 /** Keys stored in a container's extras and, as per-game overrides, in a shortcut's extras. */
 object NeuralScaleKeys {
-    /** "1" = upscaler on, "0" = off, "auto" or unset = on for games whose folder has DLSS / XeSS / FSR files. */
+    /** "1" = upscaler on, "auto" = on for games whose folder has DLSS / XeSS / FSR files, "0" or unset = off. */
     const val ENABLED = "nsUpscaler"
     const val ENABLED_AUTO = "auto"
     /** One of [NeuralScaleEngine.id]. */
@@ -49,8 +49,9 @@ data class NeuralScaleSettings(
     val npuPower: String = POWER_BALANCED,
     val npuSync: String = SYNC_ASYNC,
     /** Auto: the launch turns the upscaler on when the game folder has DLSS / XeSS / FSR files ([enabled] is then
-     *  decided per launch), and the NVIDIA spoof only when it has DLSS files. Off when the user picked On or Off. */
-    val auto: Boolean = true,
+     *  decided per launch), and the NVIDIA spoof only when it has DLSS files. Off unless the user picked Auto
+     *  (the upscaler is off by default). */
+    val auto: Boolean = false,
 ) {
     /** The upscaler row's value: [MODE_AUTO], [MODE_ON] or [MODE_OFF]. */
     val mode: String get() = if (auto) MODE_AUTO else if (enabled) MODE_ON else MODE_OFF
@@ -114,10 +115,10 @@ data class NeuralScaleSettings(
                 ?: container(key)?.takeIf { it.isNotEmpty() }
             val d = DEFAULT
             val en = v(NeuralScaleKeys.ENABLED)
-            val explicit = en == "1" || en == "true" || en == "0" || en == "false"
+            // Off by default: only "1"/"true" (On) or "auto" (Auto) turn it on; unset or anything else = Off.
             return NeuralScaleSettings(
-                enabled = explicit && (en == "1" || en == "true"),
-                auto = !explicit,
+                enabled = en == "1" || en == "true",
+                auto = en.equals(NeuralScaleKeys.ENABLED_AUTO, ignoreCase = true),
                 engine = v(NeuralScaleKeys.ENGINE)?.let { NeuralScaleEngine.fromId(it) } ?: d.engine,
                 useNpu = v(NeuralScaleKeys.USE_NPU)?.let { it == "1" || it == "true" } ?: d.useNpu,
                 sharpness = v(NeuralScaleKeys.SHARPNESS)?.toIntOrNull()?.coerceIn(0, 100) ?: d.sharpness,

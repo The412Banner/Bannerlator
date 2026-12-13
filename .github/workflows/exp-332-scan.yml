@@ -1,0 +1,92 @@
+name: 3.3.2 VirusTotal source test (experiment)
+
+# Branch exp/vt-332 only. Since 2026-12-09 (da4a0fe7) every standard APK gets Avast-Mobile
+# "Android:Evo-gen [Trj]"; the last clean main build was 3535c554, and the two builds differ only in app code
+# (classes*.dex). Sophos "Mal/Generic-S" comes and goes (12-01: container_pattern_common.tzst alone drew it).
+# This scans scan-only copies and single files to find the part each engine reacts to. Copies are re-signed
+# with a throwaway key; nothing is kept or published.
+on:
+  push:
+    branches: [exp/vt-332]
+    paths:
+    - .github/workflows/exp-332-scan.yml
+    - tools/exp/vt_batch.py
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: virustotal
+  cancel-in-progress: false
+
+env:
+  FLAGGED_RUN: "49050217059"          # release.yml on main 1498ecbc (3.3.2 code, cancelled before publishing)
+  FLAGGED_NAME: Bannerlator-3.3.2-standard
+  CLEAN_RUN: "48226973585"            # main 3535c554, VirusTotal 0/47
+  CLEAN_NAME: Bannerlator-main-3535c554-standard
+
+jobs:
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VT_API_KEY: ${{ secrets.VT_API_KEY }}
+      VT_RESERVE: "40"
+      VT_LOOKUP: "0"
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        sparse-checkout: tools/exp
+
+    - name: Make the copies and pick the files
+      run: |
+        set -euo pipefail
+        gh run download "$FLAGGED_RUN" -R "$GITHUB_REPOSITORY" -n "$FLAGGED_NAME" -D flagged
+        gh run download "$CLEAN_RUN" -R "$GITHUB_REPOSITORY" -n "$CLEAN_NAME" -D clean
+        F=$(ls flagged/*.apk); C=$(ls clean/*.apk); ls -l "$F" "$C"
+        mkdir -p fdex cdex out
+        unzip -q -o "$F" 'classes*.dex' -d fdex
+        unzip -q -o "$C" 'classes*.dex' -d cdex
+        echo "dex files (flagged | clean):"
+        for d in fdex/*.dex; do n=$(basename "$d"); echo "$n $(sha256sum < "$d" | cut -c1-12) | $( [ -f cdex/$n ] && sha256sum < cdex/$n | cut -c1-12 || echo none)"; done
+        BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+        J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
+        P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
+        "$J/keytool" -genkeypair -keystore t.p12 -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 \
+          -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P" >/dev/null
+        sign() {  # in.apk out-name
+          "$BT/zipalign" -f -P 16 4 "$1" aligned.apk
+          "$BT/apksigner" sign --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" --in aligned.apk --out "out/$2.apk"
+          rm -f aligned.apk
+          echo "$2: $(du -m "out/$2.apk" | cut -f1) MB"
+        }
+        # A: the 3.3.2 APK with the clean build's app code (dex) swapped in
+        cp "$F" a.apk; zip -q -d a.apk 'classes*.dex'; (cd cdex && zip -q -0 ../a.apk classes*.dex); sign a.apk A-332-with-clean-dex; rm a.apk
+        # B: the clean APK with the 3.3.2 app code swapped in
+        cp "$C" b.apk; zip -q -d b.apk 'classes*.dex'; (cd fdex && zip -q -0 ../b.apk classes*.dex); sign b.apk B-clean-with-332-dex; rm b.apk
+        # C: the 3.3.2 APK without its container template (Sophos check)
+        cp "$F" c.apk; zip -q -d c.apk assets/container_pattern_common.tzst; sign c.apk C-332-no-container-pattern; rm c.apk
+        rm -f t.p12
+        # single files: every 3.3.2 dex whose bytes differ from the clean build, and the container template
+        for d in fdex/*.dex; do n=$(basename "$d"); if ! cmp -s "$d" "cdex/$n"; then cp "$d" "out/332-$n"; fi; done
+        unzip -q -o "$F" assets/container_pattern_common.tzst -d tpl
+        cp tpl/assets/container_pattern_common.tzst out/332-container_pattern_common.tzst
+        ls -l out
+
+    - name: Scan them on VirusTotal
+      env:
+        VT_TITLE: "3.3.2 source test (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
+      run: |
+        set -euo pipefail
+        mkdir -p report
+        python3 -I tools/exp/vt_batch.py report/vt-332.json report/summary.md out/*
+        cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+    - uses: actions/upload-artifact@v7
+      if: always()
+      with:
+        name: vt-332-report
+        path: report/
+        retention-days: 14

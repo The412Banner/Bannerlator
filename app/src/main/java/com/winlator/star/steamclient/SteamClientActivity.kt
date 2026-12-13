@@ -52,6 +52,9 @@ class SteamClientActivity : ComponentActivity() {
     private lateinit var link: SteamLink
     private lateinit var files: SteamFiles
     private var port = DEFAULT_PORT
+    private var external = false
+    private var linkUp = false
+    @Volatile private var steam: Process? = null
 
     private var mainHandle = 0
     private var mainWeb: WebView? = null
@@ -109,18 +112,44 @@ class SteamClientActivity : ComponentActivity() {
         CookieManager.getInstance().setAcceptCookie(true)
 
         port = intent.getIntExtra(EXTRA_PORT, DEFAULT_PORT)
-        val guestRoot = intent.getStringExtra(EXTRA_GUEST_ROOT)
-        files = SteamFiles(guestRoot?.let { File(it) }, port + 1)
+        // Development aid: with this marker file the screen only connects to a Steam that is already
+        // running with the bridge somewhere else on the device, and asks the bridge for Steam's files.
+        external = intent.getBooleanExtra(EXTRA_EXTERNAL, false) ||
+            File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "Bannerlator/steamclient-external").exists()
 
         root.post {
             val w = root.width.coerceAtLeast(1); val h = root.height.coerceAtLeast(1)
             val scale = minOf(w / 1280f, h / 800f)
             scalePercent = (scale * 100).toInt().coerceAtLeast(25)
             logicalW = (w * 100f / scalePercent).toInt(); logicalH = (h * 100f / scalePercent).toInt()
-            log("screen ${w}x$h scale $scalePercent% logical ${logicalW}x$logicalH")
+            log("screen ${w}x$h scale $scalePercent% logical ${logicalW}x$logicalH external=$external")
             link = SteamLink(port, { st -> onLinkState(st) }, { c, hd, p -> onFrame(c, hd, p) })
-            link.start()
+            if (external) {
+                files = SteamFiles(null, port + 1)
+                link.start()
+            } else {
+                files = SteamFiles(SteamRuntime.guestRoot(this), port + 1)
+                Thread({
+                    val err = SteamRuntime.prepare(this) { t -> runOnUiThread { status.text = t } }
+                    if (err != null) { runOnUiThread { status.text = err; log(err) }; return@Thread }
+                    try {
+                        steam = SteamRuntime.start(this, port)
+                    } catch (e: Exception) {
+                        runOnUiThread { status.text = "Steam could not be started: ${e.message}"; log("start failed: $e") }
+                        return@Thread
+                    }
+                    runOnUiThread { status.text = "Starting Steam…"; link.start(); pollStatus() }
+                }, "blsteam-prepare").start()
+            }
         }
+    }
+
+    private fun pollStatus() {
+        if (isFinishing || isDestroyed || glueReady) return
+        val p = steam
+        if (p != null && !p.isAlive) { status.text = "Steam stopped (" + (SteamRuntime.lastStep(this) ?: "no details") + ")."; return }
+        if (!linkUp) SteamRuntime.lastStep(this)?.let { status.text = it.replaceFirstChar { c -> c.uppercase() } + "…" }
+        root.postDelayed({ pollStatus() }, 1000)
     }
 
     private fun log(m: String) {
@@ -130,6 +159,7 @@ class SteamClientActivity : ComponentActivity() {
 
     private fun onLinkState(st: String) {
         log("link $st")
+        linkUp = st == "connected"
         if (st == "connected") status.text = "Steam is starting…"
         if (st == "lost") { status.visibility = View.VISIBLE; status.text = "Steam has closed."; status.bringToFront() }
     }
@@ -380,6 +410,7 @@ class SteamClientActivity : ComponentActivity() {
 
     override fun onDestroy() {
         if (::link.isInitialized) link.close()
+        steam?.let { p -> Thread { try { p.destroy(); if (!p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS)) p.destroyForcibly() } catch (_: Exception) {} }.start() }
         popups.values.forEach { it.destroy() }
         mainWeb?.destroy()
         try { logFile?.close() } catch (_: Exception) {}
@@ -390,8 +421,7 @@ class SteamClientActivity : ComponentActivity() {
         const val TAG = "BLSteam"
         const val DEFAULT_PORT = 57343
         const val EXTRA_PORT = "port"
-        /** Host directory holding Steam's Linux environment, when its files are readable by the app. */
-        const val EXTRA_GUEST_ROOT = "guest_root"
+        const val EXTRA_EXTERNAL = "external"
 
         const val CMD_BROWSER_CREATE = 3
         const val CMD_GET_COOKIES = 23

@@ -120,6 +120,7 @@
   // Steam is never asked to start those.
   var GAMES = BOOT.games || {};
   function makeMethod(owner, name, type) {
+    if (LOCAL[name]) return LOCAL[name];
     var f = makeMethod0(owner, name, type);
     if (name !== 'Apps.RunGame') return f;
     return function () {
@@ -158,6 +159,56 @@
     };
     return function () { methodCall(owner, name, Array.prototype.slice.call(arguments)); };
   }
+  // ---- the device's own state ----------------------------------------------------------------
+  // Steam reads network, battery, volume and brightness from Linux system services its small base
+  // does not have. The Android side reports them (BOOT.sys, then __bl.sys) and these methods answer
+  // Steam's page in Steam's place.
+  var SYS = BOOT.sys || {};
+  var sysSubs = { net: [], bat: [], vol: [], bri: [] };
+  function sub(list, cb, first) {
+    list.push(cb);
+    setTimeout(function () { try { first(cb); } catch (e) { logOnce('device state: ' + e); } }, 0);
+    return { unregister: function () { var i = list.indexOf(cb); if (i >= 0) list.splice(i, 1); } };
+  }
+  function netBytes() {
+    var top = enc();
+    if (SYS.net) {
+      var wifi = SYS.net === 2;
+      var d = enc().u(1, 1).u(2, wifi ? 2 : 1).u(3, 5).m(7, enc().b(4, true).b(5, true).b(6, true));
+      if (wifi) d.m(10, enc().m(1, enc().u(1, 1).u(2, SYS.strength || 3).s(3, 'Wi-Fi').b(4, true).b(5, true).u(6, 0).b(12, true)));
+      else d.m(9, enc().b(1, true).s(3, 'Network'));
+      top.m(1, d);
+    }
+    top.b(2, SYS.net === 2);
+    return top.out().buffer;
+  }
+  function batState() {
+    return { bHasBattery: SYS.battery !== undefined, eACState: SYS.plugged ? 2 : 1, eBatteryState: SYS.full ? 3 : SYS.plugged ? 2 : 1,
+      flLevel: SYS.battery !== undefined ? SYS.battery : 1, nSecondsRemaining: -1, bShutdownRequested: false, bNotificationToastEnabled: false };
+  }
+  function audioDevices() {
+    return { activeOutputDeviceId: 1, activeInputDeviceId: -1, overrideOutputDeviceId: -1, overrideInputDeviceId: -1,
+      vecDevices: [{ id: 1, sName: 'Speaker', bHasOutput: true, bHasInput: false, flOutputVolume: SYS.volume || 0, flInputVolume: 0,
+        currentConfig: {}, availableConfigs: [], eConnectorType: 2, eBus: 0, bIsController: false,
+        bSupportsHdmiCec: false, bHdmiCecEnabled: false, bHdmiCecActive: false }] };
+  }
+  var LOCAL = {
+    'System.Network.RegisterForDeviceChanges': function (cb) { return sub(sysSubs.net, cb, function (f) { f(netBytes()); }); },
+    'System.RegisterForBatteryStateChanges': function (cb) { return sub(sysSubs.bat, cb, function (f) { f(batState()); }); },
+    'System.Audio.GetDevices': function () { return Promise.resolve(audioDevices()); },
+    'System.Audio.RegisterForDeviceVolumeChanged': function (cb) { return sub(sysSubs.vol, cb, function () {}); },
+    'System.Audio.SetDeviceVolume': function (id, type, v) { if (type === 1) { SYS.volume = v; post({ t: 'vol', v: v }); } return Promise.resolve(); },
+    'System.Display.RegisterForBrightnessChanges': function (cb) { return sub(sysSubs.bri, cb, function (f) { f({ flBrightness: SYS.brightness !== undefined ? SYS.brightness : 0.5 }); }); },
+    'System.Display.SetBrightness': function (v) { SYS.brightness = v; post({ t: 'bri', v: v }); }
+  };
+  function each(list, f) { list.slice().forEach(function (cb) { try { f(cb); } catch (e) { logOnce('device state: ' + e); } }); }
+  function sysUpdate(o) {
+    var was = SYS; SYS = o || {};
+    if (SYS.brightness === undefined) SYS.brightness = was.brightness;
+    if (was.net !== SYS.net || was.strength !== SYS.strength) each(sysSubs.net, function (cb) { cb(netBytes()); });
+    if (was.battery !== SYS.battery || was.plugged !== SYS.plugged || was.full !== SYS.full) each(sysSubs.bat, function (cb) { cb(batState()); });
+    if (was.volume !== SYS.volume) each(sysSubs.vol, function (cb) { cb(1, 1, SYS.volume || 0); });
+  }
   var types = {};        // "Ns.Method" -> type, as registered for the shared page
   var known = {};        // "handle:Ns.Method" -> 1 once Steam registered it for that browser
   var waiting = {};      // "handle:Ns.Method" -> calls made before that registration arrived
@@ -189,6 +240,7 @@
   // get a do-nothing subscription so Steam's page can start; anything else unknown stays undefined.
   function space(label, o, h) {
     return new Proxy(o || {}, { get: function (t, p) {
+      if (typeof p === 'string' && LOCAL[label + '.' + p]) return LOCAL[label + '.' + p];
       if (p in t || typeof p !== 'string') return t[p];
       if (h && h !== MAIN && types[label + '.' + p] !== undefined) return deferred(h, label + '.' + p);
       if (label === 'Input') { logOnce('no-op ' + label + '.' + p); return /^Register/.test(p) ? function () { return { unregister: function () {} }; } : function () {}; }
@@ -343,7 +395,7 @@
   wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
   (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
   window.SteamClient = SC;
-  window.__bl = { pad: pad, sysKey: sysKey, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
+  window.__bl = { pad: pad, sysKey: sysKey, sys: sysUpdate, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
   window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
   function nav() {

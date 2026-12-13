@@ -60,6 +60,7 @@ class SteamClientActivity : ComponentActivity() {
     private var mainWeb: WebView? = null
     private var modeHeld = false
     private var gameStarted = false
+    private val device by lazy { SteamDeviceState(this) { o -> if (glueReady) mainWeb?.evaluateJavascript("window.__bl&&__bl.sys($o)", null) } }
     @Volatile private var resolving = false
     private var leftForGame = false
     private var nextHandle = 1
@@ -102,6 +103,7 @@ class SteamClientActivity : ComponentActivity() {
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
         try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).registerInputDeviceListener(padListener, null) } catch (_: Exception) {}
+        device.start()
 
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
@@ -317,6 +319,7 @@ class SteamClientActivity : ComponentActivity() {
             lib.noShortcut.forEach { g.put(it, 1) }
             boot.put("games", g)
         }
+        try { boot.put("sys", device.state()) } catch (_: Exception) {}
         methodsInBoot = methods.size
         scriptHandler?.remove()
         scriptHandler = WebViewCompat.addDocumentStartJavaScript(web, glueSource().replace("/*BOOT*/null", boot.toString()), setOf("https://*.steamloopback.host", "https://steamloopback.host"))
@@ -460,6 +463,8 @@ class SteamClientActivity : ComponentActivity() {
             "close" -> popups[m.getInt("h")]?.let { removeView(it) }
             "bv" -> browserView(m)
             "play" -> play(m.optString("id"))
+            "vol" -> device.setVolume(m.optDouble("v", 0.5))
+            "bri" -> device.setBrightness(m.optDouble("v", 0.5))
         }
     }
 
@@ -734,6 +739,7 @@ class SteamClientActivity : ComponentActivity() {
 
     override fun onDestroy() {
         try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).unregisterInputDeviceListener(padListener) } catch (_: Exception) {}
+        device.stop()
         closeSteam()
         try { logFile?.close() } catch (_: Exception) {}
         super.onDestroy()

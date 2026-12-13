@@ -21,19 +21,19 @@ class SteamPadOverlay(context: Context, private val onButton: (id: Int, down: Bo
 
     private var buttons: List<Btn> = emptyList()
     private val held = HashMap<Int, Btn>()   // pointer id -> button
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x55101418 }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x33101418 }
     private val fillDown = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99FFFFFF.toInt() }
-    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x88FFFFFF.toInt(); style = Paint.Style.STROKE }
-    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xCCFFFFFF.toInt(); textAlign = Paint.Align.CENTER; isFakeBoldText = true }
+    private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x55FFFFFF.toInt(); style = Paint.Style.STROKE }
+    private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x99FFFFFF.toInt(); textAlign = Paint.Align.CENTER; isFakeBoldText = true }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        val u = minOf(w, h) * 0.075f
-        val lx = u * 2.9f; val rx = w - u * 2.9f; val cy = h - u * 4.2f
+        val u = minOf(w, h) * 0.055f
+        val lx = u * 2.9f; val rx = w - u * 2.9f; val cy = h - u * 3.3f
         val d = u * 1.45f
         buttons = listOf(
             Btn(20, "▲", lx, cy - d, u), Btn(21, "▼", lx, cy + d, u), Btn(22, "◀", lx - d, cy, u), Btn(23, "▶", lx + d, cy, u),
             Btn(0, "A", rx, cy + d, u), Btn(1, "B", rx + d, cy, u), Btn(2, "X", rx - d, cy, u), Btn(3, "Y", rx, cy - d, u),
-            Btn(30, "L1", u * 1.5f, cy - d * 2.6f, u * 0.8f), Btn(31, "R1", w - u * 1.5f, cy - d * 2.6f, u * 0.8f),
+            Btn(30, "L1", lx + d * 2.5f, cy + d, u * 0.8f), Btn(31, "R1", rx - d * 2.5f, cy + d, u * 0.8f),
             Btn(MENU, "STEAM", w / 2f - u * 1.6f, h - u * 1.1f, u * 0.8f), Btn(QUICK, "•••", w / 2f + u * 1.6f, h - u * 1.1f, u * 0.8f),
         )
         ring.strokeWidth = u * 0.05f

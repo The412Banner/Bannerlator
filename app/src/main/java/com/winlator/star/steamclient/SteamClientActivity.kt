@@ -479,6 +479,8 @@ class SteamClientActivity : ComponentActivity() {
         }
         log("play $id: ${shortcut.name}")
         gameStarted = true
+        // The game's exit restarts the app; this brings the user back here once.
+        androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RETURN, true).commit()
         status.text = shortcut.name
         status.visibility = View.VISIBLE
         pad?.let { it.release(); it.visibility = View.GONE }
@@ -509,7 +511,11 @@ class SteamClientActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (leftForGame) { leftForGame = false; gameStarted = false; recreate() }
+        if (leftForGame) {
+            leftForGame = false; gameStarted = false
+            androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit().remove(PREF_RETURN).apply()
+            recreate()
+        }
         updatePad()
     }
 
@@ -692,6 +698,7 @@ class SteamClientActivity : ComponentActivity() {
         const val DEFAULT_PORT = 57343
         const val EXTRA_PORT = "port"
         const val EXTRA_EXTERNAL = "external"
+        const val PREF_RETURN = "steam_client_return_after_game"
 
         const val CMD_BROWSER_CREATE = 3
         const val CMD_GET_COOKIES = 23

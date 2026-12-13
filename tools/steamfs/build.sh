@@ -21,6 +21,10 @@ while IFS= read -r path; do
   fi
 done < "$here/files.list"
 [ "$missing" -eq 0 ] || { echo "$missing listed files are missing; the list belongs to another runtime build" >&2; exit 1; }
+# The licence texts of the packages the files come from ride along (the runtime's whole set, less firmware).
+mkdir -p "$work/base/usr/share"
+cp -a "$work/full/usr/share/licenses" "$work/base/usr/share/licenses"
+rm -rf "$work/base/usr/share/licenses"/linux-firmware*
 for dir in tmp root proc sys dev run var/lib/xkb var/cache usr/local/bin usr/local/lib etc/bannerlator/empty; do
   mkdir -p "$work/base/$dir"
 done

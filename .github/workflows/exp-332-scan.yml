@@ -43,39 +43,42 @@ jobs:
     - name: Make the copies and pick the files
       run: |
         set -euo pipefail
-        # Round 4 (round 3 = run 49054629652: Avast-Mobile Evo-gen now flags the clean 3535c554 APK and the
-        # published 3.3.1 APK exactly as built -> Avast model change ~12-09, not 3.3.2 code; re-signing does not
-        # matter). Parts test on the 3.3.2 APK: which part does Avast-Mobile react to?
+        # Round 5 (round 4 = run 49055260089: without dex = no Avast; code + resources only (53 MB) = AVG,
+        # Avast, Avast-Mobile Evo-gen, Avira/F-Secure Evo.AG1614062.Gen, DrWeb Locker.1503). Base = the
+        # code + resources copy; each copy keeps ONE dex file (renamed classes.dex), plus two halves.
         gh run download "$FLAGGED_RUN" -R "$GITHUB_REPOSITORY" -n "$FLAGGED_NAME" -D flagged
-        F=$(ls flagged/*.apk); mkdir -p out
+        F=$(ls flagged/*.apk); mkdir -p out dex
+        unzip -q -o "$F" 'classes*.dex' -d dex
+        cp "$F" base.apk; zip -q -d base.apk 'assets/*' 'lib/*' 'classes*.dex'
         BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
         J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
         P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
         "$J/keytool" -genkeypair -keystore t.p12 -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 \
           -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P" >/dev/null
-        make_copy() {  # name, zip -d patterns...
+        make_copy() {  # name, dex files (in order; the first becomes classes.dex, the next classes2.dex ...)
           local name=$1; shift
-          cp "$F" tmp.apk; zip -q -d tmp.apk "$@"
+          rm -rf d; mkdir d; local n=1
+          for x in "$@"; do if [ $n = 1 ]; then cp "dex/$x" d/classes.dex; else cp "dex/$x" "d/classes$n.dex"; fi; n=$((n+1)); done
+          cp base.apk tmp.apk; (cd d && zip -q -9 ../tmp.apk classes*.dex)
           "$BT/zipalign" -f -P 16 4 tmp.apk aligned.apk
           "$BT/apksigner" sign --v4-signing-enabled false --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" \
             --in aligned.apk --out "out/$name.apk"
           rm -f tmp.apk aligned.apk
-          echo "$name: $(du -m "out/$name.apk" | cut -f1) MB, $(unzip -l "out/$name.apk" | tail -1 | awk '{print $2}') entries"
+          echo "$name: $(du -k "out/$name.apk" | cut -f1) KB ($*)"
         }
-        make_copy P1-no-assets 'assets/*'
-        make_copy P2-no-native 'lib/*'
-        make_copy P3-code-and-resources-only 'assets/*' 'lib/*'
-        make_copy P4-no-app-code 'classes*.dex'
-        rm -f t.p12
+        for i in "" 2 3 4 5 6 7 8 9 10; do make_copy "S-classes$i" "classes$i.dex"; done
+        make_copy H1-classes-1-to-5 classes.dex classes2.dex classes3.dex classes4.dex classes5.dex
+        make_copy H2-classes-6-to-10 classes6.dex classes7.dex classes8.dex classes9.dex classes10.dex
+        rm -f t.p12 base.apk
         ls -l out
 
     - name: Scan them on VirusTotal
       env:
-        VT_TITLE: "3.3.2 source test round 4 parts (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
+        VT_TITLE: "3.3.2 source test round 5 dex in an APK (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
       run: |
         set -euo pipefail
         mkdir -p report
-        python3 -I tools/exp/vt_batch.py report/vt-332-r4.json report/summary.md out/*
+        python3 -I tools/exp/vt_batch.py report/vt-332-r5.json report/summary.md out/*
         cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
 
     - uses: actions/upload-artifact@v7

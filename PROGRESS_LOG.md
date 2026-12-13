@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-12 — 3.3.2 release STOPPED before publishing (user: "I want it clean first"); VirusTotal flag traced
+- 20:3x EST user asked about VirusTotal, then "if 3.3.2 isn't live yet don't release it" / "I want it clean first". release.yml 49050217059 CANCELLED during the patches step (builds done): no 3.3.2 release, no tag, no Bannerlator-updates 3.3.2, manifest update.json still 3.3.1/111 (last manifest commit 12-01). main = 1498ecbc (has vc 112 / 3.3.2 + upscaler-off) but nothing published.
+- CI VirusTotal (standard APK, commit statuses): every build up to d6b456ac / 3535c554 (12-09 03:53 UTC) 0 flags except one Sophos run; FIRST Avast-Mobile "Android:Evo-gen [Trj]" on da4a0fe7 (12-09, NeuralScale socArch CQ8725 + SocNames name = 10 harmless lines) and on every build since (b9c9800c, 03427197, 6f16b9df, 00af7405, 175591cf, e406ec63, 267a79f1, 1c228c78, b9045ad9, aa428da1, e637c8f0, d449fb6d, RC1 1/47, RC2 2/52). Sophos "Mal/Generic-S" comes and goes (also on 3.3.1 pubg); TrellixENS once (267a79f1).
+- Reading: Evo-gen = Avast's machine-learning generic label; a 10-line data change flipped it -> false positive near the model's line, not a code problem. Clean route = false-positive reports (Avast, Sophos) + rescan. Report forms need an email -> user submits or approves.
+- Open (user decisions): FP reports; main state while waiting (keep frozen with vc 112, or put 3.3.1 numbers back until the re-cut).
+
 ## 2026-12-12 — 3.3.2 CUT (user "cut it")
 - User ~20:2x EST: "cut it". Backup refs/backup/20261212/main-before-3.3.2 = 4bacb3f2 (main unchanged since prep start). main fast-forwards 4bacb3f2 -> release/3.3.2 (vc 112 / 3.3.2, upscaler off by default 5401aad5, notes, README, logs).
 - release.yml next: tag 3.3.2, title "Bannerlator 3.3.2", number 3.3.2, make_prerelease false. DO NOT push to main until it ends.

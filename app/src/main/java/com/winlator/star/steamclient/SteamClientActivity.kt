@@ -535,8 +535,59 @@ class SteamClientActivity : ComponentActivity() {
         status.text = shortcut.name
         status.visibility = View.VISIBLE
         pad?.let { it.release(); it.visibility = View.GONE }
+        // Steam goes first: a Steam game brings its own Steam (SteamLite) on the same account.
         closeSteam()
-        com.winlator.star.ui.screens.launchShortcutNow(this, shortcut)
+        if (shortcut.getExtra("storeSource") == "steam" && shortcut.getExtra("steamAppId").isNotEmpty()) {
+            // A Steam game needs a Steam client beside it or it does not start: unless the user picked
+            // another way for this game, it goes the app's SteamLite way, through the app's own launch
+            // flow (account check, SteamLite download, "Getting Steam ready").
+            if (shortcut.getExtra("launchMode").isEmpty()) {
+                shortcut.putExtra("launchMode", "RealSteam")
+                shortcut.putExtra("launchModeRemembered", "1")
+                shortcut.saveData()
+            }
+            if (launchHost == null) {
+                val v = androidx.compose.ui.platform.ComposeView(this)
+                v.setContent { com.winlator.star.store.StoreXmbTheme { LaunchHost() } }
+                root.addView(v, FrameLayout.LayoutParams(1, 1))
+                launchHost = v
+            }
+            launchRequest.value = shortcut
+        } else {
+            com.winlator.star.ui.screens.launchShortcutNow(this, shortcut)
+        }
+    }
+
+    private val launchRequest = androidx.compose.runtime.mutableStateOf<com.winlator.star.container.Shortcut?>(null)
+    private var launchHost: View? = null
+
+    /** The app's launch flow and its dialogs, for a Steam game started from this screen. */
+    @androidx.compose.runtime.Composable
+    private fun LaunchHost() {
+        val launcher = com.winlator.star.ui.screens.rememberShortcutLauncher()
+        com.winlator.star.ui.screens.ShortcutLaunchDialogs(launcher) { false }
+        val req = launchRequest.value
+        androidx.compose.runtime.LaunchedEffect(req) {
+            if (req == null) return@LaunchedEffect
+            launcher.requestLaunch(req)
+            // No dialog left and no game on screen: the user backed out. Steam comes back.
+            var idle = 0
+            while (true) {
+                kotlinx.coroutines.delay(500)
+                if (leftForGame || isFinishing) break
+                val busy = launcher.preflightFor != null || launcher.accountWarning != null || launcher.componentDownloadFor != null ||
+                    launcher.launchChoiceFor != null || launcher.eaSetupFor != null || launcher.eaUnsupportedFor != null || launcher.ubisoftSetupFor != null
+                idle = if (busy) 0 else idle + 1
+                if (idle >= 12) {
+                    log("play: launch not carried through, back to Steam")
+                    launchRequest.value = null
+                    androidx.preference.PreferenceManager.getDefaultSharedPreferences(this@SteamClientActivity).edit().remove(PREF_RETURN).apply()
+                    gameStarted = false
+                    recreate()
+                    break
+                }
+            }
+        }
     }
 
     /** Stops Steam and drops its pages; safe to call more than once. */

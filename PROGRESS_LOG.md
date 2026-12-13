@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-12 — VirusTotal fixes MERGED to main (template winhandler + Game Controller Tester removed); Avast search continues
+- USER ~21:4x EST: "then merge and build main as artifacts only with scans attached" + "we need to make sure they are clean before we release 3.3.2".
+- Fix build build-artifacts 49056377758 (6fb0c13b) GREEN x4; its auto VT (standard) = 1/50 Avast-Mobile only (Sophos + Google gone on that scan).
+- Backup refs/backup/20261212/main-before-av-332 = 1498ecbc. fix/av-332 rebased onto release/3.3.2 d0c2ffa3 -> 3b4fa640 (template winhandler) + 239d513b (Game Controller Tester removed); code tree == tested 6fb0c13b (diff = PROGRESS_LOG only). main, release/3.3.2 and fix/av-332 all fast-forwarded to 239d513b. NOT device-tested (template change: new container + Start menu).
+- Main build build-artifacts 49057820549 (push, headSha 239d513b asserted). VT for all four flavors run one after another by /root/vt-main-seq.sh (auto standard scan, then virustotal.yml dispatch pubg / antutu / ludashi; one VT queue: a newer queued run cancels the pending one).
+- ROUND 5 RESULT (run 49056383401, 27 requests, 436 left): code+resources APK with only classes.dex = 5/65 AVG/Avast/Avast-Mobile Evo-gen + Avira/F-Secure Evo.AG1614062.Gen; other single dex 0 (classes5 = DrWeb only); half 1-5 = 6, half 6-10 = 0. classes.dex = 17,053 classes, ~all androidx (compose material icons 11,438, compose foundation 2,231, material3 1,614 ...), no Bannerlator classes.
+- ROUND 6 run 49057938402: on the classes.dex-only copy: original / smali-rebuilt control / without material icons / without compose / androidx-without-compose only; apktool control / without uses-permission (manifest test).
+- Downloads copy Bannerlator-main-1498ecbc-pubg.apk = pre-fix main; replace with the 239d513b build after its scans.
+
 ## 2026-12-12 — 3.3.2 release STOPPED before publishing (user: "I want it clean first"); VirusTotal flag traced
 - 20:3x EST user asked about VirusTotal, then "if 3.3.2 isn't live yet don't release it" / "I want it clean first". release.yml 49050217059 CANCELLED during the patches step (builds done): no 3.3.2 release, no tag, no Bannerlator-updates 3.3.2, manifest update.json still 3.3.1/111 (last manifest commit 12-01). main = 1498ecbc (has vc 112 / 3.3.2 + upscaler-off) but nothing published.
 - CI VirusTotal (standard APK, commit statuses): every build up to d6b456ac / 3535c554 (12-09 03:53 UTC) 0 flags except one Sophos run; FIRST Avast-Mobile "Android:Evo-gen [Trj]" on da4a0fe7 (12-09, NeuralScale socArch CQ8725 + SocNames name = 10 harmless lines) and on every build since (b9c9800c, 03427197, 6f16b9df, 00af7405, 175591cf, e406ec63, 267a79f1, 1c228c78, b9045ad9, aa428da1, e637c8f0, d449fb6d, RC1 1/47, RC2 2/52). Sophos "Mal/Generic-S" comes and goes (also on 3.3.1 pubg); TrellixENS once (267a79f1).

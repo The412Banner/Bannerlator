@@ -18,6 +18,8 @@ sealed class Screen(val route: String, val label: String, val iconName: String) 
     object Amazon : Screen("amazon", "Amazon Games", "storefront")
     object Xbox   : Screen("xbox",   "Xbox",         "storefront")
     object Steam  : Screen("steam",  "Steam",        "storefront")
+    // Valve's own Steam interface (steamclient/SteamClientActivity), not the Steam store screen.
+    object SteamClient : Screen("steam_client", "Steam Client", "storefront")
 
     object ContainerDetail : Screen("container_detail?id={id}", "Container", "")
 
@@ -32,7 +34,7 @@ sealed class Screen(val route: String, val label: String, val iconName: String) 
             listOf(Games, Containers, FileManager, Settings, Appearance, InputControls, Contents, Saves)
         }
         val storeItems by lazy {
-            listOf(Gog, Epic, Amazon, Xbox, Steam)
+            listOf(Gog, Epic, Amazon, Xbox, Steam, SteamClient)
         }
     }
 }

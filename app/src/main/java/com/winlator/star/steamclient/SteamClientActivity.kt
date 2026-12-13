@@ -1,0 +1,409 @@
+package com.winlator.star.steamclient
+
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.os.Message
+import android.util.Base64
+import android.util.Log
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import android.webkit.ConsoleMessage
+import android.webkit.CookieManager
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.JavaScriptReplyProxy
+import androidx.webkit.ScriptHandler
+import androidx.webkit.WebMessageCompat
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import com.winlator.star.steamclient.Pb.s
+import com.winlator.star.steamclient.Pb.u
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.io.FileWriter
+
+/**
+ * Steam's own interface shown in Android WebViews.
+ *
+ * Valve's Linux Steam client runs unmodified in the Linux runtime with a small bridge library
+ * loaded into it (native/steamclient/hook). Where Steam would talk to its browser process, the
+ * bridge gives the messages to this screen instead. The first WebView is Steam's hidden shared
+ * page; every window Steam's page opens becomes another WebView on top. Most of the protocol is
+ * handled by assets/steamclient/glue.js inside the shared page; this class is the pipe, the file
+ * server for Steam's local pages and the window manager.
+ */
+class SteamClientActivity : ComponentActivity() {
+    private lateinit var root: FrameLayout
+    private lateinit var status: TextView
+    private lateinit var link: SteamLink
+    private lateinit var files: SteamFiles
+    private var port = DEFAULT_PORT
+
+    private var mainHandle = 0
+    private var mainWeb: WebView? = null
+    private var nextHandle = 1
+    private var glueReady = false
+    private var methodsInBoot = 0
+    private var scriptHandler: ScriptHandler? = null
+    private var userAgentSuffix = "Valve Steam Client"
+    private var scalePercent = 100
+    private var logicalW = 1280
+    private var logicalH = 800
+
+    private val methods = ArrayList<Triple<Int, String, Int>>()
+    private val held = ArrayList<Triple<Int, Int, ByteArray>>()
+    private val popups = HashMap<Int, WebView>()
+    private val popupState = HashMap<Int, JSONObject>()
+    private val waitingViews = ArrayDeque<WebView>()
+    private val waitingOpens = ArrayDeque<Int>()
+
+    private var mapHost = ""
+    private var mapDefault = ""
+    private class Route(val prefix: String, val path: String, val ext: String, val rewrite: Boolean)
+    private val routes = ArrayList<Route>()
+    private val domainMaps = HashMap<String, String>()
+
+    private var logFile: FileWriter? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        root = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        status = TextView(this).apply {
+            setTextColor(Color.WHITE); textSize = 16f; gravity = Gravity.CENTER
+            text = "Starting Steam…"
+        }
+        root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) ||
+            !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            status.text = "Android System WebView on this device is too old for the Steam client."
+            return
+        }
+        try {
+            val dir = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "Bannerlator")
+            dir.mkdirs()
+            logFile = FileWriter(File(dir, "steamclient.log"), false)
+        } catch (_: Exception) {}
+        WebView.setWebContentsDebuggingEnabled(true)
+        CookieManager.getInstance().setAcceptCookie(true)
+
+        port = intent.getIntExtra(EXTRA_PORT, DEFAULT_PORT)
+        val guestRoot = intent.getStringExtra(EXTRA_GUEST_ROOT)
+        files = SteamFiles(guestRoot?.let { File(it) }, port + 1)
+
+        root.post {
+            val w = root.width.coerceAtLeast(1); val h = root.height.coerceAtLeast(1)
+            val scale = minOf(w / 1280f, h / 800f)
+            scalePercent = (scale * 100).toInt().coerceAtLeast(25)
+            logicalW = (w * 100f / scalePercent).toInt(); logicalH = (h * 100f / scalePercent).toInt()
+            log("screen ${w}x$h scale $scalePercent% logical ${logicalW}x$logicalH")
+            link = SteamLink(port, { st -> onLinkState(st) }, { c, hd, p -> onFrame(c, hd, p) })
+            link.start()
+        }
+    }
+
+    private fun log(m: String) {
+        Log.i(TAG, m)
+        try { logFile?.apply { write(m); write("\n"); flush() } } catch (_: Exception) {}
+    }
+
+    private fun onLinkState(st: String) {
+        log("link $st")
+        if (st == "connected") status.text = "Steam is starting…"
+        if (st == "lost") { status.visibility = View.VISIBLE; status.text = "Steam has closed."; status.bringToFront() }
+    }
+
+    // ---- frames from Steam ----------------------------------------------------------------
+
+    private fun onFrame(cmd: Int, handle: Int, payload: ByteArray) {
+        when (cmd) {
+            CMD_BROWSER_CREATE -> {
+                val f = Pb.parse(payload)
+                val h = nextHandle++
+                f.s(2).takeIf { it.isNotEmpty() }?.let { userAgentSuffix = it }
+                log("BrowserCreate request ${f.u(1)} -> handle $h")
+                if (mainWeb == null) { mainHandle = h; mainWeb = newWebView(true).also { root.addView(it, 0, full()) } }
+                link.send(CMD_BROWSER_CREATE_RESPONSE, h, PbWriter().u(1, h.toLong()).u(2, f.u(1)).done())
+                link.send(CMD_BROWSER_READY, h, PbWriter().u(1, h.toLong()).done())
+                return
+            }
+            CMD_JS_REGISTER_METHOD -> {
+                val f = Pb.parse(payload)
+                methods.add(Triple(if (handle > 0) handle else f.u(1).toInt(), f.s(2), f.u(3).toInt()))
+            }
+            CMD_SET_LOCAL_FILE_MAPPING -> {
+                val f = Pb.parse(payload)
+                mapHost = Uri.parse(f.s(2)).host ?: ""
+                mapDefault = f.s(3)
+                routes.clear()
+                f.filter { it.n == 4 && it.b != null }.forEach { r ->
+                    val rf = Pb.parse(r.b!!)
+                    routes.add(Route(rf.s(1), rf.s(2), rf.s(3), rf.u(4) != 0L))
+                }
+                log("local pages: $mapHost -> $mapDefault (${routes.size} routes)")
+                return
+            }
+            CMD_SET_DOMAIN_MAPPING -> { val f = Pb.parse(payload); domainMaps[f.s(1)] = f.s(2); return }
+            CMD_SET_COOKIE -> {
+                val f = Pb.parse(payload)
+                var c = "${f.s(1)}=${f.s(2)}; Path=${f.s(3).ifEmpty { "/" }}"
+                if (f.u(6) != 0L) c += "; Secure"
+                if (f.u(7) != 0L) c += "; HttpOnly"
+                if (f.u(8) == 1L) c += "; SameSite=None"
+                CookieManager.getInstance().setCookie(f.s(4), c)
+                return
+            }
+            CMD_POST_URL -> {
+                val f = Pb.parse(payload)
+                if (handle == mainHandle || handle <= 0) { loadMain(f.s(2)); return }
+            }
+            CMD_PID_SHUTTING_DOWN -> { link.send(CMD_ACK_PID_SHUTTING_DOWN, handle, ByteArray(0)); log("Steam is shutting down"); return }
+            CMD_GET_COOKIES -> {
+                val f = Pb.parse(payload)
+                val url = f.s(2)
+                val w = PbWriter().u(1, f.u(1)).s(2, url)
+                (CookieManager.getInstance().getCookie(url) ?: "").split(";").map { it.trim() }.filter { it.contains("=") }.forEach {
+                    val k = it.substringBefore("="); val v = it.substringAfter("=")
+                    w.m(3, PbWriter().s(1, k).s(2, v).s(3, Uri.parse(url).host ?: "").s(4, "/"))
+                }
+                link.send(CMD_GET_COOKIES_RESPONSE, handle, w.done())
+                return
+            }
+        }
+        if (glueReady) { if (cmd == CMD_JS_REGISTER_METHOD) methodsInBoot = methods.size; toGlue(cmd, handle, payload) } else if (cmd != CMD_JS_REGISTER_METHOD) held.add(Triple(cmd, handle, payload))
+    }
+
+    private fun toGlue(cmd: Int, handle: Int, payload: ByteArray) {
+        mainWeb?.evaluateJavascript("window.__bl&&__bl.rx($cmd,$handle,'${Base64.encodeToString(payload, Base64.NO_WRAP)}')", null)
+    }
+
+    // ---- WebViews ---------------------------------------------------------------------------
+
+    private fun full() = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun newWebView(isMain: Boolean): WebView {
+        val w = WebView(this)
+        w.settings.apply {
+            javaScriptEnabled = true
+            domStorageEnabled = true
+            databaseEnabled = true
+            mediaPlaybackRequiresUserGesture = false
+            javaScriptCanOpenWindowsAutomatically = true
+            setSupportMultipleWindows(true)
+            useWideViewPort = false
+            loadWithOverviewMode = false
+            setSupportZoom(false)
+            textZoom = 100
+            mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            userAgentString = "$userAgentString $userAgentSuffix"
+        }
+        w.setInitialScale(scalePercent)
+        w.setBackgroundColor(Color.TRANSPARENT)
+        w.isVerticalScrollBarEnabled = false; w.isHorizontalScrollBarEnabled = false
+        w.overScrollMode = View.OVER_SCROLL_NEVER
+        CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)
+        w.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? = intercept(request)
+        }
+        w.webChromeClient = object : WebChromeClient() {
+            override fun onConsoleMessage(m: ConsoleMessage): Boolean {
+                if (m.messageLevel() != ConsoleMessage.MessageLevel.DEBUG && m.messageLevel() != ConsoleMessage.MessageLevel.TIP)
+                    log("js[${m.messageLevel().name[0]}] ${m.message().take(600)} (${m.sourceId().substringAfterLast('/')}:${m.lineNumber()})")
+                return true
+            }
+            override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
+                val child = newWebView(false)
+                child.visibility = View.INVISIBLE
+                root.addView(child, full())
+                (resultMsg.obj as WebView.WebViewTransport).webView = child
+                resultMsg.sendToTarget()
+                val h = waitingOpens.removeFirstOrNull()
+                if (h != null) adopt(h, child) else waitingViews.addLast(child)
+                return true
+            }
+            override fun onCloseWindow(window: WebView) { removeView(window) }
+        }
+        if (isMain) {
+            WebViewCompat.addWebMessageListener(w, "__blsteamNative", setOf("https://*.steamloopback.host", "https://steamloopback.host"),
+                object : WebViewCompat.WebMessageListener {
+                    override fun onPostMessage(view: WebView, message: WebMessageCompat, sourceOrigin: Uri, isMainFrame: Boolean, replyProxy: JavaScriptReplyProxy) {
+                        message.data?.let { fromGlue(it) }
+                    }
+                })
+        }
+        return w
+    }
+
+    private fun glueSource(): String {
+        val dev = File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "Bannerlator/steamclient-glue.js")
+        if (dev.isFile) try { log("using ${dev.path}"); return dev.readText() } catch (_: Exception) {}
+        return assets.open("steamclient/glue.js").bufferedReader().use { it.readText() }
+    }
+
+    private fun loadMain(url: String) {
+        val web = mainWeb ?: return
+        val boot = JSONObject()
+        boot.put("main", mainHandle); boot.put("W", logicalW); boot.put("H", logicalH); boot.put("scale", scalePercent)
+        val arr = JSONArray()
+        methods.forEach { arr.put(JSONArray().put(it.first).put(it.second).put(it.third)) }
+        boot.put("methods", arr)
+        methodsInBoot = methods.size
+        scriptHandler?.remove()
+        scriptHandler = WebViewCompat.addDocumentStartJavaScript(web, glueSource().replace("/*BOOT*/null", boot.toString()), setOf("https://*.steamloopback.host", "https://steamloopback.host"))
+        glueReady = false
+        log("load $url (${methods.size} methods)")
+        web.loadUrl(url)
+    }
+
+    private fun adopt(handle: Int, view: WebView) {
+        popups[handle] = view
+        popupState[handle]?.let { applyWindow(handle, it) }
+    }
+
+    private fun removeView(view: WebView) {
+        popups.entries.firstOrNull { it.value === view }?.let { popups.remove(it.key); popupState.remove(it.key) }
+        waitingViews.remove(view)
+        root.removeView(view)
+        view.destroy()
+    }
+
+    private fun applyWindow(handle: Int, st: JSONObject) {
+        val v = popups[handle] ?: return
+        if (st.has("x") || st.has("fullscreen")) {
+            val lp = if (st.optBoolean("fullscreen")) full() else {
+                val k = scalePercent / 100f
+                FrameLayout.LayoutParams((st.optDouble("w", 1.0) * k).toInt().coerceAtLeast(1), (st.optDouble("h", 1.0) * k).toInt().coerceAtLeast(1)).apply {
+                    leftMargin = (st.optDouble("x", 0.0) * k).toInt(); topMargin = (st.optDouble("y", 0.0) * k).toInt()
+                }
+            }
+            v.layoutParams = lp
+        }
+        if (st.has("visible")) v.visibility = if (st.optBoolean("visible")) View.VISIBLE else View.INVISIBLE
+        if (st.optBoolean("front")) { st.remove("front"); v.bringToFront() }
+    }
+
+    // ---- messages from the page glue ---------------------------------------------------------
+
+    private fun fromGlue(text: String) {
+        val m = try { JSONObject(text) } catch (e: Exception) { return }
+        when (m.optString("t")) {
+            "f" -> link.send(m.getInt("c"), m.getInt("h"), Base64.decode(m.optString("d"), Base64.DEFAULT))
+            "log" -> log("glue: " + m.optString("m"))
+            "ready" -> {
+                glueReady = true
+                status.visibility = View.GONE
+                for (i in methodsInBoot until methods.size) methods[i].let { toGlue(CMD_JS_REGISTER_METHOD, it.first, PbWriter().u(1, it.first.toLong()).s(2, it.second).u(3, it.third.toLong()).done()) }
+                methodsInBoot = methods.size
+                held.forEach { toGlue(it.first, it.second, it.third) }
+                held.clear()
+            }
+            "open" -> {
+                val h = m.getInt("h")
+                popupState[h] = JSONObject()
+                val v = waitingViews.removeFirstOrNull()
+                if (v != null) adopt(h, v) else waitingOpens.addLast(h)
+            }
+            "win" -> {
+                val h = m.getInt("h")
+                val st = popupState.getOrPut(h) { JSONObject() }
+                m.keys().forEach { k -> if (k != "t" && k != "h") st.put(k, m.get(k)) }
+                applyWindow(h, st)
+            }
+            "close" -> popups[m.getInt("h")]?.let { removeView(it) }
+        }
+    }
+
+    // ---- Steam's local pages -------------------------------------------------------------------
+
+    private fun intercept(request: WebResourceRequest): WebResourceResponse? {
+        val url = request.url
+        val host = url.host ?: return null
+        var path = (url.path ?: "/").trimStart('/')
+        val local: String? = when {
+            mapHost.isNotEmpty() && host == mapHost -> {
+                var hit: String? = null
+                for (r in routes) {
+                    if (r.prefix.isNotEmpty() && path.startsWith(r.prefix)) {
+                        hit = if (r.rewrite) r.path else {
+                            val rest = path.substring(r.prefix.length)
+                            if (r.ext.isNotEmpty() && !r.ext.split(',', ';', ' ').contains(rest.substringAfterLast('.', ""))) "" else r.path.trimEnd('/') + "/" + rest
+                        }
+                        break
+                    }
+                }
+                if (path.isEmpty()) path = "index.html"
+                hit ?: (mapDefault.trimEnd('/') + "/" + path)
+            }
+            domainMaps.containsKey(host) -> domainMaps[host]!!.trimEnd('/') + "/" + path.ifEmpty { "index.html" }
+            else -> return null
+        }
+        val opened = if (local.isNullOrEmpty()) null else files.open(local)
+        val headers = HashMap<String, String>().apply { put("Access-Control-Allow-Origin", "*"); put("Cache-Control", "no-cache") }
+        if (opened == null) {
+            log("local page missing: $url -> $local")
+            return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers, "".byteInputStream())
+        }
+        val mime = when (local!!.substringAfterLast('.', "").lowercase()) {
+            "html", "htm" -> "text/html"; "js", "mjs" -> "application/javascript"; "css" -> "text/css"
+            "json", "map" -> "application/json"; "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"
+            "gif" -> "image/gif"; "svg" -> "image/svg+xml"; "webp" -> "image/webp"; "ico" -> "image/x-icon"
+            "woff" -> "font/woff"; "woff2" -> "font/woff2"; "ttf" -> "font/ttf"; "otf" -> "font/otf"
+            "mp4" -> "video/mp4"; "webm" -> "video/webm"; "mp3" -> "audio/mpeg"; "wav" -> "audio/wav"; "ogg" -> "audio/ogg"
+            "wasm" -> "application/wasm"; "txt", "vdf" -> "text/plain"
+            else -> "application/octet-stream"
+        }
+        val textual = mime.startsWith("text/") || mime.endsWith("javascript") || mime.endsWith("json")
+        return WebResourceResponse(mime, if (textual) "utf-8" else null, 200, "OK", headers, opened.stream)
+    }
+
+    override fun onDestroy() {
+        if (::link.isInitialized) link.close()
+        popups.values.forEach { it.destroy() }
+        mainWeb?.destroy()
+        try { logFile?.close() } catch (_: Exception) {}
+        super.onDestroy()
+    }
+
+    companion object {
+        const val TAG = "BLSteam"
+        const val DEFAULT_PORT = 57343
+        const val EXTRA_PORT = "port"
+        /** Host directory holding Steam's Linux environment, when its files are readable by the app. */
+        const val EXTRA_GUEST_ROOT = "guest_root"
+
+        const val CMD_BROWSER_CREATE = 3
+        const val CMD_GET_COOKIES = 23
+        const val CMD_JS_REGISTER_METHOD = 36
+        const val CMD_POST_URL = 45
+        const val CMD_SET_DOMAIN_MAPPING = 54
+        const val CMD_SET_COOKIE = 56
+        const val CMD_SET_LOCAL_FILE_MAPPING = 60
+        const val CMD_PID_SHUTTING_DOWN = 62
+        const val CMD_ACK_PID_SHUTTING_DOWN = 84
+        const val CMD_BROWSER_CREATE_RESPONSE = 88
+        const val CMD_BROWSER_READY = 90
+        const val CMD_GET_COOKIES_RESPONSE = 100
+    }
+}

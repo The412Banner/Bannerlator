@@ -1,0 +1,245 @@
+// Bannerlator Steam client: page-side glue. Runs at document start in Steam's shared page.
+// Builds window.SteamClient from the methods Steam registered, carries calls and callbacks over
+// the browser link, and turns the windows Steam's page opens into Android views.
+(function () {
+  'use strict';
+  if (window.__bl) return;
+  var N = window.__blsteamNative;
+  var BOOT = /*BOOT*/null;
+  if (!N || !BOOT) return;
+  var MAIN = BOOT.main;
+  var te = new TextEncoder(), td = new TextDecoder();
+  function post(o) { try { N.postMessage(JSON.stringify(o)); } catch (e) {} }
+  var logged = {};
+  function log(m) { post({ t: 'log', m: String(m) }); }
+  function logOnce(m) { if (!logged[m]) { logged[m] = 1; log(m); } }
+
+  // ---- protobuf ---------------------------------------------------------------------------
+  function enc() {
+    var a = [];
+    var o = {
+      a: a,
+      v: function (n) {
+        if (typeof n === 'bigint' || n < 0) {
+          n = BigInt.asUintN(64, BigInt(typeof n === 'bigint' ? n : Math.trunc(n)));
+          while (n >= 128n) { a.push(Number(n & 127n) | 128); n >>= 7n; }
+          a.push(Number(n)); return o;
+        }
+        while (n >= 128) { a.push((n % 128) | 128); n = Math.floor(n / 128); }
+        a.push(n); return o;
+      },
+      u: function (f, n) { o.v(f * 8); return o.v(n); },
+      b: function (f, x) { return o.u(f, x ? 1 : 0); },
+      by: function (f, u8) { o.v(f * 8 + 2); o.v(u8.length); for (var i = 0; i < u8.length; i++) a.push(u8[i]); return o; },
+      s: function (f, str) { return o.by(f, te.encode(String(str))); },
+      d: function (f, x) { o.v(f * 8 + 1); var dv = new DataView(new ArrayBuffer(8)); dv.setFloat64(0, x, true); for (var i = 0; i < 8; i++) a.push(dv.getUint8(i)); return o; },
+      m: function (f, e) { return o.by(f, e.a); },
+      out: function () { return Uint8Array.from(a); }
+    };
+    return o;
+  }
+  function dec(u8) {
+    var r = [], p = 0, n = u8.length;
+    function vi() { var lo = 0, hi = 0, s = 0, c; do { c = u8[p++]; if (s < 28) lo |= (c & 127) << s; else if (s === 28) { lo |= (c & 15) << 28; hi |= (c & 127) >> 4; } else hi |= (c & 127) << (s - 32); s += 7; } while (c & 128 && p < n); return { lo: lo | 0, n: (hi >>> 0) * 4294967296 + (lo >>> 0) }; }
+    while (p < n) {
+      var t = vi().n, f = Math.floor(t / 8), w = t & 7, x;
+      if (w === 0) { x = vi(); r.push({ f: f, w: 0, n: x.n, lo: x.lo }); }
+      else if (w === 1) { r.push({ f: f, w: 1, b: u8.subarray(p, p + 8) }); p += 8; }
+      else if (w === 2) { x = vi().n; r.push({ f: f, w: 2, b: u8.subarray(p, p + x) }); p += x; }
+      else if (w === 5) { r.push({ f: f, w: 5, b: u8.subarray(p, p + 4) }); p += 4; }
+      else break;
+    }
+    return r;
+  }
+  function fld(fs, f) { for (var i = 0; i < fs.length; i++) if (fs[i].f === f) return fs[i]; return null; }
+  function fstr(fs, f) { var x = fld(fs, f); return x && x.b ? td.decode(x.b) : ''; }
+  function fnum(fs, f) { var x = fld(fs, f); return x ? x.n : 0; }
+  function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function unb64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function send(cmd, handle, e) { post({ t: 'f', c: cmd, h: handle, d: b64(e ? e.out() : new Uint8Array(0)) }); }
+
+  // ---- JS values --------------------------------------------------------------------------
+  var fns = new Map(), fseq = 1;
+  function fh(f) { var id = fseq++; fns.set(id, f); return id; }
+  function encVal(v, depth) {
+    var e = enc(); depth = depth || 0;
+    if (v === undefined || v === null || depth > 24) return e;
+    var t = typeof v;
+    if (t === 'boolean') return e.b(1, v);
+    if (t === 'number') {
+      if (Number.isInteger(v)) { if (v >= -2147483648 && v <= 2147483647) return e.u(2, v); if (v >= 0 && v <= 4294967295) return e.u(3, v); }
+      return e.d(4, v);
+    }
+    if (t === 'bigint') return e.d(4, Number(v));
+    if (t === 'string') return e.s(5, v);
+    if (t === 'function') return e.u(6, fh(v));
+    if (v instanceof ArrayBuffer) return e.by(12, new Uint8Array(v));
+    if (ArrayBuffer.isView(v)) return e.by(12, new Uint8Array(v.buffer, v.byteOffset, v.byteLength));
+    if (Array.isArray(v)) { e.b(8, true); for (var i = 0; i < v.length; i++) e.m(9, encVal(v[i], depth + 1)); return e; }
+    e.b(10, true);
+    for (var k in v) { var x; try { x = v[k]; } catch (er) { continue; } if (x === undefined) continue; e.m(11, enc().s(1, k).m(2, encVal(x, depth + 1))); }
+    return e;
+  }
+  function decVal(u8) {
+    var fs = dec(u8), kind = 0, val, arr = [], obj = {};
+    for (var i = 0; i < fs.length; i++) {
+      var x = fs[i];
+      switch (x.f) {
+        case 1: val = x.n !== 0; kind = 1; break;
+        case 2: val = x.lo; kind = 1; break;
+        case 3: val = x.n; kind = 1; break;
+        case 4: val = new DataView(x.b.buffer, x.b.byteOffset, 8).getFloat64(0, true); kind = 1; break;
+        case 5: val = td.decode(x.b); kind = 1; break;
+        case 6: val = x.n; kind = 1; break;
+        case 12: val = x.b.slice().buffer; kind = 1; break;
+        case 8: if (x.n) kind = 2; break;
+        case 9: arr.push(decVal(x.b)); if (!kind) kind = 2; break;
+        case 10: if (x.n) kind = 3; break;
+        case 11: var pf = dec(x.b), pv = fld(pf, 2); obj[fstr(pf, 1)] = pv ? decVal(pv.b) : undefined; if (!kind) kind = 3; break;
+      }
+    }
+    return kind === 1 ? val : kind === 2 ? arr : kind === 3 ? obj : undefined;
+  }
+
+  // ---- SteamClient ------------------------------------------------------------------------
+  var clients = {};      // browser handle -> SteamClient object
+  var wins = {};         // browser handle -> { win, x, y, w, h, name, visible }
+  function methodCall(owner, name, args) {
+    var e = enc().u(1, owner).u(2, owner).s(3, name);
+    for (var i = 0; i < args.length; i++) e.m(4, encVal(args[i]));
+    send(110, owner, e);
+  }
+  function makeMethod(owner, name, type) {
+    if (type === 3) return function () {
+      var args = Array.prototype.slice.call(arguments);
+      return new Promise(function (res, rej) {
+        var r, j;
+        r = fh(function (v) { fns.delete(r); fns.delete(j); res(v); });
+        j = fh(function (v) { fns.delete(r); fns.delete(j); rej(v); });
+        var e = enc().u(1, owner).u(2, owner).s(3, name);
+        for (var i = 0; i < args.length; i++) e.m(4, encVal(args[i]));
+        e.m(4, enc().b(10, true).m(11, enc().s(1, 'resolve').m(2, enc().u(6, r))).m(11, enc().s(1, 'reject').m(2, enc().u(6, j))));
+        send(110, owner, e);
+      });
+    };
+    if (type === 2) return function () {
+      var args = Array.prototype.slice.call(arguments), ids = [], e = enc().u(1, owner).u(2, owner).s(3, name);
+      for (var i = 0; i < args.length; i++) {
+        if (typeof args[i] === 'function') { var id = fh(args[i]); ids.push(id); e.m(4, enc().u(6, id)); }
+        else e.m(4, encVal(args[i]));
+      }
+      send(110, owner, e);
+      return { unregister: function () { ids.forEach(function (id) { fns.delete(id); send(37, owner, enc().u(1, owner).u(2, owner).u(3, id)); }); ids = []; } };
+    };
+    return function () { methodCall(owner, name, Array.prototype.slice.call(arguments)); };
+  }
+  function register(handle, name, type) {
+    var c = clients[handle]; if (!c) return;
+    var parts = name.split('.'), o = c;
+    for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || !o[parts[i]]) o[parts[i]] = {}; o = o[parts[i]]; }
+    o[parts[parts.length - 1]] = makeMethod(handle, name, type);
+  }
+  function lenient(label, o) {
+    return new Proxy(o, { get: function (t, p) { if (p in t || typeof p !== 'string' || p === 'then') return t[p]; logOnce('stub ' + label + '.' + p); return function () {}; } });
+  }
+  function setWin(h, o) { var w = wins[h]; if (!w) return; for (var k in o) w[k] = o[k]; o.t = 'win'; o.h = h; post(o); }
+  function resized(h) { var w = wins[h]; if (w) send(91, h, enc().u(1, h).d(2, w.x).d(3, w.y).d(4, w.w).d(5, w.h)); }
+  function localParts(h) {
+    var W = {
+      ShowWindow: function () { setWin(h, { visible: true }); send(137, h, enc().u(1, h)); },
+      HideWindow: function () { setWin(h, { visible: false }); send(105, h, enc().u(1, h)); },
+      BringToFront: function () { setWin(h, { visible: true, front: true }); send(87, h, enc().u(1, h)); },
+      Close: function () { var w = wins[h]; if (w && w.win && w.win !== window) try { w.win.close(); } catch (e) {} post({ t: 'close', h: h }); send(93, h, enc().u(1, h)); },
+      ResizeTo: function (w, hh) { setWin(h, { w: w, hh: hh, h2: 1 }); },
+      MoveTo: function (x, y) { setWin(h, { x: x, y: y }); },
+      SetMinSize: function () {}, SetWindowIcon: function () {}, SetHideOnClose: function () {}, SetKeyFocus: function () {},
+      SetResizeGrip: function () {}, SetModal: function () {}, MarkLastFocused: function () {}, SetComposition: function () {},
+      GetWindowDimensions: function () { var w = wins[h] || {}; return Promise.resolve({ x: w.x || 0, y: w.y || 0, width: w.w || BOOT.W, height: w.h || BOOT.H }); },
+      GetWindowRestoreDetails: function (cb) { if (typeof cb === 'function') cb(''); return Promise.resolve(''); },
+      GetDefaultMonitorDimensions: function () { return Promise.resolve({ nFullWidth: BOOT.W, nFullHeight: BOOT.H, nUsableWidth: BOOT.W, nUsableHeight: BOOT.H, nFullLeft: 0, nFullTop: 0, nUsableLeft: 0, nUsableTop: 0 }); },
+      IsWindowMinimized: function (cb) { if (typeof cb === 'function') cb(false); return Promise.resolve(false); },
+      IsWindowMaximized: function (cb) { if (typeof cb === 'function') cb(false); return Promise.resolve(false); },
+      DefaultMonitorHasFullscreenWindow: function () { return Promise.resolve(false); }
+    };
+    var viewSeq = 1;
+    var BV = {
+      Create: function (o) { log('BrowserView.Create ' + JSON.stringify(o || {})); return lenient('BrowserViewObj', { on: function () {}, off: function () {} }); },
+      CreatePopup: function (o) { log('BrowserView.CreatePopup ' + JSON.stringify(o || {})); return { strCreateURL: 'about:blank?browserviewpopup=1&requestid=' + (viewSeq++), browserView: lenient('BrowserViewObj', { on: function () {}, off: function () {} }) }; },
+      Destroy: function () {}
+    };
+    return {
+      Window: lenient('Window', W),
+      Browser: { GetBrowserID: function () { return h; }, NotifyUserActivation: function () {}, SetBackgroundThrottlingDisabled: function () {}, HideCursorUntilMouseEvent: function () {} },
+      BrowserView: lenient('BrowserView', BV)
+    };
+  }
+  function makeClient(h) { var c = localParts(h); clients[h] = c; return c; }
+
+  // ---- windows opened by Steam's page -------------------------------------------------------
+  var nextPopup = 1000;
+  var realOpen = window.open.bind(window);
+  window.open = function (url, name, features) {
+    url = url || 'about:blank';
+    if (!/^about:blank/.test(url)) { log('window.open (not handled yet): ' + url); return null; }
+    var h = nextPopup++, f = {}, q = {};
+    String(features || '').split(',').forEach(function (kv) { var p = kv.split('='); f[p[0].trim()] = parseInt(p[1], 10); });
+    (url.split('?')[1] || '').split('&').forEach(function (kv) { var p = kv.split('='); q[p[0]] = decodeURIComponent(p[1] || ''); });
+    post({ t: 'open', h: h });
+    var w = realOpen(url, name, features);
+    if (!w) { log('window.open blocked for ' + name); return w; }
+    wins[h] = { win: w, name: name, x: f.left || 0, y: f.top || 0, w: f.width || BOOT.W, h: f.height || BOOT.H, visible: false };
+    try { w.SteamClient = makeClient(h); w.__blHandle = h; } catch (e) { log('popup client: ' + e); }
+    log('open #' + h + ' "' + name + '" ' + url + ' [' + features + ']');
+    place(h);
+    send(122, h, enc().u(1, h).s(2, url).u(3, wins[h].x).u(4, wins[h].y).u(5, wins[h].w).u(6, wins[h].h).u(7, h).b(8, true).s(9, name || '').u(12, parseInt(q.createflags || '0', 10) || 0));
+    return w;
+  };
+  // Where a window goes on the device screen. First version: everything fills the screen.
+  function place(h) { post({ t: 'win', h: h, fullscreen: true }); }
+  var _setWin = setWin;
+  setWin = function (h, o) {
+    if ('hh' in o) { o.h = undefined; var w = wins[h]; if (w) { w.w = o.w; w.h = o.hh; } log('win #' + h + ' size ' + o.w + 'x' + o.hh); resized(h); return; }
+    if ('x' in o) { var w2 = wins[h]; if (w2) { w2.x = o.x; w2.y = o.y; } log('win #' + h + ' move ' + o.x + ',' + o.y); resized(h); return; }
+    log('win #' + h + ' ' + JSON.stringify(o));
+    _setWin(h, o);
+  };
+
+  // ---- frames from Steam --------------------------------------------------------------------
+  function rx(cmd, handle, data) {
+    var fs;
+    try {
+      switch (cmd) {
+        case 33:
+          fs = dec(unb64(data));
+          var id = fnum(fs, 3), fn = fns.get(id), args = [];
+          for (var i = 0; i < fs.length; i++) if (fs[i].f === 4) args.push(decVal(fs[i].b));
+          if (fn) fn.apply(null, args); else logOnce('callback for unknown function ' + id);
+          break;
+        case 35: fs = dec(unb64(data)); log('exception from Steam: ' + fstr(fs, 3)); break;
+        case 36: fs = dec(unb64(data)); register(fnum(fs, 1) || handle, fstr(fs, 2), fnum(fs, 3)); break;
+        case 37: fs = dec(unb64(data)); fns.delete(fnum(fs, 3)); break;
+        case 44: log('popup accepted #' + handle); send(90, handle, enc().u(1, handle)); break;
+        case 18: fs = dec(unb64(data)); var tw = (wins[handle] && wins[handle].win) || window; tw.eval(fstr(fs, 2)); break;
+        case 6: if (wins[handle] && wins[handle].win !== window) { try { wins[handle].win.close(); } catch (e) {} post({ t: 'close', h: handle }); delete wins[handle]; delete clients[handle]; } break;
+        default: logOnce('unhandled command ' + cmd + ' (handle ' + handle + ', ' + (data ? data.length : 0) + ' b64 chars)');
+      }
+    } catch (e) { log('rx ' + cmd + ': ' + (e && e.stack || e)); }
+  }
+
+  var SC = makeClient(MAIN);
+  wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
+  (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
+  window.SteamClient = SC;
+  window.__bl = { rx: rx, clients: clients, wins: wins, fns: fns, log: log };
+  window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
+  function nav() {
+    var e = function () { return enc().u(1, MAIN).s(2, location.href); };
+    send(144, MAIN, e().s(5, document.title).b(6, true));
+    send(113, MAIN, e().s(3, document.title));
+    send(99, MAIN, e().s(3, document.title));
+  }
+  window.addEventListener('load', nav);
+  post({ t: 'ready' });
+  log('glue ready: ' + (BOOT.methods || []).length + ' methods, screen ' + BOOT.W + 'x' + BOOT.H);
+})();

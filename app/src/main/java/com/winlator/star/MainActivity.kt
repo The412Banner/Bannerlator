@@ -358,6 +358,7 @@ class MainActivity : AppCompatActivity() {
             Screen.Amazon -> AmazonMainActivity::class.java
             Screen.Xbox   -> com.winlator.star.store.xbox.XboxMainActivity::class.java
             Screen.Steam  -> SteamMainActivity::class.java
+            Screen.SteamClient -> com.winlator.star.steamclient.SteamClientActivity::class.java
             else          -> return
         }
         startActivity(Intent(this, cls))

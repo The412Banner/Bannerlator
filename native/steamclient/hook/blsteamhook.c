@@ -172,6 +172,33 @@ static int r_push(void *self, const uint8_t *cmd) {
 }
 
 
+
+// ---- file port (bridge port + 1) ----------------------------------------------------------------
+// One request per connection: "<absolute path>\n" -> int64 length (-1 = no such file) + the bytes.
+// Lets the WebView side read Steam's web files when it cannot open them itself (bench runs with
+// Steam in another app's storage). Loopback only; only regular files, no "..".
+#include <sys/stat.h>
+#include <fcntl.h>
+static void *file_conn(void *arg) {
+    int c = (int)(intptr_t)arg; char path[2048]; size_t n = 0;
+    while (n < sizeof path - 1) { ssize_t r = recv(c, path + n, 1, 0); if (r <= 0) { close(c); return 0; } if (path[n] == '\n') break; n++; }
+    path[n] = 0;
+    int64_t len = -1; int fd = -1; struct stat st;
+    if (path[0] == '/' && !strstr(path, "/../") && (fd = open(path, O_RDONLY | O_CLOEXEC)) >= 0 && fstat(fd, &st) == 0 && S_ISREG(st.st_mode)) len = st.st_size;
+    send(c, &len, 8, MSG_NOSIGNAL);
+    if (len >= 0) { char buf[65536]; ssize_t r; while ((r = read(fd, buf, sizeof buf)) > 0) { ssize_t o = 0; while (o < r) { ssize_t w = send(c, buf + o, r - o, MSG_NOSIGNAL); if (w <= 0) goto out; o += w; } } }
+out:
+    if (fd >= 0) close(fd);
+    close(c); return 0;
+}
+static void *file_thread(void *arg) {
+    int port = (getenv("BLSTEAM_PORT") ? atoi(getenv("BLSTEAM_PORT")) : 57343) + 1;
+    int s = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0); int one = 1; setsockopt(s, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
+    struct sockaddr_in a; memset(&a, 0, sizeof a); a.sin_family = AF_INET; a.sin_port = htons(port); a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (bind(s, (struct sockaddr *)&a, sizeof a) < 0 || listen(s, 16) < 0) { L("file port %d failed: %s", port, strerror(errno)); return 0; }
+    for (;;) { int c = accept4(s, 0, 0, SOCK_CLOEXEC); if (c < 0) continue; pthread_t t; if (pthread_create(&t, 0, file_conn, (void *)(intptr_t)c) == 0) pthread_detach(t); else close(c); }
+}
+
 // ---- optional crash report (BLSTEAM_CRASHLOG=1) ---------------------------------------------
 #include <signal.h>
 #include <sys/syscall.h>
@@ -288,6 +315,7 @@ static void try_patch(void) {
             crash_setup();
             L("browser link redirected (chromehtml.so at %p, push at +0x%lx)", (void *)f.base, (unsigned long)(at[10] - f.base));
             pthread_t t; pthread_create(&t, 0, server_thread, 0); pthread_detach(t);
+            if (getenv("BLSTEAM_FILEPORT")) { pthread_t f2; pthread_create(&f2, 0, file_thread, 0); pthread_detach(f2); }
         }
     }
     pthread_mutex_unlock(&g_pmu);

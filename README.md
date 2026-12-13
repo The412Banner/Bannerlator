@@ -155,6 +155,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - **Wayland** — HDR10 output, Qualcomm's own (System) driver, Banners-AIO inside the app, 32-bit OpenGL games on the adapter.
 - **Containers** — *Update & remove* the old layer, and layer update backups you can list, revert and delete.
 - **Fixes** — A Plague Tale: Requiem (saves, crash at start), The Crew 2 (D3DGear hook), DirectX 12 feature level *Auto* by default; game thread hints from DroidDeck on the Snapdragon 8 Elite and the Odin 3 Portal.
+- **Antivirus false positives** — only the material icons the app uses (about 4 MB smaller), the container template's winhandler.exe built from source, and the Game Controller Tester removed.
 
 Full details are in the [release notes](docs/releases/3.3.2.md).
 

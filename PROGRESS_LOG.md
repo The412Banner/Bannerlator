@@ -1,6 +1,16 @@
 # Star-Compose — Progress Log
 
 ## 2026-12-13 — Steam client in the app (feat/steam-native, in progress, NOT merged)
+
+### Update 08:0x EST (head 15768f2f)
+- c5d0b54f controller input (pad keys/sticks reach Steam), Xvfb lock-file fix (link -> rename), sign-in lines kept out of the log.
+- 20ceb525 + 9e6c7fcc store/community pages as embedded Android WebViews (history list, page scale).
+- 909b2461 Mode button = Steam menu.
+- 15768f2f exit crash fixed (late page message after leaving hit a closed sender: RejectedExecutionException in SteamLink.send; found in dropbox data_app_crash).
+- CI: 49106691553 (909b2461) green; 49108099325 (9e6c7fcc) cancelled for the next build.
+- Device (RM12, clean build 909b2461, sha256 1ebbd7db...): in-app path fetches runtime + Steam from Valve (~2 min first run), Big Picture shows, signed in with the store account by itself, home / library (125 games) / game page / settings / Steam menu, touch + keyboard + gamepad keys, Back twice leaves with no leftover processes. Crash on leaving = fixed in 15768f2f (not yet device-tested).
+- Open: game install/launch from this client (no hand-off of the game picture yet), Steam font pack, gamepad inside store pages, store pop-ups, quick-menu key, future Steam builds may renumber messages again.
+
 - Why: user order (overnight, Red Magic 12 Pro): Valve's real Steam client inside Bannerlator the way GameHub 7 does it, shown through Android WebView, one new side-menu entry ("Steam Client"), same sign-in as the Steam store. Own code only (GameHub code has no licence: studied for the method, nothing copied). Steam's files come from Valve's servers on the phone, never hosted by us.
 - Design ("plan Q"): Valve's unmodified Linux ARM64 Steam runs in the app's existing Linux runtime (linux/LinuxRuntime, proot) on a hidden display (Xvfb). Our LD_PRELOAD library native/steamclient/hook/libblsteamhook.so finds Steam's browser-link functions by code signature and redirects them to TCP 127.0.0.1:57343. SteamClientActivity + assets/steamclient/glue.js stand in for steamwebhelper: Steam's own pages (steamloopback.host) load in WebViews, glue.js rebuilds window.SteamClient from the methods Steam registers.
 - Built: e058155c hook; 361a35eb activity + glue + menu entry + CI hook build; a2f808de SteamRuntime + start script + Xvfb prebuilt (Arch xorg-server-xvfb 21.1.26-1, licence kept); cbfbcfce owner-check answer (Steam's lsof test of websocket peers) + popup windows; 934747e1 "popup-created" message + no fake network functions; 149fc6a0 one sign-in (SteamPrefs refresh token -> SteamClient.Auth.SetLoginToken) + controller A/B/Back keys; 918b403b support for Steam builds from December 2026 (function changed + message numbers moved: 66->67, 69->71, 88->91, 90->93 measured on build 1797035034; hook translates, app side keeps the reference numbering); 0190676a start script retries after Steam's first self-update.

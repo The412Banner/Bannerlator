@@ -65,3 +65,4 @@ art*/
 /app/src/main/assets/winhandler.exe
 # NeuralScale core pack (bridge DLLs + data) made by app/src/main/cpp/neuralscale/build-core-pack.sh in _build.yml, never committed.
 /app/src/main/assets/neuralscale/neuralscale-core.tzst
+__pycache__/

@@ -58,6 +58,7 @@ class SteamClientActivity : ComponentActivity() {
 
     private var mainHandle = 0
     private var mainWeb: WebView? = null
+    private var modeHeld = false
     private var nextHandle = 1
     private var glueReady = false
     private var methodsInBoot = 0
@@ -538,8 +539,17 @@ class SteamClientActivity : ComponentActivity() {
             return true
         }
         if (event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_MODE) {
-            if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0 && glueReady)
+            // Short press = Steam menu (on release), held half a second = quick access menu.
+            if (!glueReady) return true
+            if (event.action == android.view.KeyEvent.ACTION_DOWN) {
+                if (event.repeatCount == 0) modeHeld = false
+                else if (!modeHeld && event.eventTime - event.downTime >= 500) {
+                    modeHeld = true
+                    mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(1)", null)
+                }
+            } else if (event.action == android.view.KeyEvent.ACTION_UP && !modeHeld) {
                 mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(0)", null)
+            }
             return true
         }
         if (event.keyCode != android.view.KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)

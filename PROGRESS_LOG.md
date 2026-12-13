@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — Steam client round 2: device results + small base published (feat/steam-native, not merged)
+- Built: c1450e08 (return to the Steam screen after a game closes via pref `steam_client_return_after_game`, smaller/fainter touch buttons, L1/R1 on the bottom row); 843633e9 (steamfs recipe carries the packages' licence texts).
+- CI: 49167806512 (49f5bee4) green x4; 49171308690 (c1450e08) green x4, standard APK sha256 536aee18…e293e.
+- Published (user word 12-13): winlator-contents prerelease `steamfs-r1` (38,090,333 B, sha256 c9563e79…5243) + `steamfs.json` on main (c31e3694); download-back hash verified.
+- Device test RM12 (c1450e08, installed hash == build): app fetched the published base (licences folder present); auto sign-in, home; Non-Steam tab lists the 4 BL games with covers; Play AIO -> game runs in BL; Exit game -> Steam screen back by itself; hold Mode ~0.9 s -> Quick Settings; touch buttons no longer cover Play; no FATAL; no leftover steam/Xvfb after closing.
+- Earlier on 49f5bee4: Play God of War reached its menu in BL (phone ran low on memory there, session killed; not an app crash).
+- Old files/linuxfs (4.9 GB) deleted on the RM12 by user word.
+- Open/Next: Steam-store game as installed Steam game + adopt of a client install (untested); fresh first run from zero on the published base (only the base swap was tested); Classic drawer entry, Steam fonts, pad in store pages; other devices = ask; merge = user word.
+- Resume point: RM12 runs c1450e08 standard; nothing running; no background jobs.
+
 ## 2026-12-13 — Steam client round 2: small install, library, Play hand-off, touch buttons (feat/steam-native, in test)
 
 **Why:** user order (via the Odin session): cut the Steam screen's download toward ~300 MB, show the app's games in it, Play must

@@ -15,13 +15,19 @@ for _ in $(seq 100); do [ -S /tmp/.X11-unix/X77 ] && break; sleep 0.1; done
 export DISPLAY=:77 STEAM_RUNTIME=1 STEAM_STEAMRT_RECURSION_GUARD=1
 export LD_LIBRARY_PATH=$steam_root/steamrtarm64:$steam_root/steamrtarm64/panorama
 cd "$steam_root" || exit 4
+tries=0
 while :; do
   echo "== STEP $(date -u +%H:%M:%S) starting Steam"
+  began=$(date +%s)
   LD_PRELOAD=/usr/local/lib/libblsteamhook.so "$steam_root/steamrtarm64/steam" \
     -gamepadui -clientbeta publicbeta -no-cef-sandbox "$@"
   rc=$?
   echo "== STEP $(date -u +%H:%M:%S) Steam exited ($rc)"
-  # 42 = Steam updated itself and wants to be started again.
-  [ "$rc" -eq 42 ] || break
+  tries=$((tries + 1))
+  # 42 = Steam updated itself and wants to be started again. A first start that updates itself can
+  # also just end; give a quick exit two more goes before calling it a failure.
+  [ "$rc" -eq 42 ] && continue
+  [ $(( $(date +%s) - began )) -lt 180 ] && [ "$tries" -lt 3 ] && continue
+  break
 done
 exit "$rc"

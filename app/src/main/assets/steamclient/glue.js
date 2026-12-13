@@ -172,7 +172,7 @@
     return new Proxy(o || {}, { get: function (t, p) {
       if (p in t || typeof p !== 'string') return t[p];
       if (h && h !== MAIN && types[label + '.' + p] !== undefined) return deferred(h, label + '.' + p);
-      if (/^Register/.test(p)) { logOnce('no-op subscription ' + label + '.' + p); return function () { return { unregister: function () {} }; }; }
+      if (/^Register/.test(p) && /^Input$/.test(label)) { logOnce('no-op subscription ' + label + '.' + p); return function () { return { unregister: function () {} }; }; }
       if (p !== 'then' && p !== 'toJSON') logOnce('missing ' + label + '.' + p);
       return undefined;
     } });

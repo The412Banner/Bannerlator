@@ -11,7 +11,7 @@ import java.io.FileInputStream
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
-import java.util.zip.ZipFile
+import org.apache.commons.compress.archivers.zip.ZipFile
 
 /**
  * Fetches Valve's Linux arm64 Steam client from Valve's own update servers, for [SteamRuntime].
@@ -26,7 +26,8 @@ import java.util.zip.ZipFile
  * Nothing from Valve is stored anywhere but the user's device, and no file of theirs is changed.
  */
 object SteamInstaller {
-    private const val CDN = "https://client-update.fastly.steamstatic.com/"
+    /** Valve's update hosts, in the order the client itself prefers them. */
+    private val HOSTS = listOf("https://client-update.fastly.steamstatic.com/", "https://client-update.akamai.steamstatic.com/", "https://client-update.steamstatic.com/")
     private const val MANIFEST = "steam_client_publicbeta_linuxarm64"
     private const val STAMP = "package/bannerlator-installed"
     private const val CHECK_EVERY_MS = 24L * 3600 * 1000
@@ -61,7 +62,7 @@ object SteamInstaller {
         if (installed && System.currentTimeMillis() - stamp.optLong("checked") in 0 until CHECK_EVERY_MS) {
             writeSetup(guestRoot); return null
         }
-        val text = try { fetchText(CDN + MANIFEST) } catch (e: Exception) {
+        val text = try { fetchText(MANIFEST) } catch (e: Exception) {
             if (installed) { writeSetup(guestRoot); return null }
             return "Could not reach Valve's download servers (${e.message})."
         }
@@ -152,14 +153,21 @@ object SteamInstaller {
         if (part.vz != null && part.shaVz != null) {
             val packed = File(work, "part.vz")
             packed.delete()
-            if (Downloader.downloadFile(CDN + part.vz, packed, false) { f -> progress(if (f < 0) 0f else f * 0.9f) } &&
-                part.shaVz.equals(LinuxRuntimeInstaller.sha256(packed), true) && unpackVz(packed, zip)) {
-                packed.delete(); progress(1f); return true
+            for (host in HOSTS) {
+                packed.delete()
+                if (Downloader.downloadFile(host + part.vz, packed, false) { f -> progress(if (f < 0) 0f else f * 0.9f) } &&
+                    part.shaVz.equals(LinuxRuntimeInstaller.sha256(packed), true) && unpackVz(packed, zip)) {
+                    packed.delete(); progress(1f); return true
+                }
             }
             packed.delete(); zip.delete()
         }
-        return Downloader.downloadFile(CDN + part.file, zip, false) { f -> progress(if (f < 0) 0f else f) } &&
-            part.sha.equals(LinuxRuntimeInstaller.sha256(zip), true)
+        for (host in HOSTS) {
+            zip.delete()
+            if (Downloader.downloadFile(host + part.file, zip, false) { f -> progress(if (f < 0) 0f else f) } &&
+                part.sha.equals(LinuxRuntimeInstaller.sha256(zip), true)) return true
+        }
+        return false
     }
 
     /**
@@ -190,9 +198,12 @@ object SteamInstaller {
 
     private fun unzip(zip: File, root: File) {
         val base = root.canonicalPath + File.separator
+        // Valve's zips do not begin with an entry header, which Android's own zip reader refuses.
         ZipFile(zip).use { z ->
             val buf = ByteArray(1 shl 16)
-            for (entry in z.entries()) {
+            val entries = z.entries
+            while (entries.hasMoreElements()) {
+                val entry = entries.nextElement()
                 // Some of Valve's zips are written with Windows separators.
                 val name = entry.name.replace('\\', '/')
                 val out = File(root, name)
@@ -201,17 +212,24 @@ object SteamInstaller {
                 out.parentFile?.mkdirs()
                 val tmp = File(out.path + ".bl-new")
                 z.getInputStream(entry).use { input -> tmp.outputStream().use { o -> while (true) { val n = input.read(buf); if (n < 0) break; o.write(buf, 0, n) } } }
+                if ((entry.unixMode and 73) != 0) tmp.setExecutable(true, false)
                 if (!tmp.renameTo(out)) { out.delete(); tmp.renameTo(out) }
             }
         }
     }
 
-    private fun fetchText(address: String): String {
-        val c = URL(address).openConnection() as HttpURLConnection
-        c.connectTimeout = 15000; c.readTimeout = 30000
-        try {
-            if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
-            return c.inputStream.bufferedReader().use { it.readText() }
-        } finally { c.disconnect() }
+    private fun fetchText(name: String): String {
+        var last: Exception? = null
+        for (round in 0 until 2) for (host in HOSTS) {
+            try {
+                val c = URL(host + name).openConnection() as HttpURLConnection
+                c.connectTimeout = 15000; c.readTimeout = 30000
+                try {
+                    if (c.responseCode != 200) throw java.io.IOException("HTTP ${c.responseCode}")
+                    return c.inputStream.bufferedReader().use { it.readText() }
+                } finally { c.disconnect() }
+            } catch (e: Exception) { last = e }
+        }
+        throw last ?: java.io.IOException("no answer")
     }
 }

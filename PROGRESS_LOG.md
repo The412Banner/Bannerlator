@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-12 — 3.3.2 CUT (user "cut it")
+- User ~20:2x EST: "cut it". Backup refs/backup/20261212/main-before-3.3.2 = 4bacb3f2 (main unchanged since prep start). main fast-forwards 4bacb3f2 -> release/3.3.2 (vc 112 / 3.3.2, upscaler off by default 5401aad5, notes, README, logs).
+- release.yml next: tag 3.3.2, title "Bannerlator 3.3.2", number 3.3.2, make_prerelease false. DO NOT push to main until it ends.
+- RESUME: `gh run list -R The412Banner/Bannerlator --workflow release.yml --limit 1`; verify tag 3.3.2 == built commit, Latest + not prerelease, 4 APKs + update.json (vc 112, 5 highlights, patches), manifest update.json / update-pre.json, Bannerlator-updates 3.3.2 patches, og:description, VirusTotal block; tell root-a9 + root-50 "3.3.2 released, main free".
+
 ## 2026-12-12 — 3.3.2 STABLE PREP on release/3.3.2 (user "let's release 3.3.2"; nothing tagged or published)
 - Why: user 2026-12-12 ~19:4x EST "ok let's release 3.3.2". Main frozen for the cut (root-a9 told + acked: no pending BL work).
 - Branch release/3.3.2 off main 4bacb3f2 (worktree /root/src/Bannerlator-wt/release-3.3.2): d9376eb4 versionCode 111 -> 112 / versionName 3.3.2; next commit docs/releases/3.3.2.md (house layout from new_release_notes.py: lead + 5 bullets, update-summary + 5 highlights, shader-rebuild callout, device-tested callout with the not-tried list, What changes when you update, one section per change with tried/not-tried callouts, Carried over incl. DX8 on DXVK 3.2 + Plague Tale early close, credits michaelisomer-cyber / dvj5411 / Qualcomm SGSR / Valve Fossilize + Hans-Kristian Arntzen / DroidDeck kmnkv1 #682, Tapuuk #2608, xlulx #2914 + #3849, Oldair13 #3043, #1627 / leegao / Aizen) + README (version row, contents, 3.3.2 section, 3 credit rows).

@@ -1,7 +1,7 @@
 # Star-Compose — Progress Log
 
 ## 2026-12-13 — 3.3.2 release notes: "not tried" notes removed (user)
-- User ~06:0x EST: "remove all the not tried lines on 3.3.2 release". Live release body edited (gh release edit 3.3.2 --notes-file): removed the "Not yet tried on a device" sentence of the Device-tested callout, the 6 "⚠️ Not tried / Not yet confirmed / Not yet looked at" callout tails (NeuralScale, controllers, caches, Wayland, containers, antivirus) and "⚠️ not yet confirmed in the game itself" (Plague Tale saves); kept "The new texts are in English only for now." and the Carried over list. Live text == edited file (+1 trailing newline), VirusTotal block intact, still Latest, not prerelease.
+- User ~03:00 EST (corrected: first written as ~06:0x EST, a wrong guess; the edit commit 49c000d1 is 08:00 UTC = 03:00 EST): "remove all the not tried lines on 3.3.2 release". Live release body edited (gh release edit 3.3.2 --notes-file): removed the "Not yet tried on a device" sentence of the Device-tested callout, the 6 "⚠️ Not tried / Not yet confirmed / Not yet looked at" callout tails (NeuralScale, controllers, caches, Wayland, containers, antivirus) and "⚠️ not yet confirmed in the game itself" (Plague Tale saves); kept "The new texts are in English only for now." and the Carried over list. Live text == edited file (+1 trailing newline), VirusTotal block intact, still Latest, not prerelease.
 - Same 8 lines changed in docs/releases/3.3.2.md here.
 
 ## 2026-12-13 — 3.3.2 STABLE RELEASED + VERIFIED (Latest), VirusTotal clean

@@ -2,6 +2,19 @@
 
 ## 2026-12-13 — Steam client in the app (feat/steam-native, in progress, NOT merged)
 
+### Update 09:35 EST (head 97802af4) — state for the user
+- df3dc129 Lab side rail + drawer entry "Steam Client" (the Classic drawer already had one).
+- 61f5e0b4 / 97802af4 store pages: fixed scale, and a first load that comes up zoomed in corrects itself.
+- 050287d2 leaving ends Steam and its hidden display (SteamRuntime.stopAll, also before each start).
+  CORRECTION: the earlier "no leftover processes" line was wrong (faulty check); before this commit Steam kept
+  running after leaving and a quick reopen failed with "Steam exited (0)".
+- CI 49114215336 (97802af4) green x4. Standard APK sha256 7e1e11d8..., staged /sdcard/Download/Bannerlator-steam-native-97802af4.apk, installed RM12.
+- Device-proven RM12 on this build: side entry -> Steam signed in (store account) -> home, Steam menu, store page at the right
+  size; Back twice leaves, 0 Steam/Xvfb processes after; reopen right away works; no crash report, no FATAL in logcat.
+- Not done / not tested: installing or starting a game from this client, Steam font pack, gamepad inside store pages,
+  store pop-up windows, quick-menu key, Classic drawer entry on device, other devices, a first-ever run on this exact build.
+- Resume: branch feat/steam-native only; not merged, no release.
+
 ### Update 08:0x EST (head 15768f2f)
 - c5d0b54f controller input (pad keys/sticks reach Steam), Xvfb lock-file fix (link -> rename), sign-in lines kept out of the log.
 - 20ceb525 + 9e6c7fcc store/community pages as embedded Android WebViews (history list, page scale).

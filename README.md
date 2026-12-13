@@ -149,7 +149,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 
 **[3.3.2](https://github.com/The412Banner/Bannerlator/releases/tag/3.3.2) is everything since 3.3.1:**
 
-- **NeuralScale upscaler** — games that offer DLSS, XeSS or FSR can use FSR 4.1 or Qualcomm SGSR 2 instead; on phones with a usable NPU (Snapdragon 8 Elite, 8 Elite Gen 5, AYN Odin 3 Portal) the FSR 4 part runs on the NPU. Ported from michaelisomer-cyber's Winlator-NeuralScale.
+- **NeuralScale upscaler** (off by default) — games that offer DLSS, XeSS or FSR can use FSR 4.1 or Qualcomm SGSR 2 instead; on phones with a usable NPU (Snapdragon 8 Elite, 8 Elite Gen 5, AYN Odin 3 Portal) the FSR 4 part runs on the NPU. Ported from michaelisomer-cyber's Winlator-NeuralScale.
 - **DirectInput controllers** — *Direct DInput* (DirectInput games read the pad straight from Bannerlator, switchable in game) and DirectInput vibration (on by default); Direct XInput rewritten in Rust.
 - **A cache for each game** — its own shader cache and FEX code cache, on by default (1 GB); *Prepare shaders* (Valve's Fossilize) builds the shaders again after a driver change. Each game builds its shaders once more after the update.
 - **Wayland** — HDR10 output, Qualcomm's own (System) driver, Banners-AIO inside the app, 32-bit OpenGL games on the adapter.

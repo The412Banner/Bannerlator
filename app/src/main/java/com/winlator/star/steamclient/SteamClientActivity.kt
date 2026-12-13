@@ -529,6 +529,11 @@ class SteamClientActivity : ComponentActivity() {
                 sendPad(button, event.action == android.view.KeyEvent.ACTION_DOWN)
             return true
         }
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_BUTTON_MODE) {
+            if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0 && glueReady)
+                mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(0)", null)
+            return true
+        }
         if (event.keyCode != android.view.KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             val now = android.os.SystemClock.uptimeMillis()

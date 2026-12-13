@@ -112,6 +112,10 @@
     for (var i = 0; i < args.length; i++) e.m(4, encVal(args[i]));
     send(110, owner, e);
   }
+  // The Steam button (menu) and quick-menu button: Steam would report them from its own controller
+  // reading; here the Android side does (__bl.sysKey: 0 = Steam menu, 1 = quick menu).
+  var sysKeySubs = [];
+  function sysKey(k) { sysKeySubs.slice().forEach(function (cb) { try { cb({ eKey: k, nControllerIndex: 0, nAppID: 0 }); } catch (e) { logOnce('system key listener: ' + e); } }); }
   function makeMethod(owner, name, type) {
     if (type === 3) return function () {
       var args = Array.prototype.slice.call(arguments);
@@ -130,6 +134,7 @@
     if (type === 2) return function () {
       var args = Array.prototype.slice.call(arguments), ids = [], e = enc().u(1, owner).u(2, owner).s(3, name);
       recent.push(owner + ':' + name); if (recent.length > 200) recent.shift();
+      if (name === 'System.UI.RegisterForSystemKeyEvents' && typeof args[0] === 'function') sysKeySubs.push(args[0]);
       for (var i = 0; i < args.length; i++) {
         if (typeof args[i] === 'function') { var id = fh(args[i]); ids.push(id); e.m(4, enc().u(6, id)); }
         else e.m(4, encVal(args[i]));
@@ -312,7 +317,7 @@
   wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
   (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
   window.SteamClient = SC;
-  window.__bl = { pad: pad, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
+  window.__bl = { pad: pad, sysKey: sysKey, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
   window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
   function nav() {

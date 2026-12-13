@@ -357,13 +357,19 @@ class SteamClientActivity : ComponentActivity() {
             w.settings.apply {
                 javaScriptEnabled = true; domStorageEnabled = true; databaseEnabled = true
                 mediaPlaybackRequiresUserGesture = false
-                useWideViewPort = false; loadWithOverviewMode = false
+                useWideViewPort = true; loadWithOverviewMode = true
                 setSupportZoom(false); textZoom = 100
                 val ident = m.optString("ua").ifEmpty { "Valve Steam Client" }
                 // Steam's web pages pick their layout from this marker, as in the desktop client.
                 userAgentString = userAgentString.replace(Regex("\\(Linux; Android[^)]*\\)"), "(X11; Linux x86_64; $ident/default/0; )")
             }
-            w.setInitialScale(scalePercent)
+            // Web pages size themselves by their viewport tag; pin it to the window's own width so the
+            // store draws at the same scale as the rest of Steam's screen.
+            WebViewCompat.addDocumentStartJavaScript(w, "(function(){var W=" + logicalW + ";function fix(){var m=document.querySelector('meta[name=viewport]');" +
+                "if(!m){m=document.createElement('meta');m.name='viewport';(document.head||document.documentElement).appendChild(m);}" +
+                "var c='width='+W+', user-scalable=no';if(m.content!==c)m.content=c;}" +
+                "try{fix();var o=new MutationObserver(fix);o.observe(document.documentElement,{childList:true,subtree:true});" +
+                "document.addEventListener('DOMContentLoaded',function(){fix();o.disconnect();});}catch(e){}})();", setOf("*"))
             w.setBackgroundColor(Color.BLACK)
             w.visibility = View.INVISIBLE
             CookieManager.getInstance().setAcceptThirdPartyCookies(w, true)

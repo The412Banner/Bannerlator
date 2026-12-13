@@ -204,14 +204,26 @@
       StopLoad: function () { say('stop'); },
       SetFocus: function (b) { say('focus', { v: !!b }); }
     };
-    bvs[id] = { subs: subs };
+    v.SetSteamURLCallback = function (cb) { bvs[id].steamUrl = cb; };
+    bvs[id] = { subs: subs, hist: [], at: -1 };
     log('BrowserView #' + id + ' ' + (o.strName || '') + ' ' + (o.strInitialURL || ''));
     say('create', { parent: o.parentPopupBrowserID || h, ua: o.strUserAgentIdentifier || '', url: o.strInitialURL || '' });
     return lenient('BrowserViewObj', v);
   }
   function bvEvent(id, ev, args) {
     var b = bvs[id]; if (!b) return;
-    if (ev === 'steam-url') { try { SC.URL.ExecuteSteamURL(args[0]); } catch (e) { log('steam url: ' + e); } return; }
+    if (ev === 'steam-url') { try { if (b.steamUrl) b.steamUrl(args[0]); else SC.URL.ExecuteSteamURL(args[0]); } catch (e) { log('steam url: ' + e); } return; }
+    var fire = function (name, a) { (b.subs[name] || []).slice().forEach(function (cb) { try { cb.apply(null, a || []); } catch (e) { logOnce('view listener ' + name + ': ' + e); } }); };
+    if (ev === 'finished-request') {
+      // Steam's page steers the view by its history list; keep one from the pages that finished loading.
+      var u = args[0], h = b.hist;
+      if (b.at > 0 && h[b.at - 1].url === u) b.at--;
+      else if (b.at + 1 < h.length && h[b.at + 1].url === u) b.at++;
+      else if (b.at < 0 || h[b.at].url !== u) { h.length = b.at + 1; h.push({ url: u, title: args[1] || '' }); b.at = h.length - 1; }
+      fire(ev, args);
+      fire('history-changed', [{ index: b.at, entries: h.slice() }]);
+      return;
+    }
     (b.subs[ev] || []).slice().forEach(function (cb) { try { cb.apply(null, args || []); } catch (e) { logOnce('view listener ' + ev + ': ' + e); } });
   }
 

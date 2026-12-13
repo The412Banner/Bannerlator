@@ -548,7 +548,9 @@ class SteamClientActivity : ComponentActivity() {
                     mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(1)", null)
                 }
             } else if (event.action == android.view.KeyEvent.ACTION_UP && !modeHeld) {
-                mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey(0)", null)
+                // Some pads send no repeats while held, so the release time decides too.
+                val key = if (event.eventTime - event.downTime >= 500) 1 else 0
+                mainWeb?.evaluateJavascript("window.__bl&&__bl.sysKey($key)", null)
             }
             return true
         }

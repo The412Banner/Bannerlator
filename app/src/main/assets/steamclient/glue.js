@@ -124,7 +124,9 @@
     if (name !== 'Apps.RunGame') return f;
     return function () {
       var id = String(arguments[0]);
-      if (GAMES[id]) { log('play ' + id); post({ t: 'play', id: id }); return type === 3 ? Promise.resolve() : undefined; }
+      // Every game goes to the app: its own entries, and Steam games (a plain app id), which the
+      // app starts from the files Steam installed.
+      if (GAMES[id] || /^\d{1,9}$/.test(id)) { log('play ' + id); post({ t: 'play', id: id }); return type === 3 ? Promise.resolve() : undefined; }
       return f.apply(null, arguments);
     };
   }

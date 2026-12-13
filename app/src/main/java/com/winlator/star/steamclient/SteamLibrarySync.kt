@@ -48,7 +48,8 @@ object SteamLibrarySync {
         } catch (t: Throwable) {
             Log.w(TAG, "steam library", t); log("library: Steam games not presented (${t.message})")
         }
-        try { writeTool(steam) } catch (t: Throwable) { Log.w(TAG, "tool", t); log("library: tool entry not written (${t.message})") }
+        val owned = try { com.winlator.star.store.SteamDatabase.getInstance(ctx.applicationContext).allAppIds } catch (t: Throwable) { emptyList<Int>() }
+        try { writeTool(steam, owned) } catch (t: Throwable) { Log.w(TAG, "tool", t); log("library: tool entry not written (${t.message})") }
 
         val installed = installedAppIds(root)
         val games = HashMap<String, String>()
@@ -172,7 +173,7 @@ object SteamLibrarySync {
      * Windows games need a named tool before the client will install or list them as playable on
      * Linux. This one only carries the name: Play is handed to the app before the client would use it.
      */
-    private fun writeTool(steam: File) {
+    private fun writeTool(steam: File, appIds: List<Int>) {
         val dir = File(steam, "compatibilitytools.d/Bannerlator")
         if (!dir.isDirectory && !dir.mkdirs()) return
         File(dir, "compatibilitytool.vdf").writeText(
@@ -181,26 +182,29 @@ object SteamLibrarySync {
         File(dir, "toolmanifest.vdf").writeText("\"manifest\"\n{\n\t\"version\" \"2\"\n\t\"commandline\" \"/run %verb%\"\n}\n")
         File(dir, "run").apply { writeText("#!/bin/sh\nexit 0\n"); setExecutable(true, false) }
 
-        val entry = "\"0\"\n{\n\"name\"\t\t\"$TOOL\"\n\"config\"\t\t\"\"\n\"priority\"\t\t\"75\"\n}\n"
+        // "0" covers Windows-only games. A game that also has a Linux build needs an entry of its own,
+        // or Steam installs that build, which the app cannot start: every game of the account gets one.
+        fun entry(key: String, priority: Int) = "\"$key\"\n{\n\"name\"\t\t\"$TOOL\"\n\"config\"\t\t\"\"\n\"priority\"\t\t\"$priority\"\n}\n"
         val cfg = File(steam, "config/config.vdf")
-        if (!cfg.isFile) {
-            cfg.parentFile?.mkdirs()
-            cfg.writeText("\"InstallConfigStore\"\n{\n\"Software\"\n{\n\"Valve\"\n{\n\"Steam\"\n{\n\"CompatToolMapping\"\n{\n$entry}\n}\n}\n}\n}\n")
-            return
-        }
-        val text = cfg.readText()
-        val map = Regex("\"CompatToolMapping\"\\s*\\{").find(text)
-        val out = if (map == null) {
+        val text = if (cfg.isFile) cfg.readText() else "\"InstallConfigStore\"\n{\n\"Software\"\n{\n\"Valve\"\n{\n\"Steam\"\n{\n}\n}\n}\n}\n"
+        var map = Regex("\"CompatToolMapping\"\\s*\\{").find(text)
+        var base = text
+        if (map == null) {
             val at = Regex("\"Valve\"\\s*\\{\\s*\"Steam\"\\s*\\{", RegexOption.IGNORE_CASE).find(text) ?: return
-            text.substring(0, at.range.last + 1) + "\n\"CompatToolMapping\"\n{\n$entry}\n" + text.substring(at.range.last + 1)
-        } else {
-            // Leave a default the user (or an earlier start) already set.
-            var depth = 1; var i = map.range.last + 1
-            while (i < text.length && depth > 0) { when (text[i]) { '{' -> depth++; '}' -> depth-- }; i++ }
-            val body = text.substring(map.range.last + 1, i)
-            if (Regex("^\\s*\"0\"\\s*\\{").containsMatchIn(body)) return
-            text.substring(0, map.range.last + 1) + "\n$entry" + text.substring(map.range.last + 1)
+            base = text.substring(0, at.range.last + 1) + "\n\"CompatToolMapping\"\n{\n}\n" + text.substring(at.range.last + 1)
+            map = Regex("\"CompatToolMapping\"\\s*\\{").find(base) ?: return
         }
+        var depth = 1; var i = map.range.last + 1
+        while (i < base.length && depth > 0) { when (base[i]) { '{' -> depth++; '}' -> depth-- }; i++ }
+        val body = base.substring(map.range.last + 1, i)
+        // Entries already there are left alone: the user's own choice for a game stays.
+        val have = Regex("(?m)^\\s*\"(\\d+)\"\\s*\\{").findAll(body).map { it.groupValues[1] }.toSet()
+        val add = StringBuilder()
+        if ("0" !in have) add.append(entry("0", 75))
+        for (id in appIds) if (id.toString() !in have) add.append(entry(id.toString(), 250))
+        if (add.isEmpty() && cfg.isFile) return
+        val out = base.substring(0, map.range.last + 1) + "\n" + add + base.substring(map.range.last + 1)
+        cfg.parentFile?.mkdirs()
         val tmp = File(cfg.path + ".bl-tmp")
         tmp.writeText(out)
         if (!tmp.renameTo(cfg)) tmp.delete()

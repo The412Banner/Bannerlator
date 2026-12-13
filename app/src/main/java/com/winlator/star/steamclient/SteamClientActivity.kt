@@ -60,6 +60,7 @@ class SteamClientActivity : ComponentActivity() {
     private var mainWeb: WebView? = null
     private var modeHeld = false
     private var gameStarted = false
+    @Volatile private var resolving = false
     private var leftForGame = false
     private var nextHandle = 1
     private var glueReady = false
@@ -467,16 +468,61 @@ class SteamClientActivity : ComponentActivity() {
      * normal way, in its own container with its own settings. Coming back reopens Steam.
      */
     private fun play(id: String) {
-        if (gameStarted) return
+        if (gameStarted || resolving) return
         val path = SteamRuntime.library?.games?.get(id)
         val shortcut = path?.let { p ->
             try { com.winlator.star.container.ContainerManager(this).loadShortcuts().firstOrNull { it.file.path == p } } catch (e: Exception) { null }
         }
-        if (shortcut == null) {
-            log("play $id: no shortcut")
-            android.widget.Toast.makeText(this, "Add this game to a container in Bannerlator's Steam store first", android.widget.Toast.LENGTH_LONG).show()
-            return
-        }
+        if (shortcut != null) { start(id, shortcut); return }
+        val appId = id.toIntOrNull()
+        if (appId == null) { log("play $id: no shortcut"); return }
+        // A Steam game installed in this session (or never added to a container): take it into the
+        // store's records and give it a shortcut, then start it like any other.
+        resolving = true
+        Thread {
+            var message: String? = null
+            var found: com.winlator.star.container.Shortcut? = null
+            var pending = false
+            try {
+                com.winlator.star.linux.LinuxSteamLibrary.adoptClientInstalls(applicationContext, SteamRuntime.guestRoot(this))
+                val manager = com.winlator.star.container.ContainerManager(this)
+                found = manager.loadShortcuts().firstOrNull { it.getExtra("storeSource") == "steam" && it.getExtra("steamAppId") == id }
+                if (found == null) {
+                    val row = com.winlator.star.store.SteamDatabase.getInstance(applicationContext).getGame(appId)
+                    val dir = row?.installDir?.takeIf { row.isInstalled && it.isNotEmpty() }?.let { java.io.File(it) }
+                    val exe = dir?.let { com.winlator.star.store.SteamClientPlay.bestExe(it, row!!.name) }
+                    val container = manager.containers.firstOrNull()
+                    when {
+                        dir == null -> message = "Steam has not finished installing this game"
+                        exe == null -> message = "This game has no Windows files yet. Let Steam update it, then press Play again"
+                        container == null -> message = "Create a container in Bannerlator first"
+                        else -> {
+                            pending = true
+                            val cover = "https://shared.steamstatic.com/store_item_assets/steam/apps/$appId/library_600x900.jpg"
+                            com.winlator.star.store.StarLaunchBridge.writeShortcutAsync(this, container, row!!.name, exe.absolutePath, cover, appId) { ok, msg ->
+                                resolving = false
+                                val made = if (ok) try {
+                                    com.winlator.star.container.ContainerManager(this).loadShortcuts()
+                                        .firstOrNull { it.getExtra("storeSource") == "steam" && it.getExtra("steamAppId") == id }
+                                } catch (e: Exception) { null } else null
+                                if (made != null) start(id, made)
+                                else { log("play $id: shortcut not made ($msg)"); android.widget.Toast.makeText(this, msg ?: "The game could not be added", android.widget.Toast.LENGTH_LONG).show() }
+                            }
+                        }
+                    }
+                }
+            } catch (t: Throwable) { message = "The game could not be started"; log("play $id: ${t.message}") }
+            if (!pending) runOnUiThread {
+                resolving = false
+                val s = found
+                if (s != null) start(id, s)
+                else { log("play $id: $message"); android.widget.Toast.makeText(this, message ?: "The game could not be started", android.widget.Toast.LENGTH_LONG).show() }
+            }
+        }.start()
+    }
+
+    private fun start(id: String, shortcut: com.winlator.star.container.Shortcut) {
+        if (gameStarted) return
         log("play $id: ${shortcut.name}")
         gameStarted = true
         // The game's exit restarts the app; this brings the user back here once.

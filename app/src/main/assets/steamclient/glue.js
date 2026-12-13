@@ -104,7 +104,10 @@
   // ---- SteamClient ------------------------------------------------------------------------
   var clients = {};      // browser handle -> SteamClient object
   var wins = {};         // browser handle -> { win, x, y, w, h, name, visible }
+  var open = {};         // promise calls Steam has not answered yet (for diagnosis)
+  var recent = [];       // the last calls made, newest last
   function methodCall(owner, name, args) {
+    recent.push(owner + ':' + name); if (recent.length > 200) recent.shift();
     var e = enc().u(1, owner).u(2, owner).s(3, name);
     for (var i = 0; i < args.length; i++) e.m(4, encVal(args[i]));
     send(110, owner, e);
@@ -112,10 +115,12 @@
   function makeMethod(owner, name, type) {
     if (type === 3) return function () {
       var args = Array.prototype.slice.call(arguments);
+      recent.push(owner + ':' + name); if (recent.length > 200) recent.shift();
       return new Promise(function (res, rej) {
         var r, j;
-        r = fh(function (v) { fns.delete(r); fns.delete(j); res(v); });
-        j = fh(function (v) { fns.delete(r); fns.delete(j); rej(v); });
+        r = fh(function (v) { fns.delete(r); fns.delete(j); delete open[r]; res(v); });
+        j = fh(function (v) { fns.delete(r); fns.delete(j); delete open[r]; rej(v); });
+        open[r] = owner + ':' + name;
         var e = enc().u(1, owner).u(2, owner).s(3, name);
         for (var i = 0; i < args.length; i++) e.m(4, encVal(args[i]));
         e.m(4, enc().b(10, true).m(11, enc().s(1, 'resolve').m(2, enc().u(6, r))).m(11, enc().s(1, 'reject').m(2, enc().u(6, j))));
@@ -124,6 +129,7 @@
     };
     if (type === 2) return function () {
       var args = Array.prototype.slice.call(arguments), ids = [], e = enc().u(1, owner).u(2, owner).s(3, name);
+      recent.push(owner + ':' + name); if (recent.length > 200) recent.shift();
       for (var i = 0; i < args.length; i++) {
         if (typeof args[i] === 'function') { var id = fh(args[i]); ids.push(id); e.m(4, enc().u(6, id)); }
         else e.m(4, encVal(args[i]));
@@ -133,11 +139,43 @@
     };
     return function () { methodCall(owner, name, Array.prototype.slice.call(arguments)); };
   }
+  var types = {};        // "Ns.Method" -> type, as registered for the shared page
+  var known = {};        // "handle:Ns.Method" -> 1 once Steam registered it for that browser
+  var waiting = {};      // "handle:Ns.Method" -> calls made before that registration arrived
+  // A window Steam's page just opened is used at once, but Steam registers that window's own
+  // methods a moment later. Calls made in between are held and sent when the registration arrives.
+  function deferred(h, name) {
+    var type = types[name], key = h + ':' + name;
+    function real(args) { var c = clients[h], parts = name.split('.'), o = c; for (var i = 0; i < parts.length - 1; i++) o = o[parts[i]]; return o[parts[parts.length - 1]].apply(null, args); }
+    return function () {
+      var args = Array.prototype.slice.call(arguments);
+      if (known[key]) return real(args);
+      var q = waiting[key] || (waiting[key] = []);
+      if (type === 3) return new Promise(function (res, rej) { q.push(function () { real(args).then(res, rej); }); });
+      if (type === 2) { var sub = null, dead = false; q.push(function () { if (!dead) sub = real(args); }); return { unregister: function () { dead = true; if (sub) sub.unregister(); } }; }
+      q.push(function () { real(args); });
+    };
+  }
   function register(handle, name, type) {
     var c = clients[handle]; if (!c) return;
+    if (handle === MAIN) types[name] = type;
     var parts = name.split('.'), o = c;
-    for (var i = 0; i < parts.length - 1; i++) { if (typeof o[parts[i]] !== 'object' || !o[parts[i]]) o[parts[i]] = {}; o = o[parts[i]]; }
+    for (var i = 0; i < parts.length - 1; i++) { if (!Object.prototype.hasOwnProperty.call(o, parts[i])) o[parts[i]] = space(parts.slice(0, i + 1).join('.'), null, handle); o = o[parts[i]]; }
     o[parts[parts.length - 1]] = makeMethod(handle, name, type);
+    var key = handle + ':' + name; known[key] = 1;
+    var q = waiting[key]; if (q) { delete waiting[key]; q.forEach(function (f) { try { f(); } catch (e) { log('held call ' + name + ': ' + e); } }); }
+  }
+  // A SteamClient namespace. Steam registers most methods; the browser process supplies a few more
+  // (mostly "RegisterFor..." subscriptions such as controller input). Those not implemented here yet
+  // get a do-nothing subscription so Steam's page can start; anything else unknown stays undefined.
+  function space(label, o, h) {
+    return new Proxy(o || {}, { get: function (t, p) {
+      if (p in t || typeof p !== 'string') return t[p];
+      if (h && h !== MAIN && types[label + '.' + p] !== undefined) return deferred(h, label + '.' + p);
+      if (/^Register/.test(p)) { logOnce('no-op subscription ' + label + '.' + p); return function () { return { unregister: function () {} }; }; }
+      if (p !== 'then' && p !== 'toJSON') logOnce('missing ' + label + '.' + p);
+      return undefined;
+    } });
   }
   function lenient(label, o) {
     return new Proxy(o, { get: function (t, p) { if (p in t || typeof p !== 'string' || p === 'then') return t[p]; logOnce('stub ' + label + '.' + p); return function () {}; } });
@@ -169,11 +207,20 @@
     };
     return {
       Window: lenient('Window', W),
-      Browser: { GetBrowserID: function () { return h; }, NotifyUserActivation: function () {}, SetBackgroundThrottlingDisabled: function () {}, HideCursorUntilMouseEvent: function () {} },
+      Browser: space('Browser', { GetBrowserID: function () { return h; }, NotifyUserActivation: function () {}, SetBackgroundThrottlingDisabled: function () {}, HideCursorUntilMouseEvent: function () {} }, h),
+      Input: space('Input', {}, h),
       BrowserView: lenient('BrowserView', BV)
     };
   }
-  function makeClient(h) { var c = localParts(h); clients[h] = c; return c; }
+  function makeClient(h) {
+    var c = localParts(h);
+    if (h !== MAIN) c = new Proxy(c, { get: function (t, p) {
+      if (p in t || typeof p !== 'string') return t[p];
+      if (clients[MAIN] && Object.prototype.hasOwnProperty.call(clients[MAIN], p)) return (t[p] = space(p, null, h));
+      return undefined;
+    } });
+    clients[h] = c; return c;
+  }
 
   // ---- windows opened by Steam's page -------------------------------------------------------
   var nextPopup = 1000;
@@ -191,7 +238,8 @@
     try { w.SteamClient = makeClient(h); w.__blHandle = h; } catch (e) { log('popup client: ' + e); }
     log('open #' + h + ' "' + name + '" ' + url + ' [' + features + ']');
     place(h);
-    send(122, h, enc().u(1, h).s(2, url).u(3, wins[h].x).u(4, wins[h].y).u(5, wins[h].w).u(6, wins[h].h).u(7, h).b(8, true).s(9, name || '').u(12, parseInt(q.createflags || '0', 10) || 0));
+    // browser_handle = the opener (must be a browser Steam knows); popup_index = the new window's handle.
+    send(122, MAIN, enc().u(1, MAIN).s(2, url).u(3, wins[h].x).u(4, wins[h].y).u(5, wins[h].w).u(6, wins[h].h).u(7, h).b(8, true).s(9, name || '').u(12, parseInt(q.createflags || '0', 10) || 0));
     return w;
   };
   // Where a window goes on the device screen. First version: everything fills the screen.
@@ -218,7 +266,7 @@
         case 35: fs = dec(unb64(data)); log('exception from Steam: ' + fstr(fs, 3)); break;
         case 36: fs = dec(unb64(data)); register(fnum(fs, 1) || handle, fstr(fs, 2), fnum(fs, 3)); break;
         case 37: fs = dec(unb64(data)); fns.delete(fnum(fs, 3)); break;
-        case 44: log('popup accepted #' + handle); send(90, handle, enc().u(1, handle)); break;
+        case 44: log('popup accepted #' + handle); send(90, handle, enc().u(1, handle)); (function (h) { var n = 0; var t = setInterval(function () { var w = wins[h]; if (!w || !w.win || ++n > 3) { clearInterval(t); return; } try { w.win.postMessage('popup-created', '*'); } catch (e) {} }, 150); })(handle); break;
         case 18: fs = dec(unb64(data)); var tw = (wins[handle] && wins[handle].win) || window; tw.eval(fstr(fs, 2)); break;
         case 6: if (wins[handle] && wins[handle].win !== window) { try { wins[handle].win.close(); } catch (e) {} post({ t: 'close', h: handle }); delete wins[handle]; delete clients[handle]; } break;
         default: logOnce('unhandled command ' + cmd + ' (handle ' + handle + ', ' + (data ? data.length : 0) + ' b64 chars)');
@@ -230,7 +278,7 @@
   wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
   (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
   window.SteamClient = SC;
-  window.__bl = { rx: rx, clients: clients, wins: wins, fns: fns, log: log };
+  window.__bl = { rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
   window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
   function nav() {

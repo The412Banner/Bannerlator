@@ -150,7 +150,9 @@ static int r_readcmd(void *self, void **out) {
     *out = c;
     return 1;
 }
-static int r_start(void *self, const void *opts) { (void)self; (void)opts; L("start(): no browser process is launched"); return 1; }
+static int g_patched;
+static pid_t browser_pid(void);
+static int r_start(void *self, const void *opts) { (void)self; (void)opts; L("start(): no browser process is launched (stand-in pid %d)", (int)browser_pid()); return 1; }
 static void r_disconnect(void *self) { (void)self; }
 static int r_connect(void *self, uint32_t id, const void *p) { (void)id; (void)p; *((uint8_t *)self + 156) = 1; return 1; }
 static int r_runframe(void *self) { (void)self; return 1; }
@@ -172,6 +174,67 @@ static int r_push(void *self, const uint8_t *cmd) {
 }
 
 
+
+
+// ---- connection owner check ------------------------------------------------------------------
+// Steam decides whether a websocket peer on 127.0.0.1 is its own browser by running
+// "lsof -P -F upnR -i TCP@127.0.0.1:<peer port>". The WebView lives in another Android process
+// (and lsof cannot see sockets on Android at all), so for every loopback connection this process
+// accepted the query is answered here: owned by the browser stand-in process.
+#include <spawn.h>
+#include <signal.h>
+#include <sys/prctl.h>
+static struct { uint16_t src, dst; } g_acc[256];
+static unsigned g_acc_n;
+static pid_t g_browser_pid;
+static void note_accept(int fd) {
+    struct sockaddr_in p, me; socklen_t n = sizeof p;
+    if (fd < 0 || getpeername(fd, (struct sockaddr *)&p, &n) < 0 || p.sin_family != AF_INET || p.sin_addr.s_addr != htonl(INADDR_LOOPBACK)) return;
+    n = sizeof me; memset(&me, 0, sizeof me); getsockname(fd, (struct sockaddr *)&me, &n);
+    unsigned i = __sync_fetch_and_add(&g_acc_n, 1) % 256;
+    g_acc[i].dst = ntohs(me.sin_port); g_acc[i].src = ntohs(p.sin_port);
+}
+int accept(int fd, struct sockaddr *a, socklen_t *l) {
+    static int (*real)(int, struct sockaddr *, socklen_t *);
+    if (!real) real = (int (*)(int, struct sockaddr *, socklen_t *))dlsym(RTLD_NEXT, "accept");
+    int r = real(fd, a, l); if (r >= 0 && g_patched) { int e = errno; note_accept(r); errno = e; } return r;
+}
+int accept4(int fd, struct sockaddr *a, socklen_t *l, int flags) {
+    static int (*real)(int, struct sockaddr *, socklen_t *, int);
+    if (!real) real = (int (*)(int, struct sockaddr *, socklen_t *, int))dlsym(RTLD_NEXT, "accept4");
+    int r = real(fd, a, l, flags); if (r >= 0 && g_patched) { int e = errno; note_accept(r); errno = e; } return r;
+}
+static pid_t browser_pid(void) {
+    if (g_browser_pid > 0 && kill(g_browser_pid, 0) == 0) return g_browser_pid;
+    pid_t c = fork();
+    if (c == 0) { prctl(PR_SET_PDEATHSIG, SIGKILL); prctl(PR_SET_NAME, "blsteam-browser"); for (int fd = 3; fd < 1024; fd++) close(fd); for (;;) pause(); }
+    g_browser_pid = c;
+    return c;
+}
+// Steam runs the query with popen("<lsof path> -P -F upnR -i TCP@127.0.0.1:<port>"). A query about
+// a connection this process accepted is answered from the table through a pipe; anything else
+// goes to the real popen.
+FILE *popen(const char *cmd, const char *type) {
+    static FILE *(*real)(const char *, const char *);
+    if (!real) real = (FILE *(*)(const char *, const char *))dlsym(RTLD_NEXT, "popen");
+    const char *at = (cmd && g_patched && strstr(cmd, "lsof")) ? strstr(cmd, "TCP@") : 0;
+    const char *colon = at ? strrchr(at, ':') : 0;
+    unsigned port = colon ? (unsigned)atoi(colon + 1) : 0;
+    if (port) for (unsigned i = 0; i < 256; i++) if (g_acc[i].src == port) {
+        int fds[2]; if (pipe(fds) < 0) break;
+        char out[200]; const char *mode = 0;
+        // Parent 1, not Steam: a record whose parent is Steam itself is thrown away as an inherited
+        // descriptor (tested against client 1792618285).
+        pid_t p = browser_pid(), r = 1;
+        (void)mode;
+        int m = snprintf(out, sizeof out, "p%d\nR%d\nu%d\nn127.0.0.1:%u->127.0.0.1:%u\n", (int)p, (int)r, (int)getuid(), port, (unsigned)g_acc[i].dst);
+        if (write(fds[1], out, m) != m) { }
+        close(fds[1]);
+        L("owner check for port %u answered (p%d R%d)", port, (int)p, (int)r);
+        return fdopen(fds[0], "r");
+    }
+    return real(cmd, type);
+}
 
 // ---- file port (bridge port + 1) ----------------------------------------------------------------
 // One request per connection: "<absolute path>\n" -> int64 length (-1 = no such file) + the bytes.

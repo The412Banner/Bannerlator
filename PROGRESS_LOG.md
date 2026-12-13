@@ -7,7 +7,8 @@
 - Device test RM12 (c1450e08, installed hash == build): app fetched the published base (licences folder present); auto sign-in, home; Non-Steam tab lists the 4 BL games with covers; Play AIO -> game runs in BL; Exit game -> Steam screen back by itself; hold Mode ~0.9 s -> Quick Settings; touch buttons no longer cover Play; no FATAL; no leftover steam/Xvfb after closing.
 - Earlier on 49f5bee4: Play God of War reached its menu in BL (phone ran low on memory there, session killed; not an app crash).
 - Old files/linuxfs (4.9 GB) deleted on the RM12 by user word.
-- Open/Next: Steam-store game as installed Steam game + adopt of a client install (untested); fresh first run from zero on the published base (only the base swap was tested); Classic drawer entry, Steam fonts, pad in store pages; other devices = ask; merge = user word.
+- From-zero test RM12 17:40-17:48 EST (files/steamfs deleted, rest of the app kept): base steamfs-r1 + 15 Valve packages fetched, auto sign-in, home after ~8 min 10 s (slow network on Valve parts), 872 MB on disk, Non-Steam tab lists the 4 games with covers, no FATAL, no leftovers after close.
+- Open/Next: Steam-store game as installed Steam game + adopt of a client install (untested); Classic drawer entry, Steam fonts, pad in store pages; other devices = ask; merge = user word.
 - Resume point: RM12 runs c1450e08 standard; nothing running; no background jobs.
 
 ## 2026-12-13 — Steam client round 2: small install, library, Play hand-off, touch buttons (feat/steam-native, in test)

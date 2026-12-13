@@ -1,12 +1,11 @@
 #!/bin/bash
 # Starts Valve's Linux Steam for the in-app Steam client screen (steamclient/SteamClientActivity):
 # a hidden X display, no gamescope, and the bridge library that hands Steam's browser link to the
-# app's WebViews. Steam itself is fetched from Valve by bannerlator-steam-install.
+# app's WebViews. Steam itself is fetched from Valve by the app (steamclient/SteamInstaller).
 export HOME=/root XDG_DATA_HOME=/root/.local/share
 steam_root=$XDG_DATA_HOME/Steam
 exec >>"${BLSTEAM_SESSION_LOG:-/root/steamclient-session.log}" 2>&1
 echo "== STEP $(date -u +%H:%M:%S) steam client session starting"
-bash /usr/local/bin/bannerlator-steam-install || { echo "== FAIL Steam download failed"; exit 3; }
 rm -f /tmp/.X77-lock /tmp/.X11-unix/X77
 mkdir -p /tmp/.X11-unix
 # The bridge library is preloaded here too: it turns the lock file's hard link, which Android app

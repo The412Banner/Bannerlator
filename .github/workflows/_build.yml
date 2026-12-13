@@ -493,6 +493,14 @@ jobs:
           -o "$D/libblsteamhook.so" native/steamclient/hook/blsteamhook.c -ldl
         aarch64-linux-gnu-strip --strip-unneeded "$D/libblsteamhook.so"
         ls -l "$D/libblsteamhook.so"
+        # The OpenGL stand-in for Steam's hidden window on that screen (native/steamclient/glstub).
+        sh native/steamclient/glstub/build.sh aarch64-linux-gnu-gcc "$D/libGL.so.1"
+        aarch64-linux-gnu-strip --strip-unneeded "$D/libGL.so.1"
+        for sym in glXChooseVisual glXMakeCurrent glGetString glBegin; do
+          aarch64-linux-gnu-nm -D --defined-only "$D/libGL.so.1" | awk '{print $NF}' | grep -qx "$sym" \
+            || { echo "::error::libGL stand-in does not export $sym"; exit 1; }
+        done
+        ls -l "$D/libGL.so.1"
         # The hidden X display Steam needs for that screen (tools/linuxfs/prebuilt/xvfb/README.md).
         install -Dm755 tools/linuxfs/prebuilt/xvfb/Xvfb "$D/usr/bin/Xvfb"
         # The session's scripts too, so a fix in one reaches an installed runtime the same way.

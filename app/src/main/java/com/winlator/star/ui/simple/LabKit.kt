@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
@@ -58,6 +59,8 @@ import kotlinx.coroutines.launch
 internal object LabRoutes {
     const val LIBRARY = "lab_library"
     const val STORES = "lab_stores"
+    /** Not a page: the rail entry that opens Valve's Steam interface (its own screen). */
+    const val STEAM_CLIENT = "lab_steam_client"
     const val GAME = "lab_game?path={path}"
     fun game(path: String) = "lab_game?path=" + android.net.Uri.encode(path)
     const val DETAILS_PREFIX = "lab_details"
@@ -77,6 +80,7 @@ private val ALL_LAB_SECTIONS = listOf(
     LabSection(T("Files & tools"), T("Tools"), Icons.Filled.FolderOpen, SimpleRoutes.TOOLS),
     LabSection(T("Save Manager"), T("Saves"), Icons.Filled.Save, SimpleRoutes.SAVES),
     LabSection(T("Settings"), T("Settings"), Icons.Filled.Settings, DeckSettingsRoutes.APP),
+    LabSection(T("Steam Client"), T("Steam"), Icons.Filled.Tv, LabRoutes.STEAM_CLIENT),
 )
 
 /** Appearance › Show game stores, as Compose state, so the rail and the drawer follow a change at once. */
@@ -90,7 +94,7 @@ private object LabStoresShown {
 
 /** The sections of the rail and the drawer, in order. Stores is left out while Appearance › Show game stores is off. */
 internal val LAB_SECTIONS: List<LabSection>
-    get() = if (LabStoresShown.on) ALL_LAB_SECTIONS else ALL_LAB_SECTIONS.filter { it.route != LabRoutes.STORES }
+    get() = if (LabStoresShown.on) ALL_LAB_SECTIONS else ALL_LAB_SECTIONS.filter { it.route != LabRoutes.STORES && it.route != LabRoutes.STEAM_CLIENT }
 
 /** Which section a route belongs to, for the rail and the drawer: its index in [LAB_SECTIONS] (Home when it is not listed). */
 internal fun labSectionOf(route: String?): Int {

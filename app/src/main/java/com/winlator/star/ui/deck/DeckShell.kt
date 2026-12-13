@@ -493,14 +493,26 @@ private fun DeckShellContent(
         val all = com.winlator.star.ui.simple.LAB_SECTIONS
         val idx = (i % all.size + all.size) % all.size
         val sec = all[idx]
+        if (sec.route == com.winlator.star.ui.simple.LabRoutes.STEAM_CLIENT) {
+            labDrawer = false
+            onLaunchStore(Screen.SteamClient)
+        } else {
         if (com.winlator.star.ui.simple.labSectionOf(nav.currentRoute()) != idx) {
             com.winlator.star.sound.UiSounds.cue(com.winlator.star.sound.UiCue.TAB)
         }
         labDrawer = false
         nav.home()
         if (sec.route != DeckRoutes.HOME) nav.open(sec.route)
+        }
     }
-    val simpleStep: (Int) -> Unit = { d -> labGo(com.winlator.star.ui.simple.labSectionOf(nav.currentRoute()) + d) }
+    // L1/R1 walk the pages only; the Steam Client entry is opened by choosing it.
+    val simpleStep: (Int) -> Unit = { d ->
+        val all = com.winlator.star.ui.simple.LAB_SECTIONS
+        var i = com.winlator.star.ui.simple.labSectionOf(nav.currentRoute()) + d
+        i = (i % all.size + all.size) % all.size
+        if (all[i].route == com.winlator.star.ui.simple.LabRoutes.STEAM_CLIENT) i += d
+        labGo(i)
+    }
 
     // Controller shortcuts.
     // MainActivity only offers keys its view tree left unhandled, so a screen that uses L1/R1 or B itself keeps them.

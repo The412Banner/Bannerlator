@@ -1,5 +1,9 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — 3.3.2 release notes: "not tried" notes removed (user)
+- User ~06:0x EST: "remove all the not tried lines on 3.3.2 release". Live release body edited (gh release edit 3.3.2 --notes-file): removed the "Not yet tried on a device" sentence of the Device-tested callout, the 6 "⚠️ Not tried / Not yet confirmed / Not yet looked at" callout tails (NeuralScale, controllers, caches, Wayland, containers, antivirus) and "⚠️ not yet confirmed in the game itself" (Plague Tale saves); kept "The new texts are in English only for now." and the Carried over list. Live text == edited file (+1 trailing newline), VirusTotal block intact, still Latest, not prerelease.
+- Same 8 lines changed in docs/releases/3.3.2.md here.
+
 ## 2026-12-13 — 3.3.2 STABLE RELEASED + VERIFIED (Latest), VirusTotal clean
 - release.yml 49067654645 SUCCESS (all jobs incl. virustotal); published 2026-12-13 00:06:51 EST; tag 3.3.2 -> 8c19d087 (== main == built), Latest = 3.3.2, not prerelease, not draft.
 - Assets: 4 APKs (607,019,097 B each) + update.json; update.json 3.3.2 / vc 112, 5 highlights, per-package sha256 == asset digests (standard 2ae35fe9, pubg 2e65faa3, antutu 4fccfd32, ludashi 98c2ac01); manifest update.json + update-pre.json = 3.3.2 / 112; Bannerlator-updates 3.3.2 = 32 files. og:description "Bannerlator 3.3.2".

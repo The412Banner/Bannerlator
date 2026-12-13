@@ -29,7 +29,7 @@ env:
 jobs:
   scan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 150
+    timeout-minutes: 200
     env:
       GH_TOKEN: ${{ github.token }}
       VT_API_KEY: ${{ secrets.VT_API_KEY }}
@@ -43,42 +43,70 @@ jobs:
     - name: Make the copies and pick the files
       run: |
         set -euo pipefail
-        # Round 5 (round 4 = run 49055260089: without dex = no Avast; code + resources only (53 MB) = AVG,
-        # Avast, Avast-Mobile Evo-gen, Avira/F-Secure Evo.AG1614062.Gen, DrWeb Locker.1503). Base = the
-        # code + resources copy; each copy keeps ONE dex file (renamed classes.dex), plus two halves.
+        # Round 6 (round 5 = run 49056383401: the code+resources APK with ONLY classes.dex = AVG, Avast,
+        # Avast-Mobile Evo-gen + Avira, F-Secure Evo.AG1614062.Gen; every other single dex 0 (classes5 =
+        # DrWeb only); raw classes.dex alone was 0 in round 1 -> needs the APK context). classes.dex = 17,053
+        # classes, ~all androidx (compose material icons 11,438). Tests on that copy: manifest permissions,
+        # big library groups, and rebuild controls.
         gh run download "$FLAGGED_RUN" -R "$GITHUB_REPOSITORY" -n "$FLAGGED_NAME" -D flagged
-        F=$(ls flagged/*.apk); mkdir -p out dex
-        unzip -q -o "$F" 'classes*.dex' -d dex
+        F=$(ls flagged/*.apk); mkdir -p out t
+        unzip -q -o "$F" classes.dex -d t
         cp "$F" base.apk; zip -q -d base.apk 'assets/*' 'lib/*' 'classes*.dex'
+        for j in smali-2.5.2.jar baksmali-2.5.2.jar; do curl -sSfL -o "t/$j" "https://bitbucket.org/JesusFreke/smali/downloads/$j"; done
+        gh release download v3.0.3 -R iBotPeaches/Apktool -p apktool_3.0.3.jar -D t
+        echo "9544299578b16f771d8aa8eaefe0d3718ca03478c16f3c356f2fcf1366bfb116  t/smali-2.5.2.jar
+        d3116248cce4f82ec5a31eb7f95ee75daff42ddf6eed0ab573973dc53fbad2e5  t/baksmali-2.5.2.jar
+        dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  t/apktool_3.0.3.jar" | sed 's/^ *//' | sha256sum -c
         BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
         J="${JAVA_HOME_17_X64:-$JAVA_HOME}/bin"
         P="$(head -c 24 /dev/urandom | base64 | tr -dc A-Za-z0-9 | head -c 20)"
         "$J/keytool" -genkeypair -keystore t.p12 -storetype PKCS12 -alias t -keyalg RSA -keysize 2048 \
           -validity 10000 -dname "CN=Bannerlator scan test" -storepass "$P" -keypass "$P" >/dev/null
-        make_copy() {  # name, dex files (in order; the first becomes classes.dex, the next classes2.dex ...)
-          local name=$1; shift
-          rm -rf d; mkdir d; local n=1
-          for x in "$@"; do if [ $n = 1 ]; then cp "dex/$x" d/classes.dex; else cp "dex/$x" "d/classes$n.dex"; fi; n=$((n+1)); done
-          cp base.apk tmp.apk; (cd d && zip -q -9 ../tmp.apk classes*.dex)
-          "$BT/zipalign" -f -P 16 4 tmp.apk aligned.apk
+        sign() {  # in.apk out-name
+          "$BT/zipalign" -f -P 16 4 "$1" aligned.apk
           "$BT/apksigner" sign --v4-signing-enabled false --ks t.p12 --ks-key-alias t --ks-pass "pass:$P" \
-            --in aligned.apk --out "out/$name.apk"
-          rm -f tmp.apk aligned.apk
-          echo "$name: $(du -k "out/$name.apk" | cut -f1) KB ($*)"
+            --in aligned.apk --out "out/$2.apk"
+          rm -f aligned.apk; echo "$2: $(du -k "out/$2.apk" | cut -f1) KB"
         }
-        for i in "" 2 3 4 5 6 7 8 9 10; do make_copy "S-classes$i" "classes$i.dex"; done
-        make_copy H1-classes-1-to-5 classes.dex classes2.dex classes3.dex classes4.dex classes5.dex
-        make_copy H2-classes-6-to-10 classes6.dex classes7.dex classes8.dex classes9.dex classes10.dex
-        rm -f t.p12 base.apk
+        with_dex() {  # dex-file out-name  (base APK + that dex as classes.dex)
+          rm -rf d; mkdir d; cp "$1" d/classes.dex; cp base.apk tmp.apk; (cd d && zip -q -9 ../tmp.apk classes.dex); sign tmp.apk "$2"; rm -f tmp.apk
+        }
+        # dex controls and library groups (baksmali -> smali)
+        "$J/java" -jar t/baksmali-2.5.2.jar d t/classes.dex -o sm
+        echo "smali files: $(find sm -name '*.smali' | wc -l)"
+        "$J/java" -Xmx4g -jar t/smali-2.5.2.jar a --api 26 -o t/rebuilt.dex sm
+        with_dex t/classes.dex D0-classes-original
+        with_dex t/rebuilt.dex D1-classes-rebuilt-control
+        cp -r sm sm2; rm -rf sm2/androidx/compose/material/icons
+        "$J/java" -Xmx4g -jar t/smali-2.5.2.jar a --api 26 -o t/noicons.dex sm2; rm -rf sm2
+        with_dex t/noicons.dex D2-classes-without-material-icons
+        cp -r sm sm3; rm -rf sm3/androidx/compose
+        "$J/java" -Xmx4g -jar t/smali-2.5.2.jar a --api 26 -o t/nocompose.dex sm3; rm -rf sm3
+        with_dex t/nocompose.dex D3-classes-without-compose
+        cp -r sm sm4; find sm4 -mindepth 1 -maxdepth 1 ! -name androidx -exec rm -rf {} +; rm -rf sm4/androidx/compose
+        "$J/java" -Xmx4g -jar t/smali-2.5.2.jar a --api 26 -o t/onlyrest.dex sm4; rm -rf sm4
+        with_dex t/onlyrest.dex D4-classes-androidx-without-compose-only
+        # manifest test (apktool): same APK with only classes.dex, permissions removed vs apktool control
+        rm -rf d; mkdir d; cp t/classes.dex d/; cp base.apk m0.apk; (cd d && zip -q -9 ../m0.apk classes.dex)
+        if "$J/java" -jar t/apktool_3.0.3.jar d -s -f m0.apk -o mdir >/dev/null 2>apktool-d.log; then
+          grep -c '<uses-permission' mdir/AndroidManifest.xml || true
+          grep -o 'android:name="[^"]*"' mdir/AndroidManifest.xml | grep -i permission | sort -u | head -80
+          "$J/java" -jar t/apktool_3.0.3.jar b mdir -o m1.apk >/dev/null 2>apktool-b1.log && sign m1.apk M0-apktool-rebuilt-control || { echo "apktool build failed"; tail -20 apktool-b1.log; }
+          sed -i '/<uses-permission/d; /<uses-permission-sdk-23/d' mdir/AndroidManifest.xml
+          "$J/java" -jar t/apktool_3.0.3.jar b mdir -o m2.apk >/dev/null 2>apktool-b2.log && sign m2.apk M1-without-permissions || { echo "apktool build failed"; tail -20 apktool-b2.log; }
+        else
+          echo "apktool decode failed"; tail -20 apktool-d.log
+        fi
+        rm -f t.p12
         ls -l out
 
     - name: Scan them on VirusTotal
       env:
-        VT_TITLE: "3.3.2 source test round 5 dex in an APK (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
+        VT_TITLE: "3.3.2 source test round 6 classes.dex groups + manifest (3.3.2 standard APK: Avast-Mobile Android:Evo-gen [Trj], Sophos Mal/Generic-S on and off; clean build 3535c554 0/47)"
       run: |
         set -euo pipefail
         mkdir -p report
-        python3 -I tools/exp/vt_batch.py report/vt-332-r5.json report/summary.md out/*
+        python3 -I tools/exp/vt_batch.py report/vt-332-r6.json report/summary.md out/*
         cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
 
     - uses: actions/upload-artifact@v7

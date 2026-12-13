@@ -117,6 +117,26 @@ typedef void *(*AllocCmd_t)(void *, uint32_t, uint32_t);
 typedef void (*Ensure_t)(void *, int);
 typedef void (*Put_t)(void *, const void *, int);
 
+// Message numbers. The app side always speaks the numbering of the reference Steam build. Steam builds
+// from December 2026 on (the ones with the newer disconnect form) added three commands to the
+// client->browser block and dropped one from the browser->client block, which moved the numbers.
+// Measured on build 1797035034: 66->67, 69->71, 88->91, 90->93. Numbers inside the moved range of
+// the client->browser block that were not seen are passed up as 1000+n (nothing handles them).
+static int g_gen;
+static uint32_t to_steam(uint32_t c) {
+    if (!g_gen || c < 84) return c;
+    if (c <= 117) return c + 3;
+    return c + 2;
+}
+static uint32_t from_steam(uint32_t c) {
+    if (!g_gen || c <= 65) return c;
+    if (c == 67) return 66;
+    if (c == 71) return 69;
+    if (c <= 86) return 1000 + c;
+    if (c <= 120) return c - 3;
+    return c - 2;
+}
+
 static uint32_t r_process(void *self) { (void)self; return (uint32_t)getpid(); }
 static int r_wait(void *self, int b) {
     (void)self; (void)b;
@@ -140,6 +160,7 @@ static int r_readcmd(void *self, void **out) {
     Frame *f = q_get(&g_in);
     if (!f) return 0;
     uint32_t *h = (uint32_t *)f->data;
+    h[1] = to_steam(h[1]);
     uint8_t *c = ((AllocCmd_t)g_fn_alloc)(0, h[1], h[2]);
     ((Ensure_t)g_fn_ensure)(c + 0x10, (int)f->len);
     ((Put_t)g_fn_put)(c + 0x10, f->data, (int)f->len);
@@ -162,6 +183,11 @@ static int r_push(void *self, const uint8_t *cmd) {
     int put = *(const int *)(cmd + 36);
     if (!base || put < 12) return 1;
     if (getenv("BLSTEAM_TRACE")) L("-> cmd %u handle %u size %u", *(uint32_t *)(base + 4), *(uint32_t *)(base + 8), *(uint32_t *)base);
+    uint8_t *copy = 0;
+    if (g_gen) {
+        uint32_t c = *(const uint32_t *)(base + 4), m = from_steam(c);
+        if (m != c && (copy = malloc((size_t)put))) { memcpy(copy, base, (size_t)put); memcpy(copy + 4, &m, 4); base = copy; }
+    }
     pthread_mutex_lock(&g_wmu);
     if (g_peer >= 0 && !g_out.head) {
         if (write_all(g_peer, base, (size_t)put) < 0) { close(g_peer); g_peer = -1; q_put(&g_out, base, (uint32_t)put); }
@@ -170,6 +196,7 @@ static int r_push(void *self, const uint8_t *cmd) {
         flush_out_locked();
     }
     pthread_mutex_unlock(&g_wmu);
+    free(copy);
     return 1;
 }
 
@@ -335,20 +362,33 @@ static int find_cb(struct dl_phdr_info *i, size_t sz, void *data) {
     return 1;
 }
 // Finds a function by its masked code signature. Tries the reference offset first, then scans.
-static uintptr_t locate(const struct Found *f, const struct Sig *s) {
+static uintptr_t locate1(const struct Found *f, const struct Sig *s, int quiet) {
     const uint32_t *t = (const uint32_t *)f->text; size_t n = f->text_len / 4;
     if (n < SIG_WORDS) return 0;
     size_t hint = (f->base + s->ref_off - f->text) / 4, hit = 0; int hits = 0;
-    for (size_t pass = 0; pass < 2 && !hits; pass++) {
-        size_t lo = pass ? 0 : hint, hi = pass ? n - SIG_WORDS : (hint < n - SIG_WORDS ? hint + 1 : 0);
-        for (size_t p = lo; p < hi; p++) {
-            if ((t[p] & s->mask[0]) != s->val[0]) continue;
-            int k = 1; while (k < SIG_WORDS && (t[p + k] & s->mask[k]) == s->val[k]) k++;
-            if (k == SIG_WORDS) { hit = p; hits++; }
+    // Full length first; a newer build may differ late in the window, so fall back to shorter prefixes
+    // as long as the match stays unique.
+    static const int lens[] = { SIG_WORDS, 10, 6 };
+    for (size_t li = 0; li < sizeof lens / sizeof *lens && hits != 1; li++) {
+        int W = lens[li]; hits = 0;
+        for (size_t pass = 0; pass < 2 && !hits; pass++) {
+            size_t lo = pass ? 0 : hint, hi = pass ? n - SIG_WORDS : (hint < n - SIG_WORDS ? hint + 1 : 0);
+            for (size_t p = lo; p < hi; p++) {
+                if ((t[p] & s->mask[0]) != s->val[0]) continue;
+                int k = 1; while (k < W && (t[p + k] & s->mask[k]) == s->val[k]) k++;
+                if (k == W) { hit = p; hits++; }
+            }
         }
+        if (hits == 1 && W != SIG_WORDS) L("%s placed with a %d-word match", s->name, W);
     }
-    if (hits != 1) { L("cannot place %s (%d matches)", s->name, hits); return 0; }
+    if (hits != 1) { if (!quiet) L("cannot place %s (%d matches)", s->name, hits); return 0; }
     return f->text + hit * 4;
+}
+static uintptr_t locate(const struct Found *f, const struct Sig *s) {
+    uintptr_t at = locate1(f, s, 1);
+    for (const struct Sig *a = g_alt_sigs; !at && a->name; a++)
+        if (!strcmp(a->name, s->name) && (at = locate1(f, a, 1))) { g_gen = 1; L("%s found in its newer form (newer message numbers)", s->name); }
+    return at ? at : locate1(f, s, 0);
 }
 static void try_patch(void) {
     if (getenv("BLSTEAM_NOPATCH")) { if (!g_patched) { g_patched = 1; crash_setup(); L("patching skipped (BLSTEAM_NOPATCH)"); } return; }

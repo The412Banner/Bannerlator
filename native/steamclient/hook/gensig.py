@@ -42,3 +42,12 @@ if __name__ == '__main__':
         s = sig(ref, off, N)
         print('  { "%s", 0x%x, {%s}, {%s} },' % (name, off, ','.join('0x%08x' % v for v, m in s), ','.join('0x%08x' % m for v, m in s)))
     print('};')
+    # second forms of functions that changed in a later Steam build: --alt name=0xoff@file
+    alts = [a for a in sys.argv[2:] if a.startswith('--alt=')]
+    print('static const struct Sig g_alt_sigs[] = {')
+    for a in alts:
+        name, rest = a[6:].split('=', 1); off, path = rest.split('@', 1); off = int(off, 16)
+        s = sig(open(path, 'rb').read(), off, N)
+        print('  { "%s", 0x%x, {%s}, {%s} },' % (name, off, ','.join('0x%08x' % v for v, m in s), ','.join('0x%08x' % m for v, m in s)))
+    print('  { 0, 0, {0}, {0} }')
+    print('};')

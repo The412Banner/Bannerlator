@@ -1,11 +1,9 @@
 bin
-etc/bannerlator/cpu-thermal-type
 etc/bannerlator/empty/.keep
 etc/bannerlator/proc/cap_last_cap
 etc/bannerlator/proc/loadavg
 etc/bannerlator/proc/overflowgid
 etc/bannerlator/proc/overflowuid
-etc/bannerlator/proc/pci_devices
 etc/bannerlator/proc/stat
 etc/bannerlator/proc/uptime
 etc/bannerlator/proc/version
@@ -15,6 +13,7 @@ etc/fonts/fonts.conf
 etc/gai.conf
 etc/host.conf
 etc/hosts
+etc/machine-id
 etc/nsswitch.conf
 etc/os-release
 etc/pulse/client.conf
@@ -110,6 +109,9 @@ usr/lib/libEGL.so.1.1.0
 usr/lib/libFLAC.so
 usr/lib/libFLAC.so.14
 usr/lib/libFLAC.so.14.0.0
+usr/lib/libGLdispatch.so
+usr/lib/libGLdispatch.so.0
+usr/lib/libGLdispatch.so.0.0.0
 usr/lib/libICE.so
 usr/lib/libICE.so.6
 usr/lib/libICE.so.6.3.0

@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-12 — Icon fix MERGED to main; 3.3.2 re-cut after clean scans (user: "merge also and proceed")
+- USER "yes" (install) + "merge also and proceed" ~23:0x EST.
+- Odin: Bannerlator-avast-icons-aeb4a6db-pubg.apk staged /sdcard/Download (sha256 f55a2176, host == device == installed), signer 163f18d1, vc 112; Termux in front, no wineserver (BL process idle in background, closed by the update); pm install -r done. Icons on screen not checked yet.
+- Icon build extra scans: pubg 0/51 (clean); antutu scan 49064402433 ran; ludashi skipped (script stopped so it cannot cancel the main scans; main has the same code).
+- Backup refs/backup/20261212/main-before-avast-icons = 239d513b. fix/avast-icons rebased onto release/3.3.2 39e95027 -> d45840d2 (code == tested aeb4a6db) + f7b14ff2 notes/README (Antivirus false positives section, Game Controller Test in What changes, AOSP icons credit, update line). main = release/3.3.2 = fix/avast-icons = f7b14ff2. Main build build-artifacts 49064543970 (push, headSha f7b14ff2).
+- NEXT: four main scans in order (/root/vt-332-final.sh); if all clean -> release.yml again on main (tag 3.3.2, title "Bannerlator 3.3.2", number 3.3.2, make_prerelease false; 3.3.2 tag/release still do not exist), verify, VT block, tell root-a9 + root-50 "3.3.2 released, main free".
+
 ## 2026-12-12 — VirusTotal fixes MERGED to main (template winhandler + Game Controller Tester removed); Avast search continues
 - USER ~21:4x EST: "then merge and build main as artifacts only with scans attached" + "we need to make sure they are clean before we release 3.3.2".
 - Fix build build-artifacts 49056377758 (6fb0c13b) GREEN x4; its auto VT (standard) = 1/50 Avast-Mobile only (Sophos + Google gone on that scan).

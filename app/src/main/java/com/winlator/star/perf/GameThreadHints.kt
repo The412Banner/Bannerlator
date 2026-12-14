@@ -17,7 +17,8 @@ import kotlin.math.abs
  * Android performance hint session (ADPF), reporting them as behind their frame target. The system's
  * power manager then raises their CPU clocks instead of lowering them, which some phones (Samsung) do
  * for apps that never ask. Off again while the game holds the panel's rate (or a fraction of it) for
- * 10 s, in power saving, or at critical temperature. Snapdragon 8 Elite only, as in DroidDeck.
+ * 10 s, in power saving, or at critical temperature. Snapdragon 8 Elite (as in DroidDeck) and
+ * 8 Elite Extreme Gen 6 (SM8975, Red Magic 12 Pro: its clocks stay low on light loads without them).
  *
  * Ported from DroidDeck (GPL-3.0), session/GameThreadHints.kt: kmnkv1 (Droid-Deck/DroidDeck#682),
  * Tapuuk (#2608), xlulx (#2914). Bannerlator differences: the frame rate comes from the session
@@ -38,7 +39,7 @@ object GameThreadHints {
 
     // /proc/<pid>/comm is cut to 15 characters ("steamwebhelper.exe" -> "steamwebhelper.").
     private val NOT_GAMES = setOf("steam", "steamwebhelper", "steam.exe", "steamwebhelper.", "steamservice.ex")
-    private val SOCS = setOf("CQ8725S", "SM8750", "SM8750P")
+    private val SOCS = setOf("CQ8725S", "SM8750", "SM8750P", "SM8975")
 
     /** Game frame rate now (0 when unknown) and the panel's refresh rate in Hz (0 when unknown). */
     interface Pace {
@@ -53,7 +54,7 @@ object GameThreadHints {
     fun start(context: Context, pace: Pace): String {
         stop()
         if (!PerformanceSettings.gameThreadHints.value) return "game thread hints: off"
-        if (Build.VERSION.SDK_INT < 31 || !supported(SocNames.model())) return "game thread hints: Snapdragon 8 Elite only"
+        if (Build.VERSION.SDK_INT < 31 || !supported(SocNames.model())) return "game thread hints: Snapdragon 8 Elite / 8 Elite Extreme Gen 6 only"
         val hm = context.getSystemService(PerformanceHintManager::class.java)
             ?: return "game thread hints: no PerformanceHintManager"
         val pm = context.getSystemService(PowerManager::class.java)

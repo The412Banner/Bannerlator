@@ -13412,7 +13412,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         com.winlator.star.perf.GameModeSignal.enterGameplay(this);
 
         // Game thread hints (from DroidDeck): an ADPF hint session on the game's busiest threads so the
-        // phone keeps their CPU clocks up. Snapdragon 8 Elite only; global switch in Performance settings.
+        // phone keeps their CPU clocks up. Snapdragon 8 Elite and 8 Elite Extreme Gen 6; global switch in
+        // Performance settings.
         Log.i("XServerDisplayActivity", com.winlator.star.perf.GameThreadHints.start(this,
             new com.winlator.star.perf.GameThreadHints.Pace() {
                 @Override public float fps() { return sessionFpsOn ? sessionFps.getCurrentFPS() : 0f; }

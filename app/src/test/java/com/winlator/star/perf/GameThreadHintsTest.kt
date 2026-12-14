@@ -7,11 +7,12 @@ import org.junit.Test
 
 // Ported with GameThreadHints from DroidDeck (GPL-3.0), session/GameThreadHintsTest.kt.
 class GameThreadHintsTest {
-    @Test fun `hints run on the Snapdragon 8 Elite only`() {
+    @Test fun `hints run on the Snapdragon 8 Elite and 8 Elite Extreme Gen 6 only`() {
         assertTrue(GameThreadHints.supported("CQ8725S"))
         assertTrue(GameThreadHints.supported("SM8750"))
         assertTrue(GameThreadHints.supported("QTI SM8750"))
         assertTrue(GameThreadHints.supported("QTI SM8750P"))
+        assertTrue(GameThreadHints.supported("SM8975"))
         assertFalse(GameThreadHints.supported("SM8650"))
         assertFalse(GameThreadHints.supported("SM8850"))
         assertFalse(GameThreadHints.supported(""))

@@ -355,10 +355,15 @@
       IsWindowMaximized: function (cb) { if (typeof cb === 'function') cb(false); return Promise.resolve(false); },
       DefaultMonitorHasFullscreenWindow: function () { return Promise.resolve(false); }
     };
-    var viewSeq = 1;
     var BV = {
       Create: function (o) { return bvCreate(o || {}, h); },
-      CreatePopup: function (o) { log('BrowserView.CreatePopup ' + JSON.stringify(o || {})); return { strCreateURL: 'about:blank?browserviewpopup=1&requestid=' + (viewSeq++), browserView: lenient('BrowserViewObj', { on: function () {}, off: function () {} }) }; },
+      CreatePopup: function (o) {
+        log('BrowserView.CreatePopup ' + JSON.stringify(o || {}));
+        var id = popupSeq++, pv = popupViews[id] = { h: 0, visible: false, name: (o && o.strName) || '' };
+        var obj = { on: function () {}, off: function () {}, SetVisible: function (b) { pv.visible = !!b; if (pv.h) popupShow(pv); },
+          SetBounds: function () {}, SetWindowStackingOrder: function () {}, SetFocus: function () {} };
+        return { strCreateURL: 'about:blank?browserviewpopup=1&requestid=' + id, browserView: lenient('BrowserViewObj', obj) };
+      },
       Destroy: function (v) { if (v && v.__id) { post({ t: 'bv', op: 'destroy', id: v.__id }); delete bvs[v.__id]; } }
     };
     return {
@@ -379,6 +384,14 @@
   }
 
   // ---- windows opened by Steam's page -------------------------------------------------------
+  // A window made for a BrowserView popup (Steam's screensaver, for one) is shown and hidden through
+  // that view's SetVisible, not ShowWindow: it stays hidden until then. Steam's screensaver is never
+  // shown (a black full-screen window over everything; the device has its own screen timeout).
+  var popupSeq = 1, popupViews = {};
+  function popupShow(pv) {
+    var on = pv.visible && !/^Screensaver/i.test(pv.name);
+    setWin(pv.h, on ? { visible: true, front: true } : { visible: false });
+  }
   var nextPopup = 1000;
   var realOpen = window.open.bind(window);
   window.open = function (url, name, features) {
@@ -394,6 +407,7 @@
     try { w.SteamClient = makeClient(h); w.__blHandle = h; } catch (e) { log('popup client: ' + e); }
     log('open #' + h + ' "' + name + '" ' + url + ' [' + features + ']');
     place(h);
+    if (q.browserviewpopup) { var pv = popupViews[q.requestid]; if (pv) { pv.h = h; popupShow(pv); } else setWin(h, { visible: false }); }
     // browser_handle = the opener (must be a browser Steam knows); popup_index = the new window's handle.
     send(122, MAIN, enc().u(1, MAIN).s(2, url).u(3, wins[h].x).u(4, wins[h].y).u(5, wins[h].w).u(6, wins[h].h).u(7, h).b(8, true).s(9, name || '').u(12, parseInt(q.createflags || '0', 10) || 0));
     return w;

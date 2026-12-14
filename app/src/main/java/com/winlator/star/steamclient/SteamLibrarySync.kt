@@ -238,16 +238,16 @@ object SteamLibrarySync {
     }
 
     /**
-     * Every library the client lists (guest folder -> name), named as the store names it and led by the
-     * drive letter its games get in [container]: "Z: Internal storage", "G: SD card", "E: Games". No
-     * letter while the container has none for that folder yet. The client shows a library's label as its
+     * Every library the client lists (guest folder -> name), named as the store names it, then the folder
+     * its games go into as [container] sees it: "Games — E:\\Winlator\\Games\\steamapps\\common". No
+     * path while the container has no drive for that folder yet. The client shows a library's label as its
      * name; the internal one would otherwise read "Local Drive (/)". At start the names follow the default
      * container; an install for another container renames them for that install (the Steam screen).
      */
     fun libraryNames(ctx: Context, container: com.winlator.star.container.Container?): Map<String, String> {
         fun named(name: String, folder: File): String {
-            val letter = container?.let { runCatching { com.winlator.star.core.WinePath.driveLetterIfMapped(it, folder.absolutePath) }.getOrNull() }
-            return (if (letter != null) "$letter $name" else name).replace("\"", "'").replace("\\", "/")
+            val win = container?.let { runCatching { com.winlator.star.core.WinePath.windowsPathIfMapped(it, folder.absolutePath) }.getOrNull() }
+            return (if (win != null) "$name — $win" else name).replace("\"", "'")
         }
         val names = LinkedHashMap<String, String>()
         names[LinuxSteamLibrary.GUEST_STEAM_ROOT] =
@@ -259,7 +259,7 @@ object SteamLibrarySync {
         return names
     }
 
-    /** Writes [names] (guest library -> name) as the libraries' labels in the client's lists. */
+    /** Writes [names] (guest library -> name) as the libraries' labels in the client's lists (backslashes escaped, as Steam's files keep them). */
     private fun nameLibraries(steam: File, names: Map<String, String>) {
         for (f in listOf(File(steam, "steamapps/libraryfolders.vdf"), File(steam, "config/libraryfolders.vdf"))) {
             if (!f.isFile) continue
@@ -267,7 +267,7 @@ object SteamLibrarySync {
             var out = text
             for ((guest, name) in names) {
                 out = Regex("(\"path\"\\s+\"" + Regex.escape(guest) + "\"\\s*\\n\\s*\"label\"\\s+\")[^\"]*(\")")
-                    .replace(out) { it.groupValues[1] + name + it.groupValues[2] }
+                    .replace(out) { it.groupValues[1] + name.replace("\\", "\\\\") + it.groupValues[2] }
             }
             if (out != text) f.writeText(out)
         }

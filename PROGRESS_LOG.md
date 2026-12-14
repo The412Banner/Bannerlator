@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — Steam screen: fixed tested Steam build + go-back (feat/steam-native, device-proven RM12)
+- Why: Valve updates must not break the Steam screen (user: freeze the version, we move it forward; "do it").
+- Built: 5430f899 — SteamInstaller fetches only the build named in a list (winlator-contents main `steam-client.json`, commit 3e575a03; copy in the app `assets/steamclient/pin.json`; entries keyed by GLUE_LEVEL). Valve's "newest" list is no longer read. A new build that does not show the screen twice (process gone, or 120 s) is replaced by the one before (re-fetched from Valve) and skipped. `tools/steamfs/pin.py` writes a list entry from Valve's live list.
+- Pinned: build 1797035034 (15 packages, 166 MB) = the build tested on the RM12.
+- Checked live: Valve still serves package files of Dec-2024 and Oct-2025 Linux client builds (HTTP 200).
+- CI: run 49191073128, standard job green.
+- Device test (RM12, 20:31 EST, APK sha256 0d8175f1…f7ca, installed == build): (1) forced list check -> no download, Steam home shown, record gained the package list. (2) Faked failed new build (record edited: version 999, 2 failed starts, one package marked changed) -> "Going back to the last working Steam (1/1)", package re-fetched from Valve, record back on 1797035034 with 999 skipped, Steam home shown. No FATAL. Record cleaned after.
+- NOT tested: a real move to a newer build; the 120 s / dead-process counting itself (count was set by hand); first install with the catalog unreachable (copy in the app).
+- Resume: RM12 runs 5430f899 standard, Steam closed; nothing in flight. To move the build: test on a device, run pin.py, update both list files (new entry with a higher glue level when the screen code had to change).
+
 ## 2026-12-13 — Contents: Linux runtime option hidden (feat/steam-native, device-proven RM12)
 - Why: the Steam screen now uses its own small base, so the old Linux runtime download is no longer offered (user "do it"). Windows Steam client under "+" stays for now.
 - Built: 28c123d6 — Linux tab/section shown only when the old runtime is already installed (ContentsHubScreen, DeckPages, LabContents).

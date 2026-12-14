@@ -235,10 +235,12 @@ object SteamInstaller {
             packed.delete()
             for (host in HOSTS) {
                 packed.delete()
-                if (Downloader.downloadFile(host + part.vz, packed, false) { f -> progress(if (f < 0) 0f else f * 0.9f) } &&
-                    part.shaVz.equals(LinuxRuntimeInstaller.sha256(packed), true) && unpackVz(packed, zip)) {
-                    packed.delete(); progress(1f); return true
-                }
+                if (!Downloader.downloadFile(host + part.vz, packed, false) { f -> progress(if (f < 0) 0f else f * 0.9f) } ||
+                    !part.shaVz.equals(LinuxRuntimeInstaller.sha256(packed), true)) continue
+                if (unpackVz(packed, zip)) { packed.delete(); progress(1f); return true }
+                // The file came through intact, so another server would give the same bytes: take the plain zip.
+                android.util.Log.w("BLSteam", "${part.name}: packed file did not unpack, using the plain zip")
+                break
             }
             packed.delete(); zip.delete()
         }
@@ -266,6 +268,8 @@ object SteamInstaller {
             FileInputStream(packed).use { raw ->
                 raw.skip(12)
                 LZMAInputStream(BufferedInputStream(raw, 1 shl 16), size, head[7], dict).use { input ->
+                    // Valve's encoder does not finish the range coder the way the strict check expects.
+                    input.enableRelaxedEndCondition()
                     out.outputStream().use { o ->
                         val buf = ByteArray(1 shl 16); var left = size
                         while (left > 0) { val n = input.read(buf, 0, minOf(buf.size.toLong(), left).toInt()); if (n < 0) break; o.write(buf, 0, n); left -= n }
@@ -274,7 +278,10 @@ object SteamInstaller {
             }
             out.length() == size
         }
-    } catch (e: Exception) { false }
+    } catch (e: Exception) {
+        android.util.Log.w("BLSteam", "unpacking ${packed.name} failed", e)
+        false
+    }
 
     private fun unzip(zip: File, root: File) {
         val base = root.canonicalPath + File.separator

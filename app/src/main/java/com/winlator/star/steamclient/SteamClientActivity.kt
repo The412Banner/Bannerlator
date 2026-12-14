@@ -775,15 +775,18 @@ class SteamClientActivity : ComponentActivity() {
         if (event.keyCode != android.view.KeyEvent.KEYCODE_BACK) return super.dispatchKeyEvent(event)
         if (event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
             val now = android.os.SystemClock.uptimeMillis()
-            if (now - lastBack < 1500) { finish(); return true }
+            if (now - lastBack < 1500) { backHint?.cancel(); backHint = null; finish(); return true }
             lastBack = now
-            android.widget.Toast.makeText(this, "Press Back twice to leave Steam", android.widget.Toast.LENGTH_SHORT).show()
+            backHint?.cancel()
+            backHint = android.widget.Toast.makeText(applicationContext, "Press Back twice to leave Steam", android.widget.Toast.LENGTH_SHORT).also { it.show() }
         }
         val web = frontWeb() ?: return true
         if (!web.hasFocus()) web.requestFocus()
         web.dispatchKeyEvent(android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_ESCAPE, event.repeatCount, event.metaState))
         return true
     }
+
+    private var backHint: android.widget.Toast? = null
 
     private val stickHeld = BooleanArray(4)
 
@@ -801,6 +804,7 @@ class SteamClientActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        backHint?.cancel(); backHint = null
         try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).unregisterInputDeviceListener(padListener) } catch (_: Exception) {}
         device.stop()
         closeSteam()

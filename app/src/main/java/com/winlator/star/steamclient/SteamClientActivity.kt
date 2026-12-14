@@ -106,7 +106,10 @@ class SteamClientActivity : ComponentActivity() {
             setTextColor(Color.WHITE); textSize = 16f; gravity = Gravity.CENTER
             text = "Starting Steam…"
         }
-        root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // Below the middle: Steam's own start screen draws its logo in the middle.
+        root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+            topMargin = (180 * resources.displayMetrics.density).toInt()
+        })
         setContentView(root)
         attachLoadingScreen()
         try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).registerInputDeviceListener(padListener, null) } catch (_: Exception) {}
@@ -185,7 +188,8 @@ class SteamClientActivity : ComponentActivity() {
         log("link $st")
         linkUp = st == "connected"
         if (st == "connected") { status.text = "Steam is starting…"; if (setupShowing) com.winlator.star.core.PreloaderState.enterGuest("Steam is starting…") }
-        if (st == "lost") {
+        // A game start closes Steam itself (and this screen carries the launch): only Steam's own exit leaves.
+        if (st == "lost" && !gameStarted) {
             bubble?.close(); bubble?.visibility = View.GONE
             status.visibility = View.VISIBLE; status.text = "Closing Steam…"; status.bringToFront()
             watchForExit(android.os.SystemClock.uptimeMillis())
@@ -585,7 +589,7 @@ class SteamClientActivity : ComponentActivity() {
                 if (found == null) {
                     val row = com.winlator.star.store.SteamDatabase.getInstance(applicationContext).getGame(appId)
                     val dir = row?.installDir?.takeIf { row.isInstalled && it.isNotEmpty() }?.let { java.io.File(it) }
-                    val exe = dir?.let { com.winlator.star.store.SteamClientPlay.bestExe(it, row!!.name) }
+                    val exe = dir?.let { com.winlator.star.store.SteamClientPlay.bestExe(applicationContext, it, row!!.name, appId) }
                     val container = SteamClientContainers.forGame(applicationContext, manager, id)
                     when {
                         dir == null -> message = "Steam has not finished installing this game"
@@ -715,7 +719,7 @@ class SteamClientActivity : ComponentActivity() {
 
     /** Steam's page closed: back to the app once Steam has ended, or stop it if it does not end by itself. */
     private fun watchForExit(since: Long) {
-        if (isFinishing || isDestroyed || external || linkUp) return
+        if (isFinishing || isDestroyed || external || linkUp || gameStarted) return
         val p = steam
         if (p == null || !p.isAlive) { log("Steam ended: back to the app"); finish(); return }
         if (android.os.SystemClock.uptimeMillis() - since > EXIT_WAIT_MS) { log("Steam did not end after its page closed: stopping it"); finish(); return }

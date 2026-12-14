@@ -43,7 +43,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FlipToFront
 import androidx.compose.material.icons.filled.Help
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -268,7 +267,7 @@ fun XServerDrawer() {
                         }
                         if (steamGame) {
                             Spacer(Modifier.height(6.dp))
-                            TabIconButton(rememberVectorPainter(Icons.Filled.EmojiEvents), selectedTab == TabType.STEAM) {
+                            TabIconButton(rememberVectorPainter(SteamLogoIcon), selectedTab == TabType.STEAM) {
                                 handleTabClick(TabType.STEAM, state)
                             }
                         }

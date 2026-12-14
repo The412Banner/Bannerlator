@@ -2,6 +2,10 @@ package com.winlator.star.ui
 
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -243,28 +247,89 @@ internal fun AchievementProgress(done: Int, total: Int, label: String, barHeight
 
 // ───── Classic drawer: the Steam tab ─────
 
-/** The Classic drawer's Steam tab: the same list in the drawer's own style. */
+/** The Classic drawer's Steam tab: the same two sections (achievements, guides) in the drawer's own style, closed at first. */
 @Composable
 internal fun SteamGameContent(state: XServerDrawerState) {
     val cs = MaterialTheme.colorScheme
     val appId by state.steamAppId.collectAsState()
     val menuOpen by XServerDialogState.menuOpen.collectAsState()
     val ach = rememberInGameAchievements(appId, active = menuOpen)
+    var achOpen by remember(appId) { mutableStateOf(false) }
+    var guidesOpen by remember(appId) { mutableStateOf(false) }
     Text("Steam", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = cs.onSurface)
     Spacer(Modifier.height(2.dp))
-    Text("This game's Steam achievements", color = cs.onSurfaceVariant, fontSize = 12.sp)
-    Spacer(Modifier.height(12.dp))
+    Text("This game's Steam achievements and guides", color = cs.onSurfaceVariant, fontSize = 12.sp)
+    Spacer(Modifier.height(8.dp))
     val message = steamPageMessage(ach)
-    if (message != null) {
-        Text(message, color = cs.onSurfaceVariant, fontSize = 13.sp)
-        return
+    ClassicDropHeader("Achievements", if (message == null && ach.total > 0) "${ach.done}/${ach.total}" else null, achOpen) { achOpen = !achOpen }
+    if (achOpen) {
+        if (message != null) Text(message, color = cs.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(4.dp))
+        else {
+            AchievementProgress(ach.done, ach.total, "${ach.done} of ${ach.total} achievements", barHeight = 6.dp)
+            steamPageNote(ach)?.let {
+                Text(it, color = cs.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+            }
+            Spacer(Modifier.height(6.dp))
+            ach.list.forEach { a -> ClassicAchievementRow(a) }
+        }
     }
-    AchievementProgress(ach.done, ach.total, "${ach.done} of ${ach.total} achievements", barHeight = 6.dp)
-    steamPageNote(ach)?.let {
-        Text(it, color = cs.onSurfaceVariant, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp))
+    val (guides, guidesFailed) = rememberSteamGuides(appId, guidesOpen && menuOpen)
+    var reading by remember { mutableStateOf<SteamGuide?>(null) }
+    ClassicDropHeader("Guides", guides?.takeIf { it.isNotEmpty() }?.size?.toString(), guidesOpen) { guidesOpen = !guidesOpen }
+    if (guidesOpen) {
+        val info = when {
+            guidesFailed -> "Steam could not be reached. Try again later."
+            guides == null -> "Loading guides…"
+            guides.isEmpty() -> "This game has no guides yet."
+            else -> null
+        }
+        if (info != null) Text(info, color = cs.onSurfaceVariant, fontSize = 13.sp, modifier = Modifier.padding(4.dp))
+        else guides?.forEach { g -> ClassicGuideRow(g) { reading = g } }
     }
-    Spacer(Modifier.height(10.dp))
-    ach.list.forEach { a -> ClassicAchievementRow(a) }
+    reading?.let { g -> SteamGuideReader(g) { reading = null } }
+}
+
+@Composable
+private fun ClassicDropHeader(title: String, summary: String?, open: Boolean, onToggle: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawerItemFocus()
+            .clickable(onClick = onToggle)
+            .padding(horizontal = 4.dp, vertical = 10.dp),
+    ) {
+        Text(title, color = cs.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        summary?.let { Text(it, color = cs.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(end = 6.dp)) }
+        Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, tint = cs.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ClassicGuideRow(g: SteamGuide, onOpen: () -> Unit) {
+    val cs = MaterialTheme.colorScheme
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .drawerItemFocus()
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 4.dp, vertical = 6.dp),
+    ) {
+        AsyncImage(
+            model = g.image.ifEmpty { null },
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(6.dp)).background(cs.surfaceVariant),
+        )
+        Spacer(Modifier.width(10.dp))
+        Column(Modifier.weight(1f)) {
+            Text(g.title, color = cs.onSurface, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val line = listOf(guideStars(g.stars), if (g.author.isNotEmpty()) "by ${g.author}" else "").filter { it.isNotEmpty() }.joinToString("  ")
+            if (line.isNotEmpty()) Text(line, color = cs.onSurfaceVariant, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
 }
 
 @Composable

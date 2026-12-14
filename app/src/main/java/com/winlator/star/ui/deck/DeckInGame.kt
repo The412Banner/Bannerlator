@@ -58,7 +58,6 @@ import androidx.compose.material.icons.outlined.PictureInPictureAlt
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.SportsEsports
-import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Terminal
 import androidx.compose.material.icons.outlined.Thermostat
 import androidx.compose.material.icons.outlined.TouchApp
@@ -908,7 +907,7 @@ internal fun menuTabDesc(t: MenuTab, kind: InGameSessionKind) = when (t) {
         else -> L("On-screen controls, mouse, rumble, motion aim, players.")
     }
     MenuTab.AUDIO -> L("Sound profile, and a quick fix for crackle or silence.")
-    MenuTab.STEAM -> if (kind.isWine) L("This game's Steam achievements.") else L("The Linux Steam client session.")
+    MenuTab.STEAM -> if (kind.isWine) L("This game's Steam achievements and guides.") else L("The Linux Steam client session.")
     MenuTab.TV -> L("Play on a TV or cast to one.")
     MenuTab.FRIENDS -> L("Steam friends and chat.")
     MenuTab.MODS -> L("This game's mods and their menus.")
@@ -924,7 +923,7 @@ internal fun menuTabIcon(t: MenuTab): ImageVector = when (t) {
     MenuTab.OVERLAY -> Icons.Outlined.Layers
     MenuTab.CONTROLS -> Icons.Outlined.SportsEsports
     MenuTab.AUDIO -> Icons.Outlined.VolumeUp
-    MenuTab.STEAM -> Icons.Outlined.Storefront
+    MenuTab.STEAM -> com.winlator.star.ui.SteamLogoIcon
     MenuTab.TV -> Icons.Outlined.Tv
     MenuTab.FRIENDS -> Icons.Outlined.People
     MenuTab.MODS -> Icons.Outlined.Extension

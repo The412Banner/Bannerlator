@@ -46,6 +46,7 @@ object SteamLibrarySync {
             LinuxSteamLibrary.adoptClientInstalls(ctx, root)
             registerCardLibrary(steam, binds)
             registerStoreLibraries(steam, binds, LinuxSteamLibrary.extraLibraries(ctx))
+            nameLibraries(ctx, steam, manager.containers.firstOrNull())
         } catch (t: Throwable) {
             Log.w(TAG, "steam library", t); log("library: Steam games not presented (${t.message})")
         }
@@ -233,6 +234,36 @@ object SteamLibrarySync {
                 f.parentFile?.mkdirs()
                 f.writeText(text.substring(0, end) + "\t\"$n\"\n\t{\n\t\t\"path\"\t\t\"$guest\"\n\t\t\"label\"\t\t\"$label\"\n\t}\n" + text.substring(end))
             }
+        }
+    }
+
+    /**
+     * Names every library in the client's list as the store names it, led by the drive letter the games
+     * there get in [container] (the one the client's own installs are added to): "Z: Internal storage",
+     * "G: SD card", "E: Games". No letter while the container has none for that folder yet.
+     * The client shows a library's label as its name; the internal one would otherwise read "Local Drive (/)".
+     */
+    private fun nameLibraries(ctx: Context, steam: File, container: com.winlator.star.container.Container?) {
+        fun named(name: String, folder: File): String {
+            val letter = container?.let { runCatching { com.winlator.star.core.WinePath.driveLetterIfMapped(it, folder.absolutePath) }.getOrNull() }
+            return (if (letter != null) "$letter $name" else name).replace("\"", "'").replace("\\", "/")
+        }
+        val names = LinkedHashMap<String, String>()
+        names[LinuxSteamLibrary.GUEST_STEAM_ROOT] =
+            named(ctx.getString(com.winlator.star.R.string.steam_lib_internal_label), File(ctx.filesDir, "imagefs/steam_games"))
+        runCatching { com.winlator.star.store.SteamSdInstall.detect(ctx) }.getOrNull()?.let { sd ->
+            names[LinuxSteamLibrary.GUEST_ROOT_SD] = named(sd.label, sd.steamGamesBase)
+        }
+        for (lib in LinuxSteamLibrary.extraLibraries(ctx)) names[lib[0]] = named(lib.getOrNull(2).orEmpty(), File(lib[1]))
+        for (f in listOf(File(steam, "steamapps/libraryfolders.vdf"), File(steam, "config/libraryfolders.vdf"))) {
+            if (!f.isFile) continue
+            val text = f.readText()
+            var out = text
+            for ((guest, name) in names) {
+                out = Regex("(\"path\"\\s+\"" + Regex.escape(guest) + "\"\\s*\\n\\s*\"label\"\\s+\")[^\"]*(\")")
+                    .replace(out) { it.groupValues[1] + name + it.groupValues[2] }
+            }
+            if (out != text) f.writeText(out)
         }
     }
 

@@ -60,6 +60,18 @@ object WinePath {
         return "$letter:\\" + relativeTo(mountPath, path)
     }
 
+    /**
+     * The drive letter (e.g. `E:`) [container] already reaches [path] through, or null when none does yet.
+     * Maps nothing: C: for the prefix, the container's drives, then Z: for the image root.
+     */
+    fun driveLetterIfMapped(container: Container, path: String): String? {
+        val driveC = File(container.getRootDir(), ".wine/drive_c").absolutePath.trimEnd('/')
+        if (path == driveC || path.startsWith("$driveC/")) return "C:"
+        bestDriveMatch(container, path)?.let { return it.first.uppercase() + ":" }
+        val imageFs = container.getRootDir().parentFile?.parentFile?.absolutePath?.trimEnd('/') ?: return null
+        return if (path == imageFs || path.startsWith("$imageFs/")) "Z:" else null
+    }
+
     /** Thrown when every drive letter is taken, so callers can say something useful. */
     class NoFreeDriveLetterException(val mountPath: String) :
         IOException("No free drive letter available to map $mountPath")

@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — Contents: Linux runtime option hidden (feat/steam-native, device-proven RM12)
+- Why: the Steam screen now uses its own small base, so the old Linux runtime download is no longer offered (user "do it"). Windows Steam client under "+" stays for now.
+- Built: 28c123d6 — Linux tab/section shown only when the old runtime is already installed (ContentsHubScreen, DeckPages, LabContents).
+- CI: run 49186719155, standard job green (other flavours still running when checked).
+- Device test (RM12, 19:55 EST): APK sha256 1daa4300…cbd9c staged + installed hash == build. Lab Contents shows Download components / Installed / My files, no Linux tab; all three open; no FATAL in logcat. Classic and Deck looks NOT device-tested.
+- Open: Installed tab still lists a "Linux runtime drivers" import row (leftover); upstream-update handling = freeze the Steam version (plan agreed in talk, awaiting user go). Checked live: Valve still serves Dec-2024 and Oct-2025 Linux client package files.
+- Resume: RM12 runs 28c123d6 standard; nothing in flight.
+
 ## 2026-12-13 — Steam client: Steam-library games (SteamLite), Windows builds, device state (feat/steam-native, not merged)
 - Why: user installed Half-Life inside the Steam screen and Play did nothing. Steam had fetched the Linux build (the "0" tool mapping does not cover games with a native Linux build), and games installed mid-session were not handed to the app. User then asked: Steam-library games must start the SteamLite way (they fail without a Steam client), and Steam should show Wi-Fi and the rest.
 - Built: 48d22179 (per-app CompatToolMapping for every owned app -> Windows depots; every plain-appid RunGame goes to the app; Play adopts the install and makes the shortcut), 752efdca (SteamDeviceState: network, battery, volume, brightness to the page via glue LOCAL methods), a163679b (Steam-tagged shortcuts get launchMode=RealSteam when unset and run through ShortcutLauncher.requestLaunch with its dialogs; back-out returns to Steam; non-Steam games unchanged).

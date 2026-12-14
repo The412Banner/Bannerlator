@@ -65,6 +65,8 @@ class SteamClientActivity : ComponentActivity() {
     private var leftForGame = false
     private var nextHandle = 1
     private var glueReady = false
+    private var startJudged = false
+    private var startedAt = 0L
     private var methodsInBoot = 0
     private var scriptHandler: ScriptHandler? = null
     private var userAgentSuffix = "Valve Steam Client"
@@ -145,16 +147,25 @@ class SteamClientActivity : ComponentActivity() {
                         runOnUiThread { status.text = "Steam could not be started: ${e.message}"; log("start failed: $e") }
                         return@Thread
                     }
-                    runOnUiThread { status.text = "Starting Steam…"; link.start(); pollStatus() }
+                    runOnUiThread { status.text = "Starting Steam…"; startedAt = System.currentTimeMillis(); link.start(); pollStatus() }
                 }, "blsteam-prepare").start()
             }
         }
     }
 
+    /** Counted once per opening, and only before the screen has come up. */
+    private fun failedStart() {
+        if (external || startJudged) return
+        startJudged = true
+        val g = SteamRuntime.guestRoot(this)
+        Thread { SteamInstaller.noteFailedStart(g) }.start()
+    }
+
     private fun pollStatus() {
         if (isFinishing || isDestroyed || glueReady) return
         val p = steam
-        if (p != null && !p.isAlive) { status.text = "Steam stopped (" + (SteamRuntime.lastStep(this) ?: "no details") + ")."; return }
+        if (p != null && !p.isAlive) { status.text = "Steam stopped (" + (SteamRuntime.lastStep(this) ?: "no details") + ")."; failedStart(); return }
+        if (p != null && startedAt > 0 && System.currentTimeMillis() - startedAt > START_WAIT_MS) failedStart()
         if (!linkUp) SteamRuntime.lastStep(this)?.let { status.text = it.replaceFirstChar { c -> c.uppercase() } + "…" }
         root.postDelayed({ pollStatus() }, 1000)
     }
@@ -441,6 +452,7 @@ class SteamClientActivity : ComponentActivity() {
             "log" -> log("glue: " + m.optString("m"))
             "ready" -> {
                 glueReady = true
+                if (!external && !startJudged) { startJudged = true; val g = SteamRuntime.guestRoot(this); Thread { SteamInstaller.confirmStarted(g) }.start() }
                 status.visibility = View.GONE
                 updatePad()
                 for (i in methodsInBoot until methods.size) methods[i].let { toGlue(CMD_JS_REGISTER_METHOD, it.first, PbWriter().u(1, it.first.toLong()).s(2, it.second).u(3, it.third.toLong()).done()) }
@@ -801,6 +813,7 @@ class SteamClientActivity : ComponentActivity() {
         const val DEFAULT_PORT = 57343
         const val EXTRA_PORT = "port"
         const val EXTRA_EXTERNAL = "external"
+        private const val START_WAIT_MS = 120_000L
         const val PREF_RETURN = "steam_client_return_after_game"
 
         const val CMD_BROWSER_CREATE = 3

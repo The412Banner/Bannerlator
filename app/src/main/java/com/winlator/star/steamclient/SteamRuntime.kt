@@ -68,7 +68,7 @@ object SteamRuntime {
             File(root, "etc/ld.so.preload").writeText("/usr/local/lib/libblsession.so\n")
             File(context.cacheDir, "shm").apply { deleteRecursively(); mkdirs() }
             for (d in listOf("tmp", "root", "proc", "sys", "dev", "run", "var/lib/xkb", "etc/bannerlator/empty", "etc/bannerlator/proc")) File(root, d).mkdirs()
-            SteamInstaller.ensure(root, context.cacheDir, status)?.let { return it }
+            SteamInstaller.ensure(context, root, status)?.let { return it }
             sessionLog(context).delete()
             return null
         } catch (e: Exception) {

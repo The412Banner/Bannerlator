@@ -194,7 +194,8 @@ private fun BoxScope.XmbInGameMenuBody(widthDp: Float, onExit: () -> Unit) {
     val castSupported by state.castSupported.collectAsState()
     val friendsSource by InGameFriendsSource.state.collectAsState()
     val mods by state.mods.collectAsState()
-    val tabs = DeckInGameState.availableMenuTabs(kind, FeatureFlags.TV_OUTPUT_ENABLED && (tvConnected || castSupported), friendsSource.tabVisible, mods.isNotEmpty())
+    val steamAppId by state.steamAppId.collectAsState()
+    val tabs = DeckInGameState.availableMenuTabs(kind, FeatureFlags.TV_OUTPUT_ENABLED && (tvConnected || castSupported), friendsSource.tabVisible, mods.isNotEmpty(), steamAppId > 0)
     val shown = if (tab in tabs) tab else tabs.first()
     val cs = MaterialTheme.colorScheme
     val glass = rememberXmbGlass()

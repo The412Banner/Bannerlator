@@ -908,7 +908,7 @@ internal fun menuTabDesc(t: MenuTab, kind: InGameSessionKind) = when (t) {
         else -> L("On-screen controls, mouse, rumble, motion aim, players.")
     }
     MenuTab.AUDIO -> L("Sound profile, and a quick fix for crackle or silence.")
-    MenuTab.STEAM -> L("The Linux Steam client session.")
+    MenuTab.STEAM -> if (kind.isWine) L("This game's Steam achievements.") else L("The Linux Steam client session.")
     MenuTab.TV -> L("Play on a TV or cast to one.")
     MenuTab.FRIENDS -> L("Steam friends and chat.")
     MenuTab.MODS -> L("This game's mods and their menus.")
@@ -944,11 +944,13 @@ private fun DeckInGameMenu(modifier: Modifier, onExit: () -> Unit) {
     val castSupported by state.castSupported.collectAsState()
     val friendsSource by InGameFriendsSource.state.collectAsState()
     val mods by state.mods.collectAsState()
+    val steamAppId by state.steamAppId.collectAsState()
     val tabs = DeckInGameState.availableMenuTabs(
         kind,
         FeatureFlags.TV_OUTPUT_ENABLED && (tvConnected || castSupported),
         friendsSource.tabVisible,
         mods.isNotEmpty(),
+        steamAppId > 0,
     )
     // A page that stops applying (the friends source dropped) falls back to the first page rather than an empty one.
     val shown = if (tab in tabs) tab else tabs.first()
@@ -1115,7 +1117,8 @@ private fun LabInGameMenu(modifier: Modifier, onExit: () -> Unit) {
     val mods by state.mods.collectAsState()
     // A message that landed while its thread wasn't open: a dot on the Friends page, as on the Classic rail.
     val friendsUnread by com.winlator.star.store.SteamFriendsStore.unread.collectAsState()
-    val tabs = DeckInGameState.availableMenuTabs(kind, FeatureFlags.TV_OUTPUT_ENABLED && (tvConnected || castSupported), friendsSource.tabVisible, mods.isNotEmpty())
+    val steamAppId by state.steamAppId.collectAsState()
+    val tabs = DeckInGameState.availableMenuTabs(kind, FeatureFlags.TV_OUTPUT_ENABLED && (tvConnected || castSupported), friendsSource.tabVisible, mods.isNotEmpty(), steamAppId > 0)
     val shown = if (tab in tabs) tab else tabs.first()
     val accent = MaterialTheme.colorScheme.primary
     val stripFocus = remember { FocusRequester() }
@@ -1628,9 +1631,14 @@ internal fun AudioPage(state: XServerDrawerState) {
     }
 }
 
-// ── Steam (Linux) ──
+// ── Steam: the game's achievements in a Wine session (DeckInGameSteam.kt), the client's switches in the Linux one ──
 @Composable
 internal fun SteamPage(state: XServerDrawerState) {
+    val kind by DeckInGameState.sessionKind.collectAsState()
+    if (kind.isWine) {
+        SteamGamePage(state)
+        return
+    }
     IgSectionLabel(L("Steam client"))
     if (com.winlator.star.ui.theme.AppThemeState.simpleLook) {
         LabSteamClientPanel(state)

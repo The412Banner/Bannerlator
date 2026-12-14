@@ -5,6 +5,10 @@ import android.util.Log
 import com.winlator.star.store.blsteam.BlSteamEngine
 import com.winlator.star.store.blsteam.BlSteamEngineLog
 import com.winlator.star.ui.XServerDialogState
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import `in`.dragonbra.javasteam.enums.EResult
 import `in`.dragonbra.javasteam.steam.handlers.steamuserstats.Stats
 import `in`.dragonbra.javasteam.types.SteamID
@@ -329,10 +333,11 @@ object SteamAchievementStore {
      * event files) so the two paths can't drift. Non-throwing; safe to call off the main thread (the
      * toast StateFlow is thread-safe). Does NOT record/queue the unlock — that stays the caller's
      * concern: the Goldberg path also calls [queueUnlock]; the SteamLite path leaves the record to a
-     * deliberate later phase.
+     * deliberate later phase. It only marks it in [sessionUnlocks] (memory) for the in-game Steam page.
      */
     @JvmStatic
     fun surfaceUnlockPill(ctx: Context, appId: Int, apiName: String): String {
+        _sessionUnlocks.update { it + (sessionUnlockKey(appId, apiName) to System.currentTimeMillis() / 1000L) }
         val a = try {
             lookup(ctx, appId, apiName)
         } catch (t: Throwable) {
@@ -349,6 +354,16 @@ object SteamAchievementStore {
         }
         return name
     }
+
+    /**
+     * Unlocks that popped the pill since the app started, [sessionUnlockKey] → unix seconds. In memory only. The in-game
+     * Steam page shows them as unlocked even when the saved list is older (a SteamLite game holds the account, so the
+     * list cannot be read again while it runs).
+     */
+    private val _sessionUnlocks = MutableStateFlow<Map<String, Long>>(emptyMap())
+    val sessionUnlocks: StateFlow<Map<String, Long>> = _sessionUnlocks.asStateFlow()
+
+    fun sessionUnlockKey(appId: Int, apiName: String): String = "$appId/$apiName"
 
     /** Percentage (0-100, rounded) of [list] that is unlocked. 0 for an empty list. */
     @JvmStatic

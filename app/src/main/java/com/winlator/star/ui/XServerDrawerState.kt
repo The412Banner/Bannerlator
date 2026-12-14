@@ -19,7 +19,9 @@ enum class TabType {
     // Steam (Linux) session (linuxSteamSession), like the Graphics tab's Steam client section.
     COMPONENTS,
     // Game mods (core.GameMods). Only in the rail while this game's EXE can take a mod (mods non-empty).
-    MODS
+    MODS,
+    // The running Windows game's Steam achievements. Only in the rail while the game has a Steam app id (steamAppId).
+    STEAM
 }
 
 /**
@@ -165,6 +167,11 @@ object XServerDrawerState {
     // Mods this session's game can take, on or off (Mods tab; the tab is in the rail while non-empty).
     private val _mods = MutableStateFlow<List<DrawerMod>>(emptyList())
     val mods: StateFlow<List<DrawerMod>> = _mods
+
+    // The running Windows game's Steam app id, 0 when it is not a Steam game. Set by the activity at launch; the
+    // in-game Steam page (its achievements) shows while it is set.
+    private val _steamAppId = MutableStateFlow(0)
+    val steamAppId: StateFlow<Int> = _steamAppId
 
     // Per-gesture config, shown in the Controls > Mouse pane whenever Touch is Direct. Each
     // gesture is independently switchable because which of them is welcome is per-game: an RTS wants
@@ -651,6 +658,7 @@ object XServerDrawerState {
     fun getCursorAutoHideValue(): Boolean      = _cursorAutoHide.value
     fun getCursorAutoHideMsValue(): Int        = _cursorAutoHideMs.value
     fun setMods(list: List<DrawerMod>)         { _mods.value = list }
+    fun setSteamAppId(v: Int)                  { _steamAppId.value = v }
     fun setGestureDragSelect(v: Boolean)          { _gestureDragSelect.value = v }
     fun setGestureLongPressRightClick(v: Boolean) { _gestureLongPressRightClick.value = v }
     fun setGestureLongPressMs(v: Int)             { _gestureLongPressMs.value = v }
@@ -820,6 +828,7 @@ object XServerDrawerState {
         _cursorAutoHide.value = true
         _cursorAutoHideMs.value = 2500
         _mods.value = emptyList()
+        _steamAppId.value = 0
         _gestureDragSelect.value = true
         _gestureLongPressRightClick.value = true
         _gestureLongPressMs.value = 300

@@ -85,11 +85,13 @@ class SteamClientActivity : ComponentActivity() {
     private val waitingViews = ArrayDeque<WebView>()
     private val waitingOpens = ArrayDeque<Int>()
 
-    private var mapHost = ""
-    private var mapDefault = ""
+    // Read on the WebView's own request thread (intercept) while Steam's messages change them on the main thread: the
+    // route list is swapped whole, never changed in place, and the domain map is a concurrent one.
+    @Volatile private var mapHost = ""
+    @Volatile private var mapDefault = ""
     private class Route(val prefix: String, val path: String, val ext: String, val rewrite: Boolean)
-    private val routes = ArrayList<Route>()
-    private val domainMaps = HashMap<String, String>()
+    @Volatile private var routes: List<Route> = emptyList()
+    private val domainMaps = java.util.concurrent.ConcurrentHashMap<String, String>()
 
     private var logFile: FileWriter? = null
 
@@ -218,10 +220,9 @@ class SteamClientActivity : ComponentActivity() {
                 val f = Pb.parse(payload)
                 mapHost = Uri.parse(f.s(2)).host ?: ""
                 mapDefault = f.s(3)
-                routes.clear()
-                f.filter { it.n == 4 && it.b != null }.forEach { r ->
+                routes = f.filter { it.n == 4 && it.b != null }.map { r ->
                     val rf = Pb.parse(r.b!!)
-                    routes.add(Route(rf.s(1), rf.s(2), rf.s(3), rf.u(4) != 0L))
+                    Route(rf.s(1), rf.s(2), rf.s(3), rf.u(4) != 0L)
                 }
                 log("local pages: $mapHost -> $mapDefault (${routes.size} routes)")
                 return
@@ -887,7 +888,7 @@ class SteamClientActivity : ComponentActivity() {
                 if (path.isEmpty()) path = "index.html"
                 hit ?: (mapDefault.trimEnd('/') + "/" + path)
             }
-            domainMaps.containsKey(host) -> domainMaps[host]!!.trimEnd('/') + "/" + path.ifEmpty { "index.html" }
+            domainMaps[host] != null -> domainMaps[host].orEmpty().trimEnd('/') + "/" + path.ifEmpty { "index.html" }
             else -> return null
         }
         val opened = if (local.isNullOrEmpty()) null else files.open(local)

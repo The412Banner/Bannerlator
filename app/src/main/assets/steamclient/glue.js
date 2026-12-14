@@ -119,9 +119,48 @@
   // Play on one of the app's own games is handed to the app (it starts the game its normal way);
   // Steam is never asked to start those.
   var GAMES = BOOT.games || {};
+  // Install: with more than one container the app first asks which container the game is for
+  // (BOOT.containers). Steam's install window (state 7, "show config") waits for the answer, and its
+  // install places are renamed with that container's drive letters; no answer cancels the install.
+  var installApps = [], installHeld = null, installAnswered = false;
+  function installWatch(cb) {
+    return function (e) {
+      try {
+        var st = e ? e.eInstallState : -1;
+        if (st === 0) { installAnswered = false; if (installHeld) installHeld = null; }
+        else if (st === 7 && (BOOT.containers || 0) > 1 && !installAnswered) {
+          if (installHeld) { installHeld.e = e; return; }
+          var id = e.currentAppID || (e.rgAppIDs && e.rgAppIDs[0]) || installApps[0] || 0;
+          log('install ' + id + ': asking which container');
+          installHeld = { cb: cb, e: e };
+          post({ t: 'installAsk', id: String(id) });
+          return;
+        }
+      } catch (x) { log('install watch: ' + x); }
+      cb(e);
+    };
+  }
+  function installGo(names) {
+    var h = installHeld; installHeld = null;
+    if (!h) return;
+    if (!names) { installAnswered = false; try { SC.Installs.CancelInstall(); } catch (x) { log('cancel install: ' + x); } return; }
+    installAnswered = true;
+    var done = function () { try { h.cb(h.e); } catch (x) { log('install window: ' + x); } };
+    try {
+      SC.InstallFolder.GetInstallFolders().then(function (list) {
+        (list || []).forEach(function (f) {
+          var n = names[String(f.strFolderPath || '').replace(/\/+$/, '')];
+          if (n !== undefined && n !== f.strUserLabel) SC.InstallFolder.SetFolderLabel(f.nFolderIndex, n);
+        });
+        setTimeout(done, 300);
+      }, done);
+    } catch (x) { log('install places: ' + x); done(); }
+  }
   function makeMethod(owner, name, type) {
     if (LOCAL[name]) return LOCAL[name];
     var f = makeMethod0(owner, name, type);
+    if (name === 'Installs.RegisterForShowInstallWizard') return function (cb) { return f(typeof cb === 'function' ? installWatch(cb) : cb); };
+    if (name === 'Installs.OpenInstallWizard') return function (ids) { installApps = Array.isArray(ids) ? ids.slice() : []; installAnswered = false; return f.apply(null, arguments); };
     if (name !== 'Apps.RunGame') return f;
     return function () {
       var id = String(arguments[0]);
@@ -395,7 +434,7 @@
   wins[MAIN] = { win: window, name: 'SharedJSContext', x: 0, y: 0, w: BOOT.W, h: BOOT.H, visible: false };
   (BOOT.methods || []).forEach(function (m) { if (!clients[m[0]]) makeClient(m[0]); register(m[0], m[1], m[2]); });
   window.SteamClient = SC;
-  window.__bl = { pad: pad, sysKey: sysKey, sys: sysUpdate, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
+  window.__bl = { pad: pad, sysKey: sysKey, sys: sysUpdate, installGo: installGo, bv: bvEvent, rx: rx, clients: clients, wins: wins, fns: fns, log: log, open: open, recent: recent, waiting: waiting, types: types };
   window.addEventListener('error', function (e) { log('page error: ' + e.message + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; logOnce('unhandled rejection: ' + (r && (r.stack || r.message) || r)); });
   function nav() {

@@ -46,7 +46,7 @@ object SteamLibrarySync {
             LinuxSteamLibrary.adoptClientInstalls(ctx, root)
             registerCardLibrary(steam, binds)
             registerStoreLibraries(steam, binds, LinuxSteamLibrary.extraLibraries(ctx))
-            nameLibraries(ctx, steam, manager.containers.firstOrNull())
+            nameLibraries(steam, libraryNames(ctx, SteamClientContainers.default(manager)))
         } catch (t: Throwable) {
             Log.w(TAG, "steam library", t); log("library: Steam games not presented (${t.message})")
         }
@@ -238,12 +238,13 @@ object SteamLibrarySync {
     }
 
     /**
-     * Names every library in the client's list as the store names it, led by the drive letter the games
-     * there get in [container] (the one the client's own installs are added to): "Z: Internal storage",
-     * "G: SD card", "E: Games". No letter while the container has none for that folder yet.
-     * The client shows a library's label as its name; the internal one would otherwise read "Local Drive (/)".
+     * Every library the client lists (guest folder -> name), named as the store names it and led by the
+     * drive letter its games get in [container]: "Z: Internal storage", "G: SD card", "E: Games". No
+     * letter while the container has none for that folder yet. The client shows a library's label as its
+     * name; the internal one would otherwise read "Local Drive (/)". At start the names follow the default
+     * container; an install for another container renames them for that install (the Steam screen).
      */
-    private fun nameLibraries(ctx: Context, steam: File, container: com.winlator.star.container.Container?) {
+    fun libraryNames(ctx: Context, container: com.winlator.star.container.Container?): Map<String, String> {
         fun named(name: String, folder: File): String {
             val letter = container?.let { runCatching { com.winlator.star.core.WinePath.driveLetterIfMapped(it, folder.absolutePath) }.getOrNull() }
             return (if (letter != null) "$letter $name" else name).replace("\"", "'").replace("\\", "/")
@@ -255,6 +256,11 @@ object SteamLibrarySync {
             names[LinuxSteamLibrary.GUEST_ROOT_SD] = named(sd.label, sd.steamGamesBase)
         }
         for (lib in LinuxSteamLibrary.extraLibraries(ctx)) names[lib[0]] = named(lib.getOrNull(2).orEmpty(), File(lib[1]))
+        return names
+    }
+
+    /** Writes [names] (guest library -> name) as the libraries' labels in the client's lists. */
+    private fun nameLibraries(steam: File, names: Map<String, String>) {
         for (f in listOf(File(steam, "steamapps/libraryfolders.vdf"), File(steam, "config/libraryfolders.vdf"))) {
             if (!f.isFile) continue
             val text = f.readText()

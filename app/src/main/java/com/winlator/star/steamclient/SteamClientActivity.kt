@@ -334,6 +334,7 @@ class SteamClientActivity : ComponentActivity() {
                 log("Steam store account found, will sign the client in with it")
             }
         } catch (e: Exception) { log("store account: $e") }
+        try { boot.put("containers", com.winlator.star.container.ContainerManager(this).containers.size) } catch (_: Exception) {}
         SteamRuntime.library?.let { lib ->
             val g = JSONObject()
             lib.games.keys.forEach { g.put(it, 1) }
@@ -498,9 +499,43 @@ class SteamClientActivity : ComponentActivity() {
             "close" -> popups[m.getInt("h")]?.let { removeView(it) }
             "bv" -> browserView(m)
             "play" -> play(m.optString("id"))
+            "installAsk" -> askContainer(m.optString("id"))
             "vol" -> device.setVolume(m.optDouble("v", 0.5))
             "bri" -> device.setBrightness(m.optDouble("v", 0.5))
         }
+    }
+
+    /**
+     * Install was pressed in Steam and there is more than one container: which one is the game for?
+     * Steam's install window waits; the answer is remembered for Play and names Steam's install places
+     * with that container's drive letters. Backing out cancels the install.
+     */
+    private fun askContainer(id: String) {
+        Thread {
+            val list = try { SteamClientContainers.all(com.winlator.star.container.ContainerManager(this)) } catch (t: Throwable) { emptyList() }
+            runOnUiThread {
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                if (list.size < 2) { installWith(list.firstOrNull(), id); return@runOnUiThread }
+                var answered = false
+                val names = list.map { SteamClientContainers.nameOf(it) }.toTypedArray()
+                android.app.AlertDialog.Builder(this, com.winlator.star.R.style.StoreAlertDialogDark)
+                    .setTitle(com.winlator.star.ui.simple.T("Install to which container?"))
+                    .setItems(names) { _, which -> answered = true; installWith(list[which], id) }
+                    .setNegativeButton(com.winlator.star.ui.simple.T("Cancel"), null)
+                    .setOnDismissListener { if (!answered) { log("install $id: container not picked, cancelled"); mainWeb?.evaluateJavascript("window.__bl&&__bl.installGo(null)", null) } }
+                    .show()
+            }
+        }.start()
+    }
+
+    private fun installWith(c: com.winlator.star.container.Container?, id: String) {
+        Thread {
+            if (c != null && id.toIntOrNull()?.let { it > 0 } == true) SteamClientContainers.remember(applicationContext, id, c.id)
+            val o = JSONObject()
+            try { SteamLibrarySync.libraryNames(applicationContext, c).forEach { (k, v) -> o.put(k, v) } } catch (t: Throwable) { log("install names: ${t.message}") }
+            log("install $id: container ${c?.let { SteamClientContainers.nameOf(it) } ?: "-"}, places $o")
+            runOnUiThread { mainWeb?.evaluateJavascript("window.__bl&&__bl.installGo($o)", null) }
+        }.start()
     }
 
     /**
@@ -531,7 +566,7 @@ class SteamClientActivity : ComponentActivity() {
                     val row = com.winlator.star.store.SteamDatabase.getInstance(applicationContext).getGame(appId)
                     val dir = row?.installDir?.takeIf { row.isInstalled && it.isNotEmpty() }?.let { java.io.File(it) }
                     val exe = dir?.let { com.winlator.star.store.SteamClientPlay.bestExe(it, row!!.name) }
-                    val container = manager.containers.firstOrNull()
+                    val container = SteamClientContainers.forGame(applicationContext, manager, id)
                     when {
                         dir == null -> message = "Steam has not finished installing this game"
                         exe == null -> message = "This game has no Windows files yet. Let Steam update it, then press Play again"

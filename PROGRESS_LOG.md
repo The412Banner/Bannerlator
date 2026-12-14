@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — Steam client: Steam-library games (SteamLite), Windows builds, device state (feat/steam-native, not merged)
+- Why: user installed Half-Life inside the Steam screen and Play did nothing. Steam had fetched the Linux build (the "0" tool mapping does not cover games with a native Linux build), and games installed mid-session were not handed to the app. User then asked: Steam-library games must start the SteamLite way (they fail without a Steam client), and Steam should show Wi-Fi and the rest.
+- Built: 48d22179 (per-app CompatToolMapping for every owned app -> Windows depots; every plain-appid RunGame goes to the app; Play adopts the install and makes the shortcut), 752efdca (SteamDeviceState: network, battery, volume, brightness to the page via glue LOCAL methods), a163679b (Steam-tagged shortcuts get launchMode=RealSteam when unset and run through ShortcutLauncher.requestLaunch with its dialogs; back-out returns to Steam; non-Steam games unchanged).
+- CI: 49177672118 (48d22179), 49180469945 (a163679b; standard job green, APK sha256 f0e479bd…3f40).
+- Device test RM12 (a163679b, installed hash == build): by hand first, a "70" mapping made Steam swap Half-Life to the Windows files (41 MB); 228 mapping entries written by the app; Play Half-Life from Steam -> SteamLite flow -> game ran (user-proven) and the Steam screen was back afterwards; Wi-Fi icon shows (user-seen + screenshot); battery 0.38 == phone 38 %; volume slider live, Steam set 20 % -> phone 30/150, phone volume key -> Steam follows (85/150 = 0.567); no FATAL.
+- Known: Half-Life intro video = ~16 s black then menu, same from the app's own Library (not this screen; cause not investigated). No brightness slider shown in Quick Settings (page does not offer it here; brightness calls untested). Mic slider empty, no Bluetooth, Wi-Fi name is a fixed "Wi-Fi".
+- Open/Next: back-out of "Getting Steam ready" not tested; fresh SteamLite download path not tested; other devices = ask; merge = user word.
+- Resume point: RM12 runs a163679b standard; nothing running.
+
 ## 2026-12-13 — Steam client round 2: device results + small base published (feat/steam-native, not merged)
 - Built: c1450e08 (return to the Steam screen after a game closes via pref `steam_client_return_after_game`, smaller/fainter touch buttons, L1/R1 on the bottom row); 843633e9 (steamfs recipe carries the packages' licence texts).
 - CI: 49167806512 (49f5bee4) green x4; 49171308690 (c1450e08) green x4, standard APK sha256 536aee18…e293e.

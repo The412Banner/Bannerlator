@@ -516,16 +516,36 @@ class SteamClientActivity : ComponentActivity() {
             runOnUiThread {
                 if (isDestroyed || isFinishing) return@runOnUiThread
                 if (list.size < 2) { installWith(list.firstOrNull(), id); return@runOnUiThread }
-                var answered = false
-                val names = list.map { SteamClientContainers.nameOf(it) }.toTypedArray()
-                android.app.AlertDialog.Builder(this, com.winlator.star.R.style.StoreAlertDialogDark)
-                    .setTitle(com.winlator.star.ui.simple.T("Install to which container?"))
-                    .setItems(names) { _, which -> answered = true; installWith(list[which], id) }
-                    .setNegativeButton(com.winlator.star.ui.simple.T("Cancel"), null)
-                    .setOnDismissListener { if (!answered) { log("install $id: container not picked, cancelled"); mainWeb?.evaluateJavascript("window.__bl&&__bl.installGo(null)", null) } }
-                    .show()
+                if (pickerHost == null) {
+                    val v = androidx.compose.ui.platform.ComposeView(this)
+                    v.setContent { com.winlator.star.store.StoreXmbTheme { ContainerAsk() } }
+                    root.addView(v, FrameLayout.LayoutParams(1, 1))
+                    pickerHost = v
+                }
+                containerAsk.value = id to list
             }
         }.start()
+    }
+
+    private val containerAsk = androidx.compose.runtime.mutableStateOf<Pair<String, List<com.winlator.star.container.Container>>?>(null)
+    private var pickerHost: View? = null
+
+    /** The store's container picker (same dialog, outline and rows), with a line between the rows. */
+    @androidx.compose.runtime.Composable
+    private fun ContainerAsk() {
+        val ask = containerAsk.value ?: return
+        com.winlator.star.store.compose.ContainerPickerDialog(
+            gameName = "",
+            containers = ask.second,
+            title = com.winlator.star.ui.simple.T("Install to which container?"),
+            dividers = true,
+            onDismiss = {
+                containerAsk.value = null
+                log("install ${ask.first}: container not picked, cancelled")
+                mainWeb?.evaluateJavascript("window.__bl&&__bl.installGo(null)", null)
+            },
+            onSelected = { c -> containerAsk.value = null; installWith(c, ask.first) },
+        )
     }
 
     private fun installWith(c: com.winlator.star.container.Container?, id: String) {

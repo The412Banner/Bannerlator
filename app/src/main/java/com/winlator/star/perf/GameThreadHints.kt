@@ -30,6 +30,9 @@ object GameThreadHints {
     private const val REPORT_MS = 50L
     private const val SCAN_EVERY = 20
     private const val ENTER = 0.6
+    // SM8975 (Red Magic 12 Pro): its game threads stay near 25-35 % of a core on light, latency-bound
+    // loads while the phone lowers their clocks, so they join from 25 %.
+    private const val ENTER_SM8975 = 0.25
     private const val LEAVE = 0.15
     private const val MAX_THREADS = 2
     private const val TOP_PROCESSES = 3
@@ -70,6 +73,7 @@ object GameThreadHints {
     }
 
     private fun run(hm: PerformanceHintManager, pm: PowerManager?, pace: Pace) {
+        val enter = enterShare(SocNames.model())
         val scanner = Scanner()
         var session: PerformanceHintManager.Session? = null
         var boosted = emptySet<Int>()
@@ -88,8 +92,8 @@ object GameThreadHints {
                     val spare = pm != null && (pm.isPowerSaveMode || pm.currentThermalStatus >= PowerManager.THERMAL_STATUS_CRITICAL)
                     val next = when {
                         spare || pacedFor >= PACE_LEAVE_S -> emptySet()
-                        paced -> pick(boosted, busy.filterKeys { it in boosted })
-                        else -> pick(boosted, busy)
+                        paced -> pick(boosted, busy.filterKeys { it in boosted }, enter)
+                        else -> pick(boosted, busy, enter)
                     }
                     if (next != boosted) {
                         session = update(hm, session, next)
@@ -123,12 +127,14 @@ object GameThreadHints {
 
     internal fun supported(soc: String): Boolean = SocNames.normalizedModel(soc) in SOCS
 
+    internal fun enterShare(soc: String): Double = if (SocNames.normalizedModel(soc) == "SM8975") ENTER_SM8975 else ENTER
+
     internal fun holdsPace(fps: Double, refreshHz: Double): Boolean =
         fps >= 10 && refreshHz > 0 && (1..4).any { k -> abs(fps - refreshHz / k) < PACE_TOLERANCE * refreshHz / k }
 
-    internal fun pick(boosted: Set<Int>, busy: Map<Int, Double>): Set<Int> =
+    internal fun pick(boosted: Set<Int>, busy: Map<Int, Double>, enter: Double = ENTER): Set<Int> =
         busy.entries
-            .filter { (tid, share) -> share >= if (tid in boosted) LEAVE else ENTER }
+            .filter { (tid, share) -> share >= if (tid in boosted) LEAVE else enter }
             .sortedWith(compareByDescending<Map.Entry<Int, Double>> { it.key in boosted }.thenByDescending { it.value })
             .take(MAX_THREADS)
             .map { it.key }

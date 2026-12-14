@@ -18,6 +18,13 @@ class GameThreadHintsTest {
         assertFalse(GameThreadHints.supported(""))
     }
 
+    @Test fun `on the SM8975 a thread joins from 25 percent`() {
+        assertEquals(0.25, GameThreadHints.enterShare("SM8975"), 0.0)
+        assertEquals(0.6, GameThreadHints.enterShare("SM8750"), 0.0)
+        assertEquals(setOf(1), GameThreadHints.pick(emptySet(), mapOf(1 to 0.33), GameThreadHints.enterShare("SM8975")))
+        assertEquals(emptySet<Int>(), GameThreadHints.pick(emptySet(), mapOf(1 to 0.33)))
+    }
+
     @Test fun `a thread joins above 60 percent and leaves under 15`() {
         assertEquals(emptySet<Int>(), GameThreadHints.pick(emptySet(), mapOf(1 to 0.55)))
         assertEquals(setOf(1), GameThreadHints.pick(emptySet(), mapOf(1 to 0.68)))

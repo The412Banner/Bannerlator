@@ -67,6 +67,10 @@ class SteamClientActivity : ComponentActivity() {
     private var glueReady = false
     private var startJudged = false
     private var startedAt = 0L
+    /** The setup steps on Bannerlator's loading screen, until Steam's page shows. */
+    private var setupShowing = false
+    private var setupStep = 0
+    private var bubble: SteamBubble? = null
     private var methodsInBoot = 0
     private var scriptHandler: ScriptHandler? = null
     private var userAgentSuffix = "Valve Steam Client"
@@ -104,11 +108,13 @@ class SteamClientActivity : ComponentActivity() {
         }
         root.addView(status, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         setContentView(root)
+        attachLoadingScreen()
         try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).registerInputDeviceListener(padListener, null) } catch (_: Exception) {}
         device.start()
 
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT) ||
             !WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+            hideSetup()
             status.text = "Android System WebView on this device is too old for the Steam client."
             return
         }
@@ -139,15 +145,15 @@ class SteamClientActivity : ComponentActivity() {
             } else {
                 files = SteamFiles(SteamRuntime.guestRoot(this), port + 1)
                 Thread({
-                    val err = SteamRuntime.prepare(this) { t -> runOnUiThread { status.text = t } }
-                    if (err != null) { runOnUiThread { status.text = err; log(err) }; return@Thread }
+                    val err = SteamRuntime.prepare(this) { t -> runOnUiThread { status.text = t; setupStatus(t) } }
+                    if (err != null) { runOnUiThread { hideSetup(); status.text = err; log(err) }; return@Thread }
                     try {
                         steam = SteamRuntime.start(this, port) { t -> log(t) }
                     } catch (e: Exception) {
-                        runOnUiThread { status.text = "Steam could not be started: ${e.message}"; log("start failed: $e") }
+                        runOnUiThread { hideSetup(); status.text = "Steam could not be started: ${e.message}"; log("start failed: $e") }
                         return@Thread
                     }
-                    runOnUiThread { status.text = "Starting Steam…"; startedAt = System.currentTimeMillis(); link.start(); pollStatus() }
+                    runOnUiThread { status.text = "Starting Steam…"; setupStatus("Starting Steam…"); startedAt = System.currentTimeMillis(); link.start(); pollStatus() }
                 }, "blsteam-prepare").start()
             }
         }
@@ -164,9 +170,9 @@ class SteamClientActivity : ComponentActivity() {
     private fun pollStatus() {
         if (isFinishing || isDestroyed || glueReady) return
         val p = steam
-        if (p != null && !p.isAlive) { status.text = "Steam stopped (" + (SteamRuntime.lastStep(this) ?: "no details") + ")."; failedStart(); return }
+        if (p != null && !p.isAlive) { hideSetup(); status.text = "Steam stopped (" + (SteamRuntime.lastStep(this) ?: "no details") + ")."; failedStart(); return }
         if (p != null && startedAt > 0 && System.currentTimeMillis() - startedAt > START_WAIT_MS) failedStart()
-        if (!linkUp) SteamRuntime.lastStep(this)?.let { status.text = it.replaceFirstChar { c -> c.uppercase() } + "…" }
+        if (!linkUp) SteamRuntime.lastStep(this)?.let { status.text = it.replaceFirstChar { c -> c.uppercase() } + "…"; if (setupStep >= 3) setupStatus(status.text.toString()) }
         root.postDelayed({ pollStatus() }, 1000)
     }
 
@@ -178,8 +184,12 @@ class SteamClientActivity : ComponentActivity() {
     private fun onLinkState(st: String) {
         log("link $st")
         linkUp = st == "connected"
-        if (st == "connected") status.text = "Steam is starting…"
-        if (st == "lost") { status.visibility = View.VISIBLE; status.text = "Steam has closed."; status.bringToFront() }
+        if (st == "connected") { status.text = "Steam is starting…"; if (setupShowing) com.winlator.star.core.PreloaderState.enterGuest("Steam is starting…") }
+        if (st == "lost") {
+            bubble?.close(); bubble?.visibility = View.GONE
+            status.visibility = View.VISIBLE; status.text = "Closing Steam…"; status.bringToFront()
+            watchForExit(android.os.SystemClock.uptimeMillis())
+        }
     }
 
     // ---- frames from Steam ----------------------------------------------------------------
@@ -454,7 +464,9 @@ class SteamClientActivity : ComponentActivity() {
                 glueReady = true
                 if (!external && !startJudged) { startJudged = true; val g = SteamRuntime.guestRoot(this); Thread { SteamInstaller.confirmStarted(g) }.start() }
                 status.visibility = View.GONE
+                hideSetup()
                 updatePad()
+                updateBubble()
                 for (i in methodsInBoot until methods.size) methods[i].let { toGlue(CMD_JS_REGISTER_METHOD, it.first, PbWriter().u(1, it.first.toLong()).s(2, it.second).u(3, it.third.toLong()).done()) }
                 methodsInBoot = methods.size
                 held.forEach { toGlue(it.first, it.second, it.third) }
@@ -542,6 +554,7 @@ class SteamClientActivity : ComponentActivity() {
         if (gameStarted) return
         log("play $id: ${shortcut.name}")
         gameStarted = true
+        updateBubble()
         // The game's exit restarts the app; this brings the user back here once.
         androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(PREF_RETURN, true).commit()
         status.text = shortcut.name
@@ -602,6 +615,119 @@ class SteamClientActivity : ComponentActivity() {
         }
     }
 
+    // ---- Bannerlator's loading screen for the setup ----
+
+    private fun attachLoadingScreen() {
+        if (external) return
+        val v = androidx.compose.ui.platform.ComposeView(this).apply {
+            setViewCompositionStrategy(androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent { com.winlator.star.ui.theme.WinlatorTheme { com.winlator.star.ui.PreloaderOverlay() } }
+        }
+        (window.decorView as ViewGroup).addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        com.winlator.star.core.PreloaderState.showSteamSetup()
+        setupShowing = true
+    }
+
+    /** Puts a setup line on its step: the base, Steam's files from Valve, then Steam starting. */
+    private fun setupStatus(text: String) {
+        if (!setupShowing) return
+        val step = when {
+            text.startsWith("Getting the Steam base") -> 1
+            text.startsWith("Getting Steam from Valve") || text.startsWith("Updating Steam") -> 2
+            text.startsWith("Starting Steam") -> 3
+            else -> setupStep.coerceAtLeast(1)
+        }
+        setupStep = maxOf(setupStep, step)
+        com.winlator.star.core.PreloaderState.step(setupStep, text)
+    }
+
+    private fun hideSetup() {
+        if (!setupShowing) return
+        setupShowing = false
+        com.winlator.star.core.PreloaderState.hide()
+    }
+
+    /** Steam's page closed: back to the app once Steam has ended, or stop it if it does not end by itself. */
+    private fun watchForExit(since: Long) {
+        if (isFinishing || isDestroyed || external || linkUp) return
+        val p = steam
+        if (p == null || !p.isAlive) { log("Steam ended: back to the app"); finish(); return }
+        if (android.os.SystemClock.uptimeMillis() - since > EXIT_WAIT_MS) { log("Steam did not end after its page closed: stopping it"); finish(); return }
+        root.postDelayed({ watchForExit(since) }, 500)
+    }
+
+    /** Steam's own client fetches an avatar it has not cached yet; this screen takes it from Steam's avatar server. */
+    private fun avatarFromSteam(name: String): WebResourceResponse? {
+        if (name.isEmpty() || name.contains('/') || name.contains("..")) return null
+        return try {
+            val c = java.net.URL("https://avatars.fastly.steamstatic.com/$name").openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 8000; c.readTimeout = 15000
+            if (c.responseCode != 200) { log("avatar $name: HTTP ${c.responseCode}"); c.disconnect(); return null }
+            val headers = hashMapOf("Access-Control-Allow-Origin" to "*", "Cache-Control" to "max-age=86400")
+            WebResourceResponse(c.contentType?.substringBefore(';') ?: "image/jpeg", null, 200, "OK", headers, c.inputStream)
+        } catch (e: Exception) {
+            log("avatar $name: ${e.message}")
+            null
+        }
+    }
+
+    // ---- the side bubble ----
+
+    private val bubbleActions = object : SteamBubble.Actions {
+        override fun steamPicture(): android.graphics.Bitmap? = try {
+            val w = frontWeb()
+            if (w == null || w.width == 0 || w.height == 0) null
+            else android.graphics.Bitmap.createBitmap(w.width / 4, w.height / 4, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
+                val c = android.graphics.Canvas(b); c.scale(0.25f, 0.25f); w.draw(c)
+            }
+        } catch (e: Exception) { null }
+
+        override fun gameTitle(): String? = com.winlator.star.core.GameSessionForegroundService.activeLabel?.ifEmpty { "Game" }
+
+        override fun openSettings() {
+            mainWeb?.evaluateJavascript(
+                "(function(){try{if(window.SteamUIStore&&SteamUIStore.Navigate){SteamUIStore.Navigate('/settings');return}}catch(e){}" +
+                    "try{SteamClient.URL.ExecuteSteamURL('steam://open/settings')}catch(e){}})()", null)
+        }
+
+        override fun minimize() {
+            startActivity(android.content.Intent(this@SteamClientActivity, com.winlator.star.MainActivity::class.java)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        }
+
+        override fun exitSteam() {
+            log("exit Steam from the bubble")
+            mainWeb?.evaluateJavascript("try{SteamClient.User.StartShutdown(false)}catch(e){}", null)
+            root.postDelayed({ if (!isFinishing && !isDestroyed && linkUp) { log("Steam did not start closing: stopping it"); finish() } }, 15_000)
+        }
+
+        override fun showGame() {
+            startActivity(gameIntent())
+        }
+
+        override fun closeGame() {
+            startActivity(gameIntent().putExtra(com.winlator.star.XServerDisplayActivity.EXTRA_EXIT_GAME, true))
+        }
+
+        private fun gameIntent() = android.content.Intent(this@SteamClientActivity, com.winlator.star.XServerDisplayActivity::class.java)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+    }
+
+    private fun updateBubble() {
+        if (!::root.isInitialized) return
+        val want = glueReady && !gameStarted && linkUp
+        var b = bubble
+        if (b == null) {
+            if (!want) return
+            b = SteamBubble(this, bubbleActions)
+            b.translationZ = 1100f
+            root.addView(b, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            bubble = b
+        }
+        if (!want) b.close()
+        b.visibility = if (want) View.VISIBLE else View.GONE
+    }
+
     /** Stops Steam and drops its pages; safe to call more than once. */
     private fun closeSteam() {
         if (::link.isInitialized) link.close()
@@ -631,6 +757,7 @@ class SteamClientActivity : ComponentActivity() {
             recreate()
         }
         updatePad()
+        updateBubble()
     }
 
     // ---- touch buttons: shown while no controller is connected ----
@@ -695,6 +822,7 @@ class SteamClientActivity : ComponentActivity() {
         }
         val opened = if (local.isNullOrEmpty()) null else files.open(local)
         val headers = HashMap<String, String>().apply { put("Access-Control-Allow-Origin", "*"); put("Cache-Control", "no-cache") }
+        if (opened == null && host == mapHost && path.startsWith(AVATARS)) avatarFromSteam(path.removePrefix(AVATARS))?.let { return it }
         if (opened == null) {
             log("local page missing: $url -> $local")
             return WebResourceResponse("text/plain", "utf-8", 404, "Not Found", headers, "".byteInputStream())
@@ -805,6 +933,7 @@ class SteamClientActivity : ComponentActivity() {
 
     override fun onDestroy() {
         backHint?.cancel(); backHint = null
+        hideSetup()
         try { (getSystemService(INPUT_SERVICE) as android.hardware.input.InputManager).unregisterInputDeviceListener(padListener) } catch (_: Exception) {}
         device.stop()
         closeSteam()
@@ -818,6 +947,9 @@ class SteamClientActivity : ComponentActivity() {
         const val EXTRA_PORT = "port"
         const val EXTRA_EXTERNAL = "external"
         private const val START_WAIT_MS = 120_000L
+        /** After Steam's page closed: how long Steam may take to end before it is stopped. */
+        private const val EXIT_WAIT_MS = 30_000L
+        private const val AVATARS = "clientassets/avatars/"
         const val PREF_RETURN = "steam_client_return_after_game"
 
         const val CMD_BROWSER_CREATE = 3

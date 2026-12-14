@@ -38,6 +38,9 @@ public class GameSessionForegroundService extends Service {
     private static final String TAG = "GameSessionFgService";
     private static final String EXTRA_LABEL = "session_label";
 
+    /** The running game's name while the session service runs ("" when it has none), else null. */
+    public static volatile String activeLabel;
+
     /** Intent that starts the session-keepalive service. {@code label} = the game/shortcut name (nullable). */
     public static Intent createIntent(Context context, @Nullable String label) {
         Intent intent = new Intent(context, GameSessionForegroundService.class);
@@ -48,6 +51,7 @@ public class GameSessionForegroundService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String label = intent != null ? intent.getStringExtra(EXTRA_LABEL) : null;
+        activeLabel = label != null ? label : "";
         createChannel();
         Notification notification = buildNotification(label);
         // The typed startForeground overload (with the declared foregroundServiceType) exists since
@@ -127,6 +131,7 @@ public class GameSessionForegroundService extends Service {
         // stops, and wine teardown is owned by XServerDisplayActivity.exit() (in-app exit) and
         // onTaskRemoved() (recents-swipe). An extra sweep here would be unsafe — the system may
         // destroy the service while a session is legitimately running in the background.
+        activeLabel = null;
         super.onDestroy();
     }
 

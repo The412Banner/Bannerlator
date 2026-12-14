@@ -194,6 +194,8 @@ import cn.sherlock.com.sun.media.sound.SF2Soundbank;
 public class XServerDisplayActivity extends AppCompatActivity {
     public static String NOTIFICATION_CHANNEL_ID = "Winlator";
     public static int NOTIFICATION_ID = 9004;
+    /** With this extra an intent that brings the running game forward ends it instead (the Steam screen's bubble). */
+    public static final String EXTRA_EXIT_GAME = "bl_exit_game";
     private XServerView xServerView;
     // Version-A spike: auto-swaps the game onto a connected external display (TV), handheld = controller.
     private com.winlator.star.display.ExternalDisplayController externalDisplayController;
@@ -5921,6 +5923,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
         xboxLaunch = null;
         com.winlator.star.store.xbox.XboxRuntime.INSTANCE.stop();
         com.winlator.star.store.xbox.XboxRuntime.restoreSystem32(new File(imageFs.wineprefix, "drive_c/windows/system32"));
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra(EXTRA_EXIT_GAME, false)) exit();
     }
 
     private void exit() {

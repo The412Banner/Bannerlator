@@ -25,9 +25,10 @@ while :; do
   rc=$?
   echo "== STEP $(date -u +%H:%M:%S) Steam exited ($rc)"
   tries=$((tries + 1))
-  # 42 = Steam updated itself and wants to be started again. A first start that updates itself can
-  # also just end; give a quick exit two more goes before calling it a failure.
+  # 42 = Steam updated itself and wants to be started again. 0 = Steam was closed (its Exit Steam):
+  # the screen goes back to the app. Another quick exit gets two more goes before it counts as a failure.
   [ "$rc" -eq 42 ] && continue
+  [ "$rc" -eq 0 ] && break
   [ $(( $(date +%s) - began )) -lt 180 ] && [ "$tries" -lt 3 ] && continue
   break
 done

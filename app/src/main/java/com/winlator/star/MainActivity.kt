@@ -366,7 +366,10 @@ class MainActivity : AppCompatActivity() {
             Screen.SteamClient -> com.winlator.star.steamclient.SteamClientActivity::class.java
             else          -> return
         }
-        startActivity(Intent(this, cls))
+        // The Steam screen may still be open behind this one (its bubble's "back to the app"): bring it forward.
+        val intent = Intent(this, cls)
+        if (screen == Screen.SteamClient) intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        startActivity(intent)
     }
 
     override fun onRequestPermissionsResult(

@@ -45,13 +45,14 @@ object SteamLibrarySync {
             binds = LinuxSteamLibrary.prepare(ctx, manager.containers, root)
             LinuxSteamLibrary.adoptClientInstalls(ctx, root)
             registerCardLibrary(steam, binds)
+            registerStoreLibraries(steam, binds, LinuxSteamLibrary.extraLibraries(ctx))
         } catch (t: Throwable) {
             Log.w(TAG, "steam library", t); log("library: Steam games not presented (${t.message})")
         }
         val owned = try { com.winlator.star.store.SteamDatabase.getInstance(ctx.applicationContext).allAppIds } catch (t: Throwable) { emptyList<Int>() }
         try { writeTool(steam, owned) } catch (t: Throwable) { Log.w(TAG, "tool", t); log("library: tool entry not written (${t.message})") }
 
-        val installed = installedAppIds(root)
+        val installed = installedAppIds(root, LinuxSteamLibrary.extraLibraries(ctx).map { it[0] })
         val games = HashMap<String, String>()
         val nonSteam = ArrayList<Pair<Int, Shortcut>>()
         try {
@@ -104,9 +105,11 @@ object SteamLibrarySync {
     private fun accountDirs(steam: File): List<File> =
         File(steam, "userdata").listFiles { f -> f.isDirectory && f.name.all { it.isDigit() } && f.name != "0" }.orEmpty().toList()
 
-    private fun installedAppIds(root: File): Set<Int> {
+    private fun installedAppIds(root: File, extra: List<String>): Set<Int> {
         val ids = HashSet<Int>()
-        for (lib in listOf(File(root, "$STEAM/steamapps"), File(root, LinuxSteamLibrary.GUEST_ROOT_SD.trimStart('/') + "/steamapps"))) {
+        val libs = listOf(File(root, "$STEAM/steamapps"), File(root, LinuxSteamLibrary.GUEST_ROOT_SD.trimStart('/') + "/steamapps")) +
+            extra.map { File(root, it.trimStart('/') + "/steamapps") }
+        for (lib in libs) {
             for (acf in lib.listFiles { f -> f.isFile && f.name.startsWith("appmanifest_") && f.name.endsWith(".acf") }.orEmpty()) {
                 val info = com.winlator.star.store.SteamAppManifest.readInfo(acf) ?: continue
                 if (info.isInstalled) ids.add(info.appId)
@@ -208,6 +211,29 @@ object SteamLibrarySync {
         val tmp = File(cfg.path + ".bl-tmp")
         tmp.writeText(out)
         if (!tmp.renameTo(cfg)) tmp.delete()
+    }
+
+    /**
+     * The store's own library locations as more library folders, named as the store names them, so the
+     * client lists their games and offers them when it installs one. [extra] = {guest, games folder, label}.
+     */
+    private fun registerStoreLibraries(steam: File, binds: List<String>, extra: List<Array<String>>) {
+        for (lib in extra) {
+            val guest = lib[0]
+            if (binds.none { it.endsWith(":$guest/steamapps/common") }) continue
+            val label = lib.getOrNull(2).orEmpty().replace("\"", "'")
+            for (f in listOf(File(steam, "steamapps/libraryfolders.vdf"), File(steam, "config/libraryfolders.vdf"))) {
+                val text = if (f.isFile) f.readText() else
+                    "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"${LinuxSteamLibrary.GUEST_STEAM_ROOT}\"\n\t\t\"label\"\t\t\"\"\n\t}\n}\n"
+                if (text.contains("\"$guest\"")) continue
+                val end = text.lastIndexOf('}')
+                if (end < 0) continue
+                var n = 1
+                while (text.contains("\n\t\"$n\"")) n++
+                f.parentFile?.mkdirs()
+                f.writeText(text.substring(0, end) + "\t\"$n\"\n\t{\n\t\t\"path\"\t\t\"$guest\"\n\t\t\"label\"\t\t\"$label\"\n\t}\n" + text.substring(end))
+            }
+        }
     }
 
     /** The card library is a second library folder; the client only reads the ones its list names. */

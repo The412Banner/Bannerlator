@@ -144,9 +144,46 @@ public final class LinuxSteamLibrary {
                 binds.add(downloading.getPath() + ":" + GUEST_ROOT_SD + "/steamapps/downloading");
             }
         }
+        // The store's own library folders (Steam store > Library locations): one library each, so the
+        // games the store put there show as installed and the client offers them as install locations.
+        List<String[]> extra = extraLibraries(context);
+        for (String[] lib : extra) {
+            File base = new File(lib[1]);
+            total += presentRoot(base, lib[0], rootfs, recorded, names, sizes, depots, depotToApp, prefixManifests, binds);
+            // As for the card: Steam's downloading/ next to common/, on the same volume, so the finished
+            // game is renamed into place.
+            File downloading = new File(base.getParentFile(), "downloading");
+            File mountPoint = new File(rootfs, lib[0].substring(1) + "/steamapps/downloading");
+            if ((downloading.isDirectory() || downloading.mkdirs()) && (mountPoint.isDirectory() || mountPoint.mkdirs())) {
+                binds.add(downloading.getPath() + ":" + lib[0] + "/steamapps/downloading");
+            }
+        }
         Log.i(TAG, "presented " + total + " installed game(s) to the Steam client in "
-                + (cardRoot != null ? "two libraries" : "one library"));
+                + (1 + (cardRoot != null ? 1 : 0) + extra.size()) + " libraries");
         return binds;
+    }
+
+    /** Where the store's own library folders appear to the client: one folder under /mnt each. */
+    public static final String GUEST_LIBRARY_PREFIX = "/mnt/bannerlator-";
+
+    /**
+     * The store's library locations the client should see, as {guest library, real games folder} -
+     * the folder games land in ({@code <library>/steamapps/common}). The internal default and the
+     * detected card are presented by [prepare] itself.
+     */
+    public static List<String[]> extraLibraries(android.content.Context context) {
+        List<String[]> out = new ArrayList<>();
+        try {
+            for (com.winlator.star.store.SteamLibraryLocations.Location loc
+                    : com.winlator.star.store.SteamLibraryLocations.INSTANCE.locations(context)) {
+                if (loc.getKind() != com.winlator.star.store.SteamLibraryLocations.Kind.LIBRARY || !loc.getAvailable()) continue;
+                String id = loc.getId().replaceAll("[^A-Za-z0-9_-]", "_");
+                out.add(new String[] {GUEST_LIBRARY_PREFIX + id, loc.getBase().getPath(), loc.getLabel()});
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "library locations unavailable", t);
+        }
+        return out;
     }
 
     /**
@@ -359,9 +396,10 @@ public final class LinuxSteamLibrary {
         }
         File internalRoot = new File(context.getFilesDir(), "imagefs/steam_games");
         File cardRoot = cardRoot(context);
-        String[][] libraries = cardRoot != null
-                ? new String[][] {{GUEST_STEAM_ROOT, internalRoot.getPath()}, {GUEST_ROOT_SD, cardRoot.getPath()}}
-                : new String[][] {{GUEST_STEAM_ROOT, internalRoot.getPath()}};
+        List<String[]> libraries = new ArrayList<>();
+        libraries.add(new String[] {GUEST_STEAM_ROOT, internalRoot.getPath()});
+        if (cardRoot != null) libraries.add(new String[] {GUEST_ROOT_SD, cardRoot.getPath()});
+        libraries.addAll(extraLibraries(context));
         for (String[] lib : libraries) {
             File steamapps = new File(rootfs, lib[0].substring(1) + "/steamapps");
             File[] manifests = steamapps.listFiles((d, name) -> MANIFEST.matcher(name).matches());

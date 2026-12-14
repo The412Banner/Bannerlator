@@ -374,6 +374,17 @@ class SteamClientActivity : ComponentActivity() {
         }
         if (st.has("visible")) v.visibility = if (st.optBoolean("visible")) View.VISIBLE else View.INVISIBLE
         if (st.optBoolean("front")) { st.remove("front"); v.bringToFront() }
+        if (v.visibility == View.VISIBLE) focusFront()
+    }
+
+    /**
+     * Steam draws the focused look of many buttons (Play, Install, the gear) with CSS :focus, which only
+     * applies while the page's view has Android focus; a controller alone never gives it one.
+     */
+    private fun focusFront() {
+        val w = frontWeb() ?: return
+        if (!w.isFocusable) { w.isFocusable = true; w.isFocusableInTouchMode = true }
+        if (!w.hasFocus()) w.requestFocus()
     }
 
     // ---- embedded web views (Steam's store and community pages) ------------------------------
@@ -868,6 +879,7 @@ class SteamClientActivity : ComponentActivity() {
 
     private fun sendPad(button: Int, down: Boolean) {
         if (!glueReady) return
+        if (down) focusFront()
         mainWeb?.evaluateJavascript("window.__bl&&__bl.pad(0,$button,${if (down) "true" else "false"})", null)
     }
 

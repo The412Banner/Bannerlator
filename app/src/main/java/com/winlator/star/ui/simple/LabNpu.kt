@@ -103,7 +103,7 @@ import java.util.concurrent.ConcurrentHashMap
 // files, Prepare NPU), the game running now and how many games upscale. Games: a card per game, filtered by state, with an
 // on / off switch (only a game whose folder ships DLSS, XeSS or FSR files can be switched on). A game's page: its upscaler
 // settings (the shared NeuralScaleBlock, saved for that game) and its state, Game settings (its NPU tab) and Reset.
-// LB / RB switch the tabs, on a game's page the previous / next game; B goes back; X switches a game card on or off.
+// L2 / R2 switch the tabs, on a game's page the previous / next game (LB / RB stay the app's section keys); B goes back; X switches a game card on or off.
 
 internal object LabNpuRoutes {
     const val PAGE = "lab_npu"
@@ -478,7 +478,7 @@ internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = v
         add("A" to if (game != null) L("Change") else L("Open"))
         if (game != null) add("◀▶" to L("Change"))
         if (game == null && tab == TAB_GAMES && inputMode.inputMode == InputMode.Keyboard) add("X" to L("On / off"))
-        add("LB RB" to stepLabel)
+        add("L2 R2" to stepLabel)
     }
     DisposableEffect(deckActions, legend) {
         deckActions.ownLegend.value = legend
@@ -490,11 +490,11 @@ internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = v
 
     BoxWithConstraints(
         Modifier.fillMaxSize().onPreviewKeyEvent { ev ->
-            // LB / RB: this page's tabs, or the previous / next game on a game's page (both the press and its release).
+            // L2 / R2: this page's tabs, or the previous / next game on a game's page (both the press and its release).
             val k = ev.nativeKeyEvent
             val d = when (k.keyCode) {
-                KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_LEFT_BRACKET -> -1
-                KeyEvent.KEYCODE_BUTTON_R1, KeyEvent.KEYCODE_RIGHT_BRACKET -> 1
+                KeyEvent.KEYCODE_BUTTON_L2, KeyEvent.KEYCODE_PAGE_UP -> -1
+                KeyEvent.KEYCODE_BUTTON_R2, KeyEvent.KEYCODE_PAGE_DOWN -> 1
                 else -> 0
             }
             if (d == 0) return@onPreviewKeyEvent false
@@ -525,12 +525,12 @@ internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = v
                 )
                 return@Column
             }
-            // The tabs: LB Overview · Games RB.
+            // The tabs: L2 Overview · Games R2.
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!portrait) SimpleGlyph("LB")
+                if (!portrait) SimpleGlyph("L2")
                 NpuChip(L("Overview"), tab == TAB_OVERVIEW, tabFocus[TAB_OVERVIEW]) { pickTab(TAB_OVERVIEW) }
                 NpuChip(counted(L("Games"), games.size), tab == TAB_GAMES, tabFocus[TAB_GAMES]) { pickTab(TAB_GAMES) }
-                if (!portrait) SimpleGlyph("RB")
+                if (!portrait) SimpleGlyph("R2")
             }
             val active = states.values.count { it == GState.ACTIVE || it == GState.RUNNING }
             val off = states.values.count { it == GState.OFF }
@@ -754,7 +754,7 @@ private fun NpuGamePage(
     val lastOutput by produceState<String?>(null, path, live == null) {
         value = withContext(Dispatchers.IO) { runCatching { NeuralScaleLive.lastOutput(app, path) }.getOrNull() }
     }
-    // Back with the game's name; in portrait (touch) also the previous / next game, as LB / RB.
+    // Back with the game's name; in portrait (touch) also the previous / next game, as L2 / R2.
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -826,7 +826,7 @@ private fun NpuGamePage(
     )
 }
 
-/** A previous / next arrow for touch (the controller has LB / RB): not a D-pad stop. */
+/** A previous / next arrow for touch (the controller has L2 / R2): not a D-pad stop. */
 @Composable
 private fun StepButton(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
     Box(

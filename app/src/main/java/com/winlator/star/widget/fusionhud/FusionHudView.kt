@@ -506,6 +506,7 @@ class FusionHudView(
             FusionSize.PILL -> buildPill(s)
             FusionSize.MINIMAL -> buildMinimal(s)
             FusionSize.MEGA -> buildMega(s)
+            FusionSize.BAR -> buildBar(s)
         }
     }
 
@@ -1316,6 +1317,84 @@ class FusionHudView(
             placeClock(d, re - clockW(px), lineBase, px)
         }
         d.stripes += StripeAt(false, STRIPE_LEFT); d.stripes += StripeAt(false, STRIPE_BEFORE_ACCENT)
+        publishNeon(d, w, h, chamfer)
+    }
+
+    // ---- Bar --------------------------------------------------------------------------------------
+    // One thin strip with every reading in a line, sections split by dividers (user 2026-12-15:
+    // "short size, metrics selectable as usual to be full as well"). Shares the switches of the other
+    // sizes. Order: API · display server | FPS · ms | graph | GPU | CPU | RAM | BAT | HDR | upscaler | clock.
+    private fun buildBar(s: HudMetrics.Snapshot) {
+        val px = sp(11.5f); val unitPx = px * 0.7f; val bigPx = sp(19f)
+        val h = sp(34f); val chamfer = h * 0.36f
+        val pad = sp(14f) + chamfer * 0.5f; val sgap = sp(9f); val graphW = sp(56f)
+        // a section is text, the graph (null spans) or the clock (empty spans)
+        val secs = ArrayList<List<Span>?>()
+        val clockSec: List<Span> = ArrayList()   // a marker of its own (compared by identity)
+        if (showEngine && engineLabel.isNotBlank()) secs += ArrayList<Span>().apply {
+            add(Span(engineLabel, colFps, px))
+            if (displayServer.isNotBlank()) { add(Span(" · ", colDim, px)); add(Span(displayServer, colDisp, px)) }
+        }
+        if (showFPS) {
+            val generating = differs(fpsNow)
+            secs += listOf(Span(fpsText(fpsNow), colValue, if (generating) bigPx * 0.7f else bigPx), Span(" fps", colDim, sp(9.5f)),
+                Span("   ", colDim, px)) + msSpans(px)
+            if (showGraph) secs += null
+        }
+        if (showGPU || (showGpuTempPill && s.gpuTempC != null)) secs += ArrayList<Span>().apply {
+            add(Span("GPU ", colGpu, px))
+            if (showGPU) add(Span("${s.gpuPercent ?: "—"}%", colGpu, px))
+            if (showGpuTempPill) pillTemp(s.gpuTempC, HudMetrics.TempSensor.GPU, px, unitPx).let {
+                if (it.isNotEmpty()) { if (showGPU) add(Span(" · ", colDim, px)); addAll(it) }
+            }
+        }
+        if (showCPU || (showCpuTemp && s.cpuTempC != null)) secs += ArrayList<Span>().apply {
+            add(Span("CPU ", colCpu, px))
+            if (showCPU) add(Span("${s.cpuPercent ?: "—"}%", colCpu, px))
+            if (showCpuTemp) pillTemp(s.cpuTempC, HudMetrics.TempSensor.CPU, px, unitPx).let {
+                if (it.isNotEmpty()) { if (showCPU) add(Span(" · ", colDim, px)); addAll(it) }
+            }
+        }
+        if (showRAM) secs += listOf(Span("RAM ", colRam, px)) + usedTotal(s.ramUsedText(), s.ramTotalText(), px, unitPx)
+        run {
+            val l = ArrayList<Span>()
+            if (showBattery) s.battery.percent?.let { l += Span("$it%", colBat, px) }
+            if (showBatteryTempPill) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, px, unitPx).let {
+                if (it.isNotEmpty()) { if (l.isNotEmpty()) l += Span(" · ", colDim, px); l += it }
+            }
+            if (showPower && s.battery.watts > 0f) { if (l.isNotEmpty()) l += Span(" · ", colDim, px); l += Span("${fmt1(s.battery.watts)}W", colValue, px) }
+            if (l.isNotEmpty()) secs += listOf(Span("BAT ", colBat, px)) + l
+        }
+        if (hdrState != FusionHdr.NONE) secs += hdrLine(px)
+        upscalerPillLines(px).firstOrNull()?.let { secs += it }
+        if (showClockTime) secs += clockSec
+        if (secs.isEmpty()) { contentW = 0f; contentH = 0f; return }
+
+        val d = NeonDraft()
+        var x = pad
+        for ((i, sec) in secs.withIndex()) {
+            when {
+                sec == null -> {
+                    d.graph = RectF(x, h * 0.2f, x + graphW, h * 0.8f)
+                    x += graphW
+                }
+                sec === clockSec -> {
+                    placeClock(d, x, h / 2f + capH(px) / 2f, px)
+                    x += clockW(px)
+                }
+                else -> {
+                    val big = sec.maxOfOrNull { it.sizePx } ?: px
+                    x = placeRun(x, h / 2f + capH(big) / 2f, sec)
+                }
+            }
+            if (i < secs.size - 1) {
+                x += sgap
+                d.dividers += NSeg(x, h * 0.22f, x, h * 0.78f)
+                x += sgap
+            }
+        }
+        d.stripes += StripeAt(true, STRIPE_LEFT); d.stripes += StripeAt(false, STRIPE_RIGHT)
+        val (_, w) = fitNeon(d, x + pad, h, chamfer)
         publishNeon(d, w, h, chamfer)
     }
 

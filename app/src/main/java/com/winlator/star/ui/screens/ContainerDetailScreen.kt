@@ -6340,7 +6340,7 @@ internal fun FpsCounterConfigDialog(
     val fusion = hudStyle == "fusion"
     val rich = gameHub || gameNative || fusion   // opacity + FPS graph + GPU model + color/outline
     // Fusion size mode (Full/Tiles/Pill/Minimal/Mega); also live-cycled by tapping the Fusion HUD in-game.
-    val fusionSizes = listOf("full", "tiles", "pill", "minimal", "mega")
+    val fusionSizes = listOf("full", "tiles", "pill", "minimal", "mega", "bar")
     var fusionSize by remember { mutableStateOf(cfg.getOrDefault("hudSize", "pill")) }
     // The chips this Fusion size actually renders (single source of truth in FusionSize) — used below to
     // show only the relevant metric chips for the selected view/size.
@@ -6491,7 +6491,7 @@ internal fun FpsCounterConfigDialog(
                     Spacer(Modifier.height(8.dp))
                     HudThreeStop(
                         "Size",
-                        listOf("Full", "Tiles", "Pill", "Minimal", "Mega"),
+                        listOf("Full", "Tiles", "Pill", "Minimal", "Mega", "Bar"),
                         fusionSizes.indexOf(fusionSize).coerceAtLeast(0)
                     ) { fusionSize = fusionSizes[it] }
                 }

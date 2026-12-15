@@ -10,9 +10,10 @@ enum class FusionSize(val token: String, val label: String) {
     TILES("tiles", "Tiles"),
     PILL("pill", "Pill"),
     MINIMAL("minimal", "Minimal"),
-    MEGA("mega", "Mega");
+    MEGA("mega", "Mega"),
+    BAR("bar", "Bar");
 
-    /** Next size in the tap-cycle: Full → Tiles → Pill → Minimal → Mega → Full. */
+    /** Next size in the tap-cycle: Full → Tiles → Pill → Minimal → Mega → Bar → Full. */
     fun next(): FusionSize {
         val all = values()
         return all[(ordinal + 1) % all.size]
@@ -29,6 +30,7 @@ enum class FusionSize(val token: String, val label: String) {
         PILL -> PILL_CHIPS
         FULL, TILES -> STANDARD_CHIPS
         MEGA -> MEGA_CHIPS
+        BAR -> BAR_CHIPS
     }
 
     companion object {
@@ -51,6 +53,10 @@ enum class FusionSize(val token: String, val label: String) {
             "Per-core", "Swap", "Network", "Proton", "Wrapper", "DX ver", "Session",
         )
         val MEGA_CHIPS = STANDARD_CHIPS + MEGA_ONLY
+        // Bar: one line; the same switches as the other sizes decide which sections it shows.
+        val BAR_CHIPS = setOf(
+            "FPS", "FPS graph", "GPU", "GPU temp", "CPU", "Temp", "RAM", "Power", "Battery", "Engine", "FPS .1", "Clock",
+        )
     }
 }
 

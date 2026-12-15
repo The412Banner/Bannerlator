@@ -3553,7 +3553,7 @@ internal fun HudContent(state: XServerDrawerState, embedded: Boolean = false) {
     val fusion = hudStyle == "fusion"
     val rich = gameHub || gameNative || fusion   // opacity + FPS graph + GPU model + color/outline
     // Fusion size mode (also live-cycled by tapping the Fusion HUD in-game).
-    val fusionSizes = listOf("full", "tiles", "pill", "minimal", "mega")
+    val fusionSizes = listOf("full", "tiles", "pill", "minimal", "mega", "bar")
     var fusionSize by remember(cfg) { mutableStateOf(cfg.getOrDefault("hudSize", "pill")) }
     // Chips the selected Fusion size actually renders (single source of truth in FusionSize).
     val fusionChips = com.winlator.star.widget.fusionhud.FusionSize.from(fusionSize).supportedChips()
@@ -3804,7 +3804,7 @@ internal fun HudContent(state: XServerDrawerState, embedded: Boolean = false) {
                 modifier = Modifier.padding(start = 4.dp, top = 2.dp, bottom = 4.dp)
             )
             if (fusion) {
-                HudChipRow("Size", listOf("Full", "Tiles", "Pill", "Minimal", "Mega"), fusionSizes.indexOf(fusionSize).coerceAtLeast(0)) { fusionSize = fusionSizes[it]; apply() }
+                HudChipRow("Size", listOf("Full", "Tiles", "Pill", "Minimal", "Mega", "Bar"), fusionSizes.indexOf(fusionSize).coerceAtLeast(0)) { fusionSize = fusionSizes[it]; apply() }
             }
         }
 

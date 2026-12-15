@@ -414,7 +414,7 @@ internal fun LabHudPanel(state: XServerDrawerState) {
     val gameNative = hudStyle == "gamenative"
     val fusion = hudStyle == "fusion"
     val rich = gameHub || gameNative || fusion
-    val fusionSizes = listOf("full", "tiles", "pill", "minimal", "mega")
+    val fusionSizes = listOf("full", "tiles", "pill", "minimal", "mega", "bar")
     var fusionSize by remember(cfg) { mutableStateOf(cfg.getOrDefault("hudSize", "pill")) }
     val fusionChips = FusionSize.from(fusionSize).supportedChips()
     val gpuModelDefault = if (cfg.getOrDefault("hudStyle", "fusion") == "fusion") "1" else "0"
@@ -551,7 +551,7 @@ internal fun LabHudPanel(state: XServerDrawerState) {
             IgDivider()
             LabPerfHudChoiceRow(
                 L("Size"),
-                listOf(L("Full"), L("Tiles"), L("Pill"), L("Minimal"), L("Mega")),
+                listOf(L("Full"), L("Tiles"), L("Pill"), L("Minimal"), L("Mega"), L("Bar")),
                 fusionSizes.indexOf(fusionSize).coerceAtLeast(0),
                 scopes,
             ) { fusionSize = fusionSizes[it]; applyHud() }

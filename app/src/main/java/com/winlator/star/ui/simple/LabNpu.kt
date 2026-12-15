@@ -32,7 +32,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -929,7 +928,8 @@ private class LabNsRows : NsRowKit {
             onStep = { d -> onChange((value + d * 5).coerceIn(0, 100)); finished() },
             below = true,
         ) {
-            Slider(
+            // Material's slider (this class's own Slider is the block's row).
+            androidx.compose.material3.Slider(
                 value = value.toFloat(),
                 onValueChange = { onChange(it.toInt().coerceIn(0, 100)) },
                 onValueChangeFinished = { finished() },

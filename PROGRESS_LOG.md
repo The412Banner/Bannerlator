@@ -6,7 +6,8 @@
 - Built: e974c633 — core.DirectController (container `directController` default on, game extra; old per-API game values carried over, "0" wins); BannerinXInput/DInput.effective follow it (per-API env vars still win); in-game switching always on; DInput vibration always on (BANNERIN_DINPUT_FF wins). Auto visibility: registry leaves pads visible + BANNERIN_DINPUT_AUTOHIDE=1; BANNERIN-DInput leaves BANNERIN pads out of EnumDevices (also FF path) / EnumDevicesBySemantics once an xinput*.dll is loaded in the game process; BANNERIN_DINPUT_VISIBLE=1/0 forces. Classic DInput pad identity + RealSteam passthrough still force visible. UI: one row in container (Classic + Lab registry), game (Classic + Lab), in-game Pad (Classic + Lab). Community configs export directController. Lab text 3 strings x 32 languages.
 - Kept: "Use Direct XInput over the game's own XInput DLL" stays a per-game option (user did not answer that choice).
 - CI: BANNERIN-DInput 49532764831 + bannerin check 49532764773 (push), app build-artifacts 49532810881 (headSha e974c633 verified).
-- Device test: none yet. Plan: Odin, one XInput game + one DInput-only game (Halo / Streets of Rage), check pad seen once, live Direct/Wine flip, rumble, logcat.
+- CI: all green (DInput Wine tests: 5 new auto-visibility checks pass on x86_64, i386 and arm64ec; app x4). APK sha256 3fe74517, INSTALLED Odin 07:01 EST (user "install when done"; installed == staged, no crash lines).
+- Device test: none yet. Plan: Odin, DInput-only (Streets of Rage Remake, DInput Rumble Test, copied from the FIT) + both-API (DiRT Showdown): pad seen once, live Direct/Wine flip, rumble, logcat.
 - Resume: worktree /root/src/Bannerlator-wt/direct-controller; wait for the 3 runs, read the Wine test lines "auto visibility", stage APK, ask install.
 
 ## 2026-12-15 — Steam screen MERGED into main (51f475fc) + SteamLite v14 published (Odin 3 Portal round)

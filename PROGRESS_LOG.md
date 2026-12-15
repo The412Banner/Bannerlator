@@ -4,6 +4,7 @@
 - Tested build: 527953d6 (CI 49591318547 green x4), pubg sha e629e082 staged == installed on the Odin 3 AND the Odin 2 (~11:48 EST).
 - Odin 2 retest 11:49-11:55 EST: NPU page hints L2/R2, R2 -> Games tab; NPU game page -> Game settings -> B = back to the Hades NPU page (one step); Library game page -> All settings -> B = game page, B again = Home (one step each); Game details -> B and system Back both = game page (that page's own design); Controls -> B = Home (shell B still works); container value left-aligned. 0 crash lines on both devices.
 - Merge: refs/backup/20261215/main-before-npu = 557f23f0; main fast-forwarded to this branch (no main commits since the branch point). Then build-artifacts on main only.
+- Main build-artifacts 49595786223 (headSha 9531d239, workflow_dispatch) GREEN x4 (pubg, standard, ludashi, antutu). Not released.
 - Contains: feat/npu-chips (v73/v75 detect + one NPU pack per chip from winlator-contents neuralscale-npu-v3 + pill reorder) + feat/npu-page (Lab NPU page + Home tile + game settings NPU tab + L2/R2 + app-wide B double-back fix + layout fixes). Not released.
 - Not tested: NPU upscaling inside a game on the Odin 2 (its only game Hades II has no upscaler), v75 devices, landscape on the Odin 3 (sensor orientation), Classic NPU tab.
 - Leftover branches feat/npu-chips, feat/npu-page, testbuild/npu-combined + worktrees: delete = user word.

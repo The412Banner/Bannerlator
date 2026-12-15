@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — HUD API label: newest game screen wins (fix/hud-api-real-renderer 237b9498, CI 49655946846 running, NOT device-tested)
+- **Why:** user screenshots: Resident Evil Requiem (D3D12) shown as "D3D11 · DXVK" (Aizen, S25U); an old build showed a D3D11 game as "D3D12 · VKD3D". User wants the label correct and live.
+- **Found:** (1) the first branch commit 14029403 counted a DXVK log as "drew" on any "swapchain" text, but every DXVK log lists the VK_KHR_swapchain feature at start, so it passed side devices too (seen on Odin: Plague Tale Requiem's side D3D11 log has no Presenter line). (2) main's resolver returned the first winner for as long as that log did not change, so a log written later (the game's D3D12 screen) was never looked at.
+- **Built (237b9498):** each 2 s poll reads only the new bytes of each log; a screen = DXVK "Presenter: Actual swap chain properties", vkd3d "Creating swapchain" / "Reallocating swapchain" / "swapchain images"; the newest screen labels the game (helpers EA Desktop/overlays/Steam only when nothing else drew); frozen shortcut removed; D3D8 via same-program _d3d8.log; no screen line anywhere -> old rules.
+- **Checked off-device (code extracted, run with java on the Odin's real logs):** 10 games same label as main on finished logs; replay side-D3D11-then-D3D12 and D3D11-then-D3D12: old stays D3D11, new D3D12; D3D12-then-D3D11: new follows. NOT a device test.
+- **Open:** CI result, stage APK, install = user word, device check (HZD + DiRT + Plague Tale), Aizen logs for RE Requiem; D3D10 in modern DXVK logs as d3d11 (shows D3D11); next = Wine helper plan (user: talk through after this fix). Merge: main frozen for 3.4.0; 3.4.0/3.4.1 = user word.
+- **Resume:** worktree /root/src/Bannerlator-wt/settings-fold; harness /tmp/hudfix (H.java new, M.java main).
+
 ## 2026-12-15 — Neon Fusion HUD (all sizes + Bar) MERGED to main (fast-forward; user "merge to main")
 - Backup: refs/backup/20261215/main-before-hud-neon = 0247d0ed. main fast-forwarded 0247d0ed -> 3eb7420e (no main commits since the branch point); app code on main == tested f9d9eaa4 (only PROGRESS_LOG lines differ).
 - In it: neon look for Full/Tiles/Pill/Minimal/Mega, new Bar size (shared switches), frame = app accent two-tone, bold sans, corner fit for every size, "— ms" with no frames, graph 0-50 ms with glow, Resolution switch for Full/Tiles. Defaults unchanged (Fusion + Pill).

@@ -153,25 +153,18 @@ class FusionHudView(
     private val colValue = 0xFFF2F5F9.toInt()
     private val colDim = 0xFF9AA4B2.toInt()
     private val colOff = 0xFF5C6370.toInt()   // a core the game is not using
-    private val colLo = 0xFFE4E8EE.toInt()
     private val colDisp = 0xFF4DD0E1.toInt()   // display server (X11 / Wayland)
     private val colHdr = 0xFFFFD54F.toInt()    // HDR on screen
     private val colUps = 0xFF64FFDA.toInt()    // NeuralScale upscaler
 
     // ---- Paints -----------------------------------------------------------
-    // The Pill uses a bold sans face (its neon look, user mockup 2026-12-15); every other size keeps
-    // the bold monospace it always had.
-    private val monoFace: Typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-    private val pillFace: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-    private fun faceFor(sz: FusionSize): Typeface = if (sz == FusionSize.PILL) pillFace else monoFace
-    private val measurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = monoFace }
-    private val drawPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = monoFace }
+    // Bold sans for every size (the neon look, user mockups 2026-12-15).
+    private val hudFace: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    private val measurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = hudFace }
+    private val drawPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = hudFace }
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
     }
-    private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
-    private val tilePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val graphPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND
         color = colGraph
@@ -187,25 +180,6 @@ class FusionHudView(
      */
     private class HudRow(val label: Span, val vals: List<Span>, val inline: Boolean = false)
     private val glyphs = ArrayList<Glyph>()
-    private val tileRects = ArrayList<RectF>()
-    /**
-     * The Pill's neon panel (user mockup 2026-12-15): a cut-corner frame with a glow, slanted stripes on
-     * the top and bottom edges, a divider between the FPS side and the stats, and a line under the GPU
-     * name. Everything here is in PANEL coordinates; the panel sits [inset] in from the view's edges so
-     * the glow has room. The frame is drawn once into [neonFrame] (software canvas, so the blur works on
-     * Android 8/9 too) and only redrawn when this geometry or the look settings change.
-     */
-    private data class NeonPill(
-        val inset: Float, val w: Float, val h: Float, val chamfer: Float,
-        val dividerX: Float, val dividerTop: Float, val dividerBottom: Float,
-        val underX0: Float, val underX1: Float, val underY: Float,   // underX1 <= underX0: no underline
-        val topStripesEnd: Float, val bottomStripesStart: Float, val stripesLimit: Float,
-    )
-    private data class NeonStyle(val bgAlpha: Int, val strokeW: Float, val colA: Int, val colB: Int)
-    private var neonPill: NeonPill? = null
-    private var neonClock: FloatArray? = null          // clock icon: cx, cy, r (panel coordinates)
-    private var neonFrame: Bitmap? = null
-    private var neonFrameKey: Pair<NeonPill, NeonStyle>? = null
     private var graphRect: RectF? = null
     private var contentW = 0f
     private var contentH = 0f
@@ -422,7 +396,6 @@ class FusionHudView(
         else listOf(Span(txt.substring(0, i), col, numPx), Span(txt.substring(i), colDim, unitPx))
     }
 
-    private fun gap(unitPx: Float) = Span("  ", colDim, unitPx)
 
     // ---- Wayland HDR state (one line of its own; nothing at all for FusionHdr.NONE) ----
     /** The state as a full line: "HDR", "HDR (no headroom)", "HDR off", "HDR ready", "HDR tone-mapped",
@@ -447,7 +420,6 @@ class FusionHudView(
         FusionHdr.NOT_ON_THIS_SCREEN -> listOf(Span("not on this screen", colBat, px))
         else -> emptyList()
     }
-    private fun hdrText(): String = hdrLine(1f).joinToString("") { it.text }
 
     // ---- NeuralScale upscaler (one line of its own; nothing when the session runs without it) ----
     /** "FSR 4.1 Lite (NPU)  960×540→1920×1080  1.2ms GPU  0.8ms NPU" (compact: "540p→1080p"), "… GPU fallback", "… idle". */
@@ -524,8 +496,8 @@ class FusionHudView(
 
     // ---- Layout builders --------------------------------------------------
     private fun rebuild() {
-        glyphs.clear(); tileRects.clear(); graphRect = null; neonPill = null; neonClock = null
-        measurePaint.typeface = faceFor(size)
+        glyphs.clear(); graphRect = null; neonPanel = null; neonClocks = emptyList(); neonBars = emptyList()
+        neonStyleNow = neonStyle()
         val s = snap
         if (s == null) { contentW = 0f; contentH = 0f; return }
         when (size) {
@@ -579,187 +551,485 @@ class FusionHudView(
         return if (hz >= 1f) "$base @ ${hz.roundToInt()}Hz" else base
     }
 
-    /** A subtle, low-emphasis time-of-day tucked into the bottom-right of any size. Grows contentH slightly. */
-    private fun addSubtleClock(pad: Float, centerX: Float? = null) {
-        if (!showClockTime) return
-        val px = sp(9.5f)
-        val t = clockTimeString()
-        val w = measure(t, px)
-        val footerTop = contentH - pad            // reuse the bottom padding band as the footer line
-        val baseline = footerTop - ascent(px)
-        // Default: right-aligned footer. When [centerX] is given (the pill) the clock centres on it —
-        // placed under the FPS / slightly left of the pill's centre — clamped inside the panel.
-        val x = if (centerX != null) (centerX - w / 2f).coerceIn(pad, (contentW - pad - w).coerceAtLeast(pad))
-                else (contentW - pad - w).coerceAtLeast(pad)
-        glyphs.add(Glyph(x, baseline, t, blend(colDim), px))
-        contentH = footerTop + lineH(px) + pad * 0.5f
-        contentW = max(contentW, pad + w + pad)
+    // ==== Neon look (user mockups 2026-12-15): every size is a cut-corner neon panel ==============
+    // The frame (background, glow, stripes, dividers, lines under headers, tile boxes) is drawn once
+    // into [neonFrame] on a software canvas, so the blur also works on Android 8/9, and is redrawn only
+    // when its geometry or the look settings change. Text, clock icons, core bars and the graph are
+    // drawn live on top. Everything is in PANEL coordinates; the panel sits [NeonPanel.inset] in from the
+    // view's edges so the glow has room.
+    private data class NSeg(val x0: Float, val y0: Float, val x1: Float, val y1: Float)
+    private data class NTile(val l: Float, val t: Float, val r: Float, val b: Float, val color: Int)
+    private data class NStripe(val x: Float, val top: Boolean)
+    private data class NBar(val l: Float, val t: Float, val r: Float, val b: Float, val frac: Float, val color: Int)
+    private data class NeonPanel(
+        val inset: Float, val w: Float, val h: Float, val chamfer: Float,
+        val dividers: List<NSeg>, val underlines: List<NSeg>, val stripes: List<NStripe>,
+        val accents: List<NSeg>, val tiles: List<NTile>,
+    )
+    private data class NeonStyle(val bgAlpha: Int, val strokeW: Float, val colA: Int, val colB: Int)
+    /** A stripe set to place: [anchor] = STRIPE_AT (v = content x, moves with the content),
+     *  STRIPE_LEFT / STRIPE_RIGHT (next to a cut corner), STRIPE_MID (v = fraction of the width),
+     *  STRIPE_BEFORE_ACCENT (bottom edge, left of the thick bottom-right accent). */
+    private data class StripeAt(val top: Boolean, val anchor: Int, val v: Float = 0f)
+
+    /** What a size's builder collects while it lays out; [publishNeon] turns it into the panel. */
+    private class NeonDraft {
+        val dividers = ArrayList<NSeg>(); val underlines = ArrayList<NSeg>(); val accents = ArrayList<NSeg>()
+        val tiles = ArrayList<NTile>(); val bars = ArrayList<NBar>(); val clocks = ArrayList<FloatArray>()
+        val stripes = ArrayList<StripeAt>()
+        var graph: RectF? = null
     }
 
-    private fun buildFull(s: HudMetrics.Snapshot) {
-        val rowPx = sp(12f); val unitPx = rowPx * 0.62f
-        val pad = sp(10f); val lineGap = sp(4f); val lvGap = sp(8f)
-        val rows = ArrayList<HudRow>()
+    private var neonPanel: NeonPanel? = null
+    private var neonClocks: List<FloatArray> = emptyList()   // cx, cy, r
+    private var neonBars: List<NBar> = emptyList()
+    private var neonStyleNow: NeonStyle? = null
+    private var neonFrame: Bitmap? = null
+    private var neonFrameKey: Pair<NeonPanel, NeonStyle>? = null
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
-        if (showGpuModel && gpuNameText().isNotBlank())
-            rows.add(HudRow(Span("GPU", colGpu, rowPx), gpuModelSpans(rowPx, colValue)))
-        if (displayServer.isNotBlank())
-            rows.add(HudRow(Span("DISP", colDisp, rowPx), listOf(Span(displayServer, colValue, rowPx))))
-        if (hdrState != FusionHdr.NONE)
-            rows.add(HudRow(Span("HDR", colHdr, rowPx), hdrValue(rowPx)))
-        if (upscaler != null)
-            rows.add(HudRow(Span("SCALE", colUps, rowPx), upscalerValue(rowPx)))
-        if (showGPU) {
-            val v = ArrayList<Span>()
-            v += numUnit(s.gpuPercent?.toString(), "%", rowPx, unitPx)
-            if (showGpuTemp) tempSpans(s.gpuTempC, HudMetrics.TempSensor.GPU, rowPx, unitPx)
-                .let { if (it.isNotEmpty()) { v += gap(unitPx); v += it } }
-            v += gap(unitPx); v += numUnit(s.gpuClockMhz?.toString(), "MHz", rowPx, unitPx)
-            rows.add(HudRow(Span("GPU", colGpu, rowPx), v))
+    private fun neonStyle(): NeonStyle {
+        val strokeW = if (outlineIntensity > 0f) sp(1.1f) + outlineIntensity * sp(1.6f) else 0f
+        // "Outline color: accent" = the app theme accent, fading into a second shade of it along the
+        // bottom (user 2026-12-15: "follow the app theme accent, 2 toned"); "grey" = a grey frame.
+        val a: Int; val b: Int
+        if (outlineFollowAccent) {
+            a = AppThemeState.getCurrentAccentArgb() or 0xFF000000.toInt()
+            b = secondTone(a)
+        } else {
+            a = Color.rgb(200, 200, 200); b = Color.rgb(165, 165, 165)
         }
-        if (showCPU) {
-            val v = ArrayList<Span>()
-            v += numUnit(s.cpuPercent?.toString(), "%", rowPx, unitPx)
-            if (showCpuTemp) tempSpans(s.cpuTempC, HudMetrics.TempSensor.CPU, rowPx, unitPx)
-                .let { if (it.isNotEmpty()) { v += gap(unitPx); v += it } }
-            v += gap(unitPx); v += numUnit(s.cpuClockMhz?.toString(), "MHz", rowPx, unitPx)
-            rows.add(HudRow(Span("CPU", colCpu, rowPx), v))
-        }
-        if (showVram && s.vramText() != null)
-            rows.add(HudRow(Span("VRAM", colVram, rowPx), valueUnit(s.vramText()!!, rowPx, unitPx)))
-        if (showRAM) {
-            val v = ArrayList<Span>()
-            v += valueUnit(s.ramUsedText(), rowPx, unitPx)
-            v += gap(unitPx); v += numUnit(s.ramPercent.roundToInt().toString(), "%", rowPx, unitPx)
-            rows.add(HudRow(Span("RAM", colRam, rowPx), v))
-        }
-        if (showBattery || showPower || showBatteryTemp) {
-            val v = ArrayList<Span>(); var any = false
-            if (showBattery && s.battery.percent != null) { v += numUnit(s.battery.percent.toString(), "%", rowPx, unitPx); any = true }
-            if (showBatteryTemp) tempSpans(s.battery.tempC, HudMetrics.TempSensor.BATTERY, rowPx, unitPx)
-                .let { if (it.isNotEmpty()) { if (any) v += gap(unitPx); v += it; any = true } }
-            if (showPower && s.battery.watts > 0f) { if (any) v += gap(unitPx); v += numUnit(fmt1(s.battery.watts), "W", rowPx, unitPx); any = true }
-            if (any) rows.add(HudRow(Span("BAT", colBat, rowPx), v))
-        }
-        if (showFPS) {
-            val v = ArrayList<Span>()
-            v += numUnit(fpsText(fpsNow), "FPS", rowPx, unitPx)
-            v += gap(unitPx); v += numUnit(fmt1(1000f / max(fpsNow, 1f)), "ms", rowPx, unitPx)
-            // Short API/engine label ("DXVK"/"VKD3D"/"Zink", else "FPS") — a normal aligned row.
-            rows.add(HudRow(Span(apiLabel(), colFps, rowPx), v))
-            rows.add(HudRow(Span("AVG", colLo, rowPx), numUnit(fmt1(fpsAvg), "FPS", rowPx, unitPx)))
-            rows.add(HudRow(Span("1%", colLo, rowPx), numUnit(lowText(lows.low1Fps), "FPS", rowPx, unitPx)))
-            rows.add(HudRow(Span("0.1%", colLo, rowPx), numUnit(lowText(lows.low01Fps), "FPS", rowPx, unitPx)))
-            if (showLow001)
-                rows.add(HudRow(Span("0.01%", colLo, rowPx), numUnit(lowText(lows.low001Fps), "FPS", rowPx, unitPx)))
-        }
-
-        var labelCol = 0f
-        for (r in rows) if (!r.inline) labelCol = max(labelCol, measure(r.label.text, rowPx))
-        val h = lineH(rowPx); val asc = ascent(rowPx)
-        var y = pad; var maxRight = pad
-        for (r in rows) {
-            val baseline = y - asc
-            placeRun(pad, baseline, listOf(r.label))
-            val valX = if (r.inline) pad + measure(r.label.text, rowPx) + lvGap
-                       else pad + labelCol + lvGap
-            val end = placeRun(valX, baseline, r.vals)
-            maxRight = max(maxRight, end)
-            y += h + lineGap
-        }
-
-        if (showFPS && showGraph) {
-            // Frametime min/max line + green graph. "Frametime" is far wider than the short-label grid
-            // column, so place the stat AFTER the ACTUAL label width (not labelCol) — otherwise the two
-            // overlap and render as "Frametimemin:.. max:..".
-            val ftPx = unitPx * 1.15f
-            val baseline = y - asc
-            placeRun(pad, baseline, listOf(Span("Frametime", colFps, ftPx)))
-            val stat = "min:${fmt1(lows.minMs)} max:${fmt1(lows.maxMs)}"
-            val statX = pad + max(labelCol, measure("Frametime", ftPx)) + lvGap
-            val end = placeRun(statX, baseline, listOf(Span(stat, colDim, unitPx)))
-            maxRight = max(maxRight, end)
-            y += h + lineGap
-            val gh = sp(22f)
-            val right = max(maxRight, pad + sp(160f))
-            graphRect = RectF(pad, y, right, y + gh)
-            maxRight = max(maxRight, right)
-            y += gh
-        }
-
-        contentW = maxRight + pad
-        contentH = y + pad
-        addSubtleClock(pad)
+        return NeonStyle((bgOpacity.coerceIn(0f, 1f) * 255f).roundToInt(), strokeW, blend(a), blend(b))
     }
 
-    private fun buildTiles(s: HudMetrics.Snapshot) {
-        val keyPx = sp(10f); val valPx = sp(18f); val subPx = sp(10f); val unitPx = sp(11f)
-        val pad = sp(9f); val innerPad = sp(8f); val tileGap = sp(6f); val lineGap = sp(4f)
+    /** The accent's second shade: hue turned 35° (cyan -> green, blue -> cyan, purple -> blue), kept
+     *  saturated and bright enough for the fade to show. A grey accent stays grey. */
+    private fun secondTone(c: Int): Int {
+        val hsv = FloatArray(3)
+        Color.colorToHSV(c, hsv)
+        hsv[0] = (hsv[0] - 35f + 360f) % 360f
+        if (hsv[1] > 0.08f) hsv[1] = max(hsv[1], 0.55f)
+        hsv[2] = max(hsv[2], 0.85f)
+        return Color.HSVToColor(hsv)
+    }
 
-        class Tile(val key: String, val keyColor: Int, val value: List<Span>, val sub: String?, val wide: Boolean)
-        val tiles = ArrayList<Tile>()
+    private fun neonChamfer(h: Float): Float = min(h * 0.2f, sp(24f))
 
-        if (showFPS) tiles.add(Tile("FPS", colFps, listOf(Span(fpsText(fpsNow), colValue, valPx)),
-            "${fmt1(fpsAvg)} avg · ${lowText(lows.low1Fps) ?: "—"} 1%", false))
-        if (showFPS) tiles.add(Tile("FRAME", colDim, numUnit(fmt1(1000f / max(fpsNow, 1f)), "ms", valPx, unitPx),
-            "${fmt1(lows.minMs)} – ${fmt1(lows.maxMs)}", false))
-        if (showGPU) tiles.add(Tile("GPU", colGpu, numUnit(s.gpuPercent?.toString(), "%", valPx, unitPx),
-            if (showGpuTemp && s.gpuTempC != null) "${s.gpuTempC}°C"
-            else s.gpuClockMhz?.let { "${it}MHz" }, false))
-        if (showCPU) tiles.add(Tile("CPU", colCpu, numUnit(s.cpuPercent?.toString(), "%", valPx, unitPx),
-            listOfNotNull(if (showCpuTemp) s.cpuTempC?.let { "${it}°C" } else null,
-                s.cpuClockMhz?.toString()).joinToString(" · ").ifBlank { null }, false))
-        if (showVram && s.vramText() != null) tiles.add(Tile("VRAM", colVram, valueUnit(s.vramText()!!, valPx, unitPx), null, false))
-        if (showRAM) tiles.add(Tile("RAM", colRam, numUnit(s.ramPercent.roundToInt().toString(), "%", valPx, unitPx),
-            "${s.ramUsedText()} / ${s.ramTotalText()}", false))
-        // API/engine tile — short translator name (DXVK/VKD3D/Zink) with the DX version on the sub-line;
-        // a normal half-width tile that naturally fills the empty slot beside RAM. Gated by "Engine".
-        if (showEngine && engineLabel.isNotBlank())
-            tiles.add(Tile("API", colFps, listOf(Span(engineLabel, colValue, valPx)),
-                dxVersion().ifBlank { null }, false))
-        if (displayServer.isNotBlank())
-            tiles.add(Tile("DISPLAY", colDisp, listOf(Span(displayServer, colValue, valPx)),
-                if (hdrState != FusionHdr.NONE) hdrText() else null, false))
-        if (showGpuModel && gpuNameText().isNotBlank())
-            tiles.add(Tile("GPU", colGpu, gpuModelSpans(valPx, colValue), null, true))
-        upscaler?.let { st ->
-            tiles.add(Tile("UPSCALER", colUps, listOf(Span(st.engineLabel, colValue, valPx)), upscalerSub(), true))
+    /** How far in from the left/right edge anything in the band [top, bottom] must start so it clears
+     *  the cut corners, the inner line and a small margin (panel height [h]). */
+    private fun neonNeed(top: Float, bottom: Float, h: Float, chamfer: Float): Float {
+        val clear = (neonStyleNow?.strokeW ?: 0f) + sp(3f) + sp(2.5f)
+        val d = min(top, h - bottom)
+        return max(clear, chamfer + clear * 1.4142f - d)
+    }
+
+    /** Shifts everything placed so far right until it clears the corners, and widens to match.
+     *  Returns (shift, final panel width). Things placed after this are not moved. */
+    private fun fitNeon(d: NeonDraft, w0: Float, h: Float, chamfer: Float): Pair<Float, Float> {
+        val boxes = ArrayList<RectF>()
+        for (g in glyphs) {
+            measurePaint.textSize = g.sizePx
+            measurePaint.getTextBounds(g.text, 0, g.text.length, inkRect)
+            if (inkRect.isEmpty) continue
+            boxes += RectF(g.x + inkRect.left, g.baseline + inkRect.top, g.x + inkRect.right, g.baseline + inkRect.bottom)
         }
-        if (showBattery || showPower || showBatteryTemp) {
-            val parts = ArrayList<Span>(); var any = false
-            if (showBattery && s.battery.percent != null) { parts += numUnit(s.battery.percent.toString(), "%", valPx, unitPx); any = true }
-            if (showBatteryTemp && s.battery.tempC != null) { if (any) parts += gap(unitPx); parts += Span(" · ", colDim, subPx); parts += tempSpans(s.battery.tempC, HudMetrics.TempSensor.BATTERY, valPx, unitPx); any = true }
-            if (showPower && s.battery.watts > 0f) { if (any) parts += Span(" · ", colDim, subPx); parts += numUnit(fmt1(s.battery.watts), "W", valPx, unitPx); any = true }
-            if (any) tiles.add(Tile("BAT", colBat, parts, null, true))
+        for (c in d.clocks) boxes += RectF(c[0] - c[2], c[1] - c[2], c[0] + c[2], c[1] + c[2])
+        for (t in d.tiles) boxes += RectF(t.l, t.t, t.r, t.b)
+        for (b in d.bars) boxes += RectF(b.l, b.t, b.r, b.b)
+        d.graph?.let { boxes += RectF(it) }
+        var shift = 0f
+        for (b in boxes) shift = max(shift, neonNeed(b.top, b.bottom, h, chamfer) - b.left)
+        var w = w0 + shift
+        for (b in boxes) w = max(w, b.right + shift + neonNeed(b.top, b.bottom, h, chamfer))
+        if (shift > 0f) {
+            val moved = glyphs.map { Glyph(it.x + shift, it.baseline, it.text, it.color, it.sizePx) }
+            glyphs.clear(); glyphs.addAll(moved)
+            for (c in d.clocks) c[0] += shift
+            d.tiles.replaceAll { it.copy(l = it.l + shift, r = it.r + shift) }
+            d.bars.replaceAll { it.copy(l = it.l + shift, r = it.r + shift) }
+            d.dividers.replaceAll { it.copy(x0 = it.x0 + shift, x1 = it.x1 + shift) }
+            d.underlines.replaceAll { it.copy(x0 = it.x0 + shift, x1 = it.x1 + shift) }
+            d.graph?.offset(shift, 0f)
+            d.stripes.replaceAll { if (it.anchor == STRIPE_AT) it.copy(v = it.v + shift) else it }
         }
-        if (tiles.isEmpty()) { contentW = 0f; contentH = 0f; return }
+        return Pair(shift, w)
+    }
 
-        val keyH = lineH(keyPx); val valH = lineH(valPx); val subH = lineH(subPx)
-        fun tileW(t: Tile) = max(max(measure(t.key, keyPx), runWidth(t.value)),
-            t.sub?.let { measure(it, subPx) } ?: 0f) + innerPad * 2
-        var normalW = 0f
-        for (t in tiles) if (!t.wide) normalW = max(normalW, tileW(t))
-        if (normalW == 0f) for (t in tiles) normalW = max(normalW, tileW(t) / 2f)
-        val tileH = innerPad * 2 + keyH + lineGap + valH + lineGap + subH // uniform (room for a sub line)
-        val fullW = normalW * 2 + tileGap
+    private fun publishNeon(d: NeonDraft, w: Float, h: Float, chamfer: Float) {
+        val sw = stripesWidth()
+        val stripes = d.stripes.map { s ->
+            val x = when (s.anchor) {
+                STRIPE_AT -> s.v
+                STRIPE_LEFT -> chamfer + sp(10f)
+                STRIPE_RIGHT -> w - chamfer - sp(10f) - sw
+                STRIPE_MID -> w * s.v
+                else -> w - chamfer - w * 0.2f - sp(12f) - sw
+            }
+            NStripe(x, s.top)
+        }.filter { it.x >= chamfer + sp(4f) && it.x + sw <= w - chamfer - sp(4f) }
+        val inset = sp(7f)
+        neonPanel = NeonPanel(inset, w, h, chamfer, d.dividers.toList(), d.underlines.toList(), stripes,
+            d.accents.toList(), d.tiles.toList())
+        neonClocks = d.clocks.toList()
+        neonBars = d.bars.toList()
+        graphRect = d.graph
+        contentW = w + 2f * inset
+        contentH = h + 2f * inset
+    }
 
-        var x = pad; var y = pad; var col = 0
-        fun place(t: Tile, tx: Float, ty: Float, tw: Float) {
-            tileRects.add(RectF(tx, ty, tx + tw, ty + tileH))
-            var by = ty + innerPad - ascent(keyPx)
-            placeRun(tx + innerPad, by, listOf(Span(t.key, t.keyColor, keyPx)))
-            by = ty + innerPad + keyH + lineGap - ascent(valPx)
-            placeRun(tx + innerPad, by, t.value)
-            if (t.sub != null) {
-                by = ty + innerPad + keyH + lineGap + valH + lineGap - ascent(subPx)
-                placeRun(tx + innerPad, by, listOf(Span(t.sub, colDim, subPx)))
+    // ---- shared pieces ----
+    private fun clockW(px: Float): Float = 2f * px * 0.4f + sp(5f) + measure(clockTimeString(), px)
+    /** Clock icon + time, left edge at [x], on [baseline]. */
+    private fun placeClock(d: NeonDraft, x: Float, baseline: Float, px: Float) {
+        val r = px * 0.4f
+        d.clocks += floatArrayOf(x + r, baseline - capH(px) / 2f, r)
+        placeRun(x + 2f * r + sp(5f), baseline, listOf(Span(clockTimeString(), colValue, px)))
+    }
+    /** Right edge for something in the band [top, bottom] of a panel w x h (keeps [minPad] at least). */
+    private fun rightEdge(w: Float, h: Float, chamfer: Float, top: Float, bottom: Float, minPad: Float): Float =
+        w - max(minPad, neonNeed(top, bottom, h, chamfer))
+
+    /** "Adreno 830 · 4.8W": GPU name and watts, the header line of the bigger sizes. */
+    private fun headerSpans(s: HudMetrics.Snapshot, px: Float, watts: Boolean = true, compact: Boolean = false): List<Span>? {
+        val l = ArrayList<Span>()
+        if (showGpuModel && gpuNameText().isNotBlank()) l += gpuModelSpans(px, colValue, compact)
+        if (watts && showPower && s.battery.watts > 0f) {
+            if (l.isNotEmpty()) l += Span(" · ", colDim, px)
+            l += Span("${fmt1(s.battery.watts)}W", colValue, px)
+        }
+        return l.ifEmpty { null }
+    }
+    private fun pctSpans(v: Int?, col: Int, px: Float): List<Span> = listOf(Span("${v ?: "—"}%", col, px))
+    private fun mhzSpans(v: Int?, px: Float): List<Span> =
+        if (v == null || v <= 0) listOf(Span("—", colDim, px))
+        else listOf(Span(v.toString(), colValue, px), Span("MHz", colDim, px * 0.7f))
+    /** Frame time; no frames coming in = a dash, not "1000.0ms". */
+    private fun msSpans(px: Float, unitPx: Float = px * 0.8f): List<Span> =
+        if (fpsNow > 0f) listOf(Span(fmt1(1000f / fpsNow), colValue, px), Span("ms", colValue, unitPx))
+        else listOf(Span("—", colDim, px), Span(" ms", colDim, unitPx))
+
+    /** Temperatures: the unit takes the number's colour, a little smaller. */
+    private fun pillTemp(c: Int?, sensor: HudMetrics.TempSensor, px: Float, unitPx: Float): List<Span> {
+        val t = tempSpans(c, sensor, px, unitPx)
+        return if (t.size == 2) listOf(t[0], Span(t[1].text, t[0].color, t[1].sizePx)) else t
+    }
+
+    /**
+     * A row of the aligned grid (Full / Mega): a label, then cells. Cell 0 (the %) is right-aligned,
+     * the rest left-aligned, with a dim dot before every cell that follows another. A row's last cell
+     * may run past its column, so a long one (RAM "6.3/14.8GiB") doesn't push every row's next column
+     * right. A [free] row puts its one run straight after the label column.
+     */
+    private class GridRow(val label: Span, val cells: List<List<Span>?>, val free: Boolean = false)
+
+    private fun layoutGrid(rows: List<GridRow>, x: Float, y0: Float, px: Float, rowGap: Float, cellGap: Float): Pair<Float, Float> {
+        if (rows.isEmpty()) return Pair(y0, x)
+        val labelW = rows.maxOf { measure(it.label.text, px) }
+        val nCols = rows.maxOf { if (it.free) 0 else it.cells.size }
+        val colW = FloatArray(nCols)
+        val used = BooleanArray(nCols)
+        for (r in rows) if (!r.free) {
+            val last = r.cells.indexOfLast { it != null }
+            for ((i, c) in r.cells.withIndex()) if (c != null) {
+                used[i] = true
+                if (i == 0 || i < last) colW[i] = max(colW[i], runWidth(c))
             }
         }
+        if (nCols > 0 && used[0]) colW[0] = max(colW[0], measure("100%", px))
+        val dotW = measure("·", px)
+        val colX = FloatArray(nCols)          // column 0: its right edge; the others: their left edge
+        var cx = x + labelW + cellGap
+        for (i in 0 until nCols) {
+            if (!used[i]) { colX[i] = cx; continue }
+            if (i == 0) { cx += colW[0]; colX[0] = cx }
+            else { cx += cellGap + dotW + cellGap; colX[i] = cx; cx += colW[i] }
+        }
+        val lh = lineH(px); val asc = ascent(px)
+        var y = y0; var right = x
+        for (r in rows) {
+            val base = y - asc
+            placeRun(x, base, listOf(r.label))
+            if (r.free) {
+                r.cells.firstOrNull { it != null }?.let { right = max(right, placeRun(x + labelW + cellGap, base, it)) }
+            } else {
+                var any = false
+                for ((i, c) in r.cells.withIndex()) {
+                    if (c == null) continue
+                    if (i == 0) right = max(right, placeRun(colX[0] - runWidth(c), base, c))
+                    else {
+                        if (any) placeRun(colX[i] - cellGap - dotW, base, listOf(Span("·", colDim, px)))
+                        right = max(right, placeRun(colX[i], base, c))
+                    }
+                    any = true
+                }
+            }
+            y += lh + rowGap
+        }
+        return Pair(y - rowGap, right)
+    }
+
+    /** GPU / CPU grid rows: %, temperature (when on), clock. */
+    private fun gpuCpuRows(s: HudMetrics.Snapshot, px: Float, unitPx: Float): List<GridRow> {
+        val rows = ArrayList<GridRow>()
+        if (showGPU) rows += GridRow(Span("GPU", colGpu, px), listOf(pctSpans(s.gpuPercent, colGpu, px),
+            if (showGpuTemp) pillTemp(s.gpuTempC, HudMetrics.TempSensor.GPU, px, unitPx).ifEmpty { null } else null,
+            mhzSpans(s.gpuClockMhz, px)))
+        if (showCPU) rows += GridRow(Span("CPU", colCpu, px), listOf(pctSpans(s.cpuPercent, colCpu, px),
+            if (showCpuTemp) pillTemp(s.cpuTempC, HudMetrics.TempSensor.CPU, px, unitPx).ifEmpty { null } else null,
+            mhzSpans(s.cpuClockMhz, px)))
+        return rows
+    }
+
+    /** "6.3/14.8GiB" */
+    private fun usedTotal(used: String, total: String?, px: Float, unitPx: Float): List<Span> {
+        val l = ArrayList<Span>()
+        val u = valueUnit(used, px, unitPx)
+        if (total == null) return u
+        // drop the unit after the used figure when both share it ("6.3/14.8GiB")
+        val t = valueUnit(total, px, unitPx)
+        if (u.size == 2 && t.size == 2 && u[1].text == t[1].text) l += u[0] else l += u
+        l += Span("/", colDim, px); l += t
+        return l
+    }
+
+    /**
+     * The big FPS block of Full and Mega: API caption, big FPS, frame time; the AVG / 1% / 0.1% / 0.01%
+     * column to its right. Returns (bottom, right, x of the gap between the two) — top-left at [x], [y].
+     */
+    private fun fpsBlock(x: Float, y: Float, px: Float, bigPx: Float, lowPx: Float): Triple<Float, Float, Float> {
+        val apiStr = apiLabel(); val hasApi = apiStr != "FPS"
+        val generating = differs(fpsNow)
+        val fpx = if (generating) bigPx * 0.55f else bigPx
+        var yy = y
+        var blockR = x
+        if (hasApi) { yy += capH(px); blockR = max(blockR, placeRun(x, yy, listOf(Span(apiStr, colFps, px)))); yy += sp(7f) }
+        yy += capH(fpx)
+        var e = placeRun(x, yy, listOf(Span(fpsText(fpsNow), colValue, fpx)))
+        e = placeRun(e, yy, listOf(Span(" fps", colDim, bigPx * 0.36f * (if (generating) 0.8f else 1f))))
+        blockR = max(blockR, e)
+        yy += sp(6f) + capH(px)
+        blockR = max(blockR, placeRun(x, yy, msSpans(px)))
+        val lowRows = ArrayList<Pair<String, String?>>()
+        lowRows += "AVG" to fmt1(fpsAvg)
+        lowRows += "1%" to lowText(lows.low1Fps)
+        lowRows += "0.1%" to lowText(lows.low01Fps)
+        if (showLow001) lowRows += "0.01%" to lowText(lows.low001Fps)
+        val keyW = lowRows.maxOf { measure(it.first, lowPx) }
+        val gapX = blockR + sp(11f)
+        val lx = blockR + sp(22f)
+        val lh = lineH(lowPx); val lasc = ascent(lowPx)
+        var ly = y; var right = lx
+        for ((k, v) in lowRows) {
+            val base = ly - lasc
+            placeRun(lx, base, listOf(Span(k, colDim, lowPx)))
+            val vs = if (v == null) listOf(Span("—", colDim, lowPx)) else listOf(Span(v, colValue, lowPx), Span("fps", colDim, lowPx * 0.7f))
+            right = max(right, placeRun(lx + keyW + sp(8f), base, vs))
+            ly += lh + sp(2.5f)
+        }
+        return Triple(max(yy + sp(3f), ly - sp(2.5f)), right, gapX)
+    }
+
+    // ---- Minimal ----------------------------------------------------------------------------------
+    private fun buildMinimal(s: HudMetrics.Snapshot) {
+        val bigPx = sp(40f); val bigUnitPx = bigPx * 0.32f; val px = sp(11.5f); val lowPx = sp(10.5f); val hdrPx = sp(10f)
+        val pad = sp(14f); val gh = sp(20f)
+        val generating = differs(fpsNow)
+        val fpsRun = listOf(Span(fpsText(fpsNow), colValue, if (generating) bigPx * 0.55f else bigPx),
+            Span(" fps", colDim, if (generating) bigUnitPx * 0.8f else bigUnitPx))
+        val apiStr = apiLabel(); val hasApi = apiStr != "FPS"
+        val low = ArrayList<Span>()
+        fun addLow(k: String, v: Float) {
+            if (low.isNotEmpty()) low += Span("  ·  ", colDim, lowPx)
+            low += Span("$k ", colDim, lowPx); low += Span(lowText(v) ?: "—", colFps, lowPx)
+        }
+        addLow("1%", lows.low1Fps); addLow("0.1%", lows.low01Fps); if (showLow001) addLow("0.01%", lows.low001Fps)
+        val foot = ArrayList<Span>()
+        if (displayServer.isNotBlank()) { foot += Span(displayServer, colDisp, px); foot += Span(" · ", colDim, px) }
+        foot += msSpans(px)
+        val hdr = if (hdrState != FusionHdr.NONE) hdrLine(hdrPx) else null
+
+        // vertical layout first (the corners depend on the height)
+        val capS = capH(px)
+        var y = pad + sp(2f)
+        var yCap = 0f
+        if (hasApi) { y += capS; yCap = y; y += sp(8f) }
+        y += capH(fpsRun[0].sizePx); val yFps = y
+        y += sp(10f) + capH(lowPx); val yLow = y
+        var gTop = -1f
+        if (showGraph) { y += sp(8f); gTop = y; y += gh }
+        y += sp(8f); val yDiv = y
+        y += sp(6f) + capS; val yFoot = y
+        var yHdr = -1f
+        if (hdr != null) { y += sp(5f) + capH(hdrPx); yHdr = y }
+        val h = y + pad
+        val chamfer = neonChamfer(h)
+
+        val gx0 = chamfer * 0.6f + sp(8f)
+        var fx = max(gx0 + sp(4f), neonNeed(yFoot - capS - sp(2f), yFoot + sp(3f), h, chamfer))
+        if (yHdr >= 0f) fx = max(fx, neonNeed(yHdr - capH(hdrPx) - sp(2f), yHdr + sp(3f), h, chamfer))
+        val footW = runWidth(foot) + (if (showClockTime) sp(14f) + clockW(px) else 0f)
+        val innerW = maxOf(runWidth(fpsRun), runWidth(low), if (showGraph) sp(150f) else 0f,
+            if (hasApi) measure(apiStr, px) else 0f, hdr?.let { runWidth(it) } ?: 0f)
+        val w = max(innerW + 2f * pad + sp(24f), 2f * fx + max(footW, hdr?.let { runWidth(it) } ?: 0f))
+
+        val d = NeonDraft()
+        val cx = w / 2f
+        if (hasApi) placeRun(cx - measure(apiStr, px) / 2f, yCap, listOf(Span(apiStr, colFps, px)))
+        placeRun(cx - runWidth(fpsRun) / 2f, yFps, fpsRun)
+        placeRun(cx - runWidth(low) / 2f, yLow, low)
+        if (gTop >= 0f) d.graph = RectF(gx0, gTop, w - gx0, gTop + gh)
+        d.dividers += NSeg(gx0, yDiv, w - gx0, yDiv)
+        placeRun(fx, yFoot, foot)
+        if (showClockTime) placeClock(d, w - fx - clockW(px), yFoot, px)
+        if (hdr != null) placeRun(fx, yHdr, hdr)
+        d.stripes += StripeAt(true, STRIPE_LEFT); d.stripes += StripeAt(false, STRIPE_RIGHT)
+        publishNeon(d, w, h, chamfer)
+    }
+
+    // ---- Full -------------------------------------------------------------------------------------
+    private fun buildFull(s: HudMetrics.Snapshot) {
+        val px = sp(11.5f); val unitPx = px * 0.7f; val lowPx = sp(10.5f); val bigPx = sp(30f); val smallPx = sp(9.5f)
+        val padX = sp(21f); val padY = sp(17f); val rowGap = sp(3.5f); val cellGap = sp(7f); val gh = sp(26f)
+        val lh = lineH(px); val asc = ascent(px)
+        val d = NeonDraft()
+        var y = padY
+        var right = padX + sp(150f)
+        headerSpans(s, px)?.let { hd ->
+            val end = placeRun(padX, y - asc, hd); right = max(right, end)
+            d.underlines += NSeg(padX, y + lh + sp(2f), end, y + lh + sp(2f))
+            y += lh + sp(4f) + rowGap
+        }
+        val rows = ArrayList<GridRow>(gpuCpuRows(s, px, unitPx))
+        if (showVram) s.vramText()?.let { rows += GridRow(Span("VRAM", colVram, px), listOf(valueUnit(it, px, unitPx)), free = true) }
+        if (showRAM) rows += GridRow(Span("RAM", colRam, px), listOf(
+            listOf(Span("${s.ramPercent.roundToInt()}%", colRam, px)), usedTotal(s.ramUsedText(), s.ramTotalText(), px, unitPx)))
+        run {
+            val bp = if (showBattery) s.battery.percent else null
+            val bt = if (showBatteryTemp) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, px, unitPx) else emptyList()
+            if (bp != null || bt.isNotEmpty())
+                rows += GridRow(Span("BAT", colBat, px), listOf(bp?.let { pctSpans(it, colBat, px) }, bt.ifEmpty { null }))
+        }
+        if (rows.isNotEmpty()) { val (b, r) = layoutGrid(rows, padX, y, px, rowGap, cellGap); y = b + rowGap; right = max(right, r) }
+        val info = ArrayList<List<Span>>()
+        if (displayServer.isNotBlank() || showResolution) info += ArrayList<Span>().apply {
+            if (displayServer.isNotBlank()) add(Span(displayServer, colDisp, px))
+            if (showResolution) { if (isNotEmpty()) add(Span(" · ", colDim, px)); add(Span(resolutionString(), colValue, px)) }
+        }
+        if (hdrState != FusionHdr.NONE) info += hdrLine(px)
+        if (upscaler != null) info.addAll(upscalerPillLines(px))
+        for (l in info) { right = max(right, placeRun(padX, y - asc, l)); y += lh + rowGap }
+
+        val fullDivs = ArrayList<Float>()
+        if (showFPS) {
+            val divY = y + sp(2f); fullDivs += divY; y = divY + sp(9f)
+            val (bottom, r, gapX) = fpsBlock(padX, y, px, bigPx, lowPx)
+            d.dividers += NSeg(gapX, y + sp(1f), gapX, bottom)
+            right = max(right, r)
+            y = bottom + sp(9f)
+        }
+        val stat = listOf(Span("min ${fmt1(lows.minMs)} · max ${fmt1(lows.maxMs)} ", colDim, smallPx), Span("ms", colDim, smallPx * 0.8f))
+        var gTop = -1f; var ftBase = 0f
+        if (showFPS && showGraph) {
+            ftBase = y + capH(smallPx)
+            placeRun(padX, ftBase, listOf(Span("Frametime", colFps, smallPx)))
+            right = max(right, padX + measure("Frametime", smallPx) + sp(16f) + runWidth(stat))
+            y = ftBase + sp(5f); gTop = y; y += gh + sp(8f)
+        }
+        var clockBase = -1f
+        if (showClockTime) { clockBase = y + capH(px); y = clockBase; right = max(right, padX + clockW(px)) }
+        else y -= sp(6f)
+        val h = y + padY
+        val chamfer = neonChamfer(h)
+        val (shift, w) = fitNeon(d, right + padX, h, chamfer)
+        val x0 = padX + shift
+        for (dy in fullDivs) d.dividers += NSeg(x0, dy, w - padX, dy)
+        if (gTop >= 0f) {
+            d.graph = RectF(x0, gTop, w - padX, gTop + gh)
+            placeRun(w - padX - runWidth(stat), ftBase, stat)
+        }
+        if (clockBase >= 0f) {
+            val re = rightEdge(w, h, chamfer, clockBase - capH(px) - sp(2f), clockBase + sp(3f), padX)
+            placeClock(d, re - clockW(px), clockBase, px)
+        }
+        d.stripes += StripeAt(true, STRIPE_MID, 0.5f); d.stripes += StripeAt(false, STRIPE_LEFT)
+        d.accents += NSeg(w, h * 0.55f, w, h * 0.75f)
+        publishNeon(d, w, h, chamfer)
+    }
+
+    // ---- Tiles ------------------------------------------------------------------------------------
+    private fun buildTiles(s: HudMetrics.Snapshot) {
+        val keyPx = sp(9f); val valPx = sp(17f); val subPx = sp(9.5f); val px = sp(11.5f)
+        val pad = sp(17f); val tileGap = sp(7f); val innerPad = sp(9f)
+
+        class T(val key: String, val col: Int, val value: List<Span>, val sub: List<Span>?, val wide: Boolean = false)
+        fun subOf(text: String?): List<Span>? = text?.let { listOf(Span(it, colDim, subPx)) }
+        fun dotJoin(parts: List<List<Span>>): List<Span>? {
+            if (parts.isEmpty()) return null
+            val l = ArrayList<Span>()
+            for (p in parts) { if (l.isNotEmpty()) l += Span("  ·  ", colDim, subPx); l += p }
+            return l
+        }
+        val tiles = ArrayList<T>()
+        if (showFPS) {
+            tiles += T("FPS", colFps, listOf(Span(fpsText(fpsNow), colValue, valPx), Span(" fps", colDim, valPx * 0.5f)),
+                subOf("${fmt1(fpsAvg)} avg · ${lowText(lows.low1Fps) ?: "—"} 1%"))
+            tiles += T("FRAME", colDim, msSpans(valPx, valPx * 0.5f), subOf("${fmt1(lows.minMs)} – ${fmt1(lows.maxMs)} ms"))
+        }
+        if (showGPU) tiles += T("GPU", colGpu, numUnit(s.gpuPercent?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(
+            if (showGpuTemp) pillTemp(s.gpuTempC, HudMetrics.TempSensor.GPU, subPx, subPx * 0.8f).ifEmpty { null } else null,
+            s.gpuClockMhz?.let { listOf(Span("${it}MHz", colDim, subPx)) })))
+        if (showCPU) tiles += T("CPU", colCpu, numUnit(s.cpuPercent?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(
+            if (showCpuTemp) pillTemp(s.cpuTempC, HudMetrics.TempSensor.CPU, subPx, subPx * 0.8f).ifEmpty { null } else null,
+            s.cpuClockMhz?.let { listOf(Span("${it}MHz", colDim, subPx)) })))
+        if (showVram) s.vramText()?.let { tiles += T("VRAM", colVram, valueUnit(it, valPx, valPx * 0.5f), null) }
+        if (showRAM) tiles += T("RAM", colRam, numUnit(s.ramPercent.roundToInt().toString(), "%", valPx, valPx * 0.5f),
+            subOf("${s.ramUsedText()} / ${s.ramTotalText()}"))
+        run {
+            val bp = if (showBattery) s.battery.percent else null
+            val bt = if (showBatteryTemp) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, subPx, subPx * 0.8f) else emptyList()
+            val bw = if (showPower && s.battery.watts > 0f) listOf(Span("${fmt1(s.battery.watts)}W", colDim, subPx)) else null
+            if (bp != null || bt.isNotEmpty() || bw != null)
+                tiles += T("BAT", colBat, numUnit(bp?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(bt.ifEmpty { null }, bw)))
+        }
+        if (showEngine && engineLabel.isNotBlank())
+            tiles += T("API", colFps, listOf(Span(engineLabel, colValue, valPx * 0.82f)), subOf(dxVersion().ifBlank { null }))
+        if (displayServer.isNotBlank())
+            tiles += T("DISPLAY", colDisp, listOf(Span(displayServer, colValue, valPx * 0.82f)),
+                if (hdrState != FusionHdr.NONE) hdrLine(subPx) else if (showResolution) subOf(resolutionString()) else null)
+        upscaler?.let { st -> tiles += T("UPSCALER", colUps, listOf(Span(st.engineLabel, colValue, valPx * 0.82f)), subOf(upscalerSub()), wide = true) }
+        // The GPU name heads the panel (the watts live in the BAT tile here).
+        val header = headerSpans(s, px, watts = false)
+        if (tiles.isEmpty() && header == null) { contentW = 0f; contentH = 0f; return }
+
+        fun tileW(t: T) = max(max(measure(t.key, keyPx), runWidth(t.value)), t.sub?.let { runWidth(it) } ?: 0f) + innerPad * 2
+        var normalW = sp(100f)
+        for (t in tiles) normalW = if (t.wide) max(normalW, (tileW(t) - tileGap) / 2f) else max(normalW, tileW(t))
+        val fullW = normalW * 2 + tileGap
+        val tileH = sp(8f) + capH(keyPx) + sp(8f) + capH(valPx) + sp(7f) + capH(subPx) + sp(9f)
+
+        val d = NeonDraft()
+        val lh = lineH(px)
+        var y = pad
+        var right = pad + fullW
+        if (header != null) {
+            val end = placeRun(pad + sp(4f), y - ascent(px), header); right = max(right, end)
+            d.underlines += NSeg(pad + sp(4f), y + lh + sp(2f), end, y + lh + sp(2f))
+            y += lh + sp(9f)
+        }
+        fun place(t: T, tx: Float, ty: Float, tw: Float) {
+            d.tiles += NTile(tx, ty, tx + tw, ty + tileH, t.col)
+            var b = ty + sp(8f) + capH(keyPx)
+            placeRun(tx + innerPad, b, listOf(Span(t.key, t.col, keyPx)))
+            b += sp(8f) + capH(valPx)
+            placeRun(tx + innerPad, b, t.value)
+            t.sub?.let { b += sp(7f) + capH(subPx); placeRun(tx + innerPad, b, it) }
+        }
+        var x = pad; var col = 0
         for (t in tiles) {
             if (t.wide) {
                 if (col != 0) { y += tileH + tileGap; col = 0; x = pad }
                 place(t, pad, y, fullW)
-                y += tileH + tileGap; col = 0; x = pad
+                y += tileH + tileGap
             } else {
                 place(t, x, y, normalW)
                 col++; x += normalW + tileGap
@@ -767,12 +1037,22 @@ class FusionHudView(
             }
         }
         if (col != 0) y += tileH + tileGap
-        contentW = pad + fullW + pad
-        contentH = y + (pad - tileGap)
-        addSubtleClock(pad)
+        y -= tileGap
+        var clockBase = -1f
+        if (showClockTime) { y += sp(9f); clockBase = y + capH(px); y = clockBase; right = max(right, pad + clockW(px)) }
+        val h = y + pad + sp(2f)
+        val chamfer = neonChamfer(h)
+        val (_, w) = fitNeon(d, right + pad, h, chamfer)
+        if (clockBase >= 0f) {
+            val re = rightEdge(w, h, chamfer, clockBase - capH(px) - sp(2f), clockBase + sp(3f), pad)
+            placeClock(d, re - clockW(px), clockBase, px)
+        }
+        d.stripes += StripeAt(true, STRIPE_RIGHT); d.stripes += StripeAt(false, STRIPE_LEFT)
+        d.accents += NSeg(w, h * 0.3f, w, h * 0.42f)
+        publishNeon(d, w, h, chamfer)
     }
 
-    // ---- Pill: neon panel (user mockup 2026-12-15) ----------------------------------------------
+    // ---- Pill -------------------------------------------------------------------------------------
     // Left: API caption, big FPS, clock with an icon. Right, past a divider: GPU name · watts over a
     // thin line, then GPU / CPU / BAT as aligned columns (name, %, ·, temperature), then display
     // server · frame time, the optional HDR line and the upscaler's two lines.
@@ -781,21 +1061,6 @@ class FusionHudView(
     // battery temperature show here unless switched off (showGpuTempPill / showBatteryTempPill).
     private class PillCell(val label: Span, val value: Span?, val temp: List<Span>)
 
-    private fun neonStyle(): NeonStyle {
-        val strokeW = if (outlineIntensity > 0f) sp(1.1f) + outlineIntensity * sp(1.6f) else 0f
-        // "Outline color: accent" = the neon cyan of the mockup, fading to green along the bottom;
-        // "grey" = a plain grey frame, as for the other sizes.
-        val a = if (outlineFollowAccent) NEON_A else Color.rgb(200, 200, 200)
-        val b = if (outlineFollowAccent) NEON_B else Color.rgb(165, 165, 165)
-        return NeonStyle((bgOpacity.coerceIn(0f, 1f) * 255f).roundToInt(), strokeW, blend(a), blend(b))
-    }
-
-    /** Pill temperatures: the unit takes the number's colour, slightly smaller (as in the mockup). */
-    private fun pillTemp(c: Int?, sensor: HudMetrics.TempSensor, px: Float, unitPx: Float): List<Span> {
-        val t = tempSpans(c, sensor, px, unitPx)
-        return if (t.size == 2) listOf(t[0], Span(t[1].text, t[0].color, t[1].sizePx)) else t
-    }
-
     private fun buildPill(s: HudMetrics.Snapshot) {
         val bigPx = sp(36f); val bigUnitPx = bigPx * 0.36f; val stkPx = sp(11.5f)
         val tempUnitPx = stkPx * 0.7f
@@ -803,7 +1068,6 @@ class FusionHudView(
         val colGap = sp(13f); val rowGap = sp(3.5f); val cellGap = sp(6f); val lineGapL = sp(7f)
         val underGap = sp(4f)
         val stkH = lineH(stkPx); val stkAsc = ascent(stkPx)
-        val style = neonStyle()
 
         // ---- left column: API caption / big FPS / clock ----
         val generating = differs(fpsNow)
@@ -813,23 +1077,16 @@ class FusionHudView(
         val fpsUnit = Span(" fps", colDim, unitPx)
         // A floor under the number's width so the panel does not twitch as the FPS goes 9 -> 10 -> 9.
         val fpsFloor = if (generating) 0f else measure(if (fpsDecimal) "88.8" else "88", fpsPx)
-        val fpsW = max(measure(fpsStr, fpsPx) + measure(fpsUnit.text, unitPx), fpsFloor + measure(fpsUnit.text, unitPx))
+        val fpsW = max(measure(fpsStr, fpsPx), fpsFloor) + measure(fpsUnit.text, unitPx)
         val apiStr = apiLabel(); val hasApi = apiStr != "FPS"
-        val clockStr = if (showClockTime) clockTimeString() else null
-        val iconR = stkPx * 0.4f; val iconGap = sp(5f)
-        val clockW = if (clockStr != null) 2f * iconR + iconGap + measure(clockStr, stkPx) else 0f
         val capStk = capH(stkPx); val capBig = capH(fpsPx)
         var leftH = capBig
         if (hasApi) leftH += capStk + lineGapL
-        if (clockStr != null) leftH += lineGapL + capStk
-        val leftW = max(max(if (hasApi) measure(apiStr, stkPx) else 0f, fpsW), clockW)
+        if (showClockTime) leftH += lineGapL + capStk
+        val leftW = maxOf(if (hasApi) measure(apiStr, stkPx) else 0f, fpsW, if (showClockTime) clockW(stkPx) else 0f)
 
         // ---- right column ----
-        val wattsSpan = if (showPower && s.battery.watts > 0f) Span("${fmt1(s.battery.watts)}W", colValue, stkPx) else null
-        val header: List<Span>? = ArrayList<Span>().apply {
-            if (showGpuModel && gpuNameText().isNotBlank()) addAll(gpuModelSpans(stkPx, colValue, compact = true))
-            if (wattsSpan != null) { if (isNotEmpty()) add(Span(" · ", colDim, stkPx)); add(wattsSpan) }
-        }.takeIf { it.isNotEmpty() }
+        val header = headerSpans(s, stkPx, compact = true)
         val grid = ArrayList<PillCell>()
         if (showGPU || (showGpuTempPill && s.gpuTempC != null)) grid += PillCell(
             Span("GPU", colGpu, stkPx),
@@ -848,9 +1105,7 @@ class FusionHudView(
         val tail = ArrayList<List<Span>>()
         tail += ArrayList<Span>().apply {
             if (displayServer.isNotBlank()) { add(Span(displayServer, colDisp, stkPx)); add(Span(" · ", colDim, stkPx)) }
-            // No frames coming in: a dash, not "1000.0ms".
-            if (fpsNow > 0f) { add(Span(fmt1(1000f / fpsNow), colValue, stkPx)); add(Span("ms", colValue, stkPx * 0.8f)) }
-            else { add(Span("—", colDim, stkPx)); add(Span(" ms", colDim, stkPx * 0.8f)) }
+            addAll(msSpans(stkPx))
             if (showVram && s.vramText() != null) { add(Span(" · ", colDim, stkPx)); add(Span("${s.vramText()} vram", colDim, stkPx)) }
         }
         if (hdrState != FusionHdr.NONE) tail += hdrLine(stkPx)
@@ -882,12 +1137,13 @@ class FusionHudView(
 
         val innerH = max(leftH, rightH)
         val h = padY + topLineH + innerH + padY
-        val chamfer = min(h * 0.2f, sp(24f))
+        val chamfer = neonChamfer(h)
         val leftX = padX
         val dividerX = leftX + leftW + colGap
         val rightX = dividerX + colGap
         var w = rightX + rightW + padX
         if (nameOnTop) w = max(w, padX + headerW + padX)
+        val d = NeonDraft()
 
         // ---- place the left column ----
         var y = padY + topLineH + (innerH - leftH) / 2f
@@ -895,23 +1151,19 @@ class FusionHudView(
         y += capBig
         val afterNum = placeRun(leftX, y, listOf(Span(fpsStr, colValue, fpsPx)))
         placeRun(afterNum, y, listOf(fpsUnit))
-        var clock: FloatArray? = null
-        if (clockStr != null) {
-            y += lineGapL + capStk
-            clock = floatArrayOf(leftX + iconR, y - capStk / 2f, iconR)
-            placeRun(leftX + 2f * iconR + iconGap, y, listOf(Span(clockStr, colValue, stkPx)))
-        }
+        if (showClockTime) { y += lineGapL + capStk; placeClock(d, leftX, y, stkPx) }
 
         // ---- place the right column ----
-        var under = floatArrayOf(0f, 0f, 0f)
-        if (nameOnTop && header != null) {
-            placeRun(padX, padY - stkAsc, header)
-            under = floatArrayOf(padX, w - padX, padY + stkH + underGap * 0.5f)
+        var topUnderY = -1f
+        if (nameOnTop) header?.let {
+            placeRun(padX, padY - stkAsc, it)
+            topUnderY = padY + stkH + underGap * 0.5f
         }
         var ry = padY + topLineH + (innerH - rightH) / 2f
-        if (headerInColumn && header != null) {
-            placeRun(rightX, ry - stkAsc, header)
-            under = floatArrayOf(rightX, rightX + headerW, ry + stkH + underGap * 0.5f)
+        if (headerInColumn) header?.let {
+            placeRun(rightX, ry - stkAsc, it)
+            val uy = ry + stkH + underGap * 0.5f
+            d.underlines += NSeg(rightX, uy, rightX + headerW, uy)
             ry += stkH + underGap + rowGap
         }
         for (cell in grid) {
@@ -924,219 +1176,147 @@ class FusionHudView(
         }
         for (l in tail) { placeRun(rightX, ry - stkAsc, l); ry += stkH + rowGap }
 
-        // ---- keep every glyph (and the clock icon) clear of the cut corners and the inner line ----
-        val innerInset = style.strokeW + sp(3f)
-        val gap = sp(2.5f)
-        fun need(top: Float, bottom: Float): Float {
-            val d = min(top, h - bottom)
-            return max(innerInset + gap, chamfer + (innerInset + gap) * 1.4142f - d)
-        }
-        val boxes = ArrayList<FloatArray>()   // left, top, right, bottom
-        for (g in glyphs) {
-            measurePaint.textSize = g.sizePx
-            measurePaint.getTextBounds(g.text, 0, g.text.length, inkRect)
-            if (inkRect.isEmpty) continue
-            boxes += floatArrayOf(g.x + inkRect.left, g.baseline + inkRect.top, g.x + inkRect.right, g.baseline + inkRect.bottom)
-        }
-        clock?.let { boxes += floatArrayOf(it[0] - it[2], it[1] - it[2], it[0] + it[2], it[1] + it[2]) }
-        var shift = 0f
-        for (b in boxes) shift = max(shift, need(b[1], b[3]) - b[0])
-        for (b in boxes) w = max(w, b[2] + shift + need(b[1], b[3]))
-        if (shift > 0f) {
-            val moved = glyphs.map { Glyph(it.x + shift, it.baseline, it.text, it.color, it.sizePx) }
-            glyphs.clear(); glyphs.addAll(moved)
-            clock?.let { it[0] += shift }
-            under[0] += shift; under[1] += shift
-        }
-        if (nameOnTop) under[1] = w - padX   // the top line runs the full (final) width
-
-        val inset = sp(7f)
-        val divX = dividerX + shift
-        neonPill = NeonPill(
-            inset = inset, w = w, h = h, chamfer = chamfer,
-            dividerX = divX, dividerTop = topLineH + padY * 0.6f, dividerBottom = h - padY * 0.6f,
-            underX0 = under[0], underX1 = under[1], underY = under[2],
-            topStripesEnd = divX - sp(8f), bottomStripesStart = chamfer + sp(10f), stripesLimit = divX - sp(6f),
-        )
-        neonClock = clock
-        contentW = w + 2f * inset
-        contentH = h + 2f * inset
+        d.dividers += NSeg(dividerX, topLineH + padY * 0.6f, dividerX, h - padY * 0.6f)
+        d.stripes += StripeAt(true, STRIPE_AT, dividerX - sp(8f) - stripesWidth())
+        d.stripes += StripeAt(false, STRIPE_LEFT)
+        val (shift, wFit) = fitNeon(d, w, h, chamfer)
+        if (topUnderY >= 0f) d.underlines += NSeg(padX + shift, topUnderY, wFit - padX, topUnderY)
+        publishNeon(d, wFit, h, chamfer)
     }
 
-    private fun octagon(l: Float, t: Float, r: Float, b: Float, c: Float): Path = Path().apply {
-        moveTo(l + c, t); lineTo(r - c, t); lineTo(r, t + c); lineTo(r, b - c)
-        lineTo(r - c, b); lineTo(l + c, b); lineTo(l, b - c); lineTo(l, t + c); close()
-    }
-
-    /** Four slanted bars ("////") from [x0] along the edge at [edgeY]; they straddle the edge. */
-    private fun addStripes(path: Path, x0: Float, edgeY: Float, top: Boolean) {
-        val sw = sp(6.5f); val sg = sp(3.2f); val sh = sp(4.5f); val slant = sh * 0.9f
-        val yt = if (top) edgeY - sh * 0.4f else edgeY - sh * 0.6f
-        val yb = yt + sh
-        for (i in 0 until 4) {
-            val x = x0 + i * (sw + sg)
-            path.moveTo(x, yb); path.lineTo(x + slant, yt); path.lineTo(x + slant + sw, yt); path.lineTo(x + sw, yb); path.close()
+    // ---- Mega -------------------------------------------------------------------------------------
+    private fun buildMega(s: HudMetrics.Snapshot) {
+        val px = sp(11.5f); val unitPx = px * 0.7f; val corePx = sp(10.5f); val lowPx = sp(10.5f)
+        val bandPx = sp(10.3f); val smallPx = sp(9.5f); val bigPx = sp(30f)
+        val padX = sp(22f); val padY = sp(19f); val rowGap = sp(3.2f); val cellGap = sp(6f); val colGap = sp(13f)
+        val gh = sp(26f)
+        val lh = lineH(px); val asc = ascent(px)
+        val d = NeonDraft()
+        var y = padY
+        val header = headerSpans(s, px)
+        val elapsed = if (showSession) listOf(Span("elapsed ", colDim, px * 0.85f), Span(elapsedString(), colValue, px * 0.85f)) else null
+        var headerEnd = padX
+        var underY = -1f
+        val headerBase = y - asc
+        if (header != null || elapsed != null) {
+            if (header != null) headerEnd = placeRun(padX, headerBase, header)
+            underY = y + lh + sp(2f)
+            y += lh + sp(4f) + rowGap
         }
-    }
-    private fun stripesWidth(): Float = 4 * sp(6.5f) + 3 * sp(3.2f) + sp(4.5f) * 0.9f
+        val top = y
 
-    private fun renderNeonFrame(np: NeonPill, st: NeonStyle): Bitmap {
-        val bmp = Bitmap.createBitmap(
-            kotlin.math.ceil(np.w + 2f * np.inset).toInt().coerceAtLeast(1),
-            kotlin.math.ceil(np.h + 2f * np.inset).toInt().coerceAtLeast(1),
-            Bitmap.Config.ARGB_8888)
-        val c = Canvas(bmp)
-        c.translate(np.inset, np.inset)
-        val w = np.w; val h = np.h; val ch = np.chamfer
-        val outer = octagon(0f, 0f, w, h, ch)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-
-        // background, with a faint tint of the neon colour at the top
-        p.style = Paint.Style.FILL
-        p.color = Color.argb(st.bgAlpha, 3, 8, 12)
-        c.drawPath(outer, p)
-        if (st.bgAlpha > 0) {
-            p.shader = LinearGradient(0f, 0f, 0f, h * 0.6f,
-                Color.argb(st.bgAlpha * 22 / 255, Color.red(st.colA), Color.green(st.colA), Color.blue(st.colA)),
-                Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            c.drawPath(outer, p)
-            p.shader = null
+        // ---- left: GPU / CPU, then the cores with a usage bar each ----
+        var ly = top; var leftR = padX
+        val grid = gpuCpuRows(s, px, unitPx)
+        if (grid.isNotEmpty()) { val (b, r) = layoutGrid(grid, padX, ly, px, rowGap, cellGap); ly = b + rowGap + sp(3f); leftR = max(leftR, r) }
+        var cores = 0
+        if (showPerCore) {
+            val pct = s.perCorePercent; val clk = s.perCoreClockMhz
+            cores = max(pct.size, clk.size)
+            val ch = lineH(corePx); val ca = ascent(corePx)
+            val labW = measure("C${max(cores - 1, 0)}", corePx)
+            val barW = sp(34f); val pctW = measure("100%", corePx)
+            for (i in 0 until cores) {
+                // Not one of the game's cores (core pick / Prefer big cores): same row, greyed out.
+                val off = gameCoreMask != 0 && (gameCoreMask shr i) and 1 == 0
+                val base = ly - ca
+                placeRun(padX, base, listOf(Span("C$i", if (off) colOff else colCpu, corePx)))
+                val bx = padX + labW + sp(6f)
+                val p = if (i < pct.size && pct[i] >= 0) pct[i] else null
+                d.bars += NBar(bx, ly + ch * 0.29f, bx + barW, ly + ch * 0.71f, ((p ?: 0) / 100f).coerceIn(0f, 1f),
+                    if (off) colOff else colCpu)
+                val vc = if (off) colOff else colValue; val uc = if (off) colOff else colDim
+                val pr = if (p != null) listOf(Span("$p", vc, corePx), Span("%", uc, corePx * 0.7f)) else listOf(Span("—", colDim, corePx))
+                val pctEnd = bx + barW + sp(6f) + pctW
+                placeRun(pctEnd - runWidth(pr), base, pr)
+                val mz = if (i < clk.size && clk[i] > 0) listOf(Span("${clk[i]}", vc, corePx), Span("MHz", uc, corePx * 0.7f))
+                         else listOf(Span("—", colDim, corePx))
+                leftR = max(leftR, placeRun(pctEnd + sp(7f), base, mz))
+                ly += ch + sp(1.6f)
+            }
         }
+        val hasLeft = grid.isNotEmpty() || cores > 0
 
-        // line under the GPU name, fading out to the right
-        if (np.underX1 > np.underX0) {
-            p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, sp(0.9f))
-            p.shader = LinearGradient(np.underX0, 0f, np.underX1, 0f,
-                Color.argb(150, 225, 236, 245), Color.argb(0, 225, 236, 245), Shader.TileMode.CLAMP)
-            c.drawLine(np.underX0, np.underY, np.underX1, np.underY, p)
-            p.shader = null
+        // ---- right: VRAM, RAM, SWP, NET, BAT, then the FPS block ----
+        val divX = leftR + colGap
+        val rx = if (hasLeft) leftR + colGap * 2 else padX
+        val rrows = ArrayList<HudRow>()
+        if (showVram) s.vramText()?.let { rrows += HudRow(Span("VRAM", colVram, px), valueUnit(it, px, unitPx)) }
+        if (showRAM) rrows += HudRow(Span("RAM", colRam, px), usedTotal(s.ramUsedText(), s.ramTotalText(), px, unitPx) +
+            listOf(Span("  ", colDim, px), Span("${s.ramPercent.roundToInt()}", colValue, px), Span("%", colDim, unitPx)))
+        if (showSwap) s.swapUsedText()?.let { rrows += HudRow(Span("SWP", colVram, px), usedTotal(it, s.swapTotalText(), px, unitPx)) }
+        if (showNet && s.netDownBps != null) {
+            val dn = (s.netDownBps ?: 0L) / 1024L; val up = (s.netUpBps ?: 0L) / 1024L
+            rrows += HudRow(Span("NET", colFps, px), listOf(Span("↓", colDim, px), Span(" $dn", colValue, px),
+                Span("   ↑", colDim, px), Span(" $up", colValue, px), Span(" KB/s", colDim, unitPx)))
         }
+        run {
+            val v = ArrayList<Span>()
+            if (showBattery) s.battery.percent?.let { v += Span("$it%", colBat, px) }
+            if (showBatteryTemp) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, px, unitPx).let {
+                if (it.isNotEmpty()) { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += it }
+            }
+            // The watts head the panel with the GPU name; with no header line they stay here.
+            if (header == null && showPower && s.battery.watts > 0f) { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += Span("${fmt1(s.battery.watts)}W", colValue, px) }
+            if (v.isNotEmpty()) rrows += HudRow(Span("BAT", colBat, px), v)
+        }
+        var ry = top; var rightR = rx
+        if (rrows.isNotEmpty()) { val (b, r) = layoutColumn(rrows, rx, ry, px, rowGap, sp(10f)); ry = b + rowGap; rightR = max(rightR, r) }
+        if (showFPS) {
+            val divY = ry + sp(2f)
+            val (bottom, r, _) = fpsBlock(rx, divY + sp(8f), px, bigPx, lowPx)
+            rightR = max(rightR, r)
+            if (rrows.isNotEmpty()) d.dividers += NSeg(rx, divY, rightR, divY)
+            ry = bottom + sp(3f)
+        }
+        if (hasLeft && (rrows.isNotEmpty() || showFPS)) d.dividers += NSeg(divX, top, divX, max(ly, ry) - sp(4f))
 
-        // divider between the FPS side and the stats
-        p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, sp(1f))
-        p.color = if (st.strokeW > 0f) Color.argb(95, Color.red(st.colA), Color.green(st.colA), Color.blue(st.colA))
-                  else Color.argb(70, 200, 200, 200)
-        c.drawLine(np.dividerX, np.dividerTop, np.dividerX, np.dividerBottom, p)
-
-        if (st.strokeW <= 0f) return bmp   // outline slider at 0: no frame, no glow
-
-        val shader = LinearGradient(0f, 0f, w * 0.35f, h,
-            intArrayOf(st.colA, st.colA, st.colB), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
-        val stripes = Path()
-        val sw = stripesWidth()
-        val topStart = np.topStripesEnd - sw
-        if (topStart >= ch + sp(4f)) addStripes(stripes, topStart, 0f, top = true)
-        if (np.bottomStripesStart + sw <= np.stripesLimit) addStripes(stripes, np.bottomStripesStart, h, top = false)
-
-        // glow (blurred, under everything)
-        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = st.strokeW * 2.4f; strokeJoin = Paint.Join.MITER
-            this.shader = shader; alpha = 170; maskFilter = BlurMaskFilter(sp(4.5f), BlurMaskFilter.Blur.NORMAL)
+        // ---- bottom: RES · DISP · HDR · SCALE · Proton, the graph, DX version · wrapper + clock ----
+        var yb = max(ly, ry) + sp(6f)
+        val bandDivY = yb; yb += sp(7f)
+        val contentR = maxOf(leftR, rightR, padX + sp(220f))
+        val band = ArrayList<List<Span>>()
+        if (showResolution) band.add(listOf(Span("RES ", colDim, bandPx), Span(resolutionString(), colValue, bandPx)))
+        if (displayServer.isNotBlank()) band.add(listOf(Span("DISP ", colDim, bandPx), Span(displayServer, colDisp, bandPx)))
+        if (hdrState != FusionHdr.NONE) band.add(listOf(Span("HDR ", colDim, bandPx)) + hdrValue(bandPx))
+        if (upscaler != null) band.add(listOf(Span("SCALE ", colDim, bandPx)) + upscalerValue(bandPx, compact = true))
+        if (showProton && wineVersion.isNotBlank()) band.add(listOf(Span(wineVersion, colVram, bandPx)))
+        var bandR = padX
+        if (band.isNotEmpty()) { val (bb, br) = layoutWrap(band, padX, yb, contentR - padX, bandPx, sp(3f)); yb = bb + sp(6f); bandR = br }
+        var gTop = -1f
+        if (showGraph) { gTop = yb; yb += gh + sp(8f) }
+        val stack = ArrayList<Span>()
+        val dxLine = dxVersionLabeled()
+        if (showDxVer && dxLine.isNotBlank()) stack += Span(dxLine, colDim, smallPx)
+        if (showWrapper && graphicsWrapper.isNotBlank()) { if (stack.isNotEmpty()) stack += Span(" · ", colDim, smallPx); stack += Span(graphicsWrapper, colDim, smallPx) }
+        var lineBase = -1f
+        if (stack.isNotEmpty() || showClockTime) {
+            lineBase = yb + capH(px)
+            if (stack.isNotEmpty()) placeRun(padX, lineBase, stack)
+            yb = lineBase
+        } else yb -= sp(6f)
+        val h = yb + padY
+        var w0 = max(maxOf(contentR, bandR), padX + runWidth(stack) + sp(16f) + (if (showClockTime) clockW(px) else 0f)) + padX
+        w0 = max(w0, headerEnd + (elapsed?.let { sp(20f) + runWidth(it) } ?: 0f) + padX)
+        val chamfer = neonChamfer(h)
+        if (hasLeft) d.stripes += StripeAt(true, STRIPE_AT, divX - sp(8f) - stripesWidth())
+        val (shift, w) = fitNeon(d, w0, h, chamfer)
+        val x0 = padX + shift; val x1 = w - padX
+        var underEnd = headerEnd + shift
+        elapsed?.let {
+            val ex = x1 - runWidth(it)
+            placeRun(ex, headerBase, it)
+            underEnd = ex - sp(10f)
         }
-        c.drawPath(outer, glow)
-        glow.style = Paint.Style.FILL; glow.alpha = 140
-        c.drawPath(stripes, glow)
-
-        // crisp frame
-        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE; strokeWidth = st.strokeW; strokeJoin = Paint.Join.MITER; this.shader = shader
+        if (underY >= 0f && underEnd > x0) d.underlines += NSeg(x0, underY, underEnd, underY)
+        d.dividers += NSeg(x0, bandDivY, x1, bandDivY)
+        if (gTop >= 0f) d.graph = RectF(x0, gTop, x1, gTop + gh)
+        if (showClockTime && lineBase >= 0f) {
+            val re = rightEdge(w, h, chamfer, lineBase - capH(px) - sp(2f), lineBase + sp(3f), padX)
+            placeClock(d, re - clockW(px), lineBase, px)
         }
-        c.drawPath(outer, line)
-        // brighter, thicker accents: left edge under the top corner, bottom edge before the right corner
-        val thick = Paint(line).apply { strokeWidth = st.strokeW * 2.4f; strokeCap = Paint.Cap.BUTT }
-        c.drawLine(0f, ch + sp(3f), 0f, ch + h * 0.22f, thick)
-        c.drawLine(w - ch - w * 0.2f, h, w - ch - sp(3f), h, thick)
-        // thin inner line
-        val ii = st.strokeW + sp(3f)
-        val innerLine = Paint(line).apply { strokeWidth = max(1f, st.strokeW * 0.45f); alpha = 120 }
-        c.drawPath(octagon(ii, ii, w - ii, h - ii, max(0f, ch - ii * 0.5858f)), innerLine)
-        // stripes
-        c.drawPath(stripes, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; this.shader = shader })
-        return bmp
-    }
-
-    private fun drawNeonPill(canvas: Canvas, np: NeonPill) {
-        val st = neonStyle()
-        val key = Pair(np, st)
-        val frame = neonFrame?.takeIf { neonFrameKey == key }
-            ?: renderNeonFrame(np, st).also { neonFrame = it; neonFrameKey = key }
-        canvas.drawBitmap(frame, 0f, 0f, null)
-        canvas.save()
-        canvas.translate(np.inset, np.inset)
-        for (g in glyphs) {
-            drawPaint.textSize = g.sizePx
-            drawPaint.color = g.color
-            canvas.drawText(g.text, g.x, g.baseline, drawPaint)
-        }
-        neonClock?.let { ck ->
-            val cx = ck[0]; val cy = ck[1]; val r = ck[2]
-            iconPaint.strokeWidth = max(1f, r * 0.22f)
-            iconPaint.color = blend(colValue)
-            canvas.drawCircle(cx, cy, r - iconPaint.strokeWidth / 2f, iconPaint)
-            canvas.drawLine(cx, cy, cx, cy - r * 0.55f, iconPaint)
-            canvas.drawLine(cx, cy, cx + r * 0.42f, cy, iconPaint)
-        }
-        canvas.restore()
-    }
-
-    private fun buildMinimal(s: HudMetrics.Snapshot) {
-        val bigPx = sp(34f); val bigUnitPx = bigPx * 0.32f; val subPx = sp(11.5f)
-        val pad = sp(10f); val lineGap = sp(6f)
-
-        // Same reasoning as the pill: 34sp is sized for one number, not two.
-        val minGenerating = differs(fpsNow)
-        val big = listOf(
-            Span(fpsText(fpsNow), colValue, if (minGenerating) bigPx * 0.55f else bigPx),
-            Span("fps", colDim, if (minGenerating) bigUnitPx * 0.8f else bigUnitPx))
-        val sub = ArrayList<Span>()
-        sub += Span("1% ", colDim, subPx); sub += Span(lowText(lows.low1Fps) ?: "—", colFps, subPx)
-        sub += Span("  ·  0.1% ", colDim, subPx); sub += Span(lowText(lows.low01Fps) ?: "—", colFps, subPx)
-        if (showLow001) {
-            sub += Span("  ·  0.01% ", colDim, subPx); sub += Span(lowText(lows.low001Fps) ?: "—", colFps, subPx)
-        }
-        val bigW = runWidth(big); val bigH = lineH(bigPx)
-        val subW = runWidth(sub); val subH = lineH(subPx)
-        val gw = sp(120f); val gh = sp(22f)
-        val inner = max(max(bigW, subW), if (showGraph) gw else 0f)
-        contentW = inner + pad * 2
-        var y = pad
-        // big (centered)
-        placeRun(pad + (inner - bigW) / 2f, y - ascent(bigPx), big)
-        y += bigH + lineGap
-        // sub (centered)
-        placeRun(pad + (inner - subW) / 2f, y - ascent(subPx), sub)
-        y += subH + lineGap
-        // graph (centered) — toggled by the FPS-graph chip
-        if (showGraph) {
-            graphRect = RectF(pad + (inner - gw) / 2f, y, pad + (inner - gw) / 2f + gw, y + gh)
-            y += gh
-        }
-        contentH = y + pad
-        // Small API/engine label (DXVK/VKD3D/Zink), bottom-LEFT, near the graph — balances the subtle
-        // clock on the bottom-right (both share the same footer line). Gated by the "Engine" chip. Placed
-        // BEFORE addSubtleClock so both read the same footerTop (= contentH - pad).
-        val footerLabel = listOf(if (showEngine) engineLabel else "", displayServer)
-            .filter { it.isNotBlank() }.joinToString(" · ")
-        if (footerLabel.isNotBlank()) {
-            val apiPx = sp(9.5f)
-            val footerTop = contentH - pad
-            glyphs.add(Glyph(pad, footerTop - ascent(apiPx), footerLabel, blend(colDim), apiPx))
-            val apiW = measure(footerLabel, apiPx)
-            val clockW = if (showClockTime) measure(clockTimeString(), apiPx) else 0f
-            contentW = max(contentW, pad + apiW + sp(12f) + clockW + pad)
-            // The clock (when shown) grows contentH for the footer line; when it's hidden, do it here.
-            if (!showClockTime) contentH = footerTop + lineH(apiPx) + pad * 0.5f
-        }
-        addSubtleClock(pad)
-        // Wayland HDR state on its own line under the footer (engine · display server), HDR sessions only.
-        if (hdrState != FusionHdr.NONE) {
-            val px = sp(9.5f)
-            val line = hdrLine(px)
-            val top = contentH - pad * 0.5f + sp(1f)
-            val end = placeRun(pad, top - ascent(px), line)
-            contentH = top + lineH(px) + pad * 0.5f
-            contentW = max(contentW, end + pad)
-        }
+        d.stripes += StripeAt(false, STRIPE_LEFT); d.stripes += StripeAt(false, STRIPE_BEFORE_ACCENT)
+        publishNeon(d, w, h, chamfer)
     }
 
     /** Places a column of "label + value" rows; returns (bottomY, rightX). Appends glyphs. Rows flagged
@@ -1177,144 +1357,141 @@ class FusionHudView(
         return Pair(y + h, right)
     }
 
-    private fun buildMega(s: HudMetrics.Snapshot) {
-        val rowPx = sp(11.5f); val unitPx = rowPx * 0.62f; val bandPx = sp(9.5f)
-        val pad = sp(10f); val lineGap = sp(3.5f); val lvGap = sp(7f); val gutter = sp(16f)
+    // ---- frame drawing ----------------------------------------------------------------------------
+    private fun octagon(l: Float, t: Float, r: Float, b: Float, c: Float): Path = Path().apply {
+        moveTo(l + c, t); lineTo(r - c, t); lineTo(r, t + c); lineTo(r, b - c)
+        lineTo(r - c, b); lineTo(l + c, b); lineTo(l, b - c); lineTo(l, t + c); close()
+    }
 
-        // ---- LEFT column: GPU, aggregate CPU, then per-core rows ----
-        val left = ArrayList<HudRow>()
-        if (showGpuModel && gpuNameText().isNotBlank())
-            left.add(HudRow(Span("GPU", colGpu, rowPx), gpuModelSpans(rowPx, colValue)))
-        if (showGPU) {
-            val v = ArrayList<Span>()
-            v += numUnit(s.gpuPercent?.toString(), "%", rowPx, unitPx)
-            if (showGpuTemp) tempSpans(s.gpuTempC, HudMetrics.TempSensor.GPU, rowPx, unitPx)
-                .let { if (it.isNotEmpty()) { v += gap(unitPx); v += it } }
-            v += gap(unitPx); v += numUnit(s.gpuClockMhz?.toString(), "MHz", rowPx, unitPx)
-            left.add(HudRow(Span("GPU", colGpu, rowPx), v))
+    /** Four slanted bars ("////") from [x0] along the edge at [edgeY]; they straddle the edge. */
+    private fun addStripes(path: Path, x0: Float, edgeY: Float, top: Boolean) {
+        val sw = sp(6.5f); val sg = sp(3.2f); val sh = sp(4.5f); val slant = sh * 0.9f
+        val yt = if (top) edgeY - sh * 0.4f else edgeY - sh * 0.6f
+        val yb = yt + sh
+        for (i in 0 until 4) {
+            val x = x0 + i * (sw + sg)
+            path.moveTo(x, yb); path.lineTo(x + slant, yt); path.lineTo(x + slant + sw, yt); path.lineTo(x + sw, yb); path.close()
         }
-        if (showCPU) {
-            val v = ArrayList<Span>()
-            v += numUnit(s.cpuPercent?.toString(), "%", rowPx, unitPx)
-            if (showCpuTemp) tempSpans(s.cpuTempC, HudMetrics.TempSensor.CPU, rowPx, unitPx)
-                .let { if (it.isNotEmpty()) { v += gap(unitPx); v += it } }
-            v += gap(unitPx); v += numUnit(s.cpuClockMhz?.toString(), "MHz", rowPx, unitPx)
-            left.add(HudRow(Span("CPU", colCpu, rowPx), v))
+    }
+    private fun stripesWidth(): Float = 4 * sp(6.5f) + 3 * sp(3.2f) + sp(4.5f) * 0.9f
+    private fun withAlpha(c: Int, a: Int): Int = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
+
+    private fun renderNeonFrame(np: NeonPanel, st: NeonStyle): Bitmap {
+        val bmp = Bitmap.createBitmap(
+            kotlin.math.ceil(np.w + 2f * np.inset).toInt().coerceAtLeast(1),
+            kotlin.math.ceil(np.h + 2f * np.inset).toInt().coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.translate(np.inset, np.inset)
+        val w = np.w; val h = np.h; val ch = np.chamfer
+        val outer = octagon(0f, 0f, w, h, ch)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        // background, with a faint tint of the accent at the top
+        p.style = Paint.Style.FILL
+        p.color = Color.argb(st.bgAlpha, 3, 8, 12)
+        c.drawPath(outer, p)
+        if (st.bgAlpha > 0) {
+            p.shader = LinearGradient(0f, 0f, 0f, h * 0.6f, withAlpha(st.colA, st.bgAlpha * 22 / 255),
+                Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawPath(outer, p)
+            p.shader = null
         }
-        if (showPerCore) {
-            val pct = s.perCorePercent; val clk = s.perCoreClockMhz
-            val n = max(pct.size, clk.size)
-            for (i in 0 until n) {
-                val v = ArrayList<Span>()
-                v += numUnit(if (i < pct.size && pct[i] >= 0) pct[i].toString() else null, "%", rowPx, unitPx)
-                v += gap(unitPx)
-                v += numUnit(if (i < clk.size && clk[i] > 0) clk[i].toString() else null, "MHz", rowPx, unitPx)
-                // Not one of the game's cores (core pick / Prefer big cores): same row, greyed out.
-                val off = gameCoreMask != 0 && (gameCoreMask shr i) and 1 == 0
-                if (off) left.add(HudRow(Span("C$i", colOff, rowPx), v.map { Span(it.text, colOff, it.sizePx) }))
-                else left.add(HudRow(Span("C$i", colCpu, rowPx), v))
+
+        // tile boxes (Tiles): faint fill, outline in the tile's colour, a bright tick on the top edge
+        for (t in np.tiles) {
+            val box = octagon(t.l, t.t, t.r, t.b, sp(5f))
+            p.style = Paint.Style.FILL
+            p.color = Color.argb((st.bgAlpha * 14 / 255).coerceAtLeast(6), 255, 255, 255)
+            c.drawPath(box, p)
+            p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, sp(0.9f)); p.color = withAlpha(t.color, 110)
+            c.drawPath(box, p)
+            p.strokeWidth = sp(1.8f); p.color = withAlpha(t.color, 235)
+            c.drawLine(t.l + sp(5f), t.t, t.l + sp(5f) + min(sp(18f), (t.r - t.l) * 0.25f), t.t, p)
+        }
+
+        // lines under the header names, fading out to the right
+        p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, sp(0.9f))
+        for (u in np.underlines) {
+            if (u.x1 <= u.x0) continue
+            p.shader = LinearGradient(u.x0, 0f, u.x1, 0f, Color.argb(150, 225, 236, 245), Color.argb(0, 225, 236, 245),
+                Shader.TileMode.CLAMP)
+            c.drawLine(u.x0, u.y0, u.x1, u.y1, p)
+        }
+        p.shader = null
+
+        // dividers
+        p.strokeWidth = max(1f, sp(1f))
+        p.color = if (st.strokeW > 0f) withAlpha(st.colA, 95) else Color.argb(70, 200, 200, 200)
+        for (dv in np.dividers) c.drawLine(dv.x0, dv.y0, dv.x1, dv.y1, p)
+
+        if (st.strokeW <= 0f) return bmp   // outline slider at 0: no frame, no glow
+
+        val shader = LinearGradient(0f, 0f, w * 0.35f, h,
+            intArrayOf(st.colA, st.colA, st.colB), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        val stripes = Path()
+        for (s in np.stripes) addStripes(stripes, s.x, if (s.top) 0f else h, s.top)
+
+        // glow (blurred, under everything)
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = st.strokeW * 2.4f; strokeJoin = Paint.Join.MITER
+            this.shader = shader; alpha = 170; maskFilter = BlurMaskFilter(sp(4.5f), BlurMaskFilter.Blur.NORMAL)
+        }
+        c.drawPath(outer, glow)
+        glow.style = Paint.Style.FILL; glow.alpha = 140
+        c.drawPath(stripes, glow)
+
+        // crisp frame
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = st.strokeW; strokeJoin = Paint.Join.MITER; this.shader = shader
+        }
+        c.drawPath(outer, line)
+        // brighter, thicker accents: left edge under the top corner, bottom edge before the right corner
+        val thick = Paint(line).apply { strokeWidth = st.strokeW * 2.4f; strokeCap = Paint.Cap.BUTT }
+        c.drawLine(0f, ch + sp(3f), 0f, ch + h * 0.22f, thick)
+        c.drawLine(w - ch - w * 0.2f, h, w - ch - sp(3f), h, thick)
+        for (a in np.accents) c.drawLine(a.x0, a.y0, a.x1, a.y1, thick)
+        // thin inner line
+        val ii = st.strokeW + sp(3f)
+        val innerLine = Paint(line).apply { strokeWidth = max(1f, st.strokeW * 0.45f); alpha = 120 }
+        c.drawPath(octagon(ii, ii, w - ii, h - ii, max(0f, ch - ii * 0.5858f)), innerLine)
+        // stripes
+        c.drawPath(stripes, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; this.shader = shader })
+        return bmp
+    }
+
+    private fun drawNeon(canvas: Canvas, np: NeonPanel) {
+        val st = neonStyleNow ?: neonStyle()
+        val key = Pair(np, st)
+        val frame = neonFrame?.takeIf { neonFrameKey == key }
+            ?: renderNeonFrame(np, st).also { neonFrame = it; neonFrameKey = key }
+        canvas.drawBitmap(frame, 0f, 0f, null)
+        canvas.save()
+        canvas.translate(np.inset, np.inset)
+        // core usage bars (Mega)
+        for (b in neonBars) {
+            fillPaint.color = Color.argb(22, 255, 255, 255)
+            canvas.drawRect(b.l, b.t, b.r, b.b, fillPaint)
+            if (b.frac > 0f) {
+                fillPaint.color = withAlpha(blend(b.color), 230)
+                canvas.drawRect(b.l, b.t, b.l + (b.r - b.l) * b.frac, b.b, fillPaint)
             }
         }
-
-        // ---- RIGHT column: VRAM, RAM, SWP, NET, BAT, engine, lows ----
-        val right = ArrayList<HudRow>()
-        if (showVram && s.vramText() != null)
-            right.add(HudRow(Span("VRAM", colVram, rowPx), valueUnit(s.vramText()!!, rowPx, unitPx)))
-        if (showRAM) {
-            val v = ArrayList<Span>()
-            v += valueUnit(s.ramUsedText(), rowPx, unitPx)
-            v += Span("/", colDim, unitPx); v += valueUnit(s.ramTotalText(), rowPx, unitPx)
-            v += gap(unitPx); v += numUnit(s.ramPercent.roundToInt().toString(), "%", rowPx, unitPx)
-            right.add(HudRow(Span("RAM", colRam, rowPx), v))
+        graphRect?.let { drawGraph(canvas, it) }
+        for (g in glyphs) {
+            drawPaint.textSize = g.sizePx
+            drawPaint.color = g.color
+            canvas.drawText(g.text, g.x, g.baseline, drawPaint)
         }
-        if (showSwap && s.swapUsedText() != null) {
-            val v = ArrayList<Span>()
-            v += valueUnit(s.swapUsedText()!!, rowPx, unitPx)
-            s.swapTotalText()?.let { v += Span("/", colDim, unitPx); v += valueUnit(it, rowPx, unitPx) }
-            right.add(HudRow(Span("SWP", colRam, rowPx), v))
+        iconPaint.color = blend(colValue)
+        for (ck in neonClocks) {
+            val cx = ck[0]; val cy = ck[1]; val r = ck[2]
+            iconPaint.strokeWidth = max(1f, r * 0.22f)
+            canvas.drawCircle(cx, cy, r - iconPaint.strokeWidth / 2f, iconPaint)
+            canvas.drawLine(cx, cy, cx, cy - r * 0.55f, iconPaint)
+            canvas.drawLine(cx, cy, cx + r * 0.42f, cy, iconPaint)
         }
-        if (showNet && s.netDownBps != null) {
-            val d = (s.netDownBps ?: 0L) / 1024L
-            val u = (s.netUpBps ?: 0L) / 1024L
-            val v = ArrayList<Span>()
-            v += Span("↓", colDim, unitPx); v += Span(d.toString(), colValue, rowPx)
-            v += Span(" ↑", colDim, unitPx); v += Span(u.toString(), colValue, rowPx)
-            v += Span("KB/s", colDim, unitPx)
-            right.add(HudRow(Span("NET", colFps, rowPx), v))
-        }
-        if (showBattery || showPower || showBatteryTemp) {
-            val v = ArrayList<Span>(); var any = false
-            if (showBattery && s.battery.percent != null) { v += numUnit(s.battery.percent.toString(), "%", rowPx, unitPx); any = true }
-            if (showBatteryTemp) tempSpans(s.battery.tempC, HudMetrics.TempSensor.BATTERY, rowPx, unitPx)
-                .let { if (it.isNotEmpty()) { if (any) v += gap(unitPx); v += it; any = true } }
-            if (showPower && s.battery.watts > 0f) { if (any) v += gap(unitPx); v += numUnit(fmt1(s.battery.watts), "W", rowPx, unitPx); any = true }
-            if (any) right.add(HudRow(Span("BAT", colBat, rowPx), v))
-        }
-        if (showFPS) {
-            val v = ArrayList<Span>()
-            v += numUnit(fpsText(fpsNow), "FPS", rowPx, unitPx)
-            v += gap(unitPx); v += numUnit(fmt1(1000f / max(fpsNow, 1f)), "ms", rowPx, unitPx)
-            // FPS/engine row: just the short API label. The DX version moved to the stack lines
-            // below the frametime graph (see below), so this row stays compact.
-            right.add(HudRow(Span(apiLabel(), colFps, rowPx), v))
-            right.add(HudRow(Span("AVG", colLo, rowPx), numUnit(fmt1(fpsAvg), "FPS", rowPx, unitPx)))
-            right.add(HudRow(Span("1%", colLo, rowPx), numUnit(lowText(lows.low1Fps), "FPS", rowPx, unitPx)))
-            right.add(HudRow(Span("0.1%", colLo, rowPx), numUnit(lowText(lows.low01Fps), "FPS", rowPx, unitPx)))
-            if (showLow001)
-                right.add(HudRow(Span("0.01%", colLo, rowPx), numUnit(lowText(lows.low001Fps), "FPS", rowPx, unitPx)))
-        }
-
-        // ---- Two columns side by side (each reflows independently) ----
-        val (leftBottom, leftRight) = layoutColumn(left, pad, pad, rowPx, lineGap, lvGap)
-        val rightX = (if (left.isEmpty()) pad else leftRight + gutter)
-        val (rightBottom, rightRight) = layoutColumn(right, rightX, pad, rowPx, lineGap, lvGap)
-        var y = max(leftBottom, rightBottom)
-        var maxRight = max(leftRight, rightRight)
-
-        // ---- Bottom band spanning both columns: res · Proton · elapsed ----
-        // (The graphics wrapper moved to the FPS-row label above, so it's no longer in this band.)
-        val band = ArrayList<List<Span>>()
-        if (showResolution) band.add(listOf(Span("RES ", colDim, bandPx), Span(resolutionString(), colValue, bandPx)))
-        if (displayServer.isNotBlank()) band.add(listOf(Span("DISP ", colDim, bandPx), Span(displayServer, colDisp, bandPx)))
-        if (hdrState != FusionHdr.NONE) band.add(listOf(Span("HDR ", colDim, bandPx)) + hdrValue(bandPx))
-        if (upscaler != null) band.add(listOf(Span("SCALE ", colDim, bandPx)) + upscalerValue(bandPx, compact = true))
-        if (showProton && wineVersion.isNotBlank()) band.add(listOf(Span(wineVersion, colVram, bandPx)))
-        if (showSession) band.add(listOf(Span("elapsed ", colDim, bandPx), Span(elapsedString(), colValue, bandPx)))
-        if (band.isNotEmpty()) {
-            y += sp(4f)
-            val (bBottom, bRight) = layoutWrap(band, pad, y, max(maxRight - pad, sp(180f)), bandPx, lineGap)
-            y = bBottom; maxRight = max(maxRight, bRight)
-        }
-
-        // ---- Full-width frametime graph ----
-        if (showGraph) {
-            y += sp(3f)
-            val gh = sp(22f)
-            val gr = max(maxRight, pad + sp(220f))
-            graphRect = RectF(pad, y, gr, y + gh)
-            maxRight = max(maxRight, gr)
-            y += gh
-        }
-
-        // ---- Stack-layer lines BELOW the frametime graph, subtle (same size/style as the bottom
-        // band): the DX-wrapper version first (e.g. "DXVK 2.4.1-…", gated by "DX ver"), then the
-        // graphics wrapper beneath it (e.g. "Original", gated by "Wrapper"). ----
-        val dxLine = dxVersionLabeled()
-        val hasDx = showDxVer && dxLine.isNotBlank()
-        if (hasDx) {
-            y += sp(4f)
-            maxRight = max(maxRight, placeRun(pad, y - ascent(bandPx), listOf(Span(dxLine, colDim, bandPx))))
-            y += lineH(bandPx)
-        }
-        if (showWrapper && graphicsWrapper.isNotBlank()) {
-            y += if (hasDx) sp(1f) else sp(4f)
-            maxRight = max(maxRight, placeRun(pad, y - ascent(bandPx), listOf(Span(graphicsWrapper, colDim, bandPx))))
-            y += lineH(bandPx)
-        }
-
-        contentW = maxRight + pad
-        contentH = y + pad
-        addSubtleClock(pad)   // subtle time-of-day, consistent with the other sizes
+        canvas.restore()
     }
 
     // ---- Measure / draw ---------------------------------------------------
@@ -1326,60 +1503,35 @@ class FusionHudView(
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (contentW <= 0f || contentH <= 0f) { lockController.drawBadge(canvas); return }
-
-        drawPaint.typeface = faceFor(size)
-        neonPill?.let { drawNeonPill(canvas, it); lockController.drawBadge(canvas); return }
-
-        val radius = sp(8f)
-        bgPaint.color = Color.argb((bgOpacity.coerceIn(0f, 1f) * 255f).roundToInt(), 0, 0, 0)
-        canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, bgPaint)
-
-        // Outline follows the settings for every size: width from the outline slider (0 = none),
-        // colour = accent or grey per the "Outline color" toggle. (The Pill draws its own neon frame.)
-        val strokeW = if (outlineIntensity > 0f) outlineIntensity * sp(3.5f) else 0f
-        if (strokeW > 0f) {
-            strokePaint.strokeWidth = strokeW
-            strokePaint.color = if (outlineFollowAccent) AppThemeState.getCurrentAccentArgb()
-                                else Color.rgb(200, 200, 200)
-            val h = strokeW / 2f
-            canvas.drawRoundRect(h, h, width - h, height - h, radius, radius, strokePaint)
-        }
-
-        // Tile backings
-        if (tileRects.isNotEmpty()) {
-            tilePaint.color = Color.argb((14 * bgOpacity).roundToInt().coerceIn(8, 40), 255, 255, 255)
-            val tr = sp(6f)
-            for (rect in tileRects) canvas.drawRoundRect(rect, tr, tr, tilePaint)
-        }
-
-        // Text
-        for (g in glyphs) {
-            drawPaint.textSize = g.sizePx
-            drawPaint.color = g.color
-            canvas.drawText(g.text, g.x, g.baseline, drawPaint)
-        }
-
-        // Frametime graph
-        graphRect?.let { drawGraph(canvas, it) }
-
+        val np = neonPanel
+        if (contentW > 0f && contentH > 0f && np != null) drawNeon(canvas, np)
         lockController.drawBadge(canvas)
     }
 
+    /** Frame-time graph: fixed 0-50 ms like MangoHud (longer frames are clipped at the top), faint
+     *  guide lines, a soft fill under the line and a glow. */
     private fun drawGraph(canvas: Canvas, rect: RectF) {
         val values = graphSamples.toList().filter { it.isFinite() }
+        fillPaint.color = Color.argb(18, 255, 255, 255)
+        for (k in 0..2) {
+            val gy = rect.top + rect.height() * k / 2f
+            canvas.drawRect(rect.left, gy, rect.right, gy + max(1f, sp(0.6f)), fillPaint)
+        }
         if (values.size < 2) return
-        var peak = 1f
-        for (v in values) peak = max(peak, v)
-        graphPaint.strokeWidth = sp(1.6f)
-        graphPaint.color = blend(colGraph)
         val step = rect.width() / (values.size - 1)
         val path = Path()
         for (i in values.indices) {
             val px = rect.left + i * step
-            val py = rect.bottom - (values[i] / peak).coerceIn(0f, 1f) * rect.height()
+            val py = rect.bottom - (values[i] / GRAPH_MAX_MS).coerceIn(0f, 1f) * rect.height()
             if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
         }
+        val col = blend(colGraph)
+        val fill = Path(path).apply { lineTo(rect.right, rect.bottom); lineTo(rect.left, rect.bottom); close() }
+        fillPaint.color = withAlpha(col, 46)
+        canvas.drawPath(fill, fillPaint)
+        graphPaint.color = withAlpha(col, 70); graphPaint.strokeWidth = sp(3.6f)
+        canvas.drawPath(path, graphPaint)
+        graphPaint.color = col; graphPaint.strokeWidth = sp(1.6f)
         canvas.drawPath(path, graphPaint)
     }
 
@@ -1387,9 +1539,13 @@ class FusionHudView(
 
     private companion object {
         const val GRAPH_CAP = 60
-        // Pill neon frame colours (user mockup 2026-12-15): cyan, fading to green along the bottom.
-        private val NEON_A = 0xFF23D9FF.toInt()
-        private val NEON_B = 0xFF2BF5A8.toInt()
+        const val GRAPH_MAX_MS = 50f
+        // StripeAt anchors
+        const val STRIPE_AT = 0
+        const val STRIPE_LEFT = 1
+        const val STRIPE_RIGHT = 2
+        const val STRIPE_MID = 3
+        const val STRIPE_BEFORE_ACCENT = 4
 
         fun parseIntOr(s: String?, d: Int): Int = try { s?.trim()?.toInt() ?: d } catch (e: Exception) { d }
 

@@ -1117,6 +1117,13 @@ public class XServerDisplayActivity extends AppCompatActivity {
             if (dxvk9 == null)  dxvk9  = hDxvk9;
 
             final String SEP = " · ";
+            // A DXVK per-API log only says the game DRAWS with that API when DXVK made a swap chain for it
+            // (its "Presenter: Actual swap chain properties" line). A D3D12 game can still open a small
+            // D3D11 device on the side (video playback, a capability check), which writes a <exe>_d3d11.log
+            // with no swap chain; that log must not outrank the game's own VKD3D rendering.
+            boolean r11 = isFreshWrapperLog(dxvk11) && dxvkLogShowsRendering(dxvk11);
+            boolean r10 = isFreshWrapperLog(dxvk10) && dxvkLogShowsRendering(dxvk10);
+            boolean r9  = isFreshWrapperLog(dxvk9)  && dxvkLogShowsRendering(dxvk9);
             // 1) D3D12 on VKD3D — highest rank, but ONLY when vkd3d actually RENDERED (a swapchain /
             //    command queue), not merely PROBED D3D12 support at startup. Dual-API titles (e.g. Deus
             //    Ex: Mankind Divided) run on D3D11 yet still create a throwaway D3D12 device to query
@@ -1129,16 +1136,26 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 String prog = vkd3dLogProgramName(vkd3d);
                 boolean helperVkd3d = isHelperRendererExe(prog);
                 boolean shortcutHasDxvk = wantedStem != null && (
-                        (isFreshWrapperLog(dxvk11) && wantedStem.equals(dxvkLogStem(dxvk11))) ||
-                        (isFreshWrapperLog(dxvk10) && wantedStem.equals(dxvkLogStem(dxvk10))) ||
-                        (isFreshWrapperLog(dxvk9)  && wantedStem.equals(dxvkLogStem(dxvk9))));
+                        (r11 && wantedStem.equals(dxvkLogStem(dxvk11))) ||
+                        (r10 && wantedStem.equals(dxvkLogStem(dxvk10))) ||
+                        (r9  && wantedStem.equals(dxvkLogStem(dxvk9))));
                 boolean vkd3dIsShortcut = prog != null && wantedStem != null
                         && prog.equals(wantedStem + ".exe");
                 if (!helperVkd3d && (vkd3dIsShortcut || !shortcutHasDxvk)) {
                     return cacheWrapperResult(vkd3d, "D3D12" + SEP + "VKD3D");
                 }
             }
-            // 2) DXVK per-API files (D3D11/10/9) — the file exists only when DXVK created that device.
+            // 2) DXVK per-API files that drew (made a swap chain).
+            if (r11) return cacheWrapperResult(dxvk11, "D3D11" + SEP + wrapper);
+            if (r10) return cacheWrapperResult(dxvk10, "D3D10" + SEP + wrapper);
+            if (r9)  return cacheWrapperResult(dxvk9,  "D3D9"  + SEP + wrapper);
+            // 3) No DXVK device drew, but the game's own vkd3d log is there (a quiet log that does not say
+            //    "swapchain"): D3D12, unless that log belongs to a helper process.
+            if (isFreshWrapperLog(vkd3d) && logHasHeaderLine(vkd3d, "program name")) {
+                String prog = vkd3dLogProgramName(vkd3d);
+                if (!isHelperRendererExe(prog)) return cacheWrapperResult(vkd3d, "D3D12" + SEP + "VKD3D");
+            }
+            // 4) As before: a DXVK per-API file exists only when DXVK created that device.
             if (isFreshWrapperLog(dxvk11)) return cacheWrapperResult(dxvk11, "D3D11" + SEP + wrapper);
             if (isFreshWrapperLog(dxvk10)) return cacheWrapperResult(dxvk10, "D3D10" + SEP + wrapper);
             if (isFreshWrapperLog(dxvk9))  return cacheWrapperResult(dxvk9,  "D3D9"  + SEP + wrapper);
@@ -1182,6 +1199,21 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 String l = line.toLowerCase();
                 if (l.indexOf("swapchain") >= 0 || l.indexOf("command_queue") >= 0
                         || l.indexOf("executecommandlists") >= 0) return true;
+            }
+        } catch (Exception ignore) {}
+        return false;
+    }
+
+    /** Whether a DXVK per-API log shows a swap chain (DXVK's presenter at info level: "Presenter: Actual
+     *  swap chain properties", older builds "swapchain"), i.e. the device drew to the screen rather than
+     *  being a side device. Scans the (small) log once. */
+    private boolean dxvkLogShowsRendering(File log) {
+        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(log))) {
+            String line;
+            int n = 0;
+            while ((line = r.readLine()) != null && n++ < 4000) {
+                String l = line.toLowerCase();
+                if (l.indexOf("presenter") >= 0 || l.indexOf("swap chain") >= 0 || l.indexOf("swapchain") >= 0) return true;
             }
         } catch (Exception ignore) {}
         return false;

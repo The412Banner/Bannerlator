@@ -877,13 +877,23 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private File wrapperLogDir;
     // Wall-clock at launch (set in onCreate) — the freshness gate for P3.
     private long sessionStartMs;
-    // Cache for resolveApiFromWrapperLogs, mirroring resolveDualApiFromEngineLog's (file,mtime,len)
-    // shortcut so the 2s poll doesn't re-parse a static log. Only one game runs per activity, so a
-    // cached winner can never point at a different title.
-    private String lastWrapperLogPath = null;
-    private long lastWrapperLogMtime = -1;
-    private long lastWrapperLogLen = -1;
-    private String lastWrapperLogApi = null;
+    // Per-log reading state for resolveApiFromWrapperLogs, keyed by path. A log only grows during a
+    // session, so each 2 s poll reads just the bytes added since the last poll and counts the lines that
+    // say a game SCREEN was made (DXVK "Presenter: Actual swap chain properties", vkd3d-proton "Creating
+    // swapchain" / "Reallocating swapchain" / "Got N swapchain images"). The log whose screen appeared
+    // most recently labels the game, so a switch mid-game (launcher D3D11 -> game D3D12) follows within
+    // one poll. Only the dx-api-detect thread touches this map.
+    private static final class WrapperLogState {
+        long readBytes;          // bytes consumed so far (always at a line end)
+        long len = -1, mtime = -1;
+        int screens;             // screen lines seen so far
+        long screenPollMs;       // poll time that first saw the newest screen line
+        long screenMtime;        // file mtime at that poll (tie-break inside one poll)
+        String program;          // vkd3d-proton only: the exe the log names, lowercase, or null
+    }
+    private final java.util.HashMap<String, WrapperLogState> wrapperLogStates = new java.util.HashMap<>();
+    // Most bytes read from one log in one poll; a busy log is caught up over the next polls.
+    private static final int WRAPPER_LOG_READ_CAP = 1 << 20;
 
     // Wine spins up a fixed set of system .exes alongside the game; never mistake one for the game exe.
     private static final java.util.Set<String> WINE_SYSTEM_EXES = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -905,22 +915,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
             "upc.exe", "uplay.exe", "ubisoftconnect.exe", "ubisoftgamelauncher.exe", "uplaywebcore.exe",
             "epicgameslauncher.exe", "epicwebhelper.exe", "eossdk-win64-shipping.exe",
             "galaxyclient.exe", "galaxyclient helper.exe", "gog galaxy notifications renderer.exe"));
-
-    /** Program name recorded in a vkd3d-proton.log header ({@code Program name: "<exe>"}), lowercased, or null. */
-    private static String vkd3dLogProgramName(File log) {
-        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(log))) {
-            String line;
-            int n = 0;
-            while ((line = r.readLine()) != null && n++ < 60) {
-                int i = line.indexOf("Program name: \"");
-                if (i < 0) continue;
-                int start = i + "Program name: \"".length();
-                int end = line.indexOf('"', start);
-                if (end > start) return line.substring(start, end).toLowerCase();
-            }
-        } catch (Exception ignore) {}
-        return null;
-    }
 
     /** Stem of a DXVK per-API log name ({@code <stem>_d3d11.log} -> {@code <stem>}), lowercased. */
     private static String dxvkLogStem(File log) {
@@ -1076,17 +1070,16 @@ public class XServerDisplayActivity extends AppCompatActivity {
      * ({@code <stem>_d3d11.log} etc.), so matching that filename to the running exe IS the identity check.
      */
     private String resolveApiFromWrapperLogs(String wrapper) {
+        // A restarted dx-api-detect thread can briefly overlap the old one; both use wrapperLogStates.
+        synchronized (wrapperLogStates) {
+            return resolveApiFromWrapperLogsLocked(wrapper);
+        }
+    }
+
+    private String resolveApiFromWrapperLogsLocked(String wrapper) {
         try {
             File dir = wrapperLogDir;
             if (dir == null || !dir.isDirectory()) return null;
-
-            // Fast path: the previously-resolved log is unchanged (static startup log) — reuse it. Safe
-            // because exactly one game runs per activity, so the cached winner can't be another title.
-            if (lastWrapperLogPath != null) {
-                File prev = new File(lastWrapperLogPath);
-                if (prev.isFile() && prev.lastModified() == lastWrapperLogMtime
-                        && prev.length() == lastWrapperLogLen) return lastWrapperLogApi;
-            }
 
             // wrapperLogDir is THIS game's per-launch log folder (its LogLocation dir, or the private
             // hudapi dir), so a log written THIS session already belongs to the running game — NO exe-name
@@ -1095,73 +1088,153 @@ public class XServerDisplayActivity extends AppCompatActivity {
             // per-game folder + freshness. DXVK per-API files are matched by suffix (any renderer stem).
             File[] files = dir.listFiles();
             if (files == null) return null;
-            // Two tiers per API: logs written by a process that could be the game, and logs written by a
-            // known helper (store client / overlay proxy / launcher chain — HELPER_RENDERER_EXES). A helper
-            // log is used only when no game-tier log of that API exists, so EA Desktop's CEF D3D11 log or
-            // its overlay's vkd3d log can't outrank the game's own wrapper log.
+            final long now = System.currentTimeMillis();
+            final String SEP = " · ";
+
+            // 1) Read what each fresh log added since the last poll and remember when it last showed a
+            //    NEW game screen. Logs that never show one (a D3D12 game's side D3D11 device for video or
+            //    a capability check, a D3D12 support probe in a D3D11 game) never win here.
             File vkd3d = null, dxvk11 = null, dxvk10 = null, dxvk9 = null;
             File hDxvk11 = null, hDxvk10 = null, hDxvk9 = null;
-            String wantedStem = shortcutExeBasename();          // "<exe>" without .exe, lowercase, or null
-            if (wantedStem != null && wantedStem.endsWith(".exe")) wantedStem = wantedStem.substring(0, wantedStem.length() - 4);
+            java.util.HashSet<String> d3d8Stems = new java.util.HashSet<>();
+            File best = null, bestHelper = null;
+            WrapperLogState bestSt = null, bestHelperSt = null;
             for (File f : files) {
                 if (!f.isFile()) continue;
                 String n = f.getName().toLowerCase();
-                if (n.equals("vkd3d-proton.log")) { vkd3d = f; continue; }
-                boolean helper = isHelperRendererExe(dxvkLogStem(f));
-                if (n.endsWith("_d3d11.log"))      { if (helper) hDxvk11 = newerLog(hDxvk11, f); else dxvk11 = newerLog(dxvk11, f); }
-                else if (n.endsWith("_d3d10.log")) { if (helper) hDxvk10 = newerLog(hDxvk10, f); else dxvk10 = newerLog(dxvk10, f); }
-                else if (n.endsWith("_d3d9.log"))  { if (helper) hDxvk9  = newerLog(hDxvk9, f);  else dxvk9  = newerLog(dxvk9, f); }
+                boolean isVkd3d = n.equals("vkd3d-proton.log");
+                if (n.endsWith("_d3d8.log")) { if (isFreshWrapperLog(f)) d3d8Stems.add(dxvkLogStem(f)); continue; }
+                boolean isDxvk = n.endsWith("_d3d11.log") || n.endsWith("_d3d10.log") || n.endsWith("_d3d9.log");
+                if (!isVkd3d && !isDxvk) continue;
+                if (isVkd3d) vkd3d = f;
+                else {
+                    boolean helper = isHelperRendererExe(dxvkLogStem(f));
+                    if (n.endsWith("_d3d11.log"))      { if (helper) hDxvk11 = newerLog(hDxvk11, f); else dxvk11 = newerLog(dxvk11, f); }
+                    else if (n.endsWith("_d3d10.log")) { if (helper) hDxvk10 = newerLog(hDxvk10, f); else dxvk10 = newerLog(dxvk10, f); }
+                    else                               { if (helper) hDxvk9  = newerLog(hDxvk9, f);  else dxvk9  = newerLog(dxvk9, f); }
+                }
+                if (!isFreshWrapperLog(f)) continue;
+                WrapperLogState st = scanWrapperLog(f, isVkd3d, now);
+                if (st == null || st.screens == 0) continue;
+                boolean helper = isVkd3d ? isHelperRendererExe(st.program) : isHelperRendererExe(dxvkLogStem(f));
+                if (helper) {
+                    if (bestHelperSt == null || newerScreen(st, bestHelperSt)) { bestHelper = f; bestHelperSt = st; }
+                } else if (bestSt == null || newerScreen(st, bestSt)) { best = f; bestSt = st; }
             }
+            // A helper's screen (EA Desktop, its IGOProxy overlay, Steam's overlay …) labels only when no
+            // other process made one.
+            if (best == null) best = bestHelper;
+            if (best != null) {
+                String n = best.getName().toLowerCase();
+                if (n.equals("vkd3d-proton.log")) return "D3D12" + SEP + "VKD3D";
+                if (n.endsWith("_d3d11.log")) return "D3D11" + SEP + wrapper;
+                if (n.endsWith("_d3d10.log")) return "D3D10" + SEP + wrapper;
+                // DXVK's D3D8 draws through its D3D9 part: the screen is in <exe>_d3d9.log, and the same
+                // program also wrote <exe>_d3d8.log.
+                return (d3d8Stems.contains(dxvkLogStem(best)) ? "D3D8" : "D3D9") + SEP + wrapper;
+            }
+
+            // 2) No log showed a screen (yet, or the user lowered the wrapper log level): the older rules.
             if (dxvk11 == null) dxvk11 = hDxvk11;
             if (dxvk10 == null) dxvk10 = hDxvk10;
             if (dxvk9 == null)  dxvk9  = hDxvk9;
-
-            final String SEP = " · ";
-            // A DXVK per-API log only says the game DRAWS with that API when DXVK made a swap chain for it
-            // (its "Presenter: Actual swap chain properties" line). A D3D12 game can still open a small
-            // D3D11 device on the side (video playback, a capability check), which writes a <exe>_d3d11.log
-            // with no swap chain; that log must not outrank the game's own VKD3D rendering.
-            boolean r11 = isFreshWrapperLog(dxvk11) && dxvkLogShowsRendering(dxvk11);
-            boolean r10 = isFreshWrapperLog(dxvk10) && dxvkLogShowsRendering(dxvk10);
-            boolean r9  = isFreshWrapperLog(dxvk9)  && dxvkLogShowsRendering(dxvk9);
-            // 1) D3D12 on VKD3D — highest rank, but ONLY when vkd3d actually RENDERED (a swapchain /
-            //    command queue), not merely PROBED D3D12 support at startup. Dual-API titles (e.g. Deus
-            //    Ex: Mankind Divided) run on D3D11 yet still create a throwaway D3D12 device to query
-            //    support — that probe log has instance/device/pipeline-cache lines but no swapchain, so it
-            //    must NOT win over the game's real D3D11 (its large DXVK _d3d11.log, matched below).
-            //    Identity gates on top: the log names its program — a helper process (EA Desktop, its
-            //    IGOProxy overlay, Steam's overlay …) never labels the game; and when the shortcut's own
-            //    exe has a fresh DXVK log, a vkd3d log naming a DIFFERENT program loses to it.
             if (isFreshWrapperLog(vkd3d) && vkd3dLogShowsRendering(vkd3d)) {
-                String prog = vkd3dLogProgramName(vkd3d);
-                boolean helperVkd3d = isHelperRendererExe(prog);
-                boolean shortcutHasDxvk = wantedStem != null && (
-                        (r11 && wantedStem.equals(dxvkLogStem(dxvk11))) ||
-                        (r10 && wantedStem.equals(dxvkLogStem(dxvk10))) ||
-                        (r9  && wantedStem.equals(dxvkLogStem(dxvk9))));
-                boolean vkd3dIsShortcut = prog != null && wantedStem != null
-                        && prog.equals(wantedStem + ".exe");
-                if (!helperVkd3d && (vkd3dIsShortcut || !shortcutHasDxvk)) {
-                    return cacheWrapperResult(vkd3d, "D3D12" + SEP + "VKD3D");
-                }
+                WrapperLogState st = wrapperLogStates.get(vkd3d.getPath());
+                if (st == null || !isHelperRendererExe(st.program)) return "D3D12" + SEP + "VKD3D";
             }
-            // 2) DXVK per-API files that drew (made a swap chain).
-            if (r11) return cacheWrapperResult(dxvk11, "D3D11" + SEP + wrapper);
-            if (r10) return cacheWrapperResult(dxvk10, "D3D10" + SEP + wrapper);
-            if (r9)  return cacheWrapperResult(dxvk9,  "D3D9"  + SEP + wrapper);
-            // 3) No DXVK device drew, but the game's own vkd3d log is there (a quiet log that does not say
-            //    "swapchain"): D3D12, unless that log belongs to a helper process.
-            if (isFreshWrapperLog(vkd3d) && logHasHeaderLine(vkd3d, "program name")) {
-                String prog = vkd3dLogProgramName(vkd3d);
-                if (!isHelperRendererExe(prog)) return cacheWrapperResult(vkd3d, "D3D12" + SEP + "VKD3D");
-            }
-            // 4) As before: a DXVK per-API file exists only when DXVK created that device.
-            if (isFreshWrapperLog(dxvk11)) return cacheWrapperResult(dxvk11, "D3D11" + SEP + wrapper);
-            if (isFreshWrapperLog(dxvk10)) return cacheWrapperResult(dxvk10, "D3D10" + SEP + wrapper);
-            if (isFreshWrapperLog(dxvk9))  return cacheWrapperResult(dxvk9,  "D3D9"  + SEP + wrapper);
+            // A DXVK per-API file exists only when DXVK created that device.
+            if (isFreshWrapperLog(dxvk11)) return "D3D11" + SEP + wrapper;
+            if (isFreshWrapperLog(dxvk10)) return "D3D10" + SEP + wrapper;
+            if (isFreshWrapperLog(dxvk9))  return (d3d8Stems.contains(dxvkLogStem(dxvk9)) ? "D3D8" : "D3D9") + SEP + wrapper;
             // dxgi-only / nothing identifying => fall through.
             return null;
         } catch (Exception ignore) { return null; }
+    }
+
+    /** Whether log state {@code a} showed its newest screen after {@code b} did. */
+    private static boolean newerScreen(WrapperLogState a, WrapperLogState b) {
+        if (a.screenPollMs != b.screenPollMs) return a.screenPollMs > b.screenPollMs;
+        return a.screenMtime > b.screenMtime;
+    }
+
+    /** Reads the part of {@code f} added since the last poll (up to WRAPPER_LOG_READ_CAP, whole lines
+     *  only) and updates its screen count. A file that got shorter was rewritten and is read again from
+     *  the start. Returns the log's state, or null when it cannot be read. */
+    private WrapperLogState scanWrapperLog(File f, boolean vkd3d, long now) {
+        String key = f.getPath();
+        WrapperLogState st = wrapperLogStates.get(key);
+        if (st == null) { st = new WrapperLogState(); wrapperLogStates.put(key, st); }
+        long len = f.length(), mtime = f.lastModified();
+        if (len == st.len && mtime == st.mtime) return st;
+        if (len < st.readBytes) {
+            WrapperLogState fresh = new WrapperLogState();
+            wrapperLogStates.put(key, fresh);
+            st = fresh;
+        }
+        st.len = len;
+        st.mtime = mtime;
+        long todo = Math.min(len - st.readBytes, WRAPPER_LOG_READ_CAP);
+        if (todo <= 0) return st;
+        byte[] buf = new byte[(int) todo];
+        int got = 0;
+        try (java.io.RandomAccessFile raf = new java.io.RandomAccessFile(f, "r")) {
+            raf.seek(st.readBytes);
+            while (got < buf.length) {
+                int r = raf.read(buf, got, buf.length - got);
+                if (r < 0) break;
+                got += r;
+            }
+        } catch (Exception e) { return null; }
+        int lastNl = -1;
+        for (int i = got - 1; i >= 0; i--) if (buf[i] == '\n') { lastNl = i; break; }
+        if (lastNl < 0) {
+            // No whole line yet; a single line longer than the cap is skipped so reading never stalls.
+            if (got == WRAPPER_LOG_READ_CAP) st.readBytes += got;
+            st.len = -1;   // re-check next poll even if the size does not change
+            return st;
+        }
+        String text = new String(buf, 0, lastNl + 1, java.nio.charset.StandardCharsets.ISO_8859_1);
+        st.readBytes += lastNl + 1;
+        if (st.readBytes < len) st.len = -1;   // more to read next poll
+        int added = 0;
+        int from = 0;
+        while (from < text.length()) {
+            int nl = text.indexOf('\n', from);
+            if (nl < 0) nl = text.length();
+            String l = text.substring(from, nl).toLowerCase();
+            from = nl + 1;
+            if (vkd3d) {
+                if (l.indexOf("creating swapchain") >= 0 || l.indexOf("reallocating swapchain") >= 0
+                        || l.indexOf("swapchain images") >= 0) added++;
+                if (st.program == null) st.program = vkd3dProgramFromLine(l);
+            } else if (l.indexOf("presenter: actual swap chain") >= 0) {
+                added++;
+            }
+        }
+        if (added > 0) {
+            st.screens += added;
+            st.screenPollMs = now;
+            st.screenMtime = mtime;
+        }
+        return st;
+    }
+
+    /** The exe a vkd3d-proton log line names (lowercased input): {@code Program name: "<exe>"} or
+     *  {@code Detected game <exe>,}. Null when the line names none. */
+    private static String vkd3dProgramFromLine(String l) {
+        int i = l.indexOf("program name: \"");
+        if (i >= 0) {
+            int s = i + "program name: \"".length();
+            int e = l.indexOf('"', s);
+            if (e > s) return l.substring(s, e);
+        }
+        i = l.indexOf("detected game ");
+        if (i >= 0) {
+            int s = i + "detected game ".length();
+            int e = l.indexOf(".exe", s);
+            if (e > s) return l.substring(s, e + 4);
+        }
+        return null;
     }
 
     /** The newer of two candidate logs (either may be null) — used when several DXVK per-API files match. */
@@ -1204,33 +1277,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         return false;
     }
 
-    /** Whether a DXVK per-API log shows a swap chain (DXVK's presenter at info level: "Presenter: Actual
-     *  swap chain properties", older builds "swapchain"), i.e. the device drew to the screen rather than
-     *  being a side device. Scans the (small) log once. */
-    private boolean dxvkLogShowsRendering(File log) {
-        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader(log))) {
-            String line;
-            int n = 0;
-            while ((line = r.readLine()) != null && n++ < 4000) {
-                String l = line.toLowerCase();
-                if (l.indexOf("presenter") >= 0 || l.indexOf("swap chain") >= 0 || l.indexOf("swapchain") >= 0) return true;
-            }
-        } catch (Exception ignore) {}
-        return false;
-    }
-
     /** A wrapper log is trusted only when it exists, has real content, and was written THIS session. */
     private boolean isFreshWrapperLog(File f) {
         return f != null && f.isFile() && f.length() > 0 && f.lastModified() >= sessionStartMs;
-    }
-
-    /** Remember the winning log's (path,mtime,len) so the next poll can skip re-parsing a static log. */
-    private String cacheWrapperResult(File f, String result) {
-        lastWrapperLogPath = f.getPath();
-        lastWrapperLogMtime = f.lastModified();
-        lastWrapperLogLen = f.length();
-        lastWrapperLogApi = result;
-        return result;
     }
 
     /** Whether {@code log}'s header (first ~60 lines) has a line containing {@code needle} that also names

@@ -226,7 +226,8 @@ object NeuralScaleNpuState {
         recheck(context)
     }
 
-    private fun recheck(context: Context) {
+    /** Reads the NPU again (the NPU page, once it sees the NPU switched on or off since the last check). */
+    fun recheck(context: Context) {
         if (!checking.compareAndSet(false, true)) return
         val app = context.applicationContext
         Thread({

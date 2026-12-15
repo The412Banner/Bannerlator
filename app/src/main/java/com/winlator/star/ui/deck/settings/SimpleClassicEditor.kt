@@ -35,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Memory
@@ -136,6 +137,15 @@ private class CTool(val key: String, val title: String) : CItem
 
 private const val TOOL_GLOSSARY = "glossary"
 private const val TOOL_RESET = "reset"
+/** The game editor's NPU tab: opens Lab's NPU page (LabNpu.kt). */
+private const val TOOL_NPU_PAGE = "npu-page"
+
+/** The tab (its title) the next editor opens on, once: set right before it is opened (the NPU page's Game settings). */
+internal object ClassicEditorStart {
+    @Volatile var tab: String? = null
+
+    fun take(): String? = tab.also { tab = null }
+}
 
 private fun pre(vararg p: String): (SettingDef) -> Boolean = { d -> p.any { d.id.startsWith(it) } }
 
@@ -170,23 +180,30 @@ private fun graphicsItems(game: Boolean): List<CItem> = listOf(
     ),
     CRow("graphics.sfColours", L("Correct SurfaceFlinger colours")),
     CRow("display.renderScale", L("Render scale (supersampling)")),
-    // The in-game upscaler on a page of its own: its rows, then its sizes, the NPU pack download and "Use container
-    // settings" (each only while it applies).
-    CPage(
-        com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_title),
-        listOf(
-            CMatch(pre(NeuralScaleRows.PREFIX)),
-            CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_res_title), { it == NeuralScaleRows.EXTRA_SIZES }),
-            CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_npu_download), { it == NeuralScaleRows.EXTRA_DOWNLOAD }),
-            CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_prep), { it == NeuralScaleRows.EXTRA_PREP }),
-            CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_use_container), { it == NeuralScaleRows.EXTRA_USE_CONTAINER }),
-        ),
-    ),
+    // A container: the in-game upscaler on a page of its own here. A game has it on its NPU tab (npuTab).
+    CPage(com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_title), upscalerItems()).takeIf { !game },
     CPage(
         L("Wrapper settings and tools"),
         listOf(CMatch(pre("graphics.wrapperDetected.")), CExtra("graphics", L("Detected in this wrapper"), { it.startsWith("wrapper-detected") }), CExtra("graphics", L("Downloads and tools"))),
     ),
 ).filterNotNull()
+
+/** The in-game upscaler's rows, then its sizes, the NPU pack download, Prepare NPU and "Use container settings" (each only
+ *  while it applies). */
+private fun upscalerItems(): List<CItem> = listOf(
+    CMatch(pre(NeuralScaleRows.PREFIX)),
+    CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_res_title), { it == NeuralScaleRows.EXTRA_SIZES }),
+    CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_npu_download), { it == NeuralScaleRows.EXTRA_DOWNLOAD }),
+    CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_prep), { it == NeuralScaleRows.EXTRA_PREP }),
+    CExtra("graphics", com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_use_container), { it == NeuralScaleRows.EXTRA_USE_CONTAINER }),
+)
+
+/** A game's NPU tab, after Controller: the in-game upscaler's rows and the NPU page (every game and the device's NPU). */
+private fun npuTab(): CTab = CTab(
+    L("NPU"), Icons.Filled.DeveloperBoard,
+    listOf(CHead(com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_title))) + upscalerItems() +
+        listOf(CTool(TOOL_NPU_PAGE, L("Open the NPU page"))),
+)
 
 private fun audioItems(game: Boolean): List<CItem> = listOf(
     CHead(L("Audio")),
@@ -335,8 +352,8 @@ private fun controllerItems(game: Boolean): List<CItem> = listOf(
     CRow("input.gyro.invertY", L("Invert Y")),
 )
 
-/** Classic's game editor: General · Win Components · Env Vars · Advanced · Controller (+ TV). */
-private fun gameLayout(): List<CTab> = listOf(
+/** Classic's game editor: General · Win Components · Env Vars · Advanced · Controller · NPU (Wine games) (+ TV). */
+private fun gameLayout(wine: Boolean): List<CTab> = listOfNotNull(
     CTab(
         L("General"), Icons.Filled.Settings,
         listOf(
@@ -415,6 +432,7 @@ private fun gameLayout(): List<CTab> = listOf(
         listOf(CHead(L("Controls")), CRow("input.controlsProfile", L("Controls Profile"))) + controllerItems(game = true),
         leftovers = setOf("input"),
     ),
+    npuTab().takeIf { wine },
     CTab("TV", Icons.Filled.Tv, listOf(CMatch(pre("display.tv.")))),
 )
 
@@ -541,11 +559,11 @@ internal fun SimpleClassicEditor(
     extras["graphics"]?.top()?.filter { it.key == WRAPPER_DETECTED_PROBE }.orEmpty().forEach { p -> key(p.key) { p.content() } }
     val catLabels = remember(categories) { categories.associate { it.id to it.label } }
     val tabs = resolve(
-        if (game) gameLayout() else containerLayout(defaults = env.scope == EditorScope.DEFAULTS),
+        if (game) gameLayout(wine = env.world == World.WINE) else containerLayout(defaults = env.scope == EditorScope.DEFAULTS),
         defs, ::applies, extras, worldHandoffs,
     ) { catLabels[it] ?: it }
 
-    var tabKey by rememberSaveable { mutableStateOf(tabs.firstOrNull()?.title ?: "") }
+    var tabKey by rememberSaveable { mutableStateOf(ClassicEditorStart.take()?.takeIf { t -> tabs.any { it.title == t } } ?: tabs.firstOrNull()?.title ?: "") }
     val tabIndex = tabs.indexOfFirst { it.title == tabKey }.let { if (it < 0) 0 else it }
     val tab = tabs.getOrNull(tabIndex)
     // The open sub-pages, by title, and the row each was opened from.
@@ -676,6 +694,7 @@ internal fun SimpleClassicEditor(
             is RTool -> when (l.key) {
                 TOOL_GLOSSARY -> glossaryOpen = true
                 TOOL_RESET -> confirmReset = true
+                TOOL_NPU_PAGE -> guard { com.winlator.star.ui.simple.LabNav.go(com.winlator.star.ui.simple.LabNpuRoutes.PAGE) }
             }
             is RHead, is RInline -> Unit
         }

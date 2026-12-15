@@ -80,6 +80,7 @@
     <string name="lab_052396d7">DirectAudio प्रायोगिक है</string>
     <string name="lab_0526e39f">L1 / R1 से पेज बदलें, X से क्विक मेन्यू और गेम मेन्यू के बीच बदलें, B से बंद करें।</string>
     <string name="lab_052bde37">%1$s कंटेनर सेटिंग है।</string>
+    <string name="lab_0531a6da">फ़ाइलें नहीं मिलीं</string>
     <string name="lab_0546da00">फ़्रेम लिमिट, फ़्रेम जनरेशन और डिवाइस पावर।</string>
     <string name="lab_05683b08">इन टेस्ट के बारे में</string>
     <string name="lab_0582ff75">गामा</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">कुछ पुराने गेम में घूमते या अटके कैमरे को ठीक करता है।</string>
     <string name="lab_0d0fc080">%1$s डुप्लिकेट हो रहा है…</string>
     <string name="lab_0d2b8b10">गेम फ़ोल्डर</string>
+    <string name="lab_0d38ce12">%1$s के लिए अपस्केलर बंद कर दिया जाएगा।</string>
     <string name="lab_0d57c3ba">हर Steam डेटासेंटर को पिंग किया जा रहा है…</string>
     <string name="lab_0d5a2b34">प्रोग्राम के नाम के बाद जोड़े गए अतिरिक्त शब्द, जैसे -windowed -dx11।</string>
     <string name="lab_0d6c876e">%1$s आइटम एक्सट्रैक्ट करें</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">Root कंट्रोल, हीट सुरक्षा और Lossless.dll</string>
     <string name="lab_12f5d3fb">वह हाथ जिसका कंट्रोलर XR में माउस चलाता है।</string>
     <string name="lab_12feb3a3">1 फ़ाइल</string>
+    <string name="lab_13294b9f">NPU फ़ाइलें</string>
     <string name="lab_1331338d">रंग चुनें</string>
     <string name="lab_1331bc15">SteamLite असली Steam क्लाइंट चलाता है, ताकि अचीवमेंट, क्लाउड सेव और ऑनलाइन खेल काम करें। हेडलेस Steam गेम को ऐप के अपने Steam सेशन पर चलाता है, ताकि दोस्त और चैट ऑनलाइन रहें (प्रायोगिक)। Goldberg बिना साइन इन किए Steam होने का दिखावा करता है। सीधा .exe गेम का अपना प्रोग्राम शुरू करता है।</string>
     <string name="lab_133fafa7">बिल्ड: %1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">कम्युनिटी इंडेक्स रीफ़्रेश हुआ (%1$s गेम)</string>
     <string name="lab_1bdd2734">गेम डिफ़ॉल्ट</string>
     <string name="lab_1be37b64">रीस्टोर विफल: %1$s</string>
+    <string name="lab_1be77517">इस्तेमाल नहीं हो सकता</string>
     <string name="lab_1bedf904">TV पर कुछ सेट अप नहीं करना</string>
     <string name="lab_1bfb31a3">बैकग्राउंड रंग</string>
     <string name="lab_1bfc578f">चैट नोटिफ़िकेशन</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">मोशन एम सेटिंग</string>
     <string name="lab_1e7d16fc">कैश साफ़ करें</string>
     <string name="lab_1e9a6134">इस कंटेनर के लिए बंद। यहां इस्तेमाल करने के लिए कंटेनर की सेटिंग में इसे चालू करें।</string>
+    <string name="lab_1eb5b3ed">अवलोकन</string>
     <string name="lab_1ec9b559">ओनर और रिपो डालें</string>
     <string name="lab_1f050928">डिफ़ॉल्ट (TV को जैसा है वैसा रहने दें)</string>
     <string name="lab_1f0d4ac4">%1$s उपलब्ध · %2$s चालू</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">लेटेंसी प्रीसेट</string>
     <string name="lab_24d17f0d">डिफ़ॉल्ट रूप से चालू · इसका लॉग SteamLite बंडल में जुड़ता है · बंद = पुराना Java इंजन</string>
     <string name="lab_24e70e81">Steam क्लाइंट अपडेट चैनल</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s, %2$s से %3$s पर जाता है।</string>
     <string name="lab_25167fef">थ्रेशोल्ड आपके डिवाइस के अपने थर्मल ट्रिप पॉइंट से पढ़े जाते हैं, न मिलें तो सुरक्षित डिफ़ॉल्ट।</string>
     <string name="lab_252c382c">इन-ऐप फ़ाइल पिकर से बैकअप चुनें। ऐप रीस्टार्ट होता है।</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">जगह</string>
     <string name="lab_297f1b36">DDraw रैपर</string>
     <string name="lab_2984a122">गेस्ट बफ़र</string>
+    <string name="lab_29866e0d">अभी तक नहीं चला</string>
     <string name="lab_29a908d6">GPU सबमिट वेट छोड़ें चालू होना चाहिए।</string>
     <string name="lab_29b501c2">दोस्त और चैट, नोटिफ़िकेशन और गेम में ऑनलाइन स्टेटस।</string>
     <string name="lab_29c3ef3b">ऑन-स्क्रीन कंट्रोल, माउस, वाइब्रेशन, मोशन एम, खिलाड़ी।</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">रीमैपिंग चालू है — %2$s में से %1$s मैप किए गए</string>
     <string name="lab_3413340f">क्या रिकॉर्ड करें</string>
     <string name="lab_3421373f">बाहर निकलने पर अपने-आप इकट्ठा करें</string>
+    <string name="lab_342cc178">अपस्केलर रीसेट करें</string>
     <string name="lab_3445d4a6">Unreal Engine HDR</string>
     <string name="lab_344f88ad">समाधान: %1$s इस्तेमाल करें</string>
     <string name="lab_345b88a3">कर्सर स्पीड</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Vulkan स्कैन-आउट</string>
     <string name="lab_6db8b808">सेशन सिर्फ़ ऐप के अपने वेरिएबल के साथ शुरू होता है।</string>
     <string name="lab_6dcb7531">पहले इन-ऐप Steam स्टोर में Lossless Scaling डाउनलोड करें। DLL ऐप में कॉपी होती है और हर उस कंटेनर में इस्तेमाल होती है जिसका फ़्रेम जनरेशन इंजन LSFG Native है।</string>
+    <string name="lab_6dcce986">कुछ नहीं मिला</string>
     <string name="lab_6dd78b98">सिर्फ़ Bannerlator की लिखी फ़ाइलें हटाई जाती हैं। आपके लॉग फ़ोल्डर की दूसरी फ़ाइलें — जो आपने खुद रखी हैं वे भी — छुई नहीं जातीं।</string>
     <string name="lab_6de554e1">शेडर तैयारी विफल; गेम लॉन्च होने पर फिर कोशिश होगी</string>
     <string name="lab_6de927f0">रिज़ॉल्यूशन और HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">प्रोफ़ाइल</string>
     <string name="lab_72550119">स्टिक अपडेट</string>
     <string name="lab_725f7c3b">मौजूदा काम पूरा होने तक रुकें</string>
+    <string name="lab_728e4ea6">कोई अपस्केलर नहीं</string>
     <string name="lab_728e56d6">स्मूद</string>
     <string name="lab_72b16281">पहला खाली अक्षर लेता है। ब्राउज़ करें से इसका फ़ोल्डर चुनें।</string>
     <string name="lab_72b89c6d">ऐप डिफ़ॉल्ट पर रीसेट करें</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">वोट दिया ✓</string>
     <string name="lab_7c89a36d">इकाई</string>
     <string name="lab_7ca28c79">वॉलपेपर इमेज</string>
+    <string name="lab_7cac602a">स्थिति</string>
     <string name="lab_7caf4da8">BCn और कम्पैटिबिलिटी लेयर Mali और दूसरे गैर-Qualcomm GPU पर लागू होते हैं।</string>
     <string name="lab_7ccc17cd">बैक बफ़र</string>
     <string name="lab_7cd75a7f">चालू, पर स्क्रीन अभी HDR को कोई हेडरूम नहीं दे रही: ब्राइटनेस अधिकतम है, या स्क्रीन रिकॉर्ड हो रही है (रिकॉर्डिंग के दौरान Android HDR हेडरूम बंद कर देता है)।</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">कंटेंट स्क्रीन के सोर्स से संस्करण जोड़ें</string>
     <string name="lab_7eb6734a">Wayland को उसी के लिए बनी Proton लेयर चाहिए।</string>
     <string name="lab_7ed31522">सुरक्षित (VAC) लॉन्च ज़रूरी</string>
+    <string name="lab_7ee4ae1c">चालू / बंद</string>
     <string name="lab_7eec1964">चालू हो रहा है… गेम डिस्प्ले बफ़र पर अपनी swapchain दोबारा बना रहा है।</string>
     <string name="lab_7f13060c">डिस्प्ले मोड</string>
     <string name="lab_7f679bee">मदद और सपोर्ट</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">कंट्रोलर गेम को संभालने दें</string>
     <string name="lab_9b3eb40e">कैटलॉग जांचें</string>
     <string name="lab_9b5699c0">आर्किटेक्चर, ट्रांसलेटर और FEX कैसे लोड होता है।</string>
+    <string name="lab_9b70627e">अपस्केलिंग</string>
     <string name="lab_9ba84344">ड्राइवर जांचा नहीं जा सका।</string>
     <string name="lab_9bc4e5e7">Root · खतरनाक — बाहर निकलने पर अपने आप वापस।</string>
     <string name="lab_9bc722a8">स्टोरेज</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">ऑटोमैटिक इसे इम्पोर्ट किए गए A710/A720/A722 Linux ड्राइवर के लिए चालू करता है। अगले सेशन में लागू होता है।</string>
     <string name="lab_b353815d">फिर भी चालू करें</string>
+    <string name="lab_b354ad41">कोई गेम नहीं</string>
     <string name="lab_b35cde91">सर्च</string>
     <string name="lab_b363a769">स्टॉक VEGAS कॉन्फ़िग डाउनलोड करें</string>
     <string name="lab_b3a7b570">फ़्रेम जनरेशन ट्रेनिंग कैप्चर बंद</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">मेन्यू की आवाज़ें</string>
     <string name="lab_beec7890">बैकअप सोर्स चुनें।</string>
     <string name="lab_bef10a2e">दूसरे कंटेनर में ले जाएं</string>
+    <string name="lab_beff5e58">गेम फ़ोल्डर नहीं मिला</string>
     <string name="lab_bf27471b"> · ऑन-स्क्रीन</string>
     <string name="lab_bf2d25ad">वह फ़ोल्डर चुनें जिसमें आपके सारे गेम हैं — हर गेम में उसकी .exe ढूंढी जाती है</string>
     <string name="lab_bf2e329e">कॉन्फ़िग विवरण</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">BCn लेयर डीबग लॉग</string>
     <string name="lab_c1df4081">मध्यम</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">बंद है</string>
     <string name="lab_c2111af9">लॉग लेवल</string>
     <string name="lab_c22c196f">लाल</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">GameNative जैसा ओवरले: लाइव ग्राफ़ के साथ कॉम्पैक्ट पिल या स्टैक्ड सूची। स्टाइल का बदलाव अगले लॉन्च पर लागू होता है।</string>
     <string name="lab_c781beb4">परफ़ॉर्मेंस (प्रायोगिक)</string>
     <string name="lab_c78bbaf5">ऑन-स्क्रीन कंट्रोल, माउस, वाइब्रेशन, मोशन एम।</string>
+    <string name="lab_c7a618c4">NPU पेज खोलें</string>
     <string name="lab_c7b49d50">Steam ऐप %1$s</string>
     <string name="lab_c7b5e63c">फ़्लो स्केल</string>
     <string name="lab_c7f2fcf7">ड्राइवर लोड नहीं हो सके</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">इंस्टॉल है</string>
     <string name="lab_da51e8cf">एक बार में एक बदलाव।</string>
     <string name="lab_da554856">बाएं</string>
+    <string name="lab_da65b951">पिछला आउटपुट</string>
     <string name="lab_da6df160">कुछ गेम Android को नहीं बताते कि वे गेम हैं — सभी ऐप आज़माएं।</string>
     <string name="lab_da6f9c16">वापस लाया जा रहा है</string>
     <string name="lab_da724515">एनवायरनमेंट वेरिएबल</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">प्रति-कोर</string>
     <string name="lab_dcfec860">इस कंटेनर के लिए कस्टमाइज़</string>
     <string name="lab_dd0e05cf">मोशन मॉडल</string>
+    <string name="lab_dd1ff8b3">गेम में है</string>
     <string name="lab_dd31a984">इस कंट्रोलर को बाइंड करने के लिए प्रोफ़ाइल चुनें या बनाएं।</string>
     <string name="lab_dd3795ad">Menu</string>
     <string name="lab_dd3b671d">Linux सेशन में दर्जनों प्रोसेस होते हैं — gamescope, Steam क्लाइंट, उसका वेब हेल्पर और गेम — और Android ऐप की अतिरिक्त चाइल्ड प्रोसेस बंद कर देने पर सेट है। ऐसा होने पर सेशन बिना किसी एरर के खत्म हो जाता है और लॉग में कुछ नहीं होता। पहले लॉन्च से पहले डेवलपर विकल्प में \"Disable child process restrictions\" चालू करें।</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">नेटिव रेंडरर</string>
     <string name="lab_e07784e5">इंस्टॉल करें</string>
     <string name="lab_e097c9e9">%1$s डाउनलोड हो रहा है</string>
+    <string name="lab_e09cb0f3">चल रहा है</string>
     <string name="lab_e0aced87">एक .wbp प्रीसेट फ़ाइल। यह उस प्रीसेट सूची में जुड़ जाती है जिससे हर कंटेनर और गेम चुनता है।</string>
     <string name="lab_e0b34ef5">root दें</string>
     <string name="lab_e0cfb1da">CPU / GPU क्लॉक, तापमान, मेमोरी और पावर प्रोफ़ाइल — लाइव गेज, root के हिसाब से।</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">अभी कोई ऑन-स्क्रीन लेआउट नहीं है</string>
     <string name="lab_e9537126">\"%1$s\" की एक कॉपी इसमें जाती है</string>
+    <string name="lab_e954aaab">तैयार</string>
     <string name="lab_e956b082">नया प्रीसेट उस प्रीसेट सूची में जुड़ता है जिससे हर कंटेनर और गेम चुनते हैं।</string>
     <string name="lab_e958fedf">नेटवर्क टेस्ट हो रहा है…</string>
     <string name="lab_e959b6d6">क्विक एक्सेस</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">VKD3D संस्करण डाउनलोड करें</string>
     <string name="lab_fb975111">रीसेट करने पर फिर से कंटेनर के इफ़ेक्ट लागू होते हैं।</string>
     <string name="lab_fb9ee719">DirectX संस्करण</string>
+    <string name="lab_fbb9ff8a">पिछला</string>
     <string name="lab_fbd4f98b">गेम को दिखने वाला GPU नाम</string>
     <string name="lab_fbd97b34">हर सेंसर के लिए लाल बिंदु सेट करें; एम्बर उसके ठीक नीचे रहता है।</string>
     <string name="lab_fbdbfc76">ऐप स्टोरेज (इंटरनल) में रखा: %1$s खाली</string>

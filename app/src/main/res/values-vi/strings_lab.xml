@@ -80,6 +80,7 @@
     <string name="lab_052396d7">DirectAudio đang thử nghiệm</string>
     <string name="lab_0526e39f">L1 / R1 đổi trang, X chuyển giữa menu nhanh và menu game, B để đóng.</string>
     <string name="lab_052bde37">%1$s là thiết lập của container.</string>
+    <string name="lab_0531a6da">Không thấy tệp</string>
     <string name="lab_0546da00">Giới hạn khung hình, tạo khung hình và nguồn điện thiết bị.</string>
     <string name="lab_05683b08">Về các bài kiểm tra này</string>
     <string name="lab_0582ff75">Độ gamma</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">Sửa camera tự xoay hoặc bị kẹt trong một số game cũ.</string>
     <string name="lab_0d0fc080">Đang nhân bản %1$s…</string>
     <string name="lab_0d2b8b10">Thư mục game</string>
+    <string name="lab_0d38ce12">Upscaler của %1$s sẽ bị tắt.</string>
     <string name="lab_0d57c3ba">Đang ping mọi trung tâm dữ liệu Steam…</string>
     <string name="lab_0d5a2b34">Các tham số thêm sau tên chương trình, ví dụ -windowed -dx11.</string>
     <string name="lab_0d6c876e">Giải nén %1$s mục</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">Điều khiển bằng root, an toàn nhiệt và Lossless.dll</string>
     <string name="lab_12f5d3fb">Tay cầm ở tay nào điều khiển chuột trong XR.</string>
     <string name="lab_12feb3a3">1 tệp</string>
+    <string name="lab_13294b9f">Tệp NPU</string>
     <string name="lab_1331338d">Chọn màu</string>
     <string name="lab_1331bc15">SteamLite chạy client Steam thật nên thành tựu, bản lưu đám mây và chơi trực tuyến hoạt động. Steam chạy ẩn chạy game trên phiên Steam riêng của ứng dụng, nên bạn bè và trò chuyện vẫn trực tuyến (thử nghiệm). Goldberg giả làm Steam mà không cần đăng nhập. .exe thô khởi động chương trình riêng của game.</string>
     <string name="lab_133fafa7">Bản build: %1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">Đã làm mới chỉ mục cộng đồng (%1$s game)</string>
     <string name="lab_1bdd2734">Mặc định của game</string>
     <string name="lab_1be37b64">Khôi phục thất bại: %1$s</string>
+    <string name="lab_1be77517">Không dùng được</string>
     <string name="lab_1bedf904">Không cần thiết lập gì trên TV</string>
     <string name="lab_1bfb31a3">Màu nền</string>
     <string name="lab_1bfc578f">Thông báo trò chuyện</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">Thiết lập ngắm bằng gyro</string>
     <string name="lab_1e7d16fc">Xóa bộ nhớ đệm</string>
     <string name="lab_1e9a6134">Đang tắt cho container này. Bật nó trong thiết lập của container để dùng ở đây.</string>
+    <string name="lab_1eb5b3ed">Tổng quan</string>
     <string name="lab_1ec9b559">Nhập chủ sở hữu và kho</string>
     <string name="lab_1f050928">Mặc định (giữ nguyên TV)</string>
     <string name="lab_1f0d4ac4">%1$s khả dụng · %2$s đang bật</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">Preset độ trễ</string>
     <string name="lab_24d17f0d">Mặc định bật · log của nó vào gói SteamLite · tắt = engine Java cũ</string>
     <string name="lab_24e70e81">Kênh cập nhật client Steam</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s chuyển từ %2$s sang %3$s.</string>
     <string name="lab_25167fef">Ngưỡng được đọc từ các điểm ngắt nhiệt của chính thiết bị, nếu không có thì dùng mặc định an toàn.</string>
     <string name="lab_252c382c">Chọn bản sao lưu bằng trình chọn tệp trong ứng dụng. Ứng dụng sẽ khởi động lại.</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">dung lượng</string>
     <string name="lab_297f1b36">Wrapper DDraw</string>
     <string name="lab_2984a122">Bộ đệm khách</string>
+    <string name="lab_29866e0d">Chưa chạy</string>
     <string name="lab_29a908d6">Cần bật Bỏ chờ gửi lệnh GPU.</string>
     <string name="lab_29b501c2">Bạn bè và trò chuyện, thông báo và trạng thái trong game.</string>
     <string name="lab_29c3ef3b">Nút ảo, chuột, rung, ngắm bằng gyro, người chơi.</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">Đang bật ánh xạ lại — đã ánh xạ %1$s / %2$s</string>
     <string name="lab_3413340f">Ghi lại gì</string>
     <string name="lab_3421373f">Tự thu thập khi thoát</string>
+    <string name="lab_342cc178">Đặt lại upscaler</string>
     <string name="lab_3445d4a6">Unreal Engine HDR</string>
     <string name="lab_344f88ad">Cách sửa: dùng %1$s</string>
     <string name="lab_345b88a3">Tốc độ con trỏ</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Vulkan scan-out</string>
     <string name="lab_6db8b808">Phiên bắt đầu chỉ với các biến riêng của ứng dụng.</string>
     <string name="lab_6dcb7531">Hãy tải Lossless Scaling trong cửa hàng Steam của ứng dụng trước. DLL được sao chép vào ứng dụng và dùng cho mọi container có engine tạo khung hình là LSFG Native.</string>
+    <string name="lab_6dcce986">Không thấy</string>
     <string name="lab_6dd78b98">Chỉ xóa các tệp do Bannerlator ghi. Các tệp khác trong thư mục log — kể cả những gì bạn tự đặt vào — được giữ nguyên.</string>
     <string name="lab_6de554e1">Chuẩn bị shader thất bại; sẽ thử lại khi game khởi chạy</string>
     <string name="lab_6de927f0">Độ phân giải và HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">Hồ sơ</string>
     <string name="lab_72550119">Cập nhật cần analog</string>
     <string name="lab_725f7c3b">Hãy đợi đến khi tác vụ hiện tại xong</string>
+    <string name="lab_728e4ea6">Không có upscaler</string>
     <string name="lab_728e56d6">Mượt</string>
     <string name="lab_72b16281">Lấy ký tự ổ đĩa trống đầu tiên. Chọn thư mục bằng Duyệt.</string>
     <string name="lab_72b89c6d">Đặt lại về mặc định ứng dụng</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">Đã bình chọn ✓</string>
     <string name="lab_7c89a36d">Đơn vị</string>
     <string name="lab_7ca28c79">Hình nền</string>
+    <string name="lab_7cac602a">Trạng thái</string>
     <string name="lab_7caf4da8">BCn và các lớp tương thích áp dụng cho Mali và các GPU không phải Qualcomm.</string>
     <string name="lab_7ccc17cd">Back buffer</string>
     <string name="lab_7cd75a7f">Bật, nhưng màn hình hiện không có khoảng dư HDR: độ sáng ở mức tối đa, hoặc màn hình đang bị ghi (Android tắt khoảng dư HDR khi ghi màn hình).</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">Thêm phiên bản từ các nguồn của màn hình Nội dung</string>
     <string name="lab_7eb6734a">Wayland cần lớp Proton được dựng cho nó.</string>
     <string name="lab_7ed31522">Yêu cầu khởi chạy bảo mật (VAC)</string>
+    <string name="lab_7ee4ae1c">Bật / tắt</string>
     <string name="lab_7eec1964">Đang bật… game đang dựng lại swapchain trên bộ đệm hiển thị.</string>
     <string name="lab_7f13060c">Chế độ hiển thị</string>
     <string name="lab_7f679bee">Trợ giúp và hỗ trợ</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">Để game tự xử lý tay cầm</string>
     <string name="lab_9b3eb40e">Kiểm tra danh mục</string>
     <string name="lab_9b5699c0">Kiến trúc, trình dịch và cách nạp FEX.</string>
+    <string name="lab_9b70627e">Upscaling</string>
     <string name="lab_9ba84344">Không kiểm tra được driver.</string>
     <string name="lab_9bc4e5e7">Root · nguy hiểm — tự hoàn nguyên khi thoát.</string>
     <string name="lab_9bc722a8">Lưu trữ</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">Tự động sẽ bật nó cho các driver Linux A710/A720/A722 đã nhập. Áp dụng ở phiên tiếp theo.</string>
     <string name="lab_b353815d">Vẫn bật</string>
+    <string name="lab_b354ad41">Không có game</string>
     <string name="lab_b35cde91">Tìm kiếm</string>
     <string name="lab_b363a769">Tải cấu hình VEGAS gốc</string>
     <string name="lab_b3a7b570">Đã tắt ghi dữ liệu huấn luyện tạo khung hình</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">Âm thanh menu</string>
     <string name="lab_beec7890">Chọn nguồn sao lưu.</string>
     <string name="lab_bef10a2e">Chuyển sang container khác</string>
+    <string name="lab_beff5e58">Không thấy thư mục game</string>
     <string name="lab_bf27471b"> · trên màn hình</string>
     <string name="lab_bf2d25ad">Chọn thư mục chứa tất cả game — mỗi game được quét tìm tệp .exe</string>
     <string name="lab_bf2e329e">Chi tiết cấu hình</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">Log gỡ lỗi lớp BCn</string>
     <string name="lab_c1df4081">Vừa</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">Đã tắt</string>
     <string name="lab_c2111af9">Mức log</string>
     <string name="lab_c22c196f">Đỏ</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">Lớp phủ kiểu GameNative: viên gọn hoặc danh sách xếp chồng với biểu đồ trực tiếp. Đổi kiểu áp dụng ở lần khởi chạy tiếp theo.</string>
     <string name="lab_c781beb4">Hiệu năng (thử nghiệm)</string>
     <string name="lab_c78bbaf5">Nút ảo, chuột, rung, ngắm bằng gyro.</string>
+    <string name="lab_c7a618c4">Mở trang NPU</string>
     <string name="lab_c7b49d50">Ứng dụng Steam %1$s</string>
     <string name="lab_c7b5e63c">Tỷ lệ luồng</string>
     <string name="lab_c7f2fcf7">Không thể tải driver</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">Đã cài</string>
     <string name="lab_da51e8cf">Mỗi lần một thay đổi.</string>
     <string name="lab_da554856">Trái</string>
+    <string name="lab_da65b951">Đầu ra gần nhất</string>
     <string name="lab_da6df160">Một số game không báo cho Android rằng chúng là game — hãy thử Tất cả ứng dụng.</string>
     <string name="lab_da6f9c16">Đang khôi phục</string>
     <string name="lab_da724515">Biến môi trường</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">Từng lõi</string>
     <string name="lab_dcfec860">Tùy chỉnh cho container này</string>
     <string name="lab_dd0e05cf">Mô hình chuyển động</string>
+    <string name="lab_dd1ff8b3">Game có</string>
     <string name="lab_dd31a984">Chọn hoặc tạo hồ sơ để gán tay cầm này.</string>
     <string name="lab_dd3795ad">Menu</string>
     <string name="lab_dd3b671d">Một phiên Linux gồm hàng chục tiến trình — gamescope, client Steam, web helper của nó và game — và Android được đặt để kết thúc các tiến trình con thừa của ứng dụng. Khi đó, phiên kết thúc mà không báo lỗi và log không ghi gì. Bật \"Disable child process restrictions\" trong Tùy chọn nhà phát triển trước lần khởi chạy đầu tiên.</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">Renderer gốc</string>
     <string name="lab_e07784e5">Cài</string>
     <string name="lab_e097c9e9">Đang tải %1$s</string>
+    <string name="lab_e09cb0f3">Đang chạy</string>
     <string name="lab_e0aced87">Tệp preset .wbp. Tệp sẽ được thêm vào danh sách preset mà mọi container và game đều chọn được.</string>
     <string name="lab_e0b34ef5">Cấp quyền root</string>
     <string name="lab_e0cfb1da">Xung nhịp CPU / GPU, nhiệt độ, bộ nhớ và cấu hình nguồn — đồng hồ đo trực tiếp, hỗ trợ root.</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">Chưa có bố cục nút ảo</string>
     <string name="lab_e9537126">Một bản sao của \"%1$s\" được đưa vào đó</string>
+    <string name="lab_e954aaab">Sẵn sàng</string>
     <string name="lab_e956b082">Preset mới được thêm vào danh sách preset mà mọi container và game chọn từ đó.</string>
     <string name="lab_e958fedf">Đang kiểm tra mạng…</string>
     <string name="lab_e959b6d6">Quick Access</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">Tải phiên bản VKD3D</string>
     <string name="lab_fb975111">Đặt lại để theo hiệu ứng của container.</string>
     <string name="lab_fb9ee719">Phiên bản DirectX</string>
+    <string name="lab_fbb9ff8a">Trước</string>
     <string name="lab_fbd4f98b">Tên GPU mà game thấy</string>
     <string name="lab_fbd97b34">Đặt điểm đỏ cho từng cảm biến; màu hổ phách nằm ngay dưới nó.</string>
     <string name="lab_fbdbfc76">Lưu trong bộ nhớ ứng dụng (trong máy): còn trống %1$s</string>

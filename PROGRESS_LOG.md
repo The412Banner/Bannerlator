@@ -1,6 +1,12 @@
 # Star-Compose — Progress Log
 
-## 2026-12-15 — 3.4.0 STABLE CUT RUNNING (user "release")
+## 2026-12-15 — 3.4.0 STABLE RELEASED = Latest (user "release")
+- release.yml 49648000385 SUCCESS (notes, 4 builds, 4 patch jobs, release, virustotal). Published 16:36 EST. Tag 3.4.0 -> 948e2ac7 (== main == built), not draft/prerelease, Latest = 3.4.0. 4 APKs 608,248,418 B each + update.json (vc 113, 3.4.0, 5 highlights, 32 patches). Patches (Bannerlator-updates 3.4.0): standard from 3.3.2 35.1 MB, from 3.3.1 128.0 MB, from 3.3.0 128.1 MB. VirusTotal on the published APKs: standard 0/40, pubg 0/52, antutu 0/52, ludashi 0/51.
+- User after the cut: added by hand to the release text + this notes file: the update-size line and "Steam screen (experimental)" + a note that it is a work in progress and, if it works out, replaces the Windows Steam client on the + button. Release text checked: no untested lines.
+- Found (not changed, user "worry about 3.4.0"): the 3.3.2 release text says the update from 3.3.1 is about 40 MB; the real 3.3.2 patch is 126.8 MB (40 MB was RC 1, before the re-cut).
+- Main free again (peers told). Label fix fix/hud-api-real-renderer (root-8d) -> 3.4.1.
+
+## 2026-12-15 — 3.4.0 STABLE CUT (user "release")
 - Backup refs/backup/20261215/main-before-3.4.0 = f3501f84; main FF -> release/3.4.0 (this commit); release.yml tag 3.4.0 / title "Bannerlator 3.4.0" / number 3.4.0 / make_prerelease false. App code == RC f72d2075 (CI 49640179484 GREEN x4, VirusTotal 0 on all 4 APKs). DO NOT push to main until it ends.
 - Left out (user did not pick): root-8d's label fix fix/hud-api-real-renderer (-> 3.4.1), the update-size line.
 

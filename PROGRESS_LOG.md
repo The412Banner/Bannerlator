@@ -4,6 +4,7 @@
 - Why: user "do the translations" for 3.4.0 (main had 44 untranslated Lab texts: Steam screen, in-game Steam page, caches, game thread hints).
 - Built: feat/i18n-3.4.0 b2577700 (lab_strings.py fill per language; every language 3658/3658, placeholders checked), CI 49622951292 GREEN x4. Not checked on a device in another language.
 - main before: c5b8537b (build 49619705885 GREEN x4, VirusTotal standard APK 0/44 flagged). Backup refs/backup/20261215/main-before-i18n-3.4.0 = c5b8537b. Fast-forward.
+- MY MISTAKE (2nd today): the backup push failed and the command went on to push main anyway; backup made right after (c5b8537b is an ancestor of main, nothing lost). Guard from now on: check the backup ref exists on the remote before the main push, stop otherwise.
 - User 3.4.0 decisions: skip NPU upscaling tests on 8 Gen 2/3 (no hardware) at release; Steam friends tested fine; new settings layout fine, feedback -> 3.4.1 hotfix if needed. Notes draft: Odin 3 /sdcard/Download/Bannerlator-3.4.0-release-notes-DRAFT.md. Release = user "cut it".
 
 ## 2026-12-15 — Settings fold-away MERGED to main (fast-forward; user "merge")

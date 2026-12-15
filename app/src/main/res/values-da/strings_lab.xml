@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Ingen. Gennemse kataloget for at tilføje nogle.</string>
     <string name="lab_03eece5a">I alt</string>
     <string name="lab_03f54074">Udfyld skærmen</string>
+    <string name="lab_04234d7c">Beder Android om at holde spillets mest travle tråde hurtige. Kun Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Rul laget tilbage til %1$s</string>
     <string name="lab_04314e37">Steam Controller, standarder for skærmkontroller samt mus og tastatur til Wine-spil.</string>
     <string name="lab_04407f2b">Log ind der med din Steam-konto; installationer og opdateringer håndteres af Steam selv.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Ingen drivere fundet.</string>
     <string name="lab_0493a98d">Åbn en mappe for at vælge den</string>
     <string name="lab_04ab6415">Skjul</string>
+    <string name="lab_04ac8693">Shadercache fra</string>
     <string name="lab_04accfcf">OpenGL: Hurtig</string>
     <string name="lab_04e55ba9">Vælg et billede: %1$s</string>
     <string name="lab_04e68e47">Fra, men disse billeder kan ikke tonemappes her: de forbliver HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Den delte forudindstilling, som alle containere følger, medmindre de har deres egne værdier. Gemmes, så snart du trykker på Gem; Nulstil gendanner originalen.</string>
     <string name="lab_06e7ab7e">%1$s min</string>
     <string name="lab_06eb3f00">Indbygget (Win-FG) interpolerer i appen. Lossless Scaling bruger din egen Lossless.dll. Begge kræver Vulkan-skærmrendereren, Wayland eller en Linux-post. Multiplikatoren indstilles i spillet.</string>
+    <string name="lab_06f21876">%1$s online</string>
     <string name="lab_070cecae">Vælg, hvad der logges (Wine, Box64/FEX, DXVK, SteamLite, Steam uden brugerflade, logcat), hvor logfilerne gemmes, og hvor mange der beholdes; gennemse og del dem.</string>
     <string name="lab_0716ccc6">%1$s mapper</string>
     <string name="lab_0721ad7c">Denne container</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Hvad der logges, hvor det gemmes, og hvor længe det beholdes.</string>
     <string name="lab_1acd9ee4">Låst til Hurtig V-Sync, mens billedgenerering kører.</string>
     <string name="lab_1b1ee750">Importerede %1$s profiler</string>
+    <string name="lab_1b39cd03">Dette spil har ingen guider endnu.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Hver Protons egne filer blev gemt som dens original, da denne side blev åbnet.</string>
     <string name="lab_1b4c8948">Præsentationstilstand</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Storage image-sti</string>
     <string name="lab_2246a8bd">Til/fra</string>
     <string name="lab_226b2897">Denne container blev gemt på Wayland, men dens Proton-lag understøtter ikke længere Wayland: den kører på X11 og gemmes som X11.</string>
+    <string name="lab_228dfa8d">Cacher</string>
     <string name="lab_229b787d">Ydelsesoversigt</string>
     <string name="lab_22a5e40a">Tilstand for vedvarende ydelse</string>
     <string name="lab_22a98e01">Bannerlator genstarter for at skifte sprog.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Mine uploads</string>
     <string name="lab_26dde6b8">Spil på tv</string>
     <string name="lab_26ee6d5c">Brugt plads</string>
+    <string name="lab_26fb004c">Indlæser præstationer…</string>
     <string name="lab_2700e6c9">Fra %1$s</string>
     <string name="lab_270da6f7">Installer %1$s?</string>
     <string name="lab_271cf7b9">Download på %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Ingen repositories.</string>
     <string name="lab_39f4b1b2">Gendanner gemte spil i »%1$s«…</string>
     <string name="lab_39ffa0a5">Vælg</string>
+    <string name="lab_3a05954f">Steam-præstationer, -guider og -venner.</string>
     <string name="lab_3a0ea255">GPU: %1$s — intet forslag til niveau</string>
     <string name="lab_3a151c47">Tilføj spil</string>
     <string name="lab_3a1ed8c6">Skærmdriver (Android-siden)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Begge trackpads</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Download og erstat</string>
+    <string name="lab_3e566f20">%1$s s tilbage</string>
     <string name="lab_3e5678cd">Hurtigst</string>
     <string name="lab_3e86e543">Sendes uændret til wrapperen. Lad feltet være tomt for ikke at angive den.</string>
     <string name="lab_3e967773">Butik</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Start dens Windows-skrivebord</string>
     <string name="lab_44439f79">Optag</string>
     <string name="lab_4455b74f">Hvor ofte stickbevægelser når spillet. Kan også ændres i spillet.</string>
+    <string name="lab_445f064c">Spiltråd-hints</string>
     <string name="lab_44655ec4">Installation mislykkedes: %1$s</string>
     <string name="lab_4467e263">Vælg spil, der er installeret på denne telefon — de åbnes som almindelige Android-apps</string>
     <string name="lab_449c12fb">Størrelse på skærmen</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Sæt strømprofil til Fra</string>
     <string name="lab_495a13db">Controllertildeling</string>
     <string name="lab_496942ff">Gennemtving SSBS (CPU-hastighedsfix)</string>
+    <string name="lab_497437f9">Låst op %1$s</string>
     <string name="lab_497cf9a3">Spil på et tv, eller cast til et.</string>
     <string name="lab_4990b8f5">Skarphed (VKBasalt)</string>
     <string name="lab_49cff1c6">Mus og berøring</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Slå det til for at tilpasse skærmen til billedgrænsen × multiplikatoren.</string>
     <string name="lab_4a690444">Spilbillede som baggrund</string>
     <string name="lab_4aa151c5">Forbereder shaders til LSFG Native (én gang, kan tage et minut)</string>
+    <string name="lab_4adb90d9">Guider</string>
     <string name="lab_4af5c414">Anslået brugt plads</string>
     <string name="lab_4af762a7">Deaktiver termisk drosling</string>
     <string name="lab_4b02cb78">Ressourcetype</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Tryk med fire fingre</string>
     <string name="lab_4daa7349">Ja</string>
     <string name="lab_4db0fd39">Læser Proton-versionerne…</string>
+    <string name="lab_4db66d2c">Gemmer spilkoden, som FEX har oversat, mellem starter, så mindre skal oversættes igen. Hver FEX-version har sin egen cache.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Controllertype</string>
     <string name="lab_4e05d9d9">Finjuster</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Vælg sikkerhedskopi (.zip)</string>
     <string name="lab_5254f3be">Spil, du har tilføjet på fanen Spil, vises i Steams bibliotek under Non-Steam og kører med Steams Proton.</string>
     <string name="lab_526060cd">Installer runtimes og biblioteker i containeren, og vælg indbyggede eller native DLL\'er til DirectX, lyd og runtimes.</string>
+    <string name="lab_526074f8">Igen</string>
     <string name="lab_52b39ec3">Log ind</string>
     <string name="lab_52d12c52">Tryk på et resultat for at angive navn + coverbillede:</string>
     <string name="lab_52eb74b5">Vis HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Skaleringsfilter er tilgængeligt i OpenGL-rendereren.</string>
     <string name="lab_5a596cd0">Gemmes i containeren, så snart du trykker på Gem her, som i den klassiske editor.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Forbered shadere</string>
     <string name="lab_5aa9e082">Hvor skærmen Komponenter leder efter downloads.</string>
     <string name="lab_5ac7d266">VKD3D-version</string>
     <string name="lab_5adcc58e">Åbn filhåndteringen ved start</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Fast 60/s</string>
     <string name="lab_5e692729">Tilføj Windows-Steam-klient x64</string>
     <string name="lab_5eb87a8b">Start</string>
+    <string name="lab_5ebaa68c">Forbereder shadere · %1$s%%</string>
     <string name="lab_5ec816c4">Skift billede</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Søg i begreber</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">GPU-hukommelse, som spil ser</string>
     <string name="lab_71d1c3e1">Fjernet</string>
     <string name="lab_71d5a5d7">Download en Turnip-driver</string>
+    <string name="lab_71e83da3">Indlæser guider…</string>
     <string name="lab_71fb96c6">Filter for fork-funktioner</string>
     <string name="lab_721589c1">I dag</string>
     <string name="lab_721da611">Ingen spil fundet i denne container.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Tjekker NAT-typen og UDP til onlinespil (samme tjek, som SteamLite-starten viser).</string>
     <string name="lab_72ca24e4">for %1$s dage siden</string>
     <string name="lab_72f26990">Installeret i compatibilitytools.d</string>
+    <string name="lab_73201315">Spil én gang først</string>
     <string name="lab_7341f15d">GMEM-tile-rendering</string>
     <string name="lab_7386f349">Sikkerhedskopi fra lagopdatering</string>
     <string name="lab_7393eea4">Sikker tilstand for OpenGL</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Kræver root.</string>
     <string name="lab_74591d5d">Tjek denne: %1$s</string>
     <string name="lab_74597a8b">Mørk eller lys til Lab-launcheren.</string>
+    <string name="lab_745eae73">Cachestørrelse</string>
     <string name="lab_748839c5">Klar — udpakkes, næste gang du åbner Steam-klienten</string>
     <string name="lab_749c9e00">Ingen containere endnu.</string>
     <string name="lab_74e2dd88">Fra containeren. OK giver dette spil sin egen værdi.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">FPS-overlay</string>
     <string name="lab_7a7662fb">Senest spillet</string>
     <string name="lab_7a7d4363">%1$s er allerede tilføjet</string>
+    <string name="lab_7abf4164">%1$s min. tilbage</string>
     <string name="lab_7ac40274">Download først Lossless Scaling i appens Steam-butik.</string>
     <string name="lab_7adda472">Processer: %1$s</string>
     <string name="lab_7ae8e48d">%1$s valgt</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Det Wine-lag, som denne container kører.</string>
     <string name="lab_82758f36">Indbygget backend</string>
     <string name="lab_827ee7fc">Gennemgå opsætningen ved første kørsel: tilladelser, tema, butikker.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Luk spillet før opdatering.</string>
     <string name="lab_828c5a26">Brug GameNative-motoren (DirectX 12)</string>
     <string name="lab_829abf9f">Højere flowskala = jævnere bevægelsesestimat, større GPU-belastning.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Kræver en Adreno-GPU eller root på andre GPU\'er.</string>
     <string name="lab_8571a079">Standard · %1$s</string>
+    <string name="lab_857f25e7">Gemmer spillets kompilerede shadere mellem starter, så det indlæses hurtigere og hakker mindre. Hvert spil har sin egen cache. En anden GPU-driver bygger dem igen.</string>
     <string name="lab_859699ba">Butikkens downloadhastighed</string>
     <string name="lab_859e6ce5">Version %1$s • buildnummer %2$s</string>
     <string name="lab_85a12a5f">Udskift</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Ingen root</string>
     <string name="lab_868ebbbe">Downloader %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU rød ved</string>
+    <string name="lab_86b87019">Shadercache</string>
     <string name="lab_86c2774b">Andet spil</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Alle bogstaver fra D: til Z: er i brug.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Skjul skærmkontroller, når en controller tilsluttes</string>
     <string name="lab_94aedecb">Ingen samtidig binning (nocb)</string>
     <string name="lab_94c8a274">Greb</string>
+    <string name="lab_94f66a5c">Klar ✓ · %1$s s</string>
     <string name="lab_94f6acff">Appindstilling: %1$s</string>
     <string name="lab_94fc0266">Vises i dit bibliotek og på genveje på startskærmen. Et nyt gemmes, så snart du vælger det.</string>
     <string name="lab_95007b22">Gengivelse</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Åbn appen på</string>
     <string name="lab_99273660">Slået til for billedgenerering — skærmen følger billedgrænsen × multiplikatoren. </string>
     <string name="lab_9927a641">Mislykkedes</string>
+    <string name="lab_996689c2">%1$s af %2$s præstationer</string>
     <string name="lab_9978b876">Knap A</string>
     <string name="lab_99853914">Vælg med systemets vælger</string>
     <string name="lab_99895147">Standard-MIDI-lydbank</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Auto (nærmeste efter ping)</string>
     <string name="lab_9c307ae5">Hvad gik galt?</string>
     <string name="lab_9c320d6a">Til</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Intet at downloade her.</string>
     <string name="lab_9c6fdcac">kompatibilitetslag</string>
     <string name="lab_9c888089">Android-logcat</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Download komponenter</string>
     <string name="lab_9ce3b655">Kør som administrator</string>
     <string name="lab_9cf7375c">Vælg en mappe</string>
+    <string name="lab_9cfc0572">Steam bruges af spillet. Ikke indlæst endnu.</string>
     <string name="lab_9cfcb7e3">Det Wine-lag, som denne container kører. Download flere nedenfor.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Fra, mens billedgenerering kører. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Skalerer appens egne skærme: spil beholder deres egen størrelse.</string>
     <string name="lab_a0d09c12">Ikke nok plads (%1$s ledig)</string>
     <string name="lab_a0d93d63">CPU pr. kerne</string>
+    <string name="lab_a0eca885">Gemt liste. Kunne ikke nå Steam.</string>
     <string name="lab_a0f06f2a">Kræver forbindelse for at downloade</string>
     <string name="lab_a0f72982">Zero-copy-præsentation og sikker OpenGL-tilstand</string>
     <string name="lab_a108392d">Altid</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Kanalnavn</string>
     <string name="lab_a1cda49b">Når den er slået til, vises et spil, du har fjernet fra Bannerlator, men som stadig er installeret af en anden Steam-klient, igen under Download. Fjerner du det igen, skjules det, indtil du slår dette fra og til. Slået fra som standard.</string>
     <string name="lab_a1d3674a">Root-ydelseskontroller</string>
+    <string name="lab_a1d5ef8d">Ikke logget ind på Steam.</string>
     <string name="lab_a1edd479">BCn til ASTC</string>
     <string name="lab_a20a0b8e">Tester netværk...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Sti</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Log ind for at administrere dine delte konfigurationer</string>
+    <string name="lab_ab7aed16">Forbered</string>
     <string name="lab_ab8824cb">Adapterens præsentationstilstand</string>
     <string name="lab_ab8cd78d">≈%1$s ms i alt · %2$s ms buffer</string>
     <string name="lab_abac19ba">Åbn kildesiden</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Til: billeder sendes direkte til visningslaget.</string>
     <string name="lab_b9d1ea21">Vælg »%1$s«</string>
+    <string name="lab_ba0f9cb6">FEX-cache</string>
     <string name="lab_ba2d124b">Skift automatisk ved tilslutning</string>
     <string name="lab_ba3b6032">WineD3D-renderer</string>
     <string name="lab_ba4f23ec">Tilføj spilmappe</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Forbind</string>
     <string name="lab_bb7be420">%1$s gns.</string>
     <string name="lab_bb8989eb">Eksportér (.icp, ældre versioner)</string>
+    <string name="lab_bb8f2b71">Kunne ikke nå Steam. Prøv igen senere.</string>
     <string name="lab_bb97833b">Startskærm, opdateringer, om og hjælp.</string>
     <string name="lab_bba220b1">Start et andet program i denne session.</string>
     <string name="lab_bbc0dafd">Gennemtving samtidig binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Når en wrapper downloades, installeres den som tilsidesættelse for denne plads. En wrapper, der ikke passer til pladsen, afvises.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Slå automatisk sikkerhedskopiering fra?</string>
+    <string name="lab_c065e1d4">FEX-kodecache</string>
     <string name="lab_c06ade64">Eksperimentelle kontakter og visningsserverens interne dele.</string>
     <string name="lab_c06bab9b">Føj til Spil</string>
     <string name="lab_c07729e2">Proton-builds</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Slet forudindstilling</string>
     <string name="lab_c8dd1a1d">Winlator — oprindeligt projekt</string>
     <string name="lab_c8e01f63">katalog utilgængeligt — klassificering slået fra, rækker markeret som ubekræftede</string>
+    <string name="lab_c913a506">Præstationer</string>
     <string name="lab_c9200579">Steam uden brugerflade (vært for appsession)</string>
     <string name="lab_c923f6d6">Fjern fra listen</string>
     <string name="lab_c926694e">Optager rå billeder fra spillet (ingen HUD, ingen persondata, ingen lyd) i Download/win-fg, så du kan dele dem. Det sænker FPS under optagelse.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Den klassiske DirectInput-controller slås til eller fra ved næste start.</string>
     <string name="lab_cc60c785">Gennemse alle drivere…</string>
     <string name="lab_cc7362b0">Øverst eller Nederst holder den anden halvdel fri til skærmkontroller.</string>
+    <string name="lab_cc7ff2eb">%1$s nye</string>
     <string name="lab_cc9e753f">Gennemse og installer komponenter</string>
     <string name="lab_cc9f0c95">Vis intern lagerplads</string>
     <string name="lab_ccb42483">Adgangskode</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Ingen importeret. Containere på Wayland bruger de Turnip-drivere, der følger med Proton.</string>
     <string name="lab_cd22df6d">Kopiér til den anden rude</string>
     <string name="lab_cd2c2d70">FEJL: Kunne ikke slette — %1$s</string>
+    <string name="lab_cd3502a0">Det meste, hver af spillets cacher må bruge. Når en er fuld, giver de ældste poster plads.</string>
     <string name="lab_cd871c13">Rapportér en Steam Deck (deck_emu)</string>
     <string name="lab_cd8cbbaf">Vis spil afinstalleret fra Bannerlator igen</string>
     <string name="lab_cd9fc7ac">Tilføj spilmappe</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Ny %1$s</string>
     <string name="lab_de0c0eb8"> \";\" og \"=\" udelades.</string>
     <string name="lab_de10de78">Installer fra en fil…</string>
+    <string name="lab_de18a27e">Driver ændret</string>
     <string name="lab_de315178">Omdøb</string>
     <string name="lab_de6d994e">Slås også til og fra af Foretræk DLL\'er fra spilmappen ovenfor</string>
     <string name="lab_de72753f">Hvor meget grafikhukommelse WineD3D rapporterer.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Kom i gang</string>
     <string name="lab_df032017">Skærpning</string>
     <string name="lab_df03f55e">Ekstra win-fg-logning slået fra</string>
+    <string name="lab_df0c99b3">Ved næste start ✓</string>
     <string name="lab_df12b593">Gem og luk</string>
     <string name="lab_df15824c">Båndfjernelse</string>
     <string name="lab_df368562">Hvad er temperaturvagten?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Ikke gemt</string>
     <string name="lab_e1dfeec5">Tillad Bluetooth</string>
     <string name="lab_e1f9adf3">Shaders</string>
+    <string name="lab_e210e4b0">Optaget</string>
     <string name="lab_e22a8ea9">Wayland kræver en installeret Turnip for at vise spillets billeder på skærmen. Nye vises under Grafikdriver.</string>
     <string name="lab_e2407567">Almindelige</string>
     <string name="lab_e2421520">Download WOWBox64-versioner</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Administrer kilder…</string>
     <string name="lab_e3e80b58">Kontrolprofil</string>
     <string name="lab_e3eb3358">Pr. plads</string>
+    <string name="lab_e408013d">Skjult præstation</string>
     <string name="lab_e41154d8">FPS-historik</string>
     <string name="lab_e41557f8">Fejlsøg et win-fg-frys</string>
     <string name="lab_e469ed92">Kunne ikke forbinde</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Venstre stick</string>
     <string name="lab_f179d404">Flyt spillet til tv</string>
+    <string name="lab_f1963f8b">Gemt liste. Steam bruges af spillet.</string>
     <string name="lab_f19eaffa">Diagnoselog gemt: %1$s</string>
     <string name="lab_f1aa22ed">Kræver streaming via Wi-Fi</string>
     <string name="lab_f1b73eac">Justér</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Ingen installeret VEGAS-version at slette</string>
     <string name="lab_f74112df">Fra: %1$s</string>
     <string name="lab_f745bb2a">Stream</string>
+    <string name="lab_f7490a76">Mesa + VKD3D-shadercache</string>
     <string name="lab_f752c126">Kopierer spillet til denne containers C:-drev (appens eget lager) og peger genvejen dertil. Løser problemer med spil, der går i stå ved streaming fra delt lager.</string>
     <string name="lab_f7578887">Starter fra dine standardværdier for nye containere. X opretter den.</string>
+    <string name="lab_f7641907">Steam-klient</string>
     <string name="lab_f780c0e8">Download GPU-drivere</string>
     <string name="lab_f783e029">Dobbelt batteri</string>
     <string name="lab_f7d8d469">Tom = øverst</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Korriger SurfaceFlinger-farver</string>
     <string name="lab_f85f49e2">Kunne ikke anvende</string>
     <string name="lab_f8642e7d">Sletter %1$s logfiler, inklusive eventuel gemt historik.</string>
+    <string name="lab_f87d7c41">Låst op</string>
     <string name="lab_f8854a64">Latens</string>
     <string name="lab_f88bd3cd">Ny %1$s-forudindstilling</string>
     <string name="lab_f8b71a6c">Denne genvej starter med argumenter:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">DirectX-oversættelse, GPU-driver, opløsning, HDR og visuelle effekter.</string>
     <string name="lab_ff7cd99d">Download-motorer og hastighed</string>
     <string name="lab_ff7d4daf">Vil du downloade og installere %1$s %2$s og derefter anvende det på denne genvej?</string>
+    <string name="lab_ff875830">Dette spil har ingen Steam-præstationer.</string>
     <string name="lab_ff9ebc74">Niveau, model, flowskala og ydelsestilstand</string>
     <string name="lab_ff9f6b19">Som tekst, kommasepareret</string>
     <string name="lab_ffb9855e">Filen er ikke en kontrolprofil</string>

@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Geen. Bekijk de catalogus om er een paar toe te voegen.</string>
     <string name="lab_03eece5a">Totaal</string>
     <string name="lab_03f54074">Scherm vullen</string>
+    <string name="lab_04234d7c">Vraagt Android de drukste threads van de game snel te houden. Alleen Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Laag terugzetten naar %1$s</string>
     <string name="lab_04314e37">Steam Controller, standaardinstellingen voor schermbediening, en muis en toetsenbord voor Wine-games.</string>
     <string name="lab_04407f2b">Meld je daar aan met je Steam-account; installaties en updates regelt Steam zelf.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Geen drivers gevonden.</string>
     <string name="lab_0493a98d">Open een map om hem te kiezen</string>
     <string name="lab_04ab6415">Verbergen</string>
+    <string name="lab_04ac8693">Shadercache uit</string>
     <string name="lab_04accfcf">OpenGL: Snel</string>
     <string name="lab_04e55ba9">Afbeelding kiezen: %1$s</string>
     <string name="lab_04e68e47">Uit, maar deze frames kunnen hier niet worden getonemapt: ze blijven HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">De gedeelde preset die elke container volgt, tenzij hij eigen waarden heeft. Opgeslagen zodra je op Opslaan drukt; Resetten herstelt het origineel.</string>
     <string name="lab_06e7ab7e">%1$s min</string>
     <string name="lab_06eb3f00">Ingebouwd (Win-FG) interpoleert binnen de app. Lossless Scaling gebruikt je eigen Lossless.dll. Beide hebben de Vulkan-schermrenderer, Wayland of een Linux-item nodig. De vermenigvuldiger stel je in de game in.</string>
+    <string name="lab_06f21876">%1$s online</string>
     <string name="lab_070cecae">Kies wat wordt vastgelegd (Wine, Box64/FEX, DXVK, SteamLite, Steam zonder interface, logcat), waar logs heen gaan en hoeveel er worden bewaard; bekijk en deel ze.</string>
     <string name="lab_0716ccc6">%1$s mappen</string>
     <string name="lab_0721ad7c">Deze container</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Wat wordt vastgelegd, waar het heen gaat, hoelang het wordt bewaard.</string>
     <string name="lab_1acd9ee4">Vergrendeld op Snelle V-Sync zolang framegeneratie draait.</string>
     <string name="lab_1b1ee750">%1$s profielen geïmporteerd</string>
+    <string name="lab_1b39cd03">Deze game heeft nog geen handleidingen.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">De eigen bestanden van elke Proton zijn als origineel opgeslagen toen deze pagina werd geopend.</string>
     <string name="lab_1b4c8948">Presentatiemodus</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Storage-image-pad</string>
     <string name="lab_2246a8bd">Wisselen</string>
     <string name="lab_226b2897">Deze container is opgeslagen op Wayland, maar zijn Proton-laag ondersteunt Wayland niet meer: hij draait op X11 en wordt als X11 opgeslagen.</string>
+    <string name="lab_228dfa8d">Caches</string>
     <string name="lab_229b787d">Prestatiedashboard</string>
     <string name="lab_22a5e40a">Modus voor aanhoudende prestaties</string>
     <string name="lab_22a98e01">Bannerlator start opnieuw om van taal te wisselen.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Mijn uploads</string>
     <string name="lab_26dde6b8">Op tv spelen</string>
     <string name="lab_26ee6d5c">Gebruikte ruimte</string>
+    <string name="lab_26fb004c">Prestaties laden…</string>
     <string name="lab_2700e6c9">Van %1$s</string>
     <string name="lab_270da6f7">%1$s installeren?</string>
     <string name="lab_271cf7b9">%1$s MB download</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Geen repository\'s.</string>
     <string name="lab_39f4b1b2">Savegames terugzetten in “%1$s”…</string>
     <string name="lab_39ffa0a5">Kiezen</string>
+    <string name="lab_3a05954f">Steam-prestaties, handleidingen en vrienden.</string>
     <string name="lab_3a0ea255">GPU: %1$s — geen tiervoorstel</string>
     <string name="lab_3a151c47">Games toevoegen</string>
     <string name="lab_3a1ed8c6">Weergavedriver (Android-kant)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Beide trackpads</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Downloaden en vervangen</string>
+    <string name="lab_3e566f20">Nog %1$s s</string>
     <string name="lab_3e5678cd">Snelst</string>
     <string name="lab_3e86e543">Ongewijzigd aan de wrapper doorgegeven. Laat leeg om het niet in te stellen.</string>
     <string name="lab_3e967773">Winkel</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Windows-desktop starten</string>
     <string name="lab_44439f79">Opname</string>
     <string name="lab_4455b74f">Hoe vaak stickbewegingen de game bereiken. Ook in de game te wijzigen.</string>
+    <string name="lab_445f064c">Hints voor gamethreads</string>
     <string name="lab_44655ec4">Installatie mislukt: %1$s</string>
     <string name="lab_4467e263">Kies games die op deze telefoon zijn geïnstalleerd — ze openen als gewone Android-apps</string>
     <string name="lab_449c12fb">Grootte op scherm</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Energieprofiel op Uit zetten</string>
     <string name="lab_495a13db">Controllertoewijzing</string>
     <string name="lab_496942ff">SSBS forceren (CPU-snelheidsfix)</string>
+    <string name="lab_497437f9">Ontgrendeld op %1$s</string>
     <string name="lab_497cf9a3">Speel op een tv of cast ernaar.</string>
     <string name="lab_4990b8f5">Scherpte (VKBasalt)</string>
     <string name="lab_49cff1c6">Muis en aanraking</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Zet het aan om het scherm af te stemmen op de framelimiet × vermenigvuldiger.</string>
     <string name="lab_4a690444">Game-artwork als achtergrond</string>
     <string name="lab_4aa151c5">Shaders voorbereiden voor LSFG Native (eenmalig, kan een minuut duren)</string>
+    <string name="lab_4adb90d9">Handleidingen</string>
     <string name="lab_4af5c414">Geschatte gebruikte ruimte</string>
     <string name="lab_4af762a7">Thermische throttling uitschakelen</string>
     <string name="lab_4b02cb78">Resourcetype</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Tikken met vier vingers</string>
     <string name="lab_4daa7349">Ja</string>
     <string name="lab_4db0fd39">Protons lezen…</string>
+    <string name="lab_4db66d2c">Bewaart de gamecode die FEX heeft vertaald tussen starts, zodat er minder opnieuw vertaald hoeft te worden. Elke FEX-versie heeft een eigen cache.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Controllertype</string>
     <string name="lab_4e05d9d9">Fijnafstemmen</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Back-up kiezen (.zip)</string>
     <string name="lab_5254f3be">Games die je in het tabblad Games hebt toegevoegd, verschijnen in de Steam-bibliotheek onder Non-Steam en draaien met de Proton van Steam.</string>
     <string name="lab_526060cd">Installeer runtimes en bibliotheken in de container, en kies ingebouwde of native DLL\'s voor DirectX, audio en runtimes.</string>
+    <string name="lab_526074f8">Opnieuw</string>
     <string name="lab_52b39ec3">Inloggen</string>
     <string name="lab_52d12c52">Tik op een resultaat om naam + coverafbeelding in te stellen:</string>
     <string name="lab_52eb74b5">HUD tonen</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Het schaalfilter is beschikbaar op de OpenGL-renderer.</string>
     <string name="lab_5a596cd0">Opgeslagen in de container zodra je hier op Opslaan drukt, net als in de klassieke editor.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Shaders voorbereiden</string>
     <string name="lab_5aa9e082">Waar het scherm Componenten naar downloads zoekt.</string>
     <string name="lab_5ac7d266">VKD3D-versie</string>
     <string name="lab_5adcc58e">Bij het starten de bestandsbeheerder openen</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Vast 60/s</string>
     <string name="lab_5e692729">Windows Steam-client x64 toevoegen</string>
     <string name="lab_5eb87a8b">Starten</string>
+    <string name="lab_5ebaa68c">Shaders voorbereiden · %1$s%%</string>
     <string name="lab_5ec816c4">Afbeelding wijzigen</string>
     <string name="lab_5ecf04b0">Weergave</string>
     <string name="lab_5ed29874">Zoektermen</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">GPU-geheugen dat games zien</string>
     <string name="lab_71d1c3e1">Verwijderd</string>
     <string name="lab_71d5a5d7">Een Turnip-driver downloaden</string>
+    <string name="lab_71e83da3">Handleidingen laden…</string>
     <string name="lab_71fb96c6">Filter voor fork-functies</string>
     <string name="lab_721589c1">Vandaag</string>
     <string name="lab_721da611">Geen games gevonden in deze container.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Controleert het NAT-type en UDP voor online games (dezelfde controle als bij de SteamLite-start).</string>
     <string name="lab_72ca24e4">%1$s dagen geleden</string>
     <string name="lab_72f26990">Geïnstalleerd in compatibilitytools.d</string>
+    <string name="lab_73201315">Eerst één keer spelen</string>
     <string name="lab_7341f15d">GMEM-tegelrendering</string>
     <string name="lab_7386f349">Back-up van laagupdate</string>
     <string name="lab_7393eea4">Veilige OpenGL-modus</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Vereist root.</string>
     <string name="lab_74591d5d">Controleer deze: %1$s</string>
     <string name="lab_74597a8b">Donker of licht voor de Lab-launcher.</string>
+    <string name="lab_745eae73">Cachegrootte</string>
     <string name="lab_748839c5">Klaar — wordt uitgepakt als je de Steam-client weer opent</string>
     <string name="lab_749c9e00">Nog geen containers.</string>
     <string name="lab_74e2dd88">Van de container. OK geeft deze game een eigen waarde.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">FPS-overlay</string>
     <string name="lab_7a7662fb">Laatst gespeeld</string>
     <string name="lab_7a7d4363">%1$s al toegevoegd</string>
+    <string name="lab_7abf4164">Nog %1$s min</string>
     <string name="lab_7ac40274">Download eerst Lossless Scaling in de Steam-winkel in de app.</string>
     <string name="lab_7adda472">Processen: %1$s</string>
     <string name="lab_7ae8e48d">%1$s geselecteerd</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">De Wine-laag waarop deze container draait.</string>
     <string name="lab_82758f36">Native backend</string>
     <string name="lab_827ee7fc">De eerste installatie doorlopen: rechten, thema, winkels.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Sluit de game voordat je bijwerkt.</string>
     <string name="lab_828c5a26">GameNative-engine gebruiken (DirectX 12)</string>
     <string name="lab_829abf9f">Hogere flowschaal = vloeiendere bewegingsschatting, meer GPU-belasting.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Vereist een Adreno-GPU, of root op andere GPU\'s.</string>
     <string name="lab_8571a079">Standaard · %1$s</string>
+    <string name="lab_857f25e7">Bewaart de gecompileerde shaders van de game tussen starts, zodat hij sneller laadt en minder hapert. Elke game heeft een eigen cache. Een andere GPU-driver bouwt ze opnieuw.</string>
     <string name="lab_859699ba">Downloadsnelheid van winkel</string>
     <string name="lab_859e6ce5">Versie %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Wisselen</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Geen root</string>
     <string name="lab_868ebbbe">%1$s downloaden · %2$s%%</string>
     <string name="lab_8691cc1d">CPU rood vanaf</string>
+    <string name="lab_86b87019">Shadercache</string>
     <string name="lab_86c2774b">Andere game</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Elke letter van D: tot Z: is in gebruik.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Schermbediening verbergen als een controller verbindt</string>
     <string name="lab_94aedecb">Geen gelijktijdige binning (nocb)</string>
     <string name="lab_94c8a274">Grip</string>
+    <string name="lab_94f66a5c">Klaar ✓ · %1$s s</string>
     <string name="lab_94f6acff">App-instelling: %1$s</string>
     <string name="lab_94fc0266">Getoond in je bibliotheek en op snelkoppelingen op het startscherm. Een nieuwe wordt opgeslagen zodra je hem kiest.</string>
     <string name="lab_95007b22">Rendering</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">App openen op</string>
     <string name="lab_99273660">Aangezet voor framegeneratie — het scherm volgt de framelimiet × vermenigvuldiger. </string>
     <string name="lab_9927a641">Mislukt</string>
+    <string name="lab_996689c2">%1$s van %2$s prestaties</string>
     <string name="lab_9978b876">Knop A</string>
     <string name="lab_99853914">Kiezen met de systeemkiezer</string>
     <string name="lab_99895147">Standaard MIDI-klankbank</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Automatisch (dichtstbijzijnde op ping)</string>
     <string name="lab_9c307ae5">Wat ging er mis?</string>
     <string name="lab_9c320d6a">Aan</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Hier valt niets te downloaden.</string>
     <string name="lab_9c6fdcac">compatibiliteitslaag</string>
     <string name="lab_9c888089">Android-logcat</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Componenten downloaden</string>
     <string name="lab_9ce3b655">Uitvoeren als administrator</string>
     <string name="lab_9cf7375c">Map kiezen</string>
+    <string name="lab_9cfc0572">Steam wordt door de game gebruikt. Nog niet geladen.</string>
     <string name="lab_9cfcb7e3">De Wine-laag die deze container draait. Download er hieronder meer.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Uit zolang framegeneratie draait. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Schaalt de eigen schermen van de app: games houden hun eigen grootte.</string>
     <string name="lab_a0d09c12">Niet genoeg ruimte (%1$s vrij)</string>
     <string name="lab_a0d93d63">CPU per core</string>
+    <string name="lab_a0eca885">Opgeslagen lijst. Kon Steam niet bereiken.</string>
     <string name="lab_a0f06f2a">Verbinding nodig om te downloaden</string>
     <string name="lab_a0f72982">Zero-copy-presentatie en veilige OpenGL-modus</string>
     <string name="lab_a108392d">Altijd</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Kanaalnaam</string>
     <string name="lab_a1cda49b">Als dit aan staat, verschijnt een game die je uit Bannerlator hebt verwijderd maar die nog door een andere Steam-client is geïnstalleerd, weer in Downloads. Verwijder je hem opnieuw, dan blijft hij verborgen tot je dit uit- en weer aanzet. Standaard uit.</string>
     <string name="lab_a1d3674a">Root-prestatiebediening</string>
+    <string name="lab_a1d5ef8d">Niet aangemeld bij Steam.</string>
     <string name="lab_a1edd479">BCn naar ASTC</string>
     <string name="lab_a20a0b8e">Netwerk testen...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Pad</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Meld je aan om je gedeelde configuraties te beheren</string>
+    <string name="lab_ab7aed16">Voorbereiden</string>
     <string name="lab_ab8824cb">Presentatiemodus van adapter</string>
     <string name="lab_ab8cd78d">≈%1$s ms totaal · %2$s ms buffer</string>
     <string name="lab_abac19ba">Bronpagina openen</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Aan: frames gaan rechtstreeks naar de weergavelaag.</string>
     <string name="lab_b9d1ea21">“%1$s” kiezen</string>
+    <string name="lab_ba0f9cb6">FEX-cache</string>
     <string name="lab_ba2d124b">Automatisch wisselen bij verbinden</string>
     <string name="lab_ba3b6032">WineD3D-renderer</string>
     <string name="lab_ba4f23ec">Gamemap toevoegen</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Verbinden</string>
     <string name="lab_bb7be420">%1$s gem.</string>
     <string name="lab_bb8989eb">Exporteren (.icp, oudere versies)</string>
+    <string name="lab_bb8f2b71">Steam is niet bereikbaar. Probeer het later opnieuw.</string>
     <string name="lab_bb97833b">Startscherm, updates, info en hulp.</string>
     <string name="lab_bba220b1">Start een ander programma in deze sessie.</string>
     <string name="lab_bbc0dafd">Gelijktijdige binning forceren (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Een gedownloade wrapper wordt geïnstalleerd als vervanging voor dit slot. Een wrapper die niet bij het slot past, wordt geweigerd.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Automatische back-up uitschakelen?</string>
+    <string name="lab_c065e1d4">FEX-codecache</string>
     <string name="lab_c06ade64">Experimentele schakelaars en interne werking van de weergaveserver.</string>
     <string name="lab_c06bab9b">Aan Games toevoegen</string>
     <string name="lab_c07729e2">Proton-builds</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Preset verwijderen</string>
     <string name="lab_c8dd1a1d">Winlator — oorspronkelijk project</string>
     <string name="lab_c8e01f63">catalogus niet beschikbaar — classificatie uit, rijen gemarkeerd als niet geverifieerd</string>
+    <string name="lab_c913a506">Prestaties</string>
     <string name="lab_c9200579">Steam zonder interface (host van app-sessie)</string>
     <string name="lab_c923f6d6">Uit lijst verwijderen</string>
     <string name="lab_c926694e">Neemt ruwe in-game frames op (geen HUD, geen persoonlijke gegevens, geen audio) in Download/win-fg zodat je ze kunt delen. Verlaagt de FPS tijdens het opnemen.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">De klassieke DirectInput-controller wordt bij de volgende start in- of uitgeschakeld.</string>
     <string name="lab_cc60c785">Alle drivers bekijken…</string>
     <string name="lab_cc7362b0">Boven of Onder houdt de andere helft vrij voor schermbediening.</string>
+    <string name="lab_cc7ff2eb">%1$s nieuw</string>
     <string name="lab_cc9e753f">Componenten bekijken en installeren</string>
     <string name="lab_cc9f0c95">Interne opslag tonen</string>
     <string name="lab_ccb42483">Wachtwoord</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Geen geïmporteerd. Containers op Wayland gebruiken de Turnips die bij de Proton zitten.</string>
     <string name="lab_cd22df6d">Naar het andere paneel kopiëren</string>
     <string name="lab_cd2c2d70">FOUT: verwijderen mislukt — %1$s</string>
+    <string name="lab_cd3502a0">Het maximum dat elke cache van deze game mag gebruiken. Als die vol is, maken de oudste items plaats.</string>
     <string name="lab_cd871c13">Als Steam Deck melden (deck_emu)</string>
     <string name="lab_cd8cbbaf">Uit Bannerlator verwijderde games weer tonen</string>
     <string name="lab_cd9fc7ac">Gamemap toevoegen</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Nieuw: %1$s</string>
     <string name="lab_de0c0eb8"> \";\" en \"=\" worden weggelaten.</string>
     <string name="lab_de10de78">Installeren vanuit een bestand…</string>
+    <string name="lab_de18a27e">Driver gewijzigd</string>
     <string name="lab_de315178">Naam wijzigen</string>
     <string name="lab_de6d994e">Ook geschakeld door DLL\'s uit gamemap verkiezen hierboven</string>
     <string name="lab_de72753f">Hoeveel grafisch geheugen WineD3D meldt.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Aan de slag</string>
     <string name="lab_df032017">Verscherping</string>
     <string name="lab_df03f55e">Extra win-fg-logging uit</string>
+    <string name="lab_df0c99b3">Bij volgende start ✓</string>
     <string name="lab_df12b593">Opslaan en sluiten</string>
     <string name="lab_df15824c">Debanding</string>
     <string name="lab_df368562">Wat is de temperatuurbewaking?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Niet opgeslagen</string>
     <string name="lab_e1dfeec5">Bluetooth toestaan</string>
     <string name="lab_e1f9adf3">Shaders</string>
+    <string name="lab_e210e4b0">Opgenomen</string>
     <string name="lab_e22a8ea9">Wayland heeft een geïnstalleerde Turnip nodig om de frames van de game op het scherm te zetten. Nieuwe verschijnen onder Grafische driver.</string>
     <string name="lab_e2407567">Algemeen</string>
     <string name="lab_e2421520">WOWBox64-versies downloaden</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Bronnen beheren…</string>
     <string name="lab_e3e80b58">Bedieningsprofiel</string>
     <string name="lab_e3eb3358">Per slot</string>
+    <string name="lab_e408013d">Verborgen prestatie</string>
     <string name="lab_e41154d8">FPS-geschiedenis</string>
     <string name="lab_e41557f8">Een win-fg-bevriezing debuggen</string>
     <string name="lab_e469ed92">Verbinden mislukt</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Linkerstick</string>
     <string name="lab_f179d404">Game naar tv verplaatsen</string>
+    <string name="lab_f1963f8b">Opgeslagen lijst. Steam wordt door de game gebruikt.</string>
     <string name="lab_f19eaffa">Diagnoselog opgeslagen: %1$s</string>
     <string name="lab_f1aa22ed">Vereist streamen via wifi</string>
     <string name="lab_f1b73eac">Afstellen</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Geen geïnstalleerde VEGAS-versie om te verwijderen</string>
     <string name="lab_f74112df">Uit: %1$s</string>
     <string name="lab_f745bb2a">Streamen</string>
+    <string name="lab_f7490a76">Mesa + VKD3D-shadercache</string>
     <string name="lab_f752c126">Kopieert de game naar station C: van deze container (eigen app-opslag) en laat de snelkoppeling daarheen wijzen. Lost games op die haperen bij het streamen vanuit gedeelde opslag.</string>
     <string name="lab_f7578887">Begint met je standaardwaarden voor nieuwe containers. X maakt hem aan.</string>
+    <string name="lab_f7641907">Steam-client</string>
     <string name="lab_f780c0e8">GPU-drivers downloaden</string>
     <string name="lab_f783e029">Dubbele accu</string>
     <string name="lab_f7d8d469">Leeg = bovenaan</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">SurfaceFlinger-kleuren corrigeren</string>
     <string name="lab_f85f49e2">Kon niet worden toegepast</string>
     <string name="lab_f8642e7d">Verwijdert %1$s logbestanden, inclusief eventuele bewaarde geschiedenis.</string>
+    <string name="lab_f87d7c41">Ontgrendeld</string>
     <string name="lab_f8854a64">Latentie</string>
     <string name="lab_f88bd3cd">Nieuwe %1$s-preset</string>
     <string name="lab_f8b71a6c">Deze snelkoppeling start met argumenten:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">DirectX-vertaling, GPU-driver, resolutie, HDR en visuele effecten.</string>
     <string name="lab_ff7cd99d">Download-engines en snelheid</string>
     <string name="lab_ff7d4daf">%1$s %2$s downloaden en installeren en daarna op deze snelkoppeling toepassen?</string>
+    <string name="lab_ff875830">Deze game heeft geen Steam-prestaties.</string>
     <string name="lab_ff9ebc74">Niveau, model, flow-schaal en prestatiemodus</string>
     <string name="lab_ff9f6b19">Als tekst, gescheiden door komma\'s</string>
     <string name="lab_ffb9855e">Dat bestand is geen bedieningsprofiel</string>

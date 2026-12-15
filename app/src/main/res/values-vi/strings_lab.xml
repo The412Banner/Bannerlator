@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Chưa có. Duyệt danh mục để thêm.</string>
     <string name="lab_03eece5a">Tổng</string>
     <string name="lab_03f54074">Lấp đầy màn hình</string>
+    <string name="lab_04234d7c">Yêu cầu Android giữ các luồng bận nhất của trò chơi chạy nhanh. Chỉ dành cho Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Đưa lớp về %1$s</string>
     <string name="lab_04314e37">Steam Controller, mặc định điều khiển trên màn hình, chuột và bàn phím cho game Wine.</string>
     <string name="lab_04407f2b">Đăng nhập ở đó bằng tài khoản Steam; cài đặt và cập nhật do Steam tự đảm nhận.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Không tìm thấy driver.</string>
     <string name="lab_0493a98d">Mở một thư mục để chọn nó</string>
     <string name="lab_04ab6415">Ẩn</string>
+    <string name="lab_04ac8693">Đã tắt bộ nhớ đệm shader</string>
     <string name="lab_04accfcf">OpenGL: Nhanh</string>
     <string name="lab_04e55ba9">Chọn ảnh: %1$s</string>
     <string name="lab_04e68e47">Tắt, nhưng các khung hình này không thể tone-map ở đây: chúng vẫn là HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Preset dùng chung mà mọi container theo nếu không có giá trị riêng. Được lưu ngay khi bạn bấm Lưu; Đặt lại khôi phục bản gốc.</string>
     <string name="lab_06e7ab7e">%1$s phút</string>
     <string name="lab_06eb3f00">Tích hợp (Win-FG) nội suy ngay trong ứng dụng. Lossless Scaling dùng tệp Lossless.dll của bạn. Cả hai đều cần Renderer màn hình Vulkan, Wayland hoặc mục Linux. Hệ số nhân được đặt trong game.</string>
+    <string name="lab_06f21876">%1$s trực tuyến</string>
     <string name="lab_070cecae">Chọn nội dung được ghi (Wine, Box64/FEX, DXVK, SteamLite, Steam chạy ẩn, logcat), nơi lưu log và số log giữ lại; duyệt và chia sẻ log.</string>
     <string name="lab_0716ccc6">%1$s thư mục</string>
     <string name="lab_0721ad7c">Container này</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Những gì được ghi, lưu ở đâu, giữ bao lâu.</string>
     <string name="lab_1acd9ee4">Bị khóa ở Fast V-Sync khi đang tạo khung hình.</string>
     <string name="lab_1b1ee750">Đã nhập %1$s hồ sơ</string>
+    <string name="lab_1b39cd03">Trò chơi này chưa có hướng dẫn.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Tệp gốc của mỗi Proton đã được lưu làm bản gốc khi mở trang này.</string>
     <string name="lab_1b4c8948">Chế độ Present</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Đường dẫn storage image</string>
     <string name="lab_2246a8bd">Bật/tắt</string>
     <string name="lab_226b2897">Container này được lưu trên Wayland, nhưng lớp Proton của nó không còn hỗ trợ Wayland: nó chạy trên X11 và sẽ được lưu là X11.</string>
+    <string name="lab_228dfa8d">Bộ nhớ đệm</string>
     <string name="lab_229b787d">Bảng hiệu năng</string>
     <string name="lab_22a5e40a">Chế độ hiệu năng bền vững</string>
     <string name="lab_22a98e01">Bannerlator sẽ khởi động lại để đổi ngôn ngữ.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Tệp tải lên của tôi</string>
     <string name="lab_26dde6b8">Chơi trên TV</string>
     <string name="lab_26ee6d5c">Dung lượng đã dùng</string>
+    <string name="lab_26fb004c">Đang tải thành tựu…</string>
     <string name="lab_2700e6c9">Từ %1$s</string>
     <string name="lab_270da6f7">Cài %1$s?</string>
     <string name="lab_271cf7b9">Tải xuống %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Không có kho nào.</string>
     <string name="lab_39f4b1b2">Đang khôi phục bản lưu vào \"%1$s\"…</string>
     <string name="lab_39ffa0a5">Chọn</string>
+    <string name="lab_3a05954f">Thành tựu, hướng dẫn và bạn bè trên Steam.</string>
     <string name="lab_3a0ea255">GPU: %1$s — không có gợi ý cấp</string>
     <string name="lab_3a151c47">Thêm game</string>
     <string name="lab_3a1ed8c6">Driver hiển thị (phía Android)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Cả hai trackpad</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Tải xuống và thay thế</string>
+    <string name="lab_3e566f20">Còn %1$s giây</string>
     <string name="lab_3e5678cd">Nhanh nhất</string>
     <string name="lab_3e86e543">Được chuyển nguyên trạng cho wrapper. Để trống nếu không muốn đặt.</string>
     <string name="lab_3e967773">Cửa hàng</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Mở desktop Windows</string>
     <string name="lab_44439f79">Ghi lại</string>
     <string name="lab_4455b74f">Tần suất chuyển động cần analog đến game. Cũng đổi được trong game.</string>
+    <string name="lab_445f064c">Gợi ý luồng trò chơi</string>
     <string name="lab_44655ec4">Cài đặt thất bại: %1$s</string>
     <string name="lab_4467e263">Chọn game đã cài trên điện thoại này — chúng mở như ứng dụng Android bình thường</string>
     <string name="lab_449c12fb">Kích thước trên màn hình</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Đặt Chế độ nguồn thành Tắt</string>
     <string name="lab_495a13db">Ánh xạ tay cầm</string>
     <string name="lab_496942ff">Ép SSBS (sửa tốc độ CPU)</string>
+    <string name="lab_497437f9">Đã mở khóa %1$s</string>
     <string name="lab_497cf9a3">Chơi trên TV hoặc truyền lên TV.</string>
     <string name="lab_4990b8f5">Độ sắc nét (VKBasalt)</string>
     <string name="lab_49cff1c6">Chuột và cảm ứng</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Bật để khớp màn hình với giới hạn khung hình × hệ số nhân.</string>
     <string name="lab_4a690444">Nền ảnh game</string>
     <string name="lab_4aa151c5">Đang chuẩn bị shader cho LSFG Native (một lần, có thể mất một phút)</string>
+    <string name="lab_4adb90d9">Hướng dẫn</string>
     <string name="lab_4af5c414">Dung lượng đã dùng ước tính</string>
     <string name="lab_4af762a7">Tắt giảm xung do nhiệt</string>
     <string name="lab_4b02cb78">Loại tài nguyên</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Chạm bằng bốn ngón</string>
     <string name="lab_4daa7349">Có</string>
     <string name="lab_4db0fd39">Đang đọc các bản Proton…</string>
+    <string name="lab_4db66d2c">Giữ lại mã trò chơi mà FEX đã dịch giữa các lần khởi động, nên ít phải dịch lại hơn. Mỗi phiên bản FEX có bộ nhớ đệm riêng.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Loại tay cầm</string>
     <string name="lab_4e05d9d9">Tinh chỉnh</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Chọn bản sao lưu (.zip)</string>
     <string name="lab_5254f3be">Game bạn thêm ở tab Game hiện trong thư viện Steam ở mục Không phải Steam và chạy bằng Proton của Steam.</string>
     <string name="lab_526060cd">Cài runtime và thư viện vào container, và chọn DLL builtin hoặc native cho DirectX, âm thanh và runtime.</string>
+    <string name="lab_526074f8">Thử lại</string>
     <string name="lab_52b39ec3">Đăng nhập</string>
     <string name="lab_52d12c52">Chạm một kết quả để đặt tên + ảnh bìa:</string>
     <string name="lab_52eb74b5">Hiện HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Bộ lọc tỷ lệ có trên renderer OpenGL.</string>
     <string name="lab_5a596cd0">Được lưu vào container ngay khi bạn bấm Lưu ở đây, như trong trình sửa Classic.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Chuẩn bị shader</string>
     <string name="lab_5aa9e082">Nơi màn hình Thành phần tìm bản tải xuống.</string>
     <string name="lab_5ac7d266">Phiên bản VKD3D</string>
     <string name="lab_5adcc58e">Mở trình quản lý tệp khi khởi động</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Cố định 60/giây</string>
     <string name="lab_5e692729">Thêm client Steam Windows x64</string>
     <string name="lab_5eb87a8b">Bắt đầu</string>
+    <string name="lab_5ebaa68c">Đang chuẩn bị shader · %1$s%%</string>
     <string name="lab_5ec816c4">Đổi ảnh</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Từ khóa tìm kiếm</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">Bộ nhớ GPU mà game thấy</string>
     <string name="lab_71d1c3e1">Đã xóa</string>
     <string name="lab_71d5a5d7">Tải driver Turnip</string>
+    <string name="lab_71e83da3">Đang tải hướng dẫn…</string>
     <string name="lab_71fb96c6">Bộ lọc tính năng fork</string>
     <string name="lab_721589c1">Hôm nay</string>
     <string name="lab_721da611">Không tìm thấy game nào trong container này.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Kiểm tra loại NAT và UDP cho game trực tuyến (cùng kiểu kiểm tra hiện khi khởi chạy SteamLite).</string>
     <string name="lab_72ca24e4">%1$s ngày trước</string>
     <string name="lab_72f26990">Đã cài trong compatibilitytools.d</string>
+    <string name="lab_73201315">Hãy chơi một lần trước</string>
     <string name="lab_7341f15d">Kết xuất theo ô GMEM</string>
     <string name="lab_7386f349">Bản sao lưu cập nhật lớp</string>
     <string name="lab_7393eea4">Chế độ an toàn OpenGL</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Cần root.</string>
     <string name="lab_74591d5d">Kiểm tra cái này: %1$s</string>
     <string name="lab_74597a8b">Tối hoặc sáng cho trình khởi chạy Lab.</string>
+    <string name="lab_745eae73">Kích thước bộ nhớ đệm</string>
     <string name="lab_748839c5">Sẵn sàng — được giải nén vào lần tới bạn mở client Steam</string>
     <string name="lab_749c9e00">Chưa có container nào.</string>
     <string name="lab_74e2dd88">Từ container. OK sẽ đặt giá trị riêng cho game này.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">Lớp phủ FPS</string>
     <string name="lab_7a7662fb">Chơi gần đây</string>
     <string name="lab_7a7d4363">%1$s đã được thêm</string>
+    <string name="lab_7abf4164">Còn %1$s phút</string>
     <string name="lab_7ac40274">Hãy tải Lossless Scaling trong cửa hàng Steam của ứng dụng trước.</string>
     <string name="lab_7adda472">Tiến trình: %1$s</string>
     <string name="lab_7ae8e48d">Đã chọn %1$s</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Lớp Wine mà container này chạy.</string>
     <string name="lab_82758f36">Backend gốc</string>
     <string name="lab_827ee7fc">Đi qua phần thiết lập lần đầu: quyền, giao diện, cửa hàng.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Đóng game trước khi cập nhật.</string>
     <string name="lab_828c5a26">Dùng engine GameNative (DirectX 12)</string>
     <string name="lab_829abf9f">Tỷ lệ luồng cao hơn = ước lượng chuyển động mượt hơn, tốn GPU hơn.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Cần GPU Adreno, hoặc root trên GPU khác.</string>
     <string name="lab_8571a079">Mặc định · %1$s</string>
+    <string name="lab_857f25e7">Giữ lại shader đã biên dịch của trò chơi giữa các lần khởi động để tải nhanh hơn và ít giật hơn. Mỗi trò chơi có bộ nhớ đệm riêng. Trình điều khiển GPU khác sẽ tạo lại chúng.</string>
     <string name="lab_859699ba">Tốc độ tải của cửa hàng</string>
     <string name="lab_859e6ce5">Phiên bản %1$s • bản build %2$s</string>
     <string name="lab_85a12a5f">Thay</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Không có root</string>
     <string name="lab_868ebbbe">Đang tải %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU đỏ từ</string>
+    <string name="lab_86b87019">Bộ nhớ đệm shader</string>
     <string name="lab_86c2774b">Game khác</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Mọi ký tự ổ đĩa từ D: đến Z: đều đã dùng.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Ẩn nút ảo khi kết nối tay cầm</string>
     <string name="lab_94aedecb">Không concurrent binning (nocb)</string>
     <string name="lab_94c8a274">Grip</string>
+    <string name="lab_94f66a5c">Sẵn sàng ✓ · %1$s giây</string>
     <string name="lab_94f6acff">Thiết lập ứng dụng: %1$s</string>
     <string name="lab_94fc0266">Hiện trong thư viện và trên lối tắt màn hình chính. Ảnh mới được lưu ngay khi bạn chọn.</string>
     <string name="lab_95007b22">Kết xuất</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Mở ứng dụng ở</string>
     <string name="lab_99273660">Đã bật cho tạo khung hình — màn hình theo giới hạn khung hình × hệ số nhân. </string>
     <string name="lab_9927a641">Thất bại</string>
+    <string name="lab_996689c2">%1$s/%2$s thành tựu</string>
     <string name="lab_9978b876">Nút A</string>
     <string name="lab_99853914">Chọn bằng trình chọn của hệ thống</string>
     <string name="lab_99895147">Sound bank MIDI mặc định</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Tự động (gần nhất theo ping)</string>
     <string name="lab_9c307ae5">Đã xảy ra lỗi gì?</string>
     <string name="lab_9c320d6a">Bật</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Không có gì để tải ở đây.</string>
     <string name="lab_9c6fdcac">lớp tương thích</string>
     <string name="lab_9c888089">Logcat Android</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Tải thành phần</string>
     <string name="lab_9ce3b655">Chạy với quyền quản trị</string>
     <string name="lab_9cf7375c">Chọn thư mục</string>
+    <string name="lab_9cfc0572">Trò chơi đang dùng Steam. Chưa tải.</string>
     <string name="lab_9cfcb7e3">Lớp Wine mà container này chạy. Tải thêm bên dưới.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Tắt khi đang tạo khung hình. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Thay đổi tỷ lệ màn hình của ứng dụng: game giữ kích thước riêng.</string>
     <string name="lab_a0d09c12">Không đủ dung lượng (còn trống %1$s)</string>
     <string name="lab_a0d93d63">CPU từng lõi</string>
+    <string name="lab_a0eca885">Danh sách đã lưu. Không thể kết nối Steam.</string>
     <string name="lab_a0f06f2a">Cần kết nối mạng để tải xuống</string>
     <string name="lab_a0f72982">Xuất hình zero-copy và chế độ an toàn OpenGL</string>
     <string name="lab_a108392d">Luôn luôn</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Tên kênh</string>
     <string name="lab_a1cda49b">Khi bật, trò chơi bạn đã gỡ khỏi Bannerlator nhưng vẫn được một ứng dụng Steam khác cài đặt sẽ xuất hiện lại trong Tải xuống. Gỡ lại lần nữa sẽ ẩn trò chơi cho đến khi bạn tắt rồi bật lại tùy chọn này. Mặc định tắt.</string>
     <string name="lab_a1d3674a">Điều khiển hiệu năng bằng root</string>
+    <string name="lab_a1d5ef8d">Chưa đăng nhập Steam.</string>
     <string name="lab_a1edd479">BCn sang ASTC</string>
     <string name="lab_a20a0b8e">Đang kiểm tra mạng...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Đường dẫn</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Đăng nhập để quản lý cấu hình đã chia sẻ</string>
+    <string name="lab_ab7aed16">Chuẩn bị</string>
     <string name="lab_ab8824cb">Chế độ present của adapter</string>
     <string name="lab_ab8cd78d">≈%1$s ms tổng · bộ đệm %2$s ms</string>
     <string name="lab_abac19ba">Mở trang nguồn</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Bật: khung hình đang đi thẳng tới lớp hiển thị.</string>
     <string name="lab_b9d1ea21">Chọn \"%1$s\"</string>
+    <string name="lab_ba0f9cb6">Bộ nhớ đệm FEX</string>
     <string name="lab_ba2d124b">Tự chuyển khi kết nối</string>
     <string name="lab_ba3b6032">Renderer WineD3D</string>
     <string name="lab_ba4f23ec">Thêm thư mục game</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Kết nối</string>
     <string name="lab_bb7be420">TB %1$s</string>
     <string name="lab_bb8989eb">Xuất (.icp, phiên bản cũ)</string>
+    <string name="lab_bb8f2b71">Không thể kết nối Steam. Hãy thử lại sau.</string>
     <string name="lab_bb97833b">Màn hình khởi động, cập nhật, giới thiệu và trợ giúp.</string>
     <string name="lab_bba220b1">Chạy chương trình khác trong phiên này.</string>
     <string name="lab_bbc0dafd">Ép concurrent binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Tải một wrapper sẽ cài nó làm bản ghi đè cho vị trí này. Wrapper không khớp vị trí sẽ bị từ chối.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Tắt tự động sao lưu?</string>
+    <string name="lab_c065e1d4">Bộ nhớ đệm mã FEX</string>
     <string name="lab_c06ade64">Công tắc thử nghiệm và thông số nội bộ của máy chủ hiển thị.</string>
     <string name="lab_c06bab9b">Thêm vào Game</string>
     <string name="lab_c07729e2">Bản build Proton</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Xóa preset</string>
     <string name="lab_c8dd1a1d">Winlator — dự án gốc</string>
     <string name="lab_c8e01f63">danh mục không khả dụng — tắt bộ phân loại, các hàng bị đánh dấu chưa xác minh</string>
+    <string name="lab_c913a506">Thành tựu</string>
     <string name="lab_c9200579">Steam chạy ẩn (máy chủ phiên ứng dụng)</string>
     <string name="lab_c923f6d6">Xóa khỏi danh sách</string>
     <string name="lab_c926694e">Ghi khung hình thô trong game (không HUD, không dữ liệu cá nhân, không âm thanh) vào Download/win-fg để bạn chia sẻ. FPS sẽ giảm khi đang ghi.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Tay cầm DirectInput kiểu Classic sẽ bật hoặc tắt ở lần khởi chạy tới.</string>
     <string name="lab_cc60c785">Duyệt mọi driver…</string>
     <string name="lab_cc7362b0">Trên hoặc Dưới để nửa còn lại trống cho điều khiển trên màn hình.</string>
+    <string name="lab_cc7ff2eb">%1$s mới</string>
     <string name="lab_cc9e753f">Duyệt và cài thành phần</string>
     <string name="lab_cc9f0c95">Hiện bộ nhớ trong</string>
     <string name="lab_ccb42483">Mật khẩu</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Chưa nhập gì. Container trên Wayland dùng các Turnip đi kèm trong Proton.</string>
     <string name="lab_cd22df6d">Sao chép sang khung kia</string>
     <string name="lab_cd2c2d70">LỖI: Xóa thất bại — %1$s</string>
+    <string name="lab_cd3502a0">Dung lượng tối đa mà mỗi bộ nhớ đệm của trò chơi này được dùng. Khi đầy, các mục cũ nhất sẽ nhường chỗ.</string>
     <string name="lab_cd871c13">Báo là Steam Deck (deck_emu)</string>
     <string name="lab_cd8cbbaf">Hiện lại các trò chơi đã gỡ khỏi Bannerlator</string>
     <string name="lab_cd9fc7ac">Thêm thư mục game</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">%1$s mới</string>
     <string name="lab_de0c0eb8"> \";\" và \"=\" sẽ bị bỏ đi.</string>
     <string name="lab_de10de78">Cài từ tệp…</string>
+    <string name="lab_de18a27e">Đã đổi trình điều khiển</string>
     <string name="lab_de315178">Đổi tên</string>
     <string name="lab_de6d994e">Cũng được bật/tắt bởi Ưu tiên DLL trong thư mục game ở trên</string>
     <string name="lab_de72753f">Dung lượng bộ nhớ đồ họa mà WineD3D báo cáo.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Bắt đầu</string>
     <string name="lab_df032017">Làm nét</string>
     <string name="lab_df03f55e">Đã tắt log win-fg bổ sung</string>
+    <string name="lab_df0c99b3">Ở lần khởi động tới ✓</string>
     <string name="lab_df12b593">Lưu và đóng</string>
     <string name="lab_df15824c">Khử dải màu</string>
     <string name="lab_df368562">Bộ giám sát nhiệt độ là gì?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Chưa lưu</string>
     <string name="lab_e1dfeec5">Cho phép Bluetooth</string>
     <string name="lab_e1f9adf3">Shader</string>
+    <string name="lab_e210e4b0">Đã ghi lại</string>
     <string name="lab_e22a8ea9">Wayland cần một Turnip đã cài để đưa khung hình game lên màn hình. Bản mới sẽ hiện trong Driver đồ họa.</string>
     <string name="lab_e2407567">Thông dụng</string>
     <string name="lab_e2421520">Tải phiên bản WOWBox64</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Quản lý nguồn…</string>
     <string name="lab_e3e80b58">Hồ sơ điều khiển</string>
     <string name="lab_e3eb3358">Theo vị trí</string>
+    <string name="lab_e408013d">Thành tựu ẩn</string>
     <string name="lab_e41154d8">Lịch sử FPS</string>
     <string name="lab_e41557f8">Gỡ lỗi treo win-fg</string>
     <string name="lab_e469ed92">Kết nối thất bại</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Cần analog trái</string>
     <string name="lab_f179d404">Chuyển game lên TV</string>
+    <string name="lab_f1963f8b">Danh sách đã lưu. Trò chơi đang dùng Steam.</string>
     <string name="lab_f19eaffa">Đã lưu log chẩn đoán: %1$s</string>
     <string name="lab_f1aa22ed">Cần phát trực tuyến qua WiFi</string>
     <string name="lab_f1b73eac">Tinh chỉnh</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Không có phiên bản VEGAS đã cài nào để xóa</string>
     <string name="lab_f74112df">Tắt: %1$s</string>
     <string name="lab_f745bb2a">Phát trực tuyến</string>
+    <string name="lab_f7490a76">Bộ nhớ đệm shader Mesa + VKD3D</string>
     <string name="lab_f752c126">Sao chép game vào ổ C: của container này (bộ nhớ ứng dụng gốc) và trỏ lối tắt tới đó. Khắc phục game bị khựng khi đọc từ bộ nhớ dùng chung.</string>
     <string name="lab_f7578887">Bắt đầu từ Mặc định cho container mới. Nhấn X để tạo.</string>
+    <string name="lab_f7641907">Steam Client</string>
     <string name="lab_f780c0e8">Tải driver GPU</string>
     <string name="lab_f783e029">Pin kép</string>
     <string name="lab_f7d8d469">Để trống = trên cùng</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Hiệu chỉnh màu SurfaceFlinger</string>
     <string name="lab_f85f49e2">Không thể áp dụng</string>
     <string name="lab_f8642e7d">Xóa %1$s tệp log, kể cả lịch sử đã giữ.</string>
+    <string name="lab_f87d7c41">Đã mở khóa</string>
     <string name="lab_f8854a64">Độ trễ</string>
     <string name="lab_f88bd3cd">Preset %1$s mới</string>
     <string name="lab_f8b71a6c">Lối tắt này khởi chạy với tham số:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">Dịch DirectX, driver GPU, độ phân giải, HDR và hiệu ứng hình ảnh.</string>
     <string name="lab_ff7cd99d">Engine và tốc độ tải xuống</string>
     <string name="lab_ff7d4daf">Tải xuống và cài %1$s %2$s, rồi áp dụng cho lối tắt này?</string>
+    <string name="lab_ff875830">Trò chơi này không có thành tựu Steam.</string>
     <string name="lab_ff9ebc74">Mức, mô hình, tỷ lệ luồng và chế độ hiệu năng</string>
     <string name="lab_ff9f6b19">Dạng văn bản, phân tách bằng dấu phẩy</string>
     <string name="lab_ffb9855e">Tệp đó không phải hồ sơ điều khiển</string>

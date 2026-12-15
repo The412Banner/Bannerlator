@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Tidak ada. Telusuri katalog untuk menambahkan.</string>
     <string name="lab_03eece5a">Total</string>
     <string name="lab_03f54074">Penuhi layar</string>
+    <string name="lab_04234d7c">Meminta Android menjaga thread tersibuk game tetap cepat. Hanya Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Kembalikan layer ke %1$s</string>
     <string name="lab_04314e37">Steam Controller, default kontrol di layar, serta mouse dan keyboard untuk game Wine.</string>
     <string name="lab_04407f2b">Masuk di sana dengan akun Steam Anda; instalasi dan pembaruan ditangani Steam sendiri.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Tidak ada driver ditemukan.</string>
     <string name="lab_0493a98d">Buka folder untuk memilihnya</string>
     <string name="lab_04ab6415">Sembunyikan</string>
+    <string name="lab_04ac8693">Cache shader nonaktif</string>
     <string name="lab_04accfcf">OpenGL: Cepat</string>
     <string name="lab_04e55ba9">Pilih gambar: %1$s</string>
     <string name="lab_04e68e47">Nonaktif, tetapi frame ini tidak bisa di-tone-map di sini: tetap HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Preset bersama yang diikuti setiap container kecuali punya nilai sendiri. Disimpan begitu Anda menekan Simpan; Setel ulang memulihkan aslinya.</string>
     <string name="lab_06e7ab7e">%1$s mnt</string>
     <string name="lab_06eb3f00">Bawaan (Win-FG) melakukan interpolasi di dalam aplikasi. Lossless Scaling memakai Lossless.dll milik Anda. Keduanya butuh renderer layar Vulkan, Wayland, atau entri Linux. Pengali diatur dalam game.</string>
+    <string name="lab_06f21876">%1$s online</string>
     <string name="lab_070cecae">Pilih apa yang dicatat (Wine, Box64/FEX, DXVK, SteamLite, Steam tanpa antarmuka, logcat), tempat log disimpan, dan berapa banyak yang disimpan; telusuri dan bagikan.</string>
     <string name="lab_0716ccc6">%1$s folder</string>
     <string name="lab_0721ad7c">Container ini</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Apa yang dicatat, disimpan di mana, dan berapa lama disimpan.</string>
     <string name="lab_1acd9ee4">Terkunci ke Fast V-Sync selama frame generation berjalan.</string>
     <string name="lab_1b1ee750">%1$s profil diimpor</string>
+    <string name="lab_1b39cd03">Game ini belum punya panduan.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">File bawaan tiap Proton disimpan sebagai aslinya saat halaman ini dibuka.</string>
     <string name="lab_1b4c8948">Mode Present</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Jalur storage image</string>
     <string name="lab_2246a8bd">Alihkan</string>
     <string name="lab_226b2897">Container ini disimpan di Wayland, tetapi layer Proton-nya tidak lagi mendukung Wayland: container berjalan di X11 dan akan disimpan sebagai X11.</string>
+    <string name="lab_228dfa8d">Cache</string>
     <string name="lab_229b787d">Dasbor performa</string>
     <string name="lab_22a5e40a">Mode performa berkelanjutan</string>
     <string name="lab_22a98e01">Bannerlator dimulai ulang untuk mengganti bahasa.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Unggahan saya</string>
     <string name="lab_26dde6b8">Main di TV</string>
     <string name="lab_26ee6d5c">Ruang terpakai</string>
+    <string name="lab_26fb004c">Memuat pencapaian…</string>
     <string name="lab_2700e6c9">Dari %1$s</string>
     <string name="lab_270da6f7">Instal %1$s?</string>
     <string name="lab_271cf7b9">Unduhan %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Tidak ada repositori.</string>
     <string name="lab_39f4b1b2">Memulihkan save ke \"%1$s\"…</string>
     <string name="lab_39ffa0a5">Pilih</string>
+    <string name="lab_3a05954f">Pencapaian, panduan, dan teman Steam.</string>
     <string name="lab_3a0ea255">GPU: %1$s — tidak ada saran tier</string>
     <string name="lab_3a151c47">Tambah game</string>
     <string name="lab_3a1ed8c6">Driver tampilan (sisi Android)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Kedua trackpad</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Unduh dan ganti</string>
+    <string name="lab_3e566f20">Sisa %1$s detik</string>
     <string name="lab_3e5678cd">Tercepat</string>
     <string name="lab_3e86e543">Diteruskan ke wrapper apa adanya. Kosongkan agar tidak diatur.</string>
     <string name="lab_3e967773">Toko</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Mulai desktop Windows-nya</string>
     <string name="lab_44439f79">Rekam</string>
     <string name="lab_4455b74f">Seberapa sering gerakan stik sampai ke game. Juga bisa diubah dalam game.</string>
+    <string name="lab_445f064c">Petunjuk thread game</string>
     <string name="lab_44655ec4">Pemasangan gagal: %1$s</string>
     <string name="lab_4467e263">Pilih game yang terinstal di ponsel ini — game dibuka sebagai aplikasi Android biasa</string>
     <string name="lab_449c12fb">Ukuran di layar</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Setel profil daya ke Nonaktif</string>
     <string name="lab_495a13db">Pemetaan Pengontrol</string>
     <string name="lab_496942ff">Paksa SSBS (perbaikan kecepatan CPU)</string>
+    <string name="lab_497437f9">Dibuka %1$s</string>
     <string name="lab_497cf9a3">Main di TV atau cast ke TV.</string>
     <string name="lab_4990b8f5">Ketajaman (VKBasalt)</string>
     <string name="lab_49cff1c6">Mouse &amp; sentuhan</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Aktifkan untuk menyesuaikan layar dengan batas frame × pengali.</string>
     <string name="lab_4a690444">Latar belakang gambar game</string>
     <string name="lab_4aa151c5">Menyiapkan shader untuk LSFG Native (sekali saja, bisa memakan waktu semenit)</string>
+    <string name="lab_4adb90d9">Panduan</string>
     <string name="lab_4af5c414">Perkiraan ruang terpakai</string>
     <string name="lab_4af762a7">Nonaktifkan thermal throttling</string>
     <string name="lab_4b02cb78">Jenis resource</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Ketuk dengan empat jari</string>
     <string name="lab_4daa7349">Ya</string>
     <string name="lab_4db0fd39">Membaca Proton…</string>
+    <string name="lab_4db66d2c">Menyimpan kode game yang sudah diterjemahkan FEX antar-peluncuran, jadi lebih sedikit yang perlu diterjemahkan ulang. Setiap versi FEX punya cache sendiri.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Tipe pengontrol</string>
     <string name="lab_4e05d9d9">Setel halus</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Pilih cadangan (.zip)</string>
     <string name="lab_5254f3be">Game yang Anda tambahkan di tab Game muncul di pustaka Steam di bagian Non-Steam dan berjalan dengan Proton milik Steam.</string>
     <string name="lab_526060cd">Instal runtime dan library ke container, dan pilih DLL builtin atau native untuk DirectX, audio, dan runtime.</string>
+    <string name="lab_526074f8">Ulangi</string>
     <string name="lab_52b39ec3">Masuk</string>
     <string name="lab_52d12c52">Ketuk hasil untuk mengatur nama + sampul:</string>
     <string name="lab_52eb74b5">Tampilkan HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Filter penskalaan tersedia di renderer OpenGL.</string>
     <string name="lab_5a596cd0">Disimpan ke container begitu Anda menekan Simpan di sini, seperti di editor classic.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Siapkan shader</string>
     <string name="lab_5aa9e082">Tempat layar Komponen mencari unduhan.</string>
     <string name="lab_5ac7d266">Versi VKD3D</string>
     <string name="lab_5adcc58e">Buka pengelola file saat mulai</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Tetap 60/dtk</string>
     <string name="lab_5e692729">Tambah klien Steam Windows x64</string>
     <string name="lab_5eb87a8b">Mulai</string>
+    <string name="lab_5ebaa68c">Menyiapkan shader · %1$s%%</string>
     <string name="lab_5ec816c4">Ganti gambar</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Cari istilah</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">Memori GPU yang dilihat game</string>
     <string name="lab_71d1c3e1">Dihapus</string>
     <string name="lab_71d5a5d7">Unduh driver Turnip</string>
+    <string name="lab_71e83da3">Memuat panduan…</string>
     <string name="lab_71fb96c6">Filter fitur fork</string>
     <string name="lab_721589c1">Hari ini</string>
     <string name="lab_721da611">Tidak ada game di container ini.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Memeriksa tipe NAT dan UDP untuk game online (pemeriksaan yang sama dengan yang ditampilkan saat peluncuran SteamLite).</string>
     <string name="lab_72ca24e4">%1$s hari lalu</string>
     <string name="lab_72f26990">Terinstal di compatibilitytools.d</string>
+    <string name="lab_73201315">Mainkan sekali dulu</string>
     <string name="lab_7341f15d">Rendering tile GMEM</string>
     <string name="lab_7386f349">Cadangan pembaruan layer</string>
     <string name="lab_7393eea4">Mode aman OpenGL</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Perlu root.</string>
     <string name="lab_74591d5d">Periksa yang ini: %1$s</string>
     <string name="lab_74597a8b">Gelap atau terang untuk peluncur Lab.</string>
+    <string name="lab_745eae73">Ukuran cache</string>
     <string name="lab_748839c5">Siap — dibongkar saat Anda membuka klien Steam berikutnya</string>
     <string name="lab_749c9e00">Belum ada container.</string>
     <string name="lab_74e2dd88">Dari container. OK memberi game ini nilainya sendiri.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">Overlay FPS</string>
     <string name="lab_7a7662fb">Terakhir dimainkan</string>
     <string name="lab_7a7d4363">%1$s sudah ditambahkan</string>
+    <string name="lab_7abf4164">Sisa %1$s menit</string>
     <string name="lab_7ac40274">Unduh Lossless Scaling di toko Steam dalam aplikasi terlebih dahulu.</string>
     <string name="lab_7adda472">Proses: %1$s</string>
     <string name="lab_7ae8e48d">%1$s dipilih</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Layer Wine yang dijalankan container ini.</string>
     <string name="lab_82758f36">Backend native</string>
     <string name="lab_827ee7fc">Ikuti penyiapan awal: izin, tema, toko.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Tutup game sebelum memperbarui.</string>
     <string name="lab_828c5a26">Gunakan mesin GameNative (DirectX 12)</string>
     <string name="lab_829abf9f">Skala flow lebih tinggi = estimasi gerakan lebih halus, beban GPU lebih besar.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Perlu GPU Adreno, atau root di GPU lain.</string>
     <string name="lab_8571a079">Default · %1$s</string>
+    <string name="lab_857f25e7">Menyimpan shader game yang sudah dikompilasi antar-peluncuran agar game dimuat lebih cepat dan lebih jarang tersendat. Setiap game punya cache sendiri. Driver GPU yang berbeda akan membangunnya lagi.</string>
     <string name="lab_859699ba">Kecepatan unduh toko</string>
     <string name="lab_859e6ce5">Versi %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Tukar</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Tanpa root</string>
     <string name="lab_868ebbbe">Mengunduh %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU merah pada</string>
+    <string name="lab_86b87019">Cache shader</string>
     <string name="lab_86c2774b">Game lain</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Semua huruf dari D: hingga Z: sudah dipakai.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Sembunyikan kontrol layar saat pengontrol terhubung</string>
     <string name="lab_94aedecb">Tanpa concurrent binning (nocb)</string>
     <string name="lab_94c8a274">Grip</string>
+    <string name="lab_94f66a5c">Siap ✓ · %1$s detik</string>
     <string name="lab_94f6acff">Setelan aplikasi: %1$s</string>
     <string name="lab_94fc0266">Ditampilkan di pustaka Anda dan di pintasan layar utama. Yang baru langsung disimpan begitu Anda memilihnya.</string>
     <string name="lab_95007b22">Render</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Buka aplikasi di</string>
     <string name="lab_99273660">Diaktifkan untuk frame generation — layar mengikuti batas frame × pengali. </string>
     <string name="lab_9927a641">Gagal</string>
+    <string name="lab_996689c2">%1$s dari %2$s pencapaian</string>
     <string name="lab_9978b876">Tombol A</string>
     <string name="lab_99853914">Pilih dengan pemilih sistem</string>
     <string name="lab_99895147">Bank suara MIDI default</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Otomatis (terdekat menurut ping)</string>
     <string name="lab_9c307ae5">Apa yang salah?</string>
     <string name="lab_9c320d6a">Aktif</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Tidak ada yang bisa diunduh di sini.</string>
     <string name="lab_9c6fdcac">layer kompatibilitas</string>
     <string name="lab_9c888089">Logcat Android</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Unduh komponen</string>
     <string name="lab_9ce3b655">Jalankan sebagai administrator</string>
     <string name="lab_9cf7375c">Pilih folder</string>
+    <string name="lab_9cfc0572">Steam sedang dipakai game. Belum dimuat.</string>
     <string name="lab_9cfcb7e3">Layer Wine yang dijalankan container ini. Unduh lainnya di bawah.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Nonaktif selama frame generation berjalan. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Menskalakan layar aplikasi ini sendiri: game tetap memakai ukurannya sendiri.</string>
     <string name="lab_a0d09c12">Ruang tidak cukup (%1$s kosong)</string>
     <string name="lab_a0d93d63">CPU per core</string>
+    <string name="lab_a0eca885">Daftar tersimpan. Tidak dapat menjangkau Steam.</string>
     <string name="lab_a0f06f2a">Perlu koneksi untuk mengunduh</string>
     <string name="lab_a0f72982">Presentasi zero-copy dan mode aman OpenGL</string>
     <string name="lab_a108392d">Selalu</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Nama saluran</string>
     <string name="lab_a1cda49b">Jika aktif, game yang Anda hapus dari Bannerlator tetapi masih terinstal oleh klien Steam lain akan muncul lagi di Unduhan. Menghapusnya lagi akan menyembunyikannya sampai Anda mematikan lalu menyalakan opsi ini. Nonaktif secara default.</string>
     <string name="lab_a1d3674a">Kontrol performa root</string>
+    <string name="lab_a1d5ef8d">Belum masuk ke Steam.</string>
     <string name="lab_a1edd479">BCn ke ASTC</string>
     <string name="lab_a20a0b8e">Mengetes jaringan...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Jalur</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Masuk untuk mengelola konfigurasi yang Anda bagikan</string>
+    <string name="lab_ab7aed16">Siapkan</string>
     <string name="lab_ab8824cb">Mode present adapter</string>
     <string name="lab_ab8cd78d">≈%1$s ms total · buffer %2$s ms</string>
     <string name="lab_abac19ba">Buka halaman sumber</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Aktif: frame langsung menuju layer tampilan.</string>
     <string name="lab_b9d1ea21">Pilih \"%1$s\"</string>
+    <string name="lab_ba0f9cb6">Cache FEX</string>
     <string name="lab_ba2d124b">Beralih otomatis saat terhubung</string>
     <string name="lab_ba3b6032">Renderer WineD3D</string>
     <string name="lab_ba4f23ec">Tambah folder game</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Hubungkan</string>
     <string name="lab_bb7be420">rata-rata %1$s</string>
     <string name="lab_bb8989eb">Ekspor (.icp, versi lama)</string>
+    <string name="lab_bb8f2b71">Steam tidak dapat dijangkau. Coba lagi nanti.</string>
     <string name="lab_bb97833b">Layar awal, pembaruan, tentang, dan bantuan.</string>
     <string name="lab_bba220b1">Mulai program lain di sesi ini.</string>
     <string name="lab_bbc0dafd">Paksa concurrent binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Mengunduh wrapper akan menginstalnya sebagai override slot ini. Wrapper yang tidak cocok dengan slot akan ditolak.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Matikan pencadangan otomatis?</string>
+    <string name="lab_c065e1d4">Cache kode FEX</string>
     <string name="lab_c06ade64">Sakelar eksperimental dan internal server tampilan.</string>
     <string name="lab_c06bab9b">Tambah ke Game</string>
     <string name="lab_c07729e2">Build Proton</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Hapus preset</string>
     <string name="lab_c8dd1a1d">Winlator — proyek asli</string>
     <string name="lab_c8e01f63">katalog tidak tersedia — classifier nonaktif, baris ditandai belum terverifikasi</string>
+    <string name="lab_c913a506">Pencapaian</string>
     <string name="lab_c9200579">Steam headless (host sesi aplikasi)</string>
     <string name="lab_c923f6d6">Hapus dari daftar</string>
     <string name="lab_c926694e">Merekam frame mentah dalam game (tanpa HUD, tanpa data pribadi, tanpa audio) ke Download/win-fg untuk Anda bagikan. Ini menurunkan FPS selama perekaman.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Pad DirectInput Classic aktif atau nonaktif pada peluncuran berikutnya.</string>
     <string name="lab_cc60c785">Telusuri semua driver…</string>
     <string name="lab_cc7362b0">Atas atau Bawah menyisakan separuh lainnya untuk kontrol di layar.</string>
+    <string name="lab_cc7ff2eb">%1$s baru</string>
     <string name="lab_cc9e753f">Telusuri &amp; instal komponen</string>
     <string name="lab_cc9f0c95">Tampilkan penyimpanan internal</string>
     <string name="lab_ccb42483">Kata sandi</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Belum ada yang diimpor. Container di Wayland memakai Turnip yang disertakan dalam Proton.</string>
     <string name="lab_cd22df6d">Salin ke panel lain</string>
     <string name="lab_cd2c2d70">ERROR: Gagal menghapus — %1$s</string>
+    <string name="lab_cd3502a0">Batas maksimal tiap cache game ini. Jika penuh, entri terlama dihapus untuk memberi ruang.</string>
     <string name="lab_cd871c13">Laporkan sebagai Steam Deck (deck_emu)</string>
     <string name="lab_cd8cbbaf">Tampilkan lagi game yang dihapus dari Bannerlator</string>
     <string name="lab_cd9fc7ac">Tambah folder game</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">%1$s baru</string>
     <string name="lab_de0c0eb8"> \";\" dan \"=\" dihilangkan.</string>
     <string name="lab_de10de78">Instal dari file…</string>
+    <string name="lab_de18a27e">Driver berubah</string>
     <string name="lab_de315178">Ganti nama</string>
     <string name="lab_de6d994e">Juga diatur oleh Utamakan DLL di folder game di atas</string>
     <string name="lab_de72753f">Jumlah memori grafis yang dilaporkan WineD3D.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Mulai</string>
     <string name="lab_df032017">Penajaman</string>
     <string name="lab_df03f55e">Logging win-fg tambahan nonaktif</string>
+    <string name="lab_df0c99b3">Saat mulai berikutnya ✓</string>
     <string name="lab_df12b593">Simpan dan tutup</string>
     <string name="lab_df15824c">Pengurangan banding</string>
     <string name="lab_df368562">Apa itu Pengawas Suhu?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Belum disimpan</string>
     <string name="lab_e1dfeec5">Izinkan Bluetooth</string>
     <string name="lab_e1f9adf3">Shader</string>
+    <string name="lab_e210e4b0">Terekam</string>
     <string name="lab_e22a8ea9">Wayland memerlukan Turnip terinstal untuk menampilkan frame game di layar. Yang baru muncul di Driver grafis.</string>
     <string name="lab_e2407567">Umum</string>
     <string name="lab_e2421520">Unduh versi WOWBox64</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Kelola sumber…</string>
     <string name="lab_e3e80b58">Profil Kontrol</string>
     <string name="lab_e3eb3358">Tiap slot</string>
+    <string name="lab_e408013d">Pencapaian tersembunyi</string>
     <string name="lab_e41154d8">Riwayat FPS</string>
     <string name="lab_e41557f8">Debug macet win-fg</string>
     <string name="lab_e469ed92">Gagal terhubung</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Stik kiri</string>
     <string name="lab_f179d404">Pindahkan game ke TV</string>
+    <string name="lab_f1963f8b">Daftar tersimpan. Steam sedang dipakai game.</string>
     <string name="lab_f19eaffa">Log diagnostik disimpan: %1$s</string>
     <string name="lab_f1aa22ed">Perlu streaming WiFi</string>
     <string name="lab_f1b73eac">Setel</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Tidak ada versi VEGAS terinstal untuk dihapus</string>
     <string name="lab_f74112df">Nonaktif: %1$s</string>
     <string name="lab_f745bb2a">Streaming</string>
+    <string name="lab_f7490a76">Cache shader Mesa + VKD3D</string>
     <string name="lab_f752c126">Menyalin game ke drive C: container ini (penyimpanan aplikasi native) dan mengarahkan pintasan ke sana. Memperbaiki game yang tersendat saat streaming dari penyimpanan bersama.</string>
     <string name="lab_f7578887">Dimulai dari Default Container Baru Anda. X untuk membuatnya.</string>
+    <string name="lab_f7641907">Klien Steam</string>
     <string name="lab_f780c0e8">Unduh driver GPU</string>
     <string name="lab_f783e029">Baterai ganda</string>
     <string name="lab_f7d8d469">Kosong = paling atas</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Koreksi warna SurfaceFlinger</string>
     <string name="lab_f85f49e2">Tidak bisa menerapkan</string>
     <string name="lab_f8642e7d">Menghapus %1$s file log, termasuk riwayat yang disimpan.</string>
+    <string name="lab_f87d7c41">Dibuka</string>
     <string name="lab_f8854a64">Latensi</string>
     <string name="lab_f88bd3cd">Preset %1$s baru</string>
     <string name="lab_f8b71a6c">Pintasan ini diluncurkan dengan argumen:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">Translasi DirectX, driver GPU, resolusi, HDR, dan efek visual.</string>
     <string name="lab_ff7cd99d">Mesin dan kecepatan unduhan</string>
     <string name="lab_ff7d4daf">Unduh dan instal %1$s %2$s, lalu terapkan ke pintasan ini?</string>
+    <string name="lab_ff875830">Game ini tidak punya pencapaian Steam.</string>
     <string name="lab_ff9ebc74">Level, model, flow scale, dan mode performa</string>
     <string name="lab_ff9f6b19">Sebagai teks, dipisahkan koma</string>
     <string name="lab_ffb9855e">File itu bukan profil kontrol</string>

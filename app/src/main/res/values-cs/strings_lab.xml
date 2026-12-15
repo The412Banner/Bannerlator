@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Žádné. Přidejte nějaké z katalogu.</string>
     <string name="lab_03eece5a">Celkem</string>
     <string name="lab_03f54074">Vyplnit obrazovku</string>
+    <string name="lab_04234d7c">Požádá Android, aby nejvytíženější vlákna hry běžela rychle. Pouze Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Vrátit vrstvu na %1$s</string>
     <string name="lab_04314e37">Steam Controller, výchozí ovládání na obrazovce a myš a klávesnice pro hry Wine.</string>
     <string name="lab_04407f2b">Přihlaste se tam svým účtem Steam; instalace a aktualizace zajišťuje sám Steam.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Nebyly nalezeny žádné ovladače.</string>
     <string name="lab_0493a98d">Otevřete složku a vyberte ji</string>
     <string name="lab_04ab6415">Skrýt</string>
+    <string name="lab_04ac8693">Mezipaměť shaderů vypnuta</string>
     <string name="lab_04accfcf">OpenGL: Rychlé</string>
     <string name="lab_04e55ba9">Vybrat obrázek: %1$s</string>
     <string name="lab_04e68e47">Vypnuto, ale tyto snímky zde nelze tónově mapovat: zůstávají v HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Sdílená předvolba, kterou se řídí každý kontejner, pokud nemá vlastní hodnoty. Uloží se, jakmile stisknete Uložit; Reset obnoví originál.</string>
     <string name="lab_06e7ab7e">%1$s min</string>
     <string name="lab_06eb3f00">Vestavěné (Win-FG) interpoluje přímo v aplikaci. Lossless Scaling používá váš vlastní Lossless.dll. Obě vyžadují renderer obrazovky Vulkan, Wayland nebo položku pro Linux. Násobič se nastavuje ve hře.</string>
+    <string name="lab_06f21876">Online: %1$s</string>
     <string name="lab_070cecae">Zvolte, co se zaznamenává (Wine, Box64/FEX, DXVK, SteamLite, Steam bez rozhraní, logcat), kam se protokoly ukládají a kolik se jich uchová; procházejte je a sdílejte.</string>
     <string name="lab_0716ccc6">Složky: %1$s</string>
     <string name="lab_0721ad7c">Tento kontejner</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Co se zaznamenává, kam se to ukládá a jak dlouho se to uchovává.</string>
     <string name="lab_1acd9ee4">Během generování snímků zamčeno na Rychlý V-Sync.</string>
     <string name="lab_1b1ee750">Importované profily: %1$s</string>
+    <string name="lab_1b39cd03">Tato hra zatím nemá žádné návody.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Vlastní soubory každého Protonu byly při otevření této stránky uloženy jako originál.</string>
     <string name="lab_1b4c8948">Režim prezentace</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Cesta k obrazu úložiště</string>
     <string name="lab_2246a8bd">Přepínat</string>
     <string name="lab_226b2897">Tento kontejner byl uložen na Waylandu, ale jeho vrstva Proton už Wayland nepodporuje: běží na X11 a uloží se jako X11.</string>
+    <string name="lab_228dfa8d">Mezipaměti</string>
     <string name="lab_229b787d">Přehled výkonu</string>
     <string name="lab_22a5e40a">Režim trvalého výkonu</string>
     <string name="lab_22a98e01">Bannerlator se kvůli změně jazyka restartuje.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Moje nahrané</string>
     <string name="lab_26dde6b8">Hrát na TV</string>
     <string name="lab_26ee6d5c">Využité místo</string>
+    <string name="lab_26fb004c">Načítání úspěchů…</string>
     <string name="lab_2700e6c9">Z %1$s</string>
     <string name="lab_270da6f7">Nainstalovat %1$s?</string>
     <string name="lab_271cf7b9">Stažení %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Žádné repozitáře.</string>
     <string name="lab_39f4b1b2">Obnovování uložených her do „%1$s“…</string>
     <string name="lab_39ffa0a5">Vybrat</string>
+    <string name="lab_3a05954f">Steam: úspěchy, návody a přátelé.</string>
     <string name="lab_3a0ea255">GPU: %1$s — bez návrhu úrovně</string>
     <string name="lab_3a151c47">Přidat hry</string>
     <string name="lab_3a1ed8c6">Ovladač displeje (strana Androidu)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Oba touchpady</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Stáhnout a nahradit</string>
+    <string name="lab_3e566f20">Zbývá %1$s s</string>
     <string name="lab_3e5678cd">Nejrychlejší</string>
     <string name="lab_3e86e543">Předá se wrapperu tak, jak je. Ponechte prázdné, aby zůstalo nenastavené.</string>
     <string name="lab_3e967773">Obchod</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Spustit jeho plochu Windows</string>
     <string name="lab_44439f79">Zachytit</string>
     <string name="lab_4455b74f">Jak často se pohyb páčky dostane do hry. Lze změnit i ve hře.</string>
+    <string name="lab_445f064c">Nápovědy pro vlákna hry</string>
     <string name="lab_44655ec4">Instalace selhala: %1$s</string>
     <string name="lab_4467e263">Vyberte hry nainstalované v tomto telefonu — otevřou se jako běžné aplikace pro Android</string>
     <string name="lab_449c12fb">Velikost na obrazovce</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Nastavit Profil napájení na Vypnuto</string>
     <string name="lab_495a13db">Mapování ovladače</string>
     <string name="lab_496942ff">Vynutit SSBS (oprava rychlosti CPU)</string>
+    <string name="lab_497437f9">Odemčeno %1$s</string>
     <string name="lab_497cf9a3">Hrajte na televizi nebo na ni přenášejte obraz.</string>
     <string name="lab_4990b8f5">Ostrost (VKBasalt)</string>
     <string name="lab_49cff1c6">Myš a dotyk</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Zapněte, aby se obrazovka přizpůsobila limitu snímků × násobiči.</string>
     <string name="lab_4a690444">Grafika hry na pozadí</string>
     <string name="lab_4aa151c5">Příprava shaderů pro LSFG Native (jednorázově, může trvat minutu)</string>
+    <string name="lab_4adb90d9">Návody</string>
     <string name="lab_4af5c414">Odhadované využité místo</string>
     <string name="lab_4af762a7">Vypnout tepelné omezování</string>
     <string name="lab_4b02cb78">Typ prostředku</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Klepnout čtyřmi prsty</string>
     <string name="lab_4daa7349">Ano</string>
     <string name="lab_4db0fd39">Načítání Protonů…</string>
+    <string name="lab_4db66d2c">Uchovává mezi spuštěními herní kód, který FEX už přeložil, takže se znovu překládá méně. Každá verze FEX má vlastní mezipaměť.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Typ ovladače</string>
     <string name="lab_4e05d9d9">Doladit</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Vybrat zálohu (.zip)</string>
     <string name="lab_5254f3be">Hry přidané na kartě Hry se zobrazí v knihovně Steamu v sekci Non-Steam a běží se Steam Protonem.</string>
     <string name="lab_526060cd">Instalujte do kontejneru běhová prostředí a knihovny a vyberte vestavěné nebo nativní DLL pro DirectX, zvuk a běhová prostředí.</string>
+    <string name="lab_526074f8">Znovu</string>
     <string name="lab_52b39ec3">Přihlásit se</string>
     <string name="lab_52d12c52">Klepnutím na výsledek nastavíte název a obal:</string>
     <string name="lab_52eb74b5">Zobrazit HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Filtr škálování je dostupný v rendereru OpenGL.</string>
     <string name="lab_5a596cd0">Uloží se do kontejneru, jakmile zde stisknete Uložit, stejně jako v klasickém editoru.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Připravit shadery</string>
     <string name="lab_5aa9e082">Kde obrazovka Komponenty hledá soubory ke stažení.</string>
     <string name="lab_5ac7d266">Verze VKD3D</string>
     <string name="lab_5adcc58e">Otevřít správce souborů při startu</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Pevně 60/s</string>
     <string name="lab_5e692729">Přidat klienta Steam pro Windows x64</string>
     <string name="lab_5eb87a8b">Spustit</string>
+    <string name="lab_5ebaa68c">Příprava shaderů · %1$s%%</string>
     <string name="lab_5ec816c4">Změnit obrázek</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Hledat pojmy</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">Paměť GPU viditelná pro hry</string>
     <string name="lab_71d1c3e1">Odebráno</string>
     <string name="lab_71d5a5d7">Stáhnout ovladač Turnip</string>
+    <string name="lab_71e83da3">Načítání návodů…</string>
     <string name="lab_71fb96c6">Filtr funkcí forku</string>
     <string name="lab_721589c1">Dnes</string>
     <string name="lab_721da611">V tomto kontejneru nebyly nalezeny žádné hry.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Zkontroluje typ NAT a UDP pro online hry (stejná kontrola, jakou ukazuje spuštění SteamLite).</string>
     <string name="lab_72ca24e4">před %1$s dny</string>
     <string name="lab_72f26990">Nainstalováno v compatibilitytools.d</string>
+    <string name="lab_73201315">Nejdřív hru jednou zahrajte</string>
     <string name="lab_7341f15d">Dlaždicové vykreslování GMEM</string>
     <string name="lab_7386f349">Záloha aktualizace vrstvy</string>
     <string name="lab_7393eea4">Bezpečný režim OpenGL</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Vyžaduje root.</string>
     <string name="lab_74591d5d">Zkontrolujte tohle: %1$s</string>
     <string name="lab_74597a8b">Tmavé nebo světlé pro spouštěč Lab.</string>
+    <string name="lab_745eae73">Velikost mezipaměti</string>
     <string name="lab_748839c5">Připraveno — rozbalí se při příštím otevření klienta Steam</string>
     <string name="lab_749c9e00">Zatím žádné kontejnery.</string>
     <string name="lab_74e2dd88">Z kontejneru. OK dá této hře vlastní hodnotu.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">Overlay FPS</string>
     <string name="lab_7a7662fb">Naposledy hrané</string>
     <string name="lab_7a7d4363">%1$s již přidáno</string>
+    <string name="lab_7abf4164">Zbývá %1$s min</string>
     <string name="lab_7ac40274">Nejdřív stáhněte Lossless Scaling v obchodě Steam v aplikaci.</string>
     <string name="lab_7adda472">Procesy: %1$s</string>
     <string name="lab_7ae8e48d">Vybráno: %1$s</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Vrstva Wine, na které tento kontejner běží.</string>
     <string name="lab_82758f36">Nativní backend</string>
     <string name="lab_827ee7fc">Projděte úvodním nastavením: oprávnění, téma, obchody.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Před aktualizací zavřete hru.</string>
     <string name="lab_828c5a26">Použít engine GameNative (DirectX 12)</string>
     <string name="lab_829abf9f">Vyšší měřítko toku = plynulejší odhad pohybu, vyšší zátěž GPU.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Vyžaduje GPU Adreno, nebo root na jiných GPU.</string>
     <string name="lab_8571a079">Výchozí · %1$s</string>
+    <string name="lab_857f25e7">Uchovává mezi spuštěními zkompilované shadery hry, takže se rychleji načítá a méně se trhá. Každá hra má vlastní mezipaměť. Jiný ovladač GPU je sestaví znovu.</string>
     <string name="lab_859699ba">Rychlost stahování z obchodů</string>
     <string name="lab_859e6ce5">Verze %1$s • sestavení %2$s</string>
     <string name="lab_85a12a5f">Nahradit</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Bez rootu</string>
     <string name="lab_868ebbbe">Stahování %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU červeně od</string>
+    <string name="lab_86b87019">Mezipaměť shaderů</string>
     <string name="lab_86c2774b">Jiná hra</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Všechna písmena od D: do Z: jsou obsazená.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Skrýt ovládání na obrazovce po připojení ovladače</string>
     <string name="lab_94aedecb">Bez souběžného binningu (nocb)</string>
     <string name="lab_94c8a274">Úchop</string>
+    <string name="lab_94f66a5c">Hotovo ✓ · %1$s s</string>
     <string name="lab_94f6acff">Nastavení aplikace: %1$s</string>
     <string name="lab_94fc0266">Zobrazuje se v knihovně a na zástupcích na domovské obrazovce. Nová se uloží, jakmile ji vyberete.</string>
     <string name="lab_95007b22">Vykreslování</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Otevřít aplikaci na</string>
     <string name="lab_99273660">Zapnuto kvůli generování snímků — displej se řídí limitem snímků × násobičem. </string>
     <string name="lab_9927a641">Selhalo</string>
+    <string name="lab_996689c2">%1$s z %2$s úspěchů</string>
     <string name="lab_9978b876">Tlačítko A</string>
     <string name="lab_99853914">Vybrat systémovým výběrem</string>
     <string name="lab_99895147">Výchozí zvuková banka MIDI</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Automaticky (nejbližší podle pingu)</string>
     <string name="lab_9c307ae5">Co se pokazilo?</string>
     <string name="lab_9c320d6a">Zapnuto</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Zde není nic ke stažení.</string>
     <string name="lab_9c6fdcac">vrstva kompatibility</string>
     <string name="lab_9c888089">Logcat Androidu</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Stáhnout komponenty</string>
     <string name="lab_9ce3b655">Spustit jako správce</string>
     <string name="lab_9cf7375c">Vybrat složku</string>
+    <string name="lab_9cfc0572">Steam používá hra. Zatím nenačteno.</string>
     <string name="lab_9cfcb7e3">Vrstva Wine, na které tento kontejner běží. Další stáhnete níže.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Vypnuto, když běží generování snímků. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Mění měřítko obrazovek aplikace: hry si ponechávají vlastní velikost.</string>
     <string name="lab_a0d09c12">Nedostatek místa (volné: %1$s)</string>
     <string name="lab_a0d93d63">CPU po jádrech</string>
+    <string name="lab_a0eca885">Uložený seznam. Steam není dostupný.</string>
     <string name="lab_a0f06f2a">Stahování vyžaduje připojení</string>
     <string name="lab_a0f72982">Prezentace zero-copy a nouzový režim OpenGL</string>
     <string name="lab_a108392d">Vždy</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Název kanálu</string>
     <string name="lab_a1cda49b">Když je zapnuto, hra, kterou jste odebrali z Bannerlatoru, ale kterou má stále nainstalovanou jiný klient Steam, se znovu objeví ve Stažených. Opětovné odebrání ji skryje, dokud toto nastavení nevypnete a znovu nezapnete. Ve výchozím stavu vypnuto.</string>
     <string name="lab_a1d3674a">Ovládání výkonu s rootem</string>
+    <string name="lab_a1d5ef8d">Nepřihlášeno ke službě Steam.</string>
     <string name="lab_a1edd479">BCn na ASTC</string>
     <string name="lab_a20a0b8e">Testování sítě...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Cesta</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Přihlaste se a spravujte sdílené konfigurace</string>
+    <string name="lab_ab7aed16">Připravit</string>
     <string name="lab_ab8824cb">Režim prezentace adaptéru</string>
     <string name="lab_ab8cd78d">≈%1$s ms celkem · buffer %2$s ms</string>
     <string name="lab_abac19ba">Otevřít zdrojovou stránku</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Zapnuto: snímky jdou přímo do vrstvy displeje.</string>
     <string name="lab_b9d1ea21">Vybrat „%1$s“</string>
+    <string name="lab_ba0f9cb6">Mezipaměť FEX</string>
     <string name="lab_ba2d124b">Automaticky přepnout po připojení</string>
     <string name="lab_ba3b6032">Renderer WineD3D</string>
     <string name="lab_ba4f23ec">Přidat složku s hrami</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Připojit</string>
     <string name="lab_bb7be420">prům. %1$s</string>
     <string name="lab_bb8989eb">Exportovat (.icp, starší verze)</string>
+    <string name="lab_bb8f2b71">Steam není dostupný. Zkuste to později.</string>
     <string name="lab_bb97833b">Úvodní obrazovka, aktualizace, o aplikaci a nápověda.</string>
     <string name="lab_bba220b1">Spustit další program v této relaci.</string>
     <string name="lab_bbc0dafd">Vynutit souběžný binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Stažení wrapperu ho nainstaluje jako přepsání pro tento slot. Wrapper, který slotu neodpovídá, se odmítne.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Vypnout automatické zálohování?</string>
+    <string name="lab_c065e1d4">Mezipaměť kódu FEX</string>
     <string name="lab_c06ade64">Experimentální přepínače a vnitřnosti zobrazovacího serveru.</string>
     <string name="lab_c06bab9b">Přidat do Her</string>
     <string name="lab_c07729e2">Sestavení Proton</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Smazat předvolbu</string>
     <string name="lab_c8dd1a1d">Winlator — původní projekt</string>
     <string name="lab_c8e01f63">katalog nedostupný — klasifikátor vypnut, řádky označeny jako neověřené</string>
+    <string name="lab_c913a506">Úspěchy</string>
     <string name="lab_c9200579">Steam bez rozhraní (hostitel relace aplikace)</string>
     <string name="lab_c923f6d6">Odebrat ze seznamu</string>
     <string name="lab_c926694e">Nahrává surové snímky ze hry (bez HUD, osobních údajů a zvuku) do Download/win-fg, abyste je mohli sdílet. Během nahrávání snižuje FPS.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Klasický ovladač DirectInput se zapne nebo vypne při příštím spuštění.</string>
     <string name="lab_cc60c785">Procházet všechny ovladače…</string>
     <string name="lab_cc7362b0">Nahoře nebo Dole ponechá druhou polovinu volnou pro ovládání na obrazovce.</string>
+    <string name="lab_cc7ff2eb">Nové: %1$s</string>
     <string name="lab_cc9e753f">Procházet a instalovat komponenty</string>
     <string name="lab_cc9f0c95">Zobrazit interní úložiště</string>
     <string name="lab_ccb42483">Heslo</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Nic neimportováno. Kontejnery na Waylandu používají Turnipy přibalené v Protonu.</string>
     <string name="lab_cd22df6d">Kopírovat do druhého panelu</string>
     <string name="lab_cd2c2d70">CHYBA: smazání selhalo — %1$s</string>
+    <string name="lab_cd3502a0">Nejvíc místa, které smí zabrat každá mezipaměť této hry. Po zaplnění uvolní místo nejstarší položky.</string>
     <string name="lab_cd871c13">Hlásit Steam Deck (deck_emu)</string>
     <string name="lab_cd8cbbaf">Znovu zobrazit hry odinstalované z Bannerlatoru</string>
     <string name="lab_cd9fc7ac">Přidat složku her</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Nový %1$s</string>
     <string name="lab_de0c0eb8"> \";\" a \"=\" se vynechávají.</string>
     <string name="lab_de10de78">Nainstalovat ze souboru…</string>
+    <string name="lab_de18a27e">Ovladač se změnil</string>
     <string name="lab_de315178">Přejmenovat</string>
     <string name="lab_de6d994e">Přepíná ho také „Upřednostnit DLL ze složky hry“ výše</string>
     <string name="lab_de72753f">Kolik grafické paměti hlásí WineD3D.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Začínáme</string>
     <string name="lab_df032017">Zostření</string>
     <string name="lab_df03f55e">Rozšířené protokolování win-fg vypnuto</string>
+    <string name="lab_df0c99b3">Při příštím spuštění ✓</string>
     <string name="lab_df12b593">Uložit a zavřít</string>
     <string name="lab_df15824c">Odstranění pruhování</string>
     <string name="lab_df368562">Co je Hlídač teploty?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Neuloženo</string>
     <string name="lab_e1dfeec5">Povolit Bluetooth</string>
     <string name="lab_e1f9adf3">Shadery</string>
+    <string name="lab_e210e4b0">Zaznamenáno</string>
     <string name="lab_e22a8ea9">Wayland potřebuje nainstalovaný Turnip, aby zobrazil snímky hry na obrazovce. Nové se zobrazí v nastavení Grafický ovladač.</string>
     <string name="lab_e2407567">Společné</string>
     <string name="lab_e2421520">Stáhnout verze WOWBox64</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Spravovat zdroje…</string>
     <string name="lab_e3e80b58">Profil ovládání</string>
     <string name="lab_e3eb3358">Pro slot</string>
+    <string name="lab_e408013d">Skrytý úspěch</string>
     <string name="lab_e41154d8">Historie FPS</string>
     <string name="lab_e41557f8">Ladit zamrznutí win-fg</string>
     <string name="lab_e469ed92">Připojení selhalo</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Levá páčka</string>
     <string name="lab_f179d404">Přesunout hru na TV</string>
+    <string name="lab_f1963f8b">Uložený seznam. Steam používá hra.</string>
     <string name="lab_f19eaffa">Diagnostický protokol uložen: %1$s</string>
     <string name="lab_f1aa22ed">Vyžaduje streamování přes Wi-Fi</string>
     <string name="lab_f1b73eac">Doladit</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Není nainstalována žádná verze VEGAS ke smazání</string>
     <string name="lab_f74112df">Vypnuto: %1$s</string>
     <string name="lab_f745bb2a">Streamovat</string>
+    <string name="lab_f7490a76">Mezipaměť shaderů Mesa + VKD3D</string>
     <string name="lab_f752c126">Zkopíruje hru na jednotku C: tohoto kontejneru (nativní úložiště aplikace) a nasměruje tam zástupce. Opraví hry, které se zasekávají při načítání ze sdíleného úložiště.</string>
     <string name="lab_f7578887">Vychází z výchozího nastavení nového kontejneru. X ho vytvoří.</string>
+    <string name="lab_f7641907">Klient Steam</string>
     <string name="lab_f780c0e8">Stáhnout ovladače GPU</string>
     <string name="lab_f783e029">Dvojitá baterie</string>
     <string name="lab_f7d8d469">Prázdné = nejvyšší úroveň</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Opravit barvy SurfaceFlinger</string>
     <string name="lab_f85f49e2">Nelze použít</string>
     <string name="lab_f8642e7d">Smaže soubory protokolů (%1$s), včetně uchované historie.</string>
+    <string name="lab_f87d7c41">Odemčeno</string>
     <string name="lab_f8854a64">Latence</string>
     <string name="lab_f88bd3cd">Nová předvolba %1$s</string>
     <string name="lab_f8b71a6c">Tento zástupce se spouští s argumenty:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">Překlad DirectX, ovladač GPU, rozlišení, HDR a vizuální efekty.</string>
     <string name="lab_ff7cd99d">Moduly a rychlost stahování</string>
     <string name="lab_ff7d4daf">Stáhnout a nainstalovat %1$s %2$s a pak použít pro tohoto zástupce?</string>
+    <string name="lab_ff875830">Tato hra nemá žádné úspěchy Steam.</string>
     <string name="lab_ff9ebc74">Úroveň, model, měřítko toku a režim výkonu</string>
     <string name="lab_ff9f6b19">Jako text, oddělené čárkami</string>
     <string name="lab_ffb9855e">Tento soubor není profil ovládání</string>

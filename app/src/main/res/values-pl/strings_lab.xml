@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Brak. Przeglądaj katalog, aby coś dodać.</string>
     <string name="lab_03eece5a">Razem</string>
     <string name="lab_03f54074">Wypełnij ekran</string>
+    <string name="lab_04234d7c">Prosi Androida, by najbardziej obciążone wątki gry działały szybko. Tylko Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Cofnij warstwę do %1$s</string>
     <string name="lab_04314e37">Steam Controller, domyślne sterowania ekranowego oraz mysz i klawiatura dla gier Wine.</string>
     <string name="lab_04407f2b">Zaloguj się tam kontem Steam; instalacje i aktualizacje obsługuje sam Steam.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Nie znaleziono sterowników.</string>
     <string name="lab_0493a98d">Otwórz folder, aby go wybrać</string>
     <string name="lab_04ab6415">Ukryj</string>
+    <string name="lab_04ac8693">Pamięć podręczna shaderów wył.</string>
     <string name="lab_04accfcf">OpenGL: szybki</string>
     <string name="lab_04e55ba9">Wybierz obraz: %1$s</string>
     <string name="lab_04e68e47">Wyłączone, ale tych klatek nie można tu poddać mapowaniu tonów: pozostają w HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Wspólny preset, z którego korzysta każdy kontener, o ile nie ma własnych wartości. Zapisywany od razu po naciśnięciu Zapisz; Reset przywraca oryginał.</string>
     <string name="lab_06e7ab7e">%1$s min</string>
     <string name="lab_06eb3f00">Wbudowane (Win-FG) interpoluje w aplikacji. Lossless Scaling używa Twojego pliku Lossless.dll. Oba wymagają renderera ekranu Vulkan, Wayland lub wpisu Linux. Mnożnik ustawia się w grze.</string>
+    <string name="lab_06f21876">Online: %1$s</string>
     <string name="lab_070cecae">Wybierz, co jest zapisywane (Wine, Box64/FEX, DXVK, SteamLite, Steam bez interfejsu, logcat), gdzie trafiają logi i ile ich jest przechowywanych; przeglądaj je i udostępniaj.</string>
     <string name="lab_0716ccc6">Foldery: %1$s</string>
     <string name="lab_0721ad7c">Ten kontener</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Co jest zapisywane, gdzie trafia i jak długo jest przechowywane.</string>
     <string name="lab_1acd9ee4">Zablokowane na Szybki V-Sync podczas generowania klatek.</string>
     <string name="lab_1b1ee750">Zaimportowano profile: %1$s</string>
+    <string name="lab_1b39cd03">Ta gra nie ma jeszcze poradników.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Własne pliki każdego Protona zostały zapisane jako jego oryginał przy otwarciu tej strony.</string>
     <string name="lab_1b4c8948">Tryb prezentacji</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Ścieżka obrazu pamięci</string>
     <string name="lab_2246a8bd">Przełączanie</string>
     <string name="lab_226b2897">Ten kontener zapisano na Wayland, ale jego warstwa Proton nie obsługuje już Wayland: działa na X11 i zostanie zapisany jako X11.</string>
+    <string name="lab_228dfa8d">Pamięć podręczna</string>
     <string name="lab_229b787d">Panel wydajności</string>
     <string name="lab_22a5e40a">Tryb stałej wydajności</string>
     <string name="lab_22a98e01">Bannerlator uruchomi się ponownie, aby zmienić język.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Moje przesłane</string>
     <string name="lab_26dde6b8">Graj na TV</string>
     <string name="lab_26ee6d5c">Zajęte miejsce</string>
+    <string name="lab_26fb004c">Wczytywanie osiągnięć…</string>
     <string name="lab_2700e6c9">Z %1$s</string>
     <string name="lab_270da6f7">Zainstalować %1$s?</string>
     <string name="lab_271cf7b9">Pobieranie %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Brak repozytoriów.</string>
     <string name="lab_39f4b1b2">Przywracanie zapisów do „%1$s”…</string>
     <string name="lab_39ffa0a5">Wybierz</string>
+    <string name="lab_3a05954f">Osiągnięcia, poradniki i znajomi Steam.</string>
     <string name="lab_3a0ea255">GPU: %1$s — brak sugestii poziomu</string>
     <string name="lab_3a151c47">Dodaj gry</string>
     <string name="lab_3a1ed8c6">Sterownik wyświetlania (strona Androida)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Oba gładziki</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Pobierz i zastąp</string>
+    <string name="lab_3e566f20">Zostało %1$s s</string>
     <string name="lab_3e5678cd">Najszybszy</string>
     <string name="lab_3e86e543">Przekazywane do wrappera bez zmian. Zostaw puste, aby nie ustawiać.</string>
     <string name="lab_3e967773">Sklep</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Uruchom jego pulpit Windows</string>
     <string name="lab_44439f79">Przechwyć</string>
     <string name="lab_4455b74f">Jak często ruch drążków trafia do gry. Można też zmienić w grze.</string>
+    <string name="lab_445f064c">Wskazówki dla wątków gry</string>
     <string name="lab_44655ec4">Instalacja nie powiodła się: %1$s</string>
     <string name="lab_4467e263">Wybierz gry zainstalowane na tym telefonie — otwierają się jak zwykłe aplikacje Android</string>
     <string name="lab_449c12fb">Rozmiar na ekranie</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Ustaw Profil zasilania na Wył.</string>
     <string name="lab_495a13db">Mapowanie kontrolera</string>
     <string name="lab_496942ff">Wymuś SSBS (poprawka szybkości CPU)</string>
+    <string name="lab_497437f9">Odblokowano %1$s</string>
     <string name="lab_497cf9a3">Graj na telewizorze lub przesyłaj na niego obraz.</string>
     <string name="lab_4990b8f5">Ostrość (VKBasalt)</string>
     <string name="lab_49cff1c6">Mysz i dotyk</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Włącz, aby dopasować ekran do limitu klatek × mnożnik.</string>
     <string name="lab_4a690444">Grafika gry w tle</string>
     <string name="lab_4aa151c5">Przygotowywanie shaderów dla LSFG Native (jednorazowo, może potrwać minutę)</string>
+    <string name="lab_4adb90d9">Poradniki</string>
     <string name="lab_4af5c414">Szacowane zajęte miejsce</string>
     <string name="lab_4af762a7">Wyłącz dławienie termiczne</string>
     <string name="lab_4b02cb78">Typ zasobu</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Stuknij czterema palcami</string>
     <string name="lab_4daa7349">Tak</string>
     <string name="lab_4db0fd39">Odczytywanie Protonów…</string>
+    <string name="lab_4db66d2c">Zachowuje kod gry przetłumaczony przez FEX między uruchomieniami, więc mniej trzeba tłumaczyć ponownie. Każda wersja FEX ma własną pamięć podręczną.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Typ kontrolera</string>
     <string name="lab_4e05d9d9">Dostrój</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Wybierz kopię zapasową (.zip)</string>
     <string name="lab_5254f3be">Gry dodane w karcie Gry pojawiają się w bibliotece Steam w kategorii Non-Steam i działają na Protonie ze Steama.</string>
     <string name="lab_526060cd">Instaluj środowiska uruchomieniowe i biblioteki w kontenerze oraz wybieraj wbudowane lub natywne DLL dla DirectX, dźwięku i środowisk uruchomieniowych.</string>
+    <string name="lab_526074f8">Ponów</string>
     <string name="lab_52b39ec3">Zaloguj się</string>
     <string name="lab_52d12c52">Stuknij wynik, aby ustawić nazwę i okładkę:</string>
     <string name="lab_52eb74b5">Pokaż HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Filtr skalowania jest dostępny w rendererze OpenGL.</string>
     <string name="lab_5a596cd0">Zapisywane w kontenerze od razu po naciśnięciu Zapisz tutaj, tak jak w klasycznym edytorze.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Przygotuj shadery</string>
     <string name="lab_5aa9e082">Gdzie ekran Komponenty szuka plików do pobrania.</string>
     <string name="lab_5ac7d266">Wersja VKD3D</string>
     <string name="lab_5adcc58e">Otwieraj menedżer plików przy starcie</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Stałe 60/s</string>
     <string name="lab_5e692729">Dodaj klienta Steam dla Windows x64</string>
     <string name="lab_5eb87a8b">Uruchom</string>
+    <string name="lab_5ebaa68c">Przygotowywanie shaderów · %1$s%%</string>
     <string name="lab_5ec816c4">Zmień obraz</string>
     <string name="lab_5ecf04b0">Widok</string>
     <string name="lab_5ed29874">Szukaj terminów</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">Pamięć GPU widoczna dla gier</string>
     <string name="lab_71d1c3e1">Usunięto</string>
     <string name="lab_71d5a5d7">Pobierz sterownik Turnip</string>
+    <string name="lab_71e83da3">Wczytywanie poradników…</string>
     <string name="lab_71fb96c6">Filtr funkcji forka</string>
     <string name="lab_721589c1">Dzisiaj</string>
     <string name="lab_721da611">Nie znaleziono gier w tym kontenerze.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Sprawdza typ NAT i UDP dla gier online (ten sam test, który pokazuje uruchamianie SteamLite).</string>
     <string name="lab_72ca24e4">%1$s dni temu</string>
     <string name="lab_72f26990">Zainstalowane w compatibilitytools.d</string>
+    <string name="lab_73201315">Najpierw zagraj raz</string>
     <string name="lab_7341f15d">Renderowanie kafelkowe GMEM</string>
     <string name="lab_7386f349">Kopia zapasowa aktualizacji warstwy</string>
     <string name="lab_7393eea4">Tryb bezpieczny OpenGL</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Wymaga roota.</string>
     <string name="lab_74591d5d">Sprawdź to: %1$s</string>
     <string name="lab_74597a8b">Ciemny lub jasny dla launchera Lab.</string>
+    <string name="lab_745eae73">Rozmiar pamięci podręcznej</string>
     <string name="lab_748839c5">Gotowe — zostanie rozpakowane przy następnym otwarciu klienta Steam</string>
     <string name="lab_749c9e00">Brak kontenerów.</string>
     <string name="lab_74e2dd88">Z kontenera. OK nadaje tej grze własną wartość.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">Nakładka FPS</string>
     <string name="lab_7a7662fb">Ostatnio grane</string>
     <string name="lab_7a7d4363">%1$s już dodano</string>
+    <string name="lab_7abf4164">Zostało %1$s min</string>
     <string name="lab_7ac40274">Najpierw pobierz Lossless Scaling w sklepie Steam w aplikacji.</string>
     <string name="lab_7adda472">Procesy: %1$s</string>
     <string name="lab_7ae8e48d">Zaznaczono: %1$s</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Warstwa Wine, na której działa ten kontener.</string>
     <string name="lab_82758f36">Natywny backend</string>
     <string name="lab_827ee7fc">Przejdź przez konfigurację pierwszego uruchomienia: uprawnienia, motyw, sklepy.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Zamknij grę przed aktualizacją.</string>
     <string name="lab_828c5a26">Użyj silnika GameNative (DirectX 12)</string>
     <string name="lab_829abf9f">Wyższa skala przepływu = płynniejsza estymacja ruchu, większe obciążenie GPU.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Wymaga GPU Adreno lub roota na innych GPU.</string>
     <string name="lab_8571a079">Domyślne · %1$s</string>
+    <string name="lab_857f25e7">Zachowuje skompilowane shadery gry między uruchomieniami, więc gra ładuje się szybciej i mniej się przycina. Każda gra ma własną pamięć podręczną. Inny sterownik GPU buduje je od nowa.</string>
     <string name="lab_859699ba">Prędkość pobierania ze sklepów</string>
     <string name="lab_859e6ce5">Wersja %1$s • kompilacja %2$s</string>
     <string name="lab_85a12a5f">Podmień</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Brak roota</string>
     <string name="lab_868ebbbe">Pobieranie %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU na czerwono od</string>
+    <string name="lab_86b87019">Pamięć podręczna shaderów</string>
     <string name="lab_86c2774b">Inna gra</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Wszystkie litery od D: do Z: są zajęte.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Ukryj sterowanie ekranowe po podłączeniu kontrolera</string>
     <string name="lab_94aedecb">Bez współbieżnego binningu (nocb)</string>
     <string name="lab_94c8a274">Chwyt</string>
+    <string name="lab_94f66a5c">Gotowe ✓ · %1$s s</string>
     <string name="lab_94f6acff">Ustawienie aplikacji: %1$s</string>
     <string name="lab_94fc0266">Widoczna w bibliotece i na skrótach na ekranie głównym. Nowa zostaje zapisana od razu po wybraniu.</string>
     <string name="lab_95007b22">Renderowanie</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Otwieraj aplikację na</string>
     <string name="lab_99273660">Włączone dla generowania klatek — ekran dostosowuje się do limitu klatek × mnożnik. </string>
     <string name="lab_9927a641">Niepowodzenie</string>
+    <string name="lab_996689c2">%1$s z %2$s osiągnięć</string>
     <string name="lab_9978b876">Przycisk A</string>
     <string name="lab_99853914">Wybierz selektorem systemowym</string>
     <string name="lab_99895147">Domyślny bank dźwięków MIDI</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Auto (najbliższe wg pingu)</string>
     <string name="lab_9c307ae5">Co poszło nie tak?</string>
     <string name="lab_9c320d6a">Wł.</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Nic tu do pobrania.</string>
     <string name="lab_9c6fdcac">warstwa zgodności</string>
     <string name="lab_9c888089">Logcat Androida</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Pobierz komponenty</string>
     <string name="lab_9ce3b655">Uruchom jako administrator</string>
     <string name="lab_9cf7375c">Wybierz folder</string>
+    <string name="lab_9cfc0572">Steam jest używany przez grę. Jeszcze nie wczytano.</string>
     <string name="lab_9cfcb7e3">Warstwa Wine używana przez ten kontener. Więcej pobierzesz poniżej.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Wyłączone podczas generowania klatek. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Skaluje ekrany aplikacji: gry zachowują własny rozmiar.</string>
     <string name="lab_a0d09c12">Za mało miejsca (wolne: %1$s)</string>
     <string name="lab_a0d93d63">CPU na rdzeń</string>
+    <string name="lab_a0eca885">Zapisana lista. Nie można połączyć się ze Steam.</string>
     <string name="lab_a0f06f2a">Pobieranie wymaga połączenia</string>
     <string name="lab_a0f72982">Prezentacja zero-copy i tryb bezpieczny OpenGL</string>
     <string name="lab_a108392d">Zawsze</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Nazwa kanału</string>
     <string name="lab_a1cda49b">Gdy włączone, gra usunięta z Bannerlatora, ale nadal zainstalowana przez innego klienta Steam, znów pojawia się w Pobranych. Ponowne usunięcie ukrywa ją, dopóki nie wyłączysz i ponownie nie włączysz tej opcji. Domyślnie wyłączone.</string>
     <string name="lab_a1d3674a">Opcje wydajności z rootem</string>
+    <string name="lab_a1d5ef8d">Nie zalogowano do Steam.</string>
     <string name="lab_a1edd479">BCn na ASTC</string>
     <string name="lab_a20a0b8e">Testowanie sieci...</string>
     <string name="lab_a24bc720">Skórka</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Ścieżka</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Zaloguj się, aby zarządzać udostępnionymi konfiguracjami</string>
+    <string name="lab_ab7aed16">Przygotuj</string>
     <string name="lab_ab8824cb">Tryb prezentacji adaptera</string>
     <string name="lab_ab8cd78d">≈%1$s ms łącznie · bufor %2$s ms</string>
     <string name="lab_abac19ba">Otwórz stronę źródła</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Wł.: klatki trafiają bezpośrednio do warstwy wyświetlania.</string>
     <string name="lab_b9d1ea21">Wybierz „%1$s”</string>
+    <string name="lab_ba0f9cb6">Pamięć podręczna FEX</string>
     <string name="lab_ba2d124b">Przełączaj automatycznie po podłączeniu</string>
     <string name="lab_ba3b6032">Renderer WineD3D</string>
     <string name="lab_ba4f23ec">Dodaj folder gier</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Połącz</string>
     <string name="lab_bb7be420">śr. %1$s</string>
     <string name="lab_bb8989eb">Eksportuj (.icp, starsze wersje)</string>
+    <string name="lab_bb8f2b71">Nie można połączyć się ze Steam. Spróbuj później.</string>
     <string name="lab_bb97833b">Ekran startowy, aktualizacje, informacje i pomoc.</string>
     <string name="lab_bba220b1">Uruchom inny program w tej sesji.</string>
     <string name="lab_bbc0dafd">Wymuś współbieżny binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Pobranie wrappera instaluje go jako nadpisanie dla tego slotu. Wrapper niepasujący do slotu jest odrzucany.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Wyłączyć automatyczną kopię?</string>
+    <string name="lab_c065e1d4">Pamięć podręczna kodu FEX</string>
     <string name="lab_c06ade64">Eksperymentalne przełączniki i wnętrze serwera wyświetlania.</string>
     <string name="lab_c06bab9b">Dodaj do Gier</string>
     <string name="lab_c07729e2">Wersje Proton</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Usuń preset</string>
     <string name="lab_c8dd1a1d">Winlator — oryginalny projekt</string>
     <string name="lab_c8e01f63">katalog niedostępny — klasyfikator wyłączony, wiersze oznaczone jako niezweryfikowane</string>
+    <string name="lab_c913a506">Osiągnięcia</string>
     <string name="lab_c9200579">Steam bez interfejsu (host sesji aplikacji)</string>
     <string name="lab_c923f6d6">Usuń z listy</string>
     <string name="lab_c926694e">Nagrywa surowe klatki z gry (bez HUD, danych osobowych i dźwięku) do Download/win-fg do udostępnienia. Podczas nagrywania obniża FPS.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Klasyczny pad DirectInput zostanie włączony lub wyłączony przy następnym uruchomieniu.</string>
     <string name="lab_cc60c785">Przeglądaj wszystkie sterowniki…</string>
     <string name="lab_cc7362b0">Góra lub Dół zostawia drugą połowę wolną dla sterowania ekranowego.</string>
+    <string name="lab_cc7ff2eb">Nowe: %1$s</string>
     <string name="lab_cc9e753f">Przeglądaj i instaluj komponenty</string>
     <string name="lab_cc9f0c95">Pokaż pamięć wewnętrzną</string>
     <string name="lab_ccb42483">Hasło</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Nic nie zaimportowano. Kontenery na Wayland używają Turnipów dołączonych do Protona.</string>
     <string name="lab_cd22df6d">Kopiuj do drugiego panelu</string>
     <string name="lab_cd2c2d70">BŁĄD: nie udało się usunąć — %1$s</string>
+    <string name="lab_cd3502a0">Maksimum, jakie może zająć każda pamięć podręczna tej gry. Po zapełnieniu najstarsze wpisy robią miejsce.</string>
     <string name="lab_cd871c13">Zgłaszaj Steam Decka (deck_emu)</string>
     <string name="lab_cd8cbbaf">Ponownie pokazuj gry odinstalowane z Bannerlatora</string>
     <string name="lab_cd9fc7ac">Dodaj folder gier</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Nowy %1$s</string>
     <string name="lab_de0c0eb8"> \";\" i \"=\" są pomijane.</string>
     <string name="lab_de10de78">Zainstaluj z pliku…</string>
+    <string name="lab_de18a27e">Zmieniono sterownik</string>
     <string name="lab_de315178">Zmień nazwę</string>
     <string name="lab_de6d994e">Przełączane też przez Preferuj DLL z folderu gry powyżej</string>
     <string name="lab_de72753f">Ile pamięci graficznej zgłasza WineD3D.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Zaczynamy</string>
     <string name="lab_df032017">Wyostrzanie</string>
     <string name="lab_df03f55e">Dodatkowe logowanie win-fg wyłączone</string>
+    <string name="lab_df0c99b3">Przy następnym uruchomieniu ✓</string>
     <string name="lab_df12b593">Zapisz i zamknij</string>
     <string name="lab_df15824c">Usuwanie bandingu</string>
     <string name="lab_df368562">Czym jest Strażnik temperatury?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Niezapisane</string>
     <string name="lab_e1dfeec5">Zezwól na Bluetooth</string>
     <string name="lab_e1f9adf3">Shadery</string>
+    <string name="lab_e210e4b0">Nagrano</string>
     <string name="lab_e22a8ea9">Wayland potrzebuje zainstalowanego Turnipa do wyświetlania klatek gry. Nowe pojawiają się w opcji Sterownik grafiki.</string>
     <string name="lab_e2407567">Wspólne</string>
     <string name="lab_e2421520">Pobierz wersje WOWBox64</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Zarządzaj źródłami…</string>
     <string name="lab_e3e80b58">Profil sterowania</string>
     <string name="lab_e3eb3358">Na slot</string>
+    <string name="lab_e408013d">Ukryte osiągnięcie</string>
     <string name="lab_e41154d8">Historia FPS</string>
     <string name="lab_e41557f8">Debuguj zawieszenie win-fg</string>
     <string name="lab_e469ed92">Nie udało się połączyć</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Lewy drążek</string>
     <string name="lab_f179d404">Przenieś grę na TV</string>
+    <string name="lab_f1963f8b">Zapisana lista. Steam jest używany przez grę.</string>
     <string name="lab_f19eaffa">Zapisano log diagnostyczny: %1$s</string>
     <string name="lab_f1aa22ed">Wymaga strumieniowania przez Wi-Fi</string>
     <string name="lab_f1b73eac">Dostosuj</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Brak zainstalowanej wersji VEGAS do usunięcia</string>
     <string name="lab_f74112df">Wył.: %1$s</string>
     <string name="lab_f745bb2a">Streamuj</string>
+    <string name="lab_f7490a76">Pamięć podręczna shaderów Mesa + VKD3D</string>
     <string name="lab_f752c126">Kopiuje grę na dysk C: tego kontenera (natywna pamięć aplikacji) i kieruje tam skrót. Naprawia gry, które zacinają się przy odczycie ze wspólnej pamięci.</string>
     <string name="lab_f7578887">Bazuje na domyślnych ustawieniach nowego kontenera. X go tworzy.</string>
+    <string name="lab_f7641907">Steam Client</string>
     <string name="lab_f780c0e8">Pobierz sterowniki GPU</string>
     <string name="lab_f783e029">Podwójna bateria</string>
     <string name="lab_f7d8d469">Puste = najwyższy poziom</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Koryguj kolory SurfaceFlinger</string>
     <string name="lab_f85f49e2">Nie udało się zastosować</string>
     <string name="lab_f8642e7d">Usuwa pliki logów (%1$s), łącznie z zachowaną historią.</string>
+    <string name="lab_f87d7c41">Odblokowane</string>
     <string name="lab_f8854a64">Opóźnienie</string>
     <string name="lab_f88bd3cd">Nowy preset %1$s</string>
     <string name="lab_f8b71a6c">Ten skrót uruchamia się z argumentami:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">Translacja DirectX, sterownik GPU, rozdzielczość, HDR i efekty wizualne.</string>
     <string name="lab_ff7cd99d">Mechanizmy i szybkość pobierania</string>
     <string name="lab_ff7d4daf">Pobrać i zainstalować %1$s %2$s, a następnie zastosować do tego skrótu?</string>
+    <string name="lab_ff875830">Ta gra nie ma osiągnięć Steam.</string>
     <string name="lab_ff9ebc74">Poziom, model, skala przepływu i tryb wydajności</string>
     <string name="lab_ff9f6b19">Jako tekst, oddzielone przecinkami</string>
     <string name="lab_ffb9855e">Ten plik nie jest profilem sterowania</string>

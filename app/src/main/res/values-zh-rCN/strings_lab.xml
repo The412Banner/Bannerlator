@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">无。浏览目录来添加。</string>
     <string name="lab_03eece5a">总计</string>
     <string name="lab_03f54074">填满屏幕</string>
+    <string name="lab_04234d7c">请求 Android 让游戏最繁忙的线程保持高速运行。仅限 Snapdragon 8 Elite。</string>
     <string name="lab_04272d2b">将层回退到 %1$s</string>
     <string name="lab_04314e37">Steam Controller、屏幕按键默认设置，以及 Wine 游戏的鼠标和键盘。</string>
     <string name="lab_04407f2b">在那里用你的 Steam 账户登录；安装和更新由 Steam 自己处理。</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">未找到驱动。</string>
     <string name="lab_0493a98d">打开文件夹以选择它</string>
     <string name="lab_04ab6415">隐藏</string>
+    <string name="lab_04ac8693">着色器缓存已关闭</string>
     <string name="lab_04accfcf">OpenGL：快速</string>
     <string name="lab_04e55ba9">选择图片：%1$s</string>
     <string name="lab_04e68e47">已关闭，但这些帧无法在此进行色调映射：它们保持 HDR。</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">所有容器都会跟随的共享预设，除非容器有自己的值。按“保存”后立即保存；“重置”会恢复原始设置。</string>
     <string name="lab_06e7ab7e">%1$s 分钟</string>
     <string name="lab_06eb3f00">内置（Win-FG）在应用内部进行插帧。Lossless Scaling 使用你自己的 Lossless.dll。两者都需要 Vulkan 屏幕渲染器、Wayland 或 Linux 条目。倍数在游戏中设置。</string>
+    <string name="lab_06f21876">%1$s 人在线</string>
     <string name="lab_070cecae">选择要记录的内容（Wine、Box64/FEX、DXVK、SteamLite、无界面 Steam、logcat）、日志保存位置及保留数量；浏览并分享日志。</string>
     <string name="lab_0716ccc6">%1$s 个文件夹</string>
     <string name="lab_0721ad7c">此容器</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">记录哪些内容、保存到哪里、保留多久。</string>
     <string name="lab_1acd9ee4">帧生成运行时锁定为快速 V-Sync。</string>
     <string name="lab_1b1ee750">已导入 %1$s 个配置文件</string>
+    <string name="lab_1b39cd03">该游戏还没有指南。</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">打开此页面时，每个 Proton 自带的文件已保存为原件。</string>
     <string name="lab_1b4c8948">呈现模式</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">存储镜像路径</string>
     <string name="lab_2246a8bd">切换</string>
     <string name="lab_226b2897">此容器以 Wayland 保存，但其 Proton 层已不再支持 Wayland：它将在 X11 上运行，并保存为 X11。</string>
+    <string name="lab_228dfa8d">缓存</string>
     <string name="lab_229b787d">性能仪表盘</string>
     <string name="lab_22a5e40a">持续性能模式</string>
     <string name="lab_22a98e01">切换语言后 Bannerlator 将重启。</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">我的上传</string>
     <string name="lab_26dde6b8">在电视上玩</string>
     <string name="lab_26ee6d5c">占用空间</string>
+    <string name="lab_26fb004c">正在加载成就…</string>
     <string name="lab_2700e6c9">来自 %1$s</string>
     <string name="lab_270da6f7">安装 %1$s？</string>
     <string name="lab_271cf7b9">下载 %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">没有仓库。</string>
     <string name="lab_39f4b1b2">正在将存档还原到“%1$s”…</string>
     <string name="lab_39ffa0a5">选择</string>
+    <string name="lab_3a05954f">Steam 成就、指南和好友。</string>
     <string name="lab_3a0ea255">GPU：%1$s——无档位建议</string>
     <string name="lab_3a151c47">添加游戏</string>
     <string name="lab_3a1ed8c6">显示驱动（Android 端）</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">两个触控板</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">下载并替换</string>
+    <string name="lab_3e566f20">剩余 %1$s 秒</string>
     <string name="lab_3e5678cd">最快</string>
     <string name="lab_3e86e543">按原样传递给封装层。留空则不设置。</string>
     <string name="lab_3e967773">商店</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">启动其 Windows 桌面</string>
     <string name="lab_44439f79">捕获</string>
     <string name="lab_4455b74f">摇杆移动传给游戏的频率。也可在游戏中更改。</string>
+    <string name="lab_445f064c">游戏线程提示</string>
     <string name="lab_44655ec4">安装失败：%1$s</string>
     <string name="lab_4467e263">选择此手机上已安装的游戏——它们会作为普通 Android 应用打开</string>
     <string name="lab_449c12fb">屏幕显示大小</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">将电源配置设为关闭</string>
     <string name="lab_495a13db">手柄映射</string>
     <string name="lab_496942ff">强制 SSBS（CPU 速度修复）</string>
+    <string name="lab_497437f9">解锁于 %1$s</string>
     <string name="lab_497cf9a3">在电视上玩或投屏到电视。</string>
     <string name="lab_4990b8f5">锐化（VKBasalt）</string>
     <string name="lab_49cff1c6">鼠标与触摸</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">开启后，屏幕刷新率会匹配帧率限制 × 倍数。</string>
     <string name="lab_4a690444">游戏图像背景</string>
     <string name="lab_4aa151c5">正在为 LSFG Native 准备着色器（仅一次，可能需要一分钟）</string>
+    <string name="lab_4adb90d9">指南</string>
     <string name="lab_4af5c414">预计占用空间</string>
     <string name="lab_4af762a7">禁用温控降频</string>
     <string name="lab_4b02cb78">资源类型</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">四指轻点</string>
     <string name="lab_4daa7349">是</string>
     <string name="lab_4db0fd39">正在读取 Proton…</string>
+    <string name="lab_4db66d2c">在每次启动之间保留 FEX 已转译的游戏代码，减少需要重新转译的部分。每个 FEX 版本都有自己的缓存。</string>
     <string name="lab_4dca8938">Steam 输入</string>
     <string name="lab_4dcb5e6b">手柄类型</string>
     <string name="lab_4e05d9d9">微调</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">选择备份（.zip）</string>
     <string name="lab_5254f3be">你在“游戏”标签页中添加的游戏会显示在 Steam 游戏库的“非 Steam”分类下，并使用 Steam 的 Proton 运行。</string>
     <string name="lab_526060cd">将运行库和库安装到容器中，并为 DirectX、音频和运行库选择内置或原生 DLL。</string>
+    <string name="lab_526074f8">重试</string>
     <string name="lab_52b39ec3">登录</string>
     <string name="lab_52d12c52">点按结果以设置名称和封面：</string>
     <string name="lab_52eb74b5">显示 HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">缩放滤镜在 OpenGL 渲染器上可用。</string>
     <string name="lab_5a596cd0">在此按“保存”后会立即保存到容器，与 Classic 编辑器相同。</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">准备着色器</string>
     <string name="lab_5aa9e082">“组件”界面查找下载的位置。</string>
     <string name="lab_5ac7d266">VKD3D 版本</string>
     <string name="lab_5adcc58e">启动时打开文件管理器</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">固定 60 次/秒</string>
     <string name="lab_5e692729">添加 Windows Steam 客户端 x64</string>
     <string name="lab_5eb87a8b">启动</string>
+    <string name="lab_5ebaa68c">正在准备着色器 · %1$s%%</string>
     <string name="lab_5ec816c4">更换图片</string>
     <string name="lab_5ecf04b0">视图</string>
     <string name="lab_5ed29874">搜索术语</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">游戏识别的 GPU 显存</string>
     <string name="lab_71d1c3e1">已移除</string>
     <string name="lab_71d5a5d7">下载 Turnip 驱动</string>
+    <string name="lab_71e83da3">正在加载指南…</string>
     <string name="lab_71fb96c6">分支功能筛选</string>
     <string name="lab_721589c1">今天</string>
     <string name="lab_721da611">此容器中未找到游戏。</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">检查在线游戏的 NAT 类型和 UDP（与 SteamLite 启动时显示的检查相同）。</string>
     <string name="lab_72ca24e4">%1$s 天前</string>
     <string name="lab_72f26990">已安装到 compatibilitytools.d</string>
+    <string name="lab_73201315">请先玩一次</string>
     <string name="lab_7341f15d">GMEM 分块渲染</string>
     <string name="lab_7386f349">层更新备份</string>
     <string name="lab_7393eea4">OpenGL 安全模式</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">需要 root。</string>
     <string name="lab_74591d5d">检查这一项：%1$s</string>
     <string name="lab_74597a8b">Lab 启动器的深色或浅色主题。</string>
+    <string name="lab_745eae73">缓存大小</string>
     <string name="lab_748839c5">已就绪——下次打开 Steam 客户端时解包</string>
     <string name="lab_749c9e00">还没有容器。</string>
     <string name="lab_74e2dd88">来自容器。按“确定”会为此游戏设置单独的值。</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">FPS 覆盖层</string>
     <string name="lab_7a7662fb">最近游玩</string>
     <string name="lab_7a7d4363">%1$s 已添加</string>
+    <string name="lab_7abf4164">剩余 %1$s 分钟</string>
     <string name="lab_7ac40274">请先在应用内的 Steam 商店下载 Lossless Scaling。</string>
     <string name="lab_7adda472">进程：%1$s</string>
     <string name="lab_7ae8e48d">已选择 %1$s 项</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">此容器运行的 Wine 层。</string>
     <string name="lab_82758f36">原生后端</string>
     <string name="lab_827ee7fc">完成首次运行设置：权限、主题、商店。</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">更新前请先关闭游戏。</string>
     <string name="lab_828c5a26">使用 GameNative 引擎（DirectX 12）</string>
     <string name="lab_829abf9f">光流缩放越高 = 运动估计越平滑，GPU 开销越大。</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">需要 Adreno GPU，其他 GPU 需要 root。</string>
     <string name="lab_8571a079">默认 · %1$s</string>
+    <string name="lab_857f25e7">在每次启动之间保留游戏已编译的着色器，加载更快、卡顿更少。每个游戏都有自己的缓存。更换 GPU 驱动后会重新生成。</string>
     <string name="lab_859699ba">商店下载速度</string>
     <string name="lab_859e6ce5">版本 %1$s • 构建 %2$s</string>
     <string name="lab_85a12a5f">替换</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">无 root</string>
     <string name="lab_868ebbbe">正在下载 %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU 变红温度</string>
+    <string name="lab_86b87019">着色器缓存</string>
     <string name="lab_86c2774b">其他游戏</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">D: 到 Z: 的所有盘符都已被使用。</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">连接手柄时隐藏屏幕按键</string>
     <string name="lab_94aedecb">不使用并发 binning（nocb）</string>
     <string name="lab_94c8a274">握持键</string>
+    <string name="lab_94f66a5c">就绪 ✓ · %1$s 秒</string>
     <string name="lab_94f6acff">应用设置：%1$s</string>
     <string name="lab_94fc0266">显示在你的游戏库和主屏幕快捷方式上。选择新图标后会立即保存。</string>
     <string name="lab_95007b22">渲染</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">应用启动时打开</string>
     <string name="lab_99273660">已为帧生成开启：屏幕刷新率跟随帧率限制 × 倍数。</string>
     <string name="lab_9927a641">失败</string>
+    <string name="lab_996689c2">%1$s / %2$s 个成就</string>
     <string name="lab_9978b876">A 键</string>
     <string name="lab_99853914">使用系统选择器</string>
     <string name="lab_99895147">默认 MIDI 音色库</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">自动（按延迟选最近）</string>
     <string name="lab_9c307ae5">出了什么问题？</string>
     <string name="lab_9c320d6a">开启</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">这里没有可下载的内容。</string>
     <string name="lab_9c6fdcac">兼容层</string>
     <string name="lab_9c888089">Android logcat 日志</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">下载组件</string>
     <string name="lab_9ce3b655">以管理员身份运行</string>
     <string name="lab_9cf7375c">选择文件夹</string>
+    <string name="lab_9cfc0572">Steam 正被游戏使用。尚未加载。</string>
     <string name="lab_9cfcb7e3">此容器运行的 Wine 层。可在下方下载更多。</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">帧生成运行时关闭。</string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">缩放应用自身的界面：游戏保持各自的尺寸。</string>
     <string name="lab_a0d09c12">空间不足（可用 %1$s）</string>
     <string name="lab_a0d93d63">每核心 CPU</string>
+    <string name="lab_a0eca885">已保存的列表。无法连接 Steam。</string>
     <string name="lab_a0f06f2a">需要联网才能下载</string>
     <string name="lab_a0f72982">零拷贝呈现和 OpenGL 安全模式</string>
     <string name="lab_a108392d">始终</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">通道名称</string>
     <string name="lab_a1cda49b">开启后，你从 Bannerlator 移除但仍由其他 Steam 客户端安装的游戏会重新出现在下载中。再次移除会将其隐藏，直到你关闭并重新开启此选项。默认关闭。</string>
     <string name="lab_a1d3674a">root 性能控制</string>
+    <string name="lab_a1d5ef8d">未登录 Steam。</string>
     <string name="lab_a1edd479">BCn 转 ASTC</string>
     <string name="lab_a20a0b8e">正在测试网络...</string>
     <string name="lab_a24bc720">皮肤</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">路径</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">登录以管理你分享的配置</string>
+    <string name="lab_ab7aed16">准备</string>
     <string name="lab_ab8824cb">适配层呈现模式</string>
     <string name="lab_ab8cd78d">总计 ≈%1$s 毫秒 · 缓冲 %2$s 毫秒</string>
     <string name="lab_abac19ba">打开来源页面</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">开启：帧直接送往显示层。</string>
     <string name="lab_b9d1ea21">选择“%1$s”</string>
+    <string name="lab_ba0f9cb6">FEX 缓存</string>
     <string name="lab_ba2d124b">连接时自动切换</string>
     <string name="lab_ba3b6032">WineD3D 渲染器</string>
     <string name="lab_ba4f23ec">添加游戏文件夹</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">连接</string>
     <string name="lab_bb7be420">平均 %1$s</string>
     <string name="lab_bb8989eb">导出（.icp，旧版本）</string>
+    <string name="lab_bb8f2b71">无法连接 Steam。请稍后再试。</string>
     <string name="lab_bb97833b">启动画面、更新、关于和帮助。</string>
     <string name="lab_bba220b1">在此会话中启动另一个程序。</string>
     <string name="lab_bbc0dafd">强制并发 binning（forcecb）</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">下载的封装层会作为此槽位的覆盖项安装。与槽位不匹配的封装层会被拒绝。</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">关闭自动备份？</string>
+    <string name="lab_c065e1d4">FEX 代码缓存</string>
     <string name="lab_c06ade64">实验性开关和显示服务器内部设置。</string>
     <string name="lab_c06bab9b">添加到“游戏”</string>
     <string name="lab_c07729e2">Proton 版本</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">删除预设</string>
     <string name="lab_c8dd1a1d">Winlator — 原始项目</string>
     <string name="lab_c8e01f63">目录不可用——分类器已关闭，各行标记为未验证</string>
+    <string name="lab_c913a506">成就</string>
     <string name="lab_c9200579">无界面 Steam（应用会话主机）</string>
     <string name="lab_c923f6d6">从列表中移除</string>
     <string name="lab_c926694e">将原始游戏画面帧（无 HUD、无个人数据、无音频）录制到 Download/win-fg 供你分享。录制时会降低 FPS。</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">经典 DirectInput 手柄会在下次启动时切换启用或停用。</string>
     <string name="lab_cc60c785">浏览所有驱动…</string>
     <string name="lab_cc7362b0">选择“置顶”或“置底”可将另一半屏幕留给屏幕按键。</string>
+    <string name="lab_cc7ff2eb">新增 %1$s</string>
     <string name="lab_cc9e753f">浏览并安装组件</string>
     <string name="lab_cc9f0c95">显示内部存储</string>
     <string name="lab_ccb42483">密码</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">未导入任何驱动。Wayland 上的容器使用 Proton 内附带的 Turnip。</string>
     <string name="lab_cd22df6d">复制到另一窗格</string>
     <string name="lab_cd2c2d70">错误：删除失败——%1$s</string>
+    <string name="lab_cd3502a0">该游戏每个缓存可使用的最大空间。存满后，最旧的条目会被清除以腾出空间。</string>
     <string name="lab_cd871c13">报告为 Steam Deck（deck_emu）</string>
     <string name="lab_cd8cbbaf">重新显示已从 Bannerlator 卸载的游戏</string>
     <string name="lab_cd9fc7ac">添加游戏文件夹</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">新建 %1$s</string>
     <string name="lab_de0c0eb8"> \";\" 和 \"=\" 会被去除。</string>
     <string name="lab_de10de78">从文件安装…</string>
+    <string name="lab_de18a27e">驱动已更改</string>
     <string name="lab_de315178">重命名</string>
     <string name="lab_de6d994e">也会受上方“优先使用游戏文件夹中的 DLL”控制</string>
     <string name="lab_de72753f">WineD3D 报告的显存大小。</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">开始使用</string>
     <string name="lab_df032017">锐化</string>
     <string name="lab_df03f55e">额外的 win-fg 日志已关闭</string>
+    <string name="lab_df0c99b3">下次启动时生效 ✓</string>
     <string name="lab_df12b593">保存并关闭</string>
     <string name="lab_df15824c">去色带</string>
     <string name="lab_df368562">什么是温度监控？</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">未保存</string>
     <string name="lab_e1dfeec5">允许蓝牙</string>
     <string name="lab_e1f9adf3">着色器</string>
+    <string name="lab_e210e4b0">已记录</string>
     <string name="lab_e22a8ea9">Wayland 需要已安装的 Turnip 才能将游戏画面输出到屏幕。新安装的会显示在“图形驱动”下。</string>
     <string name="lab_e2407567">常用</string>
     <string name="lab_e2421520">下载 WOWBox64 版本</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">管理来源…</string>
     <string name="lab_e3e80b58">控制配置文件</string>
     <string name="lab_e3eb3358">按槽位</string>
+    <string name="lab_e408013d">隐藏成就</string>
     <string name="lab_e41154d8">FPS 历史</string>
     <string name="lab_e41557f8">调试 win-fg 卡死</string>
     <string name="lab_e469ed92">连接失败</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">左摇杆</string>
     <string name="lab_f179d404">将游戏移到电视</string>
+    <string name="lab_f1963f8b">已保存的列表。Steam 正被游戏使用。</string>
     <string name="lab_f19eaffa">诊断日志已保存：%1$s</string>
     <string name="lab_f1aa22ed">需要 WiFi 串流</string>
     <string name="lab_f1b73eac">调节</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">没有可删除的已安装 VEGAS 版本</string>
     <string name="lab_f74112df">关闭：%1$s</string>
     <string name="lab_f745bb2a">串流</string>
+    <string name="lab_f7490a76">Mesa + VKD3D 着色器缓存</string>
     <string name="lab_f752c126">将游戏复制到此容器的 C: 盘（应用原生存储）并让快捷方式指向那里。可修复从共享存储读取数据时卡顿的游戏。</string>
     <string name="lab_f7578887">以你的新容器默认设置为起点。按 X 创建。</string>
+    <string name="lab_f7641907">Steam 客户端</string>
     <string name="lab_f780c0e8">下载 GPU 驱动</string>
     <string name="lab_f783e029">双电池</string>
     <string name="lab_f7d8d469">留空 = 顶层</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">校正 SurfaceFlinger 颜色</string>
     <string name="lab_f85f49e2">无法应用</string>
     <string name="lab_f8642e7d">删除 %1$s 个日志文件，包括所有保留的历史记录。</string>
+    <string name="lab_f87d7c41">已解锁</string>
     <string name="lab_f8854a64">延迟</string>
     <string name="lab_f88bd3cd">新建 %1$s 预设</string>
     <string name="lab_f8b71a6c">此快捷方式启动时带有参数：</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">DirectX 转译、GPU 驱动、分辨率、HDR 和视觉效果。</string>
     <string name="lab_ff7cd99d">下载引擎和速度</string>
     <string name="lab_ff7d4daf">下载并安装 %1$s %2$s，然后将其应用于此快捷方式？</string>
+    <string name="lab_ff875830">该游戏没有 Steam 成就。</string>
     <string name="lab_ff9ebc74">级别、模型、光流比例和性能模式</string>
     <string name="lab_ff9f6b19">文本，以逗号分隔</string>
     <string name="lab_ffb9855e">该文件不是控制配置文件</string>

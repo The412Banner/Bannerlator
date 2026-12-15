@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Ei mitään. Selaa luetteloa lisätäksesi joitakin.</string>
     <string name="lab_03eece5a">Yhteensä</string>
     <string name="lab_03f54074">Täytä näyttö</string>
+    <string name="lab_04234d7c">Pyytää Androidia pitämään pelin kuormitetuimmat säikeet nopeina. Vain Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Palauta kerros versioon %1$s</string>
     <string name="lab_04314e37">Steam Controller, näytön ohjainten oletukset sekä hiiri ja näppäimistö Wine-peleille.</string>
     <string name="lab_04407f2b">Kirjaudu sinne Steam-tililläsi; asennukset ja päivitykset hoitaa Steam itse.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Ajureita ei löytynyt.</string>
     <string name="lab_0493a98d">Valitse kansio avaamalla se</string>
     <string name="lab_04ab6415">Piilota</string>
+    <string name="lab_04ac8693">Shader-välimuisti pois</string>
     <string name="lab_04accfcf">OpenGL: Nopea</string>
     <string name="lab_04e55ba9">Valitse kuva: %1$s</string>
     <string name="lab_04e68e47">Pois, mutta näitä kuvia ei voi sävykartoittaa tässä: ne pysyvät HDR-kuvina.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Jaettu esiasetus, jota jokainen kontti seuraa, ellei sillä ole omia arvoja. Tallennetaan heti, kun painat Tallenna; Palauta palauttaa alkuperäisen.</string>
     <string name="lab_06e7ab7e">%1$s min</string>
     <string name="lab_06eb3f00">Sisäänrakennettu (Win-FG) interpoloi sovelluksen sisällä. Lossless Scaling käyttää omaa Lossless.dll-tiedostoasi. Molemmat tarvitsevat Vulkan-näyttörenderöijän, Waylandin tai Linux-merkinnän. Kerroin asetetaan pelin aikana.</string>
+    <string name="lab_06f21876">%1$s verkossa</string>
     <string name="lab_070cecae">Valitse, mitä kirjataan (Wine, Box64/FEX, DXVK, SteamLite, Steam ilman käyttöliittymää, logcat), minne lokit tallennetaan ja montako säilytetään; selaa ja jaa niitä.</string>
     <string name="lab_0716ccc6">%1$s kansiota</string>
     <string name="lab_0721ad7c">Tämä kontti</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Mitä kirjataan, minne se tallennetaan ja kuinka kauan sitä säilytetään.</string>
     <string name="lab_1acd9ee4">Lukittu tilaan Nopea V-Sync, kun ruutugenerointi on käynnissä.</string>
     <string name="lab_1b1ee750">Tuotiin %1$s profiilia</string>
+    <string name="lab_1b39cd03">Tälle pelille ei ole vielä oppaita.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Jokaisen Protonin omat tiedostot tallennettiin sen alkuperäisinä, kun tämä sivu avattiin.</string>
     <string name="lab_1b4c8948">Esitystila</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Storage image -polku</string>
     <string name="lab_2246a8bd">Päälle/pois</string>
     <string name="lab_226b2897">Tämä kontti tallennettiin Waylandilla, mutta sen Proton-kerros ei enää tue Waylandia: se toimii X11:llä ja tallennetaan X11-konttina.</string>
+    <string name="lab_228dfa8d">Välimuistit</string>
     <string name="lab_229b787d">Suorituskyvyn koontinäyttö</string>
     <string name="lab_22a5e40a">Jatkuvan suorituskyvyn tila</string>
     <string name="lab_22a98e01">Bannerlator käynnistyy uudelleen kielen vaihtamiseksi.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Omat lähetykseni</string>
     <string name="lab_26dde6b8">Pelaa televisiossa</string>
     <string name="lab_26ee6d5c">Käytetty tila</string>
+    <string name="lab_26fb004c">Ladataan saavutuksia…</string>
     <string name="lab_2700e6c9">Lähteestä %1$s</string>
     <string name="lab_270da6f7">Asennetaanko %1$s?</string>
     <string name="lab_271cf7b9">Lataus %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Ei repositorioita.</string>
     <string name="lab_39f4b1b2">Palautetaan tallennuksia kohteeseen ”%1$s”…</string>
     <string name="lab_39ffa0a5">Valitse</string>
+    <string name="lab_3a05954f">Steam-saavutukset, oppaat ja kaverit.</string>
     <string name="lab_3a0ea255">GPU: %1$s — ei tasoehdotusta</string>
     <string name="lab_3a151c47">Lisää pelejä</string>
     <string name="lab_3a1ed8c6">Näyttöajuri (Android-puoli)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Molemmat kosketuslevyt</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Lataa ja korvaa</string>
+    <string name="lab_3e566f20">%1$s s jäljellä</string>
     <string name="lab_3e5678cd">Nopein</string>
     <string name="lab_3e86e543">Välitetään wrapperille sellaisenaan. Jätä tyhjäksi, jos et halua asettaa sitä.</string>
     <string name="lab_3e967773">Kauppa</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Käynnistä sen Windows-työpöytä</string>
     <string name="lab_44439f79">Kaappaa</string>
     <string name="lab_4455b74f">Kuinka usein tatin liike välittyy peliin. Voidaan muuttaa myös pelin aikana.</string>
+    <string name="lab_445f064c">Pelisäikeiden vihjeet</string>
     <string name="lab_44655ec4">Asennus epäonnistui: %1$s</string>
     <string name="lab_4467e263">Valitse tähän puhelimeen asennettuja pelejä — ne avautuvat tavallisina Android-sovelluksina</string>
     <string name="lab_449c12fb">Koko näytöllä</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Aseta virtaprofiiliksi Pois</string>
     <string name="lab_495a13db">Ohjaimen painikemääritys</string>
     <string name="lab_496942ff">Pakota SSBS (CPU-nopeuskorjaus)</string>
+    <string name="lab_497437f9">Avattu %1$s</string>
     <string name="lab_497cf9a3">Pelaa televisiossa tai suoratoista siihen.</string>
     <string name="lab_4990b8f5">Terävyys (VKBasalt)</string>
     <string name="lab_49cff1c6">Hiiri ja kosketus</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Ota se käyttöön sovittaaksesi näytön ruuturajaan × kertoimeen.</string>
     <string name="lab_4a690444">Pelikuva taustana</string>
     <string name="lab_4aa151c5">Valmistellaan shadereita LSFG Nativelle (kerran, voi kestää minuutin)</string>
+    <string name="lab_4adb90d9">Oppaat</string>
     <string name="lab_4af5c414">Arvioitu käytetty tila</string>
     <string name="lab_4af762a7">Poista lämpörajoitus käytöstä</string>
     <string name="lab_4b02cb78">Resurssityyppi</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Napauta neljällä sormella</string>
     <string name="lab_4daa7349">Kyllä</string>
     <string name="lab_4db0fd39">Luetaan Proton-versioita…</string>
+    <string name="lab_4db66d2c">Säilyttää FEXin kääntämän pelikoodin käynnistysten välillä, joten uudelleen käännettävää on vähemmän. Jokaisella FEX-versiolla on oma välimuistinsa.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Ohjaimen tyyppi</string>
     <string name="lab_4e05d9d9">Hienosäädä</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Valitse varmuuskopio (.zip)</string>
     <string name="lab_5254f3be">Pelit-välilehdellä lisäämäsi pelit näkyvät Steamin kirjastossa kohdassa Non-Steam ja toimivat Steamin Protonilla.</string>
     <string name="lab_526060cd">Asenna ajoympäristöjä ja kirjastoja konttiin ja valitse sisäiset tai natiivit DLL:t DirectX:lle, äänelle ja ajoympäristöille.</string>
+    <string name="lab_526074f8">Uudelleen</string>
     <string name="lab_52b39ec3">Kirjaudu sisään</string>
     <string name="lab_52d12c52">Napauta tulosta asettaaksesi nimen + kansikuvan:</string>
     <string name="lab_52eb74b5">Näytä HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Skaalaussuodatin on saatavilla OpenGL-renderöijässä.</string>
     <string name="lab_5a596cd0">Tallennetaan konttiin heti, kun painat tässä Tallenna, kuten klassisessa editorissa.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Valmistele shaderit</string>
     <string name="lab_5aa9e082">Mistä Komponentit-näkymä etsii latauksia.</string>
     <string name="lab_5ac7d266">VKD3D-versio</string>
     <string name="lab_5adcc58e">Avaa tiedostonhallinta käynnistettäessä</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Kiinteä 60/s</string>
     <string name="lab_5e692729">Lisää Windowsin Steam-asiakasohjelma x64</string>
     <string name="lab_5eb87a8b">Käynnistä</string>
+    <string name="lab_5ebaa68c">Valmistellaan shadereita · %1$s%%</string>
     <string name="lab_5ec816c4">Vaihda kuva</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Hae termejä</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">Peleille näkyvä GPU-muisti</string>
     <string name="lab_71d1c3e1">Poistettu</string>
     <string name="lab_71d5a5d7">Lataa Turnip-ajuri</string>
+    <string name="lab_71e83da3">Ladataan oppaita…</string>
     <string name="lab_71fb96c6">Haaran ominaisuuksien suodatin</string>
     <string name="lab_721589c1">Tänään</string>
     <string name="lab_721da611">Tästä kontista ei löytynyt pelejä.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Tarkistaa NAT-tyypin ja UDP:n verkkopelejä varten (sama tarkistus, jonka SteamLite-käynnistys näyttää).</string>
     <string name="lab_72ca24e4">%1$s päivää sitten</string>
     <string name="lab_72f26990">Asennettu kansioon compatibilitytools.d</string>
+    <string name="lab_73201315">Pelaa ensin kerran</string>
     <string name="lab_7341f15d">GMEM-laattarenderöinti</string>
     <string name="lab_7386f349">Kerrospäivityksen varmuuskopio</string>
     <string name="lab_7393eea4">OpenGL:n vikasietotila</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Vaatii rootin.</string>
     <string name="lab_74591d5d">Tarkista tämä: %1$s</string>
     <string name="lab_74597a8b">Tumma tai vaalea Lab-käynnistimelle.</string>
+    <string name="lab_745eae73">Välimuistin koko</string>
     <string name="lab_748839c5">Valmis — puretaan, kun avaat Steam-asiakasohjelman seuraavan kerran</string>
     <string name="lab_749c9e00">Ei vielä kontteja.</string>
     <string name="lab_74e2dd88">Kontista. OK antaa tälle pelille oman arvon.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">FPS-peittokuva</string>
     <string name="lab_7a7662fb">Viimeksi pelattu</string>
     <string name="lab_7a7d4363">%1$s on jo lisätty</string>
+    <string name="lab_7abf4164">%1$s min jäljellä</string>
     <string name="lab_7ac40274">Lataa ensin Lossless Scaling sovelluksen Steam-kaupasta.</string>
     <string name="lab_7adda472">Prosessit: %1$s</string>
     <string name="lab_7ae8e48d">%1$s valittu</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Wine-kerros, jota tämä kontti käyttää.</string>
     <string name="lab_82758f36">Natiivi taustajärjestelmä</string>
     <string name="lab_827ee7fc">Käy läpi ensimmäisen käynnistyksen asetukset: luvat, teema, kaupat.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Sulje peli ennen päivitystä.</string>
     <string name="lab_828c5a26">Käytä GameNative-moottoria (DirectX 12)</string>
     <string name="lab_829abf9f">Suurempi virtauksen skaala = tasaisempi liikearvio, enemmän GPU-kuormaa.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Vaatii Adreno-GPU:n tai rootin muilla GPU:illa.</string>
     <string name="lab_8571a079">Oletus · %1$s</string>
+    <string name="lab_857f25e7">Säilyttää pelin käännetyt shaderit käynnistysten välillä, joten peli latautuu nopeammin ja nykii vähemmän. Jokaisella pelillä on oma välimuistinsa. Eri GPU-ajuri rakentaa ne uudelleen.</string>
     <string name="lab_859699ba">Kauppojen latausnopeus</string>
     <string name="lab_859e6ce5">Versio %1$s • koontiversio %2$s</string>
     <string name="lab_85a12a5f">Vaihda</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Ei rootia</string>
     <string name="lab_868ebbbe">Ladataan %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU:n punainen raja</string>
+    <string name="lab_86b87019">Shader-välimuisti</string>
     <string name="lab_86c2774b">Eri peli</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Kaikki kirjaimet D:stä Z:aan ovat käytössä.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Piilota näytön ohjaimet, kun ohjain yhdistetään</string>
     <string name="lab_94aedecb">Ei samanaikaista binningiä (nocb)</string>
     <string name="lab_94c8a274">Grip</string>
+    <string name="lab_94f66a5c">Valmis ✓ · %1$s s</string>
     <string name="lab_94f6acff">Sovelluksen asetus: %1$s</string>
     <string name="lab_94fc0266">Näytetään kirjastossasi ja aloitusnäytön pikakuvakkeissa. Uusi tallennetaan heti, kun valitset sen.</string>
     <string name="lab_95007b22">Renderöinti</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Avaa sovellus näkymään</string>
     <string name="lab_99273660">Otettu käyttöön ruutugenerointia varten — näyttö seuraa ruuturajaa × kerrointa. </string>
     <string name="lab_9927a641">Epäonnistui</string>
+    <string name="lab_996689c2">%1$s / %2$s saavutusta</string>
     <string name="lab_9978b876">A-painike</string>
     <string name="lab_99853914">Valitse järjestelmän valitsimella</string>
     <string name="lab_99895147">Oletus-MIDI-äänipankki</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Automaattinen (lähin pingin mukaan)</string>
     <string name="lab_9c307ae5">Mikä meni vikaan?</string>
     <string name="lab_9c320d6a">Päällä</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Täällä ei ole mitään ladattavaa.</string>
     <string name="lab_9c6fdcac">yhteensopivuuskerros</string>
     <string name="lab_9c888089">Androidin logcat</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Lataa komponentteja</string>
     <string name="lab_9ce3b655">Suorita järjestelmänvalvojana</string>
     <string name="lab_9cf7375c">Valitse kansio</string>
+    <string name="lab_9cfc0572">Peli käyttää Steamia. Ei vielä ladattu.</string>
     <string name="lab_9cfcb7e3">Wine-kerros, jota tämä kontti ajaa. Lataa lisää alta.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Pois päältä ruutugeneroinnin aikana. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Skaalaa sovelluksen omia näkymiä: pelit säilyttävät oman kokonsa.</string>
     <string name="lab_a0d09c12">Tila ei riitä (%1$s vapaana)</string>
     <string name="lab_a0d93d63">CPU ytimittäin</string>
+    <string name="lab_a0eca885">Tallennettu lista. Steamiin ei saatu yhteyttä.</string>
     <string name="lab_a0f06f2a">Lataaminen vaatii yhteyden</string>
     <string name="lab_a0f72982">Zero-copy-esitys ja OpenGL:n vikasietotila</string>
     <string name="lab_a108392d">Aina</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Kanavan nimi</string>
     <string name="lab_a1cda49b">Kun tämä on päällä, peli, jonka poistit Bannerlatorista mutta joka on yhä toisen Steam-asiakkaan asentama, näkyy taas Latauksissa. Jos poistat sen uudelleen, se pysyy piilossa, kunnes kytket tämän pois päältä ja takaisin päälle. Oletuksena pois päältä.</string>
     <string name="lab_a1d3674a">Rootin suorituskykysäätimet</string>
+    <string name="lab_a1d5ef8d">Et ole kirjautunut Steamiin.</string>
     <string name="lab_a1edd479">BCn ASTC:ksi</string>
     <string name="lab_a20a0b8e">Testataan verkkoa...</string>
     <string name="lab_a24bc720">Skini</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Polku</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Kirjaudu sisään hallitaksesi jaettuja asetuksiasi</string>
+    <string name="lab_ab7aed16">Valmistele</string>
     <string name="lab_ab8824cb">Sovittimen esitystila</string>
     <string name="lab_ab8cd78d">≈%1$s ms yhteensä · %2$s ms puskuri</string>
     <string name="lab_abac19ba">Avaa lähteen sivu</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Päällä: kuvat menevät suoraan näyttökerrokseen.</string>
     <string name="lab_b9d1ea21">Valitse ”%1$s”</string>
+    <string name="lab_ba0f9cb6">FEX-välimuisti</string>
     <string name="lab_ba2d124b">Vaihda automaattisesti yhdistettäessä</string>
     <string name="lab_ba3b6032">WineD3D-renderöijä</string>
     <string name="lab_ba4f23ec">Lisää pelikansio</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Yhdistä</string>
     <string name="lab_bb7be420">%1$s keskim.</string>
     <string name="lab_bb8989eb">Vie (.icp, vanhemmat versiot)</string>
+    <string name="lab_bb8f2b71">Steamiin ei saatu yhteyttä. Yritä myöhemmin uudelleen.</string>
     <string name="lab_bb97833b">Aloitusnäkymä, päivitykset, tietoja ja ohje.</string>
     <string name="lab_bba220b1">Käynnistä toinen ohjelma tässä istunnossa.</string>
     <string name="lab_bbc0dafd">Pakota samanaikainen binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Ladattu wrapper asennetaan tämän paikan ohitukseksi. Paikkaan sopimaton wrapper hylätään.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Poistetaanko automaattinen varmuuskopiointi käytöstä?</string>
+    <string name="lab_c065e1d4">FEX-koodivälimuisti</string>
     <string name="lab_c06ade64">Kokeelliset kytkimet ja näyttöpalvelimen sisäiset asetukset.</string>
     <string name="lab_c06bab9b">Lisää peleihin</string>
     <string name="lab_c07729e2">Proton-koontiversiot</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Poista esiasetus</string>
     <string name="lab_c8dd1a1d">Winlator — alkuperäinen projekti</string>
     <string name="lab_c8e01f63">luettelo ei saatavilla — luokittelija pois, rivit merkitty vahvistamattomiksi</string>
+    <string name="lab_c913a506">Saavutukset</string>
     <string name="lab_c9200579">Steam ilman käyttöliittymää (sovellusistunnon isäntä)</string>
     <string name="lab_c923f6d6">Poista luettelosta</string>
     <string name="lab_c926694e">Tallentaa raakoja pelikuvia (ei HUDia, ei henkilötietoja, ei ääntä) kansioon Download/win-fg jaettavaksi. Se laskee FPS:ää tallennuksen aikana.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Klassinen DirectInput-ohjain otetaan käyttöön tai pois seuraavassa käynnistyksessä.</string>
     <string name="lab_cc60c785">Selaa kaikkia ajureita…</string>
     <string name="lab_cc7362b0">Ylhäällä- tai Alhaalla-valinta jättää toisen puoliskon vapaaksi näytön ohjaimille.</string>
+    <string name="lab_cc7ff2eb">%1$s uutta</string>
     <string name="lab_cc9e753f">Selaa ja asenna komponentteja</string>
     <string name="lab_cc9f0c95">Näytä sisäinen tallennustila</string>
     <string name="lab_ccb42483">Salasana</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Ei tuotuja. Waylandia käyttävät kontit käyttävät Protonin mukana tulevia Turnipeja.</string>
     <string name="lab_cd22df6d">Kopioi toiseen ruutuun</string>
     <string name="lab_cd2c2d70">VIRHE: Poisto epäonnistui — %1$s</string>
+    <string name="lab_cd3502a0">Enimmäiskoko, jonka kukin tämän pelin välimuisti voi käyttää. Kun tila täyttyy, vanhimmat merkinnät poistetaan.</string>
     <string name="lab_cd871c13">Ilmoita Steam Deckiksi (deck_emu)</string>
     <string name="lab_cd8cbbaf">Näytä Bannerlatorista poistetut pelit uudelleen</string>
     <string name="lab_cd9fc7ac">Lisää pelikansio</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Uusi %1$s</string>
     <string name="lab_de0c0eb8"> \";\" ja \"=\" jätetään pois.</string>
     <string name="lab_de10de78">Asenna tiedostosta…</string>
+    <string name="lab_de18a27e">Ajuri vaihtunut</string>
     <string name="lab_de315178">Nimeä uudelleen</string>
     <string name="lab_de6d994e">Kytketään myös yllä olevalla asetuksella Suosi pelikansion DLL-tiedostoja</string>
     <string name="lab_de72753f">Kuinka paljon grafiikkamuistia WineD3D ilmoittaa.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Aloita</string>
     <string name="lab_df032017">Terävöinti</string>
     <string name="lab_df03f55e">Lisä-win-fg-lokitus pois</string>
+    <string name="lab_df0c99b3">Seuraavalla käynnistyksellä ✓</string>
     <string name="lab_df12b593">Tallenna ja sulje</string>
     <string name="lab_df15824c">Värijuovien poisto</string>
     <string name="lab_df368562">Mikä on lämpötilavahti?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Tallentamaton</string>
     <string name="lab_e1dfeec5">Salli Bluetooth</string>
     <string name="lab_e1f9adf3">Shaderit</string>
+    <string name="lab_e210e4b0">Tallennettu</string>
     <string name="lab_e22a8ea9">Wayland tarvitsee asennetun Turnipin tuodakseen pelin ruudut näytölle. Uudet näkyvät kohdassa Grafiikka-ajuri.</string>
     <string name="lab_e2407567">Yleiset</string>
     <string name="lab_e2421520">Lataa WOWBox64-versioita</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Hallitse lähteitä…</string>
     <string name="lab_e3e80b58">Ohjausprofiili</string>
     <string name="lab_e3eb3358">Paikkakohtainen</string>
+    <string name="lab_e408013d">Piilotettu saavutus</string>
     <string name="lab_e41154d8">FPS-historia</string>
     <string name="lab_e41557f8">Selvitä win-fg-jumiutuminen</string>
     <string name="lab_e469ed92">Yhdistäminen epäonnistui</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Vasen tatti</string>
     <string name="lab_f179d404">Siirrä peli televisioon</string>
+    <string name="lab_f1963f8b">Tallennettu lista. Peli käyttää Steamia.</string>
     <string name="lab_f19eaffa">Diagnostiikkaloki tallennettu: %1$s</string>
     <string name="lab_f1aa22ed">Vaatii Wi-Fi-suoratoiston</string>
     <string name="lab_f1b73eac">Säädä</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Ei poistettavaa asennettua VEGAS-versiota</string>
     <string name="lab_f74112df">Pois: %1$s</string>
     <string name="lab_f745bb2a">Striimaa</string>
+    <string name="lab_f7490a76">Mesa + VKD3D -shader-välimuisti</string>
     <string name="lab_f752c126">Kopioi pelin tämän kontin C:-asemalle (sovelluksen oma tallennustila) ja ohjaa pikakuvakkeen sinne. Korjaa pelit, jotka pysähtelevät luettaessa jaetusta tallennustilasta.</string>
     <string name="lab_f7578887">Alkaa uusien konttien oletuksista. X luo sen.</string>
+    <string name="lab_f7641907">Steam-asiakas</string>
     <string name="lab_f780c0e8">Lataa GPU-ajureita</string>
     <string name="lab_f783e029">Kaksoisakku</string>
     <string name="lab_f7d8d469">Tyhjä = ylin taso</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Korjaa SurfaceFlingerin värit</string>
     <string name="lab_f85f49e2">Käyttöönotto epäonnistui</string>
     <string name="lab_f8642e7d">Poistaa %1$s lokitiedostoa, myös mahdollisen säilytetyn historian.</string>
+    <string name="lab_f87d7c41">Avattu</string>
     <string name="lab_f8854a64">Viive</string>
     <string name="lab_f88bd3cd">Uusi %1$s-esiasetus</string>
     <string name="lab_f8b71a6c">Tämä pikakuvake käynnistyy argumenteilla:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">DirectX-käännös, GPU-ajuri, resoluutio, HDR ja visuaaliset tehosteet.</string>
     <string name="lab_ff7cd99d">Latausmoottorit ja nopeus</string>
     <string name="lab_ff7d4daf">Ladataanko ja asennetaanko %1$s %2$s ja otetaanko se sitten käyttöön tälle pikakuvakkeelle?</string>
+    <string name="lab_ff875830">Tässä pelissä ei ole Steam-saavutuksia.</string>
     <string name="lab_ff9ebc74">Taso, malli, virtausskaala ja suorituskykytila</string>
     <string name="lab_ff9f6b19">Tekstinä, pilkuin eroteltuna</string>
     <string name="lab_ffb9855e">Tiedosto ei ole ohjausprofiili</string>

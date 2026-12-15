@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Κανένα. Περιηγηθείτε στον κατάλογο για να προσθέσετε.</string>
     <string name="lab_03eece5a">Σύνολο</string>
     <string name="lab_03f54074">Γέμισμα οθόνης</string>
+    <string name="lab_04234d7c">Ζητά από το Android να κρατά γρήγορα τα πιο φορτωμένα νήματα του παιχνιδιού. Μόνο Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Επαναφορά επιπέδου σε %1$s</string>
     <string name="lab_04314e37">Steam Controller, προεπιλογές χειριστηρίων οθόνης, και ποντίκι και πληκτρολόγιο για παιχνίδια Wine.</string>
     <string name="lab_04407f2b">Συνδεθείτε εκεί με τον λογαριασμό σας Steam· οι εγκαταστάσεις και οι ενημερώσεις γίνονται από το ίδιο το Steam.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Δεν βρέθηκαν προγράμματα οδήγησης.</string>
     <string name="lab_0493a98d">Ανοίξτε έναν φάκελο για να τον επιλέξετε</string>
     <string name="lab_04ab6415">Απόκρυψη</string>
+    <string name="lab_04ac8693">Κρυφή μνήμη shader ανενεργή</string>
     <string name="lab_04accfcf">OpenGL: Γρήγορο</string>
     <string name="lab_04e55ba9">Επιλογή εικόνας: %1$s</string>
     <string name="lab_04e68e47">Ανενεργό, αλλά αυτά τα καρέ δεν μπορούν να υποστούν tone mapping εδώ: μένουν HDR.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">Η κοινή προρρύθμιση που ακολουθεί κάθε κοντέινερ, εκτός αν έχει δικές του τιμές. Αποθηκεύεται μόλις πατήσετε Αποθήκευση. Η Επαναφορά επαναφέρει το αρχικό.</string>
     <string name="lab_06e7ab7e">%1$s λεπ.</string>
     <string name="lab_06eb3f00">Το Ενσωματωμένο (Win-FG) κάνει παρεμβολή μέσα στην εφαρμογή. Το Lossless Scaling χρησιμοποιεί το δικό σας Lossless.dll. Και τα δύο χρειάζονται τον Vulkan renderer οθόνης, Wayland ή καταχώριση Linux. Ο πολλαπλασιαστής ορίζεται μέσα στο παιχνίδι.</string>
+    <string name="lab_06f21876">%1$s σε σύνδεση</string>
     <string name="lab_070cecae">Επιλέξτε τι καταγράφεται (Wine, Box64/FEX, DXVK, SteamLite, Steam χωρίς διεπαφή, logcat), πού πηγαίνουν τα αρχεία καταγραφής και πόσα κρατιούνται. Περιηγηθείτε σε αυτά και μοιραστείτε τα.</string>
     <string name="lab_0716ccc6">%1$s φάκελοι</string>
     <string name="lab_0721ad7c">Αυτό το κοντέινερ</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Τι καταγράφεται, πού πηγαίνει, πόσο καιρό κρατιέται.</string>
     <string name="lab_1acd9ee4">Κλειδωμένο σε Γρήγορο V-Sync όσο τρέχει η δημιουργία καρέ.</string>
     <string name="lab_1b1ee750">Εισήχθησαν %1$s προφίλ</string>
+    <string name="lab_1b39cd03">Αυτό το παιχνίδι δεν έχει ακόμα οδηγούς.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Τα αρχεία κάθε Proton αποθηκεύτηκαν ως πρωτότυπο όταν άνοιξε αυτή η σελίδα.</string>
     <string name="lab_1b4c8948">Λειτουργία παρουσίασης</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Διαδρομή εικόνας αποθηκευτικού χώρου</string>
     <string name="lab_2246a8bd">Εναλλαγή</string>
     <string name="lab_226b2897">Αυτό το κοντέινερ αποθηκεύτηκε σε Wayland, αλλά το επίπεδο Proton του δεν υποστηρίζει πλέον Wayland: εκτελείται σε X11 και θα αποθηκευτεί ως X11.</string>
+    <string name="lab_228dfa8d">Κρυφές μνήμες</string>
     <string name="lab_229b787d">Πίνακας απόδοσης</string>
     <string name="lab_22a5e40a">Λειτουργία σταθερής απόδοσης</string>
     <string name="lab_22a98e01">Το Bannerlator θα επανεκκινηθεί για να αλλάξει η γλώσσα.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Οι αποστολές μου</string>
     <string name="lab_26dde6b8">Παιχνίδι στην τηλεόραση</string>
     <string name="lab_26ee6d5c">Χρησιμοποιούμενος χώρος</string>
+    <string name="lab_26fb004c">Φόρτωση επιτευγμάτων…</string>
     <string name="lab_2700e6c9">Από %1$s</string>
     <string name="lab_270da6f7">Εγκατάσταση του %1$s;</string>
     <string name="lab_271cf7b9">Λήψη %1$s MB</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Δεν υπάρχουν αποθετήρια.</string>
     <string name="lab_39f4b1b2">Επαναφορά αποθηκεύσεων στο «%1$s»…</string>
     <string name="lab_39ffa0a5">Επιλογή</string>
+    <string name="lab_3a05954f">Επιτεύγματα, οδηγοί και φίλοι του Steam.</string>
     <string name="lab_3a0ea255">GPU: %1$s — καμία πρόταση tier</string>
     <string name="lab_3a151c47">Προσθήκη παιχνιδιών</string>
     <string name="lab_3a1ed8c6">Πρόγραμμα οδήγησης οθόνης (πλευρά Android)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Και τα δύο trackpad</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Λήψη και αντικατάσταση</string>
+    <string name="lab_3e566f20">Απομένουν %1$s δ</string>
     <string name="lab_3e5678cd">Ταχύτερο</string>
     <string name="lab_3e86e543">Περνά στο wrapper όπως είναι. Αφήστε το κενό για να μείνει χωρίς τιμή.</string>
     <string name="lab_3e967773">Κατάστημα</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">Εκκίνηση της επιφάνειας εργασίας Windows του</string>
     <string name="lab_44439f79">Καταγραφή</string>
     <string name="lab_4455b74f">Πόσο συχνά η κίνηση των μοχλών φτάνει στο παιχνίδι. Αλλάζει και μέσα στο παιχνίδι.</string>
+    <string name="lab_445f064c">Υποδείξεις νημάτων παιχνιδιού</string>
     <string name="lab_44655ec4">Η εγκατάσταση απέτυχε: %1$s</string>
     <string name="lab_4467e263">Επιλέξτε παιχνίδια εγκατεστημένα σε αυτό το τηλέφωνο — ανοίγουν ως κανονικές εφαρμογές Android</string>
     <string name="lab_449c12fb">Μέγεθος στην οθόνη</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Ορισμός προφίλ ενέργειας σε Ανενεργό</string>
     <string name="lab_495a13db">Αντιστοίχιση χειριστηρίου</string>
     <string name="lab_496942ff">Επιβολή SSBS (διόρθωση ταχύτητας CPU)</string>
+    <string name="lab_497437f9">Ξεκλειδώθηκε %1$s</string>
     <string name="lab_497cf9a3">Παίξτε σε τηλεόραση ή κάντε μετάδοση σε αυτή.</string>
     <string name="lab_4990b8f5">Οξύτητα (VKBasalt)</string>
     <string name="lab_49cff1c6">Ποντίκι και αφή</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Ενεργοποιήστε το για να προσαρμοστεί η οθόνη στο όριο καρέ × πολλαπλασιαστή.</string>
     <string name="lab_4a690444">Φόντο με εικόνες παιχνιδιού</string>
     <string name="lab_4aa151c5">Προετοιμασία shaders για το LSFG Native (μία φορά, μπορεί να πάρει ένα λεπτό)</string>
+    <string name="lab_4adb90d9">Οδηγοί</string>
     <string name="lab_4af5c414">Εκτιμώμενος χώρος σε χρήση</string>
     <string name="lab_4af762a7">Απενεργοποίηση θερμικού περιορισμού</string>
     <string name="lab_4b02cb78">Τύπος πόρου</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Πάτημα με τέσσερα δάχτυλα</string>
     <string name="lab_4daa7349">Ναι</string>
     <string name="lab_4db0fd39">Ανάγνωση των Proton…</string>
+    <string name="lab_4db66d2c">Κρατά ανάμεσα στις εκκινήσεις τον κώδικα του παιχνιδιού που έχει μεταφράσει το FEX, ώστε να χρειάζεται λιγότερη νέα μετάφραση. Κάθε έκδοση του FEX έχει δική της κρυφή μνήμη.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Τύπος χειριστηρίου</string>
     <string name="lab_4e05d9d9">Λεπτομερής ρύθμιση</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Επιλογή αντιγράφου ασφαλείας (.zip)</string>
     <string name="lab_5254f3be">Τα παιχνίδια που προσθέσατε στην καρτέλα Παιχνίδια εμφανίζονται στη βιβλιοθήκη του Steam στα Non-Steam και τρέχουν με το Proton του Steam.</string>
     <string name="lab_526060cd">Εγκατάσταση runtime και βιβλιοθηκών στο κοντέινερ και επιλογή ενσωματωμένων ή εγγενών DLL για DirectX, ήχο και runtime.</string>
+    <string name="lab_526074f8">Ξανά</string>
     <string name="lab_52b39ec3">Σύνδεση</string>
     <string name="lab_52d12c52">Πατήστε ένα αποτέλεσμα για να ορίσετε όνομα + εξώφυλλο:</string>
     <string name="lab_52eb74b5">Εμφάνιση HUD</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">Το φίλτρο κλιμάκωσης είναι διαθέσιμο στον renderer OpenGL.</string>
     <string name="lab_5a596cd0">Αποθηκεύεται στο κοντέινερ μόλις πατήσετε Αποθήκευση εδώ, όπως στον κλασικό επεξεργαστή.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Προετοιμασία shader</string>
     <string name="lab_5aa9e082">Πού αναζητά λήψεις η οθόνη Στοιχεία.</string>
     <string name="lab_5ac7d266">Έκδοση VKD3D</string>
     <string name="lab_5adcc58e">Άνοιγμα της διαχείρισης αρχείων κατά την εκκίνηση</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Σταθερό 60/s</string>
     <string name="lab_5e692729">Προσθήκη Windows Steam client x64</string>
     <string name="lab_5eb87a8b">Έναρξη</string>
+    <string name="lab_5ebaa68c">Προετοιμασία shader · %1$s%%</string>
     <string name="lab_5ec816c4">Αλλαγή εικόνας</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Όροι αναζήτησης</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">Μνήμη GPU που βλέπουν τα παιχνίδια</string>
     <string name="lab_71d1c3e1">Αφαιρέθηκε</string>
     <string name="lab_71d5a5d7">Λήψη προγράμματος οδήγησης Turnip</string>
+    <string name="lab_71e83da3">Φόρτωση οδηγών…</string>
     <string name="lab_71fb96c6">Φίλτρο δυνατοτήτων fork</string>
     <string name="lab_721589c1">Σήμερα</string>
     <string name="lab_721da611">Δεν βρέθηκαν παιχνίδια σε αυτό το κοντέινερ.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Ελέγχει τον τύπο NAT και το UDP για online παιχνίδια (τον ίδιο έλεγχο που δείχνει η εκκίνηση του SteamLite).</string>
     <string name="lab_72ca24e4">πριν από %1$s ημέρες</string>
     <string name="lab_72f26990">Εγκατεστημένο στο compatibilitytools.d</string>
+    <string name="lab_73201315">Παίξτε πρώτα μία φορά</string>
     <string name="lab_7341f15d">Απόδοση σε πλακίδια GMEM</string>
     <string name="lab_7386f349">Αντίγραφο ασφαλείας ενημέρωσης επιπέδου</string>
     <string name="lab_7393eea4">Ασφαλής λειτουργία OpenGL</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Απαιτεί root.</string>
     <string name="lab_74591d5d">Ελέγξτε αυτό: %1$s</string>
     <string name="lab_74597a8b">Σκούρο ή ανοιχτό για τον εκκινητή Lab.</string>
+    <string name="lab_745eae73">Μέγεθος κρυφής μνήμης</string>
     <string name="lab_748839c5">Έτοιμο — αποσυμπιέζεται την επόμενη φορά που θα ανοίξετε το Steam client</string>
     <string name="lab_749c9e00">Δεν υπάρχουν ακόμη κοντέινερ.</string>
     <string name="lab_74e2dd88">Από το κοντέινερ. Το OK δίνει σε αυτό το παιχνίδι δική του τιμή.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">Επικάλυψη FPS</string>
     <string name="lab_7a7662fb">Πρόσφατα παιγμένα</string>
     <string name="lab_7a7d4363">%1$s έχει ήδη προστεθεί</string>
+    <string name="lab_7abf4164">Απομένουν %1$s λεπ.</string>
     <string name="lab_7ac40274">Κατεβάστε πρώτα το Lossless Scaling από το κατάστημα Steam της εφαρμογής.</string>
     <string name="lab_7adda472">Διεργασίες: %1$s</string>
     <string name="lab_7ae8e48d">%1$s επιλεγμένα</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">Το επίπεδο Wine με το οποίο εκτελείται αυτό το κοντέινερ.</string>
     <string name="lab_82758f36">Εγγενές backend</string>
     <string name="lab_827ee7fc">Περάστε από τη ρύθμιση πρώτης εκτέλεσης: άδειες, θέμα, καταστήματα.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Κλείστε το παιχνίδι πριν από την ενημέρωση.</string>
     <string name="lab_828c5a26">Χρήση της μηχανής GameNative (DirectX 12)</string>
     <string name="lab_829abf9f">Μεγαλύτερη κλίμακα ροής = πιο ομαλή εκτίμηση κίνησης, μεγαλύτερο κόστος GPU.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Απαιτεί GPU Adreno ή root σε άλλες GPU.</string>
     <string name="lab_8571a079">Προεπιλογή · %1$s</string>
+    <string name="lab_857f25e7">Κρατά ανάμεσα στις εκκινήσεις τους μεταγλωττισμένους shader του παιχνιδιού, ώστε να φορτώνει πιο γρήγορα και να κολλάει λιγότερο. Κάθε παιχνίδι έχει δική του κρυφή μνήμη. Με άλλον οδηγό GPU δημιουργούνται ξανά.</string>
     <string name="lab_859699ba">Ταχύτητα λήψης καταστήματος</string>
     <string name="lab_859e6ce5">Έκδοση %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Αντικατάσταση</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Χωρίς root</string>
     <string name="lab_868ebbbe">Λήψη %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU κόκκινο από</string>
+    <string name="lab_86b87019">Κρυφή μνήμη shader</string>
     <string name="lab_86c2774b">Άλλο παιχνίδι</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Όλα τα γράμματα από D: έως Z: χρησιμοποιούνται.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Απόκρυψη χειριστηρίων οθόνης όταν συνδέεται χειριστήριο</string>
     <string name="lab_94aedecb">Χωρίς ταυτόχρονο binning (nocb)</string>
     <string name="lab_94c8a274">Grip</string>
+    <string name="lab_94f66a5c">Έτοιμο ✓ · %1$s δ</string>
     <string name="lab_94f6acff">Ρύθμιση εφαρμογής: %1$s</string>
     <string name="lab_94fc0266">Εμφανίζεται στη βιβλιοθήκη σας και στις συντομεύσεις της αρχικής οθόνης. Ένα νέο αποθηκεύεται μόλις το επιλέξετε.</string>
     <string name="lab_95007b22">Απόδοση γραφικών</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Άνοιγμα της εφαρμογής σε</string>
     <string name="lab_99273660">Ενεργοποιήθηκε για τη δημιουργία καρέ — η οθόνη ακολουθεί το όριο καρέ × πολλαπλασιαστή. </string>
     <string name="lab_9927a641">Απέτυχε</string>
+    <string name="lab_996689c2">%1$s από %2$s επιτεύγματα</string>
     <string name="lab_9978b876">Κουμπί A</string>
     <string name="lab_99853914">Επιλογή με το εργαλείο του συστήματος</string>
     <string name="lab_99895147">Προεπιλεγμένη τράπεζα ήχων MIDI</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Αυτόματο (το πλησιέστερο κατά ping)</string>
     <string name="lab_9c307ae5">Τι πήγε στραβά;</string>
     <string name="lab_9c320d6a">Ενεργό</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Τίποτα για λήψη εδώ.</string>
     <string name="lab_9c6fdcac">επίπεδο συμβατότητας</string>
     <string name="lab_9c888089">Logcat Android</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Λήψη στοιχείων</string>
     <string name="lab_9ce3b655">Εκτέλεση ως διαχειριστής</string>
     <string name="lab_9cf7375c">Επιλογή φακέλου</string>
+    <string name="lab_9cfc0572">Το Steam χρησιμοποιείται από το παιχνίδι. Δεν φορτώθηκε ακόμα.</string>
     <string name="lab_9cfcb7e3">Το επίπεδο Wine που τρέχει αυτό το κοντέινερ. Κατεβάστε περισσότερα παρακάτω.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Ανενεργό όσο τρέχει η δημιουργία καρέ. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Κλιμακώνει τις οθόνες της εφαρμογής: τα παιχνίδια κρατούν το δικό τους μέγεθος.</string>
     <string name="lab_a0d09c12">Δεν υπάρχει αρκετός χώρος (%1$s ελεύθερα)</string>
     <string name="lab_a0d93d63">CPU ανά πυρήνα</string>
+    <string name="lab_a0eca885">Αποθηκευμένη λίστα. Δεν ήταν δυνατή η σύνδεση με το Steam.</string>
     <string name="lab_a0f06f2a">Χρειάζεται σύνδεση για λήψη</string>
     <string name="lab_a0f72982">Παρουσίαση zero-copy και ασφαλής λειτουργία OpenGL</string>
     <string name="lab_a108392d">Πάντα</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Όνομα καναλιού</string>
     <string name="lab_a1cda49b">Όταν είναι ενεργό, ένα παιχνίδι που αφαιρέσατε από το Bannerlator αλλά παραμένει εγκατεστημένο από άλλο πρόγραμμα-πελάτη Steam εμφανίζεται ξανά στις Λήψεις. Αν το αφαιρέσετε ξανά, κρύβεται μέχρι να απενεργοποιήσετε και να ενεργοποιήσετε ξανά αυτή την επιλογή. Ανενεργό από προεπιλογή.</string>
     <string name="lab_a1d3674a">Έλεγχοι απόδοσης με root</string>
+    <string name="lab_a1d5ef8d">Δεν έχετε συνδεθεί στο Steam.</string>
     <string name="lab_a1edd479">BCn σε ASTC</string>
     <string name="lab_a20a0b8e">Δοκιμή δικτύου...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Διαδρομή</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Συνδεθείτε για να διαχειριστείτε τις κοινόχρηστες ρυθμίσεις σας</string>
+    <string name="lab_ab7aed16">Προετοιμασία</string>
     <string name="lab_ab8824cb">Λειτουργία παρουσίασης προσαρμογέα</string>
     <string name="lab_ab8cd78d">≈%1$s ms συνολικά · %2$s ms buffer</string>
     <string name="lab_abac19ba">Άνοιγμα σελίδας πηγής</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Ενεργό: τα καρέ πηγαίνουν απευθείας στο επίπεδο οθόνης.</string>
     <string name="lab_b9d1ea21">Επιλογή «%1$s»</string>
+    <string name="lab_ba0f9cb6">Κρυφή μνήμη FEX</string>
     <string name="lab_ba2d124b">Αυτόματη εναλλαγή κατά τη σύνδεση</string>
     <string name="lab_ba3b6032">Renderer WineD3D</string>
     <string name="lab_ba4f23ec">Προσθήκη φακέλου παιχνιδιών</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Σύνδεση</string>
     <string name="lab_bb7be420">μ.ό. %1$s</string>
     <string name="lab_bb8989eb">Εξαγωγή (.icp, παλαιότερες εκδόσεις)</string>
+    <string name="lab_bb8f2b71">Δεν ήταν δυνατή η σύνδεση με το Steam. Δοκιμάστε ξανά αργότερα.</string>
     <string name="lab_bb97833b">Οθόνη έναρξης, ενημερώσεις, σχετικά και βοήθεια.</string>
     <string name="lab_bba220b1">Εκκίνηση άλλου προγράμματος σε αυτή τη συνεδρία.</string>
     <string name="lab_bbc0dafd">Επιβολή ταυτόχρονου binning (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Η λήψη ενός wrapper το εγκαθιστά ως παράκαμψη αυτής της θέσης. Ένα wrapper που δεν ταιριάζει με τη θέση απορρίπτεται.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Απενεργοποίηση αυτόματου αντιγράφου ασφαλείας;</string>
+    <string name="lab_c065e1d4">Κρυφή μνήμη κώδικα FEX</string>
     <string name="lab_c06ade64">Πειραματικοί διακόπτες και εσωτερικά του διακομιστή οθόνης.</string>
     <string name="lab_c06bab9b">Προσθήκη στα Παιχνίδια</string>
     <string name="lab_c07729e2">Builds Proton</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Διαγραφή προρρύθμισης</string>
     <string name="lab_c8dd1a1d">Winlator — αρχικό έργο</string>
     <string name="lab_c8e01f63">ο κατάλογος δεν είναι διαθέσιμος — ο ταξινομητής είναι ανενεργός, οι γραμμές σημειώνονται ως μη επαληθευμένες</string>
+    <string name="lab_c913a506">Επιτεύγματα</string>
     <string name="lab_c9200579">Steam χωρίς διεπαφή (κεντρικός υπολογιστής συνεδρίας εφαρμογής)</string>
     <string name="lab_c923f6d6">Αφαίρεση από τη λίστα</string>
     <string name="lab_c926694e">Καταγράφει ακατέργαστα καρέ του παιχνιδιού (χωρίς HUD, χωρίς προσωπικά δεδομένα, χωρίς ήχο) στο Download/win-fg για να τα μοιραστείτε. Μειώνει τα FPS κατά την εγγραφή.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">Το χειριστήριο Classic DirectInput ενεργοποιείται ή απενεργοποιείται στην επόμενη εκκίνηση.</string>
     <string name="lab_cc60c785">Περιήγηση σε όλα τα προγράμματα οδήγησης…</string>
     <string name="lab_cc7362b0">Το Πάνω ή το Κάτω αφήνει το άλλο μισό ελεύθερο για τα χειριστήρια οθόνης.</string>
+    <string name="lab_cc7ff2eb">%1$s νέα</string>
     <string name="lab_cc9e753f">Περιήγηση και εγκατάσταση στοιχείων</string>
     <string name="lab_cc9f0c95">Εμφάνιση εσωτερικού χώρου αποθήκευσης</string>
     <string name="lab_ccb42483">Κωδικός πρόσβασης</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Δεν έχει εισαχθεί κανένα. Τα κοντέινερ σε Wayland χρησιμοποιούν τα Turnip που περιλαμβάνονται στο Proton.</string>
     <string name="lab_cd22df6d">Αντιγραφή στο άλλο πλαίσιο</string>
     <string name="lab_cd2c2d70">ΣΦΑΛΜΑ: Η διαγραφή απέτυχε — %1$s</string>
+    <string name="lab_cd3502a0">Ο μέγιστος χώρος για κάθε κρυφή μνήμη αυτού του παιχνιδιού. Όταν γεμίσει, οι παλαιότερες εγγραφές κάνουν χώρο.</string>
     <string name="lab_cd871c13">Αναφορά ως Steam Deck (deck_emu)</string>
     <string name="lab_cd8cbbaf">Εμφάνιση ξανά παιχνιδιών που απεγκαταστάθηκαν από το Bannerlator</string>
     <string name="lab_cd9fc7ac">Προσθήκη φακέλου παιχνιδιών</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Νέο %1$s</string>
     <string name="lab_de0c0eb8"> Τα \";\" και \"=\" παραλείπονται.</string>
     <string name="lab_de10de78">Εγκατάσταση από αρχείο…</string>
+    <string name="lab_de18a27e">Ο οδηγός άλλαξε</string>
     <string name="lab_de315178">Μετονομασία</string>
     <string name="lab_de6d994e">Αλλάζει επίσης από την Προτίμηση DLL από τον φάκελο του παιχνιδιού παραπάνω</string>
     <string name="lab_de72753f">Πόση μνήμη γραφικών αναφέρει το WineD3D.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Ας ξεκινήσουμε</string>
     <string name="lab_df032017">Όξυνση</string>
     <string name="lab_df03f55e">Επιπλέον καταγραφή win-fg ανενεργή</string>
+    <string name="lab_df0c99b3">Στην επόμενη εκκίνηση ✓</string>
     <string name="lab_df12b593">Αποθήκευση και κλείσιμο</string>
     <string name="lab_df15824c">Αφαίρεση ζωνών (debanding)</string>
     <string name="lab_df368562">Τι είναι η Επιτήρηση θερμοκρασίας;</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Μη αποθηκευμένο</string>
     <string name="lab_e1dfeec5">Να επιτρέπεται το Bluetooth</string>
     <string name="lab_e1f9adf3">Shader</string>
+    <string name="lab_e210e4b0">Καταγράφηκε</string>
     <string name="lab_e22a8ea9">Το Wayland χρειάζεται εγκατεστημένο Turnip για να βγάλει τα καρέ του παιχνιδιού στην οθόνη. Τα νέα εμφανίζονται στο Πρόγραμμα οδήγησης γραφικών.</string>
     <string name="lab_e2407567">Κοινά</string>
     <string name="lab_e2421520">Λήψη εκδόσεων WOWBox64</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Διαχείριση πηγών…</string>
     <string name="lab_e3e80b58">Προφίλ χειρισμού</string>
     <string name="lab_e3eb3358">Ανά θέση</string>
+    <string name="lab_e408013d">Κρυφό επίτευγμα</string>
     <string name="lab_e41154d8">Ιστορικό FPS</string>
     <string name="lab_e41557f8">Εντοπισμός σφαλμάτων σε πάγωμα του win-fg</string>
     <string name="lab_e469ed92">Η σύνδεση απέτυχε</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Αριστερό στικ</string>
     <string name="lab_f179d404">Μεταφορά παιχνιδιού στην τηλεόραση</string>
+    <string name="lab_f1963f8b">Αποθηκευμένη λίστα. Το Steam χρησιμοποιείται από το παιχνίδι.</string>
     <string name="lab_f19eaffa">Το διαγνωστικό αρχείο καταγραφής αποθηκεύτηκε: %1$s</string>
     <string name="lab_f1aa22ed">Απαιτεί ροή μέσω WiFi</string>
     <string name="lab_f1b73eac">Ρύθμιση</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Δεν υπάρχει εγκατεστημένη έκδοση VEGAS για διαγραφή</string>
     <string name="lab_f74112df">Ανενεργό: %1$s</string>
     <string name="lab_f745bb2a">Ροή</string>
+    <string name="lab_f7490a76">Κρυφή μνήμη shader Mesa + VKD3D</string>
     <string name="lab_f752c126">Αντιγράφει το παιχνίδι στη μονάδα C: αυτού του κοντέινερ (εγγενής αποθηκευτικός χώρος εφαρμογής) και στρέφει εκεί τη συντόμευση. Διορθώνει παιχνίδια που κολλάνε όταν διαβάζουν από κοινόχρηστο αποθηκευτικό χώρο.</string>
     <string name="lab_f7578887">Ξεκινά από τις Προεπιλογές νέου κοντέινερ. Το X το δημιουργεί.</string>
+    <string name="lab_f7641907">Πελάτης Steam</string>
     <string name="lab_f780c0e8">Λήψη προγραμμάτων οδήγησης GPU</string>
     <string name="lab_f783e029">Διπλή μπαταρία</string>
     <string name="lab_f7d8d469">Κενό = η κορυφή</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">Διόρθωση χρωμάτων SurfaceFlinger</string>
     <string name="lab_f85f49e2">Δεν ήταν δυνατή η εφαρμογή</string>
     <string name="lab_f8642e7d">Διαγράφει %1$s αρχεία καταγραφής, μαζί με όποιο ιστορικό διατηρείται.</string>
+    <string name="lab_f87d7c41">Ξεκλειδώθηκε</string>
     <string name="lab_f8854a64">Καθυστέρηση</string>
     <string name="lab_f88bd3cd">Νέα προρρύθμιση %1$s</string>
     <string name="lab_f8b71a6c">Αυτή η συντόμευση εκκινεί με ορίσματα:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">Μετάφραση DirectX, πρόγραμμα οδήγησης GPU, ανάλυση, HDR και οπτικά εφέ.</string>
     <string name="lab_ff7cd99d">Μηχανές και ταχύτητα λήψης</string>
     <string name="lab_ff7d4daf">Λήψη και εγκατάσταση του %1$s %2$s και μετά εφαρμογή του σε αυτή τη συντόμευση;</string>
+    <string name="lab_ff875830">Αυτό το παιχνίδι δεν έχει επιτεύγματα Steam.</string>
     <string name="lab_ff9ebc74">Επίπεδο, μοντέλο, κλίμακα ροής και λειτουργία απόδοσης</string>
     <string name="lab_ff9f6b19">Ως κείμενο, διαχωρισμένο με κόμματα</string>
     <string name="lab_ffb9855e">Αυτό το αρχείο δεν είναι προφίλ χειρισμού</string>

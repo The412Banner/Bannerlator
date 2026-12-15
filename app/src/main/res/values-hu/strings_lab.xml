@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">Nincs. Böngészd a katalógust, és adj hozzá néhányat.</string>
     <string name="lab_03eece5a">Összesen</string>
     <string name="lab_03f54074">Képernyő kitöltése</string>
+    <string name="lab_04234d7c">Megkéri az Androidot, hogy a játék legterheltebb szálait gyorsan tartsa. Csak Snapdragon 8 Elite.</string>
     <string name="lab_04272d2b">Réteg visszaállítása erre: %1$s</string>
     <string name="lab_04314e37">Steam Controller, a képernyős vezérlők alapértelmezései, valamint egér és billentyűzet Wine-játékokhoz.</string>
     <string name="lab_04407f2b">Ott jelentkezz be a Steam-fiókoddal; a telepítéseket és frissítéseket maga a Steam végzi.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">Nem található illesztőprogram.</string>
     <string name="lab_0493a98d">Nyiss meg egy mappát a kiválasztásához</string>
     <string name="lab_04ab6415">Elrejtés</string>
+    <string name="lab_04ac8693">Shader-gyorsítótár ki</string>
     <string name="lab_04accfcf">OpenGL: Gyors</string>
     <string name="lab_04e55ba9">Kép kiválasztása: %1$s</string>
     <string name="lab_04e68e47">Ki, de ezek a képkockák itt nem tónusleképezhetők: HDR-ek maradnak.</string>
@@ -104,6 +106,7 @@
     <string name="lab_06a7c591">A közös előbeállítás, amelyet minden konténer követ, hacsak nincsenek saját értékei. Azonnal mentődik, amint megnyomod a Mentés gombot; a Visszaállítás visszahozza az eredetit.</string>
     <string name="lab_06e7ab7e">%1$s perc</string>
     <string name="lab_06eb3f00">A Beépített (Win-FG) az alkalmazáson belül interpolál. A Lossless Scaling a saját Lossless.dll fájlodat használja. Mindkettőhöz a Vulkan képernyő-renderelő, a Wayland vagy egy Linux-bejegyzés kell. A szorzót játék közben állíthatod be.</string>
+    <string name="lab_06f21876">%1$s online</string>
     <string name="lab_070cecae">Válaszd ki, mi kerüljön a naplóba (Wine, Box64/FEX, DXVK, SteamLite, Felület nélküli Steam, logcat), hová kerüljenek a naplók és hányat őrizzen meg; böngészd és oszd meg őket.</string>
     <string name="lab_0716ccc6">%1$s mappa</string>
     <string name="lab_0721ad7c">Ez a konténer</string>
@@ -379,6 +382,7 @@
     <string name="lab_1acaa40c">Mi kerül rögzítésre, hová kerül, és meddig marad meg.</string>
     <string name="lab_1acd9ee4">Képkocka-generálás közben Gyors V-Sync-re rögzítve.</string>
     <string name="lab_1b1ee750">%1$s profil importálva</string>
+    <string name="lab_1b39cd03">Ehhez a játékhoz még nincsenek útmutatók.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Minden Proton saját fájljai eredetiként mentődtek, amikor ez az oldal megnyílt.</string>
     <string name="lab_1b4c8948">Megjelenítési mód</string>
@@ -499,6 +503,7 @@
     <string name="lab_22270e04">Tárhelykép elérési útja</string>
     <string name="lab_2246a8bd">Kapcsoló</string>
     <string name="lab_226b2897">Ez a konténer Waylanden lett mentve, de a Proton-rétege már nem támogatja a Waylandet: X11-en fut, és X11-ként lesz mentve.</string>
+    <string name="lab_228dfa8d">Gyorsítótárak</string>
     <string name="lab_229b787d">Teljesítmény-irányítópult</string>
     <string name="lab_22a5e40a">Tartós teljesítmény mód</string>
     <string name="lab_22a98e01">A Bannerlator újraindul a nyelvváltáshoz.</string>
@@ -565,6 +570,7 @@
     <string name="lab_26c553d8">Feltöltéseim</string>
     <string name="lab_26dde6b8">Játék a TV-n</string>
     <string name="lab_26ee6d5c">Felhasznált hely</string>
+    <string name="lab_26fb004c">Teljesítmények betöltése…</string>
     <string name="lab_2700e6c9">Innen: %1$s</string>
     <string name="lab_270da6f7">Telepíted ezt: %1$s?</string>
     <string name="lab_271cf7b9">%1$s MB letöltés</string>
@@ -838,6 +844,7 @@
     <string name="lab_39e9425b">Nincsenek tárolók.</string>
     <string name="lab_39f4b1b2">Mentések visszaállítása ide: „%1$s”…</string>
     <string name="lab_39ffa0a5">Kiválasztás</string>
+    <string name="lab_3a05954f">Steam-teljesítmények, útmutatók és barátok.</string>
     <string name="lab_3a0ea255">GPU: %1$s — nincs szintjavaslat</string>
     <string name="lab_3a151c47">Játékok hozzáadása</string>
     <string name="lab_3a1ed8c6">Kijelző-illesztőprogram (Android oldal)</string>
@@ -890,6 +897,7 @@
     <string name="lab_3e277cb5">Mindkét érintőpad</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Letöltés és csere</string>
+    <string name="lab_3e566f20">%1$s mp van hátra</string>
     <string name="lab_3e5678cd">Leggyorsabb</string>
     <string name="lab_3e86e543">Változtatás nélkül kerül a wrapperhez. Hagyd üresen, ha nem akarod beállítani.</string>
     <string name="lab_3e967773">Áruház</string>
@@ -974,6 +982,7 @@
     <string name="lab_443d0954">A Windows asztalának indítása</string>
     <string name="lab_44439f79">Rögzítés</string>
     <string name="lab_4455b74f">Milyen gyakran jut el a karmozgás a játékhoz. Játék közben is módosítható.</string>
+    <string name="lab_445f064c">Játékszál-jelzések</string>
     <string name="lab_44655ec4">A telepítés sikertelen: %1$s</string>
     <string name="lab_4467e263">Válassz a telefonra telepített játékok közül — normál Android-alkalmazásként nyílnak meg</string>
     <string name="lab_449c12fb">Méret a képernyőn</string>
@@ -1044,6 +1053,7 @@
     <string name="lab_4924a27c">Energiaprofil beállítása Ki értékre</string>
     <string name="lab_495a13db">Kontroller-kiosztás</string>
     <string name="lab_496942ff">SSBS kényszerítése (CPU-sebesség javítása)</string>
+    <string name="lab_497437f9">Feloldva: %1$s</string>
     <string name="lab_497cf9a3">Játssz tévén, vagy küldd át rá a képet.</string>
     <string name="lab_4990b8f5">Élesség (VKBasalt)</string>
     <string name="lab_49cff1c6">Egér és érintés</string>
@@ -1058,6 +1068,7 @@
     <string name="lab_4a587711">Kapcsold be, hogy a képernyő a képkockakorlát × szorzó értékhez igazodjon.</string>
     <string name="lab_4a690444">Játékgrafika háttérként</string>
     <string name="lab_4aa151c5">Shaderek előkészítése az LSFG Native-hez (egyszeri, eltarthat egy percig)</string>
+    <string name="lab_4adb90d9">Útmutatók</string>
     <string name="lab_4af5c414">Becsült felhasznált hely</string>
     <string name="lab_4af762a7">Hőmérsékleti visszafogás letiltása</string>
     <string name="lab_4b02cb78">Erőforrás típusa</string>
@@ -1107,6 +1118,7 @@
     <string name="lab_4da26719">Koppintás négy ujjal</string>
     <string name="lab_4daa7349">Igen</string>
     <string name="lab_4db0fd39">Protonok beolvasása…</string>
+    <string name="lab_4db66d2c">Megőrzi a FEX által lefordított játékkódot az indítások között, így kevesebbet kell újra lefordítani. Minden FEX-verziónak saját gyorsítótára van.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Kontroller típusa</string>
     <string name="lab_4e05d9d9">Finomhangolás</string>
@@ -1170,6 +1182,7 @@
     <string name="lab_524717e1">Biztonsági mentés kiválasztása (.zip)</string>
     <string name="lab_5254f3be">A Játékok lapon hozzáadott játékaid a Steam-könyvtárban a Non-Steam alatt jelennek meg, és a Steam Protonjával futnak.</string>
     <string name="lab_526060cd">Futtatókörnyezetek és könyvtárak telepítése a konténerbe, valamint beépített vagy natív DLL-ek választása DirectX-hez, hanghoz és futtatókörnyezetekhez.</string>
+    <string name="lab_526074f8">Újra</string>
     <string name="lab_52b39ec3">Bejelentkezés</string>
     <string name="lab_52d12c52">Koppints egy találatra a név és a borítókép beállításához:</string>
     <string name="lab_52eb74b5">HUD megjelenítése</string>
@@ -1267,6 +1280,7 @@
     <string name="lab_5a4fbdd0">A méretezési szűrő az OpenGL rendereren érhető el.</string>
     <string name="lab_5a596cd0">Amint itt megnyomod a Mentés gombot, a konténerbe mentődik, ahogy a klasszikus szerkesztőben.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Shaderek előkészítése</string>
     <string name="lab_5aa9e082">Ahol az Összetevők képernyő a letöltéseket keresi.</string>
     <string name="lab_5ac7d266">VKD3D verzió</string>
     <string name="lab_5adcc58e">Fájlkezelő megnyitása indításkor</string>
@@ -1329,6 +1343,7 @@
     <string name="lab_5e4af947">Fix 60/s</string>
     <string name="lab_5e692729">Windows Steam-kliens x64 hozzáadása</string>
     <string name="lab_5eb87a8b">Indítás</string>
+    <string name="lab_5ebaa68c">Shaderek előkészítése · %1$s%%</string>
     <string name="lab_5ec816c4">Kép módosítása</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Keresőkifejezések</string>
@@ -1618,6 +1633,7 @@
     <string name="lab_71bf97b4">A játékok által látott GPU-memória</string>
     <string name="lab_71d1c3e1">Eltávolítva</string>
     <string name="lab_71d5a5d7">Turnip illesztőprogram letöltése</string>
+    <string name="lab_71e83da3">Útmutatók betöltése…</string>
     <string name="lab_71fb96c6">Fork-funkció szűrő</string>
     <string name="lab_721589c1">Ma</string>
     <string name="lab_721da611">Nem található játék ebben a konténerben.</string>
@@ -1633,6 +1649,7 @@
     <string name="lab_72c69357">Ellenőrzi a NAT-típust és az UDP-t online játékokhoz (ugyanaz az ellenőrzés, amelyet a SteamLite indításkor mutat).</string>
     <string name="lab_72ca24e4">%1$s napja</string>
     <string name="lab_72f26990">Telepítve: compatibilitytools.d</string>
+    <string name="lab_73201315">Előbb játssz vele egyszer</string>
     <string name="lab_7341f15d">GMEM csempés renderelés</string>
     <string name="lab_7386f349">Rétegfrissítési biztonsági mentés</string>
     <string name="lab_7393eea4">OpenGL biztonságos mód</string>
@@ -1649,6 +1666,7 @@
     <string name="lab_745780c1">Root szükséges.</string>
     <string name="lab_74591d5d">Ellenőrizd ezt: %1$s</string>
     <string name="lab_74597a8b">Sötét vagy világos téma a Lab indítóhoz.</string>
+    <string name="lab_745eae73">Gyorsítótár mérete</string>
     <string name="lab_748839c5">Kész — a Steam-kliens következő megnyitásakor kicsomagolódik</string>
     <string name="lab_749c9e00">Még nincsenek konténerek.</string>
     <string name="lab_74e2dd88">A konténertől. Az OK saját értéket ad ennek a játéknak.</string>
@@ -1740,6 +1758,7 @@
     <string name="lab_7a54182d">FPS-overlay</string>
     <string name="lab_7a7662fb">Utoljára játszott</string>
     <string name="lab_7a7d4363">%1$s már hozzáadva</string>
+    <string name="lab_7abf4164">%1$s perc van hátra</string>
     <string name="lab_7ac40274">Előbb töltsd le a Lossless Scalinget az alkalmazáson belüli Steam áruházban.</string>
     <string name="lab_7adda472">Folyamatok: %1$s</string>
     <string name="lab_7ae8e48d">%1$s kiválasztva</string>
@@ -1846,6 +1865,7 @@
     <string name="lab_826f17ec">A Wine-réteg, amelyen ez a konténer fut.</string>
     <string name="lab_82758f36">Natív backend</string>
     <string name="lab_827ee7fc">Az első indítási beállítás végigjárása: engedélyek, téma, áruházak.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Frissítés előtt zárd be a játékot.</string>
     <string name="lab_828c5a26">GameNative motor használata (DirectX 12)</string>
     <string name="lab_829abf9f">Nagyobb áramlási skála = simább mozgásbecslés, nagyobb GPU-terhelés.</string>
@@ -1892,6 +1912,7 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Adreno GPU szükséges, más GPU-kon root.</string>
     <string name="lab_8571a079">Alapértelmezett · %1$s</string>
+    <string name="lab_857f25e7">Megőrzi a játék lefordított shadereit az indítások között, így gyorsabban tölt be és kevesebbet akad. Minden játéknak saját gyorsítótára van. Másik GPU-illesztőprogram újra elkészíti őket.</string>
     <string name="lab_859699ba">Áruházi letöltési sebesség</string>
     <string name="lab_859e6ce5">Verzió: %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Csere</string>
@@ -1912,6 +1933,7 @@
     <string name="lab_868b6596">Nincs root</string>
     <string name="lab_868ebbbe">%1$s letöltése · %2$s%%</string>
     <string name="lab_8691cc1d">CPU piros határa</string>
+    <string name="lab_86b87019">Shader-gyorsítótár</string>
     <string name="lab_86c2774b">Másik játék</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Minden betűjel D:-től Z:-ig foglalt.</string>
@@ -2104,6 +2126,7 @@
     <string name="lab_94a268b7">Képernyős vezérlők elrejtése kontroller csatlakoztatásakor</string>
     <string name="lab_94aedecb">Nincs párhuzamos binning (nocb)</string>
     <string name="lab_94c8a274">Markolat</string>
+    <string name="lab_94f66a5c">Kész ✓ · %1$s mp</string>
     <string name="lab_94f6acff">Alkalmazásbeállítás: %1$s</string>
     <string name="lab_94fc0266">A könyvtáradban és a kezdőképernyő parancsikonjain látható. Az újat azonnal menti, amint kiválasztod.</string>
     <string name="lab_95007b22">Renderelés</string>
@@ -2171,6 +2194,7 @@
     <string name="lab_992421a8">Az alkalmazás nyitóképernyője</string>
     <string name="lab_99273660">Bekapcsolva a képkocka-generáláshoz — a kijelző a képkockakorlát × szorzó értéket követi. </string>
     <string name="lab_9927a641">Sikertelen</string>
+    <string name="lab_996689c2">%1$s / %2$s teljesítmény</string>
     <string name="lab_9978b876">A gomb</string>
     <string name="lab_99853914">Kiválasztás a rendszer választójával</string>
     <string name="lab_99895147">Alapértelmezett MIDI hangbank</string>
@@ -2215,6 +2239,7 @@
     <string name="lab_9c2331d7">Auto (legközelebbi ping alapján)</string>
     <string name="lab_9c307ae5">Mi romlott el?</string>
     <string name="lab_9c320d6a">Be</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Itt nincs mit letölteni.</string>
     <string name="lab_9c6fdcac">kompatibilitási réteg</string>
     <string name="lab_9c888089">Android-logcat</string>
@@ -2224,6 +2249,7 @@
     <string name="lab_9cd41ca1">Összetevők letöltése</string>
     <string name="lab_9ce3b655">Futtatás rendszergazdaként</string>
     <string name="lab_9cf7375c">Válassz mappát</string>
+    <string name="lab_9cfc0572">A Steamet a játék használja. Még nincs betöltve.</string>
     <string name="lab_9cfcb7e3">A konténer által futtatott Wine-réteg. Továbbiakat lent tölthetsz le.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Kikapcsolva, amíg fut a képkocka-generálás. </string>
@@ -2276,6 +2302,7 @@
     <string name="lab_a099e031">Az alkalmazás saját képernyőit méretezi: a játékok megtartják a saját méretüket.</string>
     <string name="lab_a0d09c12">Nincs elég hely (%1$s szabad)</string>
     <string name="lab_a0d93d63">CPU magonként</string>
+    <string name="lab_a0eca885">Mentett lista. A Steam nem érhető el.</string>
     <string name="lab_a0f06f2a">A letöltéshez kapcsolat kell</string>
     <string name="lab_a0f72982">Zero-copy megjelenítés és OpenGL csökkentett mód</string>
     <string name="lab_a108392d">Mindig</string>
@@ -2287,6 +2314,7 @@
     <string name="lab_a1c4719e">Csatorna neve</string>
     <string name="lab_a1cda49b">Ha be van kapcsolva, a Bannerlatorból eltávolított, de egy másik Steam-kliens által még telepített játék ismét megjelenik a Letöltések között. Ha újra eltávolítod, rejtve marad, amíg ki- és újra be nem kapcsolod ezt a beállítást. Alapértelmezés szerint ki.</string>
     <string name="lab_a1d3674a">Root teljesítményvezérlők</string>
+    <string name="lab_a1d5ef8d">Nem vagy bejelentkezve a Steambe.</string>
     <string name="lab_a1edd479">BCn-ből ASTC</string>
     <string name="lab_a20a0b8e">Hálózat tesztelése...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2426,6 +2454,7 @@
     <string name="lab_ab662431">Útvonal</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Jelentkezz be a megosztott konfigurációid kezeléséhez</string>
+    <string name="lab_ab7aed16">Előkészítés</string>
     <string name="lab_ab8824cb">Adapter megjelenítési módja</string>
     <string name="lab_ab8cd78d">≈%1$s ms összesen · %2$s ms puffer</string>
     <string name="lab_abac19ba">Forrásoldal megnyitása</string>
@@ -2618,6 +2647,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">Be: a képkockák közvetlenül a megjelenítési rétegre kerülnek.</string>
     <string name="lab_b9d1ea21">„%1$s” kiválasztása</string>
+    <string name="lab_ba0f9cb6">FEX-gyorsítótár</string>
     <string name="lab_ba2d124b">Automatikus váltás csatlakozáskor</string>
     <string name="lab_ba3b6032">WineD3D renderelő</string>
     <string name="lab_ba4f23ec">Játékmappa hozzáadása</string>
@@ -2636,6 +2666,7 @@
     <string name="lab_bb72c083">Csatlakozás</string>
     <string name="lab_bb7be420">átl. %1$s</string>
     <string name="lab_bb8989eb">Exportálás (.icp, régebbi verziók)</string>
+    <string name="lab_bb8f2b71">A Steam nem érhető el. Próbáld újra később.</string>
     <string name="lab_bb97833b">Kezdőképernyő, frissítések, névjegy és súgó.</string>
     <string name="lab_bba220b1">Másik program indítása ebben a munkamenetben.</string>
     <string name="lab_bbc0dafd">Párhuzamos binning kényszerítése (forcecb)</string>
@@ -2705,6 +2736,7 @@
     <string name="lab_c04813f7">Egy wrapper letöltése ennek a helynek a felülbírálásaként telepíti azt. A helyhez nem illő wrappert a rendszer elutasítja.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Kikapcsolod az automatikus mentést?</string>
+    <string name="lab_c065e1d4">FEX-kódgyorsítótár</string>
     <string name="lab_c06ade64">Kísérleti kapcsolók és a megjelenítőszerver belső beállításai.</string>
     <string name="lab_c06bab9b">Hozzáadás a játékokhoz</string>
     <string name="lab_c07729e2">Proton buildek</string>
@@ -2847,6 +2879,7 @@
     <string name="lab_c8d52d67">Előbeállítás törlése</string>
     <string name="lab_c8dd1a1d">Winlator — az eredeti projekt</string>
     <string name="lab_c8e01f63">a katalógus nem érhető el — a besoroló ki van kapcsolva, a sorok nem ellenőrzöttként jelölve</string>
+    <string name="lab_c913a506">Teljesítmények</string>
     <string name="lab_c9200579">Felület nélküli Steam (alkalmazásmunkamenet-gazda)</string>
     <string name="lab_c923f6d6">Eltávolítás a listáról</string>
     <string name="lab_c926694e">Nyers játékon belüli képkockákat rögzít (HUD, személyes adatok és hang nélkül) a Download/win-fg mappába, hogy megoszthasd. Rögzítés közben csökkenti az FPS-t.</string>
@@ -2895,6 +2928,7 @@
     <string name="lab_cc2bb036">A Classic DirectInput kontroller a következő indításkor be- vagy kikapcsol.</string>
     <string name="lab_cc60c785">Összes illesztőprogram böngészése…</string>
     <string name="lab_cc7362b0">A Fent vagy a Lent a másik felét szabadon hagyja a képernyős vezérlőknek.</string>
+    <string name="lab_cc7ff2eb">%1$s új</string>
     <string name="lab_cc9e753f">Összetevők böngészése és telepítése</string>
     <string name="lab_cc9f0c95">Belső tárhely megjelenítése</string>
     <string name="lab_ccb42483">Jelszó</string>
@@ -2904,6 +2938,7 @@
     <string name="lab_cd000f14">Nincs importálva. A Waylanden futó konténerek a Protonhoz mellékelt Turnipokat használják.</string>
     <string name="lab_cd22df6d">Másolás a másik panelre</string>
     <string name="lab_cd2c2d70">HIBA: a törlés sikertelen — %1$s</string>
+    <string name="lab_cd3502a0">A játék egyes gyorsítótárai legfeljebb ennyit használhatnak. Ha megtelik, a legrégebbi bejegyzések adnak helyet.</string>
     <string name="lab_cd871c13">Steam Deck jelentése (deck_emu)</string>
     <string name="lab_cd8cbbaf">A Bannerlatorból eltávolított játékok újbóli megjelenítése</string>
     <string name="lab_cd9fc7ac">Játékmappa hozzáadása</string>
@@ -3146,6 +3181,7 @@
     <string name="lab_ddfc6f02">Új %1$s</string>
     <string name="lab_de0c0eb8"> A \";\" és az \"=\" kimarad.</string>
     <string name="lab_de10de78">Telepítés fájlból…</string>
+    <string name="lab_de18a27e">Illesztőprogram változott</string>
     <string name="lab_de315178">Átnevezés</string>
     <string name="lab_de6d994e">A fenti Játékmappa DLL-jei előnyben is kapcsolja</string>
     <string name="lab_de72753f">Mennyi grafikus memóriát jelent a WineD3D.</string>
@@ -3163,6 +3199,7 @@
     <string name="lab_def9cb9f">Kezdés</string>
     <string name="lab_df032017">Élesítés</string>
     <string name="lab_df03f55e">Extra win-fg naplózás ki</string>
+    <string name="lab_df0c99b3">Következő indításkor ✓</string>
     <string name="lab_df12b593">Mentés és bezárás</string>
     <string name="lab_df15824c">Sávosodás-csökkentés</string>
     <string name="lab_df368562">Mi a hőmérséklet-felügyelet?</string>
@@ -3207,6 +3244,7 @@
     <string name="lab_e1be537c">Nincs mentve</string>
     <string name="lab_e1dfeec5">Bluetooth engedélyezése</string>
     <string name="lab_e1f9adf3">Shaderek</string>
+    <string name="lab_e210e4b0">Rögzítve</string>
     <string name="lab_e22a8ea9">A Waylandnek telepített Turnip kell, hogy a játék képkockáit a képernyőre tegye. Az újak a Grafikus illesztőprogram alatt jelennek meg.</string>
     <string name="lab_e2407567">Gyakori</string>
     <string name="lab_e2421520">WOWBox64 verziók letöltése</string>
@@ -3232,6 +3270,7 @@
     <string name="lab_e3c76eb6">Források kezelése…</string>
     <string name="lab_e3e80b58">Vezérlési profil</string>
     <string name="lab_e3eb3358">Helyenként</string>
+    <string name="lab_e408013d">Rejtett teljesítmény</string>
     <string name="lab_e41154d8">FPS-előzmények</string>
     <string name="lab_e41557f8">Win-fg lefagyás hibakeresése</string>
     <string name="lab_e469ed92">A csatlakozás sikertelen</string>
@@ -3422,6 +3461,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Bal kar</string>
     <string name="lab_f179d404">Játék áthelyezése a TV-re</string>
+    <string name="lab_f1963f8b">Mentett lista. A Steamet a játék használja.</string>
     <string name="lab_f19eaffa">Diagnosztikai napló mentve: %1$s</string>
     <string name="lab_f1aa22ed">Wi-Fi-streamelés szükséges</string>
     <string name="lab_f1b73eac">Hangolás</string>
@@ -3514,8 +3554,10 @@
     <string name="lab_f73e2097">Nincs törölhető telepített VEGAS-verzió</string>
     <string name="lab_f74112df">Ki: %1$s</string>
     <string name="lab_f745bb2a">Streamelés</string>
+    <string name="lab_f7490a76">Mesa + VKD3D shader-gyorsítótár</string>
     <string name="lab_f752c126">Átmásolja a játékot ennek a konténernek a C: meghajtójára (natív alkalmazástárhely), és oda irányítja a parancsikont. Megjavítja azokat a játékokat, amelyek megakadnak, ha megosztott tárhelyről töltenek.</string>
     <string name="lab_f7578887">Az új konténer alapértelmezéseiből indul. X hozza létre.</string>
+    <string name="lab_f7641907">Steam kliens</string>
     <string name="lab_f780c0e8">GPU-illesztőprogramok letöltése</string>
     <string name="lab_f783e029">Kettős akkumulátor</string>
     <string name="lab_f7d8d469">Üres = a teteje</string>
@@ -3527,6 +3569,7 @@
     <string name="lab_f8507a8c">SurfaceFlinger-színek javítása</string>
     <string name="lab_f85f49e2">Nem sikerült alkalmazni</string>
     <string name="lab_f8642e7d">%1$s naplófájlt töröl, a megőrzött előzményekkel együtt.</string>
+    <string name="lab_f87d7c41">Feloldva</string>
     <string name="lab_f8854a64">Késleltetés</string>
     <string name="lab_f88bd3cd">Új %1$s előbeállítás</string>
     <string name="lab_f8b71a6c">Ez a parancsikon argumentumokkal indul:</string>
@@ -3609,6 +3652,7 @@
     <string name="lab_ff4eae90">DirectX-fordítás, GPU-illesztőprogram, felbontás, HDR és vizuális effektek.</string>
     <string name="lab_ff7cd99d">Letöltőmotorok és sebesség</string>
     <string name="lab_ff7d4daf">Letöltöd és telepíted ezt: %1$s %2$s, majd alkalmazod erre a parancsikonra?</string>
+    <string name="lab_ff875830">Ennek a játéknak nincsenek Steam-teljesítményei.</string>
     <string name="lab_ff9ebc74">Szint, modell, áramlási skála és teljesítménymód</string>
     <string name="lab_ff9f6b19">Szövegként, vesszővel elválasztva</string>
     <string name="lab_ffb9855e">Ez a fájl nem vezérlési profil</string>

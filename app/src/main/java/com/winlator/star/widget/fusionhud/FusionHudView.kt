@@ -1,11 +1,15 @@
 package com.winlator.star.widget.fusionhud
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.format.DateFormat
 import android.view.MotionEvent
@@ -155,11 +159,15 @@ class FusionHudView(
     private val colUps = 0xFF64FFDA.toInt()    // NeuralScale upscaler
 
     // ---- Paints -----------------------------------------------------------
-    private val measurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
-    }
-    private val drawPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+    // The Pill uses a bold sans face (its neon look, user mockup 2026-12-15); every other size keeps
+    // the bold monospace it always had.
+    private val monoFace: Typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
+    private val pillFace: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    private fun faceFor(sz: FusionSize): Typeface = if (sz == FusionSize.PILL) pillFace else monoFace
+    private val measurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = monoFace }
+    private val drawPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = monoFace }
+    private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND
     }
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -180,7 +188,24 @@ class FusionHudView(
     private class HudRow(val label: Span, val vals: List<Span>, val inline: Boolean = false)
     private val glyphs = ArrayList<Glyph>()
     private val tileRects = ArrayList<RectF>()
-    private var pillBorder: RectF? = null
+    /**
+     * The Pill's neon panel (user mockup 2026-12-15): a cut-corner frame with a glow, slanted stripes on
+     * the top and bottom edges, a divider between the FPS side and the stats, and a line under the GPU
+     * name. Everything here is in PANEL coordinates; the panel sits [inset] in from the view's edges so
+     * the glow has room. The frame is drawn once into [neonFrame] (software canvas, so the blur works on
+     * Android 8/9 too) and only redrawn when this geometry or the look settings change.
+     */
+    private data class NeonPill(
+        val inset: Float, val w: Float, val h: Float, val chamfer: Float,
+        val dividerX: Float, val dividerTop: Float, val dividerBottom: Float,
+        val underX0: Float, val underX1: Float, val underY: Float,   // underX1 <= underX0: no underline
+        val topStripesEnd: Float, val bottomStripesStart: Float, val stripesLimit: Float,
+    )
+    private data class NeonStyle(val bgAlpha: Int, val strokeW: Float, val colA: Int, val colB: Int)
+    private var neonPill: NeonPill? = null
+    private var neonClock: FloatArray? = null          // clock icon: cx, cy, r (panel coordinates)
+    private var neonFrame: Bitmap? = null
+    private var neonFrameKey: Pair<NeonPill, NeonStyle>? = null
     private var graphRect: RectF? = null
     private var contentW = 0f
     private var contentH = 0f
@@ -282,6 +307,7 @@ class FusionHudView(
 
     override fun onDetachedFromWindow() {
         updateJob?.cancel(); updateJob = null
+        neonFrame = null; neonFrameKey = null
         super.onDetachedFromWindow()
     }
 
@@ -488,54 +514,18 @@ class FusionHudView(
         return listOf(name, Span(if (compact) " spoof" else " (spoof)", colBat, px))
     }
 
-    /**
-     * The pill is drawn as a capsule (radius = height / 2), so a line near the top or bottom of the stack
-     * sits where the rounded ends curve in: it can fit the bounding box and still run across the outline
-     * (the HDR line under the latency line did, on the Fold). Shift the content right and widen the pill
-     * until every glyph's ink clears both rounded ends, the outline and a small margin. The height is
-     * final by now, and with it the radius.
-     */
     private val inkRect = android.graphics.Rect()
-    /** Clearance kept between glyph ink and the capsule outline. */
-    private fun capsuleMargin(): Float = (if (outlineIntensity > 0f) outlineIntensity * sp(3.5f) else 0f) + sp(2f)
-    /** How far the capsule's rounded end curves in over the band [top, bottom] (radius = contentH / 2). */
-    private fun capsuleCurveIn(top: Float, bottom: Float): Float {
-        val r = contentH / 2f
-        val dy = max(r - top, bottom - r)
-        if (dy <= 0f) return 0f
-        if (dy >= r) return r
-        return r - kotlin.math.sqrt(r * r - dy * dy)
-    }
-    private fun fitCapsule() {
-        if (contentW <= 0f || contentH <= 0f || glyphs.isEmpty()) return
-        val margin = capsuleMargin()
-        fun curveIn(top: Float, bottom: Float): Float = capsuleCurveIn(top, bottom)
-        var shift = 0f
-        for (g in glyphs) {
-            measurePaint.textSize = g.sizePx
-            measurePaint.getTextBounds(g.text, 0, g.text.length, inkRect)
-            if (inkRect.isEmpty) continue
-            val need = curveIn(g.baseline + inkRect.top, g.baseline + inkRect.bottom) + margin
-            shift = max(shift, need - (g.x + inkRect.left))
-        }
-        var w = contentW + shift
-        for (g in glyphs) {
-            measurePaint.textSize = g.sizePx
-            measurePaint.getTextBounds(g.text, 0, g.text.length, inkRect)
-            if (inkRect.isEmpty) continue
-            val need = curveIn(g.baseline + inkRect.top, g.baseline + inkRect.bottom) + margin
-            w = max(w, g.x + shift + inkRect.right + need)
-        }
-        if (shift > 0f) {
-            val moved = glyphs.map { Glyph(it.x + shift, it.baseline, it.text, it.color, it.sizePx) }
-            glyphs.clear(); glyphs.addAll(moved)
-        }
-        contentW = w
+    /** Height of a digit at [px] (cap-height based spacing keeps the Pill's left column tight). */
+    private fun capH(px: Float): Float {
+        measurePaint.textSize = px
+        measurePaint.getTextBounds("8", 0, 1, inkRect)
+        return -inkRect.top.toFloat()
     }
 
     // ---- Layout builders --------------------------------------------------
     private fun rebuild() {
-        glyphs.clear(); tileRects.clear(); pillBorder = null; graphRect = null
+        glyphs.clear(); tileRects.clear(); graphRect = null; neonPill = null; neonClock = null
+        measurePaint.typeface = faceFor(size)
         val s = snap
         if (s == null) { contentW = 0f; contentH = 0f; return }
         when (size) {
@@ -782,140 +772,311 @@ class FusionHudView(
         addSubtleClock(pad)
     }
 
-    private fun buildPill(s: HudMetrics.Snapshot) {
-        val bigPx = sp(30f); val bigUnitPx = bigPx * 0.36f; val stkPx = sp(11.5f)
-        val pad = sp(10f); val midGap = sp(12f); val stkLineGap = sp(3f)
+    // ---- Pill: neon panel (user mockup 2026-12-15) ----------------------------------------------
+    // Left: API caption, big FPS, clock with an icon. Right, past a divider: GPU name · watts over a
+    // thin line, then GPU / CPU / BAT as aligned columns (name, %, ·, temperature), then display
+    // server · frame time, the optional HDR line and the upscaler's two lines.
+    // Row order (user, 2026-12-15): GPU name · watts / GPU % · GPU temp / CPU % · CPU temp /
+    // battery % · battery temp / display server · frame time. RAM stays in the other sizes. GPU and
+    // battery temperature show here unless switched off (showGpuTempPill / showBatteryTempPill).
+    private class PillCell(val label: Span, val value: Span?, val temp: List<Span>)
 
-        val left = ArrayList<Span>()
-        // "30->118" is roughly three times the width of "30", and the pill's
-        // number is set at 30sp precisely because it is the one big thing on a
-        // small overlay. Shrink it while it carries both figures so the pill
-        // does not balloon across the screen; it is still the largest element.
+    private fun neonStyle(): NeonStyle {
+        val strokeW = if (outlineIntensity > 0f) sp(1.1f) + outlineIntensity * sp(1.6f) else 0f
+        // "Outline color: accent" = the neon cyan of the mockup, fading to green along the bottom;
+        // "grey" = a plain grey frame, as for the other sizes.
+        val a = if (outlineFollowAccent) NEON_A else Color.rgb(200, 200, 200)
+        val b = if (outlineFollowAccent) NEON_B else Color.rgb(165, 165, 165)
+        return NeonStyle((bgOpacity.coerceIn(0f, 1f) * 255f).roundToInt(), strokeW, blend(a), blend(b))
+    }
+
+    /** Pill temperatures: the unit takes the number's colour, slightly smaller (as in the mockup). */
+    private fun pillTemp(c: Int?, sensor: HudMetrics.TempSensor, px: Float, unitPx: Float): List<Span> {
+        val t = tempSpans(c, sensor, px, unitPx)
+        return if (t.size == 2) listOf(t[0], Span(t[1].text, t[0].color, t[1].sizePx)) else t
+    }
+
+    private fun buildPill(s: HudMetrics.Snapshot) {
+        val bigPx = sp(36f); val bigUnitPx = bigPx * 0.36f; val stkPx = sp(11.5f)
+        val tempUnitPx = stkPx * 0.7f
+        val padX = sp(14f); val padY = sp(11f)
+        val colGap = sp(13f); val rowGap = sp(3.5f); val cellGap = sp(6f); val lineGapL = sp(7f)
+        val underGap = sp(4f)
+        val stkH = lineH(stkPx); val stkAsc = ascent(stkPx)
+        val style = neonStyle()
+
+        // ---- left column: API caption / big FPS / clock ----
         val generating = differs(fpsNow)
         val fpsPx = if (generating) bigPx * 0.55f else bigPx
-        left += Span(fpsText(fpsNow), colValue, fpsPx)
-        left += Span("fps", colDim, if (generating) bigUnitPx * 0.8f else bigUnitPx)
+        val unitPx = if (generating) bigUnitPx * 0.8f else bigUnitPx
+        val fpsStr = fpsText(fpsNow)
+        val fpsUnit = Span(" fps", colDim, unitPx)
+        // A floor under the number's width so the panel does not twitch as the FPS goes 9 -> 10 -> 9.
+        val fpsFloor = if (generating) 0f else measure(if (fpsDecimal) "88.8" else "88", fpsPx)
+        val fpsW = max(measure(fpsStr, fpsPx) + measure(fpsUnit.text, unitPx), fpsFloor + measure(fpsUnit.text, unitPx))
+        val apiStr = apiLabel(); val hasApi = apiStr != "FPS"
+        val clockStr = if (showClockTime) clockTimeString() else null
+        val iconR = stkPx * 0.4f; val iconGap = sp(5f)
+        val clockW = if (clockStr != null) 2f * iconR + iconGap + measure(clockStr, stkPx) else 0f
+        val capStk = capH(stkPx); val capBig = capH(fpsPx)
+        var leftH = capBig
+        if (hasApi) leftH += capStk + lineGapL
+        if (clockStr != null) leftH += lineGapL + capStk
+        val leftW = max(max(if (hasApi) measure(apiStr, stkPx) else 0f, fpsW), clockW)
 
-        val stack = ArrayList<List<Span>>()
-        // The GPU name normally heads the stack. A name wider than every stat under it (a Wayland spoof
-        // such as "Radeon RX 6800/6800 XT / 6900 XT spoof") would set the stack's width and stretch the
-        // whole capsule around empty space, so that name gets its own line across the top of the pill
-        // instead, starting over the API caption (see nameOnTop below).
-        // Pill order (user, 2026-12-15): GPU name · watts / GPU % · GPU temp / CPU % · CPU temp /
-        // battery % · battery temp / display server · frame time, then HDR and the upscaler's two lines.
-        // RAM stays in the other sizes. GPU and battery temperature show here unless switched off
-        // (showGpuTempPill / showBatteryTempPill: their settings default to on for the pill only).
-        val wattsSpan = if (showPower && s.battery.watts > 0f) Span("${fmt1(s.battery.watts)}W", colDim, stkPx) else null
-        val gpuName = if (showGpuModel && gpuNameText().isNotBlank()) {
-            val l = ArrayList(gpuModelSpans(stkPx, colDim, compact = true))
-            if (wattsSpan != null) { l += Span(" · ", colDim, stkPx); l += wattsSpan }
-            l
-        } else null
-        val tempUnitPx = stkPx * 0.62f
-        if (showGPU || (showGpuTempPill && s.gpuTempC != null)) {
-            val l = ArrayList<Span>()
-            if (showGPU) l += Span("GPU ${s.gpuPercent ?: "—"}%", colGpu, stkPx)
-            if (showGpuTempPill && s.gpuTempC != null) {
-                if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx) else l += Span("GPU ", colGpu, stkPx)
-                l += tempSpans(s.gpuTempC, HudMetrics.TempSensor.GPU, stkPx, tempUnitPx)
-            }
-            stack.add(l)
+        // ---- right column ----
+        val wattsSpan = if (showPower && s.battery.watts > 0f) Span("${fmt1(s.battery.watts)}W", colValue, stkPx) else null
+        val header: List<Span>? = ArrayList<Span>().apply {
+            if (showGpuModel && gpuNameText().isNotBlank()) addAll(gpuModelSpans(stkPx, colValue, compact = true))
+            if (wattsSpan != null) { if (isNotEmpty()) add(Span(" · ", colDim, stkPx)); add(wattsSpan) }
+        }.takeIf { it.isNotEmpty() }
+        val grid = ArrayList<PillCell>()
+        if (showGPU || (showGpuTempPill && s.gpuTempC != null)) grid += PillCell(
+            Span("GPU", colGpu, stkPx),
+            if (showGPU) Span("${s.gpuPercent ?: "—"}%", colGpu, stkPx) else null,
+            if (showGpuTempPill) pillTemp(s.gpuTempC, HudMetrics.TempSensor.GPU, stkPx, tempUnitPx) else emptyList())
+        if (showCPU || (showCpuTemp && s.cpuTempC != null)) grid += PillCell(
+            Span("CPU", colCpu, stkPx),
+            if (showCPU) Span("${s.cpuPercent ?: "—"}%", colCpu, stkPx) else null,
+            if (showCpuTemp) pillTemp(s.cpuTempC, HudMetrics.TempSensor.CPU, stkPx, tempUnitPx) else emptyList())
+        val batPct = if (showBattery) s.battery.percent else null
+        val batTemp = if (showBatteryTempPill) s.battery.tempC else null
+        if (batPct != null || batTemp != null) grid += PillCell(
+            Span("BAT", colBat, stkPx),
+            batPct?.let { Span("$it%", colBat, stkPx) },
+            pillTemp(batTemp, HudMetrics.TempSensor.BATTERY, stkPx, tempUnitPx))
+        val tail = ArrayList<List<Span>>()
+        tail += ArrayList<Span>().apply {
+            if (displayServer.isNotBlank()) { add(Span(displayServer, colDisp, stkPx)); add(Span(" · ", colDim, stkPx)) }
+            // No frames coming in: a dash, not "1000.0ms".
+            if (fpsNow > 0f) { add(Span(fmt1(1000f / fpsNow), colValue, stkPx)); add(Span("ms", colValue, stkPx * 0.8f)) }
+            else { add(Span("—", colDim, stkPx)); add(Span(" ms", colDim, stkPx * 0.8f)) }
+            if (showVram && s.vramText() != null) { add(Span(" · ", colDim, stkPx)); add(Span("${s.vramText()} vram", colDim, stkPx)) }
         }
-        if (showCPU || (showCpuTemp && s.cpuTempC != null)) {
-            val l = ArrayList<Span>()
-            if (showCPU) l += Span("CPU ${s.cpuPercent ?: "—"}%", colCpu, stkPx)
-            if (showCpuTemp && s.cpuTempC != null) {
-                if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx) else l += Span("CPU ", colCpu, stkPx)
-                l += tempSpans(s.cpuTempC, HudMetrics.TempSensor.CPU, stkPx, tempUnitPx)
-            }
-            stack.add(l)
-        }
-        run {
-            val l = ArrayList<Span>()
-            if (showBattery && s.battery.percent != null) l += Span("BAT ${s.battery.percent}%", colBat, stkPx)
-            if (showBatteryTempPill && s.battery.tempC != null) {
-                if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx) else l += Span("BAT ", colBat, stkPx)
-                l += tempSpans(s.battery.tempC, HudMetrics.TempSensor.BATTERY, stkPx, tempUnitPx)
-            }
-            // No GPU name line to carry the watts: they go with the battery.
-            if (gpuName == null && wattsSpan != null) { if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx); l += wattsSpan }
-            if (l.isNotEmpty()) stack.add(l)
-        }
-        // Display server · frame time (+ optional VRAM) at the bottom of the stats.
-        run {
-            val l = ArrayList<Span>()
-            if (displayServer.isNotBlank()) { l += Span(displayServer, colDisp, stkPx); l += Span(" · ", colDim, stkPx) }
-            l += Span("${fmt1(1000f / max(fpsNow, 1f))}ms", colDim, stkPx)
-            if (showVram && s.vramText() != null) { l += Span(" · ", colDim, stkPx); l += Span("${s.vramText()} vram", colDim, stkPx) }
-            stack.add(l)
-        }
-        // Wayland HDR state on its OWN line directly under it (it ran off the capsule's right edge when it
-        // shared a line). Only in HDR sessions.
-        if (hdrState != FusionHdr.NONE) stack.add(hdrLine(stkPx))
-        // The upscaler on two lines so it stays inside the capsule: "FSR 4.1 Lite · NPU" and
-        // "479→720p · GPU 3.6 · NPU 5.3 ms".
-        if (upscaler != null) stack.addAll(upscalerPillLines(stkPx))
+        if (hdrState != FusionHdr.NONE) tail += hdrLine(stkPx)
+        if (upscaler != null) tail.addAll(upscalerPillLines(stkPx))
 
-        var statsW = 0f
-        for (l in stack) statsW = max(statsW, runWidth(l))
-        val nameOnTop = gpuName != null && runWidth(gpuName) > statsW
-        if (gpuName != null && !nameOnTop) stack.add(0, gpuName)
+        // grid columns: name | % (right-aligned) | · | temperature
+        val dot = "·"
+        val labelW = grid.maxOfOrNull { measure(it.label.text, stkPx) } ?: 0f
+        val hasVal = grid.any { it.value != null }
+        val valW = if (!hasVal) 0f else max(grid.maxOf { c -> c.value?.let { measure(it.text, stkPx) } ?: 0f }, measure("100%", stkPx))
+        val hasTemp = grid.any { it.temp.isNotEmpty() }
+        val tempFloor = runWidth(listOf(Span("88", 0, stkPx), Span("°C", 0, tempUnitPx)))
+        val tempW = if (!hasTemp) 0f else max(grid.maxOf { runWidth(it.temp) }, tempFloor)
+        val xValR = labelW + cellGap + valW
+        val xDot = (if (hasVal) xValR else labelW) + cellGap
+        val xTemp = xDot + measure(dot, stkPx) + cellGap
+        val gridW = when { hasTemp -> xTemp + tempW; hasVal -> xValR; else -> labelW }
+        val statsW = max(gridW, tail.maxOfOrNull { runWidth(it) } ?: 0f)
+        val headerW = header?.let { runWidth(it) } ?: 0f
+        // A GPU name much wider than the stats (a Wayland spoof such as "Radeon RX 6800/6800 XT /
+        // 6900 XT spoof") would stretch the panel around empty space: it gets a line across the top.
+        val nameOnTop = header != null && headerW > statsW * 1.25f
+        val headerInColumn = header != null && !nameOnTop
+        val rightW = if (headerInColumn) max(statsW, headerW) else statsW
+        val rows = grid.size + tail.size + (if (headerInColumn) 1 else 0)
+        var rightH = rows * stkH + (rows - 1).coerceAtLeast(0) * rowGap
+        if (headerInColumn) rightH += underGap
+        val topLineH = if (nameOnTop) stkH + underGap + rowGap else 0f
 
-        // Left column: a small API/engine caption (DXVK/VKD3D/Zink) centred ABOVE the big FPS — mirroring
-        // the clock centred BELOW it, so the left reads API · FPS · clock top-to-bottom.
-        val apiStr = apiLabel()
-        val hasApi = apiStr != "FPS"
-        val apiH = if (hasApi) lineH(stkPx) else 0f
-        val apiGap = if (hasApi) stkLineGap else 0f
+        val innerH = max(leftH, rightH)
+        val h = padY + topLineH + innerH + padY
+        val chamfer = min(h * 0.2f, sp(24f))
+        val leftX = padX
+        val dividerX = leftX + leftW + colGap
+        val rightX = dividerX + colGap
+        var w = rightX + rightW + padX
+        if (nameOnTop) w = max(w, padX + headerW + padX)
 
-        val leftW = runWidth(left); val leftH = lineH(bigPx)
-        val apiW = if (hasApi) measure(apiStr, stkPx) else 0f
-        val leftBlockW = max(leftW, apiW)
-        val leftColH = apiH + apiGap + leftH
-        val stkH = lineH(stkPx)
-        var stackW = 0f
-        for (l in stack) stackW = max(stackW, runWidth(l))
-        val stackTotalH = stack.size * stkH + (stack.size - 1).coerceAtLeast(0) * stkLineGap
-        val innerH = max(leftColH, stackTotalH)
-        val topLineH = if (nameOnTop) stkH + stkLineGap else 0f
-        contentW = pad + leftBlockW + midGap + stackW + pad
-        contentH = pad + topLineH + innerH + pad
+        // ---- place the left column ----
+        var y = padY + topLineH + (innerH - leftH) / 2f
+        if (hasApi) { y += capStk; placeRun(leftX, y, listOf(Span(apiStr, colFps, stkPx))); y += lineGapL }
+        y += capBig
+        val afterNum = placeRun(leftX, y, listOf(Span(fpsStr, colValue, fpsPx)))
+        placeRun(afterNum, y, listOf(fpsUnit))
+        var clock: FloatArray? = null
+        if (clockStr != null) {
+            y += lineGapL + capStk
+            clock = floatArrayOf(leftX + iconR, y - capStk / 2f, iconR)
+            placeRun(leftX + 2f * iconR + iconGap, y, listOf(Span(clockStr, colValue, stkPx)))
+        }
 
-        // left column (API caption + big FPS), vertically centered as a block
-        var ly = pad + topLineH + (innerH - leftColH) / 2f
-        if (hasApi) {
-            placeRun(pad + (leftBlockW - apiW) / 2f, ly - ascent(stkPx), listOf(Span(apiStr, colFps, stkPx)))
-            ly += apiH + apiGap
+        // ---- place the right column ----
+        var under = floatArrayOf(0f, 0f, 0f)
+        if (nameOnTop && header != null) {
+            placeRun(padX, padY - stkAsc, header)
+            under = floatArrayOf(padX, w - padX, padY + stkH + underGap * 0.5f)
         }
-        placeRun(pad + (leftBlockW - leftW) / 2f, ly - ascent(bigPx), left)
-        // stack, vertically centered
-        var sy = pad + topLineH + (innerH - stackTotalH) / 2f
-        for (l in stack) {
-            placeRun(pad + leftBlockW + midGap, sy - ascent(stkPx), l)
-            sy += stkH + stkLineGap
+        var ry = padY + topLineH + (innerH - rightH) / 2f
+        if (headerInColumn && header != null) {
+            placeRun(rightX, ry - stkAsc, header)
+            under = floatArrayOf(rightX, rightX + headerW, ry + stkH + underGap * 0.5f)
+            ry += stkH + underGap + rowGap
         }
-        addSubtleClock(pad, pad + leftBlockW / 2f)   // clock centred under the FPS (left of the pill centre)
-        if (nameOnTop && gpuName != null) {
-            // Left-aligned over the API caption, pulled in just far enough to clear the rounded end at
-            // this height; the pill only widens if the name is wider than the API/FPS column + stats.
-            val baseline = pad - ascent(stkPx)
-            var inkTop = 0f; var inkBottom = 0f
-            for (span in gpuName) {
-                measurePaint.textSize = span.sizePx
-                measurePaint.getTextBounds(span.text, 0, span.text.length, inkRect)
-                if (inkRect.isEmpty) continue
-                inkTop = min(inkTop, inkRect.top.toFloat()); inkBottom = max(inkBottom, inkRect.bottom.toFloat())
-            }
-            val clear = capsuleCurveIn(baseline + inkTop, baseline + inkBottom) + capsuleMargin()
-            val x = max(pad, clear)
-            placeRun(x, baseline, gpuName)
-            contentW = max(contentW, x + runWidth(gpuName) + max(pad, clear))
+        for (cell in grid) {
+            val base = ry - stkAsc
+            placeRun(rightX, base, listOf(cell.label))
+            cell.value?.let { v -> placeRun(rightX + xValR - measure(v.text, stkPx), base, listOf(v)) }
+            if (cell.value != null && cell.temp.isNotEmpty()) placeRun(rightX + xDot, base, listOf(Span(dot, colDim, stkPx)))
+            if (cell.temp.isNotEmpty()) placeRun(rightX + xTemp, base, cell.temp)
+            ry += stkH + rowGap
         }
-        // HDR sessions: the extra line makes the capsule taller and its ends rounder - make sure nothing
-        // crosses the outline. (Without the HDR line the pill is exactly what it always was.)
-        if (hdrState != FusionHdr.NONE || upscaler != null) fitCapsule()
-        // Capsule border captured AFTER the footer clock so the pill encloses it too.
-        pillBorder = RectF(0f, 0f, contentW, contentH)
+        for (l in tail) { placeRun(rightX, ry - stkAsc, l); ry += stkH + rowGap }
+
+        // ---- keep every glyph (and the clock icon) clear of the cut corners and the inner line ----
+        val innerInset = style.strokeW + sp(3f)
+        val gap = sp(2.5f)
+        fun need(top: Float, bottom: Float): Float {
+            val d = min(top, h - bottom)
+            return max(innerInset + gap, chamfer + (innerInset + gap) * 1.4142f - d)
+        }
+        val boxes = ArrayList<FloatArray>()   // left, top, right, bottom
+        for (g in glyphs) {
+            measurePaint.textSize = g.sizePx
+            measurePaint.getTextBounds(g.text, 0, g.text.length, inkRect)
+            if (inkRect.isEmpty) continue
+            boxes += floatArrayOf(g.x + inkRect.left, g.baseline + inkRect.top, g.x + inkRect.right, g.baseline + inkRect.bottom)
+        }
+        clock?.let { boxes += floatArrayOf(it[0] - it[2], it[1] - it[2], it[0] + it[2], it[1] + it[2]) }
+        var shift = 0f
+        for (b in boxes) shift = max(shift, need(b[1], b[3]) - b[0])
+        for (b in boxes) w = max(w, b[2] + shift + need(b[1], b[3]))
+        if (shift > 0f) {
+            val moved = glyphs.map { Glyph(it.x + shift, it.baseline, it.text, it.color, it.sizePx) }
+            glyphs.clear(); glyphs.addAll(moved)
+            clock?.let { it[0] += shift }
+            under[0] += shift; under[1] += shift
+        }
+        if (nameOnTop) under[1] = w - padX   // the top line runs the full (final) width
+
+        val inset = sp(7f)
+        val divX = dividerX + shift
+        neonPill = NeonPill(
+            inset = inset, w = w, h = h, chamfer = chamfer,
+            dividerX = divX, dividerTop = topLineH + padY * 0.6f, dividerBottom = h - padY * 0.6f,
+            underX0 = under[0], underX1 = under[1], underY = under[2],
+            topStripesEnd = divX - sp(8f), bottomStripesStart = chamfer + sp(10f), stripesLimit = divX - sp(6f),
+        )
+        neonClock = clock
+        contentW = w + 2f * inset
+        contentH = h + 2f * inset
+    }
+
+    private fun octagon(l: Float, t: Float, r: Float, b: Float, c: Float): Path = Path().apply {
+        moveTo(l + c, t); lineTo(r - c, t); lineTo(r, t + c); lineTo(r, b - c)
+        lineTo(r - c, b); lineTo(l + c, b); lineTo(l, b - c); lineTo(l, t + c); close()
+    }
+
+    /** Four slanted bars ("////") from [x0] along the edge at [edgeY]; they straddle the edge. */
+    private fun addStripes(path: Path, x0: Float, edgeY: Float, top: Boolean) {
+        val sw = sp(6.5f); val sg = sp(3.2f); val sh = sp(4.5f); val slant = sh * 0.9f
+        val yt = if (top) edgeY - sh * 0.4f else edgeY - sh * 0.6f
+        val yb = yt + sh
+        for (i in 0 until 4) {
+            val x = x0 + i * (sw + sg)
+            path.moveTo(x, yb); path.lineTo(x + slant, yt); path.lineTo(x + slant + sw, yt); path.lineTo(x + sw, yb); path.close()
+        }
+    }
+    private fun stripesWidth(): Float = 4 * sp(6.5f) + 3 * sp(3.2f) + sp(4.5f) * 0.9f
+
+    private fun renderNeonFrame(np: NeonPill, st: NeonStyle): Bitmap {
+        val bmp = Bitmap.createBitmap(
+            kotlin.math.ceil(np.w + 2f * np.inset).toInt().coerceAtLeast(1),
+            kotlin.math.ceil(np.h + 2f * np.inset).toInt().coerceAtLeast(1),
+            Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.translate(np.inset, np.inset)
+        val w = np.w; val h = np.h; val ch = np.chamfer
+        val outer = octagon(0f, 0f, w, h, ch)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+
+        // background, with a faint tint of the neon colour at the top
+        p.style = Paint.Style.FILL
+        p.color = Color.argb(st.bgAlpha, 3, 8, 12)
+        c.drawPath(outer, p)
+        if (st.bgAlpha > 0) {
+            p.shader = LinearGradient(0f, 0f, 0f, h * 0.6f,
+                Color.argb(st.bgAlpha * 22 / 255, Color.red(st.colA), Color.green(st.colA), Color.blue(st.colA)),
+                Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawPath(outer, p)
+            p.shader = null
+        }
+
+        // line under the GPU name, fading out to the right
+        if (np.underX1 > np.underX0) {
+            p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, sp(0.9f))
+            p.shader = LinearGradient(np.underX0, 0f, np.underX1, 0f,
+                Color.argb(150, 225, 236, 245), Color.argb(0, 225, 236, 245), Shader.TileMode.CLAMP)
+            c.drawLine(np.underX0, np.underY, np.underX1, np.underY, p)
+            p.shader = null
+        }
+
+        // divider between the FPS side and the stats
+        p.style = Paint.Style.STROKE; p.strokeWidth = max(1f, sp(1f))
+        p.color = if (st.strokeW > 0f) Color.argb(95, Color.red(st.colA), Color.green(st.colA), Color.blue(st.colA))
+                  else Color.argb(70, 200, 200, 200)
+        c.drawLine(np.dividerX, np.dividerTop, np.dividerX, np.dividerBottom, p)
+
+        if (st.strokeW <= 0f) return bmp   // outline slider at 0: no frame, no glow
+
+        val shader = LinearGradient(0f, 0f, w * 0.35f, h,
+            intArrayOf(st.colA, st.colA, st.colB), floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP)
+        val stripes = Path()
+        val sw = stripesWidth()
+        val topStart = np.topStripesEnd - sw
+        if (topStart >= ch + sp(4f)) addStripes(stripes, topStart, 0f, top = true)
+        if (np.bottomStripesStart + sw <= np.stripesLimit) addStripes(stripes, np.bottomStripesStart, h, top = false)
+
+        // glow (blurred, under everything)
+        val glow = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = st.strokeW * 2.4f; strokeJoin = Paint.Join.MITER
+            this.shader = shader; alpha = 170; maskFilter = BlurMaskFilter(sp(4.5f), BlurMaskFilter.Blur.NORMAL)
+        }
+        c.drawPath(outer, glow)
+        glow.style = Paint.Style.FILL; glow.alpha = 140
+        c.drawPath(stripes, glow)
+
+        // crisp frame
+        val line = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE; strokeWidth = st.strokeW; strokeJoin = Paint.Join.MITER; this.shader = shader
+        }
+        c.drawPath(outer, line)
+        // brighter, thicker accents: left edge under the top corner, bottom edge before the right corner
+        val thick = Paint(line).apply { strokeWidth = st.strokeW * 2.4f; strokeCap = Paint.Cap.BUTT }
+        c.drawLine(0f, ch + sp(3f), 0f, ch + h * 0.22f, thick)
+        c.drawLine(w - ch - w * 0.2f, h, w - ch - sp(3f), h, thick)
+        // thin inner line
+        val ii = st.strokeW + sp(3f)
+        val innerLine = Paint(line).apply { strokeWidth = max(1f, st.strokeW * 0.45f); alpha = 120 }
+        c.drawPath(octagon(ii, ii, w - ii, h - ii, max(0f, ch - ii * 0.5858f)), innerLine)
+        // stripes
+        c.drawPath(stripes, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; this.shader = shader })
+        return bmp
+    }
+
+    private fun drawNeonPill(canvas: Canvas, np: NeonPill) {
+        val st = neonStyle()
+        val key = Pair(np, st)
+        val frame = neonFrame?.takeIf { neonFrameKey == key }
+            ?: renderNeonFrame(np, st).also { neonFrame = it; neonFrameKey = key }
+        canvas.drawBitmap(frame, 0f, 0f, null)
+        canvas.save()
+        canvas.translate(np.inset, np.inset)
+        for (g in glyphs) {
+            drawPaint.textSize = g.sizePx
+            drawPaint.color = g.color
+            canvas.drawText(g.text, g.x, g.baseline, drawPaint)
+        }
+        neonClock?.let { ck ->
+            val cx = ck[0]; val cy = ck[1]; val r = ck[2]
+            iconPaint.strokeWidth = max(1f, r * 0.22f)
+            iconPaint.color = blend(colValue)
+            canvas.drawCircle(cx, cy, r - iconPaint.strokeWidth / 2f, iconPaint)
+            canvas.drawLine(cx, cy, cx, cy - r * 0.55f, iconPaint)
+            canvas.drawLine(cx, cy, cx + r * 0.42f, cy, iconPaint)
+        }
+        canvas.restore()
     }
 
     private fun buildMinimal(s: HudMetrics.Snapshot) {
@@ -1167,16 +1328,15 @@ class FusionHudView(
     override fun onDraw(canvas: Canvas) {
         if (contentW <= 0f || contentH <= 0f) { lockController.drawBadge(canvas); return }
 
-        // The Pill is a capsule — its background must use the SAME height/2 radius as the outline, or the
-        // boxier 8sp background corners poke out past the accent border (the "bg larger than outline" bug).
-        val pill = pillBorder
-        val radius = if (pill != null) height / 2f else sp(8f)
+        drawPaint.typeface = faceFor(size)
+        neonPill?.let { drawNeonPill(canvas, it); lockController.drawBadge(canvas); return }
+
+        val radius = sp(8f)
         bgPaint.color = Color.argb((bgOpacity.coerceIn(0f, 1f) * 255f).roundToInt(), 0, 0, 0)
         canvas.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), radius, radius, bgPaint)
 
-        // Outline follows the settings for EVERY size (incl. the Pill): width from the outline slider
-        // (0 = none), colour = accent or grey per the "Outline color" toggle. The Pill only differs in
-        // its capsule radius (height/2), which is baked into `radius` above.
+        // Outline follows the settings for every size: width from the outline slider (0 = none),
+        // colour = accent or grey per the "Outline color" toggle. (The Pill draws its own neon frame.)
         val strokeW = if (outlineIntensity > 0f) outlineIntensity * sp(3.5f) else 0f
         if (strokeW > 0f) {
             strokePaint.strokeWidth = strokeW
@@ -1227,6 +1387,9 @@ class FusionHudView(
 
     private companion object {
         const val GRAPH_CAP = 60
+        // Pill neon frame colours (user mockup 2026-12-15): cyan, fading to green along the bottom.
+        private val NEON_A = 0xFF23D9FF.toInt()
+        private val NEON_B = 0xFF2BF5A8.toInt()
 
         fun parseIntOr(s: String?, d: Int): Int = try { s?.trim()?.toInt() ?: d } catch (e: Exception) { d }
 

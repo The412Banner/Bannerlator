@@ -1,5 +1,9 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — 3.4.0 STABLE CUT RUNNING (user "release")
+- Backup refs/backup/20261215/main-before-3.4.0 = f3501f84; main FF -> release/3.4.0 (this commit); release.yml tag 3.4.0 / title "Bannerlator 3.4.0" / number 3.4.0 / make_prerelease false. App code == RC f72d2075 (CI 49640179484 GREEN x4, VirusTotal 0 on all 4 APKs). DO NOT push to main until it ends.
+- Left out (user did not pick): root-8d's label fix fix/hud-api-real-renderer (-> 3.4.1), the update-size line.
+
 ## 2026-12-15 — 3.4.0 STABLE PREP (release/3.4.0 f72d2075, NOT published; cut needs the user's "cut it")
 - User: "prep 3.4.0 release", "leave out untested lines on release description this time also".
 - Branch release/3.4.0 (worktree /root/src/Bannerlator-wt/hud-neon-pill, sparse + docs/releases, README, scripts, i18n) off feat/i18n-hud-bar 1b741ef1 (= main f3501f84 + "Bar" in all 32 languages; Tiles helper T renamed TileSpec because lab_strings.py reads T("...") as a text). Commits: vc 113 / 3.4.0; docs/releases/3.4.0.md (from the 14:02 draft + neon HUD section, badge, highlight [replaces the Direct controller one, max 5], carried-over / Proton 9 / collapsed credits sections; no untested lines) + README (version row, contents, 3.4.0 section). scripts/release_notes.py: "stable 3.4.0: layout OK, 12 changes since 3.3.2", 5 highlights.

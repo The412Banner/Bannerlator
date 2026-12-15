@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Settings fold-away: Odin 3 test + fixes, ee725cb3 DEVICE-PROVEN (feat/settings-fold-away, not merged)
+- 13:2x EST d08965b9 driven on the Odin 3 (user "drive it, portrait and landscape then fix issues"): game (DiRT) portrait + landscape, Container-2 (X11) portrait + landscape, New container portrait + landscape all worked, 0 crash. Landscape forced with wm fixed-to-user-rotation + user-rotation (BL asks for the sensor), restored after (free / default / accelerometer 1).
+- Found + fixed: group summary showed "FEXCore · FEXCore" (now each value once); "Download Wine and Proton versions" fell into a "More" group (now in the Container group); an all-off group had no summary (now its first row, "FPS Limiter Off") — cb1a2e1e.
+- User asks from the device (13:33): portrait art header too small -> the game's wide art (pick / Steam header / cover) at header shape with a bottom shade only; sub-pages need a back button -> "‹ <parent page>" bar at the top of sub-pages and list pages (tap; B still works) — ee725cb3, CI 49616721914 green (pubg/standard/antutu; ludashi was finishing).
+- ee725cb3 INSTALLED Odin 3 (Download/Bannerlator-settings-fold-ee725cb3-pubg.apk, sha 2930b874 staged == installed) and DEVICE-PROVEN 13:46-13:47 EST: big readable art, "‹ General" back bar returns to the open group on the row it came from, container fixes visible, 0 crash.
+- Next: user review; merge = user word.
+
 ## 2026-12-15 — Settings: fold-away groups on the General tab (feat/settings-fold-away d08965b9, CI 49611052448 running, NOT device-tested)
 - Why: user — game settings General tab "overcrowded and cluttered"; picked idea 2 Fold-away + Tidy-up from the HTML preview (Download/BL-game-settings-fold-away.html), then asked for the same on Container settings and New container ("Yes, all three").
 - User design rules (from the preview rounds): portrait = game art behind the name, no side card, Container/Arch/Display/Set for this game as a 2x2 grid above the groups; landscape = side card stays on the right; very thin lines between options, slightly thicker between groups; open group's rows indented so their names start under the group name, no arrow in front of group headings (open/closed arrow on the right); VKD3D added "like DXVK is set" = own VKD3D row + VKD3D settings page under DX Wrapper / DX wrapper settings (DXVK unchanged); nothing cut off; rows follow X11/Wayland.

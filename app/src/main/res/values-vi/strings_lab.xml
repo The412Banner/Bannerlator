@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Chọn nội dung được ghi (Wine, Box64/FEX, DXVK, SteamLite, Steam chạy ẩn, logcat), nơi lưu log và số log giữ lại; duyệt và chia sẻ log.</string>
     <string name="lab_0716ccc6">%1$s thư mục</string>
     <string name="lab_0721ad7c">Container này</string>
+    <string name="lab_072f7cfa">Trò chơi đọc tay cầm trực tiếp từ Bannerlator, dù dùng XInput hay DirectInput. Bật theo mặc định.</string>
     <string name="lab_074195f3">Gửi</string>
     <string name="lab_075ffd70">Video của bạn</string>
     <string name="lab_076e01bd">Khôi phục bản lưu…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Bản sửa cho OneUI / HyperOS</string>
     <string name="lab_10697414">Xóa %1$s log?</string>
     <string name="lab_1079be1d">Không tìm thấy %1$s trên Steam</string>
-    <string name="lab_10a08356">Cho phép đổi trong game</string>
     <string name="lab_10b7b953">Sao lưu bản lưu…</string>
     <string name="lab_10bda52e">Bạn có muốn tạo bản sao lưu thư mục dữ liệu của ứng dụng không?</string>
     <string name="lab_10cb69ae">Chọn ảnh biểu tượng</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Chế độ Deck đang bật: game không nhận tay cầm. Nếu mục Hệ thống hiện bản cập nhật Steam Client không cài được, đừng bấm Áp dụng.</string>
     <string name="lab_189ddac0">Tệp gói của nó bị xóa khỏi ứng dụng. Bạn có thể tải lại bất cứ lúc nào.</string>
+    <string name="lab_18ae3786">Tay cầm trực tiếp</string>
     <string name="lab_18c07921">Nút Menu, nút phụ và hiệu chỉnh gyro</string>
     <string name="lab_18c6ab5a">TẮT bộ giám sát</string>
     <string name="lab_18c7fc4a">Lưu lần cuối vào</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Ngôn ngữ</string>
     <string name="lab_2dc2e901">Đơn sắc</string>
     <string name="lab_2dd6c369">Cài đặt thất bại — gói driver không hợp lệ</string>
-    <string name="lab_2df27e10">Khởi động lại để áp dụng. Bật \"Cho phép đổi trong game\" để đổi mà không cần khởi động lại.</string>
     <string name="lab_2df460f1">Đang kiểm tra bộ nhớ…</string>
     <string name="lab_2e1b1382">Bất kỳ (không giới hạn)</string>
     <string name="lab_2e1ff85b">Tạo khung hình</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Bản build cũ hơn</string>
     <string name="lab_37ad98ec">Lựa chọn lõi CPU giữ nguyên đến khi chương trình khởi động lại.</string>
     <string name="lab_37b5c1ee">Thứ mà client Steam dùng để chạy game Windows</string>
-    <string name="lab_37b97721">Driver gốc của Qualcomm không thể đưa khung hình Wayland lên màn hình, nên màn hình dùng Turnip đi kèm</string>
     <string name="lab_37c20610">Đang đọc ứng dụng đã cài…</string>
     <string name="lab_37f04b51">NAS của tôi</string>
     <string name="lab_37f22874">Mỗi ổ đĩa cần một ký tự riêng</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Thay đổi tỷ lệ chữ của ứng dụng.</string>
     <string name="lab_39d0c0e0">Bật</string>
     <string name="lab_39d8ea3e">Báo cáo lỗi</string>
-    <string name="lab_39da5009">Game XInput đọc tay cầm thẳng từ Bannerlator thay vì qua hàng đợi tay cầm của Wine: luôn có vị trí cần analog tức thời, không thêm độ trễ, có cả rung. Tắt: XInput đi qua Wine như trước. Nếu game chạy bất thường, hãy tắt cho game đó.</string>
     <string name="lab_39e9425b">Không có kho nào.</string>
     <string name="lab_39f4b1b2">Đang khôi phục bản lưu vào \"%1$s\"…</string>
     <string name="lab_39ffa0a5">Chọn</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Thay đổi áp dụng trực tiếp; game vẫn chạy.</string>
     <string name="lab_3bb97dba">Ép mọi cụm CPU dùng governor performance trong phiên.</string>
     <string name="lab_3bcb4303">Tự chọn Lossless.dll (trình chọn tệp trong ứng dụng).</string>
-    <string name="lab_3bd060de"> và game render trên Wayland Turnip đi kèm (adapter cần driver Turnip).</string>
     <string name="lab_3be867be">Ghi logcat ngay</string>
     <string name="lab_3bf05e53">Hiện trên ảnh trong ô lớn ở Trang chủ khi bật xem trước. Ở trang game, logo thay cho tên.</string>
     <string name="lab_3c0764a4">Hiện điều khiển trên màn hình và bố cục bạn chọn</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Đã bật ghi dữ liệu huấn luyện tạo khung hình</string>
     <string name="lab_42bbc821">Thử nghiệm: lớp phủ Epic trong game bằng Shift+F3. Container cần cho phép đầy đủ dịch vụ.</string>
     <string name="lab_42ca94f9">Tay cầm chính</string>
-    <string name="lab_43065b3b">DInput trực tiếp (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll đã được đặt từ bản cài của cửa hàng Steam.</string>
     <string name="lab_43316731">Chỉ có C: (prefix Windows) và Z:. Thêm một ổ cho thư mục game.</string>
     <string name="lab_434214cc">Hoàn tác</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s container %2$s đổi %3$s của chúng</string>
     <string name="lab_4d04f825">Hiện / ẩn menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Cài DLL XInput và DirectInput của Bannerlator dù XInput trực tiếp và DInput trực tiếp bật hay tắt, cùng với DLL của Wine bên cạnh, để Điều khiển › Tay cầm trong menu game có thể chuyển giữa chúng khi game đang chạy (XInput: tay cầm kết nối lại; DirectInput: ngay lập tức). Bật theo mặc định. Tắt: DLL của Bannerlator chỉ được cài khi XInput trực tiếp hoặc DInput trực tiếp bật lúc khởi động game, và muốn bật một trong hai phải khởi động lại.</string>
     <string name="lab_4d67c83d">Giải thích các nút bật/tắt</string>
     <string name="lab_4d681963">Đảo lên/xuống</string>
     <string name="lab_4d8c7321">Nội dung</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Tay cầm → bàn phím/chuột</string>
     <string name="lab_544257bc">Nguồn: %1$s</string>
     <string name="lab_5444f59e">Game đã khớp</string>
-    <string name="lab_544cec6d">Chuyển XInput trực tiếp và DInput trực tiếp từ menu trong game mà không cần khởi động lại.</string>
     <string name="lab_5456fafa">Đã sao chép %1$s dòng</string>
     <string name="lab_545e8271">Chỉ có tác dụng khi game render thấp hơn độ phân giải của phiên.</string>
     <string name="lab_5482057e">Vị trí người chơi</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Theo dõi</string>
     <string name="lab_6fa5ef12">Chạy trong container nào?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (mặc định)</string>
-    <string name="lab_6fb5700f">Cho game DirectInput (nhiều game cũ, game đua xe, vô lăng) thấy tay cầm. Tắt sẽ ẩn tay cầm khỏi DirectInput để game hỗ trợ cả XInput và DirectInput không thấy nó hai lần. Danh tính Tay cầm DirectInput cổ điển luôn bật tùy chọn này.</string>
     <string name="lab_6fce3567">Tránh các hộp thoại xin quyền trong Windows (tắt UAC).</string>
     <string name="lab_6fd5eace">Làm nét và các hiệu ứng hậu kỳ khác.</string>
     <string name="lab_700e81a8">Nhập tệp zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Tốc độ tải của cửa hàng</string>
     <string name="lab_859e6ce5">Phiên bản %1$s • bản build %2$s</string>
     <string name="lab_85a12a5f">Thay</string>
-    <string name="lab_85ab5712">Game XInput đọc tay cầm trực tiếp, không qua hàng đợi đầu vào (không còn cần analog bị kẹt sau khi thả). Bật cho container mới.</string>
     <string name="lab_85c8bf72">Dùng màn hình hệ thống của Android, không phải danh sách trong ứng dụng này</string>
     <string name="lab_85d1e931">Đang tìm các bản build…</string>
     <string name="lab_85e5a021">Sao lưu</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot không có seccomp</string>
     <string name="lab_8840ece0">Điều khiển nhanh · không cần root</string>
     <string name="lab_8844e521">Giá trị preset</string>
-    <string name="lab_8850c516">Cho game DirectInput làm tay cầm rung: rung thường, và các hiệu ứng lực mà game đua xe và bay gửi tới vô lăng hoặc cần điều khiển, cảm nhận qua hai động cơ của tay cầm. Tuân theo thiết lập Rung (mục tiêu và cường độ rung). Lực ổn định (ví dụ game đua xe giữ vô lăng thẳng) sẽ nhạt dần sau vài giây để tay cầm không rung mãi. Game DirectInput chỉ cảm nhận được khi chúng thấy tay cầm. Thay đổi áp dụng khi tay cầm kết nối lại (trong game, Điều khiển › Tay cầm làm việc đó) hoặc ở lần khởi chạy sau. BANNERIN_DINPUT_FF trong biến môi trường được ưu tiên hơn thiết lập này.</string>
     <string name="lab_8855c603">Xóa %1$s game?</string>
     <string name="lab_8861fdef">Thiết lập âm thanh</string>
     <string name="lab_887ae5cd">Tạo</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Đang tải chỉ mục cộng đồng…</string>
     <string name="lab_8ce1bc2a">Nút</string>
     <string name="lab_8d04c8e0">Tay cầm</string>
-    <string name="lab_8d192171">Nguồn DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ THỬ NGHIỆM · CHỈ VIDEO — phát không dây còn mới: hình chạy chậm vài giây, chưa có âm thanh trên TV (âm thanh game vẫn ở thiết bị này), và có thể mất chút thời gian để bắt đầu hoặc cần thử lại lần hai.</string>
     <string name="lab_8d1d5e12">Thư mục đó không chứa tệp .exe của game này. Hãy chọn thư mục mà game chạy từ đó.</string>
     <string name="lab_8d1fbfca">Thiết lập hồ sơ…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Không có gì để tải ở đây.</string>
     <string name="lab_9c6fdcac">lớp tương thích</string>
     <string name="lab_9c888089">Logcat Android</string>
+    <string name="lab_9ca2dc8c">Trò chơi đọc tay cầm trực tiếp từ Bannerlator thay vì qua hàng đợi tay cầm của Wine, dù dùng XInput hay DirectInput: luôn là vị trí thật của cần analog, không thêm độ trễ, có cả rung. Trò chơi DirectInput tự thấy tay cầm: trò chơi dùng XInput sẽ không thấy nó thêm lần nữa qua DirectInput, nên tay cầm không bao giờ xuất hiện hai lần. Tắt: cả hai đi qua Wine. Menu trong trò chơi (Điều khiển › Tay cầm) chuyển đổi khi trò chơi đang chạy. Nếu một trò chơi bị lỗi, hãy tắt cho trò chơi đó.</string>
     <string name="lab_9cb72caa">Bạn đã chia sẻ cấu hình cho \"%1$s\". Thay thế nó?</string>
     <string name="lab_9cca0408">Tính toán shader nghiêm ngặt</string>
     <string name="lab_9cd41ca1">Tải thành phần</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">đang có game chạy</string>
     <string name="lab_a5d5cd50">Bạn đã đổi các thiết lập chưa được lưu.</string>
     <string name="lab_a6040863">Bạn có chắc muốn xóa \'%1$s\'? Bạn có thể lấy lại qua Sao lưu → Khôi phục hoặc Thêm khóa.</string>
-    <string name="lab_a6042a6e">Game DirectInput (nhiều tựa game cũ, game đua xe và bay) đọc tay cầm trực tiếp từ Bannerlator thay vì qua hàng đợi tay cầm của Wine: luôn là vị trí cần analog hiện tại, không thêm độ trễ. Mọi thứ khác vẫn là DirectInput của chính Wine: các nút và trục của tay cầm, phản hồi lực, bàn phím và chuột. Điều khiển › Tay cầm trong menu trong game chuyển giữa Trực tiếp và Wine khi game đang chạy. Tắt theo mặc định. Nếu một game hoạt động sai, hãy tắt nó cho game đó.</string>
     <string name="lab_a6044d6e">Đang cài %1$s</string>
     <string name="lab_a606d801">Bị ghi đè khi GMEM đặt Ép bật.</string>
     <string name="lab_a619465c">Các tệp của nó</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Chạm một phiên bản để lấy cấu hình của nó. Bản build không kèm cấu hình sẽ không hiện gì.</string>
     <string name="lab_b4d9a7cb">Đã đăng nhập.</string>
     <string name="lab_b4fcd504">\"%1$s\" đã tồn tại</string>
-    <string name="lab_b50dd1c5">Hiển thị</string>
     <string name="lab_b51d04ec">Mục tiêu chuyển động</string>
     <string name="lab_b5352cc9">Các công tắc root được lưu cho game này và áp dụng khi khởi chạy sau khi được cấp root.</string>
     <string name="lab_b543f270">Gán phím tay cầm</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Đặt lại về tự động</string>
     <string name="lab_b5fe1015">Cách ghi dữ liệu huấn luyện tốt</string>
     <string name="lab_b6024573">Xóa %1$s? Game đang dùng sẽ quay về driver của container.</string>
-    <string name="lab_b607e9e5">Nguồn XInput</string>
     <string name="lab_b641b159">Cài nhanh %1$s?</string>
     <string name="lab_b6557f23">Đang tải</string>
     <string name="lab_b662c990">Ẩn các extension làm game gặp lỗi. Đổi phiên bản driver sẽ hiện lại tất cả.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Lớp phủ Fusion: một kiểu mã màu với 5 cỡ, mức thấp theo phân vị, VRAM + chế độ Mega xem mọi thứ. Chạm HUD để đổi cỡ.</string>
     <string name="lab_c0b26391">Tương thích</string>
     <string name="lab_c0ba51f5">Môi trường</string>
-    <string name="lab_c0cb7e61">Tắt theo mặc định, để game đọc cả XInput và DirectInput chỉ thấy một tay cầm.</string>
     <string name="lab_c0cde500">Khởi chạy bằng: SteamLite / Steam chạy ẩn / Goldberg / .exe thô</string>
     <string name="lab_c0d506d8">Không thể khôi phục bản sao lưu</string>
     <string name="lab_c0da8988">Ghi chú</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Định dạng nguồn</string>
     <string name="lab_c120c6bb">Đã mở khóa toàn quyền điều khiển CPU và GPU.</string>
     <string name="lab_c1255c94">Đang sao chép…</string>
-    <string name="lab_c14faa17">XInput trực tiếp (BANNERIN)</string>
     <string name="lab_c15bb42a">Chọn thư mục khác…</string>
     <string name="lab_c171e496">Tự động (beta công khai)</string>
     <string name="lab_c172ec97">Thay đổi chỉ được giữ cho game này ở những chỗ khác với mặc định chung.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Thiết bị này</string>
     <string name="lab_c4a8001f">Toàn bộ dữ liệu ứng dụng, bản lưu game và container.</string>
     <string name="lab_c4cd444a">Thông báo khi có cập nhật</string>
-    <string name="lab_c4e8a148">Game DirectInput nhận được tay cầm</string>
     <string name="lab_c506a6c8">Trạng thái root</string>
     <string name="lab_c50cc4b0">BGRA (bình thường)</string>
     <string name="lab_c512c6a9">Màu sắc</string>
-    <string name="lab_c52d1d16">Game DirectInput đọc tay cầm trực tiếp, không qua hàng đợi đầu vào. Tắt theo mặc định.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">Thêm</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Không phải driver của game, chỉ là driver vẽ desktop.</string>
     <string name="lab_d3752798">Gửi âm thanh game thẳng tới hệ thống âm thanh của Android, không qua máy chủ PulseAudio hay ALSA: đường có độ trễ thấp nhất. Vì còn mới, một số game thỉnh thoảng có thể bị ngắt tiếng, hoặc preset có thể không được giữ; preset Tự động là mượt nhất. Nếu gặp lỗi âm thanh, hãy chuyển về PulseAudio hoặc ALSA.</string>
     <string name="lab_d37c1121">Tải xuống và cài V %1$s</string>
-    <string name="lab_d384850d">Game DirectInput (đua xe, bay, nhiều game cũ) có thể làm tay cầm rung. Bật theo mặc định.</string>
     <string name="lab_d38dbf84">Giữ game tự thu nhỏ cửa sổ vẫn lấp đầy màn hình.</string>
     <string name="lab_d3946c08">Chọn tệp nội dung</string>
     <string name="lab_d3a1d35a">Kiểm tra</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Giải nén tới</string>
     <string name="lab_d50d28b0">Giữ xung nhịp ổn định để tránh giảm xung do nhiệt.</string>
     <string name="lab_d51bc9cd">Giả lập texture BCn</string>
-    <string name="lab_d51bce77">Đầu vào độc quyền / Bật DInput</string>
     <string name="lab_d52954aa">Thử nghiệm — đường âm thanh của khách có thể không luôn đi theo.</string>
     <string name="lab_d5382b6b">Hiện lớp phủ hiệu năng</string>
     <string name="lab_d542c63c">Riêng của container này</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Xóa bản build VEGAS này</string>
     <string name="lab_f0f4e7e9">Ngăn nhân hệ điều hành tắt nóng các lõi CPU.</string>
     <string name="lab_f100ea14">· 1%% thấp nhất %1$s</string>
-    <string name="lab_f10b2051">Rung DirectInput</string>
     <string name="lab_f10b2876">Ái lực bộ xử lý</string>
     <string name="lab_f11353e9">Bộ đệm thích ứng</string>
     <string name="lab_f115c775">Khởi chạy bảo mật chống gian lận (VAC)</string>

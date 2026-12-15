@@ -45,7 +45,7 @@ final class LiveControllerSession {
     static final long AUTO_RECONNECT_MS = 800;
     static final String NOTE_IDENTITY = "identity";
     static final String NOTE_XINPUT = "xinput";
-    static final String NOTE_DINPUT = "Direct DInput applies on the next launch.";
+    static final String NOTE_DINPUT = "Direct controller applies on the next launch.";
 
     /** What the activity shows around a reconnect. */
     interface Host {
@@ -409,12 +409,23 @@ final class LiveControllerSession {
                 () -> container.putExtra(DInputVibration.EXTRA, DInputVibration.containerExtra(on)));
     }
 
+    // Both sources are one setting, "Direct controller" (core.DirectController): the in-game row flips both.
     private void saveXInput(boolean direct) {
-        saveTarget.save(BannerinXInput.EXTRA_KEY, direct ? "1" : "0", () -> container.setBannerinXInput(direct));
+        saveDirect(direct);
     }
 
     private void saveDInputDirect(boolean direct) {
-        saveTarget.save(BannerinDInput.EXTRA_KEY, direct ? "1" : "0", () -> container.setBannerinDInput(direct));
+        saveDirect(direct);
+    }
+
+    private void saveDirect(boolean direct) {
+        if (shortcut != null && (shortcut.hasExtra(BannerinXInput.EXTRA_KEY) || shortcut.hasExtra(BannerinDInput.EXTRA_KEY))) {
+            // the old per-API values would otherwise still decide for this game
+            shortcut.removeExtra(BannerinXInput.EXTRA_KEY);
+            shortcut.removeExtra(BannerinDInput.EXTRA_KEY);
+            shortcut.saveData();
+        }
+        saveTarget.save(com.winlator.star.core.DirectController.EXTRA, direct ? "1" : "0", () -> container.setDirectController(direct));
     }
 
     private void savePacing(StickPacing value) {

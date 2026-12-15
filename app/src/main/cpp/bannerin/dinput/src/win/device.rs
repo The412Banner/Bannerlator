@@ -1134,6 +1134,16 @@ fn slot_vid_pid(slot: usize) -> (u16, u16) {
     }
 }
 
+/// Whether a device listing's guidProduct (PIDVID form: VID in the low word of Data1, PID in the
+/// high word) is the VID/PID of a configured BANNERIN slot, without opening the device.
+pub fn bannerin_product(product: &crate::guid::Guid) -> bool {
+    if product.d4 != PIDVID_D4 {
+        return false;
+    }
+    let (vid, pid) = ((product.d1 & 0xffff) as u16, (product.d1 >> 16) as u16);
+    (0..slots::SLOTS).any(|s| slots::configured(s) && slot_vid_pid(s) == (vid, pid))
+}
+
 fn resolve_slot(vid: u16, pid: u16, path: &[WCHAR]) -> Option<(usize, &'static str)> {
     if let Some(s) = slot_from_path(path) {
         if slots::configured(s) {

@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Zvolte, co se zaznamenává (Wine, Box64/FEX, DXVK, SteamLite, Steam bez rozhraní, logcat), kam se protokoly ukládají a kolik se jich uchová; procházejte je a sdílejte.</string>
     <string name="lab_0716ccc6">Složky: %1$s</string>
     <string name="lab_0721ad7c">Tento kontejner</string>
+    <string name="lab_072f7cfa">Hry čtou ovladač přímo z Bannerlatoru, ať používají XInput, nebo DirectInput. Ve výchozím stavu zapnuto.</string>
     <string name="lab_074195f3">Odeslat</string>
     <string name="lab_075ffd70">Vaše video</string>
     <string name="lab_076e01bd">Obnovit uloženou hru…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Oprava OneUI / HyperOS</string>
     <string name="lab_10697414">Smazat protokoly (%1$s)?</string>
     <string name="lab_1079be1d">Na Steamu nebylo pro %1$s nic nalezeno</string>
-    <string name="lab_10a08356">Povolit přepínání ve hře</string>
     <string name="lab_10b7b953">Zálohovat uložené hry…</string>
     <string name="lab_10bda52e">Chcete vytvořit zálohu datového adresáře aplikace?</string>
     <string name="lab_10cb69ae">Vybrat obrázek ikony</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Režim Steam Deck je zapnutý: hry nedostávají vstup z ovladače. Pokud se v sekci Systém zobrazí aktualizace klienta Steam, kterou nelze nainstalovat, nemačkejte u ní Použít.</string>
     <string name="lab_189ddac0">Jeho soubor balíčku se z aplikace odstraní. Kdykoli ho můžete stáhnout znovu.</string>
+    <string name="lab_18ae3786">Přímý ovladač</string>
     <string name="lab_18c07921">Tlačítko Menu, další tlačítka a kalibrace gyroskopu</string>
     <string name="lab_18c6ab5a">VYPNOUT hlídače</string>
     <string name="lab_18c7fc4a">Naposledy uloženo do</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Jazyk</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Instalace selhala — neplatný balíček ovladače</string>
-    <string name="lab_2df27e10">Pro použití restartujte. Zapněte „Povolit přepínání ve hře“ pro přepínání bez restartu.</string>
     <string name="lab_2df460f1">Kontrola úložiště…</string>
     <string name="lab_2e1b1382">Libovolné (bez omezení)</string>
     <string name="lab_2e1ff85b">Generování snímků</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Starší sestavení</string>
     <string name="lab_37ad98ec">Volba jader CPU platí do restartu programu.</string>
     <string name="lab_37b5c1ee">S čím klient Steam spouští hru pro Windows</string>
-    <string name="lab_37b97721">Vlastní ovladač Qualcomm neumí zobrazit snímky Waylandu na obrazovce, proto obrazovka používá přibalený Turnip</string>
     <string name="lab_37c20610">Načítání nainstalovaných aplikací…</string>
     <string name="lab_37f04b51">Můj NAS</string>
     <string name="lab_37f22874">Každá jednotka musí mít vlastní písmeno</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Mění velikost textu aplikace.</string>
     <string name="lab_39d0c0e0">Zapnout</string>
     <string name="lab_39d8ea3e">Hlášení o pádech</string>
-    <string name="lab_39da5009">Hry s XInput čtou ovladač přímo z Bannerlatoru místo přes frontu ovladače ve Wine: vždy aktuální poloha páčky, žádné přidané zpoždění, včetně vibrací. Vypnuto: XInput jde přes Wine jako dřív. Pokud hra nefunguje správně, vypněte to pro tuto hru.</string>
     <string name="lab_39e9425b">Žádné repozitáře.</string>
     <string name="lab_39f4b1b2">Obnovování uložených her do „%1$s“…</string>
     <string name="lab_39ffa0a5">Vybrat</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Změny platí živě; hra běží dál.</string>
     <string name="lab_3bb97dba">Vynutí governor performance na každém clusteru CPU po dobu relace.</string>
     <string name="lab_3bcb4303">Vyberte Lossless.dll sami (výběr souborů v aplikaci).</string>
-    <string name="lab_3bd060de"> a hra se vykresluje na přibaleném Wayland Turnipu (adaptér potřebuje ovladač Turnip).</string>
     <string name="lab_3be867be">Zachytit logcat nyní</string>
     <string name="lab_3bf05e53">Zobrazuje se nad grafikou ve velké dlaždici na Home, když jsou náhledy zapnuté. Na stránce hry logo nahrazuje název.</string>
     <string name="lab_3c0764a4">Zobrazit ovládání na obrazovce a zvolené rozložení</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Tréninkový záznam generování snímků zapnut</string>
     <string name="lab_42bbc821">Experimentální: overlay Epic ve hře přes Shift+F3. Vyžaduje, aby kontejner povoloval všechny služby.</string>
     <string name="lab_42ca94f9">Hlavní ovladač</string>
-    <string name="lab_43065b3b">Přímý DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll nastaven z instalace v obchodě Steam.</string>
     <string name="lab_43316731">Jsou tu jen C: (prefix Windows) a Z:. Pro složku s hrami přidejte jednotku.</string>
     <string name="lab_434214cc">Vrátit zpět</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">Kontejnery %2$s (%1$s) — mění se: %3$s</string>
     <string name="lab_4d04f825">Zobrazit / skrýt menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Nainstaluje XInput a DirectInput DLL od Bannerlatoru bez ohledu na to, zda jsou Přímý XInput a Přímý DInput zapnuté, a vedle nich vlastní knihovny Wine, takže Controls › Pad v herním menu mezi nimi může přepínat za běhu hry (XInput: ovladač se znovu připojí; DirectInput: okamžitě). Ve výchozím stavu zapnuto. Vypnuto: DLL od Bannerlatoru se nainstalují jen tehdy, když je při spuštění zapnutý Přímý XInput nebo Přímý DInput, a zapnutí kteréhokoli z nich vyžaduje restart.</string>
     <string name="lab_4d67c83d">Vysvětlit přepínače</string>
     <string name="lab_4d681963">Invertovat nahoru/dolů</string>
     <string name="lab_4d8c7321">Obsah</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Ovladač → klávesnice/myš</string>
     <string name="lab_544257bc">Zdroj: %1$s</string>
     <string name="lab_5444f59e">Odpovídající hra</string>
-    <string name="lab_544cec6d">Přepínat Přímý XInput a Přímý DInput z herního menu bez restartu.</string>
     <string name="lab_5456fafa">Zkopírováno řádků: %1$s</string>
     <string name="lab_545e8271">Má význam, jen když hra vykresluje v nižším rozlišení, než má relace.</string>
     <string name="lab_5482057e">Sloty hráčů</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Sledovat</string>
     <string name="lab_6fa5ef12">Spustit ve kterém kontejneru?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (výchozí)</string>
-    <string name="lab_6fb5700f">Umožní hrám s DirectInput (mnoho starších titulů, závodní hry, volanty) vidět ovladač. Vypnuto ho před DirectInput skryje, aby ho hry podporující XInput i DirectInput neviděly dvakrát. Identita Classic DirectInput pad toto vždy zapne.</string>
     <string name="lab_6fce3567">Zabrání dotazům na oprávnění uvnitř Windows (vypne UAC).</string>
     <string name="lab_6fd5eace">Zostření a další post-efekty.</string>
     <string name="lab_700e81a8">Importovat zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Rychlost stahování z obchodů</string>
     <string name="lab_859e6ce5">Verze %1$s • sestavení %2$s</string>
     <string name="lab_85a12a5f">Nahradit</string>
-    <string name="lab_85ab5712">Hry s XInput čtou ovladač přímo, bez fronty vstupu (žádná zastaralá poloha páčky po uvolnění). Zapnuto pro nové kontejnery.</string>
     <string name="lab_85c8bf72">Používá systémovou obrazovku Androidu, ne tento seznam v aplikaci</string>
     <string name="lab_85d1e931">Hledání sestavení…</string>
     <string name="lab_85e5a021">Zálohovat</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot bez seccomp</string>
     <string name="lab_8840ece0">Rychlé ovládání · bez rootu</string>
     <string name="lab_8844e521">Hodnoty předvolby</string>
-    <string name="lab_8850c516">Umožní hrám s DirectInput rozvibrovat ovladač: běžné vibrace i silové efekty, které závodní a letecké hry posílají do volantu nebo joysticku, pocítíte přes dva motory ovladače. Řídí se nastavením Vibrace (cíl a intenzita vibrací). Stálá síla (například když závodní hra drží volant rovně) po několika sekundách zeslábne, aby ovladač nebzučel pořád. U her s DirectInput to funguje jen tehdy, když ovladač vidí. Změna se projeví po opětovném připojení ovladače (ve hře to udělá Controls › Pad) nebo při příštím spuštění. BANNERIN_DINPUT_FF v proměnných prostředí má přednost před tímto nastavením.</string>
     <string name="lab_8855c603">Odebrat vybrané hry (%1$s)?</string>
     <string name="lab_8861fdef">Nastavení zvuku</string>
     <string name="lab_887ae5cd">Vytvořit</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Načítání komunitního indexu…</string>
     <string name="lab_8ce1bc2a">Tlačítka</string>
     <string name="lab_8d04c8e0">Ovladače</string>
-    <string name="lab_8d192171">Zdroj DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTÁLNÍ · JEN OBRAZ — bezdrátové streamování je novinka: obraz běží o několik sekund pozadu, zatím chybí zvuk na TV (zvuk hry zůstává v tomto zařízení) a spuštění může chvíli trvat nebo vyžadovat druhý pokus.</string>
     <string name="lab_8d1d5e12">Tato složka neobsahuje .exe této hry. Vyberte složku, ze které hra běží.</string>
     <string name="lab_8d1fbfca">Nastavení profilu…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Zde není nic ke stažení.</string>
     <string name="lab_9c6fdcac">vrstva kompatibility</string>
     <string name="lab_9c888089">Logcat Androidu</string>
+    <string name="lab_9ca2dc8c">Hry čtou ovladač přímo z Bannerlatoru místo přes frontu ovladačů Wine, ať používají XInput, nebo DirectInput: vždy aktuální poloha páčky, žádné přidané zpoždění, včetně vibrací. Hry s DirectInput vidí ovladač samy: hra, která používá XInput, ho nevidí ještě přes DirectInput, takže se nikdy neobjeví dvakrát. Vypnuto: obojí jde přes Wine. Herní nabídka (Ovládání › Ovladač) to přepíná za běhu hry. Pokud se hra chová špatně, vypněte to pro tuto hru.</string>
     <string name="lab_9cb72caa">Konfiguraci pro „%1$s“ jste už sdíleli. Nahradit ji?</string>
     <string name="lab_9cca0408">Přísná matematika shaderů</string>
     <string name="lab_9cd41ca1">Stáhnout komponenty</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">běží na něm hra</string>
     <string name="lab_a5d5cd50">Změnili jste nastavení, která ještě nejsou uložena.</string>
     <string name="lab_a6040863">Opravdu odebrat „%1$s“? Můžete ho vrátit přes Záloha → Obnovit nebo Přidat klíč.</string>
-    <string name="lab_a6042a6e">Hry s DirectInput (mnoho starších titulů, závodní a letecké hry) čtou ovladač přímo z Bannerlatoru místo přes frontu ovladače ve Wine: vždy aktuální poloha páčky, žádné přidané zpoždění. Vše ostatní zůstává vlastním DirectInput ve Wine: tlačítka a osy ovladače, silová zpětná vazba, klávesnice a myš. Controls › Pad v herním menu přepíná mezi přímým režimem a Wine za běhu hry. Ve výchozím stavu vypnuto. Pokud se hra chová špatně, vypněte to pro tuto hru.</string>
     <string name="lab_a6044d6e">Instalace %1$s</string>
     <string name="lab_a606d801">Přednost má GMEM: Vynutit zapnutí.</string>
     <string name="lab_a619465c">Jeho soubory</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Klepnutím na verzi načtete její konfiguraci. Sestavení bez přibalené konfigurace nic nezobrazí.</string>
     <string name="lab_b4d9a7cb">Přihlášeno.</string>
     <string name="lab_b4fcd504">„%1$s“ již existuje</string>
-    <string name="lab_b50dd1c5">Viditelné</string>
     <string name="lab_b51d04ec">Cíl pohybu</string>
     <string name="lab_b5352cc9">Přepínače rootu se uloží pro tuto hru a po udělení rootu se použijí při spuštění.</string>
     <string name="lab_b543f270">Přiřazení ovladače</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Obnovit automatiku</string>
     <string name="lab_b5fe1015">Jak nahrát dobrá tréninková data</string>
     <string name="lab_b6024573">Odebrat %1$s? Hry, které ho používají, se vrátí k ovladači svého kontejneru.</string>
-    <string name="lab_b607e9e5">Zdroj XInput</string>
     <string name="lab_b641b159">Rychle nainstalovat %1$s?</string>
     <string name="lab_b6557f23">Stahování</string>
     <string name="lab_b662c990">Skryjte rozšíření, se kterými si hra neporadí. Změna verze ovladače je zase všechna zobrazí.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Overlay Fusion: jeden barevně odlišený vzhled v 5 velikostech s percentilovými minimy, VRAM + zobrazení Mega se vším. Klepnutím na HUD přepnete velikost.</string>
     <string name="lab_c0b26391">Kompatibilita</string>
     <string name="lab_c0ba51f5">Prostředí</string>
-    <string name="lab_c0cb7e61">Ve výchozím stavu vypnuto, aby hry, které čtou XInput i DirectInput, viděly jen jeden ovladač.</string>
     <string name="lab_c0cde500">Spustit pomocí: SteamLite / Steam bez rozhraní / Goldberg / Přímo .exe</string>
     <string name="lab_c0d506d8">Zálohu se nepodařilo obnovit</string>
     <string name="lab_c0da8988">Poznámky</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Formát zdroje</string>
     <string name="lab_c120c6bb">Plné ovládání CPU a GPU je odemčeno.</string>
     <string name="lab_c1255c94">Kopírování…</string>
-    <string name="lab_c14faa17">Přímý XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Vybrat jinou složku…</string>
     <string name="lab_c171e496">Automaticky (veřejná beta)</string>
     <string name="lab_c172ec97">Změny se pro tuto hru uloží jen tam, kde se liší od globálního výchozího nastavení.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Toto zařízení</string>
     <string name="lab_c4a8001f">Všechna data aplikace, uložené hry a kontejnery.</string>
     <string name="lab_c4cd444a">Upozorňovat na aktualizace</string>
-    <string name="lab_c4e8a148">Hry s DirectInput vidí ovladač</string>
     <string name="lab_c506a6c8">Stav rootu</string>
     <string name="lab_c50cc4b0">BGRA (normální)</string>
     <string name="lab_c512c6a9">Barvy</string>
-    <string name="lab_c52d1d16">Hry s DirectInput čtou ovladač přímo, bez fronty vstupu. Ve výchozím stavu vypnuto.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d z %2$d</string>
     <string name="lab_c5573507">Přidat</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Není to ovladač hry, jen ten, který vykresluje plochu.</string>
     <string name="lab_d3752798">Posílá zvuk hry přímo do zvukového systému Androidu bez serveru PulseAudio nebo ALSA mezi nimi: cesta s nejnižší latencí. Protože je nové, zvuk v některých hrách může občas přeskakovat nebo se předvolba nemusí udržet; nejplynulejší je předvolba Auto. Pokud narazíte na problémy se zvukem, přepněte zpět na PulseAudio nebo ALSA.</string>
     <string name="lab_d37c1121">Stáhnout a nainstalovat V %1$s</string>
-    <string name="lab_d384850d">Hry s DirectInput (závodní, letecké, mnoho starších titulů) mohou rozvibrovat ovladač. Ve výchozím stavu zapnuto.</string>
     <string name="lab_d38dbf84">Hra, která zmenšuje své okno, bude dál vyplňovat obrazovku.</string>
     <string name="lab_d3946c08">Vybrat soubor obsahu</string>
     <string name="lab_d3a1d35a">Testy</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Rozbalit do</string>
     <string name="lab_d50d28b0">Drží stabilní takt, aby nedocházelo k tepelnému škrcení.</string>
     <string name="lab_d51bc9cd">Emulace textur BCn</string>
-    <string name="lab_d51bce77">Exkluzivní vstup / zapnout DInput</string>
     <string name="lab_d52954aa">Experimentální — zvuková trasa hosta nemusí vždy následovat.</string>
     <string name="lab_d5382b6b">Zobrazit výkonový overlay</string>
     <string name="lab_d542c63c">Jen pro tento kontejner</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Smazat toto sestavení VEGAS</string>
     <string name="lab_f0f4e7e9">Zabrání jádru za běhu odpojovat jádra CPU.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">Vibrace DirectInput</string>
     <string name="lab_f10b2876">Afinita procesoru</string>
     <string name="lab_f11353e9">Adaptivní buffer</string>
     <string name="lab_f115c775">Zabezpečené spuštění s anti-cheatem (VAC)</string>

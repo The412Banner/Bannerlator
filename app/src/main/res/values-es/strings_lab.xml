@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Elige qué se registra (Wine, Box64/FEX, DXVK, SteamLite, Steam sin interfaz, logcat), dónde van los registros y cuántos se conservan; explóralos y compártelos.</string>
     <string name="lab_0716ccc6">%1$s carpetas</string>
     <string name="lab_0721ad7c">Este contenedor</string>
+    <string name="lab_072f7cfa">Los juegos leen el mando directamente desde Bannerlator, tanto en XInput como en DirectInput. Activado por defecto.</string>
     <string name="lab_074195f3">Enviar</string>
     <string name="lab_075ffd70">Tu vídeo</string>
     <string name="lab_076e01bd">Restaurar una partida…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Arreglo para OneUI / HyperOS</string>
     <string name="lab_10697414">¿Eliminar %1$s registros?</string>
     <string name="lab_1079be1d">No se encontró nada en Steam para %1$s</string>
-    <string name="lab_10a08356">Permitir cambiar durante el juego</string>
     <string name="lab_10b7b953">Crear copia de las partidas…</string>
     <string name="lab_10bda52e">¿Quieres crear una copia de seguridad de la carpeta de datos de la app?</string>
     <string name="lab_10cb69ae">Seleccionar imagen del icono</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">El modo Deck está activado: los juegos no reciben el mando. Si en Sistema aparece una actualización del cliente de Steam que no se instala, no pulses Aplicar en ella.</string>
     <string name="lab_189ddac0">Su archivo de paquete se elimina de la app. Puedes volver a descargarlo cuando quieras.</string>
+    <string name="lab_18ae3786">Mando directo</string>
     <string name="lab_18c07921">Botón Menú, botones extra y calibración del giroscopio</string>
     <string name="lab_18c6ab5a">DESACTIVAR la vigilancia</string>
     <string name="lab_18c7fc4a">Guardado por última vez en</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Idioma</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Error en la instalación: paquete de controlador no válido</string>
-    <string name="lab_2df27e10">Reinicia para aplicar. Activa «Permitir cambiar durante el juego» para cambiar sin reiniciar.</string>
     <string name="lab_2df460f1">Comprobando el almacenamiento…</string>
     <string name="lab_2e1b1382">Cualquiera (sin límite)</string>
     <string name="lab_2e1ff85b">Generación de fotogramas</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Versiones anteriores</string>
     <string name="lab_37ad98ec">La elección de núcleos de CPU dura hasta que el programa se reinicia.</string>
     <string name="lab_37b5c1ee">Con qué ejecuta el cliente de Steam un juego de Windows</string>
-    <string name="lab_37b97721">El controlador propio de Qualcomm no puede mostrar fotogramas de Wayland en pantalla, así que la pantalla usa un Turnip incluido</string>
     <string name="lab_37c20610">Leyendo las apps instaladas…</string>
     <string name="lab_37f04b51">Mi NAS</string>
     <string name="lab_37f22874">Cada unidad necesita su propia letra</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Escala el texto de la propia app.</string>
     <string name="lab_39d0c0e0">Activar</string>
     <string name="lab_39d8ea3e">Informes de fallos</string>
-    <string name="lab_39da5009">Los juegos XInput leen el mando directamente desde Bannerlator en lugar de a través de la cola de mandos de Wine: siempre la posición real del stick, sin retardo añadido y con vibración. Desactivado: XInput pasa por Wine como antes. Si un juego da problemas, desactívalo para ese juego.</string>
     <string name="lab_39e9425b">No hay repositorios.</string>
     <string name="lab_39f4b1b2">Restaurando partidas en «%1$s»…</string>
     <string name="lab_39ffa0a5">Elegir</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Los cambios se aplican en directo; el juego sigue en marcha.</string>
     <string name="lab_3bb97dba">Pone todos los clústeres de CPU en el gobernador performance durante la sesión.</string>
     <string name="lab_3bcb4303">Elige tú un Lossless.dll (selector de archivos de la app).</string>
-    <string name="lab_3bd060de"> y el juego se renderiza en el Turnip Wayland incluido (el adaptador necesita un controlador Turnip).</string>
     <string name="lab_3be867be">Capturar logcat ahora</string>
     <string name="lab_3bf05e53">Aparece sobre el arte en el recuadro grande de Inicio cuando las vistas previas están activadas. En la página del juego, el logo sustituye al nombre.</string>
     <string name="lab_3c0764a4">Mostrar los controles en pantalla y la disposición que elijas</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Captura de entrenamiento de generación de fotogramas activada</string>
     <string name="lab_42bbc821">Experimental: la superposición de Epic en el juego con Shift+F3. Requiere que el contenedor permita todos los servicios.</string>
     <string name="lab_42ca94f9">Mando principal</string>
-    <string name="lab_43065b3b">DInput directo (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll definido desde la instalación de la tienda de Steam.</string>
     <string name="lab_43316731">Solo están C: (el prefijo de Windows) y Z:. Añade una unidad para una carpeta de juegos.</string>
     <string name="lab_434214cc">Deshacer</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s contenedores %2$s cambian su %3$s</string>
     <string name="lab_4d04f825">Mostrar / ocultar menú</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Instala las DLL de XInput y DirectInput de Bannerlator tanto si XInput directo y DInput directo están activados como si no, con las propias de Wine al lado, para que Controls › Pad del menú del juego pueda cambiar entre ellas mientras el juego se ejecuta (XInput: el mando se reconecta; DirectInput: al instante). Activado por defecto. Desactivado: las DLL de Bannerlator solo se instalan cuando XInput directo o DInput directo está activado al iniciar, y activar cualquiera de los dos requiere reiniciar.</string>
     <string name="lab_4d67c83d">Explicar los interruptores</string>
     <string name="lab_4d681963">Invertir arriba/abajo</string>
     <string name="lab_4d8c7321">Contenidos</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Mando → teclado/ratón</string>
     <string name="lab_544257bc">Origen: %1$s</string>
     <string name="lab_5444f59e">Juego coincidente</string>
-    <string name="lab_544cec6d">Cambia XInput directo y DInput directo desde el menú del juego sin reiniciar.</string>
     <string name="lab_5456fafa">%1$s líneas copiadas</string>
     <string name="lab_545e8271">Solo importa cuando un juego se renderiza por debajo de la resolución de la sesión.</string>
     <string name="lab_5482057e">Ranuras de jugadores</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Seguir</string>
     <string name="lab_6fa5ef12">¿En qué contenedor ejecutarlo?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (predeterminado)</string>
-    <string name="lab_6fb5700f">Permite que los juegos DirectInput (muchos títulos antiguos, juegos de carreras, volantes) vean el mando. Desactivado lo oculta a DirectInput para que los juegos compatibles con XInput y DirectInput no lo vean dos veces. La identidad Classic DirectInput pad siempre lo activa.</string>
     <string name="lab_6fce3567">Evita las peticiones de permisos dentro de Windows (desactiva el UAC).</string>
     <string name="lab_6fd5eace">Nitidez y otros efectos de posprocesado.</string>
     <string name="lab_700e81a8">Importar un zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Velocidad de descarga de la tienda</string>
     <string name="lab_859e6ce5">Versión %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Reemplazar</string>
-    <string name="lab_85ab5712">Los juegos XInput leen el mando directamente, sin cola de entrada (el stick no se queda atascado al soltarlo). Activado en los contenedores nuevos.</string>
     <string name="lab_85c8bf72">Usa la pantalla del sistema Android, no esta lista de la app</string>
     <string name="lab_85d1e931">Buscando versiones…</string>
     <string name="lab_85e5a021">Crear copia</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot sin seccomp</string>
     <string name="lab_8840ece0">Controles rápidos · sin root</string>
     <string name="lab_8844e521">Valores del preajuste</string>
-    <string name="lab_8850c516">Permite que los juegos DirectInput hagan vibrar el mando: vibración simple y los efectos de fuerza que los juegos de carreras y de vuelo envían a un volante o un joystick, que se notan a través de los dos motores del mando. Sigue los ajustes de Vibración (destino e intensidad de la vibración). Una fuerza constante (por ejemplo, un juego de carreras que mantiene el volante recto) se desvanece tras un par de segundos, para que el mando no siga zumbando. Los juegos DirectInput solo la notan mientras pueden ver el mando. Un cambio se aplica cuando el mando se reconecta (en el juego, Controls › Pad lo hace) o en el próximo inicio. BANNERIN_DINPUT_FF en las variables de entorno tiene prioridad sobre este ajuste.</string>
     <string name="lab_8855c603">¿Quitar %1$s juegos?</string>
     <string name="lab_8861fdef">Ajustes de audio</string>
     <string name="lab_887ae5cd">Crear</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Cargando el índice de la comunidad…</string>
     <string name="lab_8ce1bc2a">Botones</string>
     <string name="lab_8d04c8e0">Mandos</string>
-    <string name="lab_8d192171">Origen de DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTAL · SOLO VÍDEO — el streaming inalámbrico es nuevo: la imagen va unos segundos por detrás, aún no hay sonido en la TV (el audio del juego se queda en este dispositivo) y puede tardar un momento en arrancar o necesitar un segundo intento.</string>
     <string name="lab_8d1d5e12">Esa carpeta no contiene el .exe de este juego. Elige la carpeta desde la que se ejecuta el juego.</string>
     <string name="lab_8d1fbfca">Ajustes del perfil…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">No hay nada que descargar aquí.</string>
     <string name="lab_9c6fdcac">capa de compatibilidad</string>
     <string name="lab_9c888089">Logcat de Android</string>
+    <string name="lab_9ca2dc8c">Los juegos leen el mando directamente desde Bannerlator en lugar de pasar por la cola de mandos de Wine, usen XInput o DirectInput: siempre la posición real del stick, sin retraso añadido y con vibración. Los juegos DirectInput ven el mando por sí solos: un juego que usa XInput no lo ve también por DirectInput, así que nunca aparece dos veces. Desactivado: ambos pasan por Wine. El menú del juego (Controles › Mando) lo cambia mientras el juego se ejecuta. Si un juego falla, desactívalo para ese juego.</string>
     <string name="lab_9cb72caa">Ya compartiste una configuración para «%1$s». ¿Sustituirla?</string>
     <string name="lab_9cca0408">Matemática de shaders estricta</string>
     <string name="lab_9cd41ca1">Descargar componentes</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">hay un juego ejecutándose en él</string>
     <string name="lab_a5d5cd50">Has cambiado ajustes que aún no se han guardado.</string>
     <string name="lab_a6040863">¿Seguro que quieres quitar «%1$s»? Puedes recuperarlo con Copia de seguridad → Restaurar o Añadir clave.</string>
-    <string name="lab_a6042a6e">Los juegos DirectInput (muchos títulos antiguos, juegos de carreras y de vuelo) leen el mando directamente desde Bannerlator en lugar de pasar por la cola de mandos de Wine: siempre la posición actual del stick, sin retardo añadido. Todo lo demás sigue siendo el DirectInput propio de Wine: los botones y ejes del mando, la respuesta de fuerza, el teclado y el ratón. Controls › Pad del menú del juego cambia entre Directo y Wine mientras el juego se ejecuta. Desactivado por defecto. Si un juego se comporta mal, desactívalo para ese juego.</string>
     <string name="lab_a6044d6e">Instalando %1$s</string>
     <string name="lab_a606d801">GMEM «Forzar activado» tiene prioridad.</string>
     <string name="lab_a619465c">Sus archivos</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Toca una versión para obtener su configuración. Las versiones que no incluyen configuración no muestran ninguna.</string>
     <string name="lab_b4d9a7cb">Sesión iniciada.</string>
     <string name="lab_b4fcd504">«%1$s» ya existe</string>
-    <string name="lab_b50dd1c5">Visible</string>
     <string name="lab_b51d04ec">Destino del movimiento</string>
     <string name="lab_b5352cc9">Las opciones de root se guardan para este juego y se aplican al iniciar una vez concedido el root.</string>
     <string name="lab_b543f270">Asignaciones del mando</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Restablecer a auto</string>
     <string name="lab_b5fe1015">Cómo grabar buenos datos de entrenamiento</string>
     <string name="lab_b6024573">¿Quitar %1$s? Los juegos que lo usan vuelven al controlador de su contenedor.</string>
-    <string name="lab_b607e9e5">Origen de XInput</string>
     <string name="lab_b641b159">¿Instalación rápida de %1$s?</string>
     <string name="lab_b6557f23">Descargando</string>
     <string name="lab_b662c990">Oculta las extensiones con las que un juego tiene problemas. Al cambiar la versión del controlador vuelven a mostrarse todas.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Superposición Fusion: un aspecto con colores en 5 tamaños con mínimos por percentil, VRAM y una vista Mega con todo. Toca el HUD para cambiar de tamaño.</string>
     <string name="lab_c0b26391">Compatibilidad</string>
     <string name="lab_c0ba51f5">Entorno</string>
-    <string name="lab_c0cb7e61">Desactivado por defecto, para que los juegos que leen XInput y DirectInput vean un solo mando.</string>
     <string name="lab_c0cde500">Iniciar con: SteamLite / Steam sin interfaz / Goldberg / .exe directo</string>
     <string name="lab_c0d506d8">No se pudo restaurar la copia de seguridad</string>
     <string name="lab_c0da8988">Notas</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Formato de origen</string>
     <string name="lab_c120c6bb">El control total de CPU y GPU está desbloqueado.</string>
     <string name="lab_c1255c94">Copiando…</string>
-    <string name="lab_c14faa17">XInput directo (BANNERIN)</string>
     <string name="lab_c15bb42a">Elegir otra carpeta…</string>
     <string name="lab_c171e496">Automático (beta pública)</string>
     <string name="lab_c172ec97">Los cambios se guardan para este juego solo donde difieren del valor predeterminado global.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Este dispositivo</string>
     <string name="lab_c4a8001f">Todos los datos de la app, partidas guardadas y contenedores.</string>
     <string name="lab_c4cd444a">Avisarme de actualizaciones</string>
-    <string name="lab_c4e8a148">Los juegos DirectInput ven el mando</string>
     <string name="lab_c506a6c8">Estado de root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Colores</string>
-    <string name="lab_c52d1d16">Los juegos DirectInput leen el mando directamente, sin cola de entrada. Desactivado por defecto.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d de %2$d</string>
     <string name="lab_c5573507">Añadir</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">No es el controlador del juego, solo el que dibuja el escritorio.</string>
     <string name="lab_d3752798">Envía el sonido del juego directamente al sistema de audio de Android, sin un servidor PulseAudio o ALSA de por medio: la vía de menor latencia. Como es nuevo, el sonido de algunos juegos puede entrecortarse de vez en cuando, o un preajuste puede no mantenerse; el preajuste Auto es el más fluido. Si tienes problemas de audio, vuelve a PulseAudio o ALSA.</string>
     <string name="lab_d37c1121">Descargar e instalar V %1$s</string>
-    <string name="lab_d384850d">Los juegos DirectInput (carreras, vuelo, muchos títulos antiguos) pueden hacer vibrar el mando. Activado por defecto.</string>
     <string name="lab_d38dbf84">Hace que un juego que encoge su ventana siga llenando la pantalla.</string>
     <string name="lab_d3946c08">Seleccionar archivo de contenido</string>
     <string name="lab_d3a1d35a">Pruebas</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Extraer en</string>
     <string name="lab_d50d28b0">Mantiene una frecuencia estable para evitar la limitación térmica.</string>
     <string name="lab_d51bc9cd">Emulación de texturas BCn</string>
-    <string name="lab_d51bce77">Entrada exclusiva / Activar DInput</string>
     <string name="lab_d52954aa">Experimental: puede que la ruta de audio del invitado no siempre lo siga.</string>
     <string name="lab_d5382b6b">Mostrar superposición de rendimiento</string>
     <string name="lab_d542c63c">Solo de este contenedor</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Eliminar esta versión de VEGAS</string>
     <string name="lab_f0f4e7e9">Impide que el kernel desconecte núcleos de CPU en caliente.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">Vibración DirectInput</string>
     <string name="lab_f10b2876">Afinidad del procesador</string>
     <string name="lab_f11353e9">Búfer adaptativo</string>
     <string name="lab_f115c775">Inicio seguro antitrampas (VAC)</string>

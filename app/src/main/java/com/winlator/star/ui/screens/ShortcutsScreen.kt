@@ -6073,16 +6073,15 @@ internal fun ShortcutSettingsDialogScreen(
     // resolvedRumbleMotors).
     fun ownOnOff(raw: String) = raw.takeIf { it == "1" || it == "0" } ?: ""
     // DirectInput visibility: "1" / "0", stored in the inputType / exclusiveXInput extras older builds read.
-    val containerDInputVisible = remember { DInputVisibility.forContainer(shortcut.container) }
     var dinputOwn by remember {
         mutableStateOf(if (!DInputVisibility.gameOwns(shortcut)) ""
                        else if (DInputVisibility.forGame(shortcut.container, shortcut)) "1" else "0")
     }
     // DirectInput vibration: "1" / "0" under the container's key (core.DInputVibration).
     var dinputVibrationOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(DInputVibration.EXTRA))) }
-    var bannerinXInputOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(BannerinXInput.EXTRA_KEY))) }
-    var xinputSwitchingOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(BannerinXInput.EXTRA_SWITCHING))) }
-    var bannerinDInputOwn by remember { mutableStateOf(ownOnOff(shortcut.getExtra(BannerinDInput.EXTRA_KEY))) }
+    // Direct controller (core.DirectController): this game's own "1" / "0", carried over from the old
+    // Direct XInput / Direct DInput values when it had one.
+    var directControllerOwn by remember { mutableStateOf(com.winlator.star.core.DirectController.gameChoice(shortcut) ?: "") }
     // This game only, off by default: move the game's own xinput DLLs aside for the session (GameXInputDlls).
     var xinputOverGameDll by remember { mutableStateOf(shortcut.getExtra(GameXInputDlls.EXTRA_OVER_GAME) == "1") }
     var stickPacingOwn by remember { mutableStateOf(StickPacing.parse(shortcut.getExtra(StickPacing.EXTRA))?.format() ?: "") }
@@ -6501,9 +6500,11 @@ internal fun ShortcutSettingsDialogScreen(
             putExtra(DInputVisibility.EXTRA_EXCLUSIVE, ownDInput?.let { "1" })
             putExtra(DInputVisibility.EXTRA_INPUT_TYPE, ownDInput?.let { DInputVisibility.inputTypeFor(it).toString() })
             putExtra(DInputVibration.EXTRA, dinputVibrationOwn.ifEmpty { null })
-            putExtra(BannerinXInput.EXTRA_KEY, bannerinXInputOwn.ifEmpty { null })
-            putExtra(BannerinXInput.EXTRA_SWITCHING, xinputSwitchingOwn.ifEmpty { null })
-            putExtra(BannerinDInput.EXTRA_KEY, bannerinDInputOwn.ifEmpty { null })
+            // Direct controller replaces the per-API values (which would otherwise still decide).
+            putExtra(com.winlator.star.core.DirectController.EXTRA, directControllerOwn.ifEmpty { null })
+            putExtra(BannerinXInput.EXTRA_KEY, null)
+            putExtra(BannerinXInput.EXTRA_SWITCHING, null)
+            putExtra(BannerinDInput.EXTRA_KEY, null)
             putExtra(GameXInputDlls.EXTRA_OVER_GAME, if (xinputOverGameDll) "1" else null)
             putExtra(StickPacing.EXTRA, stickPacingOwn.ifEmpty { null })
             putExtra(ControllerIdentity.EXTRA, identityOwn.ifEmpty { null })
@@ -6702,7 +6703,7 @@ internal fun ShortcutSettingsDialogScreen(
             }
             4 -> { // Controller
                 if (!isLinuxEntry) {
-                    add("dinputVisible"); add("dinputVibration"); add("bannerinXInput"); add("bannerinXInputSwitching"); add("xinputOverGameDll"); add("bannerinDInput"); add("stickPacing")
+                    add("directController"); add("xinputOverGameDll"); add("stickPacing")
                     if (StickPacing.parse(stickPacingOwn)?.let { it.mode != StickPacing.MODE_OFF } == true) add("stickPacingHz")
                     add("controllerIdentity"); add("disableXInput")
                 }
@@ -8253,35 +8254,13 @@ internal fun ShortcutSettingsDialogScreen(
                             val onOffValues = listOf("1", "0")
                             val onOffLabels = listOf("On", "Off")
                             fun onOff(on: Boolean) = if (on) "On" else "Off"
+                            // Direct controller (core.DirectController): Direct XInput + Direct DInput as one
+                            // switch; DirectInput visibility is automatic and DirectInput vibration always on.
                             OverrideDrop(
-                                dp, "dinputVisible", stringResource(R.string.dinput_visible), onOff(containerDInputVisible),
-                                onOffValues, onOffLabels, dinputOwn, { dinputOwn = it },
-                                R.string.help_dinput_visible_game
-                            ) { helpRes = it }
-                            // DirectInput vibration (core.DInputVibration). BANNERIN_DINPUT_FF in this game's
-                            // (or the container's) env vars decides instead: the row shows it, greyed.
-                            val ffEnv = DInputVibration.envValue(envVarsStr, shortcut.container.envVars)
-                            OverrideDrop(
-                                dp, "dinputVibration", stringResource(R.string.dinput_vibration),
-                                onOff(DInputVibration.forContainer(shortcut.container)),
-                                onOffValues, onOffLabels, ffEnv?.let { if (it) "1" else "0" } ?: dinputVibrationOwn,
-                                { dinputVibrationOwn = it },
-                                R.string.help_dinput_vibration_game, enabled = ffEnv == null
-                            ) { helpRes = it }
-                            if (ffEnv != null) {
-                                Text(DInputVibration.ENV_LOCKED, style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            OverrideDrop(
-                                dp, "bannerinXInput", stringResource(R.string.bannerin_xinput), onOff(shortcut.container.isBannerinXInput()),
-                                onOffValues, onOffLabels, bannerinXInputOwn, { bannerinXInputOwn = it },
-                                R.string.help_bannerin_xinput_game
-                            ) { helpRes = it }
-                            OverrideDrop(
-                                dp, "bannerinXInputSwitching", stringResource(R.string.bannerin_xinput_switching),
-                                onOff(shortcut.container.isBannerinXInputSwitching()),
-                                onOffValues, onOffLabels, xinputSwitchingOwn, { xinputSwitchingOwn = it },
-                                R.string.help_bannerin_xinput_switching_game
+                                dp, "directController", stringResource(R.string.direct_controller),
+                                onOff(com.winlator.star.core.DirectController.forContainer(shortcut.container)),
+                                onOffValues, onOffLabels, directControllerOwn, { directControllerOwn = it },
+                                R.string.help_direct_controller_game
                             ) { helpRes = it }
                             // A game that ships its own xinput DLL gets Wine's for that name unless this is on
                             // (core.GameXInputDlls): its copy is then moved aside while the game runs.
@@ -8293,11 +8272,6 @@ internal fun ShortcutSettingsDialogScreen(
                                     Icon(Icons.Default.Help, contentDescription = "What is this?", modifier = Modifier.size(18.dp))
                                 }
                             }
-                            OverrideDrop(
-                                dp, "bannerinDInput", stringResource(R.string.bannerin_dinput), onOff(shortcut.container.isBannerinDInput()),
-                                onOffValues, onOffLabels, bannerinDInputOwn, { bannerinDInputOwn = it },
-                                R.string.help_bannerin_dinput_game
-                            ) { helpRes = it }
                             // Stick updates (core.StickPacing): the mode here, this game's rate on the slider.
                             val ownPacing = StickPacing.parse(stickPacingOwn)
                             OverrideDrop(

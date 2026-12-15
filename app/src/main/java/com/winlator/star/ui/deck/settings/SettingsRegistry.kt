@@ -23,8 +23,6 @@ import com.winlator.star.container.Container
 import com.winlator.star.contentdialog.GraphicsDriverConfigDialog
 import com.winlator.star.core.BannerinXInput
 import com.winlator.star.core.ControllerIdentity
-import com.winlator.star.core.DInputVibration
-import com.winlator.star.core.DInputVisibility
 import com.winlator.star.core.DirectAudioSupport
 import com.winlator.star.core.FastOpenGL
 import com.winlator.star.core.IdleThrottle
@@ -1263,55 +1261,33 @@ internal object SettingsRegistry {
             visible = { env, _ -> gameScope(env) },
             worlds = WINE_LINUX,
         ),
+        // "Direct controller" (core.DirectController): Direct XInput and Direct DInput as one switch, which
+        // replaced their rows, "Allow in-game switching" (always on now), "DirectInput games can see the
+        // controller" (automatic) and "DirectInput vibration" (always on).
         SettingDef(
-            id = "input.dinputVisible", category = "input", group = T("Controllers"), level = ADVANCED,
-            label = T("DirectInput games can see the controller"), hint = T("Off by default, so games that read both XInput and DirectInput see one pad."),
-            help = T("Lets DirectInput games (many older titles, racing games, wheels) see the controller. Off hides it from DirectInput so games that support both XInput and DirectInput don't see it twice. The Classic DirectInput pad identity always turns this on."),
-            tech = T("Exclusive Input / Enable DInput"),
+            id = "input.directController", category = "input", group = T("Controllers"), level = ADVANCED,
+            label = T("Direct controller"), hint = T("Games read the controller straight from Bannerlator, XInput and DirectInput alike. On by default."),
+            help = T("Games read the controller straight from Bannerlator instead of through Wine's controller queue, whether they use XInput or DirectInput: always the live stick position, no added delay, rumble included. DirectInput games see the controller by themselves: a game that uses XInput doesn't also see it through DirectInput, so it never shows up twice. Off: both go through Wine. The in-game menu (Controls › Pad) switches it while the game runs. If a game misbehaves, turn it off for that game."),
+            tech = com.winlator.star.core.DirectController.EXTRA,
             control = { _, _ -> Control.Toggle },
-            vm = vmBool({ it.dinputVisible }, { vm, v -> vm.dinputVisible = v }),
-            // Stored in the game's inputType / exclusiveXInput extras, which older builds read too
-            // (DInputVisibility maps their old combinations); Reset removes both.
+            vm = vmBool({ it.directController }, { vm, v -> vm.directController = v }),
+            // The game's own value; a game from before keeps an explicit Direct XInput / Direct DInput
+            // choice (DirectController.gameChoice). Writing or Reset drops the old per-API values.
             game = GameBinding(
-                listOf(DInputVisibility.EXTRA_EXCLUSIVE, DInputVisibility.EXTRA_INPUT_TYPE),
+                listOf(com.winlator.star.core.DirectController.EXTRA, BannerinXInput.EXTRA_KEY,
+                    com.winlator.star.core.BannerinDInput.EXTRA_KEY, BannerinXInput.EXTRA_SWITCHING),
                 read = { e ->
-                    val exclusive = e.get(DInputVisibility.EXTRA_EXCLUSIVE)
-                    val inputType = e.get(DInputVisibility.EXTRA_INPUT_TYPE)
-                    if (exclusive.isNullOrEmpty() && inputType.isNullOrBlank()) null
-                    else onOff(DInputVisibility.fromExtras(exclusive, inputType, e.container))
+                    com.winlator.star.core.DirectController.gameChoice(
+                        e.get(com.winlator.star.core.DirectController.EXTRA), e.get(BannerinXInput.EXTRA_KEY),
+                        e.get(com.winlator.star.core.BannerinDInput.EXTRA_KEY))
                 },
                 write = { e, v ->
-                    e.put(DInputVisibility.EXTRA_EXCLUSIVE, "1")
-                    e.put(DInputVisibility.EXTRA_INPUT_TYPE, "${DInputVisibility.inputTypeFor(v == "1")}")
+                    e.put(com.winlator.star.core.DirectController.EXTRA, if (v == "1") "1" else "0")
+                    e.put(BannerinXInput.EXTRA_KEY, null)
+                    e.put(com.winlator.star.core.BannerinDInput.EXTRA_KEY, null)
+                    e.put(BannerinXInput.EXTRA_SWITCHING, null)
                 },
             ),
-        ),
-        SettingDef(
-            id = "input.dinputVibration", category = "input", group = T("Controllers"), level = ADVANCED,
-            label = T("DirectInput vibration"), hint = T("DirectInput games (racing, flight, many older titles) can make the controller vibrate. On by default."),
-            help = T("Lets DirectInput games make the controller vibrate: plain rumble, and the force effects racing and flight games send to a wheel or a joystick, felt through the controller's two motors. It follows the Vibration settings (rumble target and intensity). A steady force (a racing game holding the wheel straight, for example) fades after a couple of seconds, so the controller doesn't keep buzzing. DirectInput games only feel it while they can see the controller. A change applies when the controller reconnects (in-game, Controls › Pad does that) or on the next launch. BANNERIN_DINPUT_FF in the env vars wins over this setting."),
-            tech = DInputVibration.EXTRA,
-            control = { _, _ -> Control.Toggle },
-            vm = vmBool({ it.dinputVibration }, { vm, v -> vm.dinputVibration = v }),
-            game = key10(DInputVibration.EXTRA),
-            disabled = { env, _ -> DInputVibration.lockedReason(env.vm?.container, env.shortcut) },
-        ),
-        SettingDef(
-            id = "input.bannerinXInput", category = "input", group = T("Controllers"), level = ADVANCED,
-            label = T("Direct XInput (BANNERIN)"), hint = T("XInput games read the controller directly, with no input queue (no stale stick after release). On for new containers."), tech = "bannerinXInput",
-            help = T("XInput games read the controller straight from Bannerlator instead of through Wine's controller queue: always the live stick position, no added delay, rumble included. Off: XInput goes through Wine as before. If a game misbehaves, turn it off for that game."),
-            control = { _, _ -> Control.Toggle },
-            vm = vmBool({ it.bannerinXInput }, { vm, v -> vm.bannerinXInput = v }),
-            game = key10("bannerinXInput"),
-        ),
-        SettingDef(
-            id = "input.bannerinXInputSwitching", category = "input", group = T("Controllers"), level = ADVANCED,
-            label = T("Allow in-game switching"), hint = T("Switch Direct XInput and Direct DInput from the in-game menu without restarting."),
-            help = T("Installs Bannerlator's XInput and DirectInput DLLs whether Direct XInput and Direct DInput are on or off, with Wine's own beside them, so Controls › Pad in the in-game menu can switch between them while the game runs (XInput: the controller reconnects; DirectInput: at once). On by default. Off: Bannerlator's DLLs go in only when Direct XInput or Direct DInput is on at launch, and turning either on needs a restart."),
-            tech = BannerinXInput.EXTRA_SWITCHING,
-            control = { _, _ -> Control.Toggle },
-            vm = vmBool({ it.bannerinXInputSwitching }, { vm, v -> vm.bannerinXInputSwitching = v }),
-            game = key10(BannerinXInput.EXTRA_SWITCHING),
         ),
         // Lab only (Classic's game editor has it; the Deck and XMB editors are left as they are).
         SettingDef(
@@ -1329,14 +1305,6 @@ internal object SettingsRegistry {
                 inherit = Inherit.BUILT_IN, inherited = { "0" },
             ),
             visible = { env, _ -> gameScope(env) && com.winlator.star.ui.theme.AppThemeState.simpleLook },
-        ),
-        SettingDef(
-            id = "input.bannerinDInput", category = "input", group = T("Controllers"), level = ADVANCED,
-            label = T("Direct DInput (BANNERIN)"), hint = T("DirectInput games read the controller directly, with no input queue. Off by default."), tech = com.winlator.star.core.BannerinDInput.EXTRA_KEY,
-            help = T("DirectInput games (many older titles, racing and flight games) read the controller straight from Bannerlator instead of through Wine's controller queue: always the live stick position, no added delay. Everything else stays Wine's own DirectInput: the controller's buttons and axes, force feedback, keyboard and mouse. Controls › Pad in the in-game menu switches between Direct and Wine while the game runs. Off by default. If a game misbehaves, turn it off for that game."),
-            control = { _, _ -> Control.Toggle },
-            vm = vmBool({ it.bannerinDInput }, { vm, v -> vm.bannerinDInput = v }),
-            game = key10(com.winlator.star.core.BannerinDInput.EXTRA_KEY),
         ),
         SettingDef(
             id = "input.stickPacing", category = "input", group = T("Controllers"), level = ADVANCED,

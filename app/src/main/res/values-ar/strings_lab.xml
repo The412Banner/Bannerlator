@@ -106,6 +106,7 @@
     <string name="lab_070cecae">اختر ما يُسجَّل (Wine وBox64/FEX وDXVK وSteamLite وSteam بدون واجهة وlogcat)، ومكان حفظ السجلات وعدد ما يُحتفظ به منها؛ واستعرضها وشاركها.</string>
     <string name="lab_0716ccc6">المجلدات: %1$s</string>
     <string name="lab_0721ad7c">هذه الحاوية</string>
+    <string name="lab_072f7cfa">تقرأ الألعاب وحدة التحكم مباشرة من Bannerlator، سواء عبر XInput أو DirectInput. مفعّل افتراضيًا.</string>
     <string name="lab_074195f3">إرسال</string>
     <string name="lab_075ffd70">الفيديو الخاص بك</string>
     <string name="lab_076e01bd">استعادة ملف حفظ…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">إصلاح OneUI / HyperOS</string>
     <string name="lab_10697414">حذف السجلات: %1$s؟</string>
     <string name="lab_1079be1d">لم يُعثر على شيء في Steam لـ %1$s</string>
-    <string name="lab_10a08356">السماح بالتبديل أثناء اللعب</string>
     <string name="lab_10b7b953">نسخ ملفات الحفظ احتياطيًا…</string>
     <string name="lab_10bda52e">هل تريد إنشاء نسخة احتياطية من مجلد بيانات التطبيق؟</string>
     <string name="lab_10cb69ae">اختر صورة الرمز</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">وضع Deck مفعّل: لا تتلقى الألعاب وحدة التحكم. إذا ظهر تحت «النظام» تحديث لعميل Steam لا يُثبَّت، فلا تضغط «تطبيق» عليه.</string>
     <string name="lab_189ddac0">يُزال ملف الحزمة الخاص به من التطبيق. يمكنك تنزيله مجددًا في أي وقت.</string>
+    <string name="lab_18ae3786">وحدة تحكم مباشرة</string>
     <string name="lab_18c07921">زر القائمة والأزرار الإضافية ومعايرة الجيروسكوب</string>
     <string name="lab_18c6ab5a">إيقاف المراقب</string>
     <string name="lab_18c7fc4a">آخر حفظ في</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">اللغة</string>
     <string name="lab_2dc2e901">أحادي اللون</string>
     <string name="lab_2dd6c369">فشل التثبيت — حزمة برنامج تشغيل غير صالحة</string>
-    <string name="lab_2df27e10">أعد التشغيل للتطبيق. فعّل \"السماح بالتبديل داخل اللعبة\" للتبديل دون إعادة تشغيل.</string>
     <string name="lab_2df460f1">جارٍ فحص التخزين…</string>
     <string name="lab_2e1b1382">أي (بلا حد)</string>
     <string name="lab_2e1ff85b">توليد الإطارات</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">الإصدارات الأقدم</string>
     <string name="lab_37ad98ec">تبقى اختيارات أنوية CPU حتى إعادة تشغيل البرنامج.</string>
     <string name="lab_37b5c1ee">ما يشغّل به عميل Steam لعبة Windows</string>
-    <string name="lab_37b97721">لا يستطيع برنامج تشغيل Qualcomm نفسه وضع إطارات Wayland على الشاشة، لذا تستخدم الشاشة Turnip مضمّنًا</string>
     <string name="lab_37c20610">جارٍ قراءة التطبيقات المثبّتة…</string>
     <string name="lab_37f04b51">NAS الخاص بي</string>
     <string name="lab_37f22874">يحتاج كل محرك أقراص إلى حرف خاص به</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">يغيّر حجم نصوص التطبيق نفسه.</string>
     <string name="lab_39d0c0e0">تشغيل</string>
     <string name="lab_39d8ea3e">تقارير الأعطال</string>
-    <string name="lab_39da5009">تقرأ ألعاب XInput وحدة التحكم مباشرةً من Bannerlator بدلًا من طابور وحدة التحكم في Wine: موضع العصا الحي دائمًا، دون تأخير إضافي، والاهتزاز مشمول. عند الإيقاف: يمر XInput عبر Wine كما في السابق. إذا أساءت لعبة التصرف، فأوقفه لتلك اللعبة.</string>
     <string name="lab_39e9425b">لا توجد مستودعات.</string>
     <string name="lab_39f4b1b2">جارٍ استعادة ملفات الحفظ إلى \"%1$s\"…</string>
     <string name="lab_39ffa0a5">اختيار</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">تُطبَّق التغييرات فورًا؛ وتستمر اللعبة في العمل.</string>
     <string name="lab_3bb97dba">يفرض منظّم الأداء على كل مجموعات CPU طوال الجلسة.</string>
     <string name="lab_3bcb4303">اختر ملف Lossless.dll بنفسك (منتقي ملفات داخل التطبيق).</string>
-    <string name="lab_3bd060de"> وتُعرض اللعبة على Turnip المضمّن لـ Wayland (يحتاج المحوّل إلى برنامج تشغيل Turnip).</string>
     <string name="lab_3be867be">التقاط logcat الآن</string>
     <string name="lab_3bf05e53">يظهر فوق الصور في المربع الكبير في Home عند تشغيل المعاينات. وفي صفحة اللعبة يحل الشعار محل الاسم.</string>
     <string name="lab_3c0764a4">«إظهار عناصر التحكم على الشاشة» والتخطيط الذي تختاره</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">تم تفعيل التقاط تدريب توليد الإطارات</string>
     <string name="lab_42bbc821">تجريبي: تراكب Epic أثناء اللعب عبر Shift+F3. يتطلب أن تسمح الحاوية بالخدمات الكاملة.</string>
     <string name="lab_42ca94f9">وحدة التحكم الأساسية</string>
-    <string name="lab_43065b3b">DInput مباشر (BANNERIN)</string>
     <string name="lab_4323185a">تم ضبط Lossless.dll من تثبيت متجر Steam.</string>
     <string name="lab_43316731">لا يوجد سوى C: (بادئة Windows) وZ:. أضف محرك أقراص لمجلد ألعاب.</string>
     <string name="lab_434214cc">تراجع</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">يتغير %3$s في %1$s من حاويات %2$s</string>
     <string name="lab_4d04f825">إظهار / إخفاء القائمة</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">يثبّت ملفات XInput وDirectInput DLL الخاصة بـ Bannerlator سواء كان XInput مباشر وDInput مباشر مفعّلين أو متوقفين، مع ملفات Wine الخاصة بجانبها، كي يتمكن «عناصر التحكم › يد التحكم» في قائمة اللعب من التبديل بينها أثناء تشغيل اللعبة (XInput: يُعاد توصيل وحدة التحكم؛ DirectInput: فورًا). مفعّل افتراضيًا. عند الإيقاف: لا تُثبَّت ملفات Bannerlator إلا إذا كان XInput مباشر أو DInput مباشر مفعّلًا عند بدء اللعبة، ويتطلب تفعيل أيٍّ منهما إعادة التشغيل.</string>
     <string name="lab_4d67c83d">شرح مفاتيح التبديل</string>
     <string name="lab_4d681963">عكس الأعلى/الأسفل</string>
     <string name="lab_4d8c7321">المحتوى</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">وحدة التحكم → لوحة المفاتيح/الفأرة</string>
     <string name="lab_544257bc">المصدر: %1$s</string>
     <string name="lab_5444f59e">اللعبة المطابقة</string>
-    <string name="lab_544cec6d">بدّل XInput مباشر وDInput مباشر من قائمة اللعب دون إعادة التشغيل.</string>
     <string name="lab_5456fafa">تم نسخ الأسطر: %1$s</string>
     <string name="lab_545e8271">لا يهم إلا عندما تُعرض لعبة بدقة أقل من دقة الجلسة.</string>
     <string name="lab_5482057e">خانات اللاعبين</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">متابعة</string>
     <string name="lab_6fa5ef12">التشغيل في أي حاوية؟</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (الافتراضي)</string>
-    <string name="lab_6fb5700f">يتيح لألعاب DirectInput (كثير من الألعاب القديمة وألعاب السباق والمقود) رؤية وحدة التحكم. عند الإيقاف تُخفى عن DirectInput كي لا تراها مرتين الألعاب التي تدعم XInput وDirectInput معًا. هوية «يد DirectInput كلاسيكية» تفعّل هذا دائمًا.</string>
     <string name="lab_6fce3567">يتجنب طلبات الأذونات داخل Windows (يوقف UAC).</string>
     <string name="lab_6fd5eace">زيادة الحدة ومؤثرات لاحقة أخرى.</string>
     <string name="lab_700e81a8">استيراد ملف zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">سرعة تنزيل المتجر</string>
     <string name="lab_859e6ce5">الإصدار %1$s • البناء %2$s</string>
     <string name="lab_85a12a5f">تبديل</string>
-    <string name="lab_85ab5712">تقرأ ألعاب XInput وحدة التحكم مباشرةً، دون طابور إدخال (لا قيمة عالقة للعصا بعد تحريرها). مفعّل للحاويات الجديدة.</string>
     <string name="lab_85c8bf72">يستخدم شاشة نظام Android، لا هذه القائمة داخل التطبيق</string>
     <string name="lab_85d1e931">جارٍ البحث عن إصدارات…</string>
     <string name="lab_85e5a021">نسخ احتياطي</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot دون seccomp</string>
     <string name="lab_8840ece0">عناصر تحكم سريعة · دون الجذر</string>
     <string name="lab_8844e521">قيم الإعداد المسبق</string>
-    <string name="lab_8850c516">يتيح لألعاب DirectInput جعل وحدة التحكم تهتز: اهتزاز عادي، ومؤثرات القوة التي ترسلها ألعاب السباق والطيران إلى مقود أو عصا تحكم، وتُحَس عبر محركَي وحدة التحكم. يتبع إعدادات الاهتزاز (هدف الاهتزاز وشدته). القوة الثابتة (مثل لعبة سباق تُبقي المقود مستقيمًا) تتلاشى بعد ثانيتين تقريبًا، كي لا تظل وحدة التحكم تطنّ. لا يصل ذلك إلى ألعاب DirectInput إلا عندما ترى وحدة التحكم. يُطبَّق التغيير عند إعادة توصيل وحدة التحكم (أثناء اللعب، يفعل ذلك «عناصر التحكم › يد التحكم») أو عند التشغيل التالي. تتغلب BANNERIN_DINPUT_FF في متغيرات البيئة على هذا الإعداد.</string>
     <string name="lab_8855c603">إزالة الألعاب (%1$s)؟</string>
     <string name="lab_8861fdef">إعدادات الصوت</string>
     <string name="lab_887ae5cd">إنشاء</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">جارٍ تحميل فهرس المجتمع…</string>
     <string name="lab_8ce1bc2a">الأزرار</string>
     <string name="lab_8d04c8e0">وحدات التحكم</string>
-    <string name="lab_8d192171">مصدر DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ تجريبي · فيديو فقط — البث اللاسلكي جديد: تتأخر الصورة بضع ثوانٍ، ولا يوجد صوت على التلفاز بعد (يبقى صوت اللعبة على هذا الجهاز)، وقد يستغرق بعض الوقت للبدء أو يحتاج إلى محاولة ثانية.</string>
     <string name="lab_8d1d5e12">هذا المجلد لا يحتوي على ملف .exe لهذه اللعبة. اختر المجلد الذي تعمل منه اللعبة.</string>
     <string name="lab_8d1fbfca">إعدادات ملف التعريف…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">لا شيء لتنزيله هنا.</string>
     <string name="lab_9c6fdcac">طبقة التوافق</string>
     <string name="lab_9c888089">سجل Android (logcat)</string>
+    <string name="lab_9ca2dc8c">تقرأ الألعاب وحدة التحكم مباشرة من Bannerlator بدلًا من المرور عبر طابور وحدات التحكم في Wine، سواء استخدمت XInput أو DirectInput: دائمًا الموضع الفعلي لعصا التحكم، دون تأخير إضافي، مع الاهتزاز. ترى ألعاب DirectInput وحدة التحكم من تلقاء نفسها: اللعبة التي تستخدم XInput لا تراها أيضًا عبر DirectInput، لذلك لا تظهر مرتين أبدًا. عند الإيقاف: يمر كلاهما عبر Wine. قائمة اللعبة (عناصر التحكم › يد التحكم) تبدّله أثناء تشغيل اللعبة. إذا أساءت لعبة التصرف، أوقفه لتلك اللعبة.</string>
     <string name="lab_9cb72caa">لقد شاركت إعدادات لـ \"%1$s\" بالفعل. هل تريد استبدالها؟</string>
     <string name="lab_9cca0408">حسابات مظلّلات صارمة</string>
     <string name="lab_9cd41ca1">تنزيل المكوّنات</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">تعمل عليه لعبة</string>
     <string name="lab_a5d5cd50">غيّرت إعدادات لم تُحفظ بعد.</string>
     <string name="lab_a6040863">هل أنت متأكد من إزالة \'%1$s\'؟ يمكنك استعادته عبر النسخ الاحتياطي → الاستعادة أو إضافة مفتاح.</string>
-    <string name="lab_a6042a6e">تقرأ ألعاب DirectInput (كثير من الألعاب القديمة وألعاب السباق والطيران) وحدة التحكم مباشرةً من Bannerlator بدلًا من طابور وحدة التحكم في Wine: موضع العصا الحالي دائمًا، بلا تأخير إضافي. يبقى كل ما عدا ذلك DirectInput الخاص بـ Wine: أزرار وحدة التحكم ومحاورها، والاهتزاز التفاعلي، ولوحة المفاتيح والفأرة. يبدّل «عناصر التحكم › يد التحكم» في قائمة اللعبة بين المباشر وWine أثناء تشغيل اللعبة. متوقف افتراضيًا. إذا تصرفت لعبة بشكل غير صحيح، فأوقفه لتلك اللعبة.</string>
     <string name="lab_a6044d6e">جارٍ تثبيت %1$s</string>
     <string name="lab_a606d801">يتجاوزه خيار فرض تشغيل GMEM.</string>
     <string name="lab_a619465c">ملفاته</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">انقر على إصدار لجلب إعداداته. الإصدارات التي لا تأتي بإعدادات لا تعرض شيئًا.</string>
     <string name="lab_b4d9a7cb">تم تسجيل الدخول.</string>
     <string name="lab_b4fcd504">\"%1$s\" موجود بالفعل</string>
-    <string name="lab_b50dd1c5">مرئي</string>
     <string name="lab_b51d04ec">هدف الحركة</string>
     <string name="lab_b5352cc9">تُحفظ مفاتيح root لهذه اللعبة وتُطبَّق عند التشغيل بعد منح root.</string>
     <string name="lab_b543f270">تعيينات وحدة التحكم</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">إعادة الضبط إلى التلقائي</string>
     <string name="lab_b5fe1015">كيفية تسجيل بيانات تدريب جيدة</string>
     <string name="lab_b6024573">إزالة %1$s؟ ستعود الألعاب المضبوطة عليه إلى برنامج تشغيل حاويتها.</string>
-    <string name="lab_b607e9e5">مصدر XInput</string>
     <string name="lab_b641b159">تثبيت سريع لـ %1$s؟</string>
     <string name="lab_b6557f23">جارٍ التنزيل</string>
     <string name="lab_b662c990">أخفِ الامتدادات التي تتعثر بها لعبة. تغيير إصدار برنامج التشغيل يُظهرها كلها مجددًا.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">تراكب Fusion: مظهر واحد مرمّز بالألوان في 5 أحجام مع أدنى القيم المئوية وVRAM وعرض ضخم يُظهر كل شيء. انقر على HUD لتبديل الحجم.</string>
     <string name="lab_c0b26391">التوافق</string>
     <string name="lab_c0ba51f5">البيئة</string>
-    <string name="lab_c0cb7e61">متوقف افتراضيًا، كي ترى الألعاب التي تقرأ XInput وDirectInput معًا يد تحكم واحدة.</string>
     <string name="lab_c0cde500">التشغيل باستخدام: SteamLite / Steam بدون واجهة / Goldberg / .exe مباشر</string>
     <string name="lab_c0d506d8">فشلت استعادة النسخة الاحتياطية</string>
     <string name="lab_c0da8988">الملاحظات</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">تنسيق المصدر</string>
     <string name="lab_c120c6bb">تم فتح التحكم الكامل في CPU وGPU.</string>
     <string name="lab_c1255c94">جارٍ النسخ…</string>
-    <string name="lab_c14faa17">XInput مباشر (BANNERIN)</string>
     <string name="lab_c15bb42a">اختيار مجلد آخر…</string>
     <string name="lab_c171e496">تلقائي (بيتا عامة)</string>
     <string name="lab_c172ec97">تُحفظ التغييرات لهذه اللعبة فقط حيث تختلف عن الإعداد الافتراضي العام.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">هذا الجهاز</string>
     <string name="lab_c4a8001f">كل بيانات التطبيق وملفات حفظ الألعاب والحاويات.</string>
     <string name="lab_c4cd444a">إعلامي بالتحديثات</string>
-    <string name="lab_c4e8a148">يمكن لألعاب DirectInput رؤية وحدة التحكم</string>
     <string name="lab_c506a6c8">حالة الجذر</string>
     <string name="lab_c50cc4b0">BGRA (عادي)</string>
     <string name="lab_c512c6a9">الألوان</string>
-    <string name="lab_c52d1d16">تقرأ ألعاب DirectInput وحدة التحكم مباشرةً، دون طابور إدخال. متوقف افتراضيًا.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d من %2$d</string>
     <string name="lab_c5573507">إضافة</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">ليس برنامج تشغيل اللعبة، بل فقط الذي يرسم سطح المكتب.</string>
     <string name="lab_d3752798">يرسل صوت اللعبة مباشرةً إلى نظام الصوت في Android دون خادم PulseAudio أو ALSA بينهما: المسار الأقل تأخيرًا. ولأنه جديد، قد يتقطع الصوت في بعض الألعاب أحيانًا، أو قد لا يثبت إعداد مسبق؛ والإعداد المسبق «تلقائي» هو الأكثر سلاسة. إذا واجهت مشكلات في الصوت، فعُد إلى PulseAudio أو ALSA.</string>
     <string name="lab_d37c1121">تنزيل وتثبيت V %1$s</string>
-    <string name="lab_d384850d">يمكن لألعاب DirectInput (السباق والطيران وكثير من الألعاب القديمة) أن تجعل وحدة التحكم تهتز. مفعّل افتراضيًا.</string>
     <string name="lab_d38dbf84">يُبقي اللعبة التي تصغّر نافذتها مالئةً للشاشة.</string>
     <string name="lab_d3946c08">اختيار ملف المحتوى</string>
     <string name="lab_d3a1d35a">الاختبارات</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">استخراج إلى</string>
     <string name="lab_d50d28b0">يثبّت ترددًا مستقرًا لتجنّب الاختناق الحراري.</string>
     <string name="lab_d51bc9cd">محاكاة ملامس BCn</string>
-    <string name="lab_d51bce77">إدخال حصري / تفعيل DInput</string>
     <string name="lab_d52954aa">تجريبي — قد لا يتبع مسار صوت الضيف دائمًا.</string>
     <string name="lab_d5382b6b">إظهار تراكب الأداء</string>
     <string name="lab_d542c63c">خاصة بهذه الحاوية</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">حذف إصدار VEGAS هذا</string>
     <string name="lab_f0f4e7e9">يمنع النواة من فصل أنوية CPU عن العمل أثناء التشغيل.</string>
     <string name="lab_f100ea14">· أدنى 1%% %1$s</string>
-    <string name="lab_f10b2051">اهتزاز DirectInput</string>
     <string name="lab_f10b2876">تخصيص المعالج</string>
     <string name="lab_f11353e9">مخزن مؤقت تكيّفي</string>
     <string name="lab_f115c775">تشغيل آمن لمكافحة الغش (VAC)</string>

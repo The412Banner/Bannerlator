@@ -87,19 +87,15 @@ public final class BannerinDInput {
 
     // ── Which way this launch goes ───────────────────────────────────────────────────────────────
 
-    /** On or off for this launch: env var (game's, then container's) > game extra > container. */
+    /** On or off for this launch: env var (game's, then container's) > Direct controller (game, then container). */
     public static boolean effective(Container container, Shortcut shortcut) {
         String env = null;
         if (shortcut != null) env = envValue(shortcut.getExtra("envVars"));
         if (env == null && container != null) env = envValue(container.getEnvVars());
         if ("1".equals(env)) return true;
         if ("0".equals(env)) return false;
-        if (shortcut != null) {
-            String extra = shortcut.getExtra(EXTRA_KEY);
-            if ("1".equals(extra)) return true;
-            if ("0".equals(extra)) return false;
-        }
-        return container != null && container.isBannerinDInput();
+        // "Direct controller" (core.DirectController) decides both APIs; it reads the old per-API extras too.
+        return DirectController.forGame(container, shortcut);
     }
 
     /** True if {@value #ENV_SWITCH} in the game's or the container's env vars decides. */

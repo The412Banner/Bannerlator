@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Válaszd ki, mi kerüljön a naplóba (Wine, Box64/FEX, DXVK, SteamLite, Felület nélküli Steam, logcat), hová kerüljenek a naplók és hányat őrizzen meg; böngészd és oszd meg őket.</string>
     <string name="lab_0716ccc6">%1$s mappa</string>
     <string name="lab_0721ad7c">Ez a konténer</string>
+    <string name="lab_072f7cfa">A játékok közvetlenül a Bannerlatorból olvassák a kontrollert, akár XInputot, akár DirectInputot használnak. Alapból be.</string>
     <string name="lab_074195f3">Küldés</string>
     <string name="lab_075ffd70">Saját videó</string>
     <string name="lab_076e01bd">Mentés visszaállítása…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS javítás</string>
     <string name="lab_10697414">Törölsz %1$s naplót?</string>
     <string name="lab_1079be1d">Nincs találat a Steamen erre: %1$s</string>
-    <string name="lab_10a08356">Váltás engedélyezése játék közben</string>
     <string name="lab_10b7b953">Mentések biztonsági mentése…</string>
     <string name="lab_10bda52e">Szeretnél biztonsági mentést készíteni az alkalmazás adatkönyvtáráról?</string>
     <string name="lab_10cb69ae">Ikonkép kiválasztása</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">A Deck mód be van kapcsolva: a játékok nem kapják meg a kontrollert. Ha a Rendszer alatt olyan Steam-kliensfrissítés jelenik meg, amely nem települ, ne nyomd meg rajta az Alkalmaz gombot.</string>
     <string name="lab_189ddac0">A csomagfájlja törlődik az alkalmazásból. Bármikor újra letöltheted.</string>
+    <string name="lab_18ae3786">Közvetlen kontroller</string>
     <string name="lab_18c07921">Menu gomb, extra gombok és giroszkóp-kalibrálás</string>
     <string name="lab_18c6ab5a">Felügyelet KIKAPCSOLÁSA</string>
     <string name="lab_18c7fc4a">Utoljára ide mentve</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Nyelv</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">A telepítés sikertelen — érvénytelen illesztőprogram-csomag</string>
-    <string name="lab_2df27e10">Az alkalmazáshoz indítsd újra. Kapcsold be a „Váltás engedélyezése játék közben” opciót, ha újraindítás nélkül szeretnél váltani.</string>
     <string name="lab_2df460f1">Tárhely ellenőrzése…</string>
     <string name="lab_2e1b1382">Bármennyi (korlátlan)</string>
     <string name="lab_2e1ff85b">Képkocka-generálás</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Régebbi buildek</string>
     <string name="lab_37ad98ec">A CPU-magok kiválasztása a program újraindításáig marad érvényben.</string>
     <string name="lab_37b5c1ee">Amivel a Steam-kliens egy Windowsos játékot futtat</string>
-    <string name="lab_37b97721">A Qualcomm saját illesztőprogramja nem tudja a Wayland-képkockákat a képernyőre juttatni, ezért a képernyő egy beépített Turnipot használ</string>
     <string name="lab_37c20610">Telepített alkalmazások beolvasása…</string>
     <string name="lab_37f04b51">Saját NAS</string>
     <string name="lab_37f22874">Minden meghajtónak saját betűjel kell</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Az alkalmazás saját szövegét méretezi.</string>
     <string name="lab_39d0c0e0">Bekapcsolás</string>
     <string name="lab_39d8ea3e">Hibajelentések</string>
-    <string name="lab_39da5009">Az XInput játékok közvetlenül a Bannerlatorból olvassák a kontrollert a Wine kontrollersora helyett: mindig az élő karpozíció, extra késleltetés nélkül, rezgéssel együtt. Ki: az XInput a korábbiak szerint a Wine-on megy át. Ha egy játék hibásan működik, kapcsold ki annál a játéknál.</string>
     <string name="lab_39e9425b">Nincsenek tárolók.</string>
     <string name="lab_39f4b1b2">Mentések visszaállítása ide: „%1$s”…</string>
     <string name="lab_39ffa0a5">Kiválasztás</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">A módosítások élőben érvényesek; a játék tovább fut.</string>
     <string name="lab_3bb97dba">A munkamenet idejére minden CPU-fürtöt a performance szabályozóra állít.</string>
     <string name="lab_3bcb4303">Válassz ki magad egy Lossless.dll-t (alkalmazáson belüli fájlválasztó).</string>
-    <string name="lab_3bd060de"> és a játék a beépített Wayland Turnipon renderel (az adapterhez Turnip illesztőprogram kell).</string>
     <string name="lab_3be867be">Logcat rögzítése most</string>
     <string name="lab_3bf05e53">A Home képernyő nagy csempéjén a grafika felett látszik, ha az előnézetek be vannak kapcsolva. A játékoldalon a logó a név helyére kerül.</string>
     <string name="lab_3c0764a4">Képernyős vezérlők megjelenítése és a kiválasztott elrendezés</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Képkocka-gen. tanítófelvétel bekapcsolva</string>
     <string name="lab_42bbc821">Kísérleti: az Epic overlay játék közben Shift+F3-ra. A konténerben engedélyezni kell a teljes szolgáltatásokat.</string>
     <string name="lab_42ca94f9">Elsődleges kontroller</string>
-    <string name="lab_43065b3b">Közvetlen DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll beállítva a Steam áruházas telepítésből.</string>
     <string name="lab_43316731">Csak a C: (a Windows-prefix) és a Z: van meg. Adj hozzá egy meghajtót egy játékmappához.</string>
     <string name="lab_434214cc">Visszavonás</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s konténerben módosul: %3$s</string>
     <string name="lab_4d04f825">Menü megjelenítése / elrejtése</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Telepíti a Bannerlator XInput és DirectInput DLL-jeit a Wine sajátjai mellé, akár be van kapcsolva a Közvetlen XInput és a Közvetlen DInput, akár nincs, így a játékmenü Controls › Pad része futás közben válthat köztük (XInput: a kontroller újracsatlakozik; DirectInput: azonnal). Alapból bekapcsolva. Ki: a Bannerlator DLL-jei csak akkor kerülnek fel, ha induláskor be van kapcsolva a Közvetlen XInput vagy a Közvetlen DInput, és bármelyik bekapcsolásához újraindítás kell.</string>
     <string name="lab_4d67c83d">Kapcsolók magyarázata</string>
     <string name="lab_4d681963">Fel/le invertálása</string>
     <string name="lab_4d8c7321">Tartalom</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Kontroller → billentyűzet/egér</string>
     <string name="lab_544257bc">Forrás: %1$s</string>
     <string name="lab_5444f59e">Egyező játék</string>
-    <string name="lab_544cec6d">A Közvetlen XInput és a Közvetlen DInput váltása a játékmenüből, újraindítás nélkül.</string>
     <string name="lab_5456fafa">%1$s sor másolva</string>
     <string name="lab_545e8271">Csak akkor számít, ha egy játék a munkamenet felbontásánál kisebben renderel.</string>
     <string name="lab_5482057e">Játékoshelyek</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Követés</string>
     <string name="lab_6fa5ef12">Melyik konténerben fusson?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (alapértelmezett)</string>
-    <string name="lab_6fb5700f">A DirectInput játékok (sok régebbi cím, autós játékok, kormányok) látják a kontrollert. Ki: elrejti a DirectInput elől, így az XInputot és DirectInputot is támogató játékok nem látják kétszer. A Classic DirectInput pad azonosító ezt mindig bekapcsolja.</string>
     <string name="lab_6fce3567">Elkerüli az engedélykéréseket a Windowson belül (kikapcsolja az UAC-t).</string>
     <string name="lab_6fd5eace">Élesítés és egyéb utóeffektek.</string>
     <string name="lab_700e81a8">Zip importálása</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Áruházi letöltési sebesség</string>
     <string name="lab_859e6ce5">Verzió: %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Csere</string>
-    <string name="lab_85ab5712">Az XInput játékok közvetlenül, bemeneti sor nélkül olvassák a kontrollert (elengedés után nem ragad be a kar). Új konténereknél bekapcsolva.</string>
     <string name="lab_85c8bf72">Az Android rendszerképernyőjét használja, nem ezt az alkalmazáson belüli listát</string>
     <string name="lab_85d1e931">Buildek keresése…</string>
     <string name="lab_85e5a021">Biztonsági mentés</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot seccomp nélkül</string>
     <string name="lab_8840ece0">Gyorsvezérlők · root nélkül</string>
     <string name="lab_8844e521">Előbeállítás értékei</string>
-    <string name="lab_8850c516">A DirectInput játékok rezegtethetik a kontrollert: egyszerű rezgés, valamint azok az erőhatások, amelyeket az autós és repülős játékok kormánynak vagy botkormánynak küldenek, a kontroller két motorján keresztül érezhetők. A Rezgés beállításait követi (rezgés célja és erőssége). Az állandó erőhatás (például amikor egy autós játék egyenesen tartja a kormányt) néhány másodperc után elhalványul, hogy a kontroller ne zümmögjön folyamatosan. A DirectInput játékok csak akkor érzik, amikor látják a kontrollert. A módosítás a kontroller újracsatlakozásakor (játék közben ezt a Controls › Pad végzi) vagy a következő indításkor lép életbe. A környezeti változókban megadott BANNERIN_DINPUT_FF felülírja ezt a beállítást.</string>
     <string name="lab_8855c603">Eltávolítasz %1$s játékot?</string>
     <string name="lab_8861fdef">Hangbeállítások</string>
     <string name="lab_887ae5cd">Létrehozás</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">A közösségi index betöltése…</string>
     <string name="lab_8ce1bc2a">Gombok</string>
     <string name="lab_8d04c8e0">Kontrollerek</string>
-    <string name="lab_8d192171">DirectInput-forrás</string>
     <string name="lab_8d1bcb6e">⚠ KÍSÉRLETI · CSAK VIDEÓ — a vezeték nélküli streamelés új: a kép néhány másodperccel késik, a TV-n még nincs hang (a játék hangja ezen az eszközön marad), és eltarthat egy ideig az indulás, vagy második próbálkozás kellhet.</string>
     <string name="lab_8d1d5e12">Ez a mappa nem tartalmazza a játék .exe fájlját. Azt a mappát válaszd, ahonnan a játék fut.</string>
     <string name="lab_8d1fbfca">Profilbeállítások…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Itt nincs mit letölteni.</string>
     <string name="lab_9c6fdcac">kompatibilitási réteg</string>
     <string name="lab_9c888089">Android-logcat</string>
+    <string name="lab_9ca2dc8c">A játékok közvetlenül a Bannerlatorból olvassák a kontrollert a Wine kontrollersora helyett, akár XInputot, akár DirectInputot használnak: mindig a kar valós helyzete, nincs plusz késés, rezgéssel együtt. A DirectInput-játékok maguktól látják a kontrollert: az XInputot használó játék nem látja DirectInputon keresztül is, így sosem jelenik meg kétszer. Ki: mindkettő a Wine-on keresztül megy. A játékon belüli menü (Vezérlők › Kontroller) játék közben váltja. Ha egy játék rosszul működik, kapcsold ki annál a játéknál.</string>
     <string name="lab_9cb72caa">Már megosztottál egy konfigurációt ehhez: „%1$s”. Lecseréled?</string>
     <string name="lab_9cca0408">Szigorú shader-matematika</string>
     <string name="lab_9cd41ca1">Összetevők letöltése</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">egy játék fut rajta</string>
     <string name="lab_a5d5cd50">Olyan beállításokat módosítottál, amelyek még nincsenek mentve.</string>
     <string name="lab_a6040863">Biztosan eltávolítod: „%1$s”? Visszakaphatod a Biztonsági mentés → Visszaállítás vagy a Kulcs hozzáadása menüpontban.</string>
-    <string name="lab_a6042a6e">A DirectInput játékok (sok régebbi cím, autós és repülős játékok) közvetlenül a Bannerlatorból olvassák a kontrollert a Wine kontrollersora helyett: mindig a kar aktuális helyzete, további késleltetés nélkül. Minden más a Wine saját DirectInputja marad: a kontroller gombjai és tengelyei, az erő-visszacsatolás, a billentyűzet és az egér. A játékmenü Controls › Pad része futás közben vált a közvetlen mód és a Wine között. Alapértelmezésként ki van kapcsolva. Ha egy játék hibásan működik, kapcsold ki annál a játéknál.</string>
     <string name="lab_a6044d6e">%1$s telepítése folyamatban</string>
     <string name="lab_a606d801">A GMEM Kényszerített be felülírja.</string>
     <string name="lab_a619465c">A fájljai</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Koppints egy verzióra a konfigurációja lekéréséhez. A mellékelt konfiguráció nélküli buildeknél nem jelenik meg semmi.</string>
     <string name="lab_b4d9a7cb">Bejelentkezve.</string>
     <string name="lab_b4fcd504">„%1$s” már létezik</string>
-    <string name="lab_b50dd1c5">Látható</string>
     <string name="lab_b51d04ec">Mozgás célja</string>
     <string name="lab_b5352cc9">A root-kapcsolók ehhez a játékhoz mentődnek, és indításkor érvényesülnek, amint a root engedélyezve van.</string>
     <string name="lab_b543f270">Kontroller-kiosztások</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Visszaállítás automatikusra</string>
     <string name="lab_b5fe1015">Hogyan rögzíts jó tanítóadatot</string>
     <string name="lab_b6024573">%1$s eltávolítása? Az erre állított játékok visszaállnak a konténerük illesztőprogramjára.</string>
-    <string name="lab_b607e9e5">XInput-forrás</string>
     <string name="lab_b641b159">Gyorstelepíted ezt: %1$s?</string>
     <string name="lab_b6557f23">Letöltés</string>
     <string name="lab_b662c990">Elrejti azokat a bővítményeket, amelyeken egy játék elakad. Az illesztőprogram verziójának módosítása után ismét mind látszik.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion overlay: egységes, színkódolt megjelenés 5 méretben, percentilis mélypontokkal, VRAM-mal és egy mindent mutató Mega nézettel. Koppints a HUD-ra a méret váltásához.</string>
     <string name="lab_c0b26391">Kompatibilitás</string>
     <string name="lab_c0ba51f5">Környezet</string>
-    <string name="lab_c0cb7e61">Alapból kikapcsolva, így az XInputot és DirectInputot is olvasó játékok egy kontrollert látnak.</string>
     <string name="lab_c0cde500">Indítás ezzel: SteamLite / Felület nélküli Steam / Goldberg / Közvetlen .exe</string>
     <string name="lab_c0d506d8">Nem sikerült visszaállítani a biztonsági mentést</string>
     <string name="lab_c0da8988">Jegyzetek</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Forrásformátum</string>
     <string name="lab_c120c6bb">A teljes CPU- és GPU-vezérlés feloldva.</string>
     <string name="lab_c1255c94">Másolás…</string>
-    <string name="lab_c14faa17">Közvetlen XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Másik mappa kiválasztása…</string>
     <string name="lab_c171e496">Automatikus (nyilvános béta)</string>
     <string name="lab_c172ec97">A módosítások ehhez a játékhoz csak ott maradnak meg, ahol eltérnek a globális alapértelmezéstől.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Ez a készülék</string>
     <string name="lab_c4a8001f">Minden alkalmazásadat, játékmentés és konténer.</string>
     <string name="lab_c4cd444a">Értesítés frissítésekről</string>
-    <string name="lab_c4e8a148">A DirectInput játékok látják a kontrollert</string>
     <string name="lab_c506a6c8">Root állapota</string>
     <string name="lab_c50cc4b0">BGRA (normál)</string>
     <string name="lab_c512c6a9">Színek</string>
-    <string name="lab_c52d1d16">A DirectInput játékok közvetlenül, bemeneti sor nélkül olvassák a kontrollert. Alapértelmezésként kikapcsolva.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">Hozzáadás</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Nem a játék illesztőprogramja, csak az asztalt rajzolóé.</string>
     <string name="lab_d3752798">A játék hangját közvetlenül az Android hangrendszerébe küldi, PulseAudio- vagy ALSA-szerver nélkül: ez a legkisebb késleltetésű út. Mivel új, egyes játékok néha akadozhatnak, vagy egy előbeállítás nem marad meg; az Automatikus előbeállítás a legsimább. Ha hangproblémába ütközöl, válts vissza PulseAudióra vagy ALSA-ra.</string>
     <string name="lab_d37c1121">V %1$s letöltése és telepítése</string>
-    <string name="lab_d384850d">A DirectInput játékok (autós, repülős és sok régebbi cím) rezegtethetik a kontrollert. Alapból bekapcsolva.</string>
     <string name="lab_d38dbf84">Ha egy játék lekicsinyíti az ablakát, az továbbra is kitölti a képernyőt.</string>
     <string name="lab_d3946c08">Tartalomfájl kiválasztása</string>
     <string name="lab_d3a1d35a">Tesztek</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Kibontás ide</string>
     <string name="lab_d50d28b0">Stabil órajelet tart a hő miatti visszafojtás elkerülésére.</string>
     <string name="lab_d51bc9cd">BCn-textúraemuláció</string>
-    <string name="lab_d51bce77">Kizárólagos bemenet / DInput engedélyezése</string>
     <string name="lab_d52954aa">Kísérleti — a vendég hangútvonala nem mindig követi.</string>
     <string name="lab_d5382b6b">Teljesítmény-overlay megjelenítése</string>
     <string name="lab_d542c63c">Csak ehhez a konténerhez</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">A VEGAS build törlése</string>
     <string name="lab_f0f4e7e9">Megakadályozza, hogy a kernel menet közben lekapcsolja a CPU-magokat.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">DirectInput rezgés</string>
     <string name="lab_f10b2876">Processzoraffinitás</string>
     <string name="lab_f11353e9">Adaptív puffer</string>
     <string name="lab_f115c775">Biztonságos indítás csalásvédelemmel (VAC)</string>

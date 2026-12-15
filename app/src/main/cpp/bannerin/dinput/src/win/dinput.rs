@@ -4,7 +4,8 @@
 //! BANNERIN pad is handed out wrapped (device.rs). EnumDevicesBySemantics hands its callback the
 //! wrapped device too. EnumDevices with DIEDFL_FORCEFEEDBACK also lists the pads this DLL gives
 //! force feedback (Wine filters on its own devices' guidFFDriver, which those pads lack); otherwise
-//! device lists, GUIDs and every other answer stay Wine's.
+//! device lists, GUIDs and every other answer stay Wine's, except that with auto visibility
+//! (BANNERIN_DINPUT_AUTOHIDE=1) the lists leave the BANNERIN pads out once the game has XInput loaded.
 
 use alloc::boxed::Box;
 use alloc::sync::Arc;
@@ -165,6 +166,70 @@ unsafe fn initialized(d: &DInput, hr: HResult, version: u32) -> HResult {
     hr
 }
 
+// ---- Auto visibility -----------------------------------------------------------------------------
+//
+// BANNERIN_DINPUT_AUTOHIDE=1 (the app's "Direct controller", Wine's joystick registry then leaves the
+// pads visible): once the game has an XInput DLL loaded it reads the pads through XInput, so the device
+// lists (EnumDevices, also with DIEDFL_FORCEFEEDBACK, and EnumDevicesBySemantics) leave the BANNERIN
+// pads out; a game that supports both APIs would otherwise see each pad twice. A game without XInput
+// (DirectInput only) keeps them. Checked on every listing, so a game that loads XInput later stops
+// seeing them from its next listing on. Opening a pad by its GUID still works either way.
+
+const XINPUT_DLLS: [&str; 6] = ["xinput1_1.dll", "xinput1_2.dll", "xinput1_3.dll", "xinput1_4.dll", "xinput9_1_0.dll", "xinputuap.dll"];
+
+fn autohide_on() -> bool {
+    super::rt::env_is(wide!("BANNERIN_DINPUT_AUTOHIDE"), "1")
+}
+
+/// The first XInput DLL loaded in this process, if any.
+fn xinput_loaded() -> Option<&'static str> {
+    XINPUT_DLLS.iter().copied().find(|name| {
+        let w: Vec<u16> = name.encode_utf16().chain(core::iter::once(0)).collect();
+        !unsafe { super::ffi::GetModuleHandleW(w.as_ptr()) }.is_null()
+    })
+}
+
+/// Whether this listing leaves the BANNERIN pads out (logged the first few times it does).
+fn hide_pads() -> bool {
+    static LOGGED: AtomicU32 = AtomicU32::new(0);
+    if !autohide_on() || super::slots::mask() == 0 {
+        return false;
+    }
+    match xinput_loaded() {
+        Some(dll) => {
+            if LOGGED.fetch_add(1, Ordering::Relaxed) < 3 {
+                log!("device list without the BANNERIN pads: the game has {} loaded and reads them through XInput (auto visibility)", dll);
+            }
+            true
+        }
+        None => false,
+    }
+}
+
+/// A listed device (DIDEVICEINSTANCEA or W) that is a BANNERIN pad, by guidProduct at offset 20.
+unsafe fn listed_pad(inst: P) -> bool {
+    !inst.is_null() && device::bannerin_product(&core::ptr::read_unaligned((inst as *const u8).add(20) as *const Guid))
+}
+
+struct HideEnum {
+    app: EnumDevCb,
+    app_ctx: P,
+}
+
+unsafe extern "system" fn hide_filter(inst: P, ctx: P) -> i32 {
+    let c = &*(ctx as *const HideEnum);
+    if listed_pad(inst) {
+        return 1; // DIENUM_CONTINUE
+    }
+    (c.app)(inst, c.app_ctx)
+}
+
+/// Wine's EnumDevices with the BANNERIN pads left out of what the game's callback sees.
+unsafe fn enum_hidden(real: P, enum_fn: EnumFn, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
+    let c = HideEnum { app: core::mem::transmute::<P, EnumDevCb>(cb), app_ctx: ctx };
+    enum_fn(real, ty, hide_filter as P, &c as *const HideEnum as P, flags)
+}
+
 // ---- EnumDevices with DIEDFL_FORCEFEEDBACK -----------------------------------------------------
 
 const DIEDFL_FORCEFEEDBACK: u32 = 0x100;
@@ -184,6 +249,8 @@ struct FfEnum {
     di_w: P,
     ansi: bool,
     ours: u32,
+    /// auto visibility: the BANNERIN pads are left out of this listing
+    hide: bool,
 }
 
 unsafe extern "system" fn collect_guid(inst: P, ctx: P) -> i32 {
@@ -197,6 +264,9 @@ unsafe extern "system" fn collect_guid(inst: P, ctx: P) -> i32 {
 unsafe extern "system" fn ff_filter(inst: P, ctx: P) -> i32 {
     let c = &mut *(ctx as *mut FfEnum);
     if inst.is_null() {
+        return 1;
+    }
+    if c.hide && listed_pad(inst) {
         return 1;
     }
     let guid = core::ptr::read_unaligned((inst as *const u8).add(4) as *const Guid);
@@ -227,14 +297,14 @@ unsafe extern "system" fn ff_filter(inst: P, ctx: P) -> i32 {
 
 /// EnumDevices with DIEDFL_FORCEFEEDBACK: Wine's own force-feedback devices plus the BANNERIN pads
 /// this DLL offers force feedback for, in Wine's order (one listing without the flag, filtered).
-unsafe fn enum_ff(real: P, enum_fn: EnumFn, create: CreateFn, di_w: P, ansi: bool, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
+unsafe fn enum_ff(real: P, enum_fn: EnumFn, create: CreateFn, di_w: P, ansi: bool, ty: u32, cb: P, ctx: P, flags: u32, hide: bool) -> HResult {
     let mut wine_ff: Vec<Guid> = Vec::new();
     let hr = enum_fn(real, ty, collect_guid as P, &mut wine_ff as *mut Vec<Guid> as P, flags);
     if hr < 0 {
         return hr;
     }
     let nwine = wine_ff.len();
-    let mut c = FfEnum { app: core::mem::transmute::<P, EnumDevCb>(cb), app_ctx: ctx, wine_ff, create, di_w, ansi, ours: 0 };
+    let mut c = FfEnum { app: core::mem::transmute::<P, EnumDevCb>(cb), app_ctx: ctx, wine_ff, create, di_w, ansi, ours: 0, hide };
     let hr = enum_fn(real, ty, ff_filter as P, &mut c as *mut FfEnum as P, flags & !DIEDFL_FORCEFEEDBACK);
     log!("EnumDevices with DIEDFL_FORCEFEEDBACK (type {:#x}, flags {:#x}): {} of Wine's own, {} BANNERIN pad(s) with this DLL's force feedback -> {:#x}", ty, flags, nwine, c.ours, hr);
     hr
@@ -268,8 +338,12 @@ macro_rules! di7 {
         }
         unsafe extern "system" fn $ed(this: P, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
             let d = $from(this);
+            let hide = !cb.is_null() && hide_pads();
             if ff_enum_wanted(d, cb, flags) {
-                return enum_ff(d.$real, vt::<DI7Vtbl>(d.$real).EnumDevices, vt::<DI7Vtbl>(d.real_w).CreateDevice, d.real_w, $ansi, ty, cb, ctx, flags);
+                return enum_ff(d.$real, vt::<DI7Vtbl>(d.$real).EnumDevices, vt::<DI7Vtbl>(d.real_w).CreateDevice, d.real_w, $ansi, ty, cb, ctx, flags, hide);
+            }
+            if hide {
+                return enum_hidden(d.$real, vt::<DI7Vtbl>(d.$real).EnumDevices, ty, cb, ctx, flags);
             }
             (vt::<DI7Vtbl>(d.$real).EnumDevices)(d.$real, ty, cb, ctx, flags)
         }
@@ -328,6 +402,8 @@ struct SemCtx {
     ctx: P,
     d: *const DInput,
     ansi: bool,
+    /// auto visibility: the BANNERIN pads are left out of this listing
+    hide: bool,
 }
 
 type SemCb = unsafe extern "system" fn(P, P, u32, u32, P) -> i32;
@@ -335,6 +411,9 @@ type SemCb = unsafe extern "system" fn(P, P, u32, u32, P) -> i32;
 /// Wine's EnumDevicesBySemantics callback stand-in: the device it made goes to the game wrapped.
 unsafe extern "system" fn sem_cb(inst: P, dev: P, flags: u32, remaining: u32, ctx: P) -> i32 {
     let c = &*(ctx as *const SemCtx);
+    if c.hide && listed_pad(inst) {
+        return 1; // DIENUM_CONTINUE; Wine releases the device it made for the callback
+    }
     let app: SemCb = core::mem::transmute(c.cb);
     let mut pass = dev;
     let mut ours: P = core::ptr::null_mut();
@@ -378,8 +457,12 @@ macro_rules! di8 {
         }
         unsafe extern "system" fn $ed(this: P, ty: u32, cb: P, ctx: P, flags: u32) -> HResult {
             let d = $from(this);
+            let hide = !cb.is_null() && hide_pads();
             if ff_enum_wanted(d, cb, flags) {
-                return enum_ff(d.$real, vt::<DI8Vtbl>(d.$real).EnumDevices, vt::<DI8Vtbl>(d.real_w).CreateDevice, d.real_w, $ansi, ty, cb, ctx, flags);
+                return enum_ff(d.$real, vt::<DI8Vtbl>(d.$real).EnumDevices, vt::<DI8Vtbl>(d.real_w).CreateDevice, d.real_w, $ansi, ty, cb, ctx, flags, hide);
+            }
+            if hide {
+                return enum_hidden(d.$real, vt::<DI8Vtbl>(d.$real).EnumDevices, ty, cb, ctx, flags);
             }
             (vt::<DI8Vtbl>(d.$real).EnumDevices)(d.$real, ty, cb, ctx, flags)
         }
@@ -404,7 +487,7 @@ macro_rules! di8 {
             if cb.is_null() {
                 return (vt::<DI8Vtbl>(d.$real).EnumDevicesBySemantics)(d.$real, user, fmt, cb, ctx, flags);
             }
-            let mut c = SemCtx { cb, ctx, d: d as *const DInput, ansi: $ansi };
+            let mut c = SemCtx { cb, ctx, d: d as *const DInput, ansi: $ansi, hide: hide_pads() };
             (vt::<DI8Vtbl>(d.$real).EnumDevicesBySemantics)(d.$real, user, fmt, sem_cb as P, &mut c as *mut SemCtx as P, flags)
         }
         unsafe extern "system" fn $cfg(this: P, cb: P, params: P, flags: u32, ctx: P) -> HResult {

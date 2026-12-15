@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Wähle, was aufgezeichnet wird (Wine, Box64/FEX, DXVK, SteamLite, Steam ohne Oberfläche, logcat), wohin Logs gehen und wie viele behalten werden; durchsuche und teile sie.</string>
     <string name="lab_0716ccc6">%1$s Ordner</string>
     <string name="lab_0721ad7c">Dieser Container</string>
+    <string name="lab_072f7cfa">Spiele lesen den Controller direkt aus Bannerlator, egal ob über XInput oder DirectInput. Standardmäßig an.</string>
     <string name="lab_074195f3">Senden</string>
     <string name="lab_075ffd70">Dein Video</string>
     <string name="lab_076e01bd">Spielstand wiederherstellen…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI-/HyperOS-Fix</string>
     <string name="lab_10697414">%1$s Logs löschen?</string>
     <string name="lab_1079be1d">Auf Steam wurde nichts für %1$s gefunden</string>
-    <string name="lab_10a08356">Wechsel im Spiel erlauben</string>
     <string name="lab_10b7b953">Spielstände sichern…</string>
     <string name="lab_10bda52e">Möchtest du ein Backup des Datenverzeichnisses der App erstellen?</string>
     <string name="lab_10cb69ae">Symbolbild auswählen</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Der Deck-Modus ist an: Spiele erhalten den Controller nicht. Wenn unter System ein Steam-Client-Update erscheint, das sich nicht installieren lässt, drücke dort nicht auf Anwenden.</string>
     <string name="lab_189ddac0">Seine Paketdatei wird aus der App entfernt. Du kannst sie jederzeit erneut herunterladen.</string>
+    <string name="lab_18ae3786">Direkter Controller</string>
     <string name="lab_18c07921">Menütaste, Zusatztasten und Gyro-Kalibrierung</string>
     <string name="lab_18c6ab5a">Wächter AUSSCHALTEN</string>
     <string name="lab_18c7fc4a">Zuletzt gespeichert in</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Sprache</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Installation fehlgeschlagen – ungültiges Treiberpaket</string>
-    <string name="lab_2df27e10">Neu starten zum Anwenden. Schalte „Wechsel im Spiel erlauben“ ein, um ohne Neustart zu wechseln.</string>
     <string name="lab_2df460f1">Speicher wird geprüft…</string>
     <string name="lab_2e1b1382">Beliebig (unbegrenzt)</string>
     <string name="lab_2e1ff85b">Frame-Generierung</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Ältere Builds</string>
     <string name="lab_37ad98ec">Die Auswahl der CPU-Kerne gilt, bis das Programm neu startet.</string>
     <string name="lab_37b5c1ee">Womit der Steam-Client ein Windows-Spiel ausführt</string>
-    <string name="lab_37b97721">Der eigene Treiber von Qualcomm kann keine Wayland-Frames auf den Bildschirm bringen, daher nutzt der Bildschirm einen mitgelieferten Turnip</string>
     <string name="lab_37c20610">Installierte Apps werden gelesen…</string>
     <string name="lab_37f04b51">Mein NAS</string>
     <string name="lab_37f22874">Jedes Laufwerk braucht einen eigenen Buchstaben</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Skaliert den eigenen Text der App.</string>
     <string name="lab_39d0c0e0">Einschalten</string>
     <string name="lab_39d8ea3e">Absturzberichte</string>
-    <string name="lab_39da5009">XInput-Spiele lesen den Controller direkt von Bannerlator statt über die Controller-Warteschlange von Wine: immer die aktuelle Stick-Position, keine zusätzliche Verzögerung, Vibration inklusive. Aus: XInput läuft wie bisher über Wine. Wenn sich ein Spiel fehlerhaft verhält, schalte es für dieses Spiel aus.</string>
     <string name="lab_39e9425b">Keine Repositorys.</string>
     <string name="lab_39f4b1b2">Spielstände werden in „%1$s“ wiederhergestellt…</string>
     <string name="lab_39ffa0a5">Auswählen</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Änderungen gelten sofort; das Spiel läuft weiter.</string>
     <string name="lab_3bb97dba">Setzt jeden CPU-Cluster für die Sitzung auf den Governor performance.</string>
     <string name="lab_3bcb4303">Wähle selbst eine Lossless.dll (Dateiauswahl in der App).</string>
-    <string name="lab_3bd060de"> und das Spiel rendert auf dem mitgelieferten Wayland-Turnip (der Adapter braucht einen Turnip-Treiber).</string>
     <string name="lab_3be867be">Logcat jetzt aufzeichnen</string>
     <string name="lab_3bf05e53">Erscheint über dem Artwork in der großen Kachel der Startseite, wenn Vorschauen an sind. Auf der Spielseite ersetzt das Logo den Namen.</string>
     <string name="lab_3c0764a4">Bildschirmsteuerung anzeigen und das gewählte Layout</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Frame-Gen-Trainingsaufnahme aktiviert</string>
     <string name="lab_42bbc821">Experimentell: Das Epic-Overlay im Spiel über Umschalt+F3. Der Container muss alle Dienste zulassen.</string>
     <string name="lab_42ca94f9">Haupt-Controller</string>
-    <string name="lab_43065b3b">Direktes DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll aus der Steam-Store-Installation gesetzt.</string>
     <string name="lab_43316731">Nur C: (das Windows-Präfix) und Z: sind vorhanden. Füge ein Laufwerk für einen Spieleordner hinzu.</string>
     <string name="lab_434214cc">Rückgängig</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s-Container ändern ihre %3$s</string>
     <string name="lab_4d04f825">Menü ein-/ausblenden</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Installiert die XInput- und DirectInput-DLLs von Bannerlator unabhängig davon, ob Direktes XInput und Direktes DInput an oder aus sind, und daneben die eigenen von Wine, sodass Steuerung › Pad im Spielmenü während des Spiels zwischen ihnen wechseln kann (XInput: der Controller verbindet sich neu; DirectInput: sofort). Standardmäßig an. Aus: Die DLLs von Bannerlator werden nur installiert, wenn Direktes XInput oder Direktes DInput beim Start an ist, und das Einschalten eines davon erfordert einen Neustart.</string>
     <string name="lab_4d67c83d">Schalter erklären</string>
     <string name="lab_4d681963">Oben/unten invertieren</string>
     <string name="lab_4d8c7321">Inhalte</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Controller → Tastatur/Maus</string>
     <string name="lab_544257bc">Quelle: %1$s</string>
     <string name="lab_5444f59e">Zugeordnetes Spiel</string>
-    <string name="lab_544cec6d">Direktes XInput und Direktes DInput im Spielmenü ohne Neustart umschalten.</string>
     <string name="lab_5456fafa">%1$s Zeilen kopiert</string>
     <string name="lab_545e8271">Spielt nur eine Rolle, wenn ein Spiel unter der Auflösung der Sitzung rendert.</string>
     <string name="lab_5482057e">Spieler-Slots</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Folgen</string>
     <string name="lab_6fa5ef12">In welchem Container ausführen?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (Standard)</string>
-    <string name="lab_6fb5700f">Lässt DirectInput-Spiele (viele ältere Titel, Rennspiele, Lenkräder) den Controller sehen. Aus verbirgt ihn vor DirectInput, damit Spiele, die XInput und DirectInput unterstützen, ihn nicht doppelt sehen. Die Identität Klassisches DirectInput-Pad schaltet dies immer ein.</string>
     <string name="lab_6fce3567">Vermeidet Berechtigungsabfragen in Windows (schaltet die UAC aus).</string>
     <string name="lab_6fd5eace">Schärfung und andere Nachbearbeitungseffekte.</string>
     <string name="lab_700e81a8">Zip importieren</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Store-Downloadgeschwindigkeit</string>
     <string name="lab_859e6ce5">Version %1$s • Build %2$s</string>
     <string name="lab_85a12a5f">Austauschen</string>
-    <string name="lab_85ab5712">XInput-Spiele lesen den Controller direkt, ohne Eingabewarteschlange (kein hängender Stick nach dem Loslassen). Für neue Container an.</string>
     <string name="lab_85c8bf72">Nutzt den Systembildschirm von Android, nicht diese Liste in der App</string>
     <string name="lab_85d1e931">Suche nach Builds…</string>
     <string name="lab_85e5a021">Sichern</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot ohne seccomp</string>
     <string name="lab_8840ece0">Schnellsteuerung · ohne Root</string>
     <string name="lab_8844e521">Preset-Werte</string>
-    <string name="lab_8850c516">Lässt DirectInput-Spiele den Controller vibrieren: einfache Vibration und die Kraftrückmeldungen, die Renn- und Flugspiele an ein Lenkrad oder einen Joystick senden, spürbar über die zwei Motoren des Controllers. Es folgt den Vibrationseinstellungen (Vibrationsziel und -stärke). Eine gleichbleibende Kraft (etwa ein Rennspiel, das das Lenkrad gerade hält) klingt nach ein paar Sekunden ab, damit der Controller nicht ständig brummt. Bei DirectInput-Spielen wirkt die Vibration nur, solange sie den Controller sehen. Eine Änderung gilt, wenn sich der Controller neu verbindet (im Spiel erledigt das Steuerung › Pad) oder beim nächsten Start. BANNERIN_DINPUT_FF in den Umgebungsvariablen hat Vorrang vor dieser Einstellung.</string>
     <string name="lab_8855c603">%1$s Spiele entfernen?</string>
     <string name="lab_8861fdef">Audioeinstellungen</string>
     <string name="lab_887ae5cd">Erstellen</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Community-Index wird geladen…</string>
     <string name="lab_8ce1bc2a">Tasten</string>
     <string name="lab_8d04c8e0">Controller</string>
-    <string name="lab_8d192171">DirectInput-Quelle</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTELL · NUR VIDEO – kabelloses Streaming ist neu: Das Bild läuft einige Sekunden hinterher, es gibt noch keinen TV-Ton (der Spielton bleibt auf diesem Gerät), und der Start kann einen Moment dauern oder einen zweiten Versuch brauchen.</string>
     <string name="lab_8d1d5e12">Dieser Ordner enthält die .exe dieses Spiels nicht. Wähle den Ordner, aus dem das Spiel läuft.</string>
     <string name="lab_8d1fbfca">Profileinstellungen…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Hier gibt es nichts herunterzuladen.</string>
     <string name="lab_9c6fdcac">Kompatibilitäts-Layer</string>
     <string name="lab_9c888089">Android-Logcat</string>
+    <string name="lab_9ca2dc8c">Spiele lesen den Controller direkt aus Bannerlator statt über die Controller-Warteschlange von Wine, egal ob sie XInput oder DirectInput nutzen: immer die aktuelle Stick-Position, keine zusätzliche Verzögerung, Vibration inklusive. DirectInput-Spiele sehen den Controller von selbst: Ein Spiel, das XInput nutzt, sieht ihn nicht zusätzlich über DirectInput, er taucht also nie doppelt auf. Aus: Beides läuft über Wine. Das Spielmenü (Steuerung › Gamepad) schaltet es während des Spiels um. Wenn ein Spiel Probleme macht, schalte es für dieses Spiel aus.</string>
     <string name="lab_9cb72caa">Du hast bereits eine Konfiguration für „%1$s“ geteilt. Ersetzen?</string>
     <string name="lab_9cca0408">Strikte Shader-Mathematik</string>
     <string name="lab_9cd41ca1">Komponenten herunterladen</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">ein Spiel läuft darauf</string>
     <string name="lab_a5d5cd50">Du hast Einstellungen geändert, die noch nicht gespeichert sind.</string>
     <string name="lab_a6040863">Soll „%1$s“ wirklich entfernt werden? Du bekommst es über Backup → Wiederherstellen oder Schlüssel hinzufügen zurück.</string>
-    <string name="lab_a6042a6e">DirectInput-Spiele (viele ältere Titel, Renn- und Flugspiele) lesen den Controller direkt aus Bannerlator statt über die Controller-Warteschlange von Wine: immer die aktuelle Stick-Position, keine zusätzliche Verzögerung. Alles andere bleibt Wines eigenes DirectInput: die Tasten und Achsen des Controllers, Force Feedback, Tastatur und Maus. Steuerung › Pad im Spielmenü wechselt zwischen Direkt und Wine, während das Spiel läuft. Standardmäßig aus. Wenn sich ein Spiel falsch verhält, schalte es für dieses Spiel aus.</string>
     <string name="lab_a6044d6e">%1$s wird installiert</string>
     <string name="lab_a606d801">GMEM „Erzwungen an“ hat Vorrang.</string>
     <string name="lab_a619465c">Seine Dateien</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Tippe auf eine Version, um ihre Konfiguration abzurufen. Builds ohne mitgelieferte Konfiguration zeigen keine.</string>
     <string name="lab_b4d9a7cb">Angemeldet.</string>
     <string name="lab_b4fcd504">„%1$s“ existiert bereits</string>
-    <string name="lab_b50dd1c5">Sichtbar</string>
     <string name="lab_b51d04ec">Bewegungsziel</string>
     <string name="lab_b5352cc9">Die Root-Schalter werden für dieses Spiel gespeichert und beim Start angewendet, sobald Root gewährt ist.</string>
     <string name="lab_b543f270">Controller-Belegungen</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Auf automatisch zurücksetzen</string>
     <string name="lab_b5fe1015">So nimmst du gute Trainingsdaten auf</string>
     <string name="lab_b6024573">%1$s entfernen? Spiele, die ihn nutzen, kehren zum Treiber ihres Containers zurück.</string>
-    <string name="lab_b607e9e5">XInput-Quelle</string>
     <string name="lab_b641b159">%1$s schnell installieren?</string>
     <string name="lab_b6557f23">Herunterladen</string>
     <string name="lab_b662c990">Erweiterungen ausblenden, über die ein Spiel stolpert. Ein Wechsel der Treiberversion zeigt wieder alle an.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion-Overlay: ein farbcodierter Look in 5 Größen mit Perzentil-Tiefstwerten, VRAM + eine Mega-Alles-Ansicht. Tippe auf das HUD, um die Größe zu wechseln.</string>
     <string name="lab_c0b26391">Kompatibilität</string>
     <string name="lab_c0ba51f5">Umgebung</string>
-    <string name="lab_c0cb7e61">Standardmäßig aus, damit Spiele, die XInput und DirectInput lesen, nur einen Controller sehen.</string>
     <string name="lab_c0cde500">Starten mit: SteamLite / Steam ohne Oberfläche / Goldberg / Direkte .exe</string>
     <string name="lab_c0d506d8">Backup konnte nicht wiederhergestellt werden</string>
     <string name="lab_c0da8988">Notizen</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Quellformat</string>
     <string name="lab_c120c6bb">Volle CPU- und GPU-Steuerung ist freigeschaltet.</string>
     <string name="lab_c1255c94">Wird kopiert…</string>
-    <string name="lab_c14faa17">Direktes XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Anderen Ordner wählen…</string>
     <string name="lab_c171e496">Automatisch (öffentliche Beta)</string>
     <string name="lab_c172ec97">Änderungen werden für dieses Spiel nur dort gespeichert, wo sie vom globalen Standard abweichen.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Dieses Gerät</string>
     <string name="lab_c4a8001f">Alle App-Daten, Spielstände und Container.</string>
     <string name="lab_c4cd444a">Über Updates benachrichtigen</string>
-    <string name="lab_c4e8a148">DirectInput-Spiele sehen den Controller</string>
     <string name="lab_c506a6c8">Root-Status</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Farben</string>
-    <string name="lab_c52d1d16">DirectInput-Spiele lesen den Controller direkt, ohne Eingabewarteschlange. Standardmäßig aus.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d von %2$d</string>
     <string name="lab_c5573507">Hinzufügen</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Nicht der Treiber des Spiels, nur der, der den Desktop zeichnet.</string>
     <string name="lab_d3752798">Es schickt den Ton des Spiels direkt an das Audiosystem von Android, ohne PulseAudio- oder ALSA-Server dazwischen: der Weg mit der geringsten Latenz. Da es neu ist, können manche Spiele ab und zu aussetzen oder ein Preset wird nicht übernommen; das Preset Auto ist am flüssigsten. Wenn du Audioprobleme hast, wechsle zurück zu PulseAudio oder ALSA.</string>
     <string name="lab_d37c1121">V %1$s herunterladen und installieren</string>
-    <string name="lab_d384850d">DirectInput-Spiele (Renn- und Flugspiele, viele ältere Titel) können den Controller vibrieren lassen. Standardmäßig an.</string>
     <string name="lab_d38dbf84">Sorgt dafür, dass ein Spiel, das sein Fenster verkleinert, weiterhin den Bildschirm ausfüllt.</string>
     <string name="lab_d3946c08">Inhaltsdatei wählen</string>
     <string name="lab_d3a1d35a">Tests</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Entpacken nach</string>
     <string name="lab_d50d28b0">Hält einen stabilen Takt, um thermische Drosselung zu vermeiden.</string>
     <string name="lab_d51bc9cd">BCn-Texturemulation</string>
-    <string name="lab_d51bce77">Exklusive Eingabe / DInput aktivieren</string>
     <string name="lab_d52954aa">Experimentell – die Audio-Route des Gasts folgt möglicherweise nicht immer.</string>
     <string name="lab_d5382b6b">Leistungs-Overlay anzeigen</string>
     <string name="lab_d542c63c">Nur für diesen Container</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Diesen VEGAS-Build löschen</string>
     <string name="lab_f0f4e7e9">Verhindert, dass der Kernel CPU-Kerne per Hotplug abschaltet.</string>
     <string name="lab_f100ea14">· 1%% Low %1$s</string>
-    <string name="lab_f10b2051">DirectInput-Vibration</string>
     <string name="lab_f10b2876">Prozessoraffinität</string>
     <string name="lab_f11353e9">Adaptiver Puffer</string>
     <string name="lab_f115c775">Anti-Cheat: sicherer Start (VAC)</string>

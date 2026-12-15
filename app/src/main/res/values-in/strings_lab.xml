@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Pilih apa yang dicatat (Wine, Box64/FEX, DXVK, SteamLite, Steam tanpa antarmuka, logcat), tempat log disimpan, dan berapa banyak yang disimpan; telusuri dan bagikan.</string>
     <string name="lab_0716ccc6">%1$s folder</string>
     <string name="lab_0721ad7c">Container ini</string>
+    <string name="lab_072f7cfa">Game membaca kontroler langsung dari Bannerlator, baik lewat XInput maupun DirectInput. Aktif secara bawaan.</string>
     <string name="lab_074195f3">Kirim</string>
     <string name="lab_075ffd70">Video Anda</string>
     <string name="lab_076e01bd">Pulihkan save…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Perbaikan OneUI / HyperOS</string>
     <string name="lab_10697414">Hapus %1$s log?</string>
     <string name="lab_1079be1d">Tidak ada hasil di Steam untuk %1$s</string>
-    <string name="lab_10a08356">Izinkan beralih dalam game</string>
     <string name="lab_10b7b953">Cadangkan save…</string>
     <string name="lab_10bda52e">Apakah Anda ingin membuat cadangan direktori data aplikasi?</string>
     <string name="lab_10cb69ae">Pilih gambar ikon</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Mode Deck aktif: game tidak menerima pengontrol. Jika muncul pembaruan Steam Client di bagian System yang tidak bisa diinstal, jangan tekan Apply.</string>
     <string name="lab_189ddac0">File paketnya dihapus dari aplikasi. Anda bisa mengunduhnya lagi kapan saja.</string>
+    <string name="lab_18ae3786">Kontroler langsung</string>
     <string name="lab_18c07921">Tombol Menu, tombol tambahan, dan kalibrasi gyro</string>
     <string name="lab_18c6ab5a">NONAKTIFKAN pengawas</string>
     <string name="lab_18c7fc4a">Terakhir disimpan ke</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Bahasa</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Instalasi gagal — paket driver tidak valid</string>
-    <string name="lab_2df27e10">Mulai ulang untuk menerapkan. Aktifkan \"Izinkan beralih dalam game\" untuk beralih tanpa mulai ulang.</string>
     <string name="lab_2df460f1">Memeriksa penyimpanan…</string>
     <string name="lab_2e1b1382">Bebas (tanpa batas)</string>
     <string name="lab_2e1ff85b">Frame Generation</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Build lama</string>
     <string name="lab_37ad98ec">Pilihan core CPU berlaku sampai program dimulai ulang.</string>
     <string name="lab_37b5c1ee">Yang dipakai klien Steam untuk menjalankan game Windows</string>
-    <string name="lab_37b97721">Driver Qualcomm sendiri tidak bisa menampilkan frame Wayland di layar, jadi layar memakai Turnip bawaan</string>
     <string name="lab_37c20610">Membaca aplikasi terinstal…</string>
     <string name="lab_37f04b51">NAS Saya</string>
     <string name="lab_37f22874">Setiap drive butuh huruf sendiri</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Menskalakan teks aplikasi ini sendiri.</string>
     <string name="lab_39d0c0e0">Aktifkan</string>
     <string name="lab_39d8ea3e">Laporan crash</string>
-    <string name="lab_39da5009">Game XInput membaca pengontrol langsung dari Bannerlator, bukan lewat antrean pengontrol Wine: posisi stik selalu real-time, tanpa tambahan delay, termasuk getaran. Nonaktif: XInput lewat Wine seperti sebelumnya. Jika game bermasalah, nonaktifkan untuk game tersebut.</string>
     <string name="lab_39e9425b">Tidak ada repositori.</string>
     <string name="lab_39f4b1b2">Memulihkan save ke \"%1$s\"…</string>
     <string name="lab_39ffa0a5">Pilih</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Perubahan langsung berlaku; game tetap berjalan.</string>
     <string name="lab_3bb97dba">Memaksa setiap cluster CPU memakai governor performance selama sesi.</string>
     <string name="lab_3bcb4303">Pilih Lossless.dll sendiri (pemilih file dalam aplikasi).</string>
-    <string name="lab_3bd060de"> dan game dirender di Turnip Wayland bawaan (adapter memerlukan driver Turnip).</string>
     <string name="lab_3be867be">Rekam logcat sekarang</string>
     <string name="lab_3bf05e53">Tampil di atas gambar pada kotak besar Beranda saat pratinjau aktif. Di halaman game, logo menggantikan nama.</string>
     <string name="lab_3c0764a4">Tampilkan kontrol di layar dan tata letak yang Anda pilih</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Rekaman pelatihan frame-gen aktif</string>
     <string name="lab_42bbc821">Eksperimental: overlay Epic dalam game lewat Shift+F3. Container harus mengizinkan layanan penuh.</string>
     <string name="lab_42ca94f9">Pengontrol utama</string>
-    <string name="lab_43065b3b">DInput langsung (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll diatur dari instalasi toko Steam.</string>
     <string name="lab_43316731">Hanya ada C: (prefix Windows) dan Z:. Tambahkan drive untuk folder game.</string>
     <string name="lab_434214cc">Urungkan</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s container %2$s mengubah %3$s mereka</string>
     <string name="lab_4d04f825">Tampilkan / sembunyikan menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Memasang DLL XInput dan DirectInput Bannerlator baik XInput langsung dan DInput langsung aktif maupun nonaktif, bersama DLL bawaan Wine, sehingga Kontrol › Pad di menu dalam game bisa beralih di antaranya saat game berjalan (XInput: pengontrol tersambung ulang; DirectInput: seketika). Aktif secara default. Nonaktif: DLL Bannerlator hanya dipasang jika XInput langsung atau DInput langsung aktif saat game dimulai, dan mengaktifkan salah satunya perlu memulai ulang.</string>
     <string name="lab_4d67c83d">Jelaskan tombol alih</string>
     <string name="lab_4d681963">Balik atas/bawah</string>
     <string name="lab_4d8c7321">Konten</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Pengontrol → keyboard/mouse</string>
     <string name="lab_544257bc">Sumber: %1$s</string>
     <string name="lab_5444f59e">Game yang cocok</string>
-    <string name="lab_544cec6d">Ganti XInput langsung dan DInput langsung dari menu dalam game tanpa memulai ulang.</string>
     <string name="lab_5456fafa">%1$s baris disalin</string>
     <string name="lab_545e8271">Hanya berpengaruh saat game dirender di bawah resolusi sesi.</string>
     <string name="lab_5482057e">Slot Pemain</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Ikuti</string>
     <string name="lab_6fa5ef12">Jalankan di container mana?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (default)</string>
-    <string name="lab_6fb5700f">Membuat game DirectInput (banyak judul lama, game balap, setir) bisa melihat pengontrol. Nonaktif menyembunyikannya dari DirectInput agar game yang mendukung XInput dan DirectInput tidak melihatnya dua kali. Identitas Pad DirectInput klasik selalu mengaktifkan ini.</string>
     <string name="lab_6fce3567">Menghindari permintaan izin di dalam Windows (menonaktifkan UAC).</string>
     <string name="lab_6fd5eace">Penajaman dan efek pasca lainnya.</string>
     <string name="lab_700e81a8">Impor zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Kecepatan unduh toko</string>
     <string name="lab_859e6ce5">Versi %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Tukar</string>
-    <string name="lab_85ab5712">Game XInput membaca pengontrol secara langsung, tanpa antrean input (tidak ada posisi stik tertinggal setelah dilepas). Aktif untuk container baru.</string>
     <string name="lab_85c8bf72">Memakai layar sistem Android, bukan daftar dalam aplikasi ini</string>
     <string name="lab_85d1e931">Mencari build…</string>
     <string name="lab_85e5a021">Cadangkan</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot tanpa seccomp</string>
     <string name="lab_8840ece0">Kontrol cepat · tanpa root</string>
     <string name="lab_8844e521">Nilai preset</string>
-    <string name="lab_8850c516">Membuat game DirectInput bisa menggetarkan pengontrol: getaran biasa, serta efek gaya (force feedback) yang dikirim game balap dan penerbangan ke setir atau joystick, terasa lewat dua motor pengontrol. Mengikuti setelan Getaran (target dan intensitas getaran). Gaya yang konstan (misalnya game balap yang menahan setir tetap lurus) memudar setelah beberapa detik, agar pengontrol tidak terus bergetar. Ini hanya berfungsi selama game DirectInput bisa melihat pengontrol. Perubahan berlaku saat pengontrol tersambung ulang (dalam game, Kontrol › Pad melakukannya) atau di peluncuran berikutnya. BANNERIN_DINPUT_FF di variabel lingkungan lebih diutamakan daripada setelan ini.</string>
     <string name="lab_8855c603">Hapus %1$s game?</string>
     <string name="lab_8861fdef">Setelan audio</string>
     <string name="lab_887ae5cd">Buat</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Memuat indeks komunitas…</string>
     <string name="lab_8ce1bc2a">Tombol</string>
     <string name="lab_8d04c8e0">Pengontrol</string>
-    <string name="lab_8d192171">Sumber DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERIMENTAL · HANYA VIDEO — streaming nirkabel masih baru: gambar tertinggal beberapa detik, belum ada suara TV (audio game tetap di perangkat ini), dan mungkin butuh waktu untuk mulai atau perlu dicoba lagi.</string>
     <string name="lab_8d1d5e12">Folder itu tidak berisi .exe game ini. Pilih folder tempat game dijalankan.</string>
     <string name="lab_8d1fbfca">Setelan Profil…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Tidak ada yang bisa diunduh di sini.</string>
     <string name="lab_9c6fdcac">layer kompatibilitas</string>
     <string name="lab_9c888089">Logcat Android</string>
+    <string name="lab_9ca2dc8c">Game membaca kontroler langsung dari Bannerlator, bukan lewat antrean kontroler Wine, baik memakai XInput maupun DirectInput: selalu posisi stik yang sebenarnya, tanpa jeda tambahan, termasuk getaran. Game DirectInput melihat kontroler dengan sendirinya: game yang memakai XInput tidak juga melihatnya lewat DirectInput, jadi kontroler tidak pernah muncul dua kali. Mati: keduanya lewat Wine. Menu dalam game (Kontrol › Gamepad) menggantinya saat game berjalan. Jika sebuah game bermasalah, matikan untuk game itu.</string>
     <string name="lab_9cb72caa">Anda sudah membagikan konfigurasi untuk \"%1$s\". Ganti?</string>
     <string name="lab_9cca0408">Matematika shader ketat</string>
     <string name="lab_9cd41ca1">Unduh komponen</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">ada game yang berjalan di dalamnya</string>
     <string name="lab_a5d5cd50">Anda mengubah setelan yang belum disimpan.</string>
     <string name="lab_a6040863">Yakin ingin menghapus \'%1$s\'? Anda bisa mendapatkannya kembali lewat Cadangan → Pulihkan atau Tambah kunci.</string>
-    <string name="lab_a6042a6e">Game DirectInput (banyak judul lama, game balap dan penerbangan) membaca pengontrol langsung dari Bannerlator, bukan melalui antrean pengontrol Wine: selalu posisi stik terkini, tanpa jeda tambahan. Selebihnya tetap DirectInput milik Wine: tombol dan sumbu pengontrol, umpan balik gaya, keyboard, dan mouse. Kontrol › Pad di menu dalam game beralih antara Langsung dan Wine saat game berjalan. Nonaktif secara default. Jika sebuah game bermasalah, nonaktifkan untuk game tersebut.</string>
     <string name="lab_a6044d6e">Menginstal %1$s</string>
     <string name="lab_a606d801">Ditimpa oleh GMEM Paksa aktif.</string>
     <string name="lab_a619465c">File-nya</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Ketuk versi untuk mengambil konfigurasinya. Build tanpa konfigurasi bawaan tidak menampilkan apa pun.</string>
     <string name="lab_b4d9a7cb">Sudah masuk.</string>
     <string name="lab_b4fcd504">\"%1$s\" sudah ada</string>
-    <string name="lab_b50dd1c5">Terlihat</string>
     <string name="lab_b51d04ec">Target Gerak</string>
     <string name="lab_b5352cc9">Sakelar root disimpan untuk game ini dan diterapkan saat peluncuran setelah akses root diberikan.</string>
     <string name="lab_b543f270">Pemetaan tombol pengontrol</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Setel ulang ke otomatis</string>
     <string name="lab_b5fe1015">Cara merekam data pelatihan yang baik</string>
     <string name="lab_b6024573">Hapus %1$s? Game yang memakainya kembali ke driver container-nya.</string>
-    <string name="lab_b607e9e5">Sumber XInput</string>
     <string name="lab_b641b159">Instal cepat %1$s?</string>
     <string name="lab_b6557f23">Mengunduh</string>
     <string name="lab_b662c990">Sembunyikan ekstensi yang membuat game bermasalah. Mengganti versi driver menampilkan semuanya lagi.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Overlay Fusion: satu tampilan berkode warna dalam 5 ukuran dengan low persentil, VRAM + tampilan Mega serba lengkap. Ketuk HUD untuk mengganti ukuran.</string>
     <string name="lab_c0b26391">Kompatibilitas</string>
     <string name="lab_c0ba51f5">Lingkungan</string>
-    <string name="lab_c0cb7e61">Nonaktif secara default, agar game yang membaca XInput dan DirectInput hanya melihat satu gamepad.</string>
     <string name="lab_c0cde500">Luncurkan dengan: SteamLite / Steam tanpa antarmuka / Goldberg / .exe mentah</string>
     <string name="lab_c0d506d8">Gagal memulihkan cadangan</string>
     <string name="lab_c0da8988">Catatan</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Format sumber</string>
     <string name="lab_c120c6bb">Kendali penuh atas CPU dan GPU sudah terbuka.</string>
     <string name="lab_c1255c94">Menyalin…</string>
-    <string name="lab_c14faa17">XInput langsung (BANNERIN)</string>
     <string name="lab_c15bb42a">Pilih folder lain…</string>
     <string name="lab_c171e496">Otomatis (beta publik)</string>
     <string name="lab_c172ec97">Perubahan disimpan untuk game ini hanya jika berbeda dari default global.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Perangkat ini</string>
     <string name="lab_c4a8001f">Semua data aplikasi, save game, dan container.</string>
     <string name="lab_c4cd444a">Beri tahu saya tentang pembaruan</string>
-    <string name="lab_c4e8a148">Game DirectInput dapat melihat pengontrol</string>
     <string name="lab_c506a6c8">Status root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Warna</string>
-    <string name="lab_c52d1d16">Game DirectInput membaca pengontrol secara langsung, tanpa antrean input. Nonaktif secara default.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d dari %2$d</string>
     <string name="lab_c5573507">Tambah</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Bukan driver game, hanya driver yang menggambar desktop.</string>
     <string name="lab_d3752798">Ini mengirim suara game langsung ke sistem audio Android tanpa server PulseAudio atau ALSA di antaranya: jalur dengan latensi terendah. Karena masih baru, beberapa game mungkin sesekali tersendat, atau preset mungkin tidak tersimpan; preset Otomatis paling mulus. Jika ada masalah audio, kembali ke PulseAudio atau ALSA.</string>
     <string name="lab_d37c1121">Unduh dan instal V %1$s</string>
-    <string name="lab_d384850d">Game DirectInput (balap, penerbangan, banyak judul lama) bisa membuat pengontrol bergetar. Aktif secara default.</string>
     <string name="lab_d38dbf84">Menjaga game yang mengecilkan jendelanya tetap memenuhi layar.</string>
     <string name="lab_d3946c08">Pilih file konten</string>
     <string name="lab_d3a1d35a">Tes</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Ekstrak ke</string>
     <string name="lab_d50d28b0">Menjaga clock tetap stabil untuk menghindari thermal throttling.</string>
     <string name="lab_d51bc9cd">Emulasi tekstur BCn</string>
-    <string name="lab_d51bce77">Input Eksklusif / Aktifkan DInput</string>
     <string name="lab_d52954aa">Eksperimental — rute audio tamu mungkin tidak selalu mengikuti.</string>
     <string name="lab_d5382b6b">Tampilkan overlay performa</string>
     <string name="lab_d542c63c">Milik container ini</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Hapus build VEGAS ini</string>
     <string name="lab_f0f4e7e9">Mencegah kernel menonaktifkan core CPU secara hot-plug.</string>
     <string name="lab_f100ea14">· 1%% terendah %1$s</string>
-    <string name="lab_f10b2051">Getaran DirectInput</string>
     <string name="lab_f10b2876">Afinitas Prosesor</string>
     <string name="lab_f11353e9">Buffer adaptif</string>
     <string name="lab_f115c775">Peluncuran aman anti-cheat (VAC)</string>

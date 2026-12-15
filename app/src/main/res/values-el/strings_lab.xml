@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Επιλέξτε τι καταγράφεται (Wine, Box64/FEX, DXVK, SteamLite, Steam χωρίς διεπαφή, logcat), πού πηγαίνουν τα αρχεία καταγραφής και πόσα κρατιούνται. Περιηγηθείτε σε αυτά και μοιραστείτε τα.</string>
     <string name="lab_0716ccc6">%1$s φάκελοι</string>
     <string name="lab_0721ad7c">Αυτό το κοντέινερ</string>
+    <string name="lab_072f7cfa">Τα παιχνίδια διαβάζουν το χειριστήριο απευθείας από το Bannerlator, είτε με XInput είτε με DirectInput. Ενεργό από προεπιλογή.</string>
     <string name="lab_074195f3">Αποστολή</string>
     <string name="lab_075ffd70">Δικό σας βίντεο</string>
     <string name="lab_076e01bd">Επαναφορά αποθήκευσης…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Διόρθωση OneUI / HyperOS</string>
     <string name="lab_10697414">Διαγραφή %1$s αρχείων καταγραφής;</string>
     <string name="lab_1079be1d">Δεν βρέθηκε τίποτα στο Steam για %1$s</string>
-    <string name="lab_10a08356">Αλλαγή μέσα στο παιχνίδι</string>
     <string name="lab_10b7b953">Αντίγραφο ασφαλείας αποθηκεύσεων…</string>
     <string name="lab_10bda52e">Θέλετε να δημιουργηθεί αντίγραφο ασφαλείας του καταλόγου δεδομένων της εφαρμογής;</string>
     <string name="lab_10cb69ae">Επιλογή εικόνας εικονιδίου</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Η λειτουργία Deck είναι ενεργή: τα παιχνίδια δεν λαμβάνουν το χειριστήριο. Αν στο Σύστημα εμφανιστεί μια ενημέρωση του Steam client που δεν εγκαθίσταται, μην πατήσετε Εφαρμογή σε αυτή.</string>
     <string name="lab_189ddac0">Το αρχείο πακέτου του αφαιρείται από την εφαρμογή. Μπορείτε να το κατεβάσετε ξανά οποιαδήποτε στιγμή.</string>
+    <string name="lab_18ae3786">Άμεσο χειριστήριο</string>
     <string name="lab_18c07921">Κουμπί Menu, επιπλέον κουμπιά και βαθμονόμηση γυροσκοπίου</string>
     <string name="lab_18c6ab5a">Απενεργοποίηση επιτήρησης</string>
     <string name="lab_18c7fc4a">Τελευταία αποθήκευση σε</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Γλώσσα</string>
     <string name="lab_2dc2e901">Μονόχρωμο</string>
     <string name="lab_2dd6c369">Η εγκατάσταση απέτυχε — μη έγκυρο πακέτο προγράμματος οδήγησης</string>
-    <string name="lab_2df27e10">Επανεκκινήστε για εφαρμογή. Ενεργοποιήστε το «Αλλαγή μέσα στο παιχνίδι» για αλλαγή χωρίς επανεκκίνηση.</string>
     <string name="lab_2df460f1">Έλεγχος του αποθηκευτικού χώρου…</string>
     <string name="lab_2e1b1382">Οποιοδήποτε (απεριόριστο)</string>
     <string name="lab_2e1ff85b">Δημιουργία καρέ</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Παλαιότερα builds</string>
     <string name="lab_37ad98ec">Οι επιλογές πυρήνων CPU ισχύουν μέχρι την επανεκκίνηση του προγράμματος.</string>
     <string name="lab_37b5c1ee">Με τι εκτελεί το Steam client ένα παιχνίδι Windows</string>
-    <string name="lab_37b97721">Το πρόγραμμα οδήγησης της ίδιας της Qualcomm δεν μπορεί να βγάλει καρέ Wayland στην οθόνη, οπότε η οθόνη χρησιμοποιεί ένα ενσωματωμένο Turnip</string>
     <string name="lab_37c20610">Ανάγνωση εγκατεστημένων εφαρμογών…</string>
     <string name="lab_37f04b51">Το NAS μου</string>
     <string name="lab_37f22874">Κάθε μονάδα χρειάζεται δικό της γράμμα</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Κλιμακώνει το κείμενο της εφαρμογής.</string>
     <string name="lab_39d0c0e0">Ενεργοποίηση</string>
     <string name="lab_39d8ea3e">Αναφορές σφαλμάτων</string>
-    <string name="lab_39da5009">Τα παιχνίδια XInput διαβάζουν το χειριστήριο απευθείας από το Bannerlator αντί μέσω της ουράς χειριστηρίων του Wine: πάντα η τρέχουσα θέση του μοχλού, χωρίς πρόσθετη καθυστέρηση, μαζί με τη δόνηση. Ανενεργό: το XInput περνά μέσω του Wine όπως πριν. Αν ένα παιχνίδι δυσλειτουργεί, απενεργοποιήστε το για εκείνο το παιχνίδι.</string>
     <string name="lab_39e9425b">Δεν υπάρχουν αποθετήρια.</string>
     <string name="lab_39f4b1b2">Επαναφορά αποθηκεύσεων στο «%1$s»…</string>
     <string name="lab_39ffa0a5">Επιλογή</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Οι αλλαγές εφαρμόζονται άμεσα· το παιχνίδι συνεχίζει να εκτελείται.</string>
     <string name="lab_3bb97dba">Επιβάλλει τον governor performance σε κάθε cluster της CPU για όλη τη συνεδρία.</string>
     <string name="lab_3bcb4303">Επιλέξτε μόνοι σας ένα Lossless.dll (επιλογέας αρχείων της εφαρμογής).</string>
-    <string name="lab_3bd060de"> και το παιχνίδι κάνει render στο ενσωματωμένο Wayland Turnip (ο προσαρμογέας χρειάζεται πρόγραμμα οδήγησης Turnip).</string>
     <string name="lab_3be867be">Καταγραφή logcat τώρα</string>
     <string name="lab_3bf05e53">Εμφανίζεται πάνω από τις εικόνες στο μεγάλο πλακίδιο του Home όταν οι προεπισκοπήσεις είναι ενεργές. Στη σελίδα του παιχνιδιού το λογότυπο παίρνει τη θέση του ονόματος.</string>
     <string name="lab_3c0764a4">Εμφάνιση χειριστηρίων οθόνης και της διάταξης που επιλέγετε</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Η καταγραφή εκπαίδευσης δημιουργίας καρέ ενεργοποιήθηκε</string>
     <string name="lab_42bbc821">Πειραματικό: το overlay της Epic μέσα στο παιχνίδι με Shift+F3. Το κοντέινερ πρέπει να επιτρέπει όλες τις υπηρεσίες.</string>
     <string name="lab_42ca94f9">Κύριο χειριστήριο</string>
-    <string name="lab_43065b3b">Άμεσο DInput (BANNERIN)</string>
     <string name="lab_4323185a">Το Lossless.dll ορίστηκε από την εγκατάσταση του καταστήματος Steam.</string>
     <string name="lab_43316731">Υπάρχουν μόνο το C: (το prefix των Windows) και το Z:. Προσθέστε μια μονάδα για έναν φάκελο παιχνιδιών.</string>
     <string name="lab_434214cc">Αναίρεση</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s κοντέινερ %2$s αλλάζουν το %3$s τους</string>
     <string name="lab_4d04f825">Εμφάνιση / απόκρυψη μενού</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Εγκαθιστά τα XInput και DirectInput DLL του Bannerlator είτε το Άμεσο XInput και το Άμεσο DInput είναι ενεργά είτε όχι, μαζί με αυτά του ίδιου του Wine, ώστε το Controls › Pad στο μενού του παιχνιδιού να μπορεί να εναλλάσσει ανάμεσά τους όσο τρέχει το παιχνίδι (XInput: το χειριστήριο επανασυνδέεται· DirectInput: αμέσως). Ενεργό από προεπιλογή. Ανενεργό: τα DLL του Bannerlator εγκαθίστανται μόνο όταν το Άμεσο XInput ή το Άμεσο DInput είναι ενεργό κατά την εκκίνηση, και η ενεργοποίηση οποιουδήποτε από τα δύο χρειάζεται επανεκκίνηση.</string>
     <string name="lab_4d67c83d">Εξήγηση διακοπτών</string>
     <string name="lab_4d681963">Αντιστροφή πάνω/κάτω</string>
     <string name="lab_4d8c7321">Περιεχόμενα</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Χειριστήριο → πληκτρολόγιο/ποντίκι</string>
     <string name="lab_544257bc">Πηγή: %1$s</string>
     <string name="lab_5444f59e">Αντιστοιχισμένο παιχνίδι</string>
-    <string name="lab_544cec6d">Εναλλαγή Άμεσου XInput και Άμεσου DInput από το μενού του παιχνιδιού χωρίς επανεκκίνηση.</string>
     <string name="lab_5456fafa">Αντιγράφηκαν %1$s γραμμές</string>
     <string name="lab_545e8271">Έχει σημασία μόνο όταν ένα παιχνίδι κάνει render κάτω από την ανάλυση της συνεδρίας.</string>
     <string name="lab_5482057e">Θέσεις παικτών</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Ακολούθηση</string>
     <string name="lab_6fa5ef12">Εκτέλεση σε ποιο κοντέινερ;</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (προεπιλογή)</string>
-    <string name="lab_6fb5700f">Επιτρέπει στα παιχνίδια DirectInput (πολλοί παλαιότεροι τίτλοι, παιχνίδια αγώνων, τιμόνια) να βλέπουν το χειριστήριο. Το Ανενεργό το κρύβει από το DirectInput, ώστε τα παιχνίδια που υποστηρίζουν και XInput και DirectInput να μην το βλέπουν δύο φορές. Η ταυτότητα Classic DirectInput pad το ενεργοποιεί πάντα.</string>
     <string name="lab_6fce3567">Αποφεύγει τα αιτήματα αδειών μέσα στα Windows (απενεργοποιεί το UAC).</string>
     <string name="lab_6fd5eace">Όξυνση και άλλα εφέ μετεπεξεργασίας.</string>
     <string name="lab_700e81a8">Εισαγωγή zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Ταχύτητα λήψης καταστήματος</string>
     <string name="lab_859e6ce5">Έκδοση %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Αντικατάσταση</string>
-    <string name="lab_85ab5712">Τα παιχνίδια XInput διαβάζουν το χειριστήριο απευθείας, χωρίς ουρά εισόδου (χωρίς κολλημένο μοχλό μετά την απελευθέρωση). Ενεργό για νέα κοντέινερ.</string>
     <string name="lab_85c8bf72">Χρησιμοποιεί την οθόνη συστήματος του Android, όχι αυτή τη λίστα της εφαρμογής</string>
     <string name="lab_85d1e931">Έλεγχος για builds…</string>
     <string name="lab_85e5a021">Αντίγραφο ασφαλείας</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot χωρίς seccomp</string>
     <string name="lab_8840ece0">Γρήγοροι έλεγχοι · χωρίς root</string>
     <string name="lab_8844e521">Τιμές προρρύθμισης</string>
-    <string name="lab_8850c516">Επιτρέπει στα παιχνίδια DirectInput να κάνουν το χειριστήριο να δονείται: απλή δόνηση, καθώς και τα εφέ δύναμης που στέλνουν τα παιχνίδια αγώνων και πτήσεων σε τιμόνι ή joystick, τα οποία νιώθετε μέσω των δύο μοτέρ του χειριστηρίου. Ακολουθεί τις ρυθμίσεις Δόνησης (στόχος και ένταση δόνησης). Μια σταθερή δύναμη (για παράδειγμα, ένα παιχνίδι αγώνων που κρατά το τιμόνι ίσιο) σβήνει μετά από μερικά δευτερόλεπτα, ώστε το χειριστήριο να μη βουίζει συνέχεια. Τα παιχνίδια DirectInput τη στέλνουν μόνο όσο βλέπουν το χειριστήριο. Μια αλλαγή εφαρμόζεται όταν το χειριστήριο επανασυνδεθεί (μέσα στο παιχνίδι το κάνει το Controls › Pad) ή στην επόμενη εκκίνηση. Το BANNERIN_DINPUT_FF στις μεταβλητές περιβάλλοντος υπερισχύει αυτής της ρύθμισης.</string>
     <string name="lab_8855c603">Αφαίρεση %1$s παιχνιδιών;</string>
     <string name="lab_8861fdef">Ρυθμίσεις ήχου</string>
     <string name="lab_887ae5cd">Δημιουργία</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Φόρτωση του ευρετηρίου της κοινότητας…</string>
     <string name="lab_8ce1bc2a">Κουμπιά</string>
     <string name="lab_8d04c8e0">Χειριστήρια</string>
-    <string name="lab_8d192171">Πηγή DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ΠΕΙΡΑΜΑΤΙΚΟ · ΜΟΝΟ ΒΙΝΤΕΟ — η ασύρματη ροή είναι νέα: η εικόνα καθυστερεί μερικά δευτερόλεπτα, δεν υπάρχει ακόμη ήχος στην τηλεόραση (ο ήχος του παιχνιδιού μένει σε αυτή τη συσκευή) και μπορεί να χρειαστεί λίγος χρόνος για να ξεκινήσει ή δεύτερη προσπάθεια.</string>
     <string name="lab_8d1d5e12">Αυτός ο φάκελος δεν περιέχει το .exe αυτού του παιχνιδιού. Επιλέξτε τον φάκελο από τον οποίο εκτελείται το παιχνίδι.</string>
     <string name="lab_8d1fbfca">Ρυθμίσεις προφίλ…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Τίποτα για λήψη εδώ.</string>
     <string name="lab_9c6fdcac">επίπεδο συμβατότητας</string>
     <string name="lab_9c888089">Logcat Android</string>
+    <string name="lab_9ca2dc8c">Τα παιχνίδια διαβάζουν το χειριστήριο απευθείας από το Bannerlator αντί μέσω της ουράς χειριστηρίων του Wine, είτε χρησιμοποιούν XInput είτε DirectInput: πάντα η πραγματική θέση του μοχλού, χωρίς επιπλέον καθυστέρηση, με δόνηση. Τα παιχνίδια DirectInput βλέπουν το χειριστήριο μόνα τους: ένα παιχνίδι που χρησιμοποιεί XInput δεν το βλέπει και μέσω DirectInput, οπότε δεν εμφανίζεται ποτέ δύο φορές. Ανενεργό: και τα δύο περνούν από το Wine. Το μενού του παιχνιδιού (Χειριστήρια › Χειριστήριο) το αλλάζει ενώ τρέχει το παιχνίδι. Αν ένα παιχνίδι δεν λειτουργεί σωστά, απενεργοποιήστε το για αυτό το παιχνίδι.</string>
     <string name="lab_9cb72caa">Έχετε ήδη κοινοποιήσει ρυθμίσεις για το «%1$s». Αντικατάσταση;</string>
     <string name="lab_9cca0408">Αυστηρά μαθηματικά shader</string>
     <string name="lab_9cd41ca1">Λήψη στοιχείων</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">τρέχει ένα παιχνίδι σε αυτό</string>
     <string name="lab_a5d5cd50">Αλλάξατε ρυθμίσεις που δεν έχουν αποθηκευτεί ακόμη.</string>
     <string name="lab_a6040863">Σίγουρα θέλετε να αφαιρεθεί το \'%1$s\'; Μπορείτε να το επαναφέρετε από Αντίγραφο ασφαλείας → Επαναφορά ή Προσθήκη κλειδιού.</string>
-    <string name="lab_a6042a6e">Τα παιχνίδια DirectInput (πολλοί παλαιότεροι τίτλοι, παιχνίδια αγώνων και πτήσης) διαβάζουν το χειριστήριο απευθείας από το Bannerlator αντί για την ουρά χειριστηρίου του Wine: πάντα την τρέχουσα θέση του μοχλού, χωρίς πρόσθετη καθυστέρηση. Όλα τα υπόλοιπα παραμένουν το δικό DirectInput του Wine: τα κουμπιά και οι άξονες του χειριστηρίου, η ανάδραση δύναμης, το πληκτρολόγιο και το ποντίκι. Το Controls › Pad στο μενού του παιχνιδιού εναλλάσσει μεταξύ Άμεσου και Wine ενώ τρέχει το παιχνίδι. Απενεργοποιημένο από προεπιλογή. Αν ένα παιχνίδι δεν λειτουργεί σωστά, απενεργοποιήστε το για αυτό το παιχνίδι.</string>
     <string name="lab_a6044d6e">Εγκατάσταση %1$s</string>
     <string name="lab_a606d801">Το GMEM Επιβολή ενεργοποίησης υπερισχύει.</string>
     <string name="lab_a619465c">Τα αρχεία του</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Πατήστε μια έκδοση για να λάβετε τις ρυθμίσεις της. Τα builds χωρίς ενσωματωμένες ρυθμίσεις δεν δείχνουν καμία.</string>
     <string name="lab_b4d9a7cb">Συνδεθήκατε.</string>
     <string name="lab_b4fcd504">Το «%1$s» υπάρχει ήδη</string>
-    <string name="lab_b50dd1c5">Ορατό</string>
     <string name="lab_b51d04ec">Στόχος κίνησης</string>
     <string name="lab_b5352cc9">Οι διακόπτες root αποθηκεύονται για αυτό το παιχνίδι και εφαρμόζονται στην εκκίνηση μόλις δοθεί root.</string>
     <string name="lab_b543f270">Αντιστοιχίσεις χειριστηρίου</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Επαναφορά σε αυτόματο</string>
     <string name="lab_b5fe1015">Πώς να καταγράψετε καλά δεδομένα εκπαίδευσης</string>
     <string name="lab_b6024573">Αφαίρεση του %1$s; Τα παιχνίδια που το χρησιμοποιούν επιστρέφουν στο πρόγραμμα οδήγησης του κοντέινερ τους.</string>
-    <string name="lab_b607e9e5">Πηγή XInput</string>
     <string name="lab_b641b159">Γρήγορη εγκατάσταση του %1$s;</string>
     <string name="lab_b6557f23">Λήψη</string>
     <string name="lab_b662c990">Απόκρυψη επεκτάσεων που μπερδεύουν ένα παιχνίδι. Η αλλαγή της έκδοσης του προγράμματος οδήγησης τις εμφανίζει ξανά όλες.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Επικάλυψη Fusion: μία χρωματικά κωδικοποιημένη εμφάνιση σε 5 μεγέθη με χαμηλά εκατοστημόρια, VRAM και μια προβολή Mega με τα πάντα. Πατήστε το HUD για εναλλαγή μεγέθους.</string>
     <string name="lab_c0b26391">Συμβατότητα</string>
     <string name="lab_c0ba51f5">Περιβάλλον</string>
-    <string name="lab_c0cb7e61">Ανενεργό από προεπιλογή, ώστε τα παιχνίδια που διαβάζουν και XInput και DirectInput να βλέπουν ένα χειριστήριο.</string>
     <string name="lab_c0cde500">Εκκίνηση με: SteamLite / Steam χωρίς διεπαφή / Goldberg / Απευθείας .exe</string>
     <string name="lab_c0d506d8">Η επαναφορά αντιγράφου ασφαλείας απέτυχε</string>
     <string name="lab_c0da8988">Σημειώσεις</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Μορφή πηγής</string>
     <string name="lab_c120c6bb">Ο πλήρης έλεγχος CPU και GPU ξεκλειδώθηκε.</string>
     <string name="lab_c1255c94">Αντιγραφή…</string>
-    <string name="lab_c14faa17">Άμεσο XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Επιλογή άλλου φακέλου…</string>
     <string name="lab_c171e496">Αυτόματο (δημόσια beta)</string>
     <string name="lab_c172ec97">Οι αλλαγές κρατιούνται για αυτό το παιχνίδι μόνο όπου διαφέρουν από τη γενική προεπιλογή.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Αυτή η συσκευή</string>
     <string name="lab_c4a8001f">Όλα τα δεδομένα της εφαρμογής, οι αποθηκεύσεις παιχνιδιών και τα κοντέινερ.</string>
     <string name="lab_c4cd444a">Ειδοποίηση για ενημερώσεις</string>
-    <string name="lab_c4e8a148">Τα παιχνίδια DirectInput βλέπουν το χειριστήριο</string>
     <string name="lab_c506a6c8">Κατάσταση root</string>
     <string name="lab_c50cc4b0">BGRA (κανονικό)</string>
     <string name="lab_c512c6a9">Χρώματα</string>
-    <string name="lab_c52d1d16">Τα παιχνίδια DirectInput διαβάζουν το χειριστήριο απευθείας, χωρίς ουρά εισόδου. Απενεργοποιημένο από προεπιλογή.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d από %2$d</string>
     <string name="lab_c5573507">Προσθήκη</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Δεν είναι το πρόγραμμα οδήγησης του παιχνιδιού, μόνο αυτό που σχεδιάζει την επιφάνεια εργασίας.</string>
     <string name="lab_d3752798">Στέλνει τον ήχο του παιχνιδιού απευθείας στο σύστημα ήχου του Android χωρίς διακομιστή PulseAudio ή ALSA ενδιάμεσα: η διαδρομή με τη χαμηλότερη καθυστέρηση. Επειδή είναι νέο, κάποια παιχνίδια μπορεί να κάνουν πού και πού διακοπές ή μια προρρύθμιση να μην κρατιέται. Η προρρύθμιση Αυτόματο είναι η πιο ομαλή. Αν αντιμετωπίσετε προβλήματα ήχου, επιστρέψτε σε PulseAudio ή ALSA.</string>
     <string name="lab_d37c1121">Λήψη και εγκατάσταση V %1$s</string>
-    <string name="lab_d384850d">Τα παιχνίδια DirectInput (αγώνες, πτήσεις, πολλοί παλαιότεροι τίτλοι) μπορούν να κάνουν το χειριστήριο να δονείται. Ενεργό από προεπιλογή.</string>
     <string name="lab_d38dbf84">Κρατά ένα παιχνίδι που μικραίνει το παράθυρό του να γεμίζει την οθόνη.</string>
     <string name="lab_d3946c08">Επιλογή αρχείου περιεχομένου</string>
     <string name="lab_d3a1d35a">Δοκιμές</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Εξαγωγή σε</string>
     <string name="lab_d50d28b0">Κρατά σταθερή συχνότητα για να αποφεύγεται ο θερμικός περιορισμός.</string>
     <string name="lab_d51bc9cd">Εξομοίωση υφών BCn</string>
-    <string name="lab_d51bce77">Αποκλειστική είσοδος / Ενεργοποίηση DInput</string>
     <string name="lab_d52954aa">Πειραματικό — η διαδρομή ήχου του guest μπορεί να μην ακολουθεί πάντα.</string>
     <string name="lab_d5382b6b">Εμφάνιση επικάλυψης απόδοσης</string>
     <string name="lab_d542c63c">Μόνο για αυτό το κοντέινερ</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Διαγραφή αυτού του build VEGAS</string>
     <string name="lab_f0f4e7e9">Εμποδίζει τον πυρήνα να θέτει πυρήνες CPU εκτός λειτουργίας εν κινήσει.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">Δόνηση DirectInput</string>
     <string name="lab_f10b2876">Συνάφεια επεξεργαστή</string>
     <string name="lab_f11353e9">Προσαρμοστικό buffer</string>
     <string name="lab_f115c775">Ασφαλής εκκίνηση anti-cheat (VAC)</string>

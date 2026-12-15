@@ -394,6 +394,9 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
     var bannerinXInputSwitching by mutableStateOf(true)
     // Direct DInput (BANNERIN): DirectInput games read the BANNERIN slot files directly (core/BannerinDInput).
     var bannerinDInput by mutableStateOf(false)
+    // "Direct controller" (core.DirectController): the one switch for both, on by default. The three
+    // fields above are no longer shown; they keep the container's stored values.
+    var directController by mutableStateOf(true)
     // "Stick updates" (core.StickPacing format: auto:N / fixed:N / off).
     var stickPacing by mutableStateOf(StickPacing.DEFAULT.format())
 
@@ -779,6 +782,7 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
         bannerinXInputSwitching = seed?.isBannerinXInputSwitching ?: true
         // Direct DInput: off unless the container (or the defaults profile it is seeded from) has it on.
         bannerinDInput = seed?.isBannerinDInput ?: false
+        directController = seed?.isDirectController ?: true
         stickPacing    = StickPacing.forContainer(seed).format()
         vibrationMode      = seed?.getVibrationMode() ?: Container.VIBRATION_MODE_DEFAULT
         vibrationIntensity = seed?.getVibrationIntensity() ?: Container.VIBRATION_INTENSITY_DEFAULT
@@ -1431,9 +1435,8 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
         c.setReshadeEffect(reshadeLoadout.firstEffectName())
         DInputVisibility.writeTo(c, dinputVisible)   // inputType + exclusiveXInput, as older builds read them
         c.putExtra(DInputVibration.EXTRA, DInputVibration.containerExtra(dinputVibration))
-        c.setBannerinXInput(bannerinXInput)
         c.setBannerinXInputSwitching(bannerinXInputSwitching)
-        c.setBannerinDInput(bannerinDInput)
+        c.setDirectController(directController)   // also writes Direct XInput / Direct DInput for older builds
         // Only stored when it differs from the default, so an untouched container's data doesn't change.
         c.putExtra(StickPacing.EXTRA, StickPacing.parse(stickPacing)?.takeIf { it != StickPacing.DEFAULT }?.format())
         c.setVibrationMode(vibrationMode)

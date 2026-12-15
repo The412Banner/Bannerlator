@@ -4683,59 +4683,30 @@ private fun PadSection() {
     pad.identityLockedReason?.let { PadNote(it) }
     if (pad.nextLaunchOnly.contains("identity")) PadNote("The Classic DirectInput pad switches in or out on the next launch.")
 
-    // XInput source: Direct (BANNERIN) or Wine's own. Live only when the session was started with
-    // in-game switching allowed (the forwarding copy is installed then).
-    if (pad.xinputAvailable) {
+    // Direct controller (core.DirectController): XInput and DirectInput together, Direct (BANNERIN) or
+    // Wine's own. XInput reconnects the pad, DirectInput switches at once. DirectInput visibility is
+    // automatic and DirectInput vibration always on, so neither has a row.
+    run {
+        val xiOn = !pad.xinputAvailable || pad.xinputDirect
+        val xiOff = !pad.xinputAvailable || !pad.xinputDirect
+        val allDirect = xiOn && pad.dinputDirect
+        val allWine = xiOff && !pad.dinputDirect
+        val live = pad.dinputSwitchable && (!pad.xinputAvailable || pad.xinputSwitchable)
+        val setAll: (Boolean) -> Unit = { v ->
+            if (pad.xinputAvailable && pad.xinputDirect != v) XServerDialogState.onPadXInputDirect?.invoke(v)
+            if (pad.dinputDirect != v) XServerDialogState.onPadDInputDirect?.invoke(v)
+        }
         Spacer(Modifier.height(8.dp))
-        PadRowHeader("XInput source", if (pad.xinputSwitchable) PadApply.RECONNECT else PadApply.RESTART, R.string.help_bannerin_xinput)
+        PadRowHeader(stringResource(R.string.direct_controller), if (live) PadApply.RECONNECT else PadApply.RESTART, R.string.help_direct_controller)
         ModeChipGrid(
             listOf(
-                Triple<String, Boolean, () -> Unit>("Direct", pad.xinputDirect) { if (!pad.xinputDirect) XServerDialogState.onPadXInputDirect?.invoke(true) },
-                Triple<String, Boolean, () -> Unit>("Wine", !pad.xinputDirect) { if (pad.xinputDirect) XServerDialogState.onPadXInputDirect?.invoke(false) },
+                Triple<String, Boolean, () -> Unit>("Direct", allDirect) { if (!allDirect) setAll(true) },
+                Triple<String, Boolean, () -> Unit>("Wine", allWine) { if (!allWine) setAll(false) },
             ),
             perRow = 2
         )
-        if (!pad.xinputSwitchable) PadNote("Restart to apply. Turn on \"Allow in-game switching\" to switch without restarting.")
+        if (!live) PadNote("Restart to apply.")
     }
-
-    // DirectInput source: Direct (BANNERIN-DInput) or Wine's own. Live while Direct DInput is installed
-    // for the session (the DLLs read the mode at every call); otherwise it applies at the next launch.
-    Spacer(Modifier.height(8.dp))
-    PadRowHeader("DirectInput source", if (pad.dinputSwitchable) PadApply.LIVE else PadApply.RESTART, R.string.help_bannerin_dinput)
-    ModeChipGrid(
-        listOf(
-            Triple<String, Boolean, () -> Unit>("Direct", pad.dinputDirect) { if (!pad.dinputDirect) XServerDialogState.onPadDInputDirect?.invoke(true) },
-            Triple<String, Boolean, () -> Unit>("Wine", !pad.dinputDirect) { if (pad.dinputDirect) XServerDialogState.onPadDInputDirect?.invoke(false) },
-        ),
-        perRow = 2
-    )
-    if (!pad.dinputSwitchable) PadNote("Restart to apply.")
-
-    // DirectInput visibility.
-    Spacer(Modifier.height(8.dp))
-    PadRowHeader(stringResource(R.string.dinput_visible), PadApply.RECONNECT, R.string.help_dinput_visible)
-    ModeChipGrid(
-        listOf(
-            Triple<String, Boolean, () -> Unit>("Hidden", !pad.dinputVisible) { if (pad.dinputVisible) XServerDialogState.onPadDInputVisible?.invoke(false) },
-            Triple<String, Boolean, () -> Unit>("Visible", pad.dinputVisible) { if (!pad.dinputVisible) XServerDialogState.onPadDInputVisible?.invoke(true) },
-        ),
-        perRow = 2,
-        enabled = pad.dinputLockedReason == null
-    )
-    pad.dinputLockedReason?.let { PadNote(it) }
-
-    // DirectInput vibration: BANNERIN takes it when the game opens the pad, so a change reconnects it.
-    Spacer(Modifier.height(8.dp))
-    PadRowHeader(stringResource(R.string.dinput_vibration), PadApply.RECONNECT, R.string.help_dinput_vibration)
-    ModeChipGrid(
-        listOf(
-            Triple<String, Boolean, () -> Unit>("On", pad.dinputVibration) { if (!pad.dinputVibration) XServerDialogState.onPadDInputVibration?.invoke(true) },
-            Triple<String, Boolean, () -> Unit>("Off", !pad.dinputVibration) { if (pad.dinputVibration) XServerDialogState.onPadDInputVibration?.invoke(false) },
-        ),
-        perRow = 2,
-        enabled = pad.dinputVibrationLockedReason == null
-    )
-    pad.dinputVibrationLockedReason?.let { PadNote(it) }
 
     // Stick updates: BANNERIN's pacing, live.
     Spacer(Modifier.height(8.dp))

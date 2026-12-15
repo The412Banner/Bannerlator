@@ -85,14 +85,14 @@ public final class DInputVibration {
 
     // ── Container / game ─────────────────────────────────────────────────────────────────────────
 
+    /** Always on since "Direct controller" removed the setting's rows; a stored "0" is ignored. */
     public static boolean forContainer(Container container) {
-        return container == null || containerOn(container.getExtra(EXTRA));
+        return true;
     }
 
-    /** The setting for a game, without the env var. */
+    /** The setting for a game, without the env var: always on (see {@link #forContainer}). */
     public static boolean forGame(Container container, Shortcut shortcut) {
-        return requested(container != null ? container.getExtra(EXTRA) : null,
-                shortcut != null ? shortcut.getExtra(EXTRA) : null);
+        return true;
     }
 
     /** {@value #ENV} from the game's or the container's env vars (see {@link #envValue}), or null. */

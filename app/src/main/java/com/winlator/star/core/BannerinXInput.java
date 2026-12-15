@@ -70,19 +70,15 @@ public final class BannerinXInput {
 
     // ── Which way this launch goes ───────────────────────────────────────────────────────────────
 
-    /** On or off for this launch: env var (game's, then container's) > game extra > container. */
+    /** On or off for this launch: env var (game's, then container's) > Direct controller (game, then container). */
     public static boolean effective(Container container, Shortcut shortcut) {
         String env = null;
         if (shortcut != null) env = envValue(shortcut.getExtra("envVars"));
         if (env == null && container != null) env = envValue(container.getEnvVars());
         if ("1".equals(env)) return true;
         if ("0".equals(env)) return false;
-        if (shortcut != null) {
-            String extra = shortcut.getExtra(EXTRA_KEY);
-            if ("1".equals(extra)) return true;
-            if ("0".equals(extra)) return false;
-        }
-        return container != null && container.isBannerinXInput();
+        // "Direct controller" (core.DirectController) decides both APIs; it reads the old per-API extras too.
+        return DirectController.forGame(container, shortcut);
     }
 
     /** {@value #ENV_ARCH} from the game's or the container's env vars, or null. */
@@ -178,14 +174,12 @@ public final class BannerinXInput {
         }
     }
 
-    /** "Allow in-game switching" for this launch: game extra > container. Default on. */
+    /**
+     * In-game switching: always on since "Direct controller" (core.DirectController), so both DLL sets go
+     * in every launch and the in-game menu can flip them. The old setting's stored values are ignored.
+     */
     public static boolean switchingEffective(Container container, Shortcut shortcut) {
-        if (shortcut != null) {
-            String extra = shortcut.getExtra(EXTRA_SWITCHING);
-            if ("1".equals(extra)) return true;
-            if ("0".equals(extra)) return false;
-        }
-        return container != null && container.isBannerinXInputSwitching();
+        return true;
     }
 
     /** The control-block values a launch writes (xinputMode, xinputFlags of setSessionControl). */

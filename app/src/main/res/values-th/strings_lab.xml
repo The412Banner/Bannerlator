@@ -106,6 +106,7 @@
     <string name="lab_070cecae">เลือกสิ่งที่จะบันทึก (Wine, Box64/FEX, DXVK, SteamLite, Steam แบบเบื้องหลัง, logcat) ตำแหน่งเก็บล็อก และจำนวนที่เก็บไว้ เรียกดูและแชร์ล็อกได้</string>
     <string name="lab_0716ccc6">%1$s โฟลเดอร์</string>
     <string name="lab_0721ad7c">คอนเทนเนอร์นี้</string>
+    <string name="lab_072f7cfa">เกมอ่านคอนโทรลเลอร์จาก Bannerlator โดยตรง ไม่ว่าจะใช้ XInput หรือ DirectInput เปิดเป็นค่าเริ่มต้น</string>
     <string name="lab_074195f3">ส่ง</string>
     <string name="lab_075ffd70">วิดีโอของคุณ</string>
     <string name="lab_076e01bd">คืนค่าเซฟเกม…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">แก้ไขสำหรับ OneUI / HyperOS</string>
     <string name="lab_10697414">ลบล็อก %1$s รายการไหม</string>
     <string name="lab_1079be1d">ไม่พบ %1$s ใน Steam</string>
-    <string name="lab_10a08356">อนุญาตให้สลับระหว่างเล่น</string>
     <string name="lab_10b7b953">สำรองเซฟเกม…</string>
     <string name="lab_10bda52e">ต้องการสร้างข้อมูลสำรองของไดเรกทอรีข้อมูลแอปไหม</string>
     <string name="lab_10cb69ae">เลือกรูปไอคอน</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">โหมด Deck เปิดอยู่: เกมจะไม่ได้รับคอนโทรลเลอร์ หากมีอัปเดต Steam Client ที่ติดตั้งไม่ได้แสดงในส่วน System อย่ากด Apply</string>
     <string name="lab_189ddac0">ไฟล์แพ็กเกจจะถูกลบออกจากแอป ดาวน์โหลดใหม่ได้ทุกเมื่อ</string>
+    <string name="lab_18ae3786">คอนโทรลเลอร์โดยตรง</string>
     <string name="lab_18c07921">ปุ่ม Menu ปุ่มเพิ่มเติม และการปรับเทียบไจโร</string>
     <string name="lab_18c6ab5a">ปิดตัวเฝ้าระวัง</string>
     <string name="lab_18c7fc4a">บันทึกล่าสุดไปที่</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">ภาษา</string>
     <string name="lab_2dc2e901">โมโน</string>
     <string name="lab_2dd6c369">ติดตั้งไม่สำเร็จ — แพ็กเกจไดรเวอร์ไม่ถูกต้อง</string>
-    <string name="lab_2df27e10">รีสตาร์ทเพื่อใช้ เปิด \"อนุญาตให้สลับในเกม\" เพื่อสลับโดยไม่ต้องรีสตาร์ท</string>
     <string name="lab_2df460f1">กำลังตรวจสอบพื้นที่เก็บข้อมูล…</string>
     <string name="lab_2e1b1382">ใดก็ได้ (ไม่จำกัด)</string>
     <string name="lab_2e1ff85b">การสร้างเฟรม</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">บิลด์เก่า</string>
     <string name="lab_37ad98ec">คอร์ CPU ที่เลือกจะคงอยู่จนกว่าโปรแกรมจะรีสตาร์ต</string>
     <string name="lab_37b5c1ee">สิ่งที่ไคลเอนต์ Steam ใช้รันเกม Windows</string>
-    <string name="lab_37b97721">ไดรเวอร์ของ Qualcomm เองแสดงเฟรม Wayland บนหน้าจอไม่ได้ หน้าจอจึงใช้ Turnip ที่มากับแอป</string>
     <string name="lab_37c20610">กำลังอ่านแอปที่ติดตั้ง…</string>
     <string name="lab_37f04b51">NAS ของฉัน</string>
     <string name="lab_37f22874">แต่ละไดรฟ์ต้องมีอักษรของตัวเอง</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">ปรับขนาดข้อความของแอปเอง</string>
     <string name="lab_39d0c0e0">เปิด</string>
     <string name="lab_39d8ea3e">รายงานข้อขัดข้อง</string>
-    <string name="lab_39da5009">เกม XInput อ่านคอนโทรลเลอร์ตรงจาก Bannerlator แทนการผ่านคิวคอนโทรลเลอร์ของ Wine: ได้ตำแหน่งสติ๊กสดเสมอ ไม่เพิ่มความหน่วง รวมการสั่นด้วย ปิด: XInput ผ่าน Wine เหมือนเดิม หากเกมทำงานผิดปกติ ให้ปิดสำหรับเกมนั้น</string>
     <string name="lab_39e9425b">ไม่มีรีโพสิทอรี</string>
     <string name="lab_39f4b1b2">กำลังคืนค่าเซฟเกมไปที่ \"%1$s\"…</string>
     <string name="lab_39ffa0a5">เลือก</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">การเปลี่ยนแปลงมีผลทันที เกมยังทำงานต่อ</string>
     <string name="lab_3bb97dba">บังคับให้ CPU ทุกคลัสเตอร์ใช้ governor แบบ performance ตลอดเซสชัน</string>
     <string name="lab_3bcb4303">เลือก Lossless.dll เอง (ตัวเลือกไฟล์ในแอป)</string>
-    <string name="lab_3bd060de"> และเกมจะเรนเดอร์บน Wayland Turnip ที่มากับแอป (อะแดปเตอร์ต้องใช้ไดรเวอร์ Turnip)</string>
     <string name="lab_3be867be">บันทึก logcat ตอนนี้</string>
     <string name="lab_3bf05e53">แสดงบนภาพในไทล์ใหญ่ของ Home เมื่อเปิดตัวอย่าง ในหน้าเกม โลโก้จะแสดงแทนชื่อ</string>
     <string name="lab_3c0764a4">แสดงปุ่มควบคุมบนหน้าจอและเค้าโครงที่คุณเลือก</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">เปิดการจับภาพสำหรับฝึกการสร้างเฟรมแล้ว</string>
     <string name="lab_42bbc821">ทดลอง: โอเวอร์เลย์ของ Epic ในเกมด้วย Shift+F3 คอนเทนเนอร์ต้องอนุญาตเซอร์วิสทั้งหมด</string>
     <string name="lab_42ca94f9">คอนโทรลเลอร์หลัก</string>
-    <string name="lab_43065b3b">DInput โดยตรง (BANNERIN)</string>
     <string name="lab_4323185a">ตั้ง Lossless.dll จากการติดตั้งในสโตร์ Steam แล้ว</string>
     <string name="lab_43316731">มีแค่ C: (Windows prefix) และ Z: เพิ่มไดรฟ์สำหรับโฟลเดอร์เกม</string>
     <string name="lab_434214cc">เลิกทำ</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">คอนเทนเนอร์ %2$s %1$s ตัวจะเปลี่ยน %3$s ของตัวเอง</string>
     <string name="lab_4d04f825">แสดง / ซ่อนเมนู</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">ติดตั้ง DLL XInput และ DirectInput ของ Bannerlator ไม่ว่า XInput โดยตรง และ DInput โดยตรง จะเปิดหรือปิด โดยมีของ Wine อยู่ข้างกัน เพื่อให้ การควบคุม › จอย ในเมนูในเกมสลับได้ขณะเกมทำงาน (XInput: คอนโทรลเลอร์จะเชื่อมต่อใหม่ DirectInput: ทันที) เปิดไว้เป็นค่าเริ่มต้น ปิด: DLL ของ Bannerlator จะติดตั้งเฉพาะเมื่อ XInput โดยตรง หรือ DInput โดยตรง เปิดอยู่ตอนเริ่มเกม และต้องรีสตาร์ตจึงจะเปิดอย่างใดอย่างหนึ่งได้</string>
     <string name="lab_4d67c83d">อธิบายตัวเลือกเปิด/ปิด</string>
     <string name="lab_4d681963">กลับบน/ล่าง</string>
     <string name="lab_4d8c7321">เนื้อหา</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">คอนโทรลเลอร์ → คีย์บอร์ด/เมาส์</string>
     <string name="lab_544257bc">แหล่งที่มา: %1$s</string>
     <string name="lab_5444f59e">เกมที่ตรงกัน</string>
-    <string name="lab_544cec6d">สลับ XInput โดยตรง และ DInput โดยตรง จากเมนูในเกมได้โดยไม่ต้องรีสตาร์ต</string>
     <string name="lab_5456fafa">คัดลอกแล้ว %1$s บรรทัด</string>
     <string name="lab_545e8271">มีผลเฉพาะเมื่อเกมเรนเดอร์ต่ำกว่าความละเอียดของเซสชัน</string>
     <string name="lab_5482057e">ช่องผู้เล่น</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">ติดตาม</string>
     <string name="lab_6fa5ef12">รันในคอนเทนเนอร์ใด?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (ค่าเริ่มต้น)</string>
-    <string name="lab_6fb5700f">ให้เกม DirectInput (เกมเก่าหลายเกม เกมแข่งรถ พวงมาลัย) เห็นคอนโทรลเลอร์ ปิด: ซ่อนจาก DirectInput เพื่อให้เกมที่รองรับทั้ง XInput และ DirectInput ไม่เห็นซ้ำสองตัว ตัวตนจอย DirectInput แบบคลาสสิกจะเปิดค่านี้เสมอ</string>
     <string name="lab_6fce3567">เลี่ยงหน้าต่างขอสิทธิ์ใน Windows (ปิด UAC)</string>
     <string name="lab_6fd5eace">การเพิ่มความคมและโพสต์เอฟเฟกต์อื่น ๆ</string>
     <string name="lab_700e81a8">นำเข้าไฟล์ zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">ความเร็วดาวน์โหลดจากสโตร์</string>
     <string name="lab_859e6ce5">เวอร์ชัน %1$s • บิลด์ %2$s</string>
     <string name="lab_85a12a5f">สลับ</string>
-    <string name="lab_85ab5712">เกม XInput อ่านคอนโทรลเลอร์โดยตรง ไม่มีคิวอินพุต (สติ๊กไม่ค้างค่าเก่าหลังปล่อย) เปิดสำหรับคอนเทนเนอร์ใหม่</string>
     <string name="lab_85c8bf72">ใช้หน้าจอระบบของ Android ไม่ใช่รายการในแอปนี้</string>
     <string name="lab_85d1e931">กำลังตรวจหาบิลด์ต่างๆ…</string>
     <string name="lab_85e5a021">สำรอง</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot ไม่มี seccomp</string>
     <string name="lab_8840ece0">ควบคุมด่วน · ไม่ต้องรูท</string>
     <string name="lab_8844e521">ค่าพรีเซ็ต</string>
-    <string name="lab_8850c516">ให้เกม DirectInput สั่งให้คอนโทรลเลอร์สั่นได้: ทั้งการสั่นธรรมดา และเอฟเฟกต์แรงที่เกมแข่งรถและเกมจำลองการบินส่งไปยังพวงมาลัยหรือจอยสติ๊ก ซึ่งจะรู้สึกได้ผ่านมอเตอร์สองตัวของคอนโทรลเลอร์ ทำงานตามการตั้งค่า การสั่น (ตำแหน่งที่สั่นและความแรง) แรงคงที่ (เช่น เกมแข่งรถที่ดึงพวงมาลัยให้ตรง) จะค่อย ๆ หายไปหลังสองสามวินาที คอนโทรลเลอร์จึงไม่สั่นค้าง เกม DirectInput จะสั่งได้เฉพาะเมื่อมองเห็นคอนโทรลเลอร์ การเปลี่ยนแปลงจะมีผลเมื่อคอนโทรลเลอร์เชื่อมต่อใหม่ (ในเกม การควบคุม › จอย ทำสิ่งนี้ได้) หรือเมื่อเปิดครั้งถัดไป BANNERIN_DINPUT_FF ในตัวแปรสภาพแวดล้อมมีผลเหนือการตั้งค่านี้</string>
     <string name="lab_8855c603">ลบ %1$s เกมไหม</string>
     <string name="lab_8861fdef">การตั้งค่าเสียง</string>
     <string name="lab_887ae5cd">สร้าง</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">กำลังโหลดดัชนีชุมชน…</string>
     <string name="lab_8ce1bc2a">ปุ่ม</string>
     <string name="lab_8d04c8e0">คอนโทรลเลอร์</string>
-    <string name="lab_8d192171">แหล่ง DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ทดลอง · เฉพาะภาพ — การสตรีมไร้สายเป็นฟีเจอร์ใหม่: ภาพจะช้ากว่าไม่กี่วินาที ยังไม่มีเสียงบนทีวี (เสียงเกมอยู่บนอุปกรณ์นี้) และอาจใช้เวลาสักครู่ในการเริ่มหรือต้องลองอีกครั้ง</string>
     <string name="lab_8d1d5e12">โฟลเดอร์นั้นไม่มี .exe ของเกมนี้ เลือกโฟลเดอร์ที่เกมรันอยู่</string>
     <string name="lab_8d1fbfca">การตั้งค่าโปรไฟล์…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">ไม่มีอะไรให้ดาวน์โหลดที่นี่</string>
     <string name="lab_9c6fdcac">เลเยอร์ความเข้ากันได้</string>
     <string name="lab_9c888089">logcat ของ Android</string>
+    <string name="lab_9ca2dc8c">เกมอ่านคอนโทรลเลอร์จาก Bannerlator โดยตรงแทนการผ่านคิวคอนโทรลเลอร์ของ Wine ไม่ว่าจะใช้ XInput หรือ DirectInput: ได้ตำแหน่งจริงของสติกเสมอ ไม่มีความหน่วงเพิ่ม รวมการสั่นด้วย เกม DirectInput มองเห็นคอนโทรลเลอร์ได้เอง: เกมที่ใช้ XInput จะไม่เห็นมันซ้ำผ่าน DirectInput จึงไม่มีทางแสดงสองครั้ง ปิด: ทั้งสองผ่าน Wine เมนูในเกม (การควบคุม › จอย) สลับได้ขณะเกมทำงาน หากเกมทำงานผิดปกติ ให้ปิดสำหรับเกมนั้น</string>
     <string name="lab_9cb72caa">คุณแชร์การตั้งค่าสำหรับ \"%1$s\" แล้ว แทนที่หรือไม่?</string>
     <string name="lab_9cca0408">คำนวณเชดเดอร์แบบเข้มงวด</string>
     <string name="lab_9cd41ca1">ดาวน์โหลดคอมโพเนนต์</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">มีเกมกำลังทำงานอยู่</string>
     <string name="lab_a5d5cd50">คุณเปลี่ยนการตั้งค่าที่ยังไม่ได้บันทึก</string>
     <string name="lab_a6040863">แน่ใจไหมว่าต้องการลบ \'%1$s\' คุณกู้คืนได้ผ่าน ข้อมูลสำรอง → คืนค่า หรือ เพิ่มคีย์</string>
-    <string name="lab_a6042a6e">เกม DirectInput (เกมเก่าหลายเกม เกมแข่งรถและเกมบิน) อ่านคอนโทรลเลอร์โดยตรงจาก Bannerlator แทนการผ่านคิวคอนโทรลเลอร์ของ Wine: ได้ตำแหน่งสติ๊กปัจจุบันเสมอ ไม่มีความหน่วงเพิ่ม ส่วนอื่นทั้งหมดยังคงเป็น DirectInput ของ Wine เอง: ปุ่มและแกนของคอนโทรลเลอร์ การสั่นแบบ force feedback คีย์บอร์ดและเมาส์ การควบคุม › จอย ในเมนูในเกมสลับระหว่างโดยตรงและ Wine ขณะเกมทำงาน ปิดเป็นค่าเริ่มต้น หากเกมทำงานผิดปกติ ให้ปิดสำหรับเกมนั้น</string>
     <string name="lab_a6044d6e">กำลังติดตั้ง %1$s</string>
     <string name="lab_a606d801">ถูกแทนที่เมื่อ GMEM ตั้งเป็นบังคับเปิด</string>
     <string name="lab_a619465c">ไฟล์ของรายการนี้</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">แตะเวอร์ชันเพื่อดึงการตั้งค่า บิลด์ที่ไม่มีการตั้งค่ามาด้วยจะไม่แสดง</string>
     <string name="lab_b4d9a7cb">ลงชื่อเข้าใช้แล้ว</string>
     <string name="lab_b4fcd504">\"%1$s\" มีอยู่แล้ว</string>
-    <string name="lab_b50dd1c5">มองเห็นได้</string>
     <string name="lab_b51d04ec">เป้าหมายการเคลื่อนไหว</string>
     <string name="lab_b5352cc9">สวิตช์รูทจะถูกบันทึกไว้สำหรับเกมนี้ และมีผลเมื่อเปิดเกมหลังได้รับสิทธิ์รูท</string>
     <string name="lab_b543f270">การกำหนดปุ่มคอนโทรลเลอร์</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">รีเซ็ตเป็นอัตโนมัติ</string>
     <string name="lab_b5fe1015">วิธีบันทึกข้อมูลฝึกที่ดี</string>
     <string name="lab_b6024573">ลบ %1$s ไหม เกมที่ตั้งไว้จะกลับไปใช้ไดรเวอร์ของคอนเทนเนอร์</string>
-    <string name="lab_b607e9e5">แหล่ง XInput</string>
     <string name="lab_b641b159">ติดตั้งด่วน %1$s?</string>
     <string name="lab_b6557f23">กำลังดาวน์โหลด</string>
     <string name="lab_b662c990">ซ่อนส่วนขยายที่ทำให้เกมมีปัญหา การเปลี่ยนเวอร์ชันไดรเวอร์จะแสดงทั้งหมดอีกครั้ง</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">โอเวอร์เลย์ Fusion: รูปแบบเดียวแยกสีตามประเภทใน 5 ขนาด พร้อมค่าต่ำสุดแบบเปอร์เซ็นไทล์ VRAM และมุมมอง Mega ที่แสดงทุกอย่าง แตะ HUD เพื่อสลับขนาด</string>
     <string name="lab_c0b26391">ความเข้ากันได้</string>
     <string name="lab_c0ba51f5">สภาพแวดล้อม</string>
-    <string name="lab_c0cb7e61">ปิดไว้เป็นค่าเริ่มต้น เกมที่อ่านทั้ง XInput และ DirectInput จึงเห็นจอยตัวเดียว</string>
     <string name="lab_c0cde500">เปิดด้วย: SteamLite / Steam แบบเบื้องหลัง / Goldberg / .exe โดยตรง</string>
     <string name="lab_c0d506d8">คืนค่าข้อมูลสำรองไม่สำเร็จ</string>
     <string name="lab_c0da8988">บันทึก</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">รูปแบบต้นฉบับ</string>
     <string name="lab_c120c6bb">ปลดล็อกการควบคุม CPU และ GPU เต็มรูปแบบแล้ว</string>
     <string name="lab_c1255c94">กำลังคัดลอก…</string>
-    <string name="lab_c14faa17">XInput โดยตรง (BANNERIN)</string>
     <string name="lab_c15bb42a">เลือกโฟลเดอร์อื่น…</string>
     <string name="lab_c171e496">อัตโนมัติ (เบต้าสาธารณะ)</string>
     <string name="lab_c172ec97">การเปลี่ยนแปลงจะเก็บไว้สำหรับเกมนี้เฉพาะส่วนที่ต่างจากค่าเริ่มต้นส่วนกลาง</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">อุปกรณ์นี้</string>
     <string name="lab_c4a8001f">ข้อมูลแอปทั้งหมด เซฟเกม และคอนเทนเนอร์</string>
     <string name="lab_c4cd444a">แจ้งเตือนเมื่อมีอัปเดต</string>
-    <string name="lab_c4e8a148">เกม DirectInput มองเห็นคอนโทรลเลอร์ได้</string>
     <string name="lab_c506a6c8">สถานะรูท</string>
     <string name="lab_c50cc4b0">BGRA (ปกติ)</string>
     <string name="lab_c512c6a9">สี</string>
-    <string name="lab_c52d1d16">เกม DirectInput อ่านคอนโทรลเลอร์โดยตรง ไม่มีคิวอินพุต ปิดเป็นค่าเริ่มต้น</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d จาก %2$d</string>
     <string name="lab_c5573507">เพิ่ม</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">ไม่ใช่ไดรเวอร์ของเกม แค่ไดรเวอร์ที่วาดเดสก์ท็อป</string>
     <string name="lab_d3752798">ส่งเสียงของเกมตรงไปยังระบบเสียงของ Android โดยไม่มีเซิร์ฟเวอร์ PulseAudio หรือ ALSA คั่นกลาง: เป็นเส้นทางที่หน่วงต่ำที่สุด เนื่องจากยังใหม่ บางเกมอาจเสียงสะดุดเป็นครั้งคราว หรือพรีเซ็ตอาจไม่คงอยู่ พรีเซ็ตอัตโนมัติลื่นที่สุด หากพบปัญหาเสียง ให้สลับกลับไปใช้ PulseAudio หรือ ALSA</string>
     <string name="lab_d37c1121">ดาวน์โหลดและติดตั้ง V %1$s</string>
-    <string name="lab_d384850d">เกม DirectInput (แข่งรถ จำลองการบิน และเกมเก่าหลายเกม) สั่งให้คอนโทรลเลอร์สั่นได้ เปิดไว้เป็นค่าเริ่มต้น</string>
     <string name="lab_d38dbf84">ให้เกมที่ย่อหน้าต่างตัวเองยังเต็มหน้าจอ</string>
     <string name="lab_d3946c08">เลือกไฟล์เนื้อหา</string>
     <string name="lab_d3a1d35a">การทดสอบ</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">แตกไฟล์ไปยัง</string>
     <string name="lab_d50d28b0">คงสัญญาณนาฬิกาให้เสถียรเพื่อหลีกเลี่ยงการลดความเร็วเมื่อร้อน</string>
     <string name="lab_d51bc9cd">การจำลองพื้นผิว BCn</string>
-    <string name="lab_d51bce77">อินพุตเฉพาะ / เปิด DInput</string>
     <string name="lab_d52954aa">ทดลอง — เส้นทางเสียงของเกสต์อาจไม่ตามเสมอไป</string>
     <string name="lab_d5382b6b">แสดงโอเวอร์เลย์ประสิทธิภาพ</string>
     <string name="lab_d542c63c">เฉพาะคอนเทนเนอร์นี้</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">ลบบิลด์ VEGAS นี้</string>
     <string name="lab_f0f4e7e9">ป้องกันไม่ให้เคอร์เนลปิดคอร์ CPU แบบ hot-plug</string>
     <string name="lab_f100ea14">· ต่ำสุด 1%% %1$s</string>
-    <string name="lab_f10b2051">การสั่นของ DirectInput</string>
     <string name="lab_f10b2876">ความสัมพันธ์ของตัวประมวลผล</string>
     <string name="lab_f11353e9">บัฟเฟอร์แบบปรับได้</string>
     <string name="lab_f115c775">เปิดแบบปลอดภัยสำหรับระบบกันโกง (VAC)</string>

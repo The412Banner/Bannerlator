@@ -306,12 +306,8 @@ private fun containerLayout(defaults: Boolean): List<CTab> = listOf(
 
 private fun controllerItems(game: Boolean): List<CItem> = listOf(
     CHead(L("Game Controller")),
-    CRow("input.dinputVisible", L("DirectInput games can see the controller")),
-    CRow("input.dinputVibration", L("DirectInput vibration")),
-    CRow("input.bannerinXInput", L("Direct XInput (BANNERIN)")),
-    CRow("input.bannerinXInputSwitching", L("Allow in-game switching")),
+    CRow("input.directController", L("Direct controller")),
     CRow("input.bannerinXInputOverGameDll", L("Use Direct XInput over the game's own XInput DLL")),
-    CRow("input.bannerinDInput", L("Direct DInput (BANNERIN)")),
     CRow("input.stickPacing", L("Stick updates")),
     CRow("input.controllerIdentity", L("Controller identity")),
     CRow("input.disableXInput", L("Disable XInput")),

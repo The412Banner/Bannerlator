@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Neyin kaydedileceğini (Wine, Box64/FEX, DXVK, SteamLite, Arayüzsüz Steam, logcat), günlüklerin nereye gideceğini ve kaç tanesinin saklanacağını seçin; günlüklere göz atın ve paylaşın.</string>
     <string name="lab_0716ccc6">%1$s klasör</string>
     <string name="lab_0721ad7c">Bu konteyner</string>
+    <string name="lab_072f7cfa">Oyunlar kumandayı XInput ya da DirectInput fark etmeksizin doğrudan Bannerlator\'dan okur. Varsayılan olarak açık.</string>
     <string name="lab_074195f3">Gönder</string>
     <string name="lab_075ffd70">Kendi videonuz</string>
     <string name="lab_076e01bd">Bir kaydı geri yükle…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS düzeltmesi</string>
     <string name="lab_10697414">%1$s günlük silinsin mi?</string>
     <string name="lab_1079be1d">Steam\'de %1$s için bir şey bulunamadı</string>
-    <string name="lab_10a08356">Oyun içinde değiştirmeye izin ver</string>
     <string name="lab_10b7b953">Kayıtları yedekle…</string>
     <string name="lab_10bda52e">Uygulamanın veri dizininin yedeğini oluşturmak istiyor musunuz?</string>
     <string name="lab_10cb69ae">Simge görseli seçin</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck modu açık: oyunlar kumandayı almaz. Sistem altında yüklenmeyen bir Steam istemcisi güncellemesi görünürse, onun için Uygula\'ya basmayın.</string>
     <string name="lab_189ddac0">Paket dosyası uygulamadan kaldırılır. İstediğiniz zaman yeniden indirebilirsiniz.</string>
+    <string name="lab_18ae3786">Doğrudan kumanda</string>
     <string name="lab_18c07921">Menü düğmesi, ek düğmeler ve jiroskop kalibrasyonu</string>
     <string name="lab_18c6ab5a">Bekçiyi KAPAT</string>
     <string name="lab_18c7fc4a">Son kaydedilen yer</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Dil</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Yükleme başarısız — geçersiz sürücü paketi</string>
-    <string name="lab_2df27e10">Uygulamak için yeniden başlatın. Yeniden başlatmadan değiştirmek için \"Oyun içinde değiştirmeye izin ver\"i açın.</string>
     <string name="lab_2df460f1">Depolama denetleniyor…</string>
     <string name="lab_2e1b1382">Herhangi (sınırsız)</string>
     <string name="lab_2e1ff85b">Kare oluşturma</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Eski derlemeler</string>
     <string name="lab_37ad98ec">CPU çekirdeği seçimleri program yeniden başlayana kadar geçerlidir.</string>
     <string name="lab_37b5c1ee">Steam istemcisinin bir Windows oyununu neyle çalıştırdığı</string>
-    <string name="lab_37b97721">Qualcomm\'un kendi sürücüsü Wayland karelerini ekrana veremez, bu yüzden ekran yerleşik bir Turnip kullanır</string>
     <string name="lab_37c20610">Yüklü uygulamalar okunuyor…</string>
     <string name="lab_37f04b51">NAS\'ım</string>
     <string name="lab_37f22874">Her diskin kendi harfi olmalı</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Uygulamanın kendi metnini ölçekler.</string>
     <string name="lab_39d0c0e0">Aç</string>
     <string name="lab_39d8ea3e">Çökme raporları</string>
-    <string name="lab_39da5009">XInput oyunları kumandayı Wine\'ın kumanda kuyruğu yerine doğrudan Bannerlator\'dan okur: her zaman canlı çubuk konumu, ek gecikme yok, titreşim dahil. Kapalı: XInput eskisi gibi Wine üzerinden gider. Bir oyun sorun çıkarırsa o oyun için kapatın.</string>
     <string name="lab_39e9425b">Depo yok.</string>
     <string name="lab_39f4b1b2">Kayıtlar \"%1$s\" içine geri yükleniyor…</string>
     <string name="lab_39ffa0a5">Seç</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Değişiklikler anında uygulanır; oyun çalışmaya devam eder.</string>
     <string name="lab_3bb97dba">Oturum boyunca her CPU kümesini performance yöneticisine zorlar.</string>
     <string name="lab_3bcb4303">Lossless.dll\'i kendiniz seçin (uygulama içi dosya seçici).</string>
-    <string name="lab_3bd060de"> ve oyun yerleşik Wayland Turnip üzerinde işlenir (bağdaştırıcı bir Turnip sürücüsü gerektirir).</string>
     <string name="lab_3be867be">Logcat\'i şimdi yakala</string>
     <string name="lab_3bf05e53">Önizlemeler açıkken Home\'un büyük kutucuğunda görselin üzerinde görünür. Oyun sayfasında logo adın yerini alır.</string>
     <string name="lab_3c0764a4">Ekran kontrollerini ve seçtiğiniz düzeni göster</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Kare oluşturma eğitim kaydı etkin</string>
     <string name="lab_42bbc821">Deneysel: Shift+F3 ile oyun içinde Epic katmanı. Konteynerin tüm hizmetlere izin vermesi gerekir.</string>
     <string name="lab_42ca94f9">Birincil kumanda</string>
-    <string name="lab_43065b3b">Doğrudan DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll, Steam mağazası kurulumundan ayarlandı.</string>
     <string name="lab_43316731">Yalnızca C: (Windows öneki) ve Z: var. Bir oyun klasörü için disk ekleyin.</string>
     <string name="lab_434214cc">Geri al</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s konteynerinde %3$s değişir</string>
     <string name="lab_4d04f825">Menüyü göster / gizle</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Doğrudan XInput ve Doğrudan DInput açık da olsa kapalı da olsa Bannerlator\'ın XInput ve DirectInput DLL\'lerini, yanlarında Wine\'ın kendileriyle birlikte yükler; böylece oyun içi menüdeki Kontroller › Kumanda, oyun çalışırken bunlar arasında geçiş yapabilir (XInput: kumanda yeniden bağlanır; DirectInput: anında). Varsayılan olarak açık. Kapalı: Bannerlator\'ın DLL\'leri yalnızca başlangıçta Doğrudan XInput veya Doğrudan DInput açıksa yüklenir ve herhangi birini açmak yeniden başlatma gerektirir.</string>
     <string name="lab_4d67c83d">Ayar düğmelerini açıkla</string>
     <string name="lab_4d681963">Yukarı/aşağıyı ters çevir</string>
     <string name="lab_4d8c7321">İçerikler</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Kumanda → klavye/fare</string>
     <string name="lab_544257bc">Kaynak: %1$s</string>
     <string name="lab_5444f59e">Eşleşen oyun</string>
-    <string name="lab_544cec6d">Doğrudan XInput ve Doğrudan DInput\'u yeniden başlatmadan oyun içi menüden değiştirin.</string>
     <string name="lab_5456fafa">%1$s satır kopyalandı</string>
     <string name="lab_545e8271">Yalnızca bir oyun oturumun çözünürlüğünün altında işlendiğinde önemlidir.</string>
     <string name="lab_5482057e">Oyuncu yuvaları</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Takip et</string>
     <string name="lab_6fa5ef12">Hangi konteynerde çalıştırılsın?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (varsayılan)</string>
-    <string name="lab_6fb5700f">DirectInput oyunlarının (birçok eski oyun, yarış oyunları, direksiyonlar) kumandayı görmesini sağlar. Kapalı, hem XInput hem DirectInput destekleyen oyunlar kumandayı iki kez görmesin diye onu DirectInput\'tan gizler. Klasik DirectInput kumanda kimliği bunu her zaman açar.</string>
     <string name="lab_6fce3567">Windows içindeki izin istemlerini önler (UAC\'yi kapatır).</string>
     <string name="lab_6fd5eace">Keskinleştirme ve diğer son işlem efektleri.</string>
     <string name="lab_700e81a8">Zip içe aktar</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Mağaza indirme hızı</string>
     <string name="lab_859e6ce5">Sürüm %1$s • derleme %2$s</string>
     <string name="lab_85a12a5f">Değiştir</string>
-    <string name="lab_85ab5712">XInput oyunları kumandayı giriş kuyruğu olmadan doğrudan okur (bıraktıktan sonra takılı kalan çubuk yok). Yeni konteynerler için açık.</string>
     <string name="lab_85c8bf72">Bu uygulama içi listeyi değil, Android\'in sistem ekranını kullanır</string>
     <string name="lab_85d1e931">Derlemeler aranıyor…</string>
     <string name="lab_85e5a021">Yedekle</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">seccomp olmadan proot</string>
     <string name="lab_8840ece0">Hızlı kontroller · root yok</string>
     <string name="lab_8844e521">Ön ayar değerleri</string>
-    <string name="lab_8850c516">DirectInput oyunlarının kumandayı titreştirmesini sağlar: düz titreşim ve yarış ile uçuş oyunlarının direksiyona veya joystick\'e gönderdiği kuvvet efektleri, kumandanın iki motoru üzerinden hissedilir. Titreşim ayarlarını izler (titreşim hedefi ve yoğunluğu). Sabit bir kuvvet (örneğin direksiyonu düz tutan bir yarış oyunu) birkaç saniye sonra söner, böylece kumanda vızıldamaya devam etmez. DirectInput oyunları bunu yalnızca kumandayı görebildikleri sürece hissettirir. Değişiklik kumanda yeniden bağlandığında (oyun içinde Kontroller › Kumanda bunu yapar) veya bir sonraki başlatmada uygulanır. Ortam değişkenlerindeki BANNERIN_DINPUT_FF bu ayarın önüne geçer.</string>
     <string name="lab_8855c603">%1$s oyun kaldırılsın mı?</string>
     <string name="lab_8861fdef">Ses ayarları</string>
     <string name="lab_887ae5cd">Oluştur</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Topluluk dizini yükleniyor…</string>
     <string name="lab_8ce1bc2a">Düğmeler</string>
     <string name="lab_8d04c8e0">Kumandalar</string>
-    <string name="lab_8d192171">DirectInput kaynağı</string>
     <string name="lab_8d1bcb6e">⚠ DENEYSEL · YALNIZCA VİDEO — kablosuz akış yeni: görüntü birkaç saniye geriden gelir, henüz TV sesi yok (oyun sesi bu cihazda kalır) ve başlaması biraz sürebilir veya ikinci bir deneme gerekebilir.</string>
     <string name="lab_8d1d5e12">Bu klasör bu oyunun .exe dosyasını içermiyor. Oyunun çalıştığı klasörü seçin.</string>
     <string name="lab_8d1fbfca">Profil ayarları…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Burada indirilecek bir şey yok.</string>
     <string name="lab_9c6fdcac">uyumluluk katmanı</string>
     <string name="lab_9c888089">Android logcat\'i</string>
+    <string name="lab_9ca2dc8c">Oyunlar kumandayı Wine\'ın kumanda kuyruğu yerine doğrudan Bannerlator\'dan okur, XInput ya da DirectInput kullansınlar: her zaman analog çubuğun gerçek konumu, ek gecikme yok, titreşim dahil. DirectInput oyunları kumandayı kendiliğinden görür: XInput kullanan bir oyun onu ayrıca DirectInput üzerinden görmez, bu yüzden asla iki kez görünmez. Kapalı: ikisi de Wine üzerinden gider. Oyun içi menü (Kontroller › Kumanda) oyun çalışırken bunu değiştirir. Bir oyun sorun çıkarırsa o oyun için kapatın.</string>
     <string name="lab_9cb72caa">\"%1$s\" için zaten bir yapılandırma paylaştınız. Değiştirilsin mi?</string>
     <string name="lab_9cca0408">Katı gölgelendirici matematiği</string>
     <string name="lab_9cd41ca1">Bileşenleri indir</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">üzerinde bir oyun çalışıyor</string>
     <string name="lab_a5d5cd50">Henüz kaydedilmemiş ayarları değiştirdiniz.</string>
     <string name="lab_a6040863">\'%1$s\' öğesinin kaldırılmasını istediğinizden emin misiniz? Yedekleme → Geri yükle veya Anahtar ekle ile geri alabilirsiniz.</string>
-    <string name="lab_a6042a6e">DirectInput oyunları (birçok eski oyun, yarış ve uçuş oyunları) kumandayı Wine\'ın kumanda kuyruğu yerine doğrudan Bannerlator\'dan okur: her zaman analog çubuğun güncel konumu, ek gecikme yok. Geri kalan her şey Wine\'ın kendi DirectInput\'u olarak kalır: kumandanın tuşları ve eksenleri, kuvvet geri bildirimi, klavye ve fare. Oyun içi menüdeki Kontroller › Kumanda, oyun çalışırken Doğrudan ile Wine arasında geçiş yapar. Varsayılan olarak kapalı. Bir oyun düzgün çalışmazsa o oyun için kapatın.</string>
     <string name="lab_a6044d6e">Yükleniyor: %1$s</string>
     <string name="lab_a606d801">GMEM Zorla aç bunu geçersiz kılar.</string>
     <string name="lab_a619465c">Dosyaları</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Yapılandırmasını almak için bir sürüme dokunun. Yapılandırmayla gelmeyen derlemeler hiçbir şey göstermez.</string>
     <string name="lab_b4d9a7cb">Oturum açıldı.</string>
     <string name="lab_b4fcd504">\"%1$s\" zaten var</string>
-    <string name="lab_b50dd1c5">Görünür</string>
     <string name="lab_b51d04ec">Hareket hedefi</string>
     <string name="lab_b5352cc9">Root anahtarları bu oyun için kaydedilir ve root izni verildiğinde başlatmada uygulanır.</string>
     <string name="lab_b543f270">Kumanda atamaları</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Otomatiğe sıfırla</string>
     <string name="lab_b5fe1015">İyi eğitim verisi nasıl kaydedilir</string>
     <string name="lab_b6024573">%1$s kaldırılsın mı? Buna ayarlı oyunlar konteynerlerinin sürücüsüne döner.</string>
-    <string name="lab_b607e9e5">XInput kaynağı</string>
     <string name="lab_b641b159">%1$s hızlı yüklensin mi?</string>
     <string name="lab_b6557f23">İndiriliyor</string>
     <string name="lab_b662c990">Bir oyunun takıldığı uzantıları gizleyin. Sürücü sürümünü değiştirmek hepsini yeniden gösterir.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion katmanı: yüzdelik düşük değerler, VRAM ve her şeyi gösteren Dev görünümüyle 5 boyutta tek renk kodlu görünüm. Boyutu değiştirmek için HUD\'a dokunun.</string>
     <string name="lab_c0b26391">Uyumluluk</string>
     <string name="lab_c0ba51f5">Ortam</string>
-    <string name="lab_c0cb7e61">Varsayılan olarak kapalı, böylece hem XInput hem DirectInput okuyan oyunlar tek kumanda görür.</string>
     <string name="lab_c0cde500">Şununla başlat: SteamLite / Arayüzsüz Steam / Goldberg / Doğrudan .exe</string>
     <string name="lab_c0d506d8">Yedek geri yüklenemedi</string>
     <string name="lab_c0da8988">Notlar</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Kaynak biçimi</string>
     <string name="lab_c120c6bb">Tam CPU ve GPU denetiminin kilidi açıldı.</string>
     <string name="lab_c1255c94">Kopyalanıyor…</string>
-    <string name="lab_c14faa17">Doğrudan XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Başka bir klasör seç…</string>
     <string name="lab_c171e496">Otomatik (genel beta)</string>
     <string name="lab_c172ec97">Değişiklikler bu oyun için yalnızca genel varsayılandan farklı olduklarında saklanır.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Bu cihaz</string>
     <string name="lab_c4a8001f">Tüm uygulama verileri, oyun kayıtları ve konteynerler.</string>
     <string name="lab_c4cd444a">Güncellemeleri bana bildir</string>
-    <string name="lab_c4e8a148">DirectInput oyunları kumandayı görebilir</string>
     <string name="lab_c506a6c8">Root durumu</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Renkler</string>
-    <string name="lab_c52d1d16">DirectInput oyunları kumandayı giriş kuyruğu olmadan doğrudan okur. Varsayılan olarak kapalı.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d / %2$d</string>
     <string name="lab_c5573507">Ekle</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Oyunun sürücüsü değil, yalnızca masaüstünü çizen sürücü.</string>
     <string name="lab_d3752798">Oyunun sesini arada PulseAudio veya ALSA sunucusu olmadan doğrudan Android\'in ses sistemine gönderir: en düşük gecikmeli yol. Yeni olduğu için bazı oyunlarda ses ara sıra atlayabilir veya bir ön ayar kalıcı olmayabilir; en sorunsuz olanı Otomatik ön ayarıdır. Ses sorunları yaşarsanız PulseAudio veya ALSA\'ya geri dönün.</string>
     <string name="lab_d37c1121">V %1$s indir ve yükle</string>
-    <string name="lab_d384850d">DirectInput oyunları (yarış, uçuş, birçok eski oyun) kumandayı titreştirebilir. Varsayılan olarak açık.</string>
     <string name="lab_d38dbf84">Penceresini küçülten bir oyunun ekranı doldurmaya devam etmesini sağlar.</string>
     <string name="lab_d3946c08">İçerik dosyası seç</string>
     <string name="lab_d3a1d35a">Testler</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Şuraya çıkar</string>
     <string name="lab_d50d28b0">Termal kısılmayı önlemek için sabit bir saat hızı tutar.</string>
     <string name="lab_d51bc9cd">BCn doku emülasyonu</string>
-    <string name="lab_d51bce77">Ayrıcalıklı giriş / DInput\'u etkinleştir</string>
     <string name="lab_d52954aa">Deneysel — konuk ses yönlendirmesi her zaman takip etmeyebilir.</string>
     <string name="lab_d5382b6b">Performans katmanını göster</string>
     <string name="lab_d542c63c">Bu konteynere özel</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Bu VEGAS derlemesini sil</string>
     <string name="lab_f0f4e7e9">Çekirdeğin CPU çekirdeklerini çalışırken çevrimdışı yapmasını önler.</string>
     <string name="lab_f100ea14">· %%1 düşük %1$s</string>
-    <string name="lab_f10b2051">DirectInput titreşimi</string>
     <string name="lab_f10b2876">İşlemci benzeşimi</string>
     <string name="lab_f11353e9">Uyarlanabilir arabellek</string>
     <string name="lab_f115c775">Hile önleme (VAC) güvenli başlatma</string>

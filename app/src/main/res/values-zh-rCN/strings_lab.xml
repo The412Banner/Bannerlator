@@ -106,6 +106,7 @@
     <string name="lab_070cecae">选择要记录的内容（Wine、Box64/FEX、DXVK、SteamLite、无界面 Steam、logcat）、日志保存位置及保留数量；浏览并分享日志。</string>
     <string name="lab_0716ccc6">%1$s 个文件夹</string>
     <string name="lab_0721ad7c">此容器</string>
+    <string name="lab_072f7cfa">无论用 XInput 还是 DirectInput，游戏都直接从 Bannerlator 读取手柄。默认开启。</string>
     <string name="lab_074195f3">发送</string>
     <string name="lab_075ffd70">你的视频</string>
     <string name="lab_076e01bd">还原存档…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS 修复</string>
     <string name="lab_10697414">删除 %1$s 个日志？</string>
     <string name="lab_1079be1d">在 Steam 上找不到“%1$s”</string>
-    <string name="lab_10a08356">允许游戏中切换</string>
     <string name="lab_10b7b953">备份存档…</string>
     <string name="lab_10bda52e">要创建应用数据目录的备份吗？</string>
     <string name="lab_10cb69ae">选择图标图片</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck 模式已开启：游戏不会接收手柄输入。如果“系统”下出现一个无法安装的 Steam 客户端更新，请不要对它点“应用”。</string>
     <string name="lab_189ddac0">其安装包文件将从应用中删除。你可以随时重新下载。</string>
+    <string name="lab_18ae3786">直连手柄</string>
     <string name="lab_18c07921">菜单键、额外按键和陀螺仪校准</string>
     <string name="lab_18c6ab5a">关闭温度监控</string>
     <string name="lab_18c7fc4a">上次保存到</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">语言</string>
     <string name="lab_2dc2e901">单色</string>
     <string name="lab_2dd6c369">安装失败——驱动包无效</string>
-    <string name="lab_2df27e10">重启后生效。开启“允许游戏中切换”即可无需重启切换。</string>
     <string name="lab_2df460f1">正在检查存储…</string>
     <string name="lab_2e1b1382">任意（不限）</string>
     <string name="lab_2e1ff85b">帧生成</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">旧版本</string>
     <string name="lab_37ad98ec">CPU 核心选择会保持到程序重新启动为止。</string>
     <string name="lab_37b5c1ee">Steam 客户端运行 Windows 游戏所用的工具</string>
-    <string name="lab_37b97721">Qualcomm 自带的驱动无法将 Wayland 画面输出到屏幕，因此屏幕显示使用内置的 Turnip</string>
     <string name="lab_37c20610">正在读取已安装的应用…</string>
     <string name="lab_37f04b51">我的 NAS</string>
     <string name="lab_37f22874">每个驱动器都需要不同的盘符</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">缩放应用自身的文字。</string>
     <string name="lab_39d0c0e0">开启</string>
     <string name="lab_39d8ea3e">崩溃报告</string>
-    <string name="lab_39da5009">XInput 游戏直接从 Bannerlator 读取手柄，而不经过 Wine 的手柄队列：始终是实时摇杆位置，不增加延迟，并包含震动。关闭：XInput 照旧经过 Wine。如果某个游戏运行异常，请为该游戏关闭此项。</string>
     <string name="lab_39e9425b">没有仓库。</string>
     <string name="lab_39f4b1b2">正在将存档还原到“%1$s”…</string>
     <string name="lab_39ffa0a5">选择</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">更改实时生效；游戏继续运行。</string>
     <string name="lab_3bb97dba">在此会话期间强制所有 CPU 集群使用 performance 调速器。</string>
     <string name="lab_3bcb4303">自行选择 Lossless.dll（应用内文件选择器）。</string>
-    <string name="lab_3bd060de">，游戏则在内置的 Wayland Turnip 上渲染（适配层需要 Turnip 驱动）。</string>
     <string name="lab_3be867be">立即捕获 logcat</string>
     <string name="lab_3bf05e53">开启预览时，显示在首页大图块的图像上方。在游戏页面上，标志会取代名称。</string>
     <string name="lab_3c0764a4">显示屏幕按键和你选择的布局</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">帧生成训练录制已开启</string>
     <string name="lab_42bbc821">实验性：在游戏中按 Shift+F3 打开 Epic 覆盖层。需要容器允许全部服务。</string>
     <string name="lab_42ca94f9">主手柄</string>
-    <string name="lab_43065b3b">直连 DInput（BANNERIN）</string>
     <string name="lab_4323185a">已从 Steam 商店安装设置 Lossless.dll。</string>
     <string name="lab_43316731">目前只有 C:（Windows 前缀）和 Z:。可为游戏文件夹添加一个驱动器。</string>
     <string name="lab_434214cc">撤销</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s 个 %2$s 容器将更改其%3$s</string>
     <string name="lab_4d04f825">显示 / 隐藏菜单</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">无论直连 XInput 和直连 DInput 是否开启，都会安装 Bannerlator 的 XInput 和 DirectInput DLL，并与 Wine 自带的并存，这样游戏运行时可在游戏内菜单的“控制 › 手柄”中切换两者（XInput：手柄会重新连接；DirectInput：立即生效）。默认开启。关闭：只有在启动时开启了直连 XInput 或直连 DInput 才会安装 Bannerlator 的 DLL，开启其中任意一个都需要重启。</string>
     <string name="lab_4d67c83d">解释开关</string>
     <string name="lab_4d681963">反转上下</string>
     <string name="lab_4d8c7321">内容</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">手柄 → 键盘/鼠标</string>
     <string name="lab_544257bc">来源：%1$s</string>
     <string name="lab_5444f59e">匹配的游戏</string>
-    <string name="lab_544cec6d">无需重启即可在游戏内菜单中切换直连 XInput 和直连 DInput。</string>
     <string name="lab_5456fafa">已复制 %1$s 行</string>
     <string name="lab_545e8271">仅在游戏渲染分辨率低于会话分辨率时才有影响。</string>
     <string name="lab_5482057e">玩家槽位</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">跟随</string>
     <string name="lab_6fa5ef12">在哪个容器中运行？</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator（默认）</string>
-    <string name="lab_6fb5700f">让 DirectInput 游戏（许多老游戏、赛车游戏、方向盘）识别手柄。关闭后会对 DirectInput 隐藏手柄，以免同时支持 XInput 和 DirectInput 的游戏识别到两次。“经典 DirectInput 手柄”标识始终会开启此项。</string>
     <string name="lab_6fce3567">避免 Windows 内的权限提示（关闭 UAC）。</string>
     <string name="lab_6fd5eace">锐化和其他后处理效果。</string>
     <string name="lab_700e81a8">导入 zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">商店下载速度</string>
     <string name="lab_859e6ce5">版本 %1$s • 构建 %2$s</string>
     <string name="lab_85a12a5f">替换</string>
-    <string name="lab_85ab5712">XInput 游戏直接读取手柄，没有输入队列（松开后摇杆不会残留旧值）。新容器默认开启。</string>
     <string name="lab_85c8bf72">使用 Android 系统界面，而不是此应用内列表</string>
     <string name="lab_85d1e931">正在检查可用版本…</string>
     <string name="lab_85e5a021">备份</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">不使用 seccomp 的 proot</string>
     <string name="lab_8840ece0">快捷控制 · 无需 root</string>
     <string name="lab_8844e521">预设值</string>
-    <string name="lab_8850c516">让 DirectInput 游戏能使手柄震动：包括普通震动，以及赛车和飞行游戏发送给方向盘或飞行摇杆的力反馈效果，通过手柄的两个马达感受。它遵循震动设置（震动目标和强度）。持续的力（例如赛车游戏让方向盘保持回正）会在几秒后减弱，以免手柄一直嗡嗡作响。DirectInput 游戏只有在识别到手柄时才能产生震动。更改会在手柄重新连接时（在游戏中，“控制 › 手柄”会执行此操作）或下次启动时生效。环境变量中的 BANNERIN_DINPUT_FF 优先于此设置。</string>
     <string name="lab_8855c603">移除 %1$s 个游戏？</string>
     <string name="lab_8861fdef">音频设置</string>
     <string name="lab_887ae5cd">创建</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">正在加载社区索引…</string>
     <string name="lab_8ce1bc2a">按键</string>
     <string name="lab_8d04c8e0">控制器</string>
-    <string name="lab_8d192171">DirectInput 来源</string>
     <string name="lab_8d1bcb6e">⚠ 实验性 · 仅视频——无线串流是新功能：画面会延迟几秒，电视暂时没有声音（游戏音频保留在此设备上），并且可能需要一点时间才能开始，或需要再试一次。</string>
     <string name="lab_8d1d5e12">该文件夹中没有此游戏的 .exe。请选择游戏运行所在的文件夹。</string>
     <string name="lab_8d1fbfca">配置文件设置…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">这里没有可下载的内容。</string>
     <string name="lab_9c6fdcac">兼容层</string>
     <string name="lab_9c888089">Android logcat 日志</string>
+    <string name="lab_9ca2dc8c">游戏直接从 Bannerlator 读取手柄，而不经过 Wine 的手柄队列，无论使用 XInput 还是 DirectInput：始终是摇杆的实时位置，没有额外延迟，支持震动。DirectInput 游戏会自动识别手柄：使用 XInput 的游戏不会再通过 DirectInput 看到它，因此手柄不会出现两次。关闭：两者都经过 Wine。游戏内菜单（控制 › 手柄）可在游戏运行时切换。如果某个游戏工作异常，请为该游戏关闭此项。</string>
     <string name="lab_9cb72caa">你已为“%1$s”分享过配置。要替换吗？</string>
     <string name="lab_9cca0408">严格着色器运算</string>
     <string name="lab_9cd41ca1">下载组件</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">有游戏正在使用</string>
     <string name="lab_a5d5cd50">你更改的设置尚未保存。</string>
     <string name="lab_a6040863">确定要移除“%1$s”吗？你可以通过“备份 → 还原”或“添加键”找回。</string>
-    <string name="lab_a6042a6e">DirectInput 游戏（很多老游戏、赛车和飞行游戏）直接从 Bannerlator 读取手柄，而不经过 Wine 的手柄队列：始终是摇杆的当前位置，没有额外延迟。其余一切仍是 Wine 自己的 DirectInput：手柄的按钮和轴、力反馈、键盘和鼠标。游戏运行时可在游戏内菜单的“控制 › 手柄”中在直连和 Wine 之间切换。默认关闭。如果某个游戏表现异常，请为该游戏关闭此项。</string>
     <string name="lab_a6044d6e">正在安装 %1$s</string>
     <string name="lab_a606d801">GMEM 的“强制开启”会覆盖此项。</string>
     <string name="lab_a619465c">其文件</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">点按某个版本以获取其配置。未附带配置的版本不会显示任何内容。</string>
     <string name="lab_b4d9a7cb">已登录。</string>
     <string name="lab_b4fcd504">“%1$s”已存在</string>
-    <string name="lab_b50dd1c5">可见</string>
     <string name="lab_b51d04ec">体感目标</string>
     <string name="lab_b5352cc9">root 开关会为此游戏保存，并在获得 root 权限后于启动时应用。</string>
     <string name="lab_b543f270">手柄按键绑定</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">重置为自动</string>
     <string name="lab_b5fe1015">如何录制优质训练数据</string>
     <string name="lab_b6024573">移除 %1$s？使用它的游戏将改回容器的驱动。</string>
-    <string name="lab_b607e9e5">XInput 来源</string>
     <string name="lab_b641b159">快速安装 %1$s？</string>
     <string name="lab_b6557f23">正在下载</string>
     <string name="lab_b662c990">隐藏会让游戏出错的扩展。更改驱动版本后会重新全部显示。</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion 覆盖层：统一的彩色编码样式，5 种尺寸，含百分位低帧、VRAM 以及显示全部信息的“超大”视图。点按 HUD 可切换尺寸。</string>
     <string name="lab_c0b26391">兼容性</string>
     <string name="lab_c0ba51f5">环境</string>
-    <string name="lab_c0cb7e61">默认关闭，以便同时读取 XInput 和 DirectInput 的游戏只识别到一个手柄。</string>
     <string name="lab_c0cde500">启动方式：SteamLite / 无界面 Steam / Goldberg / 直接 .exe</string>
     <string name="lab_c0d506d8">还原备份失败</string>
     <string name="lab_c0da8988">备注</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">来源格式</string>
     <string name="lab_c120c6bb">已解锁完整的 CPU 和 GPU 控制。</string>
     <string name="lab_c1255c94">正在复制…</string>
-    <string name="lab_c14faa17">直连 XInput（BANNERIN）</string>
     <string name="lab_c15bb42a">选择其他文件夹…</string>
     <string name="lab_c171e496">自动（公开测试版）</string>
     <string name="lab_c172ec97">只有与全局默认值不同的更改才会为此游戏保存。</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">此设备</string>
     <string name="lab_c4a8001f">所有应用数据、游戏存档和容器。</string>
     <string name="lab_c4cd444a">有更新时通知我</string>
-    <string name="lab_c4e8a148">DirectInput 游戏可识别手柄</string>
     <string name="lab_c506a6c8">root 状态</string>
     <string name="lab_c50cc4b0">BGRA（正常）</string>
     <string name="lab_c512c6a9">颜色</string>
-    <string name="lab_c52d1d16">DirectInput 游戏直接读取手柄，没有输入队列。默认关闭。</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">添加</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">不是游戏的驱动，只是绘制桌面的驱动。</string>
     <string name="lab_d3752798">它会将游戏声音直接发送到 Android 音频系统，中间没有 PulseAudio 或 ALSA 服务器：这是延迟最低的路径。由于是新功能，部分游戏可能偶尔断音，或预设可能无法保持；“自动”预设最流畅。如果遇到音频问题，请切换回 PulseAudio 或 ALSA。</string>
     <string name="lab_d37c1121">下载并安装 V %1$s</string>
-    <string name="lab_d384850d">DirectInput 游戏（赛车、飞行及许多老游戏）可以让手柄震动。默认开启。</string>
     <string name="lab_d38dbf84">让会缩小窗口的游戏保持填满屏幕。</string>
     <string name="lab_d3946c08">选择内容文件</string>
     <string name="lab_d3a1d35a">测试</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">解压到</string>
     <string name="lab_d50d28b0">保持频率稳定以避免过热降频。</string>
     <string name="lab_d51bc9cd">BCn 纹理模拟</string>
-    <string name="lab_d51bce77">独占输入 / 启用 DInput</string>
     <string name="lab_d52954aa">实验性——客户机音频路由可能不会始终跟随。</string>
     <string name="lab_d5382b6b">显示性能覆盖层</string>
     <string name="lab_d542c63c">此容器专用</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">删除此 VEGAS 版本</string>
     <string name="lab_f0f4e7e9">防止内核将 CPU 核心热插拔下线。</string>
     <string name="lab_f100ea14">· 1%% 低帧 %1$s</string>
-    <string name="lab_f10b2051">DirectInput 震动</string>
     <string name="lab_f10b2876">处理器相关性</string>
     <string name="lab_f11353e9">自适应缓冲</string>
     <string name="lab_f115c775">反作弊（VAC）安全启动</string>

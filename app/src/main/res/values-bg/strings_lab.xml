@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Изберете какво да се записва (Wine, Box64/FEX, DXVK, SteamLite, Steam без интерфейс, logcat), къде да отиват журналите и колко да се пазят; разглеждайте и ги споделяйте.</string>
     <string name="lab_0716ccc6">%1$s папки</string>
     <string name="lab_0721ad7c">Този контейнер</string>
+    <string name="lab_072f7cfa">Игрите четат контролера направо от Bannerlator, независимо дали чрез XInput или DirectInput. Включено по подразбиране.</string>
     <string name="lab_074195f3">Изпрати</string>
     <string name="lab_075ffd70">Ваше видео</string>
     <string name="lab_076e01bd">Възстанови запис…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Поправка за OneUI / HyperOS</string>
     <string name="lab_10697414">Да се изтрият ли %1$s журнала?</string>
     <string name="lab_1079be1d">Нищо не е намерено в Steam за %1$s</string>
-    <string name="lab_10a08356">Превключване по време на игра</string>
     <string name="lab_10b7b953">Архивирай записите…</string>
     <string name="lab_10bda52e">Искате ли да създадете резервно копие на папката с данни на приложението?</string>
     <string name="lab_10cb69ae">Избери изображение за иконата</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Режимът Deck е включен: игрите не получават контролера. Ако под Система се покаже актуализация на клиента на Steam, която не се инсталира, не натискайте Приложи върху нея.</string>
     <string name="lab_189ddac0">Пакетният му файл се премахва от приложението. Можете да го изтеглите отново по всяко време.</string>
+    <string name="lab_18ae3786">Директен контролер</string>
     <string name="lab_18c07921">Бутон Menu, допълнителни бутони и калибриране на жироскопа</string>
     <string name="lab_18c6ab5a">Изключи пазача</string>
     <string name="lab_18c7fc4a">Последно записано в</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Език</string>
     <string name="lab_2dc2e901">Моно</string>
     <string name="lab_2dd6c369">Инсталирането е неуспешно — невалиден пакет с драйвер</string>
-    <string name="lab_2df27e10">Рестартирайте, за да се приложи. Включете „Превключване по време на игра“, за да превключвате без рестарт.</string>
     <string name="lab_2df460f1">Проверка на хранилището…</string>
     <string name="lab_2e1b1382">Всякакви (без ограничение)</string>
     <string name="lab_2e1ff85b">Генериране на кадри</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">По-стари компилации</string>
     <string name="lab_37ad98ec">Изборът на ядра на CPU важи до рестартиране на програмата.</string>
     <string name="lab_37b5c1ee">С какво клиентът на Steam стартира Windows игра</string>
-    <string name="lab_37b97721">Собственият драйвер на Qualcomm не може да извежда кадри от Wayland на екрана, затова екранът използва вграден Turnip</string>
     <string name="lab_37c20610">Четене на инсталираните приложения…</string>
     <string name="lab_37f04b51">Моят NAS</string>
     <string name="lab_37f22874">Всеки диск се нуждае от собствена буква</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Мащабира собствения текст на приложението.</string>
     <string name="lab_39d0c0e0">Включи</string>
     <string name="lab_39d8ea3e">Доклади за сривове</string>
-    <string name="lab_39da5009">Игрите с XInput четат контролера директно от Bannerlator вместо през опашката за контролери на Wine: винаги текущата позиция на стика, без добавено забавяне, с вибрация. Изключено: XInput минава през Wine както преди. Ако някоя игра не работи правилно, изключете го за тази игра.</string>
     <string name="lab_39e9425b">Няма хранилища.</string>
     <string name="lab_39f4b1b2">Възстановяване на записите в „%1$s“…</string>
     <string name="lab_39ffa0a5">Избери</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Промените се прилагат на живо; играта продължава да работи.</string>
     <string name="lab_3bb97dba">Превключва всеки CPU клъстер на регулатора performance за сесията.</string>
     <string name="lab_3bcb4303">Изберете Lossless.dll сами (файлов избор в приложението).</string>
-    <string name="lab_3bd060de"> и играта се рендерира на вградения Wayland Turnip (адаптерът изисква драйвер Turnip).</string>
     <string name="lab_3be867be">Запиши logcat сега</string>
     <string name="lab_3bf05e53">Показва се върху арта в голямата плочка на Home, когато клиповете са включени. На страницата на играта логото заменя името.</string>
     <string name="lab_3c0764a4">Показване на екранните контроли и избраната подредба</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Тренировъчният запис за генериране на кадри е включен</string>
     <string name="lab_42bbc821">Експериментално: overlay-ят на Epic в играта с Shift+F3. Контейнерът трябва да позволява всички услуги.</string>
     <string name="lab_42ca94f9">Основен контролер</string>
-    <string name="lab_43065b3b">Директен DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll е зададен от инсталацията в магазина Steam.</string>
     <string name="lab_43316731">Има само C: (префиксът на Windows) и Z:. Добавете диск за папка с игри.</string>
     <string name="lab_434214cc">Отмени</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s контейнера променят своя %3$s</string>
     <string name="lab_4d04f825">Покажи / скрий менюто</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Инсталира XInput и DirectInput DLL-ите на Bannerlator, независимо дали Директен XInput и Директен DInput са включени, заедно със собствените на Wine, така че Controls › Pad в менюто на играта да превключва между тях, докато играта работи (XInput: контролерът се свързва отново; DirectInput: веднага). Включено по подразбиране. Изключено: DLL-ите на Bannerlator се инсталират само когато Директен XInput или Директен DInput е включен при стартиране, а включването на който и да е от тях изисква рестарт.</string>
     <string name="lab_4d67c83d">Обясни превключвателите</string>
     <string name="lab_4d681963">Обърни горе/долу</string>
     <string name="lab_4d8c7321">Съдържание</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Контролер → клавиатура/мишка</string>
     <string name="lab_544257bc">Източник: %1$s</string>
     <string name="lab_5444f59e">Разпозната игра</string>
-    <string name="lab_544cec6d">Превключване на Директен XInput и Директен DInput от менюто в играта без рестарт.</string>
     <string name="lab_5456fafa">Копирани редове: %1$s</string>
     <string name="lab_545e8271">Има значение само когато игра се рендерира под резолюцията на сесията.</string>
     <string name="lab_5482057e">Места за играчи</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Следвай</string>
     <string name="lab_6fa5ef12">В кой контейнер да се стартира?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (по подразбиране)</string>
-    <string name="lab_6fb5700f">Позволява на игрите с DirectInput (много по-стари заглавия, състезателни игри, волани) да виждат контролера. Изключено го скрива от DirectInput, така че игрите, поддържащи и XInput, и DirectInput, да не го виждат два пъти. Идентичността Classic DirectInput pad винаги включва това.</string>
     <string name="lab_6fce3567">Избягва заявките за разрешения в Windows (изключва UAC).</string>
     <string name="lab_6fd5eace">Изостряне и други пост-ефекти.</string>
     <string name="lab_700e81a8">Импортирай zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Скорост на изтегляне от магазина</string>
     <string name="lab_859e6ce5">Версия %1$s • компилация %2$s</string>
     <string name="lab_85a12a5f">Замяна</string>
-    <string name="lab_85ab5712">Игрите с XInput четат контролера директно, без опашка за входа (без заседнал стик след отпускане). Включено за нови контейнери.</string>
     <string name="lab_85c8bf72">Използва системния екран на Android, а не този списък в приложението</string>
     <string name="lab_85d1e931">Търсене на компилации…</string>
     <string name="lab_85e5a021">Архивирай</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot без seccomp</string>
     <string name="lab_8840ece0">Бързи контроли · без root</string>
     <string name="lab_8844e521">Стойности на пресета</string>
-    <string name="lab_8850c516">Позволява на игрите с DirectInput да карат контролера да вибрира: обикновена вибрация и силовите ефекти, които състезателните и летателните игри изпращат към волан или джойстик, усещани чрез двата мотора на контролера. Следва настройките за Вибрация (цел и сила на вибрацията). Постоянна сила (например състезателна игра, която държи волана прав) затихва след няколко секунди, за да не бръмчи контролерът постоянно. Игрите с DirectInput я усещат само докато виждат контролера. Промяната се прилага, когато контролерът се свърже отново (в играта това прави Controls › Pad), или при следващото стартиране. BANNERIN_DINPUT_FF в променливите на средата има предимство пред тази настройка.</string>
     <string name="lab_8855c603">Да се премахнат ли %1$s игри?</string>
     <string name="lab_8861fdef">Настройки на звука</string>
     <string name="lab_887ae5cd">Създаване</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Зареждане на индекса на общността…</string>
     <string name="lab_8ce1bc2a">Бутони</string>
     <string name="lab_8d04c8e0">Контролери</string>
-    <string name="lab_8d192171">Източник на DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ ЕКСПЕРИМЕНТАЛНО · САМО ВИДЕО — безжичният стрийминг е нов: картината изостава с няколко секунди, още няма звук на телевизора (звукът на играта остава на това устройство) и може да отнеме малко време да стартира или да е нужен втори опит.</string>
     <string name="lab_8d1d5e12">Тази папка не съдържа .exe файла на играта. Изберете папката, от която се стартира играта.</string>
     <string name="lab_8d1fbfca">Настройки на профила…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Няма нищо за изтегляне тук.</string>
     <string name="lab_9c6fdcac">слой за съвместимост</string>
     <string name="lab_9c888089">Android logcat</string>
+    <string name="lab_9ca2dc8c">Игрите четат контролера направо от Bannerlator вместо през опашката за контролери на Wine, независимо дали използват XInput или DirectInput: винаги реалното положение на стика, без добавено забавяне, с вибрация. Игрите с DirectInput сами виждат контролера: игра, която използва XInput, не го вижда и през DirectInput, така че той никога не се появява два пъти. Изключено: и двете минават през Wine. Менюто в играта (Контроли › Контролер) го превключва, докато играта работи. Ако игра работи неправилно, изключете го за тази игра.</string>
     <string name="lab_9cb72caa">Вече сте споделили конфигурация за „%1$s“. Да бъде ли заменена?</string>
     <string name="lab_9cca0408">Стриктна математика в шейдърите</string>
     <string name="lab_9cd41ca1">Изтегляне на компоненти</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">на него работи игра</string>
     <string name="lab_a5d5cd50">Променихте настройки, които още не са записани.</string>
     <string name="lab_a6040863">Наистина ли искате да премахнете „%1$s“? Можете да го върнете чрез Резервно копие → Възстанови или Добави ключ.</string>
-    <string name="lab_a6042a6e">Игрите с DirectInput (много по-стари заглавия, състезателни и летателни игри) четат контролера директно от Bannerlator вместо през опашката на контролера в Wine: винаги текущата позиция на стика, без добавено забавяне. Всичко останало си остава собственият DirectInput на Wine: бутоните и осите на контролера, обратната връзка със сила, клавиатурата и мишката. Controls › Pad в менюто на играта превключва между директен и Wine, докато играта работи. Изключено по подразбиране. Ако някоя игра не работи правилно, изключете го за нея.</string>
     <string name="lab_a6044d6e">Инсталиране на %1$s</string>
     <string name="lab_a606d801">GMEM Принудително включено има предимство.</string>
     <string name="lab_a619465c">Неговите файлове</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Докоснете версия, за да изтеглите конфигурацията ѝ. Компилациите без включена конфигурация не показват нищо.</string>
     <string name="lab_b4d9a7cb">Влизането е успешно.</string>
     <string name="lab_b4fcd504">„%1$s“ вече съществува</string>
-    <string name="lab_b50dd1c5">Видимо</string>
     <string name="lab_b51d04ec">Цел на движението</string>
     <string name="lab_b5352cc9">Превключвателите за root се записват за тази игра и се прилагат при стартиране, след като бъде даден root.</string>
     <string name="lab_b543f270">Назначения на контролера</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Върни на автоматично</string>
     <string name="lab_b5fe1015">Как да запишете добри тренировъчни данни</string>
     <string name="lab_b6024573">Да се премахне ли %1$s? Игрите, зададени с него, се връщат към драйвера на своя контейнер.</string>
-    <string name="lab_b607e9e5">Източник на XInput</string>
     <string name="lab_b641b159">Бърза инсталация на %1$s?</string>
     <string name="lab_b6557f23">Изтегляне</string>
     <string name="lab_b662c990">Скрийте разширенията, в които играта се спъва. Смяната на версията на драйвера ги показва отново всички.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Насложен слой Fusion: един цветово кодиран изглед в 5 размера с перцентилни минимуми, VRAM + изглед „Мега“ с всичко. Докоснете HUD, за да смените размера.</string>
     <string name="lab_c0b26391">Съвместимост</string>
     <string name="lab_c0ba51f5">Среда</string>
-    <string name="lab_c0cb7e61">Изключено по подразбиране, така че игрите, които четат и XInput, и DirectInput, да виждат един контролер.</string>
     <string name="lab_c0cde500">Стартиране с: SteamLite / Steam без интерфейс / Goldberg / Директно .exe</string>
     <string name="lab_c0d506d8">Неуспешно възстановяване на резервното копие</string>
     <string name="lab_c0da8988">Бележки</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Формат на източника</string>
     <string name="lab_c120c6bb">Пълният контрол над CPU и GPU е отключен.</string>
     <string name="lab_c1255c94">Копиране…</string>
-    <string name="lab_c14faa17">Директен XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Избери друга папка…</string>
     <string name="lab_c171e496">Автоматично (публична бета)</string>
     <string name="lab_c172ec97">Промените се пазят за тази игра само там, където се различават от глобалната стойност по подразбиране.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Това устройство</string>
     <string name="lab_c4a8001f">Всички данни на приложението, записи на игри и контейнери.</string>
     <string name="lab_c4cd444a">Уведомявай ме за актуализации</string>
-    <string name="lab_c4e8a148">Игрите с DirectInput виждат контролера</string>
     <string name="lab_c506a6c8">Състояние на root</string>
     <string name="lab_c50cc4b0">BGRA (нормално)</string>
     <string name="lab_c512c6a9">Цветове</string>
-    <string name="lab_c52d1d16">Игрите с DirectInput четат контролера директно, без опашка за входа. Изключено по подразбиране.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d от %2$d</string>
     <string name="lab_c5573507">Добави</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Не е драйверът на играта, а само този, който рисува работния плот.</string>
     <string name="lab_d3752798">Изпраща звука на играта директно към звуковата система на Android без сървър PulseAudio или ALSA между тях: пътят с най-ниско забавяне. Тъй като е нов, някои игри може понякога да прекъсват или пресет да не се запази; пресетът Авто е най-плавният. Ако имате проблеми със звука, превключете обратно на PulseAudio или ALSA.</string>
     <string name="lab_d37c1121">Изтегли и инсталирай V %1$s</string>
-    <string name="lab_d384850d">Игрите с DirectInput (състезания, летателни симулатори, много по-стари заглавия) могат да карат контролера да вибрира. Включено по подразбиране.</string>
     <string name="lab_d38dbf84">Кара игра, която смалява прозореца си, да продължи да запълва екрана.</string>
     <string name="lab_d3946c08">Избери файл със съдържание</string>
     <string name="lab_d3a1d35a">Тестове</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Извлечи в</string>
     <string name="lab_d50d28b0">Поддържа стабилна честота, за да се избегне термично ограничаване.</string>
     <string name="lab_d51bc9cd">Емулация на BCn текстури</string>
-    <string name="lab_d51bce77">Ексклузивен вход / Включи DInput</string>
     <string name="lab_d52954aa">Експериментално — маршрутът на звука в гост системата може да не следва винаги.</string>
     <string name="lab_d5382b6b">Покажи насложения слой за производителност</string>
     <string name="lab_d542c63c">Само за този контейнер</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Изтрий тази VEGAS компилация</string>
     <string name="lab_f0f4e7e9">Не позволява на ядрото да изключва динамично CPU ядра.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">Вибрация за DirectInput</string>
     <string name="lab_f10b2876">Афинитет на процесора</string>
     <string name="lab_f11353e9">Адаптивен буфер</string>
     <string name="lab_f115c775">Защитено стартиране с анти-чийт (VAC)</string>

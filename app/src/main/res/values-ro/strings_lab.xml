@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Alege ce se înregistrează (Wine, Box64/FEX, DXVK, SteamLite, Steam fără interfață, logcat), unde ajung jurnalele și câte se păstrează; răsfoiește-le și partajează-le.</string>
     <string name="lab_0716ccc6">%1$s foldere</string>
     <string name="lab_0721ad7c">Acest container</string>
+    <string name="lab_072f7cfa">Jocurile citesc controlerul direct din Bannerlator, fie prin XInput, fie prin DirectInput. Pornit implicit.</string>
     <string name="lab_074195f3">Trimite</string>
     <string name="lab_075ffd70">Videoclipul tău</string>
     <string name="lab_076e01bd">Restaurează o salvare…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Remediere OneUI / HyperOS</string>
     <string name="lab_10697414">Ștergi %1$s jurnale?</string>
     <string name="lab_1079be1d">Nu s-a găsit nimic pe Steam pentru %1$s</string>
-    <string name="lab_10a08356">Permite schimbarea în joc</string>
     <string name="lab_10b7b953">Fă backup salvărilor…</string>
     <string name="lab_10bda52e">Vrei să creezi un backup al directorului de date al aplicației?</string>
     <string name="lab_10cb69ae">Selectează imaginea pictogramei</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Modul Deck este activ: jocurile nu primesc controllerul. Dacă la Sistem apare o actualizare Steam Client care nu se instalează, nu apăsa Aplică pe ea.</string>
     <string name="lab_189ddac0">Fișierul său de pachet este eliminat din aplicație. Îl poți descărca din nou oricând.</string>
+    <string name="lab_18ae3786">Controler direct</string>
     <string name="lab_18c07921">Butonul Menu, butoane suplimentare și calibrarea giroscopului</string>
     <string name="lab_18c6ab5a">DEZACTIVEAZĂ monitorizarea</string>
     <string name="lab_18c7fc4a">Ultima salvare în</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Limbă</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Instalarea a eșuat — pachet de driver invalid</string>
-    <string name="lab_2df27e10">Repornește pentru a aplica. Activează „Permite schimbarea în joc” pentru a schimba fără repornire.</string>
     <string name="lab_2df460f1">Se verifică stocarea…</string>
     <string name="lab_2e1b1382">Oricât (nelimitat)</string>
     <string name="lab_2e1ff85b">Generare de cadre</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Versiuni mai vechi</string>
     <string name="lab_37ad98ec">Nucleele CPU alese rămân valabile până la repornirea programului.</string>
     <string name="lab_37b5c1ee">Cu ce rulează clientul Steam un joc Windows</string>
-    <string name="lab_37b97721">Driverul propriu Qualcomm nu poate afișa cadrele Wayland pe ecran, așa că ecranul folosește un Turnip inclus</string>
     <string name="lab_37c20610">Se citesc aplicațiile instalate…</string>
     <string name="lab_37f04b51">NAS-ul meu</string>
     <string name="lab_37f22874">Fiecare unitate are nevoie de propria literă</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Scalează textul aplicației.</string>
     <string name="lab_39d0c0e0">Activează</string>
     <string name="lab_39d8ea3e">Rapoarte de erori</string>
-    <string name="lab_39da5009">Jocurile XInput citesc controllerul direct din Bannerlator, nu prin coada de controller a Wine: mereu poziția live a stickului, fără întârziere adăugată, inclusiv vibrații. Dezactivat: XInput trece prin Wine, ca înainte. Dacă un joc se comportă ciudat, dezactivează-l pentru acel joc.</string>
     <string name="lab_39e9425b">Niciun depozit.</string>
     <string name="lab_39f4b1b2">Se restaurează salvările în „%1$s”…</string>
     <string name="lab_39ffa0a5">Alege</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Modificările se aplică live; jocul continuă să ruleze.</string>
     <string name="lab_3bb97dba">Forțează fiecare cluster CPU pe guvernatorul performance pe durata sesiunii.</string>
     <string name="lab_3bcb4303">Alege singur un Lossless.dll (selector de fișiere în aplicație).</string>
-    <string name="lab_3bd060de"> și jocul randează pe Turnip-ul Wayland inclus (adaptorul are nevoie de un driver Turnip).</string>
     <string name="lab_3be867be">Capturează logcat acum</string>
     <string name="lab_3bf05e53">Apare peste grafică în dala mare din Home când previzualizările sunt activate. Pe pagina jocului, logoul ia locul numelui.</string>
     <string name="lab_3c0764a4">Afișarea comenzilor pe ecran și aranjamentul ales</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Captura de antrenare pentru generarea de cadre activată</string>
     <string name="lab_42bbc821">Experimental: suprapunerea Epic în joc, cu Shift+F3. Necesită ca containerul să permită toate serviciile.</string>
     <string name="lab_42ca94f9">Controller principal</string>
-    <string name="lab_43065b3b">DInput direct (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll setat din instalarea din magazinul Steam.</string>
     <string name="lab_43316731">Există doar C: (prefixul Windows) și Z:. Adaugă o unitate pentru un folder de jocuri.</string>
     <string name="lab_434214cc">Anulează</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s containere %2$s își schimbă %3$s</string>
     <string name="lab_4d04f825">Afișează / ascunde meniul</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Instalează DLL-urile XInput și DirectInput ale Bannerlator indiferent dacă XInput direct și DInput direct sunt activate sau nu, alături de cele proprii Wine, ca Comenzi › Pad din meniul din joc să poată comuta între ele în timpul jocului (XInput: controllerul se reconectează; DirectInput: imediat). Activat implicit. Dezactivat: DLL-urile Bannerlator se instalează doar când XInput direct sau DInput direct e activat la pornire, iar activarea oricăruia necesită o repornire.</string>
     <string name="lab_4d67c83d">Explică comutatoarele</string>
     <string name="lab_4d681963">Inversează sus/jos</string>
     <string name="lab_4d8c7321">Conținut</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Controller → tastatură/mouse</string>
     <string name="lab_544257bc">Sursă: %1$s</string>
     <string name="lab_5444f59e">Joc potrivit</string>
-    <string name="lab_544cec6d">Comută XInput direct și DInput direct din meniul din joc, fără repornire.</string>
     <string name="lab_5456fafa">%1$s linii copiate</string>
     <string name="lab_545e8271">Contează doar când un joc randează sub rezoluția sesiunii.</string>
     <string name="lab_5482057e">Sloturi jucători</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Urmărește</string>
     <string name="lab_6fa5ef12">Rulezi în ce container?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (implicit)</string>
-    <string name="lab_6fb5700f">Permite jocurilor DirectInput (multe titluri mai vechi, jocuri de curse, volane) să vadă controllerul. Dezactivat îl ascunde de DirectInput, ca jocurile care suportă atât XInput, cât și DirectInput să nu-l vadă de două ori. Identitatea Classic DirectInput pad activează mereu această opțiune.</string>
     <string name="lab_6fce3567">Evită cererile de permisiune din Windows (dezactivează UAC).</string>
     <string name="lab_6fd5eace">Accentuare și alte post-efecte.</string>
     <string name="lab_700e81a8">Importă un zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Viteza de descărcare din magazin</string>
     <string name="lab_859e6ce5">Versiunea %1$s • compilarea %2$s</string>
     <string name="lab_85a12a5f">Schimbă</string>
-    <string name="lab_85ab5712">Jocurile XInput citesc controllerul direct, fără coadă de intrare (fără poziții vechi ale stickului după eliberare). Activat pentru containerele noi.</string>
     <string name="lab_85c8bf72">Folosește ecranul de sistem Android, nu această listă din aplicație</string>
     <string name="lab_85d1e931">Se caută versiuni…</string>
     <string name="lab_85e5a021">Fă backup</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot fără seccomp</string>
     <string name="lab_8840ece0">Comenzi rapide · fără root</string>
     <string name="lab_8844e521">Valori presetare</string>
-    <string name="lab_8850c516">Permite jocurilor DirectInput să facă controllerul să vibreze: vibrații simple și efectele de forță pe care jocurile de curse și de zbor le trimit unui volan sau joystick, simțite prin cele două motoare ale controllerului. Urmează setările Vibrații (ținta și intensitatea vibrațiilor). O forță constantă (de exemplu, un joc de curse care ține volanul drept) se estompează după câteva secunde, ca controllerul să nu vibreze continuu. Vibrațiile ajung din jocurile DirectInput doar cât timp acestea văd controllerul. O schimbare se aplică la reconectarea controllerului (în joc, Comenzi › Pad face asta) sau la următoarea lansare. BANNERIN_DINPUT_FF din variabilele de mediu are prioritate față de această setare.</string>
     <string name="lab_8855c603">Elimini %1$s jocuri?</string>
     <string name="lab_8861fdef">Setări audio</string>
     <string name="lab_887ae5cd">Creează</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Se încarcă indexul comunitar…</string>
     <string name="lab_8ce1bc2a">Butoane</string>
     <string name="lab_8d04c8e0">Controllere</string>
-    <string name="lab_8d192171">Sursă DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTAL · DOAR VIDEO — streamingul wireless este nou: imaginea are câteva secunde întârziere, încă nu există sunet pe TV (sunetul jocului rămâne pe acest dispozitiv) și poate dura puțin până pornește sau poate necesita o a doua încercare.</string>
     <string name="lab_8d1d5e12">Acel folder nu conține fișierul .exe al acestui joc. Alege folderul din care rulează jocul.</string>
     <string name="lab_8d1fbfca">Setări profil…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Nimic de descărcat aici.</string>
     <string name="lab_9c6fdcac">strat de compatibilitate</string>
     <string name="lab_9c888089">Logcat Android</string>
+    <string name="lab_9ca2dc8c">Jocurile citesc controlerul direct din Bannerlator în loc să treacă prin coada de controlere a Wine, fie că folosesc XInput sau DirectInput: mereu poziția reală a stick-ului, fără întârziere adăugată, cu vibrații. Jocurile DirectInput văd controlerul singure: un joc care folosește XInput nu îl vede și prin DirectInput, așa că nu apare niciodată de două ori. Oprit: ambele trec prin Wine. Meniul din joc (Comenzi › Gamepad) îl schimbă cât timp rulează jocul. Dacă un joc se comportă greșit, oprește-l pentru acel joc.</string>
     <string name="lab_9cb72caa">Ai partajat deja o configurație pentru „%1$s”. O înlocuiești?</string>
     <string name="lab_9cca0408">Matematică strictă pentru shadere</string>
     <string name="lab_9cd41ca1">Descarcă componente</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">un joc rulează pe el</string>
     <string name="lab_a5d5cd50">Ai modificat setări care nu au fost încă salvate.</string>
     <string name="lab_a6040863">Sigur vrei să elimini „%1$s”? Îl poți recupera prin Backup → Restaurează sau Adaugă cheie.</string>
-    <string name="lab_a6042a6e">Jocurile DirectInput (multe titluri mai vechi, jocuri de curse și de zbor) citesc controllerul direct din Bannerlator în loc de prin coada de controller a Wine: mereu poziția curentă a stickului, fără întârziere suplimentară. Restul rămâne DirectInput-ul propriu al Wine: butoanele și axele controllerului, force feedback, tastatura și mouse-ul. Comenzi › Pad din meniul din joc comută între Direct și Wine în timp ce jocul rulează. Dezactivat implicit. Dacă un joc se comportă greșit, dezactivează-l pentru acel joc.</string>
     <string name="lab_a6044d6e">Se instalează %1$s</string>
     <string name="lab_a606d801">GMEM Forțat activat are prioritate.</string>
     <string name="lab_a619465c">Fișierele sale</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Atinge o versiune pentru a-i prelua configurația. Versiunile fără configurație inclusă nu afișează nimic.</string>
     <string name="lab_b4d9a7cb">Conectat.</string>
     <string name="lab_b4fcd504">„%1$s” există deja</string>
-    <string name="lab_b50dd1c5">Vizibil</string>
     <string name="lab_b51d04ec">Țintă mișcare</string>
     <string name="lab_b5352cc9">Comutatoarele root sunt salvate pentru acest joc și aplicate la lansare după ce root-ul este acordat.</string>
     <string name="lab_b543f270">Mapări controller</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Resetează la auto</string>
     <string name="lab_b5fe1015">Cum înregistrezi date bune de antrenare</string>
     <string name="lab_b6024573">Elimini %1$s? Jocurile setate pe el revin la driverul containerului lor.</string>
-    <string name="lab_b607e9e5">Sursă XInput</string>
     <string name="lab_b641b159">Instalezi rapid %1$s?</string>
     <string name="lab_b6557f23">Se descarcă</string>
     <string name="lab_b662c990">Ascunde extensiile care încurcă un joc. Schimbarea versiunii driverului le afișează din nou pe toate.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Suprapunere Fusion: un singur aspect cu coduri de culoare în 5 dimensiuni, cu minime percentile, VRAM și o vizualizare Mega cu tot. Atinge HUD-ul pentru a schimba dimensiunea.</string>
     <string name="lab_c0b26391">Compatibilitate</string>
     <string name="lab_c0ba51f5">Mediu</string>
-    <string name="lab_c0cb7e61">Dezactivat implicit, ca jocurile care citesc atât XInput, cât și DirectInput să vadă un singur pad.</string>
     <string name="lab_c0cde500">Lansează cu: SteamLite / Steam fără interfață / Goldberg / .exe direct</string>
     <string name="lab_c0d506d8">Restaurarea backupului a eșuat</string>
     <string name="lab_c0da8988">Note</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Format sursă</string>
     <string name="lab_c120c6bb">Controlul complet asupra CPU și GPU este deblocat.</string>
     <string name="lab_c1255c94">Se copiază…</string>
-    <string name="lab_c14faa17">XInput direct (BANNERIN)</string>
     <string name="lab_c15bb42a">Alege alt folder…</string>
     <string name="lab_c171e496">Automat (beta publică)</string>
     <string name="lab_c172ec97">Modificările se păstrează pentru acest joc doar acolo unde diferă de valoarea implicită globală.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Acest dispozitiv</string>
     <string name="lab_c4a8001f">Toate datele aplicației, salvările jocurilor și containerele.</string>
     <string name="lab_c4cd444a">Anunță-mă despre actualizări</string>
-    <string name="lab_c4e8a148">Jocurile DirectInput văd controllerul</string>
     <string name="lab_c506a6c8">Stare root</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Culori</string>
-    <string name="lab_c52d1d16">Jocurile DirectInput citesc controllerul direct, fără coadă de intrare. Dezactivat implicit.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d din %2$d</string>
     <string name="lab_c5573507">Adaugă</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Nu e driverul jocului, ci doar cel care desenează desktopul.</string>
     <string name="lab_d3752798">Trimite sunetul jocului direct la sistemul audio Android, fără un server PulseAudio sau ALSA la mijloc: calea cu cea mai mică latență. Fiind nou, unele jocuri pot sări din când în când sau o presetare s-ar putea să nu rămână aplicată; presetarea Auto e cea mai fluidă. Dacă ai probleme cu sunetul, revino la PulseAudio sau ALSA.</string>
     <string name="lab_d37c1121">Descarcă și instalează V %1$s</string>
-    <string name="lab_d384850d">Jocurile DirectInput (curse, zbor, multe titluri mai vechi) pot face controllerul să vibreze. Activat implicit.</string>
     <string name="lab_d38dbf84">Menține pe tot ecranul un joc care își micșorează fereastra.</string>
     <string name="lab_d3946c08">Selectează fișierul de conținut</string>
     <string name="lab_d3a1d35a">Teste</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Extrage în</string>
     <string name="lab_d50d28b0">Menține o frecvență stabilă pentru a evita încetinirea termică.</string>
     <string name="lab_d51bc9cd">Emulare texturi BCn</string>
-    <string name="lab_d51bce77">Intrare exclusivă / Activează DInput</string>
     <string name="lab_d52954aa">Experimental — ruta audio a sistemului invitat nu urmează întotdeauna.</string>
     <string name="lab_d5382b6b">Arată suprapunerea de performanță</string>
     <string name="lab_d542c63c">Doar pentru acest container</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Șterge această versiune VEGAS</string>
     <string name="lab_f0f4e7e9">Împiedică kernelul să deconecteze din mers nucleele CPU.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">Vibrații DirectInput</string>
     <string name="lab_f10b2876">Afinitate procesor</string>
     <string name="lab_f11353e9">Buffer adaptiv</string>
     <string name="lab_f115c775">Lansare securizată anti-cheat (VAC)</string>

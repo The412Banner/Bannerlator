@@ -9230,17 +9230,35 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // (core.ControllerIdentity.dinputNames); the Classic DirectInput pad also needs winebus to
         // present the pads unmapped, i.e. not as XInput gamepads.
         String padIdentity = com.winlator.star.core.ControllerIdentity.effective(container, shortcut);
-        boolean dinputVisible = com.winlator.star.core.DInputVisibility.forGame(container, shortcut);
-        String dinputWhy = "settings";
+        boolean dinputVisible;
+        boolean dinputForced = false;
+        String dinputWhy;
+        Boolean visibleEnv = com.winlator.star.core.DirectController.visibleOverride(container, shortcut);
+        launchDInputAutoHide = false;
         if (isControllerPassthroughLaunch()) {
             // Controller passthrough (lever 3): the classic game reads the pad through DirectInput, so it
             // must see it for this RealSteam launch, whatever the container/shortcut value.
             dinputVisible = true;
+            dinputForced = true;
             dinputWhy = "controller passthrough";
         } else if (com.winlator.star.core.ControllerIdentity.DINPUT_PAD.equals(padIdentity)) {
             // The Classic DirectInput pad exists for DirectInput games; hidden from them it is no pad at all.
-            if (!dinputVisible) dinputWhy = "forced on by the Classic DirectInput pad identity";
             dinputVisible = true;
+            dinputForced = true;
+            dinputWhy = "forced on by the Classic DirectInput pad identity";
+        } else if (visibleEnv != null) {
+            dinputVisible = visibleEnv;
+            dinputWhy = com.winlator.star.core.DirectController.ENV_VISIBLE + " in the env vars";
+        } else if (bdinputSync != null && bdinputSync.installed) {
+            // Auto visibility (core.DirectController): visible to DirectInput, and our DirectInput DLLs leave
+            // the pads out of DirectInput's lists once the game has XInput loaded.
+            dinputVisible = true;
+            launchDInputAutoHide = true;
+            dinputWhy = "auto: left out of DirectInput's lists once the game has XInput loaded";
+        } else {
+            // Our DirectInput DLLs are not in this prefix (no bundle for this Wine): the stored setting.
+            dinputVisible = com.winlator.star.core.DInputVisibility.forGame(container, shortcut);
+            dinputWhy = "stored setting (no BANNERIN-DInput DLLs this launch)";
         }
         Log.i("XServerDisplayActivity", "DirectInput games can see the controller: "
                 + (dinputVisible ? "on" : "off") + " (" + dinputWhy + ")");
@@ -9252,9 +9270,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // What the in-game controller settings (Controls › Pad) start from.
         launchPadIdentity = padIdentity;
         launchDInputVisible = dinputVisible;
-        launchDInputForcedWhy = dinputWhy.equals("settings") ? null
+        launchDInputForcedWhy = !dinputForced ? null
                 : (dinputWhy.startsWith("forced on by ") ? dinputWhy.substring("forced on by ".length()) : dinputWhy);
-        boolean dinputForced = !dinputWhy.equals("settings");
         WineUtils.setJoystickRegistryKeys(container, dinputVisible, dinputForced, padIdentity);
         com.winlator.star.core.ControllerLog.setup("DirectInput registry",
                 com.winlator.star.core.JoystickRegistry.describe(dinputVisible, dinputForced));
@@ -9581,6 +9598,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private String launchPadIdentity = com.winlator.star.core.ControllerIdentity.GENERIC;
     private boolean launchDInputVisible;
     private String launchDInputForcedWhy;
+    /** Auto visibility this launch (core.DirectController.ENV_AUTOHIDE for the guest). */
+    private boolean launchDInputAutoHide;
 
     /** One line for this session's log under {@code area}: the Wayland session log (the game's log folder, wayland/)
      *  on Wayland, the Wine debug log on X11 when the Log Manager has it open; logcat always. */
@@ -9732,6 +9751,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (!o.kept.isEmpty()) line.append(" (yours kept for ").append(String.join(",", o.kept)).append(")");
                 if (com.winlator.star.core.BannerinDInput.envDecides(container, shortcut))
                     line.append("; ").append(com.winlator.star.core.BannerinDInput.ENV_SWITCH).append(" in the env vars decides");
+                if (launchDInputAutoHide) {
+                    envVars.put(com.winlator.star.core.DirectController.ENV_AUTOHIDE, "1");
+                    line.append("; ").append(com.winlator.star.core.DirectController.ENV_AUTOHIDE).append("=1 (auto visibility)");
+                }
             } else {
                 line.append("; no override, Wine's builtin DirectInput stays in use");
             }

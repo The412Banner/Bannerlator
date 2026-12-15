@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Kies wat wordt vastgelegd (Wine, Box64/FEX, DXVK, SteamLite, Steam zonder interface, logcat), waar logs heen gaan en hoeveel er worden bewaard; bekijk en deel ze.</string>
     <string name="lab_0716ccc6">%1$s mappen</string>
     <string name="lab_0721ad7c">Deze container</string>
+    <string name="lab_072f7cfa">Games lezen de controller rechtstreeks uit Bannerlator, zowel via XInput als DirectInput. Standaard aan.</string>
     <string name="lab_074195f3">Verzenden</string>
     <string name="lab_075ffd70">Jouw video</string>
     <string name="lab_076e01bd">Savegame herstellen…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS-fix</string>
     <string name="lab_10697414">%1$s logs verwijderen?</string>
     <string name="lab_1079be1d">Niets gevonden op Steam voor %1$s</string>
-    <string name="lab_10a08356">Wisselen in game toestaan</string>
     <string name="lab_10b7b953">Back-up van savegames maken…</string>
     <string name="lab_10bda52e">Wil je een back-up maken van de gegevensmap van de app?</string>
     <string name="lab_10cb69ae">Pictogramafbeelding kiezen</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-modus staat aan: games krijgen de controller niet. Als er onder Systeem een Steam Client-update verschijnt die niet installeert, druk er dan niet op Toepassen.</string>
     <string name="lab_189ddac0">Het pakketbestand wordt uit de app verwijderd. Je kunt het altijd opnieuw downloaden.</string>
+    <string name="lab_18ae3786">Directe controller</string>
     <string name="lab_18c07921">Menuknop, extra knoppen en gyrokalibratie</string>
     <string name="lab_18c6ab5a">Bewaking UITZETTEN</string>
     <string name="lab_18c7fc4a">Laatst opgeslagen in</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Taal</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Installatie mislukt — ongeldig driverpakket</string>
-    <string name="lab_2df27e10">Start opnieuw om toe te passen. Zet “Wisselen in game toestaan” aan om zonder herstart te wisselen.</string>
     <string name="lab_2df460f1">Opslag controleren…</string>
     <string name="lab_2e1b1382">Elke (onbeperkt)</string>
     <string name="lab_2e1ff85b">Framegeneratie</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Oudere builds</string>
     <string name="lab_37ad98ec">Keuzes voor CPU-cores gelden tot het programma opnieuw start.</string>
     <string name="lab_37b5c1ee">Waarmee de Steam-client een Windows-game draait</string>
-    <string name="lab_37b97721">De eigen driver van Qualcomm kan geen Wayland-frames op het scherm zetten, dus het scherm gebruikt een meegeleverde Turnip</string>
     <string name="lab_37c20610">Geïnstalleerde apps lezen…</string>
     <string name="lab_37f04b51">Mijn NAS</string>
     <string name="lab_37f22874">Elk station heeft een eigen letter nodig</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Schaalt de eigen tekst van de app.</string>
     <string name="lab_39d0c0e0">Inschakelen</string>
     <string name="lab_39d8ea3e">Crashrapporten</string>
-    <string name="lab_39da5009">XInput-games lezen de controller rechtstreeks uit Bannerlator in plaats van via de controllerwachtrij van Wine: altijd de actuele stickpositie, geen extra vertraging, trilling inbegrepen. Uit: XInput gaat zoals voorheen via Wine. Als een game zich misdraagt, zet het dan uit voor die game.</string>
     <string name="lab_39e9425b">Geen repository\'s.</string>
     <string name="lab_39f4b1b2">Savegames terugzetten in “%1$s”…</string>
     <string name="lab_39ffa0a5">Kiezen</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Wijzigingen gelden direct; de game blijft draaien.</string>
     <string name="lab_3bb97dba">Zet elke CPU-cluster voor de sessie op de governor performance.</string>
     <string name="lab_3bcb4303">Kies zelf een Lossless.dll (bestandskiezer in de app).</string>
-    <string name="lab_3bd060de"> en de game rendert op de meegeleverde Wayland-Turnip (de adapter heeft een Turnip-driver nodig).</string>
     <string name="lab_3be867be">Logcat nu vastleggen</string>
     <string name="lab_3bf05e53">Verschijnt over het artwork in de grote tegel van Home als previews aan staan. Op de gamepagina vervangt het logo de naam.</string>
     <string name="lab_3c0764a4">Schermbediening tonen en de indeling die je kiest</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Framegeneratie-trainingsopname ingeschakeld</string>
     <string name="lab_42bbc821">Experimenteel: de overlay van Epic in de game via Shift+F3. De container moet alle services toestaan.</string>
     <string name="lab_42ca94f9">Primaire controller</string>
-    <string name="lab_43065b3b">Directe DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll ingesteld vanuit de installatie uit de Steam-winkel.</string>
     <string name="lab_43316731">Alleen C: (de Windows-prefix) en Z: zijn er. Voeg een station toe voor een map met games.</string>
     <string name="lab_434214cc">Ongedaan maken</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s-containers wijzigen hun %3$s</string>
     <string name="lab_4d04f825">Menu tonen / verbergen</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Installeert de XInput- en DirectInput-DLL\'s van Bannerlator, of Directe XInput en Directe DInput nu aan of uit staan, met die van Wine zelf ernaast, zodat Bediening › Pad in het gamemenu tijdens het spelen tussen beide kan wisselen (XInput: de controller maakt opnieuw verbinding; DirectInput: meteen). Standaard aan. Uit: de DLL\'s van Bannerlator worden alleen geïnstalleerd als Directe XInput of Directe DInput bij het starten aan staat, en een van beide aanzetten vereist een herstart.</string>
     <string name="lab_4d67c83d">Schakelaars uitleggen</string>
     <string name="lab_4d681963">Omhoog/omlaag omkeren</string>
     <string name="lab_4d8c7321">Inhoud</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Controller → toetsenbord/muis</string>
     <string name="lab_544257bc">Bron: %1$s</string>
     <string name="lab_5444f59e">Gekoppelde game</string>
-    <string name="lab_544cec6d">Wissel Directe XInput en Directe DInput vanuit het gamemenu zonder opnieuw te starten.</string>
     <string name="lab_5456fafa">%1$s regels gekopieerd</string>
     <string name="lab_545e8271">Alleen van belang als een game onder de resolutie van de sessie rendert.</string>
     <string name="lab_5482057e">Spelersplaatsen</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Volgen</string>
     <string name="lab_6fa5ef12">In welke container uitvoeren?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (standaard)</string>
-    <string name="lab_6fb5700f">Laat DirectInput-games (veel oudere titels, racegames, stuurwielen) de controller zien. Uit verbergt hem voor DirectInput zodat games die zowel XInput als DirectInput ondersteunen hem niet dubbel zien. De identiteit Klassieke DirectInput-pad zet dit altijd aan.</string>
     <string name="lab_6fce3567">Voorkomt toestemmingsvragen binnen Windows (zet UAC uit).</string>
     <string name="lab_6fd5eace">Verscherping en andere nabewerkingseffecten.</string>
     <string name="lab_700e81a8">Een zip importeren</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Downloadsnelheid van winkel</string>
     <string name="lab_859e6ce5">Versie %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Wisselen</string>
-    <string name="lab_85ab5712">XInput-games lezen de controller rechtstreeks, zonder invoerwachtrij (geen achterblijvende stick na loslaten). Aan voor nieuwe containers.</string>
     <string name="lab_85c8bf72">Gebruikt het systeemscherm van Android, niet deze lijst in de app</string>
     <string name="lab_85d1e931">Zoeken naar builds…</string>
     <string name="lab_85e5a021">Back-up maken</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot zonder seccomp</string>
     <string name="lab_8840ece0">Snelle bediening · geen root</string>
     <string name="lab_8844e521">Presetwaarden</string>
-    <string name="lab_8850c516">Laat DirectInput-games de controller laten trillen: gewone trilling, en de force-effecten die race- en vlieggames naar een stuur of joystick sturen, gevoeld via de twee motoren van de controller. Het volgt de Trilling-instellingen (trillingsdoel en -sterkte). Een constante kracht (bijvoorbeeld een racegame die het stuur rechtdoor houdt) zwakt na een paar seconden af, zodat de controller niet blijft zoemen. DirectInput-games voelen het alleen zolang ze de controller zien. Een wijziging geldt als de controller opnieuw verbindt (in de game doet Bediening › Pad dat) of bij de volgende start. BANNERIN_DINPUT_FF in de omgevingsvariabelen gaat voor deze instelling.</string>
     <string name="lab_8855c603">%1$s games verwijderen?</string>
     <string name="lab_8861fdef">Audio-instellingen</string>
     <string name="lab_887ae5cd">Maken</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Community-index laden…</string>
     <string name="lab_8ce1bc2a">Knoppen</string>
     <string name="lab_8d04c8e0">Controllers</string>
-    <string name="lab_8d192171">DirectInput-bron</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTEEL · ALLEEN VIDEO — draadloos streamen is nieuw: het beeld loopt een paar seconden achter, er is nog geen geluid op de tv (het gamegeluid blijft op dit apparaat), en starten kan even duren of een tweede poging vergen.</string>
     <string name="lab_8d1d5e12">Die map bevat de .exe van deze game niet. Kies de map waaruit de game draait.</string>
     <string name="lab_8d1fbfca">Profielinstellingen…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Hier valt niets te downloaden.</string>
     <string name="lab_9c6fdcac">compatibiliteitslaag</string>
     <string name="lab_9c888089">Android-logcat</string>
+    <string name="lab_9ca2dc8c">Games lezen de controller rechtstreeks uit Bannerlator in plaats van via de controllerwachtrij van Wine, of ze nu XInput of DirectInput gebruiken: altijd de actuele stickpositie, geen extra vertraging, trillen inbegrepen. DirectInput-games zien de controller vanzelf: een game die XInput gebruikt ziet hem niet ook via DirectInput, dus hij verschijnt nooit dubbel. Uit: beide lopen via Wine. Het spelmenu (Bediening › Controller) schakelt het om terwijl de game loopt. Als een game niet goed werkt, zet het uit voor die game.</string>
     <string name="lab_9cb72caa">Je hebt al een configuratie voor “%1$s” gedeeld. Vervangen?</string>
     <string name="lab_9cca0408">Strikte shaderberekeningen</string>
     <string name="lab_9cd41ca1">Componenten downloaden</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">er draait een game op</string>
     <string name="lab_a5d5cd50">Je hebt instellingen gewijzigd die nog niet zijn opgeslagen.</string>
     <string name="lab_a6040863">Weet je zeker dat je “%1$s” wilt verwijderen? Je krijgt het terug via Back-up → Herstellen of Sleutel toevoegen.</string>
-    <string name="lab_a6042a6e">DirectInput-games (veel oudere titels, race- en vluchtgames) lezen de controller rechtstreeks uit Bannerlator in plaats van via de controllerwachtrij van Wine: altijd de huidige stickpositie, geen extra vertraging. Al het andere blijft Wines eigen DirectInput: de knoppen en assen van de controller, force feedback, toetsenbord en muis. Bediening › Pad in het gamemenu schakelt tussen Direct en Wine terwijl de game draait. Standaard uit. Als een game zich vreemd gedraagt, zet het dan uit voor die game.</string>
     <string name="lab_a6044d6e">%1$s installeren</string>
     <string name="lab_a606d801">GMEM Geforceerd aan gaat hiervoor.</string>
     <string name="lab_a619465c">De bestanden ervan</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Tik op een versie om de configuratie ervan op te halen. Builds zonder meegeleverde configuratie tonen er geen.</string>
     <string name="lab_b4d9a7cb">Ingelogd.</string>
     <string name="lab_b4fcd504">“%1$s” bestaat al</string>
-    <string name="lab_b50dd1c5">Zichtbaar</string>
     <string name="lab_b51d04ec">Bewegingsdoel</string>
     <string name="lab_b5352cc9">De rootschakelaars worden voor deze game opgeslagen en bij het starten toegepast zodra root is verleend.</string>
     <string name="lab_b543f270">Controllertoewijzingen</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Terugzetten naar automatisch</string>
     <string name="lab_b5fe1015">Zo neem je goede trainingsdata op</string>
     <string name="lab_b6024573">%1$s verwijderen? Games die het gebruiken gaan terug naar de driver van hun container.</string>
-    <string name="lab_b607e9e5">XInput-bron</string>
     <string name="lab_b641b159">%1$s snel installeren?</string>
     <string name="lab_b6557f23">Downloaden</string>
     <string name="lab_b662c990">Verberg extensies waar een game over struikelt. Een andere driverversie kiezen toont ze weer allemaal.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion-overlay: één kleurgecodeerde stijl in 5 formaten met percentiel-dieptepunten, VRAM + een Mega-alles-weergave. Tik op de HUD om van formaat te wisselen.</string>
     <string name="lab_c0b26391">Compatibiliteit</string>
     <string name="lab_c0ba51f5">Omgeving</string>
-    <string name="lab_c0cb7e61">Standaard uit, zodat games die zowel XInput als DirectInput lezen één controller zien.</string>
     <string name="lab_c0cde500">Starten met: SteamLite / Steam zonder interface / Goldberg / Losse .exe</string>
     <string name="lab_c0d506d8">Back-up herstellen mislukt</string>
     <string name="lab_c0da8988">Notities</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Bronformaat</string>
     <string name="lab_c120c6bb">Volledige controle over CPU en GPU is ontgrendeld.</string>
     <string name="lab_c1255c94">Kopiëren…</string>
-    <string name="lab_c14faa17">Directe XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Andere map kiezen…</string>
     <string name="lab_c171e496">Automatisch (openbare bèta)</string>
     <string name="lab_c172ec97">Wijzigingen worden voor deze game alleen bewaard waar ze afwijken van de globale standaard.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Dit apparaat</string>
     <string name="lab_c4a8001f">Alle appgegevens, savegames en containers.</string>
     <string name="lab_c4cd444a">Melden bij updates</string>
-    <string name="lab_c4e8a148">DirectInput-games kunnen de controller zien</string>
     <string name="lab_c506a6c8">Rootstatus</string>
     <string name="lab_c50cc4b0">BGRA (normaal)</string>
     <string name="lab_c512c6a9">Kleuren</string>
-    <string name="lab_c52d1d16">DirectInput-games lezen de controller rechtstreeks, zonder invoerwachtrij. Standaard uit.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d van %2$d</string>
     <string name="lab_c5573507">Toevoegen</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Niet de driver van de game, alleen die van de desktop.</string>
     <string name="lab_d3752798">Het stuurt het geluid van de game rechtstreeks naar het audiosysteem van Android, zonder PulseAudio- of ALSA-server ertussen: de route met de laagste latentie. Omdat het nieuw is, kunnen sommige games af en toe haperen of blijft een preset niet behouden; de Auto-preset is het soepelst. Heb je audioproblemen, schakel dan terug naar PulseAudio of ALSA.</string>
     <string name="lab_d37c1121">V %1$s downloaden en installeren</string>
-    <string name="lab_d384850d">DirectInput-games (racen, vliegen, veel oudere titels) kunnen de controller laten trillen. Standaard aan.</string>
     <string name="lab_d38dbf84">Houdt een game die zijn venster verkleint schermvullend.</string>
     <string name="lab_d3946c08">Inhoudsbestand kiezen</string>
     <string name="lab_d3a1d35a">Tests</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Uitpakken naar</string>
     <string name="lab_d50d28b0">Houdt een stabiele klok om thermische throttling te voorkomen.</string>
     <string name="lab_d51bc9cd">BCn-textuuremulatie</string>
-    <string name="lab_d51bce77">Exclusieve invoer / DInput inschakelen</string>
     <string name="lab_d52954aa">Experimenteel — de audioroute van de gast volgt mogelijk niet altijd.</string>
     <string name="lab_d5382b6b">Prestatie-overlay tonen</string>
     <string name="lab_d542c63c">Alleen voor deze container</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Deze VEGAS-build verwijderen</string>
     <string name="lab_f0f4e7e9">Voorkomt dat de kernel CPU-cores via hotplug offline haalt.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">DirectInput-trilling</string>
     <string name="lab_f10b2876">Processoraffiniteit</string>
     <string name="lab_f11353e9">Adaptieve buffer</string>
     <string name="lab_f115c775">Beveiligde start met anti-cheat (VAC)</string>

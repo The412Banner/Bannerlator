@@ -759,55 +759,23 @@ private fun LabCtlPadSection() {
         pad.identityLockedReason?.let { IgNote(it) }
         if (pad.nextLaunchOnly.contains("identity")) IgNote(L("The Classic DirectInput pad switches in or out on the next launch."))
 
-        // XInput source: Direct (BANNERIN) or Wine's own; live only when in-game switching was allowed at launch.
-        if (pad.xinputAvailable) {
-            IgDivider()
-            LabCtlPadRow(
-                L("XInput source"),
-                if (pad.xinputSwitchable) LabCtlPadApply.RECONNECT else LabCtlPadApply.RESTART,
-                R.string.help_bannerin_xinput,
-                listOf(padScope),
-            ) {
-                IgSegmented(listOf(true to L("Direct"), false to L("Wine")), pad.xinputDirect) { v ->
-                    if (v != pad.xinputDirect) XServerDialogState.onPadXInputDirect?.invoke(v)
-                }
-            }
-            if (!pad.xinputSwitchable) IgNote(L("Restart to apply. Turn on \"Allow in-game switching\" to switch without restarting."))
-        }
-
-        // DirectInput source: Direct (BANNERIN-DInput) or Wine's own; live while Direct DInput is installed.
+        // Direct controller (core.DirectController): XInput and DirectInput together, Direct (BANNERIN) or
+        // Wine's own. DirectInput visibility is automatic and DirectInput vibration always on: no rows.
         IgDivider()
+        val directAll = (!pad.xinputAvailable || pad.xinputDirect) && pad.dinputDirect
+        val directLive = pad.dinputSwitchable && (!pad.xinputAvailable || pad.xinputSwitchable)
         LabCtlPadRow(
-            L("DirectInput source"),
-            if (pad.dinputSwitchable) LabCtlPadApply.LIVE else LabCtlPadApply.RESTART,
-            R.string.help_bannerin_dinput,
+            L("Direct controller"),
+            if (directLive) LabCtlPadApply.RECONNECT else LabCtlPadApply.RESTART,
+            R.string.help_direct_controller,
             listOf(padScope),
         ) {
-            IgSegmented(listOf(true to L("Direct"), false to L("Wine")), pad.dinputDirect) { v ->
-                if (v != pad.dinputDirect) XServerDialogState.onPadDInputDirect?.invoke(v)
+            IgSegmented(listOf(true to L("Direct"), false to L("Wine")), directAll) { v ->
+                if (pad.xinputAvailable && pad.xinputDirect != v) XServerDialogState.onPadXInputDirect?.invoke(v)
+                if (pad.dinputDirect != v) XServerDialogState.onPadDInputDirect?.invoke(v)
             }
         }
-        if (!pad.dinputSwitchable) IgNote(L("Restart to apply."))
-
-        // DirectInput visibility.
-        IgDivider()
-        val dinputOpen = pad.dinputLockedReason == null
-        LabCtlPadRow(stringResource(R.string.dinput_visible), LabCtlPadApply.RECONNECT, R.string.help_dinput_visible, listOf(padScope), enabled = dinputOpen) {
-            IgSegmented(listOf(false to L("Hidden"), true to L("Visible")), pad.dinputVisible, enabled = dinputOpen) { v ->
-                if (v != pad.dinputVisible) XServerDialogState.onPadDInputVisible?.invoke(v)
-            }
-        }
-        pad.dinputLockedReason?.let { IgNote(it) }
-
-        // DirectInput vibration: BANNERIN takes it when the game opens the pad, so a change reconnects it.
-        IgDivider()
-        val dinputVibrationOpen = pad.dinputVibrationLockedReason == null
-        LabCtlPadRow(stringResource(R.string.dinput_vibration), LabCtlPadApply.RECONNECT, R.string.help_dinput_vibration, listOf(padScope), enabled = dinputVibrationOpen) {
-            IgSegmented(listOf(true to L("On"), false to L("Off")), pad.dinputVibration, enabled = dinputVibrationOpen) { v ->
-                if (v != pad.dinputVibration) XServerDialogState.onPadDInputVibration?.invoke(v)
-            }
-        }
-        pad.dinputVibrationLockedReason?.let { IgNote(it) }
+        if (!directLive) IgNote(L("Restart to apply."))
 
         // Stick updates: BANNERIN's pacing, live. − / + rather than a slider (core.StickPacing.step).
         IgDivider()

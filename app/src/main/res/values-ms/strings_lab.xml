@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Pilih apa yang direkodkan (Wine, Box64/FEX, DXVK, SteamLite, Steam tanpa paparan, logcat), ke mana log disimpan dan berapa banyak disimpan; layari dan kongsikannya.</string>
     <string name="lab_0716ccc6">%1$s folder</string>
     <string name="lab_0721ad7c">Container ini</string>
+    <string name="lab_072f7cfa">Permainan membaca pengawal terus daripada Bannerlator, sama ada melalui XInput atau DirectInput. Hidup secara lalai.</string>
     <string name="lab_074195f3">Hantar</string>
     <string name="lab_075ffd70">Video anda</string>
     <string name="lab_076e01bd">Pulihkan simpanan…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">Pembaikan OneUI / HyperOS</string>
     <string name="lab_10697414">Padam %1$s log?</string>
     <string name="lab_1079be1d">Tiada hasil di Steam untuk %1$s</string>
-    <string name="lab_10a08356">Benarkan tukar dalam permainan</string>
     <string name="lab_10b7b953">Sandarkan simpanan…</string>
     <string name="lab_10bda52e">Adakah anda mahu membuat sandaran direktori data apl?</string>
     <string name="lab_10cb69ae">Pilih imej ikon</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Mod Deck hidup: permainan tidak menerima pengawal. Jika kemas kini Steam Client muncul di bawah System dan tidak dapat dipasang, jangan tekan Apply padanya.</string>
     <string name="lab_189ddac0">Fail pakejnya dialih keluar daripada apl. Anda boleh memuat turunnya semula bila-bila masa.</string>
+    <string name="lab_18ae3786">Pengawal terus</string>
     <string name="lab_18c07921">Butang Menu, butang tambahan dan penentukuran giro</string>
     <string name="lab_18c6ab5a">MATIKAN pemantau</string>
     <string name="lab_18c7fc4a">Terakhir disimpan ke</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Bahasa</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Pemasangan gagal — pakej pemacu tidak sah</string>
-    <string name="lab_2df27e10">Mulakan semula untuk menggunakan. Hidupkan \"Benarkan tukar dalam permainan\" untuk bertukar tanpa memulakan semula.</string>
     <string name="lab_2df460f1">Menyemak storan…</string>
     <string name="lab_2e1b1382">Mana-mana (tanpa had)</string>
     <string name="lab_2e1ff85b">Penjanaan Bingkai</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Binaan lama</string>
     <string name="lab_37ad98ec">Pilihan teras CPU kekal sehingga program dimulakan semula.</string>
     <string name="lab_37b5c1ee">Apa yang digunakan klien Steam untuk menjalankan permainan Windows</string>
-    <string name="lab_37b97721">Pemacu Qualcomm sendiri tidak boleh memaparkan bingkai Wayland pada skrin, jadi skrin menggunakan Turnip yang disertakan</string>
     <string name="lab_37c20610">Membaca apl yang dipasang…</string>
     <string name="lab_37f04b51">NAS Saya</string>
     <string name="lab_37f22874">Setiap drive perlukan huruf sendiri</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Menskalakan teks apl itu sendiri.</string>
     <string name="lab_39d0c0e0">Hidupkan</string>
     <string name="lab_39d8ea3e">Laporan ranap</string>
-    <string name="lab_39da5009">Permainan XInput membaca pengawal terus daripada Bannerlator dan bukannya melalui baris gilir pengawal Wine: sentiasa kedudukan kayu bedik semasa, tiada kelewatan tambahan, termasuk getaran. Mati: XInput melalui Wine seperti sebelum ini. Jika permainan bermasalah, matikannya untuk permainan itu.</string>
     <string name="lab_39e9425b">Tiada repositori.</string>
     <string name="lab_39f4b1b2">Memulihkan simpanan ke dalam \"%1$s\"…</string>
     <string name="lab_39ffa0a5">Pilih</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Perubahan berkuat kuasa serta-merta; permainan terus berjalan.</string>
     <string name="lab_3bb97dba">Memaksa setiap kluster CPU menggunakan governor performance sepanjang sesi.</string>
     <string name="lab_3bcb4303">Pilih Lossless.dll sendiri (pemilih fail dalam apl).</string>
-    <string name="lab_3bd060de"> dan permainan dipaparkan pada Turnip Wayland yang disertakan (penyesuai memerlukan pemacu Turnip).</string>
     <string name="lab_3be867be">Tangkap logcat sekarang</string>
     <string name="lab_3bf05e53">Dipaparkan di atas gambar dalam jubin besar Laman Utama apabila pratonton hidup. Di halaman permainan, logo menggantikan nama.</string>
     <string name="lab_3c0764a4">Tunjuk kawalan pada skrin dan susun atur yang anda pilih</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Tangkapan latihan jana bingkai didayakan</string>
     <string name="lab_42bbc821">Percubaan: overlay Epic dalam permainan pada Shift+F3. Container perlu membenarkan perkhidmatan penuh.</string>
     <string name="lab_42ca94f9">Pengawal utama</string>
-    <string name="lab_43065b3b">DInput terus (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll ditetapkan daripada pemasangan kedai Steam.</string>
     <string name="lab_43316731">Hanya C: (prefix Windows) dan Z: yang ada. Tambah drive untuk folder permainan.</string>
     <string name="lab_434214cc">Buat asal</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s container %2$s menukar %3$s mereka</string>
     <string name="lab_4d04f825">Tunjuk / sembunyi menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Memasang DLL XInput dan DirectInput Bannerlator sama ada XInput terus dan DInput terus hidup atau mati, bersama DLL Wine sendiri di sebelahnya, supaya Kawalan › Pad dalam menu dalam permainan boleh bertukar antaranya semasa permainan berjalan (XInput: pengawal bersambung semula; DirectInput: serta-merta). Hidup secara lalai. Mati: DLL Bannerlator hanya dipasang apabila XInput terus atau DInput terus hidup semasa permainan bermula, dan menghidupkan salah satunya memerlukan mula semula.</string>
     <string name="lab_4d67c83d">Terangkan togol</string>
     <string name="lab_4d681963">Songsangkan atas/bawah</string>
     <string name="lab_4d8c7321">Kandungan</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Pengawal → papan kekunci/tetikus</string>
     <string name="lab_544257bc">Sumber: %1$s</string>
     <string name="lab_5444f59e">Permainan sepadan</string>
-    <string name="lab_544cec6d">Tukar XInput terus dan DInput terus daripada menu dalam permainan tanpa memulakan semula.</string>
     <string name="lab_5456fafa">%1$s baris disalin</string>
     <string name="lab_545e8271">Hanya penting apabila permainan dipaparkan di bawah resolusi sesi.</string>
     <string name="lab_5482057e">Slot Pemain</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Ikut</string>
     <string name="lab_6fa5ef12">Jalankan dalam container mana?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (lalai)</string>
-    <string name="lab_6fb5700f">Membolehkan permainan DirectInput (banyak judul lama, permainan lumba, stereng) melihat pengawal. Mati menyembunyikannya daripada DirectInput supaya permainan yang menyokong XInput dan DirectInput tidak melihatnya dua kali. Identiti Pad DirectInput klasik sentiasa menghidupkan ini.</string>
     <string name="lab_6fce3567">Mengelakkan gesaan kebenaran dalam Windows (mematikan UAC).</string>
     <string name="lab_6fd5eace">Penajaman dan kesan pasca lain.</string>
     <string name="lab_700e81a8">Import zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Kelajuan muat turun kedai</string>
     <string name="lab_859e6ce5">Versi %1$s • binaan %2$s</string>
     <string name="lab_85a12a5f">Tukar</string>
-    <string name="lab_85ab5712">Permainan XInput membaca pengawal secara terus, tanpa baris gilir input (tiada kedudukan kayu bedik lama selepas dilepaskan). Hidup untuk container baharu.</string>
     <string name="lab_85c8bf72">Menggunakan skrin sistem Android, bukan senarai dalam apl ini</string>
     <string name="lab_85d1e931">Mencari binaan…</string>
     <string name="lab_85e5a021">Sandarkan</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot tanpa seccomp</string>
     <string name="lab_8840ece0">Kawalan pantas · tanpa root</string>
     <string name="lab_8844e521">Nilai pratetap</string>
-    <string name="lab_8850c516">Membolehkan permainan DirectInput menggetarkan pengawal: getaran biasa, dan kesan daya (force feedback) yang dihantar permainan lumba dan penerbangan ke stereng atau joystick, dirasai melalui dua motor pengawal. Ia mengikut tetapan Getaran (sasaran dan keamatan getaran). Daya yang berterusan (contohnya permainan lumba yang memegang stereng lurus) pudar selepas beberapa saat, supaya pengawal tidak terus bergetar. Ia hanya berfungsi semasa permainan DirectInput boleh melihat pengawal. Perubahan berkuat kuasa apabila pengawal bersambung semula (dalam permainan, Kawalan › Pad melakukannya) atau pada pelancaran seterusnya. BANNERIN_DINPUT_FF dalam pemboleh ubah persekitaran mengatasi tetapan ini.</string>
     <string name="lab_8855c603">Alih keluar %1$s permainan?</string>
     <string name="lab_8861fdef">Tetapan audio</string>
     <string name="lab_887ae5cd">Cipta</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Memuatkan indeks komuniti…</string>
     <string name="lab_8ce1bc2a">Butang</string>
     <string name="lab_8d04c8e0">Pengawal</string>
-    <string name="lab_8d192171">Sumber DirectInput</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERIMEN · VIDEO SAHAJA — penstriman wayarles masih baharu: gambar ketinggalan beberapa saat, belum ada bunyi TV (audio permainan kekal pada peranti ini), dan ia mungkin mengambil masa untuk bermula atau perlu dicuba sekali lagi.</string>
     <string name="lab_8d1d5e12">Folder itu tidak mengandungi .exe permainan ini. Pilih folder tempat permainan dijalankan.</string>
     <string name="lab_8d1fbfca">Tetapan Profil…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Tiada apa-apa untuk dimuat turun di sini.</string>
     <string name="lab_9c6fdcac">lapisan keserasian</string>
     <string name="lab_9c888089">Logcat Android</string>
+    <string name="lab_9ca2dc8c">Permainan membaca pengawal terus daripada Bannerlator, bukan melalui baris gilir pengawal Wine, sama ada menggunakan XInput atau DirectInput: sentiasa kedudukan kayu bedik yang sebenar, tiada kelewatan tambahan, termasuk getaran. Permainan DirectInput melihat pengawal dengan sendirinya: permainan yang menggunakan XInput tidak turut melihatnya melalui DirectInput, jadi ia tidak pernah muncul dua kali. Mati: kedua-duanya melalui Wine. Menu dalam permainan (Kawalan › Pad permainan) menukarnya semasa permainan berjalan. Jika sesuatu permainan bermasalah, matikannya untuk permainan itu.</string>
     <string name="lab_9cb72caa">Anda sudah berkongsi konfigurasi untuk \"%1$s\". Gantikannya?</string>
     <string name="lab_9cca0408">Matematik shader ketat</string>
     <string name="lab_9cd41ca1">Muat turun komponen</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">ada permainan sedang berjalan padanya</string>
     <string name="lab_a5d5cd50">Anda menukar tetapan yang belum disimpan.</string>
     <string name="lab_a6040863">Adakah anda pasti mahu \'%1$s\' dialih keluar? Anda boleh mendapatkannya semula melalui Sandaran → Pulihkan atau Tambah kunci.</string>
-    <string name="lab_a6042a6e">Permainan DirectInput (banyak tajuk lama, permainan lumba dan penerbangan) membaca pengawal terus daripada Bannerlator dan bukannya melalui baris gilir pengawal Wine: sentiasa kedudukan kayu semasa, tanpa kelewatan tambahan. Selebihnya kekal DirectInput milik Wine: butang dan paksi pengawal, maklum balas daya, papan kekunci dan tetikus. Kawalan › Pad dalam menu dalam permainan menukar antara Terus dan Wine semasa permainan berjalan. Dimatikan secara lalai. Jika sesuatu permainan bermasalah, matikannya untuk permainan itu.</string>
     <string name="lab_a6044d6e">Memasang %1$s</string>
     <string name="lab_a606d801">Diatasi oleh GMEM Paksa hidup.</string>
     <string name="lab_a619465c">Failnya</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Ketik versi untuk mengambil konfigurasinya. Binaan tanpa konfigurasi disertakan tidak memaparkan apa-apa.</string>
     <string name="lab_b4d9a7cb">Sudah log masuk.</string>
     <string name="lab_b4fcd504">\"%1$s\" sudah wujud</string>
-    <string name="lab_b50dd1c5">Kelihatan</string>
     <string name="lab_b51d04ec">Sasaran Gerakan</string>
     <string name="lab_b5352cc9">Suis root disimpan untuk permainan ini dan digunakan semasa pelancaran sebaik root diberikan.</string>
     <string name="lab_b543f270">Pemetaan butang pengawal</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Set semula ke auto</string>
     <string name="lab_b5fe1015">Cara merakam data latihan yang baik</string>
     <string name="lab_b6024573">Alih keluar %1$s? Permainan yang menggunakannya kembali ke pemacu container.</string>
-    <string name="lab_b607e9e5">Sumber XInput</string>
     <string name="lab_b641b159">Pasang pantas %1$s?</string>
     <string name="lab_b6557f23">Memuat turun</string>
     <string name="lab_b662c990">Sembunyikan sambungan yang menyebabkan permainan bermasalah. Menukar versi pemacu memaparkan semuanya semula.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Overlay Fusion: satu rupa berkod warna dalam 5 saiz dengan low persentil, VRAM + paparan Mega serba lengkap. Ketik HUD untuk menukar saiz.</string>
     <string name="lab_c0b26391">Keserasian</string>
     <string name="lab_c0ba51f5">Persekitaran</string>
-    <string name="lab_c0cb7e61">Mati secara lalai, supaya permainan yang membaca XInput dan DirectInput hanya melihat satu gamepad.</string>
     <string name="lab_c0cde500">Lancarkan dengan: SteamLite / Steam tanpa paparan / Goldberg / .exe mentah</string>
     <string name="lab_c0d506d8">Gagal memulihkan sandaran</string>
     <string name="lab_c0da8988">Nota</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Format sumber</string>
     <string name="lab_c120c6bb">Kawalan penuh CPU dan GPU dibuka.</string>
     <string name="lab_c1255c94">Menyalin…</string>
-    <string name="lab_c14faa17">XInput terus (BANNERIN)</string>
     <string name="lab_c15bb42a">Pilih folder lain…</string>
     <string name="lab_c171e496">Automatik (beta awam)</string>
     <string name="lab_c172ec97">Perubahan disimpan untuk permainan ini hanya jika berbeza daripada lalai global.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Peranti ini</string>
     <string name="lab_c4a8001f">Semua data apl, simpanan permainan dan container.</string>
     <string name="lab_c4cd444a">Maklumkan saya tentang kemas kini</string>
-    <string name="lab_c4e8a148">Permainan DirectInput boleh melihat pengawal</string>
     <string name="lab_c506a6c8">Status root</string>
     <string name="lab_c50cc4b0">BGRA (biasa)</string>
     <string name="lab_c512c6a9">Warna</string>
-    <string name="lab_c52d1d16">Permainan DirectInput membaca pengawal secara terus, tanpa baris gilir input. Dimatikan secara lalai.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d daripada %2$d</string>
     <string name="lab_c5573507">Tambah</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Bukan pemacu permainan, hanya pemacu yang melukis desktop.</string>
     <string name="lab_d3752798">Ia menghantar bunyi permainan terus ke sistem audio Android tanpa pelayan PulseAudio atau ALSA di tengah: laluan kependaman terendah. Kerana ia baharu, sesetengah permainan mungkin tersekat-sekat sekali-sekala, atau pratetap mungkin tidak kekal; pratetap Auto paling lancar. Jika anda menghadapi masalah audio, tukar kembali ke PulseAudio atau ALSA.</string>
     <string name="lab_d37c1121">Muat turun dan pasang V %1$s</string>
-    <string name="lab_d384850d">Permainan DirectInput (lumba, penerbangan, banyak judul lama) boleh menggetarkan pengawal. Hidup secara lalai.</string>
     <string name="lab_d38dbf84">Memastikan permainan yang mengecilkan tetingkapnya terus memenuhi skrin.</string>
     <string name="lab_d3946c08">Pilih fail kandungan</string>
     <string name="lab_d3a1d35a">Ujian</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Ekstrak ke</string>
     <string name="lab_d50d28b0">Mengekalkan jam yang stabil untuk mengelakkan pendikitan terma.</string>
     <string name="lab_d51bc9cd">Emulasi tekstur BCn</string>
-    <string name="lab_d51bce77">Input Eksklusif / Dayakan DInput</string>
     <string name="lab_d52954aa">Eksperimen — laluan audio tetamu mungkin tidak sentiasa mengikut.</string>
     <string name="lab_d5382b6b">Tunjuk overlay prestasi</string>
     <string name="lab_d542c63c">Milik container ini sahaja</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Padam binaan VEGAS ini</string>
     <string name="lab_f0f4e7e9">Menghalang kernel daripada mematikan teras CPU secara hot-plug.</string>
     <string name="lab_f100ea14">· 1%% terendah %1$s</string>
-    <string name="lab_f10b2051">Getaran DirectInput</string>
     <string name="lab_f10b2876">Afiniti Pemproses</string>
     <string name="lab_f11353e9">Penimbal adaptif</string>
     <string name="lab_f115c775">Pelancaran selamat anti-tipu (VAC)</string>

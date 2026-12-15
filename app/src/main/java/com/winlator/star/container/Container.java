@@ -212,6 +212,10 @@ public class Container {
     // "Direct DInput (BANNERIN)": DirectInput games read the pad straight from the BANNERIN slot files
     // (core/BannerinDInput). Default off; always persisted.
     private boolean bannerinDInput = false;
+    // "Direct controller" (core.DirectController): the one switch for Direct XInput and Direct DInput.
+    // Default on; always persisted. setDirectController keeps the two old values in step, so an older
+    // build reading them sees the same choice.
+    private boolean directController = true;
     private ContainerManager containerManager;
 
 
@@ -1421,6 +1425,16 @@ public class Container {
         this.bannerinDInput = bannerinDInput;
     }
 
+    public boolean isDirectController() {
+        return directController;
+    }
+
+    public void setDirectController(boolean directController) {
+        this.directController = directController;
+        this.bannerinXInput = directController;
+        this.bannerinDInput = directController;
+    }
+
 
 
     public String getRenderer() { return renderer; }
@@ -1531,6 +1545,7 @@ public class Container {
             data.put("bannerinXInput", bannerinXInput);
             data.put("bannerinXInputSwitching", bannerinXInputSwitching);
             data.put("bannerinDInput", bannerinDInput);
+            data.put("directController", directController);
             data.put("renderer", renderer);
             data.put("rendererNative", rendererNative);
             data.put("rendererNativeBackend", rendererNativeBackend);
@@ -1717,6 +1732,9 @@ public class Container {
                     break;
             }
         }
+        // A container from before "Direct controller" takes Direct XInput's stored value, else on.
+        directController = data.has("directController") ? data.optBoolean("directController", true)
+                : !data.has("bannerinXInput") || data.optBoolean("bannerinXInput", true);
     }
 
     public static void checkObsoleteOrMissingProperties(JSONObject data) {

@@ -2637,98 +2637,23 @@ private fun AdvancedTab(
 
         // Game Controller section
         SectionBox(title = stringResource(R.string.game_controller)) {
-            // DirectInput visibility (core.DInputVisibility): one switch in place of the old Enable
-            // XInput / Enable DInput / Exclusive Input trio.
+            // Direct controller (core.DirectController): Direct XInput and Direct DInput as one switch;
+            // DirectInput visibility is automatic and DirectInput vibration always on.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Switch(
-                    checked = viewModel.dinputVisible,
-                    onCheckedChange = { viewModel.dinputVisible = it }
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.dinput_visible), modifier = Modifier.weight(1f))
-                IconButton(onClick = { helpRes = R.string.help_dinput_visible }) {
-                    Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-            }
-            // DirectInput vibration (core.DInputVibration): DirectInput force feedback on the pads, on by
-            // default. BANNERIN_DINPUT_FF in this container's env vars decides instead: shown, not editable.
-            val ffEnv = DInputVibration.envValue(null, viewModel.envVarsStr)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(
-                    checked = ffEnv ?: viewModel.dinputVibration,
-                    onCheckedChange = { viewModel.dinputVibration = it },
-                    enabled = ffEnv == null
+                    checked = viewModel.directController,
+                    onCheckedChange = { viewModel.directController = it }
                 )
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.dinput_vibration))
+                    Text(stringResource(R.string.direct_controller))
                     Text(
-                        if (ffEnv != null) DInputVibration.ENV_LOCKED else stringResource(R.string.dinput_vibration_summary),
+                        stringResource(R.string.direct_controller_summary),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         fontSize = 11.5.sp
                     )
                 }
-                IconButton(onClick = { helpRes = R.string.help_dinput_vibration }) {
-                    Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-            }
-            // Direct XInput (BANNERIN): XInput games read the pad straight from the BANNERIN slot
-            // files instead of Wine's HID report queue (core/BannerinXInput).
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(
-                    checked = viewModel.bannerinXInput,
-                    onCheckedChange = { viewModel.bannerinXInput = it }
-                )
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.bannerin_xinput))
-                    Text(
-                        stringResource(R.string.bannerin_xinput_summary),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.5.sp
-                    )
-                }
-                IconButton(onClick = { helpRes = R.string.help_bannerin_xinput }) {
-                    Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-            }
-            // "Allow in-game switching" of Direct XInput (core.BannerinXInput): both DLL sets go in, so
-            // Controls › Pad can flip it while the game runs.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(
-                    checked = viewModel.bannerinXInputSwitching,
-                    onCheckedChange = { viewModel.bannerinXInputSwitching = it }
-                )
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.bannerin_xinput_switching))
-                    Text(
-                        stringResource(R.string.bannerin_xinput_switching_summary),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.5.sp
-                    )
-                }
-                IconButton(onClick = { helpRes = R.string.help_bannerin_xinput_switching }) {
-                    Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
-                }
-            }
-            // Direct DInput (BANNERIN): DirectInput games read the pad straight from the BANNERIN slot
-            // files instead of Wine's HID report queue (core/BannerinDInput).
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Switch(
-                    checked = viewModel.bannerinDInput,
-                    onCheckedChange = { viewModel.bannerinDInput = it }
-                )
-                Spacer(Modifier.width(8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.bannerin_dinput))
-                    Text(
-                        stringResource(R.string.bannerin_dinput_summary),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 11.5.sp
-                    )
-                }
-                IconButton(onClick = { helpRes = R.string.help_bannerin_dinput }) {
+                IconButton(onClick = { helpRes = R.string.help_direct_controller }) {
                     Icon(Icons.Default.Help, contentDescription = null, modifier = Modifier.size(18.dp))
                 }
             }

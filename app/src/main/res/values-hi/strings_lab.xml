@@ -106,6 +106,7 @@
     <string name="lab_070cecae">चुनें कि क्या रिकॉर्ड हो (Wine, Box64/FEX, DXVK, SteamLite, हेडलेस Steam, logcat), लॉग कहां जाएं और कितने रखे जाएं; उन्हें देखें और शेयर करें।</string>
     <string name="lab_0716ccc6">%1$s फ़ोल्डर</string>
     <string name="lab_0721ad7c">यह कंटेनर</string>
+    <string name="lab_072f7cfa">गेम कंट्रोलर को सीधे Bannerlator से पढ़ते हैं, चाहे XInput हो या DirectInput। डिफ़ॉल्ट रूप से चालू।</string>
     <string name="lab_074195f3">भेजें</string>
     <string name="lab_075ffd70">आपका वीडियो</string>
     <string name="lab_076e01bd">सेव रीस्टोर करें…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS फ़िक्स</string>
     <string name="lab_10697414">%1$s लॉग हटाएं?</string>
     <string name="lab_1079be1d">Steam पर %1$s के लिए कुछ नहीं मिला</string>
-    <string name="lab_10a08356">गेम में बदलने दें</string>
     <string name="lab_10b7b953">सेव का बैकअप लें…</string>
     <string name="lab_10bda52e">क्या आप ऐप की डेटा डायरेक्टरी का बैकअप बनाना चाहते हैं?</string>
     <string name="lab_10cb69ae">आइकन इमेज चुनें</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck मोड चालू है: गेम को कंट्रोलर नहीं मिलता। अगर System में Steam Client का ऐसा अपडेट दिखे जो इंस्टॉल नहीं होता, तो उस पर Apply न दबाएं।</string>
     <string name="lab_189ddac0">इसकी पैकेज फ़ाइल ऐप से हटा दी जाती है। आप इसे कभी भी फिर से डाउनलोड कर सकते हैं।</string>
+    <string name="lab_18ae3786">डायरेक्ट कंट्रोलर</string>
     <string name="lab_18c07921">Menu बटन, अतिरिक्त बटन और जाइरो कैलिब्रेशन</string>
     <string name="lab_18c6ab5a">वॉचडॉग बंद करें</string>
     <string name="lab_18c7fc4a">आखिरी बार यहां सेव हुआ</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">भाषा</string>
     <string name="lab_2dc2e901">मोनो</string>
     <string name="lab_2dd6c369">इंस्टॉल विफल — अमान्य ड्राइवर पैकेज</string>
-    <string name="lab_2df27e10">लागू करने के लिए रीस्टार्ट करें। बिना रीस्टार्ट बदलने के लिए \"गेम में बदलने दें\" चालू करें।</string>
     <string name="lab_2df460f1">स्टोरेज जांचा जा रहा है…</string>
     <string name="lab_2e1b1382">कोई भी (असीमित)</string>
     <string name="lab_2e1ff85b">फ़्रेम जनरेशन</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">पुराने बिल्ड</string>
     <string name="lab_37ad98ec">CPU कोर के चुनाव प्रोग्राम दोबारा शुरू होने तक बने रहते हैं।</string>
     <string name="lab_37b5c1ee">Steam क्लाइंट Windows गेम किससे चलाता है</string>
-    <string name="lab_37b97721">Qualcomm का अपना ड्राइवर Wayland फ़्रेम स्क्रीन पर नहीं दिखा सकता, इसलिए स्क्रीन साथ में आया Turnip इस्तेमाल करती है</string>
     <string name="lab_37c20610">इंस्टॉल ऐप पढ़े जा रहे हैं…</string>
     <string name="lab_37f04b51">मेरा NAS</string>
     <string name="lab_37f22874">हर ड्राइव का अपना अक्षर होना चाहिए</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">ऐप का अपना टेक्स्ट स्केल करता है।</string>
     <string name="lab_39d0c0e0">चालू करें</string>
     <string name="lab_39d8ea3e">क्रैश रिपोर्ट</string>
-    <string name="lab_39da5009">XInput गेम कंट्रोलर को Wine की कंट्रोलर कतार के बजाय सीधे Bannerlator से पढ़ते हैं: हमेशा स्टिक की लाइव स्थिति, कोई अतिरिक्त देरी नहीं, वाइब्रेशन भी शामिल। बंद: XInput पहले की तरह Wine से होकर जाता है। अगर कोई गेम ठीक से न चले, तो उस गेम के लिए इसे बंद करें।</string>
     <string name="lab_39e9425b">कोई रिपॉज़िटरी नहीं है।</string>
     <string name="lab_39f4b1b2">\"%1$s\" में सेव रीस्टोर हो रहे हैं…</string>
     <string name="lab_39ffa0a5">चुनें</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">बदलाव तुरंत लागू होते हैं; गेम चलता रहता है।</string>
     <string name="lab_3bb97dba">सेशन के दौरान हर CPU क्लस्टर को performance गवर्नर पर रखता है।</string>
     <string name="lab_3bcb4303">Lossless.dll खुद चुनें (इन-ऐप फ़ाइल पिकर)।</string>
-    <string name="lab_3bd060de"> और गेम साथ में आए Wayland Turnip पर रेंडर होता है (एडैप्टर को Turnip ड्राइवर चाहिए)।</string>
     <string name="lab_3be867be">अभी logcat कैप्चर करें</string>
     <string name="lab_3bf05e53">प्रीव्यू चालू होने पर Home की बड़ी टाइल में आर्ट के ऊपर दिखता है। गेम पेज पर लोगो नाम की जगह लेता है।</string>
     <string name="lab_3c0764a4">ऑन-स्क्रीन कंट्रोल और आपका चुना लेआउट दिखाएं</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">फ़्रेम जनरेशन ट्रेनिंग कैप्चर चालू</string>
     <string name="lab_42bbc821">प्रायोगिक: गेम में Shift+F3 पर Epic का ओवरले। कंटेनर में पूरी सर्विस की अनुमति होनी चाहिए।</string>
     <string name="lab_42ca94f9">मुख्य कंट्रोलर</string>
-    <string name="lab_43065b3b">डायरेक्ट DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll, Steam स्टोर इंस्टॉल से सेट हुई।</string>
     <string name="lab_43316731">सिर्फ़ C: (Windows प्रीफ़िक्स) और Z: मौजूद हैं। गेम वाले फ़ोल्डर के लिए ड्राइव जोड़ें।</string>
     <string name="lab_434214cc">पूर्ववत करें</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s कंटेनर अपना %3$s बदलते हैं</string>
     <string name="lab_4d04f825">मेन्यू दिखाएं / छिपाएं</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">डायरेक्ट XInput और डायरेक्ट DInput चालू हों या बंद, Bannerlator की XInput और DirectInput DLL इंस्टॉल करता है, साथ में Wine की अपनी DLL भी, ताकि गेम चलते समय इन-गेम मेन्यू का कंट्रोल › पैड इनके बीच बदल सके (XInput: कंट्रोलर दोबारा कनेक्ट होता है; DirectInput: तुरंत)। डिफ़ॉल्ट रूप से चालू। बंद: Bannerlator की DLL तभी इंस्टॉल होती हैं जब गेम शुरू होते समय डायरेक्ट XInput या डायरेक्ट DInput चालू हो, और किसी को भी चालू करने के लिए रीस्टार्ट चाहिए।</string>
     <string name="lab_4d67c83d">टॉगल समझाएं</string>
     <string name="lab_4d681963">ऊपर/नीचे उलटें</string>
     <string name="lab_4d8c7321">कंटेंट</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">कंट्रोलर → कीबोर्ड/माउस</string>
     <string name="lab_544257bc">सोर्स: %1$s</string>
     <string name="lab_5444f59e">मिला हुआ गेम</string>
-    <string name="lab_544cec6d">रीस्टार्ट किए बिना इन-गेम मेन्यू से डायरेक्ट XInput और डायरेक्ट DInput बदलें।</string>
     <string name="lab_5456fafa">%1$s लाइनें कॉपी हुईं</string>
     <string name="lab_545e8271">सिर्फ़ तब मायने रखता है जब गेम सेशन के रिज़ॉल्यूशन से कम पर रेंडर करता है।</string>
     <string name="lab_5482057e">प्लेयर स्लॉट</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">फ़ॉलो करें</string>
     <string name="lab_6fa5ef12">किस कंटेनर में चलाएं?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (डिफ़ॉल्ट)</string>
-    <string name="lab_6fb5700f">DirectInput गेम (कई पुराने गेम, रेसिंग गेम, व्हील) को कंट्रोलर देखने देता है। बंद करने पर यह DirectInput से छिप जाता है, ताकि XInput और DirectInput दोनों सपोर्ट करने वाले गेम इसे दो बार न देखें। क्लासिक DirectInput पैड पहचान इसे हमेशा चालू करती है।</string>
     <string name="lab_6fce3567">Windows के अंदर अनुमति वाले प्रॉम्प्ट से बचाता है (UAC बंद करता है)।</string>
     <string name="lab_6fd5eace">शार्पनिंग और अन्य पोस्ट इफ़ेक्ट।</string>
     <string name="lab_700e81a8">zip इम्पोर्ट करें</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">स्टोर डाउनलोड स्पीड</string>
     <string name="lab_859e6ce5">संस्करण %1$s • बिल्ड %2$s</string>
     <string name="lab_85a12a5f">बदलें</string>
-    <string name="lab_85ab5712">XInput गेम कंट्रोलर को सीधे पढ़ते हैं, बिना इनपुट कतार के (छोड़ने के बाद स्टिक की पुरानी स्थिति नहीं अटकती)। नए कंटेनर के लिए चालू।</string>
     <string name="lab_85c8bf72">Android की सिस्टम स्क्रीन इस्तेमाल करता है, यह इन-ऐप सूची नहीं</string>
     <string name="lab_85d1e931">बिल्ड जांचे जा रहे हैं…</string>
     <string name="lab_85e5a021">बैकअप लें</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">seccomp के बिना proot</string>
     <string name="lab_8840ece0">क्विक कंट्रोल · बिना root</string>
     <string name="lab_8844e521">प्रीसेट वैल्यू</string>
-    <string name="lab_8850c516">DirectInput गेम को कंट्रोलर वाइब्रेट करने देता है: सामान्य वाइब्रेशन, और वे फ़ोर्स इफ़ेक्ट जो रेसिंग और फ़्लाइट गेम व्हील या जॉयस्टिक को भेजते हैं, कंट्रोलर की दो मोटर से महसूस होते हैं। यह वाइब्रेशन सेटिंग (वाइब्रेशन का लक्ष्य और तीव्रता) के अनुसार चलता है। लगातार चलने वाला फ़ोर्स (जैसे रेसिंग गेम का व्हील सीधा रखना) कुछ सेकंड बाद धीमा पड़ जाता है, ताकि कंट्रोलर लगातार न भिनभिनाए। DirectInput गेम इसे तभी महसूस कराते हैं जब वे कंट्रोलर देख पाते हैं। बदलाव कंट्रोलर दोबारा कनेक्ट होने पर (गेम में कंट्रोल › पैड यही करता है) या अगले लॉन्च पर लागू होता है। एनवायरनमेंट वेरिएबल में BANNERIN_DINPUT_FF इस सेटिंग को ओवरराइड करता है।</string>
     <string name="lab_8855c603">%1$s गेम हटाएं?</string>
     <string name="lab_8861fdef">ऑडियो सेटिंग</string>
     <string name="lab_887ae5cd">बनाएं</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">कम्युनिटी इंडेक्स लोड हो रहा है…</string>
     <string name="lab_8ce1bc2a">बटन</string>
     <string name="lab_8d04c8e0">कंट्रोलर</string>
-    <string name="lab_8d192171">DirectInput सोर्स</string>
     <string name="lab_8d1bcb6e">⚠ प्रायोगिक · सिर्फ़ वीडियो — वायरलेस स्ट्रीमिंग नई है: तस्वीर कुछ सेकंड पीछे चलती है, अभी TV पर आवाज़ नहीं है (गेम का ऑडियो इसी डिवाइस पर रहता है), और इसे शुरू होने में थोड़ा समय लग सकता है या दूसरी बार कोशिश करनी पड़ सकती है।</string>
     <string name="lab_8d1d5e12">उस फ़ोल्डर में इस गेम की .exe नहीं है। वह फ़ोल्डर चुनें जिससे गेम चलता है।</string>
     <string name="lab_8d1fbfca">प्रोफ़ाइल सेटिंग…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">यहां डाउनलोड करने को कुछ नहीं है।</string>
     <string name="lab_9c6fdcac">कम्पैटिबिलिटी लेयर</string>
     <string name="lab_9c888089">Android logcat</string>
+    <string name="lab_9ca2dc8c">गेम कंट्रोलर को Wine की कंट्रोलर कतार के बजाय सीधे Bannerlator से पढ़ते हैं, चाहे वे XInput इस्तेमाल करें या DirectInput: हमेशा स्टिक की असली स्थिति, कोई अतिरिक्त देरी नहीं, वाइब्रेशन सहित। DirectInput गेम कंट्रोलर को अपने आप देखते हैं: जो गेम XInput इस्तेमाल करता है, वह उसे DirectInput से भी नहीं देखता, इसलिए वह कभी दो बार नहीं दिखता। बंद: दोनों Wine से होकर जाते हैं। गेम के अंदर का मेनू (कंट्रोल › पैड) गेम चलते समय इसे बदलता है। अगर कोई गेम गड़बड़ करे, तो उस गेम के लिए इसे बंद करें।</string>
     <string name="lab_9cb72caa">आप \"%1$s\" के लिए पहले ही कॉन्फ़िग शेयर कर चुके हैं। उसे रिप्लेस करें?</string>
     <string name="lab_9cca0408">सख्त शेडर गणना</string>
     <string name="lab_9cd41ca1">कंपोनेंट डाउनलोड करें</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">इस पर एक गेम चल रहा है</string>
     <string name="lab_a5d5cd50">आपने ऐसी सेटिंग बदली हैं जो अभी सेव नहीं हुईं।</string>
     <string name="lab_a6040863">क्या आप वाकई \'%1$s\' हटाना चाहते हैं? आप इसे बैकअप → रीस्टोर या की जोड़ें से वापस पा सकते हैं।</string>
-    <string name="lab_a6042a6e">DirectInput गेम (कई पुराने टाइटल, रेसिंग और फ़्लाइट गेम) कंट्रोलर को Wine की कंट्रोलर कतार के बजाय सीधे Bannerlator से पढ़ते हैं: हमेशा स्टिक की मौजूदा स्थिति, कोई अतिरिक्त देरी नहीं। बाकी सब Wine का अपना DirectInput ही रहता है: कंट्रोलर के बटन और ऐक्सिस, फ़ोर्स फ़ीडबैक, कीबोर्ड और माउस। इन-गेम मेन्यू का कंट्रोल › पैड गेम चलते समय डायरेक्ट और Wine के बीच बदलता है। डिफ़ॉल्ट रूप से बंद। अगर कोई गेम ठीक से न चले, तो उस गेम के लिए इसे बंद करें।</string>
     <string name="lab_a6044d6e">%1$s इंस्टॉल हो रहा है</string>
     <string name="lab_a606d801">GMEM फ़ोर्स चालू इसे ओवरराइड करता है।</string>
     <string name="lab_a619465c">इसकी फ़ाइलें</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">किसी संस्करण का कॉन्फ़िग लाने के लिए उसे टैप करें। जिन बिल्ड के साथ कॉन्फ़िग नहीं आता, उनमें कुछ नहीं दिखता।</string>
     <string name="lab_b4d9a7cb">साइन इन हो गया।</string>
     <string name="lab_b4fcd504">\"%1$s\" पहले से मौजूद है</string>
-    <string name="lab_b50dd1c5">दिख रहा है</string>
     <string name="lab_b51d04ec">मोशन टारगेट</string>
     <string name="lab_b5352cc9">root स्विच इस गेम के लिए सेव होते हैं और root मिलने के बाद लॉन्च पर लागू होते हैं।</string>
     <string name="lab_b543f270">कंट्रोलर बाइंडिंग</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">ऑटो पर रीसेट करें</string>
     <string name="lab_b5fe1015">अच्छा ट्रेनिंग डेटा कैसे रिकॉर्ड करें</string>
     <string name="lab_b6024573">%1$s हटाएं? इस पर सेट गेम अपने कंटेनर के ड्राइवर पर लौट जाएंगे।</string>
-    <string name="lab_b607e9e5">XInput सोर्स</string>
     <string name="lab_b641b159">%1$s तुरंत इंस्टॉल करें?</string>
     <string name="lab_b6557f23">डाउनलोड हो रहा है</string>
     <string name="lab_b662c990">वे एक्सटेंशन छिपाएं जिनसे कोई गेम अटकता है। ड्राइवर संस्करण बदलने पर सभी फिर दिखने लगते हैं।</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion ओवरले: 5 साइज़ में एक रंग-कोडेड लुक, परसेंटाइल लो, VRAM + सब कुछ दिखाने वाला Mega व्यू। साइज़ बदलने के लिए HUD टैप करें।</string>
     <string name="lab_c0b26391">कम्पैटिबिलिटी</string>
     <string name="lab_c0ba51f5">एनवायरनमेंट</string>
-    <string name="lab_c0cb7e61">डिफ़ॉल्ट रूप से बंद, ताकि XInput और DirectInput दोनों पढ़ने वाले गेम एक ही पैड देखें।</string>
     <string name="lab_c0cde500">इससे लॉन्च करें: SteamLite / हेडलेस Steam / Goldberg / सीधा .exe</string>
     <string name="lab_c0d506d8">बैकअप रीस्टोर नहीं हो सका</string>
     <string name="lab_c0da8988">नोट्स</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">सोर्स फ़ॉर्मैट</string>
     <string name="lab_c120c6bb">CPU और GPU का पूरा कंट्रोल अनलॉक है।</string>
     <string name="lab_c1255c94">कॉपी हो रहा है…</string>
-    <string name="lab_c14faa17">डायरेक्ट XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">कोई और फ़ोल्डर चुनें…</string>
     <string name="lab_c171e496">ऑटोमैटिक (पब्लिक बीटा)</string>
     <string name="lab_c172ec97">इस गेम के लिए बदलाव सिर्फ़ वहीं रखे जाते हैं जहां वे ग्लोबल डिफ़ॉल्ट से अलग हों।</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">यह डिवाइस</string>
     <string name="lab_c4a8001f">सारा ऐप डेटा, गेम सेव और कंटेनर।</string>
     <string name="lab_c4cd444a">अपडेट की सूचना दें</string>
-    <string name="lab_c4e8a148">DirectInput गेम कंट्रोलर देख सकते हैं</string>
     <string name="lab_c506a6c8">Root स्थिति</string>
     <string name="lab_c50cc4b0">BGRA (सामान्य)</string>
     <string name="lab_c512c6a9">रंग</string>
-    <string name="lab_c52d1d16">DirectInput गेम कंट्रोलर को सीधे पढ़ते हैं, बिना इनपुट कतार के। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%2$d में से %1$d</string>
     <string name="lab_c5573507">जोड़ें</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">यह गेम का ड्राइवर नहीं, सिर्फ़ डेस्कटॉप दिखाने वाला ड्राइवर है।</string>
     <string name="lab_d3752798">यह गेम की आवाज़ बीच में PulseAudio या ALSA सर्वर के बिना सीधे Android के ऑडियो सिस्टम को भेजता है: सबसे कम लेटेंसी वाला रास्ता। यह नया है, इसलिए कुछ गेम में आवाज़ कभी-कभी कट सकती है, या कोई प्रीसेट टिक नहीं पाता; ऑटो प्रीसेट सबसे स्मूद है। ऑडियो में दिक्कत हो तो PulseAudio या ALSA पर वापस जाएं।</string>
     <string name="lab_d37c1121">V %1$s डाउनलोड और इंस्टॉल करें</string>
-    <string name="lab_d384850d">DirectInput गेम (रेसिंग, फ़्लाइट, कई पुराने गेम) कंट्रोलर को वाइब्रेट करा सकते हैं। डिफ़ॉल्ट रूप से चालू।</string>
     <string name="lab_d38dbf84">जो गेम अपनी विंडो छोटी कर देता है, उसे पूरी स्क्रीन पर रखता है।</string>
     <string name="lab_d3946c08">कंटेंट फ़ाइल चुनें</string>
     <string name="lab_d3a1d35a">टेस्ट</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">यहां एक्सट्रैक्ट करें</string>
     <string name="lab_d50d28b0">थर्मल थ्रॉटलिंग से बचने के लिए स्थिर क्लॉक रखता है।</string>
     <string name="lab_d51bc9cd">BCn टेक्सचर एम्युलेशन</string>
-    <string name="lab_d51bce77">एक्सक्लूसिव इनपुट / DInput चालू करें</string>
     <string name="lab_d52954aa">प्रायोगिक — गेस्ट ऑडियो रूट हमेशा साथ नहीं बदल सकता।</string>
     <string name="lab_d5382b6b">परफ़ॉर्मेंस ओवरले दिखाएं</string>
     <string name="lab_d542c63c">सिर्फ़ इस कंटेनर के लिए</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">यह VEGAS बिल्ड हटाएं</string>
     <string name="lab_f0f4e7e9">कर्नेल को CPU कोर हॉट-प्लग करके ऑफ़लाइन करने से रोकता है।</string>
     <string name="lab_f100ea14">· 1%% लो %1$s</string>
-    <string name="lab_f10b2051">DirectInput वाइब्रेशन</string>
     <string name="lab_f10b2876">प्रोसेसर एफ़िनिटी</string>
     <string name="lab_f11353e9">अडैप्टिव बफ़र</string>
     <string name="lab_f115c775">एंटी-चीट (VAC) सुरक्षित लॉन्च</string>

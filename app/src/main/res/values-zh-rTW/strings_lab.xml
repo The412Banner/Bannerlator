@@ -106,6 +106,7 @@
     <string name="lab_070cecae">選擇要記錄的內容（Wine、Box64/FEX、DXVK、SteamLite、無介面 Steam、logcat）、日誌的儲存位置及保留數量；瀏覽並分享日誌。</string>
     <string name="lab_0716ccc6">%1$s 個資料夾</string>
     <string name="lab_0721ad7c">此容器</string>
+    <string name="lab_072f7cfa">無論用 XInput 還是 DirectInput，遊戲都直接從 Bannerlator 讀取控制器。預設開啟。</string>
     <string name="lab_074195f3">傳送</string>
     <string name="lab_075ffd70">你的影片</string>
     <string name="lab_076e01bd">還原存檔…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS 修正</string>
     <string name="lab_10697414">要刪除 %1$s 個日誌嗎？</string>
     <string name="lab_1079be1d">在 Steam 上找不到「%1$s」</string>
-    <string name="lab_10a08356">允許遊戲中切換</string>
     <string name="lab_10b7b953">備份存檔…</string>
     <string name="lab_10bda52e">要為應用程式的資料目錄建立備份嗎？</string>
     <string name="lab_10cb69ae">選取圖示圖片</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck 模式已開啟：遊戲不會接收控制器輸入。如果「系統」下出現無法安裝的 Steam 用戶端更新，請不要對它按「套用」。</string>
     <string name="lab_189ddac0">其套件檔案將從應用程式中移除。你可以隨時重新下載。</string>
+    <string name="lab_18ae3786">直接控制器</string>
     <string name="lab_18c07921">選單按鈕、額外按鈕和陀螺儀校正</string>
     <string name="lab_18c6ab5a">關閉監控</string>
     <string name="lab_18c7fc4a">上次儲存至</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">語言</string>
     <string name="lab_2dc2e901">單色</string>
     <string name="lab_2dd6c369">安裝失敗 — 驅動程式套件無效</string>
-    <string name="lab_2df27e10">重新啟動以套用。開啟「允許遊戲中切換」即可不需重新啟動就切換。</string>
     <string name="lab_2df460f1">正在檢查儲存空間…</string>
     <string name="lab_2e1b1382">任意（無限制）</string>
     <string name="lab_2e1ff85b">畫格生成</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">舊版本</string>
     <string name="lab_37ad98ec">CPU 核心選擇會維持到程式重新啟動為止。</string>
     <string name="lab_37b5c1ee">Steam 用戶端用來執行 Windows 遊戲的工具</string>
-    <string name="lab_37b97721">Qualcomm 本身的驅動程式無法將 Wayland 畫格輸出到螢幕，因此螢幕顯示使用內建的 Turnip</string>
     <string name="lab_37c20610">正在讀取已安裝的應用程式…</string>
     <string name="lab_37f04b51">我的 NAS</string>
     <string name="lab_37f22874">每個磁碟機都需要不同的代號</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">縮放應用程式本身的文字。</string>
     <string name="lab_39d0c0e0">開啟</string>
     <string name="lab_39d8ea3e">當機報告</string>
-    <string name="lab_39da5009">XInput 遊戲直接從 Bannerlator 讀取控制器，而不經過 Wine 的控制器佇列：一律是即時搖桿位置，不增加延遲，並包含震動。關閉：XInput 照舊經過 Wine。如果某款遊戲運作異常，請為該遊戲關閉此項。</string>
     <string name="lab_39e9425b">沒有存放庫。</string>
     <string name="lab_39f4b1b2">正在將存檔還原到「%1$s」…</string>
     <string name="lab_39ffa0a5">選取</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">變更即時套用；遊戲會繼續執行。</string>
     <string name="lab_3bb97dba">在此工作階段中將所有 CPU 叢集切換為 performance 調速器。</string>
     <string name="lab_3bcb4303">自行選取 Lossless.dll（應用程式內的檔案選擇器）。</string>
-    <string name="lab_3bd060de">，遊戲則在內建的 Wayland Turnip 上渲染（轉接層需要 Turnip 驅動程式）。</string>
     <string name="lab_3be867be">立即擷取 logcat</string>
     <string name="lab_3bf05e53">開啟預覽時，顯示在首頁大圖塊的圖像上方。在遊戲頁面上，標誌會取代名稱。</string>
     <string name="lab_3c0764a4">顯示螢幕按鍵和你選擇的版面配置</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">已啟用畫格生成訓練擷取</string>
     <string name="lab_42bbc821">實驗性：在遊戲中按 Shift+F3 開啟 Epic 重疊層。需要容器允許所有服務。</string>
     <string name="lab_42ca94f9">主要控制器</string>
-    <string name="lab_43065b3b">直接 DInput（BANNERIN）</string>
     <string name="lab_4323185a">已從 Steam 商店的安裝設定 Lossless.dll。</string>
     <string name="lab_43316731">目前只有 C:（Windows 前綴）和 Z:。可為遊戲資料夾新增一個磁碟機。</string>
     <string name="lab_434214cc">復原</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s 個 %2$s 容器會變更其 %3$s</string>
     <string name="lab_4d04f825">顯示 / 隱藏選單</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">無論直接 XInput 和直接 DInput 是否開啟，都會安裝 Bannerlator 的 XInput 和 DirectInput DLL，並與 Wine 本身的並存，讓遊戲執行時可在遊戲內選單的「控制 › 控制器」中切換兩者（XInput：控制器會重新連接；DirectInput：即時生效）。預設開啟。關閉：只有在啟動時開啟了直接 XInput 或直接 DInput 才會安裝 Bannerlator 的 DLL，開啟其中任何一個都需要重新啟動。</string>
     <string name="lab_4d67c83d">說明各開關</string>
     <string name="lab_4d681963">反轉上下</string>
     <string name="lab_4d8c7321">內容</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">控制器 → 鍵盤/滑鼠</string>
     <string name="lab_544257bc">來源：%1$s</string>
     <string name="lab_5444f59e">已配對遊戲</string>
-    <string name="lab_544cec6d">不需重新啟動即可在遊戲內選單中切換直接 XInput 和直接 DInput。</string>
     <string name="lab_5456fafa">已複製 %1$s 行</string>
     <string name="lab_545e8271">僅在遊戲渲染解析度低於工作階段解析度時才有影響。</string>
     <string name="lab_5482057e">玩家欄位</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">跟隨</string>
     <string name="lab_6fa5ef12">要在哪個容器中執行？</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator（預設）</string>
-    <string name="lab_6fb5700f">讓 DirectInput 遊戲（許多老遊戲、賽車遊戲、方向盤）偵測到控制器。關閉後會對 DirectInput 隱藏控制器，以免同時支援 XInput 和 DirectInput 的遊戲偵測到兩次。「經典 DirectInput 控制器」識別一律會開啟此項。</string>
     <string name="lab_6fce3567">避免 Windows 內的權限提示（關閉 UAC）。</string>
     <string name="lab_6fd5eace">銳利化和其他後製效果。</string>
     <string name="lab_700e81a8">匯入 zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">遊戲商店下載速度</string>
     <string name="lab_859e6ce5">版本 %1$s • 組建 %2$s</string>
     <string name="lab_85a12a5f">換入</string>
-    <string name="lab_85ab5712">XInput 遊戲直接讀取控制器，沒有輸入佇列（放開後搖桿不會殘留舊值）。新容器預設開啟。</string>
     <string name="lab_85c8bf72">使用 Android 的系統畫面，而非此應用程式內的清單</string>
     <string name="lab_85d1e931">正在檢查各版本…</string>
     <string name="lab_85e5a021">備份</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">不使用 seccomp 的 proot</string>
     <string name="lab_8840ece0">快速控制 · 免 root</string>
     <string name="lab_8844e521">預設集數值</string>
-    <string name="lab_8850c516">讓 DirectInput 遊戲能使控制器震動：包括一般震動，以及賽車和飛行遊戲傳送給方向盤或飛行搖桿的力回饋效果，透過控制器的兩個馬達呈現。它會依照震動設定（震動目標和強度）。持續的力（例如賽車遊戲讓方向盤保持回正）會在幾秒後減弱，以免控制器一直嗡嗡作響。DirectInput 遊戲只有在偵測到控制器時才能產生震動。變更會在控制器重新連接時（在遊戲中，「控制 › 控制器」會執行此操作）或下次啟動時生效。環境變數中的 BANNERIN_DINPUT_FF 優先於此設定。</string>
     <string name="lab_8855c603">要移除 %1$s 個遊戲嗎？</string>
     <string name="lab_8861fdef">音訊設定</string>
     <string name="lab_887ae5cd">建立</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">正在載入社群索引…</string>
     <string name="lab_8ce1bc2a">按鈕</string>
     <string name="lab_8d04c8e0">控制器</string>
-    <string name="lab_8d192171">DirectInput 來源</string>
     <string name="lab_8d1bcb6e">⚠ 實驗性 · 僅影像 — 無線串流是新功能：畫面會落後數秒，目前電視上還沒有聲音（遊戲音訊留在此裝置上），且可能需要一些時間才能開始，或需要再試一次。</string>
     <string name="lab_8d1d5e12">該資料夾不包含此遊戲的 .exe。請選取遊戲執行時所在的資料夾。</string>
     <string name="lab_8d1fbfca">設定檔設定…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">這裡沒有可下載的內容。</string>
     <string name="lab_9c6fdcac">相容層</string>
     <string name="lab_9c888089">Android logcat</string>
+    <string name="lab_9ca2dc8c">遊戲直接從 Bannerlator 讀取控制器，而不經過 Wine 的控制器佇列，無論使用 XInput 還是 DirectInput：永遠是搖桿的即時位置，沒有額外延遲，支援震動。DirectInput 遊戲會自動辨識控制器：使用 XInput 的遊戲不會再透過 DirectInput 看到它，所以控制器不會出現兩次。關閉：兩者都經過 Wine。遊戲內選單（控制 › 控制器）可在遊戲執行時切換。如果某個遊戲運作異常，請為該遊戲關閉此項。</string>
     <string name="lab_9cb72caa">你已分享過「%1$s」的組態。要取代它嗎？</string>
     <string name="lab_9cca0408">嚴格著色器運算</string>
     <string name="lab_9cd41ca1">下載元件</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">有遊戲正在使用</string>
     <string name="lab_a5d5cd50">你變更的設定尚未儲存。</string>
     <string name="lab_a6040863">確定要移除「%1$s」嗎？你可以透過「備份 → 還原」或「新增鍵」找回。</string>
-    <string name="lab_a6042a6e">DirectInput 遊戲（很多舊遊戲、賽車和飛行遊戲）直接從 Bannerlator 讀取控制器，而不經過 Wine 的控制器佇列：永遠是搖桿的目前位置，沒有額外延遲。其餘一切仍是 Wine 自己的 DirectInput：控制器的按鈕和軸、力回饋、鍵盤和滑鼠。遊戲執行時可在遊戲內選單的「控制 › 控制器」中在直接和 Wine 之間切換。預設關閉。如果某個遊戲運作異常，請為該遊戲關閉此項。</string>
     <string name="lab_a6044d6e">正在安裝 %1$s</string>
     <string name="lab_a606d801">GMEM 的「強制開啟」會覆寫此項。</string>
     <string name="lab_a619465c">其檔案</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">點按版本以取得其組態。未附帶組態的版本不會顯示任何內容。</string>
     <string name="lab_b4d9a7cb">已登入。</string>
     <string name="lab_b4fcd504">「%1$s」已存在</string>
-    <string name="lab_b50dd1c5">可見</string>
     <string name="lab_b51d04ec">體感目標</string>
     <string name="lab_b5352cc9">root 開關會為此遊戲儲存，並在取得 root 權限後於啟動時套用。</string>
     <string name="lab_b543f270">控制器綁定</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">重設為自動</string>
     <string name="lab_b5fe1015">如何錄製良好的訓練資料</string>
     <string name="lab_b6024573">要移除 %1$s 嗎？使用它的遊戲會改回容器的驅動程式。</string>
-    <string name="lab_b607e9e5">XInput 來源</string>
     <string name="lab_b641b159">要快速安裝 %1$s 嗎？</string>
     <string name="lab_b6557f23">正在下載</string>
     <string name="lab_b662c990">隱藏會讓遊戲出錯的擴充功能。變更驅動程式版本後會重新全部顯示。</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion 重疊層：統一的色彩標示外觀，提供 5 種大小，含百分位低值、VRAM 及「超大」全覽檢視。點按 HUD 可切換大小。</string>
     <string name="lab_c0b26391">相容</string>
     <string name="lab_c0ba51f5">環境</string>
-    <string name="lab_c0cb7e61">預設關閉，讓同時讀取 XInput 和 DirectInput 的遊戲只偵測到一個控制器。</string>
     <string name="lab_c0cde500">啟動方式：SteamLite / 無介面 Steam / Goldberg / 直接 .exe</string>
     <string name="lab_c0d506d8">無法還原備份</string>
     <string name="lab_c0da8988">附註</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">來源格式</string>
     <string name="lab_c120c6bb">已解鎖完整的 CPU 和 GPU 控制。</string>
     <string name="lab_c1255c94">正在複製…</string>
-    <string name="lab_c14faa17">直接 XInput（BANNERIN）</string>
     <string name="lab_c15bb42a">選擇其他資料夾…</string>
     <string name="lab_c171e496">自動（公開測試版）</string>
     <string name="lab_c172ec97">只有與全域預設值不同的變更才會為此遊戲儲存。</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">此裝置</string>
     <string name="lab_c4a8001f">所有應用程式資料、遊戲存檔和容器。</string>
     <string name="lab_c4cd444a">有更新時通知我</string>
-    <string name="lab_c4e8a148">DirectInput 遊戲可偵測到控制器</string>
     <string name="lab_c506a6c8">root 狀態</string>
     <string name="lab_c50cc4b0">BGRA（正常）</string>
     <string name="lab_c512c6a9">顏色</string>
-    <string name="lab_c52d1d16">DirectInput 遊戲直接讀取控制器，沒有輸入佇列。預設關閉。</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">新增</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">不是遊戲的驅動程式，只是繪製桌面的驅動程式。</string>
     <string name="lab_d3752798">它會將遊戲聲音直接送到 Android 音訊系統，中間不經過 PulseAudio 或 ALSA 伺服器：這是延遲最低的路徑。由於是新功能，部分遊戲可能偶爾斷音，或預設集可能無法保持；「自動」預設集最流暢。如果遇到音訊問題，請切換回 PulseAudio 或 ALSA。</string>
     <string name="lab_d37c1121">下載並安裝 V %1$s</string>
-    <string name="lab_d384850d">DirectInput 遊戲（賽車、飛行及許多老遊戲）可以讓控制器震動。預設開啟。</string>
     <string name="lab_d38dbf84">讓會縮小視窗的遊戲保持填滿螢幕。</string>
     <string name="lab_d3946c08">選取內容檔案</string>
     <string name="lab_d3a1d35a">測試</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">解壓縮到</string>
     <string name="lab_d50d28b0">維持穩定時脈以避免溫控降頻。</string>
     <string name="lab_d51bc9cd">BCn 材質模擬</string>
-    <string name="lab_d51bce77">獨佔輸入 / 啟用 DInput</string>
     <string name="lab_d52954aa">實驗性 — 客體音訊路由不一定會跟著切換。</string>
     <string name="lab_d5382b6b">顯示效能重疊層</string>
     <string name="lab_d542c63c">此容器專用</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">刪除此 VEGAS 版本</string>
     <string name="lab_f0f4e7e9">防止系統核心以熱插拔方式將 CPU 核心離線。</string>
     <string name="lab_f100ea14">· 1%% 低幀 %1$s</string>
-    <string name="lab_f10b2051">DirectInput 震動</string>
     <string name="lab_f10b2876">處理器親和性</string>
     <string name="lab_f11353e9">自適應緩衝區</string>
     <string name="lab_f115c775">反作弊（VAC）安全啟動</string>

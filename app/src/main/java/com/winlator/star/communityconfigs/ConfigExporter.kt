@@ -93,6 +93,8 @@ object ConfigExporter {
         "bannerinXInput", "bannerinXInputSwitching",
         // Direct DInput (BANNERIN) ("1" / "0"; core.BannerinDInput).
         "bannerinDInput",
+        // Direct controller ("1" / "0"; core.DirectController), the one switch for both since 3.3.3.
+        "directController",
     )
 
     /**

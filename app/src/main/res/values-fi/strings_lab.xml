@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Valitse, mitä kirjataan (Wine, Box64/FEX, DXVK, SteamLite, Steam ilman käyttöliittymää, logcat), minne lokit tallennetaan ja montako säilytetään; selaa ja jaa niitä.</string>
     <string name="lab_0716ccc6">%1$s kansiota</string>
     <string name="lab_0721ad7c">Tämä kontti</string>
+    <string name="lab_072f7cfa">Pelit lukevat ohjainta suoraan Bannerlatorista, oli kyse XInputista tai DirectInputista. Oletuksena päällä.</string>
     <string name="lab_074195f3">Lähetä</string>
     <string name="lab_075ffd70">Oma video</string>
     <string name="lab_076e01bd">Palauta tallennus…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS -korjaus</string>
     <string name="lab_10697414">Poistetaanko %1$s lokia?</string>
     <string name="lab_1079be1d">Steamista ei löytynyt mitään: %1$s</string>
-    <string name="lab_10a08356">Salli vaihto pelin aikana</string>
     <string name="lab_10b7b953">Varmuuskopioi tallennukset…</string>
     <string name="lab_10bda52e">Haluatko luoda varmuuskopion sovelluksen datakansiosta?</string>
     <string name="lab_10cb69ae">Valitse kuvakkeen kuva</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-tila on päällä: pelit eivät saa ohjainta. Jos System-kohdassa näkyy Steam Client -päivitys, joka ei asennu, älä paina sen kohdalla Apply.</string>
     <string name="lab_189ddac0">Sen pakettitiedosto poistetaan sovelluksesta. Voit ladata sen uudelleen milloin tahansa.</string>
+    <string name="lab_18ae3786">Suora ohjain</string>
     <string name="lab_18c07921">Menu-painike, lisäpainikkeet ja gyron kalibrointi</string>
     <string name="lab_18c6ab5a">Poista vahti KÄYTÖSTÄ</string>
     <string name="lab_18c7fc4a">Viimeksi tallennettu kohteeseen</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Kieli</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Asennus epäonnistui — virheellinen ajuripaketti</string>
-    <string name="lab_2df27e10">Ota käyttöön käynnistämällä uudelleen. Ota ”Salli vaihto pelin aikana” käyttöön, niin voit vaihtaa ilman uudelleenkäynnistystä.</string>
     <string name="lab_2df460f1">Tarkistetaan tallennustilaa…</string>
     <string name="lab_2e1b1382">Mikä tahansa (rajaton)</string>
     <string name="lab_2e1ff85b">Ruutugenerointi</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Vanhemmat koontiversiot</string>
     <string name="lab_37ad98ec">CPU-ydinvalinnat ovat voimassa, kunnes ohjelma käynnistetään uudelleen.</string>
     <string name="lab_37b5c1ee">Millä Steam-asiakasohjelma ajaa Windows-pelin</string>
-    <string name="lab_37b97721">Qualcommin oma ajuri ei pysty tuomaan Wayland-ruutuja näytölle, joten näyttö käyttää mukana tulevaa Turnipia</string>
     <string name="lab_37c20610">Luetaan asennettuja sovelluksia…</string>
     <string name="lab_37f04b51">Oma NAS</string>
     <string name="lab_37f22874">Jokainen asema tarvitsee oman kirjaimen</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Skaalaa sovelluksen omaa tekstiä.</string>
     <string name="lab_39d0c0e0">Ota käyttöön</string>
     <string name="lab_39d8ea3e">Kaatumisraportit</string>
-    <string name="lab_39da5009">XInput-pelit lukevat ohjainta suoraan Bannerlatorista Winen ohjainjonon sijaan: aina tatin todellinen asento, ei lisäviivettä, tärinä mukaan lukien. Pois: XInput kulkee Winen kautta kuten ennenkin. Jos peli toimii väärin, poista se käytöstä kyseiseltä peliltä.</string>
     <string name="lab_39e9425b">Ei repositorioita.</string>
     <string name="lab_39f4b1b2">Palautetaan tallennuksia kohteeseen ”%1$s”…</string>
     <string name="lab_39ffa0a5">Valitse</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Muutokset tulevat voimaan heti; peli jatkuu.</string>
     <string name="lab_3bb97dba">Pakottaa kaikki CPU-klusterit performance-säätimelle istunnon ajaksi.</string>
     <string name="lab_3bcb4303">Valitse Lossless.dll itse (sovelluksen tiedostovalitsin).</string>
-    <string name="lab_3bd060de"> ja peli renderöidään mukana tulevalla Wayland-Turnipilla (sovitin tarvitsee Turnip-ajurin).</string>
     <string name="lab_3be867be">Kaappaa logcat nyt</string>
     <string name="lab_3bf05e53">Näkyy kuvan päällä Home-näkymän isossa ruudussa, kun esikatselut ovat päällä. Pelisivulla logo korvaa nimen.</string>
     <string name="lab_3c0764a4">Näytä näytön ohjaimet ja valitsemasi asettelu</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Ruutugeneroinnin koulutustallennus käytössä</string>
     <string name="lab_42bbc821">Kokeellinen: Epicin peittokuva pelissä näppäimillä Shift+F3. Vaatii, että kontti sallii kaikki palvelut.</string>
     <string name="lab_42ca94f9">Ensisijainen ohjain</string>
-    <string name="lab_43065b3b">Suora DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll asetettu Steam-kaupan asennuksesta.</string>
     <string name="lab_43316731">Vain C: (Windows-prefiksi) ja Z: ovat olemassa. Lisää asema pelikansiota varten.</string>
     <string name="lab_434214cc">Kumoa</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s-konttia muuttaa asetusta %3$s</string>
     <string name="lab_4d04f825">Näytä / piilota valikko</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Asentaa Bannerlatorin XInput- ja DirectInput-DLL:t riippumatta siitä, ovatko Suora XInput ja Suora DInput päällä vai pois, ja Winen omat niiden rinnalle, jotta pelin valikon Controls › Pad voi vaihtaa niiden välillä pelin ollessa käynnissä (XInput: ohjain yhdistetään uudelleen; DirectInput: heti). Oletuksena päällä. Pois: Bannerlatorin DLL:t asennetaan vain, kun Suora XInput tai Suora DInput on päällä käynnistettäessä, ja kumman tahansa kytkeminen päälle vaatii uudelleenkäynnistyksen.</string>
     <string name="lab_4d67c83d">Selitä valitsimet</string>
     <string name="lab_4d681963">Käännä ylös/alas</string>
     <string name="lab_4d8c7321">Sisältö</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Ohjain → näppäimistö/hiiri</string>
     <string name="lab_544257bc">Lähde: %1$s</string>
     <string name="lab_5444f59e">Vastaava peli</string>
-    <string name="lab_544cec6d">Vaihda Suora XInput ja Suora DInput pelin valikosta käynnistämättä uudelleen.</string>
     <string name="lab_5456fafa">Kopioitiin %1$s riviä</string>
     <string name="lab_545e8271">Merkitsee vain, kun peli renderöi istunnon resoluutiota pienemmällä.</string>
     <string name="lab_5482057e">Pelaajapaikat</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Seuraa</string>
     <string name="lab_6fa5ef12">Missä kontissa suoritetaan?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (oletus)</string>
-    <string name="lab_6fb5700f">Antaa DirectInput-pelien (monet vanhemmat pelit, ajopelit, rattiohjaimet) nähdä ohjaimen. Pois piilottaa sen DirectInputilta, jotta pelit, jotka tukevat sekä XInputia että DirectInputia, eivät näe sitä kahdesti. Ohjaimen identiteetti Klassinen DirectInput-ohjain ottaa tämän aina käyttöön.</string>
     <string name="lab_6fce3567">Välttää käyttöoikeuskehotteet Windowsissa (poistaa UAC:n käytöstä).</string>
     <string name="lab_6fd5eace">Terävöinti ja muut jälkitehosteet.</string>
     <string name="lab_700e81a8">Tuo zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Kauppojen latausnopeus</string>
     <string name="lab_859e6ce5">Versio %1$s • koontiversio %2$s</string>
     <string name="lab_85a12a5f">Vaihda</string>
-    <string name="lab_85ab5712">XInput-pelit lukevat ohjainta suoraan ilman syötejonoa (ei jumittunutta tattia vapautuksen jälkeen). Päällä uusissa konteissa.</string>
     <string name="lab_85c8bf72">Käyttää Androidin järjestelmänäkymää, ei tätä sovelluksen luetteloa</string>
     <string name="lab_85d1e931">Etsitään koontiversioita…</string>
     <string name="lab_85e5a021">Varmuuskopioi</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot ilman seccompia</string>
     <string name="lab_8840ece0">Pikasäätimet · ei rootia</string>
     <string name="lab_8844e521">Esiasetuksen arvot</string>
-    <string name="lab_8850c516">Antaa DirectInput-pelien saada ohjaimen värisemään: tavallinen tärinä sekä voimapalaute-efektit, joita ajo- ja lentopelit lähettävät rattiin tai ohjaussauvaan, tuntuvat ohjaimen kahden moottorin kautta. Se noudattaa tärinäasetuksia (tärinän kohde ja voimakkuus). Tasainen voima (esimerkiksi ajopeli, joka pitää ratin suorassa) vaimenee parin sekunnin kuluttua, joten ohjain ei jää surisemaan. DirectInput-pelit tuntevat sen vain, kun ne näkevät ohjaimen. Muutos tulee voimaan, kun ohjain yhdistetään uudelleen (pelin aikana Controls › Pad tekee sen), tai seuraavassa käynnistyksessä. Ympäristömuuttujien BANNERIN_DINPUT_FF ohittaa tämän asetuksen.</string>
     <string name="lab_8855c603">Poistetaanko %1$s peliä?</string>
     <string name="lab_8861fdef">Ääniasetukset</string>
     <string name="lab_887ae5cd">Luo</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Ladataan yhteisöhakemistoa…</string>
     <string name="lab_8ce1bc2a">Painikkeet</string>
     <string name="lab_8d04c8e0">Ohjaimet</string>
-    <string name="lab_8d192171">DirectInput-lähde</string>
     <string name="lab_8d1bcb6e">⚠ KOKEELLINEN · VAIN VIDEO — langaton suoratoisto on uusi: kuva on muutaman sekunnin jäljessä, televisiosta ei vielä kuulu ääntä (pelin ääni jää tähän laitteeseen), ja käynnistyminen voi kestää hetken tai vaatia toisen yrityksen.</string>
     <string name="lab_8d1d5e12">Kansiossa ei ole tämän pelin .exe-tiedostoa. Valitse kansio, josta peli käynnistetään.</string>
     <string name="lab_8d1fbfca">Profiilin asetukset…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Täällä ei ole mitään ladattavaa.</string>
     <string name="lab_9c6fdcac">yhteensopivuuskerros</string>
     <string name="lab_9c888089">Androidin logcat</string>
+    <string name="lab_9ca2dc8c">Pelit lukevat ohjainta suoraan Bannerlatorista Winen ohjainjonon sijaan, käyttivät ne XInputia tai DirectInputia: aina sauvan todellinen asento, ei lisäviivettä, tärinä mukana. DirectInput-pelit näkevät ohjaimen itsestään: XInputia käyttävä peli ei näe sitä myös DirectInputin kautta, joten se ei koskaan näy kahdesti. Pois: molemmat kulkevat Winen kautta. Pelin sisäinen valikko (Ohjaimet › Ohjain) vaihtaa sen pelin ollessa käynnissä. Jos peli toimii väärin, kytke se pois siltä peliltä.</string>
     <string name="lab_9cb72caa">Olet jo jakanut asetukset kohteelle ”%1$s”. Korvataanko ne?</string>
     <string name="lab_9cca0408">Tarkka shader-laskenta</string>
     <string name="lab_9cd41ca1">Lataa komponentteja</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">sillä on käynnissä peli</string>
     <string name="lab_a5d5cd50">Muutit asetuksia, joita ei ole vielä tallennettu.</string>
     <string name="lab_a6040863">Haluatko varmasti poistaa kohteen ”%1$s”? Saat sen takaisin kohdasta Varmuuskopio → Palauta tai Lisää avain.</string>
-    <string name="lab_a6042a6e">DirectInput-pelit (monet vanhemmat pelit, ajo- ja lentopelit) lukevat ohjainta suoraan Bannerlatorista Winen ohjainjonon sijaan: aina tatin nykyinen asento, ei lisäviivettä. Kaikki muu pysyy Winen omana DirectInputina: ohjaimen painikkeet ja akselit, voimapalaute, näppäimistö ja hiiri. Pelin valikon Controls › Pad vaihtaa suoran ja Winen välillä pelin ollessa käynnissä. Oletuksena pois päältä. Jos peli toimii väärin, ota se pois päältä kyseiseltä peliltä.</string>
     <string name="lab_a6044d6e">Asennetaan %1$s</string>
     <string name="lab_a606d801">GMEM Pakota päälle ohittaa tämän.</string>
     <string name="lab_a619465c">Sen tiedostot</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Napauta versiota noutaaksesi sen asetukset. Koontiversiot ilman mukana tulevaa asetustiedostoa eivät näytä mitään.</string>
     <string name="lab_b4d9a7cb">Kirjautunut sisään.</string>
     <string name="lab_b4fcd504">”%1$s” on jo olemassa</string>
-    <string name="lab_b50dd1c5">Näkyvissä</string>
     <string name="lab_b51d04ec">Liikkeen kohde</string>
     <string name="lab_b5352cc9">Root-kytkimet tallennetaan tälle pelille ja otetaan käyttöön käynnistettäessä, kun root on myönnetty.</string>
     <string name="lab_b543f270">Ohjaimen määritykset</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Palauta automaattiseksi</string>
     <string name="lab_b5fe1015">Näin tallennat hyvää koulutusdataa</string>
     <string name="lab_b6024573">Poistetaanko %1$s? Sitä käyttävät pelit palaavat kontin ajuriin.</string>
-    <string name="lab_b607e9e5">XInput-lähde</string>
     <string name="lab_b641b159">Pika-asennetaanko %1$s?</string>
     <string name="lab_b6557f23">Latausta</string>
     <string name="lab_b662c990">Piilota laajennukset, joihin peli kompastuu. Ajuriversion vaihtaminen näyttää ne kaikki taas.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion-peittokuva: yksi värikoodattu ulkoasu 5 koossa, persentiilien alimmat arvot, VRAM + kaiken näyttävä Mega-näkymä. Vaihda kokoa napauttamalla HUDia.</string>
     <string name="lab_c0b26391">Yhteensopivuus</string>
     <string name="lab_c0ba51f5">Ympäristö</string>
-    <string name="lab_c0cb7e61">Oletuksena pois, jotta sekä XInputia että DirectInputia lukevat pelit näkevät yhden ohjaimen.</string>
     <string name="lab_c0cde500">Käynnistystapa: SteamLite / Steam ilman käyttöliittymää / Goldberg / Pelkkä .exe</string>
     <string name="lab_c0d506d8">Varmuuskopion palautus epäonnistui</string>
     <string name="lab_c0da8988">Muistiinpanot</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Lähdemuoto</string>
     <string name="lab_c120c6bb">Täysi CPU:n ja GPU:n hallinta on avattu.</string>
     <string name="lab_c1255c94">Kopioidaan…</string>
-    <string name="lab_c14faa17">Suora XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Valitse toinen kansio…</string>
     <string name="lab_c171e496">Automaattinen (julkinen beta)</string>
     <string name="lab_c172ec97">Muutokset tallennetaan tälle pelille vain siltä osin kuin ne poikkeavat yleisestä oletuksesta.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Tämä laite</string>
     <string name="lab_c4a8001f">Kaikki sovelluksen tiedot, pelitallennukset ja kontit.</string>
     <string name="lab_c4cd444a">Ilmoita päivityksistä</string>
-    <string name="lab_c4e8a148">DirectInput-pelit näkevät ohjaimen</string>
     <string name="lab_c506a6c8">Rootin tila</string>
     <string name="lab_c50cc4b0">BGRA (normaali)</string>
     <string name="lab_c512c6a9">Värit</string>
-    <string name="lab_c52d1d16">DirectInput-pelit lukevat ohjainta suoraan ilman syötejonoa. Oletuksena pois päältä.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d/%2$d</string>
     <string name="lab_c5573507">Lisää</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Ei pelin ajuri, vain se, joka piirtää työpöydän.</string>
     <string name="lab_d3752798">Se lähettää pelin äänen suoraan Androidin äänijärjestelmään ilman välissä olevaa PulseAudio- tai ALSA-palvelinta: pienimmän viiveen reitti. Koska se on uusi, jotkin pelit voivat toisinaan pätkiä tai esiasetus ei ehkä pysy; Auto-esiasetus on tasaisin. Jos kohtaat ääniongelmia, vaihda takaisin PulseAudioon tai ALSAan.</string>
     <string name="lab_d37c1121">Lataa ja asenna V %1$s</string>
-    <string name="lab_d384850d">DirectInput-pelit (ajopelit, lentopelit, monet vanhemmat pelit) voivat saada ohjaimen värisemään. Oletuksena päällä.</string>
     <string name="lab_d38dbf84">Pitää ikkunaansa pienentävän pelin koko näytön kokoisena.</string>
     <string name="lab_d3946c08">Valitse sisältötiedosto</string>
     <string name="lab_d3a1d35a">Testit</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Pura kohteeseen</string>
     <string name="lab_d50d28b0">Pitää kellotaajuuden vakaana lämpörajoituksen välttämiseksi.</string>
     <string name="lab_d51bc9cd">BCn-tekstuurien emulointi</string>
-    <string name="lab_d51bce77">Yksinomainen syöte / Ota DInput käyttöön</string>
     <string name="lab_d52954aa">Kokeellinen — vieraan äänireitti ei välttämättä aina seuraa.</string>
     <string name="lab_d5382b6b">Näytä suorituskyvyn peittokuva</string>
     <string name="lab_d542c63c">Vain tämän kontin oma</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Poista tämä VEGAS-koontiversio</string>
     <string name="lab_f0f4e7e9">Estää kerneliä kytkemästä CPU-ytimiä pois käytöstä lennossa.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">DirectInput-tärinä</string>
     <string name="lab_f10b2876">Suoritinaffiniteetti</string>
     <string name="lab_f11353e9">Mukautuva puskuri</string>
     <string name="lab_f115c775">Suojattu käynnistys (VAC-huijauksenesto)</string>

@@ -159,6 +159,8 @@ object ShortcutExporter {
         put(effective, "bannerinXInputSwitching", orDefault(shortcut, "bannerinXInputSwitching", container?.let { if (it.isBannerinXInputSwitching()) "1" else "0" }))
         // Direct DInput (BANNERIN) — effective shortcut-or-container, 1/0.
         put(effective, "bannerinDInput", orDefault(shortcut, "bannerinDInput", container?.let { if (it.isBannerinDInput()) "1" else "0" }))
+        // Direct controller — as the launch resolves it (game, old per-API game values, container), 1/0.
+        put(effective, "directController", if (com.winlator.star.core.DirectController.forGame(container, shortcut)) "1" else "0")
 
         val device = Build.MANUFACTURER + " " + Build.MODEL
         val soc = DeviceIdentity.gpu(context) ?: DeviceIdentity.soc()

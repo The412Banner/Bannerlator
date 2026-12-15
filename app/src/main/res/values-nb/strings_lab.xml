@@ -106,6 +106,7 @@
     <string name="lab_070cecae">Velg hva som logges (Wine, Box64/FEX, DXVK, SteamLite, Steam uten grensesnitt, logcat), hvor loggene lagres og hvor mange som beholdes; bla gjennom og del dem.</string>
     <string name="lab_0716ccc6">%1$s mapper</string>
     <string name="lab_0721ad7c">Denne containeren</string>
+    <string name="lab_072f7cfa">Spill leser kontrolleren rett fra Bannerlator, både med XInput og DirectInput. På som standard.</string>
     <string name="lab_074195f3">Send</string>
     <string name="lab_075ffd70">Din video</string>
     <string name="lab_076e01bd">Gjenopprett et lagret spill…</string>
@@ -226,7 +227,6 @@
     <string name="lab_105c504c">OneUI / HyperOS-fiks</string>
     <string name="lab_10697414">Slette %1$s logger?</string>
     <string name="lab_1079be1d">Ingenting funnet på Steam for %1$s</string>
-    <string name="lab_10a08356">Tillat bytte i spillet</string>
     <string name="lab_10b7b953">Sikkerhetskopier lagrede spill…</string>
     <string name="lab_10bda52e">Vil du lage en sikkerhetskopi av appens datamappe?</string>
     <string name="lab_10cb69ae">Velg ikonbilde</string>
@@ -345,6 +345,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-modus er på: spill mottar ikke kontrolleren. Hvis en Steam Client-oppdatering som ikke vil installeres, vises under System, må du ikke trykke på Apply.</string>
     <string name="lab_189ddac0">Pakkefilen fjernes fra appen. Du kan laste den ned igjen når som helst.</string>
+    <string name="lab_18ae3786">Direkte kontroller</string>
     <string name="lab_18c07921">Menu-knapp, ekstra knapper og gyrokalibrering</string>
     <string name="lab_18c6ab5a">Slå vakten AV</string>
     <string name="lab_18c7fc4a">Sist lagret i</string>
@@ -669,7 +670,6 @@
     <string name="lab_2dad13e3">Språk</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Installasjonen mislyktes — ugyldig driverpakke</string>
-    <string name="lab_2df27e10">Start på nytt for å ta i bruk. Slå på «Tillat bytte i spillet» for å bytte uten omstart.</string>
     <string name="lab_2df460f1">Sjekker lagringen…</string>
     <string name="lab_2e1b1382">Alle (ubegrenset)</string>
     <string name="lab_2e1ff85b">Bildegenerering</string>
@@ -788,7 +788,6 @@
     <string name="lab_37ace087">Eldre bygg</string>
     <string name="lab_37ad98ec">Valg av CPU-kjerner gjelder til programmet starter på nytt.</string>
     <string name="lab_37b5c1ee">Hva Steam-klienten kjører et Windows-spill med</string>
-    <string name="lab_37b97721">Qualcomms egen driver kan ikke vise Wayland-bilder på skjermen, så skjermen bruker en medfølgende Turnip</string>
     <string name="lab_37c20610">Leser installerte apper…</string>
     <string name="lab_37f04b51">Min NAS</string>
     <string name="lab_37f22874">Hver stasjon trenger sin egen bokstav</string>
@@ -828,7 +827,6 @@
     <string name="lab_39ca078a">Skalerer appens egen tekst.</string>
     <string name="lab_39d0c0e0">Slå på</string>
     <string name="lab_39d8ea3e">Krasjrapporter</string>
-    <string name="lab_39da5009">XInput-spill leser kontrolleren rett fra Bannerlator i stedet for gjennom Wines kontrollerkø: alltid stikkens faktiske posisjon, ingen ekstra forsinkelse, vibrasjon inkludert. Av: XInput går gjennom Wine som før. Hvis et spill oppfører seg feil, slår du den av for det spillet.</string>
     <string name="lab_39e9425b">Ingen depoter.</string>
     <string name="lab_39f4b1b2">Gjenoppretter lagrede spill i «%1$s»…</string>
     <string name="lab_39ffa0a5">Velg</string>
@@ -853,7 +851,6 @@
     <string name="lab_3bac1679">Endringer gjelder med en gang; spillet fortsetter å kjøre.</string>
     <string name="lab_3bb97dba">Tvinger alle CPU-klynger over på performance-regulatoren i økten.</string>
     <string name="lab_3bcb4303">Velg en Lossless.dll selv (filvelger i appen).</string>
-    <string name="lab_3bd060de"> og spillet gjengis på den medfølgende Wayland-Turnip (adapteren trenger en Turnip-driver).</string>
     <string name="lab_3be867be">Ta opp logcat nå</string>
     <string name="lab_3bf05e53">Vises over bildet i den store flisen på Home når forhåndsvisninger er på. På spillsiden erstatter logoen navnet.</string>
     <string name="lab_3c0764a4">Vis skjermkontroller og oppsettet du velger</string>
@@ -951,7 +948,6 @@
     <string name="lab_4274bd3f">Treningsopptak for bildegenerering slått på</string>
     <string name="lab_42bbc821">Eksperimentelt: Epics overlegg i spillet med Shift+F3. Krever at containeren tillater alle tjenester.</string>
     <string name="lab_42ca94f9">Primærkontroller</string>
-    <string name="lab_43065b3b">Direkte DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll angitt fra installasjonen fra Steam-butikken.</string>
     <string name="lab_43316731">Bare C: (Windows-prefikset) og Z: finnes. Legg til en stasjon for en mappe med spill.</string>
     <string name="lab_434214cc">Angre</string>
@@ -1096,7 +1092,6 @@
     <string name="lab_4cef341a">%1$s %2$s-containere endrer %3$s</string>
     <string name="lab_4d04f825">Vis / skjul meny</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Installerer Bannerlators XInput- og DirectInput-DLL-er enten Direkte XInput og Direkte DInput er på eller av, med Wines egne ved siden av, slik at Controls › Pad i spillmenyen kan bytte mellom dem mens spillet kjører (XInput: kontrolleren kobles til på nytt; DirectInput: med en gang). På som standard. Av: Bannerlators DLL-er installeres bare når Direkte XInput eller Direkte DInput er på ved start, og å slå på en av dem krever omstart.</string>
     <string name="lab_4d67c83d">Forklar bryterne</string>
     <string name="lab_4d681963">Inverter opp/ned</string>
     <string name="lab_4d8c7321">Innhold</string>
@@ -1189,7 +1184,6 @@
     <string name="lab_5441e587">Kontroller → tastatur/mus</string>
     <string name="lab_544257bc">Kilde: %1$s</string>
     <string name="lab_5444f59e">Samsvarende spill</string>
-    <string name="lab_544cec6d">Bytt Direkte XInput og Direkte DInput fra menyen i spillet uten omstart.</string>
     <string name="lab_5456fafa">Kopierte %1$s linjer</string>
     <string name="lab_545e8271">Har bare betydning når et spill gjengis under øktens oppløsning.</string>
     <string name="lab_5482057e">Spillerplasser</string>
@@ -1584,7 +1578,6 @@
     <string name="lab_6f984146">Følg</string>
     <string name="lab_6fa5ef12">Kjør i hvilken container?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (standard)</string>
-    <string name="lab_6fb5700f">Lar DirectInput-spill (mange eldre titler, bilspill, ratt) se kontrolleren. Av skjuler den for DirectInput, slik at spill som støtter både XInput og DirectInput, ikke ser den to ganger. Kontrolleridentiteten Klassisk DirectInput-kontroller slår alltid på dette.</string>
     <string name="lab_6fce3567">Unngår tillatelsesforespørsler i Windows (slår av UAC).</string>
     <string name="lab_6fd5eace">Skjerping og andre etterbehandlingseffekter.</string>
     <string name="lab_700e81a8">Importer en zip</string>
@@ -1887,7 +1880,6 @@
     <string name="lab_859699ba">Nedlastingshastighet for butikk</string>
     <string name="lab_859e6ce5">Versjon %1$s • bygg %2$s</string>
     <string name="lab_85a12a5f">Bytt ut</string>
-    <string name="lab_85ab5712">XInput-spill leser kontrolleren direkte, uten inndatakø (ingen hengende stikke etter at du slipper). På for nye containere.</string>
     <string name="lab_85c8bf72">Bruker Androids systemskjerm, ikke denne listen i appen</string>
     <string name="lab_85d1e931">Ser etter bygg…</string>
     <string name="lab_85e5a021">Ta sikkerhetskopi</string>
@@ -1927,7 +1919,6 @@
     <string name="lab_8834fc83">proot uten seccomp</string>
     <string name="lab_8840ece0">Hurtigkontroller · uten root</string>
     <string name="lab_8844e521">Forhåndsinnstillingens verdier</string>
-    <string name="lab_8850c516">Lar DirectInput-spill få kontrolleren til å vibrere: vanlig vibrasjon og force feedback-effektene bil- og flyspill sender til et ratt eller en joystick, kjent gjennom kontrollerens to motorer. Den følger vibrasjonsinnstillingene (vibrasjonsmål og -styrke). En vedvarende kraft (f.eks. et bilspill som holder rattet rett) avtar etter et par sekunder, så kontrolleren ikke fortsetter å summe. DirectInput-spill kjenner det bare mens de kan se kontrolleren. En endring tas i bruk når kontrolleren kobles til på nytt (i spillet gjør Controls › Pad det) eller ved neste oppstart. BANNERIN_DINPUT_FF i miljøvariablene går foran denne innstillingen.</string>
     <string name="lab_8855c603">Fjerne %1$s spill?</string>
     <string name="lab_8861fdef">Lydinnstillinger</string>
     <string name="lab_887ae5cd">Opprett</string>
@@ -1998,7 +1989,6 @@
     <string name="lab_8cc8df8d">Laster inn fellesskapsindeksen…</string>
     <string name="lab_8ce1bc2a">Knapper</string>
     <string name="lab_8d04c8e0">Kontrollere</string>
-    <string name="lab_8d192171">DirectInput-kilde</string>
     <string name="lab_8d1bcb6e">⚠ EKSPERIMENTELL · BARE VIDEO — trådløs strømming er nytt: bildet ligger noen sekunder etter, det er ingen TV-lyd ennå (spillyden blir på denne enheten), og det kan ta litt tid å starte eller kreve et nytt forsøk.</string>
     <string name="lab_8d1d5e12">Den mappen inneholder ikke spillets .exe. Velg mappen spillet kjører fra.</string>
     <string name="lab_8d1fbfca">Profilinnstillinger…</string>
@@ -2212,6 +2202,7 @@
     <string name="lab_9c61a5ad">Ingenting å laste ned her.</string>
     <string name="lab_9c6fdcac">kompatibilitetslag</string>
     <string name="lab_9c888089">Android-logcat</string>
+    <string name="lab_9ca2dc8c">Spill leser kontrolleren rett fra Bannerlator i stedet for gjennom kontrollerkøen til Wine, enten de bruker XInput eller DirectInput: alltid den faktiske spakposisjonen, ingen ekstra forsinkelse, vibrasjon inkludert. DirectInput-spill ser kontrolleren av seg selv: et spill som bruker XInput ser den ikke også gjennom DirectInput, så den dukker aldri opp to ganger. Av: begge går gjennom Wine. Menyen i spillet (Kontroller › Kontroller) bytter det mens spillet kjører. Hvis et spill oppfører seg feil, slå det av for det spillet.</string>
     <string name="lab_9cb72caa">Du har allerede delt en konfigurasjon for «%1$s». Erstatte den?</string>
     <string name="lab_9cca0408">Streng shadermatematikk</string>
     <string name="lab_9cd41ca1">Last ned komponenter</string>
@@ -2339,7 +2330,6 @@
     <string name="lab_a5d4b1b1">et spill kjører på den</string>
     <string name="lab_a5d5cd50">Du har endret innstillinger som ikke er lagret ennå.</string>
     <string name="lab_a6040863">Er du sikker på at du vil fjerne «%1$s»? Du kan få den tilbake via Sikkerhetskopi → Gjenopprett eller Legg til nøkkel.</string>
-    <string name="lab_a6042a6e">DirectInput-spill (mange eldre titler, bil- og flyspill) leser kontrolleren direkte fra Bannerlator i stedet for gjennom kontrollerkøen i Wine: alltid den gjeldende stikkeposisjonen, ingen ekstra forsinkelse. Alt annet forblir Wines egen DirectInput: kontrollerens knapper og akser, force feedback, tastatur og mus. Controls › Pad i spillmenyen bytter mellom Direkte og Wine mens spillet kjører. Av som standard. Hvis et spill oppfører seg feil, slå det av for det spillet.</string>
     <string name="lab_a6044d6e">Installerer %1$s</string>
     <string name="lab_a606d801">GMEM Tving på overstyrer dette.</string>
     <string name="lab_a619465c">Filene</string>
@@ -2553,7 +2543,6 @@
     <string name="lab_b4d6d7a8">Trykk på en versjon for å hente konfigurasjonen. Bygg uten medfølgende konfigurasjon viser ingen.</string>
     <string name="lab_b4d9a7cb">Logget på.</string>
     <string name="lab_b4fcd504">«%1$s» finnes allerede</string>
-    <string name="lab_b50dd1c5">Synlig</string>
     <string name="lab_b51d04ec">Bevegelsesmål</string>
     <string name="lab_b5352cc9">Root-bryterne lagres for dette spillet og brukes ved oppstart når root er gitt.</string>
     <string name="lab_b543f270">Kontrollertilordninger</string>
@@ -2564,7 +2553,6 @@
     <string name="lab_b5de48bc">Tilbakestill til auto</string>
     <string name="lab_b5fe1015">Slik tar du opp gode treningsdata</string>
     <string name="lab_b6024573">Fjerne %1$s? Spill som bruker den, går tilbake til containerens driver.</string>
-    <string name="lab_b607e9e5">XInput-kilde</string>
     <string name="lab_b641b159">Hurtiginstallere %1$s?</string>
     <string name="lab_b6557f23">Laster ned</string>
     <string name="lab_b662c990">Skjul utvidelser et spill snubler i. Bytte av driverversjon viser alle igjen.</string>
@@ -2711,7 +2699,6 @@
     <string name="lab_c0a42d2f">Fusion-overlegg: ett fargekodet utseende i 5 størrelser med persentil-bunnverdier, VRAM + en Mega-visning med alt. Trykk på HUD-en for å bytte størrelse.</string>
     <string name="lab_c0b26391">Kompatibilitet</string>
     <string name="lab_c0ba51f5">Miljø</string>
-    <string name="lab_c0cb7e61">Av som standard, slik at spill som leser både XInput og DirectInput, ser én kontroller.</string>
     <string name="lab_c0cde500">Start med: SteamLite / Steam uten grensesnitt / Goldberg / Ren .exe</string>
     <string name="lab_c0d506d8">Kunne ikke gjenopprette sikkerhetskopien</string>
     <string name="lab_c0da8988">Merknader</string>
@@ -2720,7 +2707,6 @@
     <string name="lab_c11bbc0e">Kildeformat</string>
     <string name="lab_c120c6bb">Full CPU- og GPU-kontroll er låst opp.</string>
     <string name="lab_c1255c94">Kopierer…</string>
-    <string name="lab_c14faa17">Direkte XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Velg en annen mappe…</string>
     <string name="lab_c171e496">Automatisk (offentlig beta)</string>
     <string name="lab_c172ec97">Endringer lagres for dette spillet bare der de avviker fra den globale standarden.</string>
@@ -2775,11 +2761,9 @@
     <string name="lab_c49fd4f3">Denne enheten</string>
     <string name="lab_c4a8001f">Alle appdata, lagrede spill og containere.</string>
     <string name="lab_c4cd444a">Varsle meg om oppdateringer</string>
-    <string name="lab_c4e8a148">DirectInput-spill kan se kontrolleren</string>
     <string name="lab_c506a6c8">Root-status</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Farger</string>
-    <string name="lab_c52d1d16">DirectInput-spill leser kontrolleren direkte, uten inndatakø. Av som standard.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d av %2$d</string>
     <string name="lab_c5573507">Legg til</string>
@@ -2994,7 +2978,6 @@
     <string name="lab_d366b5da">Ikke spillets driver, bare den som tegner skrivebordet.</string>
     <string name="lab_d3752798">Den sender spillets lyd rett til Androids lydsystem uten noen PulseAudio- eller ALSA-server imellom: veien med lavest latens. Fordi den er ny, kan noen spill hakke av og til, eller en forhåndsinnstilling blir kanskje ikke lagret; forhåndsinnstillingen Auto er den jevneste. Hvis du får lydproblemer, bytter du tilbake til PulseAudio eller ALSA.</string>
     <string name="lab_d37c1121">Last ned og installer V %1$s</string>
-    <string name="lab_d384850d">DirectInput-spill (bilspill, flysimulatorer, mange eldre titler) kan få kontrolleren til å vibrere. På som standard.</string>
     <string name="lab_d38dbf84">Får et spill som krymper vinduet sitt, til å fortsette å fylle skjermen.</string>
     <string name="lab_d3946c08">Velg innholdsfil</string>
     <string name="lab_d3a1d35a">Tester</string>
@@ -3012,7 +2995,6 @@
     <string name="lab_d4fbfb45">Pakk ut til</string>
     <string name="lab_d50d28b0">Holder en stabil frekvens for å unngå termisk struping.</string>
     <string name="lab_d51bc9cd">BCn-teksturemulering</string>
-    <string name="lab_d51bce77">Eksklusiv inndata / Slå på DInput</string>
     <string name="lab_d52954aa">Eksperimentell — gjestens lydrute følger kanskje ikke alltid med.</string>
     <string name="lab_d5382b6b">Vis ytelsesoverlegg</string>
     <string name="lab_d542c63c">Bare for denne containeren</string>
@@ -3405,7 +3387,6 @@
     <string name="lab_f0dde199">Slett dette VEGAS-bygget</string>
     <string name="lab_f0f4e7e9">Hindrer kjernen i å koble CPU-kjerner fra under drift.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">DirectInput-vibrasjon</string>
     <string name="lab_f10b2876">Prosessortilhørighet</string>
     <string name="lab_f11353e9">Adaptiv buffer</string>
     <string name="lab_f115c775">Sikker oppstart med anti-juks (VAC)</string>

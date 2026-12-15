@@ -929,6 +929,36 @@ static void test_v8(HMODULE dll) {
     CHECK(hr == DI_OK && g_sem_seen == 1, "EnumDevicesBySemantics %#lx, %d callbacks", (unsigned long)hr, g_sem_seen);
     if (g_sem_seen == 1) OK("EnumDevicesBySemantics: the callback got the wrapped device");
 
+    /* Auto visibility (BANNERIN_DINPUT_AUTOHIDE=1, the app's Direct controller): the pad stays in the
+     * lists while no XInput DLL is loaded and leaves them once one is; opening it by GUID still works */
+    SetEnvironmentVariableW(L"BANNERIN_DINPUT_AUTOHIDE", L"1");
+    n = 0;
+    hr = IDirectInput8_EnumDevices(di, DI8DEVCLASS_ALL, count_dev, &n, DIEDFL_ALLDEVICES);
+    CHECK(hr == DI_OK && n == 2, "auto visibility, no XInput loaded: EnumDevices %#lx, %d devices (want 2)", (unsigned long)hr, n);
+    if (hr == DI_OK && n == 2) OK("auto visibility: without XInput loaded the pad stays listed");
+    HMODULE xi = LoadLibraryW(L"xinput1_3.dll");
+    CHECK(xi != NULL, "auto visibility: xinput1_3.dll did not load (%lu)", (unsigned long)GetLastError());
+    if (xi) {
+        n = 0;
+        hr = IDirectInput8_EnumDevices(di, DI8DEVCLASS_ALL, count_dev, &n, DIEDFL_ALLDEVICES);
+        CHECK(hr == DI_OK && n == 1, "auto visibility, XInput loaded: EnumDevices %#lx, %d devices (want the keyboard alone)", (unsigned long)hr, n);
+        if (hr == DI_OK && n == 1) OK("auto visibility: with XInput loaded EnumDevices leaves the pad out");
+        g_sem_seen = 0;
+        hr = IDirectInput8_EnumDevicesBySemantics(di, NULL, &af, sem_cb, NULL, 0);
+        CHECK(hr == DI_OK && g_sem_seen == 0, "auto visibility, XInput loaded: EnumDevicesBySemantics %#lx, %d callbacks (want 0)", (unsigned long)hr, g_sem_seen);
+        if (hr == DI_OK && g_sem_seen == 0) OK("auto visibility: with XInput loaded EnumDevicesBySemantics leaves the pad out");
+        ffenum fe = enum_ff(di);
+        CHECK(fe.pad == 0, "auto visibility, XInput loaded: EnumDevices(FORCEFEEDBACK) listed the pad %d time(s)", fe.pad);
+        if (fe.pad == 0) OK("auto visibility: with XInput loaded EnumDevices with DIEDFL_FORCEFEEDBACK leaves the pad out");
+        IDirectInputDevice8W *again = NULL;
+        hr = IDirectInput8_CreateDevice(di, &MOCK_PAD_INSTANCE, &again, NULL);
+        CHECK(hr == DI_OK && again, "auto visibility: CreateDevice by GUID %#lx", (unsigned long)hr);
+        if (hr == DI_OK && again) OK("auto visibility: the pad still opens by its GUID");
+        if (again) IDirectInputDevice8_Release(again);
+        FreeLibrary(xi);
+    }
+    SetEnvironmentVariableW(L"BANNERIN_DINPUT_AUTOHIDE", NULL);
+
     test_ff_v8(di);
 
     ULONG r = IDirectInputDevice8_Release(pad);

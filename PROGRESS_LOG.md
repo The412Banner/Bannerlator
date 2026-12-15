@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Odin 2 (8 Gen 2, v73) NPU test over ssh + 3 fixes (testbuild/npu-combined 527953d6, CI 49591318547 running)
+- Why: user "just test Odin 2 portal"; the Odin 2's own Claude is signed out, user picked "1" = the Odin 3 session drives it over ssh (lbsu, screencap, input/sendevent). PIN lock removed with the user's code (not stored anywhere).
+- Odin 2 on a0f2a3f6 (pubg, sha 600f7543 downloaded on the Odin 2 itself, staged == installed), 11:22-11:44 EST:
+  - Home NPU tile "Needs the NPU pack · Hexagon HTP v73"; NPU page: "AYN Odin2 Portal · Snapdragon 8 Gen 2 (QCS8550) · Hexagon HTP v73"; landscape = two columns.
+  - Download · 33 MB (v73 pack from winlator-contents neuralscale-npu-v3) -> files: lib/libQnnHtp*.so + libQnnHtpV73Stub.so, adsp/libQnnHtpV73Skel.so, .installed qairt-2.48.40.260702-1.
+  - Prepare NPU ran by itself on v73 (no shipped v73 graphs): lite 6955 ms, full 9852 ms (QnnGraph_finalize OK), cache v73_pack-qairt-2.48.40.260702-1_neuralscale-v6-6d102e33-2 (2 bins). "HMXV2 is not supported in current architecture: 73" = harmless: apply_power_profile falls back to the set without HMX ("QNN HTP power profile='balanced' ... hmxTo(0)" logged).
+  - Games tab: Hades II = NO UPSCALER, switch disabled; game page + Game settings NPU tab (Upscaler Off + Open the NPU page) OK.
+  - Controller (built-in pad event7 via sendevent): D-pad focus + A (Manage -> Games tab, card -> game page) OK; L2 switches tabs (shell subTab).
+  - Hades II launch (Raw .exe) -> pill "Adreno 740 · 49.7W / GPU 29% · 45°C / CPU 36% · 53°C / BAT 100% · 20°C / Wayland · 2.8ms" (no upscaler lines = right; 49.7 W = the Odin 2 battery driver's own power_now while Full, current_now 0). Quit from the game menu -> clean exit, 0 crash lines.
+- Found + fixed (feat/npu-page):
+  1. 586fca3c: the NPU page showed LB/RB for its tabs, but LB/RB are the app's section keys (RB jumped to Controls); its tabs already ran on L2/R2 through the shell -> labels/handler now L2/R2.
+  2. 79d38572: controller B from any game settings editor went back TWICE (editor -> game page -> Home; also NPU game page -> list). Cause: the editor goes back on the B key-down, its key-up reached the shell, which went back again. Fix: DeckShell acts on a B key-up only when it saw that press's key-down (same XmbBackKeyArm rule Home already used). Pre-existing, app-wide.
+  3. 79d38572: NPU page status values left-aligned (a two-line container value looked off).
+- Next: install 527953d6 on the Odin 2 (and Odin 3), retest B from game settings (Library + NPU), L2/R2 labels, no other B regressions; merge = user word.
+
 ## 2026-12-15 — NPU fix build a0f2a3f6 DEVICE-PROVEN on the Odin 3 (testbuild/npu-combined, not merged)
 - Why: user "make the fixes first tho and test here" (after the first Odin 3 test of 67fe7291).
 - Built: a0f2a3f6 = 67fe7291 + feat/npu-page 862f4be1 (editor NPU tab rows, portrait one column, container value on two lines). CI 49577894274: pubg/standard/antutu green (ludashi was still building when tested).

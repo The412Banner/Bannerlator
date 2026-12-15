@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Settings fold-away MERGED to main (fast-forward; user "merge")
+- Backup: refs/backup/20261215/main-before-settings-fold-away = a221d752. main fast-forwarded to feat/settings-fold-away (no main commits since the branch point); main tree == tested ee725cb3 except PROGRESS_LOG.
+- In it: fold-away groups on the game, container and new-container General tabs; VKD3D row + VKD3D settings page; portrait art header + 2x2 facts; back bar on sub-pages; no cut-off names/values; portrait tabs as icons; group/row lines. 5 new Lab texts x 32 languages. Not released.
+- Branch feat/settings-fold-away + worktree kept (delete = user word).
+
 ## 2026-12-15 — Settings fold-away: Odin 3 test + fixes, ee725cb3 DEVICE-PROVEN (feat/settings-fold-away, not merged)
 - 13:2x EST d08965b9 driven on the Odin 3 (user "drive it, portrait and landscape then fix issues"): game (DiRT) portrait + landscape, Container-2 (X11) portrait + landscape, New container portrait + landscape all worked, 0 crash. Landscape forced with wm fixed-to-user-rotation + user-rotation (BL asks for the sensor), restored after (free / default / accelerometer 1).
 - Found + fixed: group summary showed "FEXCore · FEXCore" (now each value once); "Download Wine and Proton versions" fell into a "More" group (now in the Container group); an all-off group had no summary (now its first row, "FPS Limiter Off") — cb1a2e1e.

@@ -184,7 +184,7 @@ private fun graphicsItems(game: Boolean): List<CItem> = listOf(
     CPage(com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_title), upscalerItems()).takeIf { !game },
     CPage(
         L("Wrapper settings and tools"),
-        listOf(CMatch(pre("graphics.wrapperDetected.")), CExtra("graphics", L("Detected in this wrapper"), { it.startsWith("wrapper-detected") }), CExtra("graphics", L("Downloads and tools"))),
+        listOf(CMatch(pre("graphics.wrapperDetected.")), CExtra("graphics", L("Detected in this wrapper"), { it.startsWith("wrapper-detected") }), CExtra("graphics", L("Downloads and tools"), { !it.startsWith("ns-") })),  // the upscaler's own lines stay with its rows (NPU tab)
     ),
 ).filterNotNull()
 

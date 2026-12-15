@@ -281,7 +281,8 @@ private fun InfoRow(label: String, sub: String? = null, value: @Composable () ->
             if (!sub.isNullOrBlank()) Text(sub, color = SimpleDim, fontSize = 12.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.width(10.dp))
-        value()
+        // At most ~60 % of the row, so a long value (the container and its Wine version) wraps instead of cutting the label.
+        Box(Modifier.weight(1.5f, fill = false), contentAlignment = Alignment.CenterEnd) { value() }
     }
 }
 
@@ -324,11 +325,18 @@ private fun ButtonLook(text: String, fill: Float? = null, enabled: Boolean = tru
     }
 }
 
+/** Two columns only in landscape on a wide page; portrait is always one column (the Interface scale can make a portrait
+ *  page more than 640 dp wide). */
+@Composable
+private fun npuTwoColumns(maxWidth: androidx.compose.ui.unit.Dp): Boolean =
+    androidx.compose.ui.platform.LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
+        maxWidth >= 640.dp
+
 /** Two columns side by side when the page is wide enough (landscape), else one under the other (portrait). */
 @Composable
 private fun TwoColumns(first: @Composable ColumnScope.() -> Unit, second: @Composable ColumnScope.() -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= 640.dp) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+        if (npuTwoColumns(maxWidth)) Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1.1f), verticalArrangement = Arrangement.spacedBy(10.dp), content = first)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp), content = second)
         } else Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -674,7 +682,7 @@ private fun NpuGameCards(
     onOpen: (String) -> Unit, onSwitch: (Shortcut, Boolean) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 640.dp) 2 else 1
+        val columns = if (npuTwoColumns(maxWidth)) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             for (row in games.chunked(columns)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -807,7 +815,7 @@ private fun NpuGamePage(
                 }
                 SimpleRowDivider()
                 InfoRow(L("Container")) {
-                    ValueText(listOf(game.container.name, game.container.wineVersion).filter { !it.isNullOrBlank() }.joinToString(" · "))
+                    ValueText(listOf(game.container.name, game.container.wineVersion).filter { !it.isNullOrBlank() }.joinToString("\n"))
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {

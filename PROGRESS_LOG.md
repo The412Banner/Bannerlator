@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — NPU upscaler on 8 Gen 2 / 8 Gen 3 + one NPU pack per chip + overlay pill reorder (feat/npu-chips, CI running, NOT device-tested)
+- Why: user (Odin, 12-15): match DroidDeck's NPU compatibility (DD #4256), host all NPU packs on winlator-contents, HUD pill reordered and the upscaler on two lines ("do it" after the HTML preview /sdcard/Download/BL-NPU-upscaler-preview.html).
+- Built: 4e6d1ca5 — NeuralScaleNpu.socArch = DD's table (v73: SM8550/QCS8550/SM8635; v75: SM8650/SM8735/SG8350P; v79: SM8750/CQ8725; v81: SM8850/SM8845; platform kalama/cliffs/pineapple/sun/canoe only when the model is empty — Pocket FIT reports pineapple + no model). Descriptor URL -> neuralscale-npu-v3 (schemaVersion 2, one pack per generation; schemaVersion 1 single pack still read). FusionHudView pill: GPU name · W / GPU % · GPU temp / CPU % · CPU temp / BAT % · BAT temp / display server · ms / HDR / upscaler 2 lines; RAM left out of the pill; GPU + battery temperature on in the pill unless their setting is off.
+- Published (user: "host all the packs on our winlator-contents repo"): winlator-contents prerelease neuralscale-npu-v3 (target f2637d77): 4 packs v73 32.8 MB / v75 32.9 / v79 36.2 / v81 36.7 + descriptor; QAIRT 2.48.40.260702 unchanged (v79/v81 + runtime byte-identical to v2; v73/v75 stub+skel same build string 2.48.40.260702151143, taken from DroidDeck-Components npu-qairt-2.48.40.260702); pack version string kept qairt-2.48.40.260702-1 so installed v2 packs + shipped v79 graphs stay valid. Download verified == local.
+- CI: build-artifacts 49557162106 (headSha 4e6d1ca5 verified).
+- Device test: none yet. Test devices: Odin 3 (v79, regression), Odin 2 Portal (v73, QCS8550), Pocket FIT (v75, pineapple; not a test device per user 12-13 -> ask).
+- Open/Next: NPU page + NPU tab on feat/npu-page (separate), then one combined test branch, CI, ask install.
+
 ## 2026-12-15 — Direct controller: one switch + automatic DirectInput visibility (feat/direct-controller, CI running, NOT device-tested)
 - Why: user (Odin, 12-15): games should just work with the controller like DroidDeck, no picking XInput/DInput; "1 yes build it on a side branch off main" (automatic DirectInput visibility). Saved request from 12-08.
 - Before (main c08d9626): container 5 rows (Direct XInput on for new, Allow in-game switching, Direct DInput OFF, DirectInput games can see the controller OFF = DInput-only games saw no pad, DirectInput vibration), game 6, in-game Pad 4.

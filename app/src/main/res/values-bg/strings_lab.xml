@@ -80,6 +80,7 @@
     <string name="lab_052396d7">DirectAudio е експериментален</string>
     <string name="lab_0526e39f">L1 / R1 сменят страницата, X превключва между бързото меню и менюто на играта, B затваря.</string>
     <string name="lab_052bde37">%1$s е настройка на контейнера.</string>
+    <string name="lab_0531a6da">Файловете не са намерени</string>
     <string name="lab_0546da00">Ограничение на кадрите, генериране на кадри и захранване.</string>
     <string name="lab_05683b08">За тези тестове</string>
     <string name="lab_0582ff75">Гама</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">Оправя въртящи се или заседнали камери в някои по-стари игри.</string>
     <string name="lab_0d0fc080">Дублиране на %1$s…</string>
     <string name="lab_0d2b8b10">Папка на играта</string>
+    <string name="lab_0d38ce12">Ъпскейлърът за %1$s се изключва.</string>
     <string name="lab_0d57c3ba">Пингване на всички центрове за данни на Steam…</string>
     <string name="lab_0d5a2b34">Допълнителни думи след името на програмата, напр. -windowed -dx11.</string>
     <string name="lab_0d6c876e">Извлечи %1$s елемента</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">Функции с root, защита от прегряване и Lossless.dll</string>
     <string name="lab_12f5d3fb">Ръката, чийто контролер управлява мишката в XR.</string>
     <string name="lab_12feb3a3">1 файл</string>
+    <string name="lab_13294b9f">Файлове на NPU</string>
     <string name="lab_1331338d">Избери цвят</string>
     <string name="lab_1331bc15">SteamLite стартира истинския клиент на Steam, така че постиженията, записите в облака и онлайн играта работят. Steam без интерфейс стартира играта в собствената Steam сесия на приложението, така че приятелите и чатът остават онлайн (експериментално). Goldberg се представя за Steam без влизане. Директно .exe стартира собствената програма на играта.</string>
     <string name="lab_133fafa7">Компилация: %1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">Индексът на общността е обновен (%1$s игри)</string>
     <string name="lab_1bdd2734">По подразбиране за играта</string>
     <string name="lab_1be37b64">Възстановяването е неуспешно: %1$s</string>
+    <string name="lab_1be77517">Не може да се използва</string>
     <string name="lab_1bedf904">Нищо не се настройва на телевизора</string>
     <string name="lab_1bfb31a3">Цвят на фона</string>
     <string name="lab_1bfc578f">Известия за чат</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">Настройки за прицелване с движение</string>
     <string name="lab_1e7d16fc">Изчисти кеша</string>
     <string name="lab_1e9a6134">Изключено за този контейнер. Включете го в настройките на контейнера, за да го използвате тук.</string>
+    <string name="lab_1eb5b3ed">Преглед</string>
     <string name="lab_1ec9b559">Въведете собственик и хранилище</string>
     <string name="lab_1f050928">По подразбиране (телевизорът остава както е)</string>
     <string name="lab_1f0d4ac4">Налични: %1$s · включени: %2$s</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">Пресет за латентност</string>
     <string name="lab_24d17f0d">Включено по подразбиране · журналът му влиза в пакета на SteamLite · изключено = стар Java двигател</string>
     <string name="lab_24e70e81">Канал за актуализации на клиента на Steam</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s се премества от %2$s в %3$s.</string>
     <string name="lab_25167fef">Праговете се четат от собствените термични точки на устройството, а при липса се използват безопасни стандартни стойности.</string>
     <string name="lab_252c382c">Изберете резервно копие с файловия избор в приложението. Приложението се рестартира.</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">интервал</string>
     <string name="lab_297f1b36">DDraw обвивка</string>
     <string name="lab_2984a122">Буфер на госта</string>
+    <string name="lab_29866e0d">Още не е стартирана</string>
     <string name="lab_29a908d6">Изисква включено Пропусни изчакването на GPU.</string>
     <string name="lab_29b501c2">Приятели и чат, известия и присъствие в игра.</string>
     <string name="lab_29c3ef3b">Екранни контроли, мишка, вибрация, прицелване с движение, играчи.</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">Пренасочването е ВКЛЮЧЕНО — присвоени %1$s от %2$s</string>
     <string name="lab_3413340f">Какво да се записва</string>
     <string name="lab_3421373f">Автоматично събиране при изход</string>
+    <string name="lab_342cc178">Нулирай ъпскейлъра</string>
     <string name="lab_3445d4a6">Unreal Engine HDR</string>
     <string name="lab_344f88ad">Решение: използвайте %1$s</string>
     <string name="lab_345b88a3">Скорост на курсора</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Vulkan scan-out</string>
     <string name="lab_6db8b808">Сесията стартира само със собствените променливи на приложението.</string>
     <string name="lab_6dcb7531">Първо изтеглете Lossless Scaling от магазина Steam в приложението. DLL файлът се копира в приложението и се използва от всеки контейнер, чийто двигател за генериране на кадри е LSFG Native.</string>
+    <string name="lab_6dcce986">Няма намерени</string>
     <string name="lab_6dd78b98">Премахват се само файлове, записани от Bannerlator. Другите файлове в папката с журнали — включително всичко, което сте сложили сами — остават непокътнати.</string>
     <string name="lab_6de554e1">Подготовката на шейдърите е неуспешна; ще бъде опитана отново при стартиране на игра</string>
     <string name="lab_6de927f0">Резолюция и HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">Профили</string>
     <string name="lab_72550119">Обновяване на стиковете</string>
     <string name="lab_725f7c3b">Изчакайте текущата задача да приключи</string>
+    <string name="lab_728e4ea6">Без ъпскейлър</string>
     <string name="lab_728e56d6">Плавен</string>
     <string name="lab_72b16281">Взема първата свободна буква. Изберете папката ѝ с Преглед.</string>
     <string name="lab_72b89c6d">Възстанови стандартните настройки на приложението</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">Гласувано ✓</string>
     <string name="lab_7c89a36d">Мерна единица</string>
     <string name="lab_7ca28c79">Изображение за тапет</string>
+    <string name="lab_7cac602a">Състояние</string>
     <string name="lab_7caf4da8">BCn и слоевете за съвместимост се отнасят за Mali и други GPU, които не са на Qualcomm.</string>
     <string name="lab_7ccc17cd">Заден буфер</string>
     <string name="lab_7cd75a7f">Включено, но в момента екранът не дава резерв за HDR: яркостта е на максимум или екранът се записва (Android изключва HDR резерва по време на запис).</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">Добави версии от източниците на екрана Съдържание</string>
     <string name="lab_7eb6734a">Wayland изисква слой Proton, създаден за него.</string>
     <string name="lab_7ed31522">Изисква защитено (VAC) стартиране</string>
+    <string name="lab_7ee4ae1c">Вкл. / изкл.</string>
     <string name="lab_7eec1964">Включване… играта изгражда наново своя swapchain върху буферите на дисплея.</string>
     <string name="lab_7f13060c">Режим на показване</string>
     <string name="lab_7f679bee">Помощ и поддръжка</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">Остави играта да управлява контролера</string>
     <string name="lab_9b3eb40e">Провери каталога</string>
     <string name="lab_9b5699c0">Архитектура, транслатор и начин на зареждане на FEX.</string>
+    <string name="lab_9b70627e">Ъпскейлинг</string>
     <string name="lab_9ba84344">Драйверът не можа да бъде проверен.</string>
     <string name="lab_9bc4e5e7">Root · опасно — автоматично се връща при изход.</string>
     <string name="lab_9bc722a8">Хранилище</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">Автоматичният режим го включва за импортираните Linux драйвери A710/A720/A722. Прилага се при следващата сесия.</string>
     <string name="lab_b353815d">Включи въпреки това</string>
+    <string name="lab_b354ad41">Няма игра</string>
     <string name="lab_b35cde91">Търсене</string>
     <string name="lab_b363a769">Изтегли стандартни конфигурации на VEGAS</string>
     <string name="lab_b3a7b570">Тренировъчният запис за генериране на кадри е изключен</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">Звуци на менюто</string>
     <string name="lab_beec7890">Изберете източника на резервното копие.</string>
     <string name="lab_bef10a2e">Премести в друг контейнер</string>
+    <string name="lab_beff5e58">Папката на играта не е намерена</string>
     <string name="lab_bf27471b"> · на екрана</string>
     <string name="lab_bf2d25ad">Изберете папката с всичките ви игри — във всяка се търси нейният .exe</string>
     <string name="lab_bf2e329e">Подробности за конфигурацията</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">Журнал за отстраняване на грешки на BCn слоя</string>
     <string name="lab_c1df4081">Среден</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">Изключен</string>
     <string name="lab_c2111af9">Ниво на журнала</string>
     <string name="lab_c22c196f">Червено</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">Насложен слой в стил GameNative: компактна лента или списък с графики на живо. Смяната на стила се прилага при следващото стартиране.</string>
     <string name="lab_c781beb4">Производителност (експериментално)</string>
     <string name="lab_c78bbaf5">Екранни контроли, мишка, вибрация, прицелване с движение.</string>
+    <string name="lab_c7a618c4">Отвори страницата на NPU</string>
     <string name="lab_c7b49d50">Steam приложение %1$s</string>
     <string name="lab_c7b5e63c">Мащаб на потока</string>
     <string name="lab_c7f2fcf7">Драйверите не можаха да бъдат заредени</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">Инсталиран</string>
     <string name="lab_da51e8cf">По една промяна наведнъж.</string>
     <string name="lab_da554856">Ляв</string>
+    <string name="lab_da65b951">Последен изход</string>
     <string name="lab_da6df160">Някои игри не съобщават на Android, че са игри — опитайте Всички приложения.</string>
     <string name="lab_da6f9c16">Възстановяване</string>
     <string name="lab_da724515">Променливи на средата</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">По ядра</string>
     <string name="lab_dcfec860">Персонализирано за този контейнер</string>
     <string name="lab_dd0e05cf">Модел на движение</string>
+    <string name="lab_dd1ff8b3">Играта има</string>
     <string name="lab_dd31a984">Изберете или създайте профил, за да свържете този контролер.</string>
     <string name="lab_dd3795ad">Menu</string>
     <string name="lab_dd3b671d">Една Linux сесия е десетки процеси — gamescope, клиентът на Steam, неговият уеб помощник и играта — а Android е настроен да спира допълнителните дъщерни процеси на приложенията. Когато това стане, сесията приключва без грешка и без нищо в журнала. Включете „Disable child process restrictions“ в опциите за разработчици преди първото стартиране.</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">Нативен рендерер</string>
     <string name="lab_e07784e5">Инсталирай</string>
     <string name="lab_e097c9e9">Изтегляне на %1$s</string>
+    <string name="lab_e09cb0f3">Работи</string>
     <string name="lab_e0aced87">Файл с пресет .wbp. Добавя се към списъка с пресети, от който избират всички контейнери и игри.</string>
     <string name="lab_e0b34ef5">Дай root</string>
     <string name="lab_e0cfb1da">Честоти на CPU / GPU, температура, памет и профил на захранването — индикатори на живо, с повече данни при root.</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">Все още няма екранна подредба</string>
     <string name="lab_e9537126">Копие на „%1$s“ отива в него</string>
+    <string name="lab_e954aaab">Готов</string>
     <string name="lab_e956b082">Новият пресет се добавя към списъка, от който избират всички контейнери и игри.</string>
     <string name="lab_e958fedf">Тестване на мрежата…</string>
     <string name="lab_e959b6d6">Бърз достъп</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">Изтегли версии на VKD3D</string>
     <string name="lab_fb975111">Нулирането отново следва ефектите на контейнера.</string>
     <string name="lab_fb9ee719">Версия на DirectX</string>
+    <string name="lab_fbb9ff8a">Назад</string>
     <string name="lab_fbd4f98b">Име на GPU, което игрите виждат</string>
     <string name="lab_fbd97b34">Задайте червената точка за всеки сензор; кехлибарената е малко под нея.</string>
     <string name="lab_fbdbfc76">Пази се в хранилището на приложението (вътрешно): свободни %1$s</string>

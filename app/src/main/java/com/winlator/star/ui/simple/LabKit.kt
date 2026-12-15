@@ -10,6 +10,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Tv
+import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
@@ -76,6 +77,7 @@ private val ALL_LAB_SECTIONS = listOf(
     LabSection(T("Stores"), T("Stores"), Icons.Filled.Storefront, LabRoutes.STORES),
     LabSection(T("Containers"), T("Containers"), Icons.Filled.Inventory2, SimpleRoutes.CONTAINERS),
     LabSection(T("Contents"), T("Contents"), Icons.Filled.Memory, SimpleRoutes.DRIVERS),
+    LabSection(T("NPU"), T("NPU"), Icons.Filled.DeveloperBoard, LabNpuRoutes.PAGE),
     LabSection(T("Controls"), T("Controls"), Icons.Filled.SportsEsports, SimpleRoutes.CONTROLS),
     LabSection(T("Files & tools"), T("Tools"), Icons.Filled.FolderOpen, SimpleRoutes.TOOLS),
     LabSection(T("Save Manager"), T("Saves"), Icons.Filled.Save, SimpleRoutes.SAVES),
@@ -111,12 +113,13 @@ private fun labSectionIndexOf(route: String?): Int {
         r.startsWith("lab_stores") -> 2
         r.startsWith("simple_containers") || r.startsWith("deck_settings_container") || r == DeckSettingsRoutes.DEFAULTS || r.startsWith("container_detail") -> 3
         r.startsWith("simple_driver") || r.startsWith("simple_component") || r.startsWith("adreno") || r.startsWith("contents") -> 4
-        r.startsWith("simple_controls") || r.startsWith("input_controls") -> 5
+        r.startsWith(LabNpuRoutes.PAGE) -> 5
+        r.startsWith("simple_controls") || r.startsWith("input_controls") -> 6
         r.startsWith("simple_tools") || r.startsWith("simple_files") || r.startsWith("simple_logs") || r.startsWith("wrapper_manager") ||
-            r.startsWith(LabParityRoutes.WRAPPERS) -> 6
-        r.startsWith("simple_saves") || r.startsWith("save_manager") -> 7
+            r.startsWith(LabParityRoutes.WRAPPERS) -> 7
+        r.startsWith("simple_saves") || r.startsWith("save_manager") -> 8
         r.startsWith("deck_settings_app") || r.startsWith("simple_appearance") || r.startsWith("settings") || r.startsWith("appearance") ||
-            r.startsWith("lab_settings") -> 8
+            r.startsWith("lab_settings") -> 9
         else -> 0
     }
 }

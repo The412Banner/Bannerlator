@@ -80,6 +80,7 @@
     <string name="lab_052396d7">DirectAudio je experimentální</string>
     <string name="lab_0526e39f">L1 / R1 mění stránku, X přepíná mezi rychlým menu a herním menu, B zavírá.</string>
     <string name="lab_052bde37">%1$s je nastavení kontejneru.</string>
+    <string name="lab_0531a6da">Soubory nenalezeny</string>
     <string name="lab_0546da00">Limit snímků, generování snímků a napájení zařízení.</string>
     <string name="lab_05683b08">O těchto testech</string>
     <string name="lab_0582ff75">Gama</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">Opraví točící se nebo zaseknutou kameru v některých starších hrách.</string>
     <string name="lab_0d0fc080">Duplikování %1$s…</string>
     <string name="lab_0d2b8b10">Složka hry</string>
+    <string name="lab_0d38ce12">Upscaler pro %1$s se vypne.</string>
     <string name="lab_0d57c3ba">Pingování všech datových center Steamu…</string>
     <string name="lab_0d5a2b34">Další slova přidaná za název programu, např. -windowed -dx11.</string>
     <string name="lab_0d6c876e">Rozbalit položky (%1$s)</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">Funkce s rootem, tepelná ochrana a Lossless.dll</string>
     <string name="lab_12f5d3fb">Ruka, jejíž ovladač v XR ovládá myš.</string>
     <string name="lab_12feb3a3">1 soubor</string>
+    <string name="lab_13294b9f">Soubory NPU</string>
     <string name="lab_1331338d">Vybrat barvu</string>
     <string name="lab_1331bc15">SteamLite spouští skutečného klienta Steam, takže fungují úspěchy, uložené hry v cloudu i hraní online. Steam bez rozhraní spouští hru na vlastní relaci Steam aplikace, takže přátelé a chat zůstávají online (experimentální). Goldberg předstírá Steam bez přihlášení. Přímo .exe spustí vlastní program hry.</string>
     <string name="lab_133fafa7">Sestavení: %1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">Komunitní index obnoven (hry: %1$s)</string>
     <string name="lab_1bdd2734">Výchozí hry</string>
     <string name="lab_1be37b64">Obnovení selhalo: %1$s</string>
+    <string name="lab_1be77517">Nelze použít</string>
     <string name="lab_1bedf904">Na TV není co nastavovat</string>
     <string name="lab_1bfb31a3">Barva pozadí</string>
     <string name="lab_1bfc578f">Oznámení chatu</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">Nastavení míření pohybem</string>
     <string name="lab_1e7d16fc">Vymazat mezipaměť</string>
     <string name="lab_1e9a6134">Pro tento kontejner vypnuto. Chcete-li to použít zde, zapněte to v nastavení kontejneru.</string>
+    <string name="lab_1eb5b3ed">Přehled</string>
     <string name="lab_1ec9b559">Zadejte vlastníka a repozitář</string>
     <string name="lab_1f050928">Výchozí (ponechat TV beze změny)</string>
     <string name="lab_1f0d4ac4">Dostupné: %1$s · zapnuté: %2$s</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">Předvolba latence</string>
     <string name="lab_24d17f0d">Ve výchozím stavu zapnuto · jeho protokol se přidá do balíčku SteamLite · vypnuto = starší jádro Java</string>
     <string name="lab_24e70e81">Kanál aktualizací klienta Steam</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s přechází z %2$s na %3$s.</string>
     <string name="lab_25167fef">Prahy načtené z vlastních tepelných bodů zařízení, se záložními bezpečnými výchozími hodnotami.</string>
     <string name="lab_252c382c">Vyberte zálohu výběrem souborů v aplikaci. Aplikace se restartuje.</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">místo</string>
     <string name="lab_297f1b36">Wrapper DDraw</string>
     <string name="lab_2984a122">Buffer hosta</string>
+    <string name="lab_29866e0d">Zatím nespuštěno</string>
     <string name="lab_29a908d6">Vyžaduje zapnuté Přeskočit čekání na GPU.</string>
     <string name="lab_29b501c2">Přátelé a chat, oznámení a stav ve hře.</string>
     <string name="lab_29c3ef3b">Ovládání na obrazovce, myš, vibrace, míření pohybem, hráči.</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">Přemapování je ZAPNUTO — namapováno %1$s z %2$s</string>
     <string name="lab_3413340f">Co nahrávat</string>
     <string name="lab_3421373f">Automaticky shromáždit při ukončení</string>
+    <string name="lab_342cc178">Obnovit upscaler</string>
     <string name="lab_3445d4a6">HDR pro Unreal Engine</string>
     <string name="lab_344f88ad">Oprava: použijte %1$s</string>
     <string name="lab_345b88a3">Rychlost kurzoru</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Vulkan scan-out</string>
     <string name="lab_6db8b808">Relace začíná jen s vlastními proměnnými aplikace.</string>
     <string name="lab_6dcb7531">Nejdřív stáhněte Lossless Scaling v obchodě Steam v aplikaci. DLL se zkopíruje do aplikace a použije ji každý kontejner, jehož jádrem generování snímků je LSFG Native.</string>
+    <string name="lab_6dcce986">Nic nenalezeno</string>
     <string name="lab_6dd78b98">Odstraní se jen soubory, které zapsal Bannerlator. Ostatní soubory ve složce protokolů — včetně všeho, co jste tam dali sami — zůstanou beze změny.</string>
     <string name="lab_6de554e1">Příprava shaderů selhala; zopakuje se při spuštění hry</string>
     <string name="lab_6de927f0">Rozlišení a HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">Profily</string>
     <string name="lab_72550119">Aktualizace páček</string>
     <string name="lab_725f7c3b">Počkejte, až se dokončí aktuální úloha</string>
+    <string name="lab_728e4ea6">Bez upscaleru</string>
     <string name="lab_728e56d6">Plynulý</string>
     <string name="lab_72b16281">Použije první volné písmeno. Složku vyberte přes Procházet.</string>
     <string name="lab_72b89c6d">Obnovit výchozí nastavení aplikace</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">Hlasováno ✓</string>
     <string name="lab_7c89a36d">Jednotka</string>
     <string name="lab_7ca28c79">Obrázek tapety</string>
+    <string name="lab_7cac602a">Stav</string>
     <string name="lab_7caf4da8">BCn a vrstvy kompatibility platí pro Mali a další GPU, která nejsou od Qualcommu.</string>
     <string name="lab_7ccc17cd">Zadní buffer</string>
     <string name="lab_7cd75a7f">Zapnuto, ale obrazovka teď HDR nedává žádnou rezervu: jas na maximu, nebo se obrazovka nahrává (Android při nahrávání rezervu HDR vypíná).</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">Přidat verze ze zdrojů obrazovky Obsah</string>
     <string name="lab_7eb6734a">Wayland vyžaduje vrstvu Proton sestavenou pro něj.</string>
     <string name="lab_7ed31522">Vyžaduje zabezpečené spuštění (VAC)</string>
+    <string name="lab_7ee4ae1c">Zap. / vyp.</string>
     <string name="lab_7eec1964">Zapínání… hra znovu sestavuje swapchain na bufferech displeje.</string>
     <string name="lab_7f13060c">Režim zobrazení</string>
     <string name="lab_7f679bee">Nápověda a podpora</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">Nechat ovladač na hře</string>
     <string name="lab_9b3eb40e">Zkontrolovat katalog</string>
     <string name="lab_9b5699c0">Architektura, překladač a způsob načtení FEX.</string>
+    <string name="lab_9b70627e">Upscaling</string>
     <string name="lab_9ba84344">Ovladač se nepodařilo zkontrolovat.</string>
     <string name="lab_9bc4e5e7">Root · nebezpečné — při ukončení se automaticky vrátí.</string>
     <string name="lab_9bc722a8">Úložiště</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">Automatický režim to zapne pro importované linuxové ovladače A710/A720/A722. Projeví se při další relaci.</string>
     <string name="lab_b353815d">Přesto zapnout</string>
+    <string name="lab_b354ad41">Žádná hra</string>
     <string name="lab_b35cde91">Hledat</string>
     <string name="lab_b363a769">Stáhnout výchozí konfigurace VEGAS</string>
     <string name="lab_b3a7b570">Tréninkový záznam generování snímků vypnut</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">Zvuky nabídky</string>
     <string name="lab_beec7890">Vyberte zdroj zálohy.</string>
     <string name="lab_bef10a2e">Přesunout do jiného kontejneru</string>
+    <string name="lab_beff5e58">Složka hry nenalezena</string>
     <string name="lab_bf27471b"> · na obrazovce</string>
     <string name="lab_bf2d25ad">Vyberte složku se všemi hrami — v každé se vyhledá její .exe</string>
     <string name="lab_bf2e329e">Podrobnosti konfigurace</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">Ladicí protokol vrstvy BCn</string>
     <string name="lab_c1df4081">Střední</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">Vypnuto</string>
     <string name="lab_c2111af9">Úroveň protokolování</string>
     <string name="lab_c22c196f">Červená</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">Overlay ve stylu GameNative: kompaktní pilulka nebo seznam s živými grafy. Změna stylu se projeví při příštím spuštění.</string>
     <string name="lab_c781beb4">Výkon (experimentální)</string>
     <string name="lab_c78bbaf5">Ovládání na obrazovce, myš, vibrace, míření pohybem.</string>
+    <string name="lab_c7a618c4">Otevřít stránku NPU</string>
     <string name="lab_c7b49d50">Aplikace Steamu %1$s</string>
     <string name="lab_c7b5e63c">Měřítko toku</string>
     <string name="lab_c7f2fcf7">Nepodařilo se načíst ovladače</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">Nainstalováno</string>
     <string name="lab_da51e8cf">Jedna změna najednou.</string>
     <string name="lab_da554856">Vlevo</string>
+    <string name="lab_da65b951">Poslední výstup</string>
     <string name="lab_da6df160">Některé hry Androidu neoznamují, že jsou hry — zkuste Všechny aplikace.</string>
     <string name="lab_da6f9c16">Obnovování</string>
     <string name="lab_da724515">Proměnné prostředí</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">Po jádrech</string>
     <string name="lab_dcfec860">Upraveno pro tento kontejner</string>
     <string name="lab_dd0e05cf">Model pohybu</string>
+    <string name="lab_dd1ff8b3">Hra obsahuje</string>
     <string name="lab_dd31a984">Vyberte nebo vytvořte profil pro přiřazení tohoto ovladače.</string>
     <string name="lab_dd3795ad">Menu</string>
     <string name="lab_dd3b671d">Linuxová relace je desítky procesů — gamescope, klient Steam, jeho web helper a hra — a Android je nastaven tak, aby ukončoval další podřízené procesy aplikace. Když to udělá, relace skončí bez chyby a bez záznamu v protokolu. Před prvním spuštěním zapněte v Možnostech pro vývojáře „Disable child process restrictions“ (zakázat omezení podřízených procesů).</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">Nativní renderer</string>
     <string name="lab_e07784e5">Nainstalovat</string>
     <string name="lab_e097c9e9">Stahování %1$s</string>
+    <string name="lab_e09cb0f3">Běží</string>
     <string name="lab_e0aced87">Soubor předvolby .wbp. Přidá se do seznamu předvoleb, ze kterého vybírají všechny kontejnery a hry.</string>
     <string name="lab_e0b34ef5">Udělit root</string>
     <string name="lab_e0cfb1da">Takty CPU / GPU, teploty, paměť a profil napájení — živé ukazatele, s ohledem na root.</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">Zatím žádné rozložení na obrazovce</string>
     <string name="lab_e9537126">Půjde do něj kopie „%1$s“</string>
+    <string name="lab_e954aaab">Připraveno</string>
     <string name="lab_e956b082">Nová předvolba se přidá do seznamu předvoleb, ze kterého vybírá každý kontejner i hra.</string>
     <string name="lab_e958fedf">Testování sítě…</string>
     <string name="lab_e959b6d6">Rychlý přístup</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">Stáhnout verze VKD3D</string>
     <string name="lab_fb975111">Reset opět převezme efekty kontejneru.</string>
     <string name="lab_fb9ee719">Verze DirectX</string>
+    <string name="lab_fbb9ff8a">Předchozí</string>
     <string name="lab_fbd4f98b">Název GPU viditelný pro hry</string>
     <string name="lab_fbd97b34">Nastavte červený bod pro každý senzor; oranžový leží těsně pod ním.</string>
     <string name="lab_fbdbfc76">Uloženo v úložišti aplikace (interním): volné %1$s</string>

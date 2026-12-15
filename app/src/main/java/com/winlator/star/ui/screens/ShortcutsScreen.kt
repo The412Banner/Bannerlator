@@ -96,6 +96,7 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Widgets
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -6255,7 +6256,7 @@ internal fun ShortcutSettingsDialogScreen(
 
     // Tab
     var selectedTab by remember { mutableIntStateOf(0) }
-    // Tab positions: General(0), Win Components(1), Env Vars(2), Advanced(3), Controller(4), TV(5). The
+    // Tab positions: General(0), Win Components(1), Env Vars(2), Advanced(3), Controller(4), TV(5), NPU(7). The
     // old top "general" scrolling block became the General tab; its controller half became Controller.
     // TV is appended only while an external display is plugged in OR this game is already set to launch
     // on one — so a setting left behind by a since-unplugged TV is never hidden where it can't be turned
@@ -6269,16 +6270,17 @@ internal fun ShortcutSettingsDialogScreen(
     // Keeping selectedTab a content index means the when() branches never have to be renumbered.
     // A Linux entry gets Components (6) instead: FEX / DXVK / VKD3D-Proton per Proton of the Linux
     // Steam client, which no Windows entry has (ScLinuxComponentsTab).
+    // NPU (7): the in-game upscaler, right after Controller (Windows entries only: the upscaler is a Wine launch's).
     val tabIndices = remember(tvTabVisible, isLinuxEntry) {
         listOf(0) + (if (isLinuxEntry) emptyList() else listOf(1)) + listOf(2, 3, 4) +
-            (if (isLinuxEntry) listOf(6) else emptyList()) +
+            (if (isLinuxEntry) listOf(6) else listOf(7)) +
             (if (tvTabVisible) listOf(5) else emptyList())
     }
     val tabTitles = remember(tabIndices) {
         tabIndices.map {
             when (it) {
                 0 -> "General"; 1 -> "Win Components"; 2 -> "Env Vars"
-                3 -> "Advanced"; 4 -> "Controller"; 6 -> "Components"; else -> "TV"
+                3 -> "Advanced"; 4 -> "Controller"; 6 -> "Components"; 7 -> "NPU"; else -> "TV"
             }
         }
     }
@@ -6683,7 +6685,6 @@ internal fun ShortcutSettingsDialogScreen(
                 if (!effectiveWaylandShortcut && !isLinuxEntry) { add("gfxWrapper"); add("gfxConfig") } // hidden on Wayland (X11 shims/tuning)
                 if (!isLinuxEntry) {
                     add(com.winlator.star.core.UnrealHdr.EXTRA)
-                    addAll(com.winlator.star.ui.neuralscale.NeuralScaleUi.visibleIds(ns.settings, useContainer = ns.overridden, allowDownload = true))
                     add("dxWrapper"); add("dxConfig"); add("renderer")
                     if (!effectiveWaylandShortcut && selectedRenderer == "SurfaceFlinger") add("sfCompat")
                     if (!effectiveWaylandShortcut && selectedRenderer == "Vulkan") { add("vkNative"); add("vkColors"); add("vkPresent"); if (vkNative) add("vkBackend"); add("vkDriver") }
@@ -6730,6 +6731,7 @@ internal fun ShortcutSettingsDialogScreen(
                 add("tvMatchRes")
             }
             6 -> addAll(linuxComponentIds) // Components — Linux entries only (see tabIndices)
+            7 -> addAll(com.winlator.star.ui.neuralscale.NeuralScaleUi.visibleIds(ns.settings, useContainer = ns.overridden, allowDownload = true)) // NPU
         }
         add("tabs"); add("cancel"); add("ok")
     }
@@ -7657,9 +7659,6 @@ internal fun ShortcutSettingsDialogScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
-                        // In-game upscaler (core.neuralscale), this game's values.
-                        ShortcutNeuralScaleSection(dp, ns, shortcut)
 
                         // DX Wrapper
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -8673,6 +8672,8 @@ internal fun ShortcutSettingsDialogScreen(
                                     onTvMatchResChange = { tvMatchRes = it },
                                 )
                                 6 -> ScLinuxComponentsTab(dp) { linuxComponentIds = it }
+                                // NPU: the in-game upscaler (core.neuralscale), this game's values.
+                                7 -> ShortcutNeuralScaleSection(dp, ns, shortcut)
                             }
                         }
                     }
@@ -8874,6 +8875,7 @@ private fun shortcutTabIcon(title: String): ImageVector = when (title) {
     "Controller" -> Icons.Filled.SportsEsports
     "TV" -> Icons.Filled.Tv
     "Components" -> Icons.Filled.Layers
+    "NPU" -> Icons.Filled.DeveloperBoard
     else -> Icons.Filled.Settings
 }
 

@@ -80,6 +80,7 @@
     <string name="lab_052396d7">DirectAudio 为实验性功能</string>
     <string name="lab_0526e39f">L1 / R1 切换页面，X 在快捷菜单和游戏菜单之间切换，B 关闭。</string>
     <string name="lab_052bde37">%1$s 是容器设置。</string>
+    <string name="lab_0531a6da">未找到文件</string>
     <string name="lab_0546da00">帧率限制、帧生成和设备功耗。</string>
     <string name="lab_05683b08">关于这些测试</string>
     <string name="lab_0582ff75">伽马</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">修复部分老游戏中镜头乱转或卡住的问题。</string>
     <string name="lab_0d0fc080">正在创建 %1$s 的副本…</string>
     <string name="lab_0d2b8b10">游戏文件夹</string>
+    <string name="lab_0d38ce12">%1$s 的超分将被关闭。</string>
     <string name="lab_0d57c3ba">正在 ping 每个 Steam 数据中心…</string>
     <string name="lab_0d5a2b34">添加在程序名称后的额外参数，例如 -windowed -dx11。</string>
     <string name="lab_0d6c876e">解压 %1$s 项</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">root 控制、过热保护和 Lossless.dll</string>
     <string name="lab_12f5d3fb">在 XR 中用其手柄控制鼠标的那只手。</string>
     <string name="lab_12feb3a3">1 个文件</string>
+    <string name="lab_13294b9f">NPU 文件</string>
     <string name="lab_1331338d">选择颜色</string>
     <string name="lab_1331bc15">SteamLite 运行真正的 Steam 客户端，因此成就、云存档和在线游戏都能正常使用。无界面 Steam 在应用自身的 Steam 会话上运行游戏，因此好友和聊天会保持在线（实验性）。Goldberg 无需登录即可模拟 Steam。直接 .exe 会启动游戏自身的程序。</string>
     <string name="lab_133fafa7">版本：%1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">社区索引已刷新（%1$s 个游戏）</string>
     <string name="lab_1bdd2734">游戏默认</string>
     <string name="lab_1be37b64">还原失败：%1$s</string>
+    <string name="lab_1be77517">无法使用</string>
     <string name="lab_1bedf904">电视上无需设置</string>
     <string name="lab_1bfb31a3">背景颜色</string>
     <string name="lab_1bfc578f">聊天通知</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">体感瞄准设置</string>
     <string name="lab_1e7d16fc">清除缓存</string>
     <string name="lab_1e9a6134">此容器已关闭此项。请先在容器设置中开启，才能在此使用。</string>
+    <string name="lab_1eb5b3ed">概览</string>
     <string name="lab_1ec9b559">输入所有者和仓库</string>
     <string name="lab_1f050928">默认（不更改电视设置）</string>
     <string name="lab_1f0d4ac4">%1$s 个可用 · %2$s 个已开启</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">延迟预设</string>
     <string name="lab_24d17f0d">默认开启 · 其日志会加入 SteamLite 日志包 · 关闭 = 旧版 Java 引擎</string>
     <string name="lab_24e70e81">Steam 客户端更新渠道</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s 将从 %2$s 移到 %3$s。</string>
     <string name="lab_25167fef">阈值读取自设备自身的温控触发点，无法读取时使用安全默认值。</string>
     <string name="lab_252c382c">用应用内文件选择器选择备份。应用将重启。</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">空间</string>
     <string name="lab_297f1b36">DDraw 封装层</string>
     <string name="lab_2984a122">客户机缓冲</string>
+    <string name="lab_29866e0d">尚未运行</string>
     <string name="lab_29a908d6">需开启“跳过 GPU 提交等待”。</string>
     <string name="lab_29b501c2">好友和聊天、通知以及游戏中状态。</string>
     <string name="lab_29c3ef3b">屏幕按键、鼠标、震动、体感瞄准、玩家。</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">重新映射已开启——已映射 %1$s / %2$s</string>
     <string name="lab_3413340f">要录制的内容</string>
     <string name="lab_3421373f">退出时自动收集</string>
+    <string name="lab_342cc178">重置超分</string>
     <string name="lab_3445d4a6">Unreal Engine HDR</string>
     <string name="lab_344f88ad">修复：使用 %1$s</string>
     <string name="lab_345b88a3">光标速度</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Vulkan 直接扫描输出</string>
     <string name="lab_6db8b808">会话启动时仅使用应用自身的变量。</string>
     <string name="lab_6dcb7531">请先在应用内的 Steam 商店下载 Lossless Scaling。该 DLL 会复制到应用中，供所有帧生成引擎为 LSFG Native 的容器使用。</string>
+    <string name="lab_6dcce986">未找到</string>
     <string name="lab_6dd78b98">只会移除 Bannerlator 写入的文件。日志文件夹中的其他文件——包括你自己放入的任何内容——都不受影响。</string>
     <string name="lab_6de554e1">着色器准备失败；将在游戏启动时重试</string>
     <string name="lab_6de927f0">分辨率和 HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">配置文件</string>
     <string name="lab_72550119">摇杆更新</string>
     <string name="lab_725f7c3b">请等待当前任务完成</string>
+    <string name="lab_728e4ea6">无超分</string>
     <string name="lab_728e56d6">流畅</string>
     <string name="lab_72b16281">使用第一个可用的盘符。用“浏览”选择其文件夹。</string>
     <string name="lab_72b89c6d">重置为应用默认值</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">已投票 ✓</string>
     <string name="lab_7c89a36d">单位</string>
     <string name="lab_7ca28c79">壁纸图片</string>
+    <string name="lab_7cac602a">状态</string>
     <string name="lab_7caf4da8">BCn 和兼容层适用于 Mali 及其他非 Qualcomm GPU。</string>
     <string name="lab_7ccc17cd">后台缓冲区</string>
     <string name="lab_7cd75a7f">已开启，但屏幕当前没有 HDR 余量：亮度已达最大，或屏幕正在录制（录制时 Android 会关闭 HDR 余量）。</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">从“内容”页面的来源添加版本</string>
     <string name="lab_7eb6734a">Wayland 需要专为它构建的 Proton 层。</string>
     <string name="lab_7ed31522">需要安全（VAC）启动</string>
+    <string name="lab_7ee4ae1c">开 / 关</string>
     <string name="lab_7eec1964">正在开启…游戏正在显示缓冲区上重建交换链。</string>
     <string name="lab_7f13060c">显示模式</string>
     <string name="lab_7f679bee">帮助与支持</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">由游戏直接处理手柄</string>
     <string name="lab_9b3eb40e">检查目录</string>
     <string name="lab_9b5699c0">架构、转译器以及 FEX 的加载方式。</string>
+    <string name="lab_9b70627e">超分</string>
     <string name="lab_9ba84344">无法检查该驱动。</string>
     <string name="lab_9bc4e5e7">root · 危险——退出时自动还原。</string>
     <string name="lab_9bc722a8">存储</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">“自动”会为导入的 A710/A720/A722 Linux 驱动开启此项。在下次会话时生效。</string>
     <string name="lab_b353815d">仍然开启</string>
+    <string name="lab_b354ad41">无游戏</string>
     <string name="lab_b35cde91">搜索</string>
     <string name="lab_b363a769">下载原版 VEGAS 配置</string>
     <string name="lab_b3a7b570">帧生成训练录制已关闭</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">菜单音效</string>
     <string name="lab_beec7890">选择备份来源。</string>
     <string name="lab_bef10a2e">移到其他容器</string>
+    <string name="lab_beff5e58">未找到游戏文件夹</string>
     <string name="lab_bf27471b"> · 屏幕按键</string>
     <string name="lab_bf2d25ad">选择存放所有游戏的文件夹——会扫描每个游戏的 .exe</string>
     <string name="lab_bf2e329e">配置详情</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">BCn 层调试日志</string>
     <string name="lab_c1df4081">中</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">已关闭</string>
     <string name="lab_c2111af9">日志级别</string>
     <string name="lab_c22c196f">红色</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">GameNative 风格的覆盖层：紧凑胶囊或带实时图表的堆叠列表。样式更改在下次启动时生效。</string>
     <string name="lab_c781beb4">性能（实验性）</string>
     <string name="lab_c78bbaf5">屏幕按键、鼠标、震动、体感瞄准。</string>
+    <string name="lab_c7a618c4">打开 NPU 页面</string>
     <string name="lab_c7b49d50">Steam 应用 %1$s</string>
     <string name="lab_c7b5e63c">光流缩放</string>
     <string name="lab_c7f2fcf7">无法加载驱动</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">已安装</string>
     <string name="lab_da51e8cf">一次只改一项。</string>
     <string name="lab_da554856">左侧</string>
+    <string name="lab_da65b951">上次输出</string>
     <string name="lab_da6df160">有些游戏不会告诉 Android 自己是游戏——请尝试“所有应用”。</string>
     <string name="lab_da6f9c16">正在还原</string>
     <string name="lab_da724515">环境变量</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">按核心</string>
     <string name="lab_dcfec860">已为此容器自定义</string>
     <string name="lab_dd0e05cf">运动模型</string>
+    <string name="lab_dd1ff8b3">游戏自带</string>
     <string name="lab_dd31a984">选择或创建一个配置文件来绑定此手柄。</string>
     <string name="lab_dd3795ad">菜单</string>
     <string name="lab_dd3b671d">Linux 会话由数十个进程组成——gamescope、Steam 客户端、它的网页助手以及游戏——而 Android 默认会结束应用多余的子进程。一旦发生，会话会直接结束，没有任何错误，日志中也没有记录。请在首次启动前，在开发者选项中开启“停用子进程限制”。</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">原生渲染器</string>
     <string name="lab_e07784e5">安装</string>
     <string name="lab_e097c9e9">正在下载 %1$s</string>
+    <string name="lab_e09cb0f3">运行中</string>
     <string name="lab_e0aced87">一个 .wbp 预设文件。它会加入所有容器和游戏共用的预设列表。</string>
     <string name="lab_e0b34ef5">授予 root 权限</string>
     <string name="lab_e0cfb1da">CPU / GPU 频率、温度、内存和电源配置：实时仪表，并会感知 root 状态。</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">还没有屏幕按键布局</string>
     <string name="lab_e9537126">“%1$s”的副本将放入其中</string>
+    <string name="lab_e954aaab">就绪</string>
     <string name="lab_e956b082">新预设会加入所有容器和游戏可选的预设列表。</string>
     <string name="lab_e958fedf">正在测试网络…</string>
     <string name="lab_e959b6d6">快速访问</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">下载 VKD3D 版本</string>
     <string name="lab_fb975111">重置后将重新跟随容器的效果。</string>
     <string name="lab_fb9ee719">DirectX 版本</string>
+    <string name="lab_fbb9ff8a">上一个</string>
     <string name="lab_fbd4f98b">游戏识别的 GPU 名称</string>
     <string name="lab_fbd97b34">为每个传感器设置红色阈值；琥珀色位于其稍下方。</string>
     <string name="lab_fbdbfc76">保存在应用存储（内部）中：可用 %1$s</string>

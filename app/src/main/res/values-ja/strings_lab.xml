@@ -80,6 +80,7 @@
     <string name="lab_052396d7">DirectAudio は実験的機能です</string>
     <string name="lab_0526e39f">L1 / R1 でページ切り替え、X でクイックメニューとゲームメニューを切り替え、B で閉じます。</string>
     <string name="lab_052bde37">%1$sはコンテナの設定です。</string>
+    <string name="lab_0531a6da">ファイルなし</string>
     <string name="lab_0546da00">フレーム制限、フレーム生成、デバイスの電力。</string>
     <string name="lab_05683b08">これらのテストについて</string>
     <string name="lab_0582ff75">ガンマ</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">一部の古いゲームで、カメラが回り続けたり動かなくなったりする問題を直します。</string>
     <string name="lab_0d0fc080">%1$sを複製中…</string>
     <string name="lab_0d2b8b10">ゲームフォルダー</string>
+    <string name="lab_0d38ce12">%1$s のアップスケーラーをオフにします。</string>
     <string name="lab_0d57c3ba">すべての Steam データセンターに ping 中…</string>
     <string name="lab_0d5a2b34">プログラム名の後に追加する引数（例: -windowed -dx11）。</string>
     <string name="lab_0d6c876e">%1$s 項目を展開</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">root 操作、発熱対策、Lossless.dll</string>
     <string name="lab_12f5d3fb">XR でマウス操作に使うコントローラーの手（左右）。</string>
     <string name="lab_12feb3a3">1 個のファイル</string>
+    <string name="lab_13294b9f">NPU ファイル</string>
     <string name="lab_1331338d">色を選択</string>
     <string name="lab_1331bc15">SteamLite は本物の Steam クライアントを実行するため、実績、クラウドセーブ、オンラインプレイが使えます。ヘッドレスSteam はアプリ自身の Steam セッションでゲームを実行するため、フレンドとチャットはオンラインのままです（実験的）。Goldberg はサインインせずに Steam のふりをします。直接 .exe はゲーム自身のプログラムを起動します。</string>
     <string name="lab_133fafa7">ビルド: %1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">コミュニティのインデックスを更新しました（%1$s 本）</string>
     <string name="lab_1bdd2734">ゲームのデフォルト</string>
     <string name="lab_1be37b64">復元に失敗しました: %1$s</string>
+    <string name="lab_1be77517">使用不可</string>
     <string name="lab_1bedf904">テレビ側の設定は不要</string>
     <string name="lab_1bfb31a3">背景色</string>
     <string name="lab_1bfc578f">チャット通知</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">モーションエイム設定</string>
     <string name="lab_1e7d16fc">キャッシュを消去</string>
     <string name="lab_1e9a6134">このコンテナではオフです。ここで使うには、コンテナの設定でオンにしてください。</string>
+    <string name="lab_1eb5b3ed">概要</string>
     <string name="lab_1ec9b559">オーナーとリポジトリを入力</string>
     <string name="lab_1f050928">デフォルト（テレビの設定のまま）</string>
     <string name="lab_1f0d4ac4">利用可能 %1$s · オン %2$s</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">レイテンシープリセット</string>
     <string name="lab_24d17f0d">デフォルトでオン · ログは SteamLite のログ一式に含まれます · オフ = 従来の Java エンジン</string>
     <string name="lab_24e70e81">Steam クライアントのアップデートチャンネル</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s は %2$s から %3$s に移動します。</string>
     <string name="lab_25167fef">しきい値はデバイス自身のサーマルトリップポイントから読み取り、読めない場合は安全なデフォルトを使います。</string>
     <string name="lab_252c382c">アプリ内のファイル選択でバックアップを選んでください。アプリが再起動します。</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">容量</string>
     <string name="lab_297f1b36">DDraw ラッパー</string>
     <string name="lab_2984a122">ゲストバッファー</string>
+    <string name="lab_29866e0d">未実行</string>
     <string name="lab_29a908d6">「GPU 送信待機をスキップ」をオンにする必要があります。</string>
     <string name="lab_29b501c2">フレンドとチャット、通知、ゲーム中のオンライン状態。</string>
     <string name="lab_29c3ef3b">オンスクリーンコントロール、マウス、振動、モーションエイム、プレイヤー。</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">再割り当てはオン — %1$s / %2$s 設定済み</string>
     <string name="lab_3413340f">記録するもの</string>
     <string name="lab_3421373f">終了時に自動収集</string>
+    <string name="lab_342cc178">アップスケーラーをリセット</string>
     <string name="lab_3445d4a6">Unreal Engine HDR</string>
     <string name="lab_344f88ad">修正: %1$s を使用</string>
     <string name="lab_345b88a3">カーソル速度</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Vulkan スキャンアウト</string>
     <string name="lab_6db8b808">セッションはアプリ自身の変数のみで開始します。</string>
     <string name="lab_6dcb7531">先にアプリ内の Steam ストアで Lossless Scaling をダウンロードしてください。DLL はアプリにコピーされ、フレーム生成エンジンが LSFG Native のすべてのコンテナで使われます。</string>
+    <string name="lab_6dcce986">見つかりません</string>
     <string name="lab_6dd78b98">削除されるのは Bannerlator が書き込んだファイルのみです。ログフォルダー内の他のファイル（自分で置いたものを含む）はそのまま残ります。</string>
     <string name="lab_6de554e1">シェーダーの準備に失敗しました。ゲーム起動時に再試行されます</string>
     <string name="lab_6de927f0">解像度と HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">プロファイル</string>
     <string name="lab_72550119">スティックの更新</string>
     <string name="lab_725f7c3b">現在の処理が終わるまでお待ちください</string>
+    <string name="lab_728e4ea6">アップスケーラーなし</string>
     <string name="lab_728e56d6">スムーズ</string>
     <string name="lab_72b16281">最初の空いているドライブ文字を使います。フォルダーは「参照」で選んでください。</string>
     <string name="lab_72b89c6d">アプリのデフォルトにリセット</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">投票済み ✓</string>
     <string name="lab_7c89a36d">単位</string>
     <string name="lab_7ca28c79">壁紙画像</string>
+    <string name="lab_7cac602a">ステータス</string>
     <string name="lab_7caf4da8">BCn と互換レイヤーは、Mali など Qualcomm 以外の GPU に適用されます。</string>
     <string name="lab_7ccc17cd">バックバッファー</string>
     <string name="lab_7cd75a7f">オンですが、現在画面に HDR の余裕がありません: 明るさが最大か、画面が録画中です（録画中は Android が HDR の余裕をオフにします）。</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">「コンテンツ」画面のソースからバージョンを追加</string>
     <string name="lab_7eb6734a">Wayland には Wayland 用にビルドされた Proton レイヤーが必要です。</string>
     <string name="lab_7ed31522">セキュア（VAC）起動が必要</string>
+    <string name="lab_7ee4ae1c">オン / オフ</string>
     <string name="lab_7eec1964">オンに切り替え中… ゲームがディスプレイバッファー上でスワップチェーンを再構築しています。</string>
     <string name="lab_7f13060c">表示モード</string>
     <string name="lab_7f679bee">ヘルプとサポート</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">コントローラーをゲームに任せる</string>
     <string name="lab_9b3eb40e">カタログを確認</string>
     <string name="lab_9b5699c0">アーキテクチャ、トランスレーター、FEX の読み込み方法。</string>
+    <string name="lab_9b70627e">アップスケーリング</string>
     <string name="lab_9ba84344">ドライバーを確認できませんでした。</string>
     <string name="lab_9bc4e5e7">root · 危険 — 終了時に自動で元に戻ります。</string>
     <string name="lab_9bc722a8">ストレージ</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">「自動」では、インポートした A710/A720/A722 の Linux ドライバーでオンになります。次のセッションから適用されます。</string>
     <string name="lab_b353815d">それでもオンにする</string>
+    <string name="lab_b354ad41">ゲームなし</string>
     <string name="lab_b35cde91">検索</string>
     <string name="lab_b363a769">標準の VEGAS 設定をダウンロード</string>
     <string name="lab_b3a7b570">フレーム生成の学習用キャプチャ: オフ</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">メニューの効果音</string>
     <string name="lab_beec7890">バックアップ元を選択してください。</string>
     <string name="lab_bef10a2e">別のコンテナに移動</string>
+    <string name="lab_beff5e58">ゲームフォルダーが見つかりません</string>
     <string name="lab_bf27471b"> · オンスクリーン</string>
     <string name="lab_bf2d25ad">すべてのゲームが入ったフォルダーを選択 — 各ゲームの .exe を検索します</string>
     <string name="lab_bf2e329e">設定の詳細</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">BCn レイヤーのデバッグログ</string>
     <string name="lab_c1df4081">中</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">無効</string>
     <string name="lab_c2111af9">ログレベル</string>
     <string name="lab_c22c196f">レッド</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">GameNative 風のオーバーレイ: コンパクトなピル型、またはライブグラフ付きの縦並びリスト。スタイルの変更は次回の起動時に適用されます。</string>
     <string name="lab_c781beb4">パフォーマンス（実験的）</string>
     <string name="lab_c78bbaf5">オンスクリーンコントロール、マウス、振動、モーションエイム。</string>
+    <string name="lab_c7a618c4">NPU ページを開く</string>
     <string name="lab_c7b49d50">Steam アプリ %1$s</string>
     <string name="lab_c7b5e63c">フロースケール</string>
     <string name="lab_c7f2fcf7">ドライバーを読み込めませんでした</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">インストール済み</string>
     <string name="lab_da51e8cf">変更は1つずつ。</string>
     <string name="lab_da554856">左</string>
+    <string name="lab_da65b951">前回の出力</string>
     <string name="lab_da6df160">ゲームであることを Android に伝えないゲームもあります — 「すべてのアプリ」をお試しください。</string>
     <string name="lab_da6f9c16">復元中</string>
     <string name="lab_da724515">環境変数</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">コア別</string>
     <string name="lab_dcfec860">このコンテナ用にカスタマイズ済み</string>
     <string name="lab_dd0e05cf">モーションモデル</string>
+    <string name="lab_dd1ff8b3">ゲームの対応</string>
     <string name="lab_dd31a984">このコントローラーを割り当てるプロファイルを選択または作成してください。</string>
     <string name="lab_dd3795ad">メニュー</string>
     <string name="lab_dd3b671d">Linux セッションは gamescope、Steam クライアント、その Web ヘルパー、ゲームなど数十のプロセスで構成されますが、Android はアプリの余分な子プロセスを終了させるよう設定されています。そうなるとセッションはエラーもログも残さずに終了します。最初の起動の前に、開発者向けオプションで「子プロセスの制限を無効にする」をオンにしてください。</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">ネイティブレンダラー</string>
     <string name="lab_e07784e5">インストール</string>
     <string name="lab_e097c9e9">%1$s をダウンロード中</string>
+    <string name="lab_e09cb0f3">実行中</string>
     <string name="lab_e0aced87">.wbp プリセットファイル。すべてのコンテナとゲームが選べるプリセット一覧に追加されます。</string>
     <string name="lab_e0b34ef5">root 権限を付与</string>
     <string name="lab_e0cfb1da">CPU / GPU のクロック、温度、メモリ、電源プロファイル。リアルタイムのゲージ表示、root に対応。</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">オンスクリーンレイアウトはまだありません</string>
     <string name="lab_e9537126">「%1$s」のコピーがここに入ります</string>
+    <string name="lab_e954aaab">準備完了</string>
     <string name="lab_e956b082">新しいプリセットは、すべてのコンテナとゲームが選べるプリセット一覧に追加されます。</string>
     <string name="lab_e958fedf">ネットワークをテスト中…</string>
     <string name="lab_e959b6d6">クイックアクセス</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">VKD3D のバージョンをダウンロード</string>
     <string name="lab_fb975111">リセットすると再びコンテナのエフェクトに従います。</string>
     <string name="lab_fb9ee719">DirectX バージョン</string>
+    <string name="lab_fbb9ff8a">前へ</string>
     <string name="lab_fbd4f98b">ゲームから見える GPU 名</string>
     <string name="lab_fbd97b34">センサーごとに赤のしきい値を設定します。黄色はそのすぐ下です。</string>
     <string name="lab_fbdbfc76">アプリのストレージ（内部）に保存: 空き %1$s</string>

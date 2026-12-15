@@ -63,6 +63,7 @@
     <string name="lab_03dc750a">None. Browse the catalog to add some.</string>
     <string name="lab_03eece5a">Total</string>
     <string name="lab_03f54074">Fill the screen</string>
+    <string name="lab_04234d7c">Asks Android to keep the game\'s busiest threads fast. Snapdragon 8 Elite only.</string>
     <string name="lab_04272d2b">Revert layer to %1$s</string>
     <string name="lab_04314e37">Steam Controller, on-screen control defaults, and mouse and keyboard for Wine games.</string>
     <string name="lab_04407f2b">Sign in there with your Steam account; installs and updates are Steam\'s own.</string>
@@ -73,6 +74,7 @@
     <string name="lab_048f2d93">No drivers found.</string>
     <string name="lab_0493a98d">Open a folder to choose it</string>
     <string name="lab_04ab6415">Hide</string>
+    <string name="lab_04ac8693">Shader cache off</string>
     <string name="lab_04accfcf">OpenGL: Fast</string>
     <string name="lab_04e55ba9">Pick an image: %1$s</string>
     <string name="lab_04e68e47">Off, but these frames cannot be tone-mapped here: they stay HDR.</string>
@@ -80,6 +82,7 @@
     <string name="lab_052396d7">DirectAudio is experimental</string>
     <string name="lab_0526e39f">L1 / R1 change page, X swaps quick menu and game menu, B closes.</string>
     <string name="lab_052bde37">%1$s is a container setting.</string>
+    <string name="lab_0531a6da">Files not found</string>
     <string name="lab_0546da00">Frame limit, frame generation and device power.</string>
     <string name="lab_05683b08">About these tests</string>
     <string name="lab_0582ff75">Gamma</string>
@@ -103,9 +106,11 @@
     <string name="lab_06a7c591">The shared preset every container follows unless it has its own values. Saved as soon as you press Save; Reset restores the original.</string>
     <string name="lab_06e7ab7e">%1$s min</string>
     <string name="lab_06eb3f00">Built-in (Win-FG) interpolates inside the app. Lossless Scaling uses your own Lossless.dll. Both need the Vulkan screen renderer, Wayland or a Linux entry. The multiplier is set in-game.</string>
+    <string name="lab_06f21876">%1$s online</string>
     <string name="lab_070cecae">Choose what is recorded (Wine, Box64/FEX, DXVK, SteamLite, Headless Steam, logcat), where logs go and how many are kept; browse and share them.</string>
     <string name="lab_0716ccc6">%1$s folders</string>
     <string name="lab_0721ad7c">This container</string>
+    <string name="lab_072f7cfa">Games read the controller straight from Bannerlator, XInput and DirectInput alike. On by default.</string>
     <string name="lab_074195f3">Send</string>
     <string name="lab_075ffd70">Your video</string>
     <string name="lab_076e01bd">Restore a save…</string>
@@ -186,6 +191,7 @@
     <string name="lab_0cfb7a3b">Fixes spinning or stuck cameras in some older games.</string>
     <string name="lab_0d0fc080">Duplicating %1$s…</string>
     <string name="lab_0d2b8b10">Game folder</string>
+    <string name="lab_0d38ce12">The upscaler for %1$s is switched off.</string>
     <string name="lab_0d57c3ba">Pinging every Steam datacenter…</string>
     <string name="lab_0d5a2b34">Extra words added after the program name, e.g. -windowed -dx11.</string>
     <string name="lab_0d6c876e">Extract %1$s items</string>
@@ -226,7 +232,6 @@
     <string name="lab_105c504c">OneUI / HyperOS fix</string>
     <string name="lab_10697414">Delete %1$s logs?</string>
     <string name="lab_1079be1d">Nothing found on Steam for %1$s</string>
-    <string name="lab_10a08356">Allow in-game switching</string>
     <string name="lab_10b7b953">Back up saves…</string>
     <string name="lab_10bda52e">Do you want to create a backup of the app\'s data directory?</string>
     <string name="lab_10cb69ae">Select icon image</string>
@@ -254,6 +259,7 @@
     <string name="lab_12efb30b">Root controls, heat safety and Lossless.dll</string>
     <string name="lab_12f5d3fb">The hand whose controller drives the mouse in XR.</string>
     <string name="lab_12feb3a3">1 file</string>
+    <string name="lab_13294b9f">NPU files</string>
     <string name="lab_1331338d">Pick the colour</string>
     <string name="lab_1331bc15">SteamLite runs the real Steam client so achievements, cloud saves and online play work. Headless Steam runs the game on the app\'s own Steam session, so friends and chat stay online (experimental). Goldberg pretends to be Steam without signing in. Raw .exe starts the game\'s own program.</string>
     <string name="lab_133fafa7">Build: %1$s</string>
@@ -345,6 +351,7 @@
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck mode is on: games do not receive the controller. If a Steam Client update shows under System that will not install, do not press Apply on it.</string>
     <string name="lab_189ddac0">Its package file is removed from the app. You can download it again any time.</string>
+    <string name="lab_18ae3786">Direct controller</string>
     <string name="lab_18c07921">Menu button, extra buttons and gyro calibration</string>
     <string name="lab_18c6ab5a">Turn watchdog OFF</string>
     <string name="lab_18c7fc4a">Last saved to</string>
@@ -376,6 +383,7 @@
     <string name="lab_1acaa40c">What gets recorded, where it goes, how long it\'s kept.</string>
     <string name="lab_1acd9ee4">Locked to Fast V-Sync while frame generation runs.</string>
     <string name="lab_1b1ee750">Imported %1$s profiles</string>
+    <string name="lab_1b39cd03">This game has no guides yet.</string>
     <string name="lab_1b3f6747">%1$s°C</string>
     <string name="lab_1b4a4a98">Each Proton\'s own files were saved as its original when this page opened.</string>
     <string name="lab_1b4c8948">Present Mode</string>
@@ -388,6 +396,7 @@
     <string name="lab_1bc407df">Community index refreshed (%1$s games)</string>
     <string name="lab_1bdd2734">Game default</string>
     <string name="lab_1be37b64">Restore failed: %1$s</string>
+    <string name="lab_1be77517">Can\'t use</string>
     <string name="lab_1bedf904">Nothing to set up on the TV</string>
     <string name="lab_1bfb31a3">Background Color</string>
     <string name="lab_1bfc578f">Chat notifications</string>
@@ -443,6 +452,7 @@
     <string name="lab_1e765e92">Motion aim settings</string>
     <string name="lab_1e7d16fc">Clear cache</string>
     <string name="lab_1e9a6134">Off for this container. Turn it on in the container\'s settings to use it here.</string>
+    <string name="lab_1eb5b3ed">Overview</string>
     <string name="lab_1ec9b559">Enter owner and repo</string>
     <string name="lab_1f050928">Default (leave the TV as it is)</string>
     <string name="lab_1f0d4ac4">%1$s available · %2$s on</string>
@@ -494,6 +504,7 @@
     <string name="lab_22270e04">Storage image path</string>
     <string name="lab_2246a8bd">Toggle</string>
     <string name="lab_226b2897">This container was saved on Wayland, but its Proton layer is no longer Wayland-capable: it runs on X11 and will be saved as X11.</string>
+    <string name="lab_228dfa8d">Caches</string>
     <string name="lab_229b787d">Performance dashboard</string>
     <string name="lab_22a5e40a">Sustained performance mode</string>
     <string name="lab_22a98e01">Bannerlator restarts to switch the language.</string>
@@ -532,6 +543,7 @@
     <string name="lab_24a2e325">Latency preset</string>
     <string name="lab_24d17f0d">On by default · its log joins the SteamLite bundle · off = legacy Java engine</string>
     <string name="lab_24e70e81">Steam client update channel</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s moves from %2$s to %3$s.</string>
     <string name="lab_25167fef">Thresholds read from your device\'s own thermal trip points, falling back to safe defaults.</string>
     <string name="lab_252c382c">Pick a backup with the in-app file picker. The app restarts.</string>
@@ -559,6 +571,7 @@
     <string name="lab_26c553d8">My uploads</string>
     <string name="lab_26dde6b8">Play on TV</string>
     <string name="lab_26ee6d5c">Space used</string>
+    <string name="lab_26fb004c">Loading achievements…</string>
     <string name="lab_2700e6c9">From %1$s</string>
     <string name="lab_270da6f7">Install %1$s?</string>
     <string name="lab_271cf7b9">%1$s MB download</string>
@@ -600,6 +613,7 @@
     <string name="lab_2972c13a">space</string>
     <string name="lab_297f1b36">DDraw Wrapper</string>
     <string name="lab_2984a122">Guest buffer</string>
+    <string name="lab_29866e0d">Not run yet</string>
     <string name="lab_29a908d6">Needs Skip GPU submit waits on.</string>
     <string name="lab_29b501c2">Friends and chat, notifications and in-game presence.</string>
     <string name="lab_29c3ef3b">On-screen controls, mouse, rumble, motion aim, players.</string>
@@ -669,7 +683,6 @@
     <string name="lab_2dad13e3">Language</string>
     <string name="lab_2dc2e901">Mono</string>
     <string name="lab_2dd6c369">Install failed — invalid driver package</string>
-    <string name="lab_2df27e10">Restart to apply. Turn on \"Allow in-game switching\" to switch without restarting.</string>
     <string name="lab_2df460f1">Checking the storage…</string>
     <string name="lab_2e1b1382">Any (unlimited)</string>
     <string name="lab_2e1ff85b">Frame Generation</string>
@@ -752,6 +765,7 @@
     <string name="lab_3411213f">Remapping is ON — %1$s of %2$s mapped</string>
     <string name="lab_3413340f">What to record</string>
     <string name="lab_3421373f">Auto-collect on exit</string>
+    <string name="lab_342cc178">Reset upscaler</string>
     <string name="lab_3445d4a6">Unreal Engine HDR</string>
     <string name="lab_344f88ad">Fix: use %1$s</string>
     <string name="lab_345b88a3">Cursor speed</string>
@@ -788,7 +802,6 @@
     <string name="lab_37ace087">Older builds</string>
     <string name="lab_37ad98ec">CPU core choices last until the program restarts.</string>
     <string name="lab_37b5c1ee">What the Steam client runs a Windows game with</string>
-    <string name="lab_37b97721">Qualcomm\'s own driver can\'t put Wayland frames on screen, so the screen uses a bundled Turnip</string>
     <string name="lab_37c20610">Reading installed apps…</string>
     <string name="lab_37f04b51">My NAS</string>
     <string name="lab_37f22874">Each drive needs its own letter</string>
@@ -828,10 +841,10 @@
     <string name="lab_39ca078a">Scales the app\'s own text.</string>
     <string name="lab_39d0c0e0">Turn on</string>
     <string name="lab_39d8ea3e">Crash reports</string>
-    <string name="lab_39da5009">XInput games read the controller straight from Bannerlator instead of through Wine\'s controller queue: always the live stick position, no added delay, rumble included. Off: XInput goes through Wine as before. If a game misbehaves, turn it off for that game.</string>
     <string name="lab_39e9425b">No repositories.</string>
     <string name="lab_39f4b1b2">Restoring saves into \"%1$s\"…</string>
     <string name="lab_39ffa0a5">Pick</string>
+    <string name="lab_3a05954f">Steam achievements, guides and friends.</string>
     <string name="lab_3a0ea255">GPU: %1$s — no tier suggestion</string>
     <string name="lab_3a151c47">Add games</string>
     <string name="lab_3a1ed8c6">Display driver (Android side)</string>
@@ -853,7 +866,6 @@
     <string name="lab_3bac1679">Changes apply live; the game keeps running.</string>
     <string name="lab_3bb97dba">Forces every CPU cluster onto the performance governor for the session.</string>
     <string name="lab_3bcb4303">Pick a Lossless.dll yourself (in-app file picker).</string>
-    <string name="lab_3bd060de"> and the game renders on the bundled Wayland Turnip (the adapter needs a Turnip driver).</string>
     <string name="lab_3be867be">Capture logcat now</string>
     <string name="lab_3bf05e53">Shows over the art in Home\'s big tile when previews are on. On the game page the logo takes the name\'s place.</string>
     <string name="lab_3c0764a4">Show on-screen controls and the layout you pick</string>
@@ -885,6 +897,7 @@
     <string name="lab_3e277cb5">Both trackpads</string>
     <string name="lab_3e523667">Direct3D</string>
     <string name="lab_3e540424">Download and replace</string>
+    <string name="lab_3e566f20">%1$s s left</string>
     <string name="lab_3e5678cd">Fastest</string>
     <string name="lab_3e86e543">Passed to the wrapper as it is. Leave blank to leave it unset.</string>
     <string name="lab_3e967773">Store</string>
@@ -951,7 +964,6 @@
     <string name="lab_4274bd3f">Frame-gen training capture enabled</string>
     <string name="lab_42bbc821">Experimental: Epic\'s overlay in-game on Shift+F3. Needs the container to allow full services.</string>
     <string name="lab_42ca94f9">Primary controller</string>
-    <string name="lab_43065b3b">Direct DInput (BANNERIN)</string>
     <string name="lab_4323185a">Lossless.dll set from the Steam store install.</string>
     <string name="lab_43316731">Only C: (the Windows prefix) and Z: are there. Add a drive for a folder of games.</string>
     <string name="lab_434214cc">Undo</string>
@@ -969,6 +981,7 @@
     <string name="lab_443d0954">Start its Windows desktop</string>
     <string name="lab_44439f79">Capture</string>
     <string name="lab_4455b74f">How often stick movement reaches the game. Also changeable in-game.</string>
+    <string name="lab_445f064c">Game thread hints</string>
     <string name="lab_44655ec4">Install failed: %1$s</string>
     <string name="lab_4467e263">Pick games installed on this phone — they open as normal Android apps</string>
     <string name="lab_449c12fb">Size on screen</string>
@@ -1039,6 +1052,7 @@
     <string name="lab_4924a27c">Set Power profile to Off</string>
     <string name="lab_495a13db">Controller Mapping</string>
     <string name="lab_496942ff">Force SSBS (CPU speed fix)</string>
+    <string name="lab_497437f9">Unlocked %1$s</string>
     <string name="lab_497cf9a3">Play on a TV or cast to one.</string>
     <string name="lab_4990b8f5">Sharpness (VKBasalt)</string>
     <string name="lab_49cff1c6">Mouse &amp; touch</string>
@@ -1053,6 +1067,7 @@
     <string name="lab_4a587711">Turn it on to fit the screen to the frame limit × multiplier.</string>
     <string name="lab_4a690444">Game art background</string>
     <string name="lab_4aa151c5">Preparing shaders for LSFG Native (one time, can take a minute)</string>
+    <string name="lab_4adb90d9">Guides</string>
     <string name="lab_4af5c414">Estimated used space</string>
     <string name="lab_4af762a7">Disable thermal throttling</string>
     <string name="lab_4b02cb78">Resource type</string>
@@ -1096,13 +1111,13 @@
     <string name="lab_4cef341a">%1$s %2$s containers change their %3$s</string>
     <string name="lab_4d04f825">Show / hide menu</string>
     <string name="lab_4d2f1928">Big Picture</string>
-    <string name="lab_4d48123e">Installs Bannerlator\'s XInput and DirectInput DLLs whether Direct XInput and Direct DInput are on or off, with Wine\'s own beside them, so Controls › Pad in the in-game menu can switch between them while the game runs (XInput: the controller reconnects; DirectInput: at once). On by default. Off: Bannerlator\'s DLLs go in only when Direct XInput or Direct DInput is on at launch, and turning either on needs a restart.</string>
     <string name="lab_4d67c83d">Explain toggles</string>
     <string name="lab_4d681963">Invert up/down</string>
     <string name="lab_4d8c7321">Contents</string>
     <string name="lab_4da26719">Tap with four fingers</string>
     <string name="lab_4daa7349">Yes</string>
     <string name="lab_4db0fd39">Reading the Protons…</string>
+    <string name="lab_4db66d2c">Keeps the game code FEX has translated between starts, so less has to be translated again. Each FEX version has its own cache.</string>
     <string name="lab_4dca8938">Steam Input</string>
     <string name="lab_4dcb5e6b">Controller type</string>
     <string name="lab_4e05d9d9">Fine-tune</string>
@@ -1166,6 +1181,7 @@
     <string name="lab_524717e1">Select backup (.zip)</string>
     <string name="lab_5254f3be">Games you added in the Games tab show in Steam\'s library under Non-Steam and run with Steam\'s Proton.</string>
     <string name="lab_526060cd">Install runtimes and libraries into the container, and pick builtin or native DLLs for DirectX, audio and runtimes.</string>
+    <string name="lab_526074f8">Again</string>
     <string name="lab_52b39ec3">Log in</string>
     <string name="lab_52d12c52">Tap a result to set the name + cover art:</string>
     <string name="lab_52eb74b5">Show the HUD</string>
@@ -1189,7 +1205,6 @@
     <string name="lab_5441e587">Controller → keyboard/mouse</string>
     <string name="lab_544257bc">Source: %1$s</string>
     <string name="lab_5444f59e">Matched game</string>
-    <string name="lab_544cec6d">Switch Direct XInput and Direct DInput from the in-game menu without restarting.</string>
     <string name="lab_5456fafa">Copied %1$s lines</string>
     <string name="lab_545e8271">Only matters when a game renders below the session\'s resolution.</string>
     <string name="lab_5482057e">Player Slots</string>
@@ -1264,6 +1279,7 @@
     <string name="lab_5a4fbdd0">Scaling filter is available on the OpenGL renderer.</string>
     <string name="lab_5a596cd0">Saved to the container as soon as you press Save here, as in the classic editor.</string>
     <string name="lab_5a720db4">DXVK</string>
+    <string name="lab_5a918975">Prepare shaders</string>
     <string name="lab_5aa9e082">Where the Components screen looks for downloads.</string>
     <string name="lab_5ac7d266">VKD3D version</string>
     <string name="lab_5adcc58e">Open the file manager at start</string>
@@ -1326,6 +1342,7 @@
     <string name="lab_5e4af947">Fixed 60/s</string>
     <string name="lab_5e692729">Add Windows Steam client x64</string>
     <string name="lab_5eb87a8b">Start</string>
+    <string name="lab_5ebaa68c">Preparing shaders · %1$s%%</string>
     <string name="lab_5ec816c4">Change picture</string>
     <string name="lab_5ecf04b0">View</string>
     <string name="lab_5ed29874">Search terms</string>
@@ -1551,6 +1568,7 @@
     <string name="lab_6da8ac84">Vulkan scan-out</string>
     <string name="lab_6db8b808">The session starts with the app\'s own variables only.</string>
     <string name="lab_6dcb7531">Download Lossless Scaling in the in-app Steam store first. The DLL is copied into the app and used by every container whose frame generation engine is LSFG Native.</string>
+    <string name="lab_6dcce986">None found</string>
     <string name="lab_6dd78b98">Only files Bannerlator wrote are removed. Other files in your log folder — including anything you put there yourself — are left alone.</string>
     <string name="lab_6de554e1">Shader preparation failed; it is retried when a game launches</string>
     <string name="lab_6de927f0">Resolution and HDR</string>
@@ -1584,7 +1602,6 @@
     <string name="lab_6f984146">Follow</string>
     <string name="lab_6fa5ef12">Run in which container?</string>
     <string name="lab_6fb2d3cd">Downloads › bannerlator (default)</string>
-    <string name="lab_6fb5700f">Lets DirectInput games (many older titles, racing games, wheels) see the controller. Off hides it from DirectInput so games that support both XInput and DirectInput don\'t see it twice. The Classic DirectInput pad identity always turns this on.</string>
     <string name="lab_6fce3567">Avoids permission prompts inside Windows (turns UAC off).</string>
     <string name="lab_6fd5eace">Sharpening and other post effects.</string>
     <string name="lab_700e81a8">Import a zip</string>
@@ -1614,6 +1631,7 @@
     <string name="lab_71bf97b4">GPU memory games see</string>
     <string name="lab_71d1c3e1">Removed</string>
     <string name="lab_71d5a5d7">Download a Turnip driver</string>
+    <string name="lab_71e83da3">Loading guides…</string>
     <string name="lab_71fb96c6">Fork-feature filter</string>
     <string name="lab_721589c1">Today</string>
     <string name="lab_721da611">No games found in this container.</string>
@@ -1622,12 +1640,14 @@
     <string name="lab_7246e766">Profiles</string>
     <string name="lab_72550119">Stick updates</string>
     <string name="lab_725f7c3b">Wait until the current job is done</string>
+    <string name="lab_728e4ea6">No upscaler</string>
     <string name="lab_728e56d6">Smooth</string>
     <string name="lab_72b16281">Takes the first free letter. Pick its folder with Browse.</string>
     <string name="lab_72b89c6d">Reset to app defaults</string>
     <string name="lab_72c69357">Checks the NAT type and UDP for online games (the same check the SteamLite launch shows).</string>
     <string name="lab_72ca24e4">%1$s days ago</string>
     <string name="lab_72f26990">Installed in compatibilitytools.d</string>
+    <string name="lab_73201315">Play once first</string>
     <string name="lab_7341f15d">GMEM tiled rendering</string>
     <string name="lab_7386f349">Layer update backup</string>
     <string name="lab_7393eea4">OpenGL safe mode</string>
@@ -1644,6 +1664,7 @@
     <string name="lab_745780c1">Needs root.</string>
     <string name="lab_74591d5d">Check this one: %1$s</string>
     <string name="lab_74597a8b">Dark or light for the Lab launcher.</string>
+    <string name="lab_745eae73">Cache size</string>
     <string name="lab_748839c5">Ready — unpacked next time you open the Steam client</string>
     <string name="lab_749c9e00">No containers yet.</string>
     <string name="lab_74e2dd88">From the container. OK gives this game its own value.</string>
@@ -1734,6 +1755,7 @@
     <string name="lab_7a54182d">FPS overlay</string>
     <string name="lab_7a7662fb">Last played</string>
     <string name="lab_7a7d4363">%1$s already added</string>
+    <string name="lab_7abf4164">%1$s min left</string>
     <string name="lab_7ac40274">Download Lossless Scaling in the in-app Steam store first.</string>
     <string name="lab_7adda472">Processes: %1$s</string>
     <string name="lab_7ae8e48d">%1$s selected</string>
@@ -1756,6 +1778,7 @@
     <string name="lab_7c808901">Voted ✓</string>
     <string name="lab_7c89a36d">Unit</string>
     <string name="lab_7ca28c79">Wallpaper Image</string>
+    <string name="lab_7cac602a">Status</string>
     <string name="lab_7caf4da8">BCn and compat layers apply to Mali and other non-Qualcomm GPUs.</string>
     <string name="lab_7ccc17cd">Back buffer</string>
     <string name="lab_7cd75a7f">On, but the screen gives HDR no headroom right now: brightness at maximum, or the screen is being recorded (Android turns HDR headroom off while recording).</string>
@@ -1797,6 +1820,7 @@
     <string name="lab_7ea63c00">Add versions from the Contents screen\'s sources</string>
     <string name="lab_7eb6734a">Wayland needs a Proton layer built for it.</string>
     <string name="lab_7ed31522">Requires secure (VAC) launch</string>
+    <string name="lab_7ee4ae1c">On / off</string>
     <string name="lab_7eec1964">Switching on… the game is rebuilding its swapchain on display buffers.</string>
     <string name="lab_7f13060c">Display mode</string>
     <string name="lab_7f679bee">Help and support</string>
@@ -1838,6 +1862,7 @@
     <string name="lab_826f17ec">The Wine layer this container runs.</string>
     <string name="lab_82758f36">Native backend</string>
     <string name="lab_827ee7fc">Walk through the first-run set-up: permissions, theme, stores.</string>
+    <string name="lab_8281f5b2">FEX_DISKCACHE</string>
     <string name="lab_82855dc3">Close the game before updating.</string>
     <string name="lab_828c5a26">Use the GameNative engine (DirectX 12)</string>
     <string name="lab_829abf9f">Higher flow scale = smoother motion estimate, more GPU cost.</string>
@@ -1884,10 +1909,10 @@
     <string name="lab_8562499d">ReShade</string>
     <string name="lab_85643cf0">Needs an Adreno GPU, or root on other GPUs.</string>
     <string name="lab_8571a079">Default · %1$s</string>
+    <string name="lab_857f25e7">Keeps the game\'s compiled shaders between starts so it loads faster and stutters less. Each game has its own cache. A different GPU driver builds them again.</string>
     <string name="lab_859699ba">Store download speed</string>
     <string name="lab_859e6ce5">Version %1$s • build %2$s</string>
     <string name="lab_85a12a5f">Swap</string>
-    <string name="lab_85ab5712">XInput games read the controller directly, with no input queue (no stale stick after release). On for new containers.</string>
     <string name="lab_85c8bf72">Uses Android\'s system screen, not this in-app list</string>
     <string name="lab_85d1e931">Checking for builds…</string>
     <string name="lab_85e5a021">Back up</string>
@@ -1905,6 +1930,7 @@
     <string name="lab_868b6596">No root</string>
     <string name="lab_868ebbbe">Downloading %1$s · %2$s%%</string>
     <string name="lab_8691cc1d">CPU red at</string>
+    <string name="lab_86b87019">Shader cache</string>
     <string name="lab_86c2774b">Different game</string>
     <string name="lab_86e6524b">DirectMusic</string>
     <string name="lab_86f25d0c">Every letter from D: to Z: is in use.</string>
@@ -1927,7 +1953,6 @@
     <string name="lab_8834fc83">proot without seccomp</string>
     <string name="lab_8840ece0">Quick controls · no root</string>
     <string name="lab_8844e521">Preset values</string>
-    <string name="lab_8850c516">Lets DirectInput games make the controller vibrate: plain rumble, and the force effects racing and flight games send to a wheel or a joystick, felt through the controller\'s two motors. It follows the Vibration settings (rumble target and intensity). A steady force (a racing game holding the wheel straight, for example) fades after a couple of seconds, so the controller doesn\'t keep buzzing. DirectInput games only feel it while they can see the controller. A change applies when the controller reconnects (in-game, Controls › Pad does that) or on the next launch. BANNERIN_DINPUT_FF in the env vars wins over this setting.</string>
     <string name="lab_8855c603">Remove %1$s games?</string>
     <string name="lab_8861fdef">Audio settings</string>
     <string name="lab_887ae5cd">Create</string>
@@ -1998,7 +2023,6 @@
     <string name="lab_8cc8df8d">Loading the community index…</string>
     <string name="lab_8ce1bc2a">Buttons</string>
     <string name="lab_8d04c8e0">Controllers</string>
-    <string name="lab_8d192171">DirectInput source</string>
     <string name="lab_8d1bcb6e">⚠ EXPERIMENTAL · VIDEO ONLY — wireless streaming is new: the picture runs a few seconds behind, there\'s no TV sound yet (game audio stays on this device), and it may take a moment to start or need a second try.</string>
     <string name="lab_8d1d5e12">That folder doesn\'t contain this game\'s .exe. Pick the folder the game runs from.</string>
     <string name="lab_8d1fbfca">Profile Settings…</string>
@@ -2099,6 +2123,7 @@
     <string name="lab_94a268b7">Hide on-screen controls when a controller connects</string>
     <string name="lab_94aedecb">No concurrent binning (nocb)</string>
     <string name="lab_94c8a274">Grip</string>
+    <string name="lab_94f66a5c">Ready ✓ · %1$s s</string>
     <string name="lab_94f6acff">App setting: %1$s</string>
     <string name="lab_94fc0266">Shown in your library and on home-screen shortcuts. A new one is saved as soon as you pick it.</string>
     <string name="lab_95007b22">Rendering</string>
@@ -2166,6 +2191,7 @@
     <string name="lab_992421a8">Open the app on</string>
     <string name="lab_99273660">Turned on for frame generation — the display follows the frame limit × multiplier. </string>
     <string name="lab_9927a641">Failed</string>
+    <string name="lab_996689c2">%1$s of %2$s achievements</string>
     <string name="lab_9978b876">Button A</string>
     <string name="lab_99853914">Pick with the system picker</string>
     <string name="lab_99895147">Default MIDI sound bank</string>
@@ -2199,6 +2225,7 @@
     <string name="lab_9b395c25">Let the game handle the controller</string>
     <string name="lab_9b3eb40e">Check catalog</string>
     <string name="lab_9b5699c0">Architecture, translator and how FEX is loaded.</string>
+    <string name="lab_9b70627e">Upscaling</string>
     <string name="lab_9ba84344">The driver could not be checked.</string>
     <string name="lab_9bc4e5e7">Root · dangerous — auto-reverts on exit.</string>
     <string name="lab_9bc722a8">Storage</string>
@@ -2209,14 +2236,17 @@
     <string name="lab_9c2331d7">Auto (nearest by ping)</string>
     <string name="lab_9c307ae5">What went wrong?</string>
     <string name="lab_9c320d6a">On</string>
+    <string name="lab_9c5d9f0e">MESA_SHADER_CACHE_MAX_SIZE / FEX_DISKCACHEMAXFILESIZE</string>
     <string name="lab_9c61a5ad">Nothing to download here.</string>
     <string name="lab_9c6fdcac">compatibility layer</string>
     <string name="lab_9c888089">Android logcat</string>
+    <string name="lab_9ca2dc8c">Games read the controller straight from Bannerlator instead of through Wine\'s controller queue, whether they use XInput or DirectInput: always the live stick position, no added delay, rumble included. DirectInput games see the controller by themselves: a game that uses XInput doesn\'t also see it through DirectInput, so it never shows up twice. Off: both go through Wine. The in-game menu (Controls › Pad) switches it while the game runs. If a game misbehaves, turn it off for that game.</string>
     <string name="lab_9cb72caa">You already shared a config for \"%1$s\". Replace it?</string>
     <string name="lab_9cca0408">Strict shader math</string>
     <string name="lab_9cd41ca1">Download components</string>
     <string name="lab_9ce3b655">Run as administrator</string>
     <string name="lab_9cf7375c">Choose a folder</string>
+    <string name="lab_9cfc0572">Steam is in use by the game. Not loaded yet.</string>
     <string name="lab_9cfcb7e3">The Wine layer this container runs. Download more below.</string>
     <string name="lab_9d027048">Box64 / FEXCore</string>
     <string name="lab_9d0dadc6">Off while frame generation runs. </string>
@@ -2269,6 +2299,7 @@
     <string name="lab_a099e031">Scales the app\'s own screens: games keep their own size.</string>
     <string name="lab_a0d09c12">Not enough space (%1$s free)</string>
     <string name="lab_a0d93d63">Per-core CPU</string>
+    <string name="lab_a0eca885">Saved list. Could not reach Steam.</string>
     <string name="lab_a0f06f2a">Needs a connection to download</string>
     <string name="lab_a0f72982">Zero-copy presentation and OpenGL safe mode</string>
     <string name="lab_a108392d">Always</string>
@@ -2280,6 +2311,7 @@
     <string name="lab_a1c4719e">Channel name</string>
     <string name="lab_a1cda49b">When on, a game you removed from Bannerlator but that is still installed by another Steam client appears in Downloads again. Removing one again hides it until you switch this off and on. Off by default.</string>
     <string name="lab_a1d3674a">Root performance controls</string>
+    <string name="lab_a1d5ef8d">Not signed in to Steam.</string>
     <string name="lab_a1edd479">BCn to ASTC</string>
     <string name="lab_a20a0b8e">Testing network...</string>
     <string name="lab_a24bc720">Skin</string>
@@ -2339,7 +2371,6 @@
     <string name="lab_a5d4b1b1">a game is running on it</string>
     <string name="lab_a5d5cd50">You changed settings that haven\'t been saved yet.</string>
     <string name="lab_a6040863">Are you sure you want \'%1$s\' removed? You can get it back via Backup → Restore or Add key.</string>
-    <string name="lab_a6042a6e">DirectInput games (many older titles, racing and flight games) read the controller straight from Bannerlator instead of through Wine\'s controller queue: always the live stick position, no added delay. Everything else stays Wine\'s own DirectInput: the controller\'s buttons and axes, force feedback, keyboard and mouse. Controls › Pad in the in-game menu switches between Direct and Wine while the game runs. Off by default. If a game misbehaves, turn it off for that game.</string>
     <string name="lab_a6044d6e">Installing %1$s</string>
     <string name="lab_a606d801">GMEM Force on overrides it.</string>
     <string name="lab_a619465c">Its files</string>
@@ -2420,6 +2451,7 @@
     <string name="lab_ab662431">Path</string>
     <string name="lab_ab74f1bc">DLL</string>
     <string name="lab_ab78a04b">Sign in to manage your shared configs</string>
+    <string name="lab_ab7aed16">Prepare</string>
     <string name="lab_ab8824cb">Adapter present mode</string>
     <string name="lab_ab8cd78d">≈%1$s ms total · %2$s ms buffer</string>
     <string name="lab_abac19ba">Open source page</string>
@@ -2533,6 +2565,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">Automatic turns it on for the imported A710/A720/A722 Linux drivers. Applies at the next session.</string>
     <string name="lab_b353815d">Turn on anyway</string>
+    <string name="lab_b354ad41">No game</string>
     <string name="lab_b35cde91">Search</string>
     <string name="lab_b363a769">Download stock VEGAS configs</string>
     <string name="lab_b3a7b570">Frame-gen training capture off</string>
@@ -2553,7 +2586,6 @@
     <string name="lab_b4d6d7a8">Tap a version to fetch its config. Builds without a shipped config show none.</string>
     <string name="lab_b4d9a7cb">Signed in.</string>
     <string name="lab_b4fcd504">\"%1$s\" already exists</string>
-    <string name="lab_b50dd1c5">Visible</string>
     <string name="lab_b51d04ec">Motion Target</string>
     <string name="lab_b5352cc9">The root switches are saved for this game and applied at launch once root is granted.</string>
     <string name="lab_b543f270">Controller bindings</string>
@@ -2564,7 +2596,6 @@
     <string name="lab_b5de48bc">Reset to auto</string>
     <string name="lab_b5fe1015">How to record good training data</string>
     <string name="lab_b6024573">Remove %1$s? Games set to it go back to their container\'s driver.</string>
-    <string name="lab_b607e9e5">XInput source</string>
     <string name="lab_b641b159">Quick install %1$s?</string>
     <string name="lab_b6557f23">Downloading</string>
     <string name="lab_b662c990">Hide extensions a game trips over. Changing the driver version shows them all again.</string>
@@ -2614,6 +2645,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">On: frames are going straight to the display layer.</string>
     <string name="lab_b9d1ea21">Choose \"%1$s\"</string>
+    <string name="lab_ba0f9cb6">FEX cache</string>
     <string name="lab_ba2d124b">Auto-switch on connect</string>
     <string name="lab_ba3b6032">WineD3D renderer</string>
     <string name="lab_ba4f23ec">Add a games folder</string>
@@ -2632,6 +2664,7 @@
     <string name="lab_bb72c083">Connect</string>
     <string name="lab_bb7be420">%1$s avg</string>
     <string name="lab_bb8989eb">Export (.icp, older versions)</string>
+    <string name="lab_bb8f2b71">Steam could not be reached. Try again later.</string>
     <string name="lab_bb97833b">Start-up screen, updates, about and help.</string>
     <string name="lab_bba220b1">Start another program in this session.</string>
     <string name="lab_bbc0dafd">Force concurrent binning (forcecb)</string>
@@ -2681,6 +2714,7 @@
     <string name="lab_bed8713c">Menu sounds</string>
     <string name="lab_beec7890">Choose the backup source.</string>
     <string name="lab_bef10a2e">Move to another container</string>
+    <string name="lab_beff5e58">Game folder not found</string>
     <string name="lab_bf27471b"> · on-screen</string>
     <string name="lab_bf2d25ad">Pick the folder holding all your games — each one is scanned for its .exe</string>
     <string name="lab_bf2e329e">Config details</string>
@@ -2700,6 +2734,7 @@
     <string name="lab_c04813f7">Downloading a wrapper installs it as this slot\'s override. A wrapper that doesn\'t match the slot is rejected.</string>
     <string name="lab_c056fb2a">DirectDraw</string>
     <string name="lab_c05f6e32">Turn off auto-backup?</string>
+    <string name="lab_c065e1d4">FEX code cache</string>
     <string name="lab_c06ade64">Experimental switches and display server internals.</string>
     <string name="lab_c06bab9b">Add to Games</string>
     <string name="lab_c07729e2">Proton builds</string>
@@ -2711,7 +2746,6 @@
     <string name="lab_c0a42d2f">Fusion overlay: one color-coded look in 5 sizes with percentile lows, VRAM + a Mega everything-view. Tap the HUD to cycle size.</string>
     <string name="lab_c0b26391">Compatibility</string>
     <string name="lab_c0ba51f5">Environment</string>
-    <string name="lab_c0cb7e61">Off by default, so games that read both XInput and DirectInput see one pad.</string>
     <string name="lab_c0cde500">Launch with: SteamLite / Headless Steam / Goldberg / Raw .exe</string>
     <string name="lab_c0d506d8">Failed to restore backup</string>
     <string name="lab_c0da8988">Notes</string>
@@ -2720,7 +2754,6 @@
     <string name="lab_c11bbc0e">Source format</string>
     <string name="lab_c120c6bb">Full CPU and GPU control is unlocked.</string>
     <string name="lab_c1255c94">Copying…</string>
-    <string name="lab_c14faa17">Direct XInput (BANNERIN)</string>
     <string name="lab_c15bb42a">Choose another folder…</string>
     <string name="lab_c171e496">Automatic (public beta)</string>
     <string name="lab_c172ec97">Changes are kept for this game only where they differ from the global default.</string>
@@ -2731,6 +2764,7 @@
     <string name="lab_c1c757e2">BCn layer debug log</string>
     <string name="lab_c1df4081">Medium</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">Switched off</string>
     <string name="lab_c2111af9">Log level</string>
     <string name="lab_c22c196f">Red</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2775,11 +2809,9 @@
     <string name="lab_c49fd4f3">This device</string>
     <string name="lab_c4a8001f">All app data, game saves and containers.</string>
     <string name="lab_c4cd444a">Notify me about updates</string>
-    <string name="lab_c4e8a148">DirectInput games can see the controller</string>
     <string name="lab_c506a6c8">Root status</string>
     <string name="lab_c50cc4b0">BGRA (normal)</string>
     <string name="lab_c512c6a9">Colors</string>
-    <string name="lab_c52d1d16">DirectInput games read the controller directly, with no input queue. Off by default.</string>
     <string name="lab_c5305cc2">Wayland</string>
     <string name="lab_c54a3a55">%1$d of %2$d</string>
     <string name="lab_c5573507">Add</string>
@@ -2822,6 +2854,7 @@
     <string name="lab_c779bd15">GameNative-style overlay: compact pill or stacked list with live graphs. Style change applies on next launch.</string>
     <string name="lab_c781beb4">Performance (experimental)</string>
     <string name="lab_c78bbaf5">On-screen controls, mouse, rumble, motion aim.</string>
+    <string name="lab_c7a618c4">Open the NPU page</string>
     <string name="lab_c7b49d50">Steam app %1$s</string>
     <string name="lab_c7b5e63c">Flow scale</string>
     <string name="lab_c7f2fcf7">Could not load drivers</string>
@@ -2844,6 +2877,7 @@
     <string name="lab_c8d52d67">Delete preset</string>
     <string name="lab_c8dd1a1d">Winlator — original project</string>
     <string name="lab_c8e01f63">catalog unavailable — classifier off, rows marked unverified</string>
+    <string name="lab_c913a506">Achievements</string>
     <string name="lab_c9200579">Headless Steam (app session host)</string>
     <string name="lab_c923f6d6">Remove from list</string>
     <string name="lab_c926694e">Records raw in-game frames (no HUD, no personal data, no audio) to Download/win-fg for you to share. It lowers FPS while recording.</string>
@@ -2892,6 +2926,7 @@
     <string name="lab_cc2bb036">The Classic DirectInput pad switches in or out on the next launch.</string>
     <string name="lab_cc60c785">Browse all drivers…</string>
     <string name="lab_cc7362b0">Top or Bottom keeps the other half free for on-screen controls.</string>
+    <string name="lab_cc7ff2eb">%1$s new</string>
     <string name="lab_cc9e753f">Browse &amp; install components</string>
     <string name="lab_cc9f0c95">Show internal storage</string>
     <string name="lab_ccb42483">Password</string>
@@ -2901,6 +2936,7 @@
     <string name="lab_cd000f14">None imported. Containers on Wayland use the Turnips bundled in the Proton.</string>
     <string name="lab_cd22df6d">Copy to the other pane</string>
     <string name="lab_cd2c2d70">ERROR: Failed to delete — %1$s</string>
+    <string name="lab_cd3502a0">The most each of this game\'s caches may use. When full, the oldest entries make room.</string>
     <string name="lab_cd871c13">Report a Steam Deck (deck_emu)</string>
     <string name="lab_cd8cbbaf">Show games uninstalled from Bannerlator again</string>
     <string name="lab_cd9fc7ac">Add games folder</string>
@@ -2994,7 +3030,6 @@
     <string name="lab_d366b5da">Not the game\'s driver, only the one drawing the desktop.</string>
     <string name="lab_d3752798">It sends the game\'s sound straight to Android\'s audio system with no PulseAudio or ALSA server in between: the lowest-latency path. Because it\'s new, some games may skip now and then, or a preset may not stick; the Auto preset is the smoothest. If you hit audio problems, switch back to PulseAudio or ALSA.</string>
     <string name="lab_d37c1121">Download and install V %1$s</string>
-    <string name="lab_d384850d">DirectInput games (racing, flight, many older titles) can make the controller vibrate. On by default.</string>
     <string name="lab_d38dbf84">Keeps a game that shrinks its window filling the screen.</string>
     <string name="lab_d3946c08">Select content file</string>
     <string name="lab_d3a1d35a">Tests</string>
@@ -3012,7 +3047,6 @@
     <string name="lab_d4fbfb45">Extract to</string>
     <string name="lab_d50d28b0">Holds a stable clock to avoid thermal throttling.</string>
     <string name="lab_d51bc9cd">BCn texture emulation</string>
-    <string name="lab_d51bce77">Exclusive Input / Enable DInput</string>
     <string name="lab_d52954aa">Experimental — the guest audio route may not always follow.</string>
     <string name="lab_d5382b6b">Show performance overlay</string>
     <string name="lab_d542c63c">This container\'s own</string>
@@ -3089,6 +3123,7 @@
     <string name="lab_da5088bb">Installed</string>
     <string name="lab_da51e8cf">One change at a time.</string>
     <string name="lab_da554856">Left</string>
+    <string name="lab_da65b951">Last output</string>
     <string name="lab_da6df160">Some games don\'t tell Android they are games — try All apps.</string>
     <string name="lab_da6f9c16">Restoring</string>
     <string name="lab_da724515">Environment variables</string>
@@ -3128,6 +3163,7 @@
     <string name="lab_dcf852c1">Per-core</string>
     <string name="lab_dcfec860">Customised for this container</string>
     <string name="lab_dd0e05cf">Motion model</string>
+    <string name="lab_dd1ff8b3">Game has</string>
     <string name="lab_dd31a984">Select or create a profile to bind this controller.</string>
     <string name="lab_dd3795ad">Menu</string>
     <string name="lab_dd3b671d">A Linux session is dozens of processes — gamescope, the Steam client, its web helper and the game — and Android is set to kill an app\'s extra child processes. When it does, the session ends with no error and nothing in the log. Turn on \"Disable child process restrictions\" in Developer options before the first launch.</string>
@@ -3143,6 +3179,7 @@
     <string name="lab_ddfc6f02">New %1$s</string>
     <string name="lab_de0c0eb8"> \";\" and \"=\" are left out.</string>
     <string name="lab_de10de78">Install from a file…</string>
+    <string name="lab_de18a27e">Driver changed</string>
     <string name="lab_de315178">Rename</string>
     <string name="lab_de6d994e">Also switched by Prefer game-folder DLLs above</string>
     <string name="lab_de72753f">How much graphics memory WineD3D reports.</string>
@@ -3160,6 +3197,7 @@
     <string name="lab_def9cb9f">Get started</string>
     <string name="lab_df032017">Sharpening</string>
     <string name="lab_df03f55e">Extra win-fg logging off</string>
+    <string name="lab_df0c99b3">At next start ✓</string>
     <string name="lab_df12b593">Save and close</string>
     <string name="lab_df15824c">Debanding</string>
     <string name="lab_df368562">What is the Temperature Watchdog?</string>
@@ -3181,6 +3219,7 @@
     <string name="lab_e05a87bf">Native Renderer</string>
     <string name="lab_e07784e5">Install</string>
     <string name="lab_e097c9e9">Downloading %1$s</string>
+    <string name="lab_e09cb0f3">Running</string>
     <string name="lab_e0aced87">A .wbp preset file. It joins the preset list every container and game picks from.</string>
     <string name="lab_e0b34ef5">Grant root</string>
     <string name="lab_e0cfb1da">CPU / GPU clocks, thermal, memory and power profile — live gauges, root-aware.</string>
@@ -3202,6 +3241,7 @@
     <string name="lab_e1be537c">Unsaved</string>
     <string name="lab_e1dfeec5">Allow Bluetooth</string>
     <string name="lab_e1f9adf3">Shaders</string>
+    <string name="lab_e210e4b0">Recorded</string>
     <string name="lab_e22a8ea9">Wayland needs an installed Turnip to put the game\'s frames on screen. New ones appear under Graphics driver.</string>
     <string name="lab_e2407567">Common</string>
     <string name="lab_e2421520">Download WOWBox64 versions</string>
@@ -3227,6 +3267,7 @@
     <string name="lab_e3c76eb6">Manage sources…</string>
     <string name="lab_e3e80b58">Controls Profile</string>
     <string name="lab_e3eb3358">Per slot</string>
+    <string name="lab_e408013d">Hidden achievement</string>
     <string name="lab_e41154d8">FPS history</string>
     <string name="lab_e41557f8">Debug a win-fg freeze</string>
     <string name="lab_e469ed92">Failed to connect</string>
@@ -3289,6 +3330,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">No on-screen layout yet</string>
     <string name="lab_e9537126">A copy of \"%1$s\" goes into it</string>
+    <string name="lab_e954aaab">Ready</string>
     <string name="lab_e956b082">A new preset joins the preset list every container and game picks from.</string>
     <string name="lab_e958fedf">Testing network…</string>
     <string name="lab_e959b6d6">Quick Access</string>
@@ -3405,7 +3447,6 @@
     <string name="lab_f0dde199">Delete this VEGAS build</string>
     <string name="lab_f0f4e7e9">Prevents the kernel from hot-plugging CPU cores offline.</string>
     <string name="lab_f100ea14">· 1%% low %1$s</string>
-    <string name="lab_f10b2051">DirectInput vibration</string>
     <string name="lab_f10b2876">Processor Affinity</string>
     <string name="lab_f11353e9">Adaptive buffer</string>
     <string name="lab_f115c775">Anti-cheat (VAC) secure launch</string>
@@ -3417,6 +3458,7 @@
     <string name="lab_f160597b">VEGAS + VKD3D</string>
     <string name="lab_f16ece4e">Left stick</string>
     <string name="lab_f179d404">Move game to TV</string>
+    <string name="lab_f1963f8b">Saved list. Steam is in use by the game.</string>
     <string name="lab_f19eaffa">Diagnostic log saved: %1$s</string>
     <string name="lab_f1aa22ed">Requires WiFi streaming</string>
     <string name="lab_f1b73eac">Tune</string>
@@ -3509,8 +3551,10 @@
     <string name="lab_f73e2097">No installed VEGAS version to delete</string>
     <string name="lab_f74112df">Off: %1$s</string>
     <string name="lab_f745bb2a">Stream</string>
+    <string name="lab_f7490a76">Mesa + VKD3D shader cache</string>
     <string name="lab_f752c126">Copies the game onto this container\'s C: drive (native app storage) and points the shortcut there. Fixes games that stall streaming from shared storage.</string>
     <string name="lab_f7578887">Starts from your New Container Defaults. X creates it.</string>
+    <string name="lab_f7641907">Steam Client</string>
     <string name="lab_f780c0e8">Download GPU drivers</string>
     <string name="lab_f783e029">Dual battery</string>
     <string name="lab_f7d8d469">Blank = the top</string>
@@ -3522,6 +3566,7 @@
     <string name="lab_f8507a8c">Correct SurfaceFlinger colours</string>
     <string name="lab_f85f49e2">Couldn\'t apply</string>
     <string name="lab_f8642e7d">Deletes %1$s log files, including any kept history.</string>
+    <string name="lab_f87d7c41">Unlocked</string>
     <string name="lab_f8854a64">Latency</string>
     <string name="lab_f88bd3cd">New %1$s preset</string>
     <string name="lab_f8b71a6c">This shortcut launches with arguments:</string>
@@ -3566,6 +3611,7 @@
     <string name="lab_fb924287">Download VKD3D versions</string>
     <string name="lab_fb975111">Reset follows the container\'s effects again.</string>
     <string name="lab_fb9ee719">DirectX version</string>
+    <string name="lab_fbb9ff8a">Previous</string>
     <string name="lab_fbd4f98b">GPU name games see</string>
     <string name="lab_fbd97b34">Set the red point per sensor; amber sits just below it.</string>
     <string name="lab_fbdbfc76">Kept in app storage (internal): %1$s free</string>
@@ -3603,6 +3649,7 @@
     <string name="lab_ff4eae90">DirectX translation, GPU driver, resolution, HDR and visual effects.</string>
     <string name="lab_ff7cd99d">Download engines and speed</string>
     <string name="lab_ff7d4daf">Download and install %1$s %2$s, then apply it to this shortcut?</string>
+    <string name="lab_ff875830">This game has no Steam achievements.</string>
     <string name="lab_ff9ebc74">Level, model, flow scale and performance mode</string>
     <string name="lab_ff9f6b19">As text, comma-separated</string>
     <string name="lab_ffb9855e">That file is not a controls profile</string>

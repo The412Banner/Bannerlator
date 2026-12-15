@@ -65,4 +65,10 @@ object NeuralScaleLive {
 
     /** Latest status from the layer, or null when no game is running with the upscaler. */
     fun status(context: Context): NeuralScaleStatus? = NeuralScaleControl.readStatus(context)
+
+    /** The .desktop path of the game running with the upscaler now, or null. */
+    fun sessionGame(context: Context): String? = if (NeuralScaleControl.sessionActive(context)) NeuralScaleControl.sessionPath else null
+
+    /** The upscaler's output size ("1280x720") in the last session with it of the game whose .desktop file is [path], or null. */
+    fun lastOutput(context: Context, path: String): String? = NeuralScaleControl.lastOutput(context, path)
 }

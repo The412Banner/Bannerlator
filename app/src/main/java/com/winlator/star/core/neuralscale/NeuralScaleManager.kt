@@ -103,6 +103,7 @@ object NeuralScaleManager {
             // Auto: on for a game whose folder has DLSS / XeSS / FSR files; the NVIDIA spoof only with DLSS files.
             val found = NeuralScaleGameScan.scan(gameDirs)
             NeuralScaleControl.gameHasUpscaler = found.any
+            NeuralScaleControl.gamePath = shortcut?.file?.path
             val autoNote = if (!settings.auto || gameDirs.isEmpty()) null
                 else if (found.any) "auto: the game has ${found.names.joinToString(", ")}" +
                     (if (settings.gpuSpoof && !found.dlss) " (no DLSS files: NVIDIA spoof off)" else "")

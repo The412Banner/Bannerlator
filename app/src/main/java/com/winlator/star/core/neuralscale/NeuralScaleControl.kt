@@ -28,10 +28,22 @@ internal object NeuralScaleControl {
      *  upscaler for it even when it started without it (changes then apply at the next launch). */
     @Volatile var gameHasUpscaler = false
 
+    /** The .desktop file of the game of the last launch (null: a desktop session). */
+    @Volatile var gamePath: String? = null
+    /** [gamePath] of the session that runs with the upscaler (taken at [begin]), for the NPU page's "Running now". */
+    @Volatile var sessionPath: String? = null
+        private set
+
+    /** Each game's output size in its last session with the upscaler (the NPU page's "Last output"). */
+    private const val OUTPUTS_FILE = "last_output.properties"
+    private val outputsLock = Any()
+    @Volatile private var savedOutput: String? = null
+
     /** A session starts with the upscaler on: the control file says what the launch settings say. */
     fun begin(context: Context, settings: NeuralScaleSettings, npuUsableNow: Boolean) {
         npuUsable = npuUsableNow
         requested = settings
+        sessionPath = gamePath
         runDir(context).mkdirs()
         statusFile(context).delete()
         writeCtrl(context, settings)
@@ -40,6 +52,11 @@ internal object NeuralScaleControl {
 
     /** The session ended (or started without the upscaler). */
     fun end(context: Context) {
+        // The last output size the layer wrote, kept for the game (only for a session this process ran).
+        if (active) runCatching {
+            val text = statusFile(context).takeIf { it.isFile }?.readText()
+            rememberOutput(context, parseStatus(text, requested, npuUsable, System.currentTimeMillis()).outputSize)
+        }
         active = false
         statusFile(context).delete()
     }
@@ -80,7 +97,39 @@ internal object NeuralScaleControl {
     fun readStatus(context: Context): NeuralScaleStatus? {
         if (!active) return null
         val text = runCatching { statusFile(context).takeIf { it.isFile }?.readText() }.getOrNull()
-        return parseStatus(text, requested, npuUsable, System.currentTimeMillis())
+        return parseStatus(text, requested, npuUsable, System.currentTimeMillis()).also { if (it.active) rememberOutput(context, it.outputSize) }
+    }
+
+    /** Keeps [output] ("1280x720") as the session's game's last output size; written only when it changes, off the caller's thread. */
+    private fun rememberOutput(context: Context, output: String?) {
+        val path = sessionPath ?: return
+        val size = output?.takeIf { it.isNotEmpty() } ?: return
+        val key = "$path=$size"
+        if (key == savedOutput) return
+        savedOutput = key
+        val file = File(NeuralScaleNpu.root(context), OUTPUTS_FILE)
+        Thread({
+            synchronized(outputsLock) {
+                runCatching {
+                    val p = java.util.Properties()
+                    if (file.isFile) file.inputStream().use { p.load(it) }
+                    p.setProperty(path, size)
+                    file.parentFile?.mkdirs()
+                    file.outputStream().use { p.store(it, null) }
+                }.onFailure { Log.w(TAG, "could not keep the last output size", it) }
+            }
+        }, "ns-last-output").start()
+    }
+
+    /** [path]'s (a game's .desktop file) output size in its last session with the upscaler, e.g. "1280x720"; null if none. */
+    fun lastOutput(context: Context, path: String): String? = synchronized(outputsLock) {
+        runCatching {
+            val file = File(NeuralScaleNpu.root(context), OUTPUTS_FILE)
+            if (!file.isFile) return@runCatching null
+            val p = java.util.Properties()
+            file.inputStream().use { p.load(it) }
+            p.getProperty(path)?.takeIf { it.isNotEmpty() }
+        }.getOrNull()
     }
 
     /** [text] = the status file (null: none yet). Values as fsr4_layer.c write_live_status writes them. */

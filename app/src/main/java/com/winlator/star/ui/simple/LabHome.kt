@@ -162,7 +162,7 @@ internal fun LabChip(text: String) {
 
 /**
  * Lab's home: a dashboard. Continue (the last game: its setup, Play, its page), the next recent games, then live tiles
- * for storage, GPU drivers, downloads, playtime, the device and containers. Every tile opens where it points.
+ * for storage, GPU drivers, downloads, playtime, the device, containers and the NPU. Every tile opens where it points.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -200,6 +200,8 @@ internal fun LabHome(
         }
         containers = withContext(Dispatchers.IO) { runCatching { ContainerManager(context).containers.map { it.name } }.getOrNull() }
     }
+    // The NPU tile: the device's NPU now (read again when Home comes back).
+    val npu = rememberLabNpu(resumeTick)
     var menuFor by remember { mutableStateOf<Shortcut?>(null) }
     var selPath by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     // The game launched last: the big tile's game until another is picked. The row's first entry is not it when the
@@ -462,6 +464,14 @@ internal fun LabHome(
         }
 
         @Composable
+        fun NpuTile(m: Modifier) {
+            LabDashTile(m, onClick = { onNavigate(LabNpuRoutes.PAGE) }) {
+                LabTileLabel("NPU")
+                LabNpuTileContent(npu)
+            }
+        }
+
+        @Composable
         fun RowScope.cell(w: Float, h: Dp = rowH, content: @Composable (Modifier) -> Unit) = content(Modifier.weight(w).height(h))
 
         if (portrait) {
@@ -474,6 +484,7 @@ internal fun LabHome(
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) { cell(1f) { StorageTile(it) }; cell(1f) { DriverTile(it) } }
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) { cell(1f) { DownloadTile(it) }; cell(1f) { PlaytimeTile(it) } }
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) { cell(1f) { SystemTile(it) }; cell(1f) { ContainersTile(it) } }
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) { cell(1f) { NpuTile(it) } }
             }
         } else {
             // Scrolls like portrait when the tiles do not fit (large text or interface size).
@@ -486,7 +497,7 @@ internal fun LabHome(
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    cell(1f) { DownloadTile(it) }; cell(1f) { PlaytimeTile(it) }; cell(1f) { SystemTile(it) }; cell(1f) { ContainersTile(it) }
+                    cell(1f) { DownloadTile(it) }; cell(1f) { PlaytimeTile(it) }; cell(1f) { SystemTile(it) }; cell(1f) { ContainersTile(it) }; cell(1f) { NpuTile(it) }
                 }
             }
         }

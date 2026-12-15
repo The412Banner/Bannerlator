@@ -80,6 +80,7 @@
     <string name="lab_052396d7">O DirectAudio é experimental</string>
     <string name="lab_0526e39f">L1 / R1 mudam de página, X alterna entre o menu rápido e o menu do jogo, B fecha.</string>
     <string name="lab_052bde37">%1$s é uma configuração do contêiner.</string>
+    <string name="lab_0531a6da">Arquivos não encontrados</string>
     <string name="lab_0546da00">Limite de quadros, geração de quadros e energia do aparelho.</string>
     <string name="lab_05683b08">Sobre estes testes</string>
     <string name="lab_0582ff75">Gama</string>
@@ -187,6 +188,7 @@
     <string name="lab_0cfb7a3b">Corrige câmeras que giram sozinhas ou ficam travadas em alguns jogos antigos.</string>
     <string name="lab_0d0fc080">Duplicando %1$s…</string>
     <string name="lab_0d2b8b10">Pasta do jogo</string>
+    <string name="lab_0d38ce12">O upscaler de %1$s será desligado.</string>
     <string name="lab_0d57c3ba">Testando o ping de cada datacenter da Steam…</string>
     <string name="lab_0d5a2b34">Palavras extras adicionadas depois do nome do programa, ex.: -windowed -dx11.</string>
     <string name="lab_0d6c876e">Extrair %1$s itens</string>
@@ -254,6 +256,7 @@
     <string name="lab_12efb30b">Opções de root, proteção térmica e Lossless.dll</string>
     <string name="lab_12f5d3fb">A mão cujo controle move o mouse em XR.</string>
     <string name="lab_12feb3a3">1 arquivo</string>
+    <string name="lab_13294b9f">Arquivos da NPU</string>
     <string name="lab_1331338d">Escolher a cor</string>
     <string name="lab_1331bc15">O SteamLite roda o cliente Steam real para que conquistas, jogos salvos na nuvem e o jogo online funcionem. O Steam sem interface roda o jogo na própria sessão Steam do app, então amigos e chat continuam online (experimental). O Goldberg finge ser a Steam sem fazer login. .exe direto inicia o programa do próprio jogo.</string>
     <string name="lab_133fafa7">Compilação: %1$s</string>
@@ -389,6 +392,7 @@
     <string name="lab_1bc407df">Índice da comunidade atualizado (%1$s jogos)</string>
     <string name="lab_1bdd2734">Padrão do jogo</string>
     <string name="lab_1be37b64">Falha ao restaurar: %1$s</string>
+    <string name="lab_1be77517">Não dá para usar</string>
     <string name="lab_1bedf904">Nada a configurar na TV</string>
     <string name="lab_1bfb31a3">Cor de fundo</string>
     <string name="lab_1bfc578f">Notificações do chat</string>
@@ -444,6 +448,7 @@
     <string name="lab_1e765e92">Configurações da mira por movimento</string>
     <string name="lab_1e7d16fc">Limpar cache</string>
     <string name="lab_1e9a6134">Desativado para este contêiner. Ative nas configurações do contêiner para usar aqui.</string>
+    <string name="lab_1eb5b3ed">Visão geral</string>
     <string name="lab_1ec9b559">Digite o dono e o repositório</string>
     <string name="lab_1f050928">Padrão (deixar a TV como está)</string>
     <string name="lab_1f0d4ac4">%1$s disponíveis · %2$s ativados</string>
@@ -533,6 +538,7 @@
     <string name="lab_24a2e325">Predefinição de latência</string>
     <string name="lab_24d17f0d">Ativado por padrão · o seu log entra no pacote do SteamLite · desativado = motor Java legado</string>
     <string name="lab_24e70e81">Canal de atualização do cliente Steam</string>
+    <string name="lab_24ff81f7">NPU</string>
     <string name="lab_2503db84">%1$s passa de %2$s para %3$s.</string>
     <string name="lab_25167fef">Limites lidos dos pontos de disparo térmico do seu dispositivo, com padrões seguros como alternativa.</string>
     <string name="lab_252c382c">Escolha um backup com o seletor de arquivos do app. O app reinicia.</string>
@@ -601,6 +607,7 @@
     <string name="lab_2972c13a">espaço</string>
     <string name="lab_297f1b36">Wrapper DDraw</string>
     <string name="lab_2984a122">Buffer do convidado</string>
+    <string name="lab_29866e0d">Ainda não rodou</string>
     <string name="lab_29a908d6">Requer \"Pular esperas de envio da GPU\" ativado.</string>
     <string name="lab_29b501c2">Amigos e chat, notificações e presença no jogo.</string>
     <string name="lab_29c3ef3b">Controles na tela, mouse, vibração, mira por movimento, jogadores.</string>
@@ -752,6 +759,7 @@
     <string name="lab_3411213f">O remapeamento está ATIVADO — %1$s de %2$s mapeados</string>
     <string name="lab_3413340f">O que gravar</string>
     <string name="lab_3421373f">Coletar automaticamente ao sair</string>
+    <string name="lab_342cc178">Redefinir upscaler</string>
     <string name="lab_3445d4a6">HDR da Unreal Engine</string>
     <string name="lab_344f88ad">Correção: usar %1$s</string>
     <string name="lab_345b88a3">Velocidade do cursor</string>
@@ -1545,6 +1553,7 @@
     <string name="lab_6da8ac84">Scan-out Vulkan</string>
     <string name="lab_6db8b808">A sessão começa só com as variáveis do próprio app.</string>
     <string name="lab_6dcb7531">Baixe primeiro o Lossless Scaling na loja Steam do app. A DLL é copiada para o app e usada por todo contêiner cujo motor de geração de quadros seja o LSFG Native.</string>
+    <string name="lab_6dcce986">Nenhum encontrado</string>
     <string name="lab_6dd78b98">Só os arquivos gravados pelo Bannerlator são removidos. Outros arquivos da sua pasta de logs — incluindo qualquer coisa que você mesmo colocou lá — não são mexidos.</string>
     <string name="lab_6de554e1">A preparação dos shaders falhou; ela é tentada de novo quando um jogo iniciar</string>
     <string name="lab_6de927f0">Resolução e HDR</string>
@@ -1615,6 +1624,7 @@
     <string name="lab_7246e766">Perfis</string>
     <string name="lab_72550119">Atualização dos analógicos</string>
     <string name="lab_725f7c3b">Aguarde até a tarefa atual terminar</string>
+    <string name="lab_728e4ea6">Sem upscaler</string>
     <string name="lab_728e56d6">Fluido</string>
     <string name="lab_72b16281">Usa a primeira letra livre. Escolha a pasta em Explorar.</string>
     <string name="lab_72b89c6d">Redefinir para os padrões do app</string>
@@ -1749,6 +1759,7 @@
     <string name="lab_7c808901">Votado ✓</string>
     <string name="lab_7c89a36d">Unidade</string>
     <string name="lab_7ca28c79">Imagem de papel de parede</string>
+    <string name="lab_7cac602a">Status</string>
     <string name="lab_7caf4da8">BCn e as camadas de compatibilidade valem para Mali e outras GPUs que não são da Qualcomm.</string>
     <string name="lab_7ccc17cd">Back buffer</string>
     <string name="lab_7cd75a7f">Ativado, mas a tela não dá margem para HDR agora: brilho no máximo, ou a tela está sendo gravada (o Android desliga a margem de HDR durante a gravação).</string>
@@ -1790,6 +1801,7 @@
     <string name="lab_7ea63c00">Adicionar versões das fontes da tela Conteúdos</string>
     <string name="lab_7eb6734a">O Wayland precisa de uma camada Proton feita para ele.</string>
     <string name="lab_7ed31522">Requer inicialização segura (VAC)</string>
+    <string name="lab_7ee4ae1c">Ligar / desligar</string>
     <string name="lab_7eec1964">Ativando… o jogo está recriando a sua swapchain nos buffers de exibição.</string>
     <string name="lab_7f13060c">Modo de exibição</string>
     <string name="lab_7f679bee">Ajuda e suporte</string>
@@ -2189,6 +2201,7 @@
     <string name="lab_9b395c25">Deixar o jogo cuidar do controle</string>
     <string name="lab_9b3eb40e">Verificar catálogo</string>
     <string name="lab_9b5699c0">Arquitetura, tradutor e como o FEX é carregado.</string>
+    <string name="lab_9b70627e">Upscaling</string>
     <string name="lab_9ba84344">Não foi possível verificar o driver.</string>
     <string name="lab_9bc4e5e7">Root · perigoso — reverte sozinho ao sair.</string>
     <string name="lab_9bc722a8">Armazenamento</string>
@@ -2523,6 +2536,7 @@
     <string name="lab_b33ab385">DirectSound</string>
     <string name="lab_b33fd778">Automático ativa isso para os drivers Linux A710/A720/A722 importados. Aplica-se na próxima sessão.</string>
     <string name="lab_b353815d">Ativar mesmo assim</string>
+    <string name="lab_b354ad41">Nenhum jogo</string>
     <string name="lab_b35cde91">Buscar</string>
     <string name="lab_b363a769">Baixar as configurações originais do VEGAS</string>
     <string name="lab_b3a7b570">Captura de treino da geração de quadros desativada</string>
@@ -2669,6 +2683,7 @@
     <string name="lab_bed8713c">Sons do menu</string>
     <string name="lab_beec7890">Escolha a origem do backup.</string>
     <string name="lab_bef10a2e">Mover para outro contêiner</string>
+    <string name="lab_beff5e58">Pasta do jogo não encontrada</string>
     <string name="lab_bf27471b"> · na tela</string>
     <string name="lab_bf2d25ad">Escolha a pasta que contém todos os seus jogos — cada um é verificado em busca do seu .exe</string>
     <string name="lab_bf2e329e">Detalhes da configuração</string>
@@ -2717,6 +2732,7 @@
     <string name="lab_c1c757e2">Log de depuração da camada BCn</string>
     <string name="lab_c1df4081">Médio</string>
     <string name="lab_c1e69300">%1$s °C</string>
+    <string name="lab_c1ed7551">Desligada</string>
     <string name="lab_c2111af9">Nível de log</string>
     <string name="lab_c22c196f">Vermelho</string>
     <string name="lab_c23081c7">tempBands / tempAuto</string>
@@ -2806,6 +2822,7 @@
     <string name="lab_c779bd15">Overlay estilo GameNative: pílula compacta ou lista empilhada com gráficos ao vivo. A mudança de estilo se aplica na próxima inicialização.</string>
     <string name="lab_c781beb4">Desempenho (experimental)</string>
     <string name="lab_c78bbaf5">Controles na tela, mouse, vibração, mira por movimento.</string>
+    <string name="lab_c7a618c4">Abrir a página da NPU</string>
     <string name="lab_c7b49d50">App da Steam %1$s</string>
     <string name="lab_c7b5e63c">Escala do fluxo</string>
     <string name="lab_c7f2fcf7">Não foi possível carregar os drivers</string>
@@ -3071,6 +3088,7 @@
     <string name="lab_da5088bb">Instalados</string>
     <string name="lab_da51e8cf">Uma alteração por vez.</string>
     <string name="lab_da554856">Esquerda</string>
+    <string name="lab_da65b951">Última saída</string>
     <string name="lab_da6df160">Alguns jogos não informam ao Android que são jogos — tente Todos os apps.</string>
     <string name="lab_da6f9c16">Restaurando</string>
     <string name="lab_da724515">Variáveis de ambiente</string>
@@ -3110,6 +3128,7 @@
     <string name="lab_dcf852c1">Por núcleo</string>
     <string name="lab_dcfec860">Personalizado para este contêiner</string>
     <string name="lab_dd0e05cf">Modelo de movimento</string>
+    <string name="lab_dd1ff8b3">O jogo tem</string>
     <string name="lab_dd31a984">Selecione ou crie um perfil para vincular este controle.</string>
     <string name="lab_dd3795ad">Menu</string>
     <string name="lab_dd3b671d">Uma sessão Linux tem dezenas de processos — gamescope, o cliente Steam, o seu web helper e o jogo — e o Android está configurado para encerrar os processos filhos extras de um app. Quando isso acontece, a sessão termina sem erro e sem nada no log. Ative \"Desativar restrições de processos filhos\" nas Opções do desenvolvedor antes da primeira inicialização.</string>
@@ -3163,6 +3182,7 @@
     <string name="lab_e05a87bf">Renderizador nativo</string>
     <string name="lab_e07784e5">Instalar</string>
     <string name="lab_e097c9e9">Baixando %1$s</string>
+    <string name="lab_e09cb0f3">Rodando</string>
     <string name="lab_e0aced87">Um arquivo de predefinição .wbp. Ele entra na lista de predefinições que todos os contêineres e jogos usam.</string>
     <string name="lab_e0b34ef5">Conceder root</string>
     <string name="lab_e0cfb1da">Frequências de CPU / GPU, temperatura, memória e perfil de energia — medidores em tempo real, com suporte a root.</string>
@@ -3271,6 +3291,7 @@
     <string name="lab_e94b7455">DirectX</string>
     <string name="lab_e9524f7b">Nenhum layout na tela ainda</string>
     <string name="lab_e9537126">Uma cópia de \"%1$s\" vai para ele</string>
+    <string name="lab_e954aaab">Pronta</string>
     <string name="lab_e956b082">Uma nova predefinição entra na lista da qual todo contêiner e jogo escolhe.</string>
     <string name="lab_e958fedf">Testando a rede…</string>
     <string name="lab_e959b6d6">Acesso rápido</string>
@@ -3547,6 +3568,7 @@
     <string name="lab_fb924287">Baixar versões do VKD3D</string>
     <string name="lab_fb975111">Redefinir volta a seguir os efeitos do contêiner.</string>
     <string name="lab_fb9ee719">Versão do DirectX</string>
+    <string name="lab_fbb9ff8a">Anterior</string>
     <string name="lab_fbd4f98b">Nome da GPU visto pelos jogos</string>
     <string name="lab_fbd97b34">Defina o ponto vermelho por sensor; o âmbar fica logo abaixo dele.</string>
     <string name="lab_fbdbfc76">Mantido no armazenamento do app (interno): %1$s livres</string>

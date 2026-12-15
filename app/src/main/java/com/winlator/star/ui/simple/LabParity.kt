@@ -20,4 +20,5 @@ internal fun NavGraphBuilder.labParityRoutes(open: (String) -> Unit, back: () ->
     labContainerRoutes(open, back)
     labContentsRoutes(open, back)
     labToolsRoutes(open, back)
+    labNpuRoutes(open, back)
 }

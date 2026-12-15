@@ -76,6 +76,8 @@ fun ContainerPickerDialog(
     note: (Container) -> String? = { null },
     /** The dialog title; null = "Add <game> to container". */
     title: String? = null,
+    /** A thin line between the rows (not in the XMB interface, whose rows are cards). */
+    dividers: Boolean = false,
 ) {
     // The XMB interface: option cards in an XMB dialog (same names, subtitles and notes as the stock rows below).
     if (rememberXmbHome()) {
@@ -109,7 +111,10 @@ fun ContainerPickerDialog(
                 )
             } else {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                    containers.forEach { container ->
+                    containers.forEachIndexed { index, container ->
+                        if (dividers && index > 0) androidx.compose.material3.HorizontalDivider(
+                            thickness = 1.dp, color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        )
                         // Same name + wineVersion · resolution subtitle as ContainerItem.
                         val name = container.name?.takeIf { it.isNotEmpty() }
                             ?: "Container ${container.id}"

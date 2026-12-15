@@ -179,6 +179,10 @@ private fun tabIcon(t: HubTab): ImageVector = when (t) {
 fun ContentsHubScreen(vm: ContentsHubViewModel = viewModel(), hostTab: Int? = null) {
     val cs = MaterialTheme.colorScheme
     var tab by remember { mutableStateOf(HubTab.DOWNLOAD) }
+    // The Linux runtime is no longer offered (the Steam screen took its place); the tab stays only
+    // where it is already installed, so it can still be updated or removed.
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val tabs = remember { HubTab.values().filter { it != HubTab.LINUX || com.winlator.star.linux.LinuxRuntime.isInstalled(context) } }
 
     // Same wide/narrow signal the Download tab uses for master–detail governs the tab chrome:
     // narrow → top TabRow; wide → a left vertical NavigationRail, content filling the rest
@@ -190,7 +194,7 @@ fun ContentsHubScreen(vm: ContentsHubViewModel = viewModel(), hostTab: Int? = nu
         } else if (wide) {
             Row(modifier = Modifier.fillMaxSize()) {
                 NavigationRail(containerColor = cs.background) {
-                    HubTab.values().forEach { t ->
+                    tabs.forEach { t ->
                         NavigationRailItem(
                             selected = tab == t,
                             onClick = { tab = t },
@@ -215,7 +219,7 @@ fun ContentsHubScreen(vm: ContentsHubViewModel = viewModel(), hostTab: Int? = nu
                     containerColor = cs.background,
                     contentColor = cs.primary,
                 ) {
-                    HubTab.values().forEach { t ->
+                    tabs.forEach { t ->
                         Tab(
                             selected = tab == t,
                             onClick = { tab = t },

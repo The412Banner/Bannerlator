@@ -194,6 +194,8 @@ import cn.sherlock.com.sun.media.sound.SF2Soundbank;
 public class XServerDisplayActivity extends AppCompatActivity {
     public static String NOTIFICATION_CHANNEL_ID = "Winlator";
     public static int NOTIFICATION_ID = 9004;
+    /** With this extra an intent that brings the running game forward ends it instead (the Steam screen's bubble). */
+    public static final String EXTRA_EXIT_GAME = "bl_exit_game";
     private XServerView xServerView;
     // Version-A spike: auto-swaps the game onto a connected external display (TV), handheld = controller.
     private com.winlator.star.display.ExternalDisplayController externalDisplayController;
@@ -3581,6 +3583,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         Runnable runnable = () -> {
             setupUI();
+            startSteamGamePageLoad();
             if (controlsProfile.isEmpty()) {
                 // No profile defined, run the simulated dialog confirmation for input controls
                 simulateConfirmInputControlsDialog();
@@ -5923,6 +5926,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
         com.winlator.star.store.xbox.XboxRuntime.restoreSystem32(new File(imageFs.wineprefix, "drive_c/windows/system32"));
     }
 
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (intent != null && intent.getBooleanExtra(EXTRA_EXIT_GAME, false)) exit();
+    }
+
     private void exit() {
         eaRefusalHandler.removeCallbacks(eaRefusalWatchRunnable);
         if (exiting) return;
@@ -7657,6 +7666,40 @@ public class XServerDisplayActivity extends AppCompatActivity {
         } catch (Throwable t) {
             Log.w("BH_SAVE_SYNC", "auto-download Steam on launch wrapper errored", t);
         }
+    }
+
+    /**
+     * The in-game menu's Steam page (the game's achievements): hands the running game's Steam app id to the menus, for a
+     * genuine Steam game in a Wine session (the same identity the achievement watcher resolves; a tagged app id when the
+     * install folder cannot be found). A SteamLite launch takes the app's own Steam session down while the game runs
+     * (suspendAppSteamSessionForRealSteam), so for one the list is read now, while that session is still up, and the page
+     * shows the saved copy during play. Its own thread (Room lookups); the read runs in the background and never holds
+     * the launch. Never throws.
+     */
+    private void startSteamGamePageLoad() {
+        if (gamescopeMode || isLinuxRuntimeSession()) return;
+        final Context appCtx = getApplicationContext();
+        final boolean realSteam = shortcut != null && "RealSteam".equals(shortcut.getExtra("launchMode"));
+        Thread t = new Thread(() -> {
+            try {
+                if (container == null) return;
+                SteamIdentity id = resolveSteamIdentity();
+                if (!id.isGenuineSteam()) return;
+                SteamAppRef ref = resolveSteamAppRefFrom(id.execPath, id.storeSource, id.taggedAppId);
+                int appId = ref != null ? ref.appId : id.taggedAppId;
+                if (appId <= 0) return;
+                XServerDrawerState.INSTANCE.setSteamAppId(appId);
+                Log.i("BH_STEAM_ACHV", "in-game Steam page: appId=" + appId);
+                SteamRepository repo = SteamRepository.getInstance();
+                if (realSteam && repo.isLoggedIn() && !repo.isSuspendedForRealSteam()) {
+                    com.winlator.star.ui.InGameSteamAchievements.prefetch(appCtx, appId);
+                }
+            } catch (Throwable e) {
+                Log.w("BH_STEAM_ACHV", "in-game Steam page: app id lookup failed", e);
+            }
+        }, "BH-SteamGamePage");
+        t.setDaemon(true);
+        t.start();
     }
 
     /**

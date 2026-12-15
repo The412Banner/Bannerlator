@@ -97,6 +97,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -183,6 +184,12 @@ fun XServerDrawer() {
     LaunchedEffect(mods.isEmpty(), selectedTab) {
         if (mods.isEmpty() && selectedTab == TabType.MODS) state.selectTab(TabType.GRAPHICS)
     }
+    // Steam tab: the running Windows game's Steam achievements, while it has a Steam app id (InGameSteamPage.kt).
+    val steamAppId by state.steamAppId.collectAsState()
+    val steamGame = steamAppId > 0 && !linuxRuntimeSession
+    LaunchedEffect(steamGame, selectedTab) {
+        if (!steamGame && selectedTab == TabType.STEAM) state.selectTab(TabType.GRAPHICS)
+    }
     // Re-check the friends source on every drawer open (its liveness isn't all flow-driven).
     val menuOpen by XServerDialogState.menuOpen.collectAsState()
     LaunchedEffect(menuOpen) { if (menuOpen) com.winlator.star.store.InGameFriendsSource.poke() }
@@ -258,13 +265,11 @@ fun XServerDrawer() {
                                 handleTabClick(TabType.COMPONENTS, state)
                             }
                         }
-                        if (friendsSource.tabVisible) {
+                        // Friends is a section of the Steam tab (user 12-14), so the tab also shows for friends alone.
+                        if (steamGame || friendsSource.tabVisible) {
                             Spacer(Modifier.height(6.dp))
-                            FriendsTabButton(
-                                isSelected = selectedTab == TabType.FRIENDS,
-                                unread = friendsUnread.values.any { it > 0 },
-                            ) {
-                                handleTabClick(TabType.FRIENDS, state)
+                            TabIconButton(rememberVectorPainter(SteamLogoIcon), selectedTab == TabType.STEAM || selectedTab == TabType.FRIENDS) {
+                                handleTabClick(TabType.STEAM, state)
                             }
                         }
                         // TV / Cast tab: shown while a TV is wired-connected OR wireless casting is
@@ -347,6 +352,7 @@ fun XServerDrawer() {
                 TabType.FRIENDS -> FriendsContent(state)
                 TabType.COMPONENTS -> LinuxComponentsContent(state)
                 TabType.MODS -> ModsContent(state, mods)
+                TabType.STEAM -> SteamGameContent(state)
             }
         }
     }
@@ -659,6 +665,11 @@ internal fun TvContent(state: XServerDrawerState) {
 
 @Composable
 private fun TabIconButton(iconRes: Int, isSelected: Boolean, onClick: () -> Unit) {
+    TabIconButton(painterResource(iconRes), isSelected, onClick)
+}
+
+@Composable
+private fun TabIconButton(icon: androidx.compose.ui.graphics.painter.Painter, isSelected: Boolean, onClick: () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     val accentDim = LocalAccentDim.current
     // Selected = filled accent pill (accent → dim), matching the rebuild preview.
@@ -691,7 +702,7 @@ private fun TabIconButton(iconRes: Int, isSelected: Boolean, onClick: () -> Unit
             }
         }
         Icon(
-            painter = painterResource(iconRes),
+            painter = icon,
             contentDescription = null,
             tint = tintColor,
             modifier = Modifier.size(22.dp),
@@ -1874,7 +1885,7 @@ private fun androidx.compose.material3.ExposedDropdownMenuBoxScope.DrawerDropdow
 
 /** A list entry's highlight: the accent tint and outline while the controller is on it. */
 @Composable
-private fun Modifier.drawerItemFocus(): Modifier {
+internal fun Modifier.drawerItemFocus(): Modifier {
     var focused by remember { mutableStateOf(false) }
     val accent = MaterialTheme.colorScheme.primary
     return this

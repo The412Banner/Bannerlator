@@ -144,6 +144,12 @@ object PreloaderState {
         }
     }
 
+    /** The in-app Steam screen's setup (steamclient/SteamClientActivity): the base, Steam's files, Steam starting, then its page. */
+    @JvmStatic fun showSteamSetup() {
+        _ui.value = PreloaderUi(title = "Steam", stepTotal = 3,
+            stepRows = listOf("Getting the Steam base…", "Getting Steam from Valve…", "Starting Steam…", "Waiting for Steam…"))
+    }
+
     /** Advance the determinate bar to [index]/stepTotal with [label]. */
     @JvmStatic fun step(index: Int, label: String) {
         val cur = _ui.value ?: PreloaderUi(title = "")

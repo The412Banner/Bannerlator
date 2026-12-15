@@ -29,7 +29,10 @@ object DeckInGameState {
 
     enum class Panel { NONE, QUICK, MENU }
 
-    /** Full-menu pages, in rail order. STEAM, TV, FRIENDS and MODS only show where they apply (see [DeckInGameMenu]). */
+    /**
+     * Full-menu pages, in rail order. STEAM, TV, FRIENDS and MODS only show where they apply (see [DeckInGameMenu]). STEAM is
+     * the Linux Steam client's page in that session, and the game's Steam achievements in a Wine session of a Steam game.
+     */
     enum class MenuTab { SCREEN, PERFORMANCE, EFFECTS, OVERLAY, CONTROLS, AUDIO, STEAM, TV, FRIENDS, MODS, TOOLS }
 
     /** Quick-menu pages. FRIENDS only shows while a live friends source exists. */
@@ -169,14 +172,22 @@ object DeckInGameState {
     fun requestFocus() { _focusRequest.value = _focusRequest.value + 1 }
 
     /**
-     * The full-menu pages that apply to this session: the Steam page only in the Linux Steam client, TV, Friends and Mods
-     * as the Classic rail shows them (Mods while the game's EXE can take a mod, XServerDrawerState.mods).
+     * The full-menu pages that apply to this session: the Steam page in the Linux Steam client, and in a Wine session while
+     * the game has a Steam app id ([steamGame], XServerDrawerState.steamAppId); TV, Friends and Mods as the Classic rail
+     * shows them (Mods while the game's EXE can take a mod, XServerDrawerState.mods).
      */
-    fun availableMenuTabs(kind: InGameSessionKind, tv: Boolean, friends: Boolean, mods: Boolean = modsTabShown()): List<MenuTab> = MenuTab.values().filter {
+    fun availableMenuTabs(
+        kind: InGameSessionKind,
+        tv: Boolean,
+        friends: Boolean,
+        mods: Boolean = modsTabShown(),
+        steamGame: Boolean = steamGameTabShown(),
+    ): List<MenuTab> = MenuTab.values().filter {
         when (it) {
-            MenuTab.STEAM -> kind == InGameSessionKind.LINUX_STEAM
+            // Friends is a section of the Steam page (user 12-14), not a tab of its own.
+            MenuTab.STEAM -> kind == InGameSessionKind.LINUX_STEAM || (kind.isWine && (steamGame || friends))
             MenuTab.TV -> tv
-            MenuTab.FRIENDS -> friends
+            MenuTab.FRIENDS -> false
             MenuTab.MODS -> mods
             else -> true
         }
@@ -192,6 +203,8 @@ object DeckInGameState {
     private fun friendsTabShown(): Boolean = InGameFriendsSource.state.value.tabVisible
 
     private fun modsTabShown(): Boolean = XServerDrawerState.mods.value.isNotEmpty()
+
+    private fun steamGameTabShown(): Boolean = XServerDrawerState.steamAppId.value > 0
 
     /**
      * The panel's own controller buttons while one is open (key-down only): L1 / R1 change page, X swaps the quick menu

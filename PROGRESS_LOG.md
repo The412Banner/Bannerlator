@@ -1,5 +1,110 @@
 # Star-Compose — Progress Log
 
+## 2026-12-13 — Steam screen: fixed tested Steam build + go-back (feat/steam-native, device-proven RM12)
+- Why: Valve updates must not break the Steam screen (user: freeze the version, we move it forward; "do it").
+- Built: 5430f899 — SteamInstaller fetches only the build named in a list (winlator-contents main `steam-client.json`, commit 3e575a03; copy in the app `assets/steamclient/pin.json`; entries keyed by GLUE_LEVEL). Valve's "newest" list is no longer read. A new build that does not show the screen twice (process gone, or 120 s) is replaced by the one before (re-fetched from Valve) and skipped. `tools/steamfs/pin.py` writes a list entry from Valve's live list.
+- Pinned: build 1797035034 (15 packages, 166 MB) = the build tested on the RM12.
+- Checked live: Valve still serves package files of Dec-2024 and Oct-2025 Linux client builds (HTTP 200).
+- CI: run 49191073128, standard job green.
+- Device test (RM12, 20:31 EST, APK sha256 0d8175f1…f7ca, installed == build): (1) forced list check -> no download, Steam home shown, record gained the package list. (2) Faked failed new build (record edited: version 999, 2 failed starts, one package marked changed) -> "Going back to the last working Steam (1/1)", package re-fetched from Valve, record back on 1797035034 with 999 skipped, Steam home shown. No FATAL. Record cleaned after.
+- NOT tested: a real move to a newer build; the 120 s / dead-process counting itself (count was set by hand); first install with the catalog unreachable (copy in the app).
+- Resume: RM12 runs 5430f899 standard, Steam closed; nothing in flight. To move the build: test on a device, run pin.py, update both list files (new entry with a higher glue level when the screen code had to change).
+
+## 2026-12-13 — Contents: Linux runtime option hidden (feat/steam-native, device-proven RM12)
+- Why: the Steam screen now uses its own small base, so the old Linux runtime download is no longer offered (user "do it"). Windows Steam client under "+" stays for now.
+- Built: 28c123d6 — Linux tab/section shown only when the old runtime is already installed (ContentsHubScreen, DeckPages, LabContents).
+- CI: run 49186719155, standard job green (other flavours still running when checked).
+- Device test (RM12, 19:55 EST): APK sha256 1daa4300…cbd9c staged + installed hash == build. Lab Contents shows Download components / Installed / My files, no Linux tab; all three open; no FATAL in logcat. Classic and Deck looks NOT device-tested.
+- Open: Installed tab still lists a "Linux runtime drivers" import row (leftover); upstream-update handling = freeze the Steam version (plan agreed in talk, awaiting user go). Checked live: Valve still serves Dec-2024 and Oct-2025 Linux client package files.
+- Resume: RM12 runs 28c123d6 standard; nothing in flight.
+
+## 2026-12-13 — Steam client: Steam-library games (SteamLite), Windows builds, device state (feat/steam-native, not merged)
+- Why: user installed Half-Life inside the Steam screen and Play did nothing. Steam had fetched the Linux build (the "0" tool mapping does not cover games with a native Linux build), and games installed mid-session were not handed to the app. User then asked: Steam-library games must start the SteamLite way (they fail without a Steam client), and Steam should show Wi-Fi and the rest.
+- Built: 48d22179 (per-app CompatToolMapping for every owned app -> Windows depots; every plain-appid RunGame goes to the app; Play adopts the install and makes the shortcut), 752efdca (SteamDeviceState: network, battery, volume, brightness to the page via glue LOCAL methods), a163679b (Steam-tagged shortcuts get launchMode=RealSteam when unset and run through ShortcutLauncher.requestLaunch with its dialogs; back-out returns to Steam; non-Steam games unchanged).
+- CI: 49177672118 (48d22179), 49180469945 (a163679b; standard job green, APK sha256 f0e479bd…3f40).
+- Device test RM12 (a163679b, installed hash == build): by hand first, a "70" mapping made Steam swap Half-Life to the Windows files (41 MB); 228 mapping entries written by the app; Play Half-Life from Steam -> SteamLite flow -> game ran (user-proven) and the Steam screen was back afterwards; Wi-Fi icon shows (user-seen + screenshot); battery 0.38 == phone 38 %; volume slider live, Steam set 20 % -> phone 30/150, phone volume key -> Steam follows (85/150 = 0.567); no FATAL.
+- Known: Half-Life intro video = ~16 s black then menu, same from the app's own Library (not this screen; cause not investigated). No brightness slider shown in Quick Settings (page does not offer it here; brightness calls untested). Mic slider empty, no Bluetooth, Wi-Fi name is a fixed "Wi-Fi".
+- Open/Next: back-out of "Getting Steam ready" not tested; fresh SteamLite download path not tested; other devices = ask; merge = user word.
+- Resume point: RM12 runs a163679b standard; nothing running.
+
+## 2026-12-13 — Steam client round 2: device results + small base published (feat/steam-native, not merged)
+- Built: c1450e08 (return to the Steam screen after a game closes via pref `steam_client_return_after_game`, smaller/fainter touch buttons, L1/R1 on the bottom row); 843633e9 (steamfs recipe carries the packages' licence texts).
+- CI: 49167806512 (49f5bee4) green x4; 49171308690 (c1450e08) green x4, standard APK sha256 536aee18…e293e.
+- Published (user word 12-13): winlator-contents prerelease `steamfs-r1` (38,090,333 B, sha256 c9563e79…5243) + `steamfs.json` on main (c31e3694); download-back hash verified.
+- Device test RM12 (c1450e08, installed hash == build): app fetched the published base (licences folder present); auto sign-in, home; Non-Steam tab lists the 4 BL games with covers; Play AIO -> game runs in BL; Exit game -> Steam screen back by itself; hold Mode ~0.9 s -> Quick Settings; touch buttons no longer cover Play; no FATAL; no leftover steam/Xvfb after closing.
+- Earlier on 49f5bee4: Play God of War reached its menu in BL (phone ran low on memory there, session killed; not an app crash).
+- Old files/linuxfs (4.9 GB) deleted on the RM12 by user word.
+- From-zero test RM12 17:40-17:48 EST (files/steamfs deleted, rest of the app kept): base steamfs-r1 + 15 Valve packages fetched, auto sign-in, home after ~8 min 10 s (slow network on Valve parts), 872 MB on disk, Non-Steam tab lists the 4 games with covers, no FATAL, no leftovers after close.
+- Open/Next: Steam-store game as installed Steam game + adopt of a client install (untested); Classic drawer entry, Steam fonts, pad in store pages; other devices = ask; merge = user word.
+- Resume point: RM12 runs c1450e08 standard; nothing running; no background jobs.
+
+## 2026-12-13 — Steam client round 2: small install, library, Play hand-off, touch buttons (feat/steam-native, in test)
+
+**Why:** user order (via the Odin session): cut the Steam screen's download toward ~300 MB, show the app's games in it, Play must
+start the game the app's normal way, touch buttons when no controller, quick-menu button.
+
+**Measured first (no app change):** of the 1.9 GB Steam folder only 267 MB was ever opened; of the 3.2 GB Linux runtime 386 MB
+(238 MB of that Mesa/LLVM, only because Steam insists on GLX at start).
+
+**Built:**
+- 269171d4 hold Mode = quick access menu (0.5 s); 4a950551 the release time counts too (pads that send no repeats).
+- e07be0a3 own libGL stand-in (0.3 MB) so Mesa/LLVM are not needed.
+- 3bff9d3b + fa87525b + a8c0fad3: own small base (`files/steamfs`, 37.9 MB download, built by tools/steamfs/build.sh from
+  linuxfs-r9) and SteamInstaller.kt: the app fetches 15 Steam packages straight from Valve (about 166 MB), unpacks them, writes
+  steam.cfg so Steam does not update itself, and checks Valve's list once a day itself.
+- this commit: SteamLibrarySync.kt (app games as non-Steam games with covers; Steam-store games as installed Steam games through
+  LinuxSteamLibrary; a "Bannerlator" compatibility entry so Windows games are listed), Play hand-off (glue.js catches
+  Apps.RunGame, the Steam screen closes Steam, starts the shortcut with launchShortcutNow and reopens Steam on return),
+  SteamPadOverlay.kt (touch buttons while no controller is connected).
+
+**CI:** 49159057506 failed (my symbol check), 49159972269 green, 49162890592 green (a8c0fad3).
+
+**Device test (Red Magic, a8c0fad3):** fresh first run OK: Steam up about 6.7 min after the tap (most of it the Steam download),
+auto sign-in, home, library (125 games), store, friends panel, exit clean, no leftover processes, no crash, reopen OK.
+On disk 867 MB (was 4.9 GB). Download 37.9 MB base + about 166 MB Steam (was 791 MB + about 355 MB).
+By hand on the phone (not yet from a build): 4 app games show as non-Steam games with covers; Play calls Apps.RunGame with the
+64-bit id (appid << 32 | 0x02000000).
+
+**Open / next:** the small base is NOT published (only the dev file on the Red Magic works; publishing = user word); device test
+of this commit; Steam-store game path untested (no Steam-store game on the Red Magic); old `files/linuxfs` no longer used by the
+Steam screen.
+
+**Resume point:** Red Magic runs a8c0fad3 standard; dev base at /sdcard/Download/Bannerlator/steamfs-dev.tar.zst; hand-made test
+files in the Steam folder are replaced by the app's own on the next start.
+
+## 2026-12-13 — Steam client in the app (feat/steam-native, in progress, NOT merged)
+
+### Update 09:35 EST (head 97802af4) — state for the user
+- df3dc129 Lab side rail + drawer entry "Steam Client" (the Classic drawer already had one).
+- 61f5e0b4 / 97802af4 store pages: fixed scale, and a first load that comes up zoomed in corrects itself.
+- 050287d2 leaving ends Steam and its hidden display (SteamRuntime.stopAll, also before each start).
+  CORRECTION: the earlier "no leftover processes" line was wrong (faulty check); before this commit Steam kept
+  running after leaving and a quick reopen failed with "Steam exited (0)".
+- CI 49114215336 (97802af4) green x4. Standard APK sha256 7e1e11d8..., staged /sdcard/Download/Bannerlator-steam-native-97802af4.apk, installed RM12.
+- Device-proven RM12 on this build: side entry -> Steam signed in (store account) -> home, Steam menu, store page at the right
+  size; Back twice leaves, 0 Steam/Xvfb processes after; reopen right away works; no crash report, no FATAL in logcat.
+- Not done / not tested: installing or starting a game from this client, Steam font pack, gamepad inside store pages,
+  store pop-up windows, quick-menu key, Classic drawer entry on device, other devices, a first-ever run on this exact build.
+- Resume: branch feat/steam-native only; not merged, no release.
+
+### Update 08:0x EST (head 15768f2f)
+- c5d0b54f controller input (pad keys/sticks reach Steam), Xvfb lock-file fix (link -> rename), sign-in lines kept out of the log.
+- 20ceb525 + 9e6c7fcc store/community pages as embedded Android WebViews (history list, page scale).
+- 909b2461 Mode button = Steam menu.
+- 15768f2f exit crash fixed (late page message after leaving hit a closed sender: RejectedExecutionException in SteamLink.send; found in dropbox data_app_crash).
+- CI: 49106691553 (909b2461) green; 49108099325 (9e6c7fcc) cancelled for the next build.
+- Device (RM12, clean build 909b2461, sha256 1ebbd7db...): in-app path fetches runtime + Steam from Valve (~2 min first run), Big Picture shows, signed in with the store account by itself, home / library (125 games) / game page / settings / Steam menu, touch + keyboard + gamepad keys, Back twice leaves with no leftover processes. Crash on leaving = fixed in 15768f2f (not yet device-tested).
+- Open: game install/launch from this client (no hand-off of the game picture yet), Steam font pack, gamepad inside store pages, store pop-ups, quick-menu key, future Steam builds may renumber messages again.
+
+- Why: user order (overnight, Red Magic 12 Pro): Valve's real Steam client inside Bannerlator the way GameHub 7 does it, shown through Android WebView, one new side-menu entry ("Steam Client"), same sign-in as the Steam store. Own code only (GameHub code has no licence: studied for the method, nothing copied). Steam's files come from Valve's servers on the phone, never hosted by us.
+- Design ("plan Q"): Valve's unmodified Linux ARM64 Steam runs in the app's existing Linux runtime (linux/LinuxRuntime, proot) on a hidden display (Xvfb). Our LD_PRELOAD library native/steamclient/hook/libblsteamhook.so finds Steam's browser-link functions by code signature and redirects them to TCP 127.0.0.1:57343. SteamClientActivity + assets/steamclient/glue.js stand in for steamwebhelper: Steam's own pages (steamloopback.host) load in WebViews, glue.js rebuilds window.SteamClient from the methods Steam registers.
+- Built: e058155c hook; 361a35eb activity + glue + menu entry + CI hook build; a2f808de SteamRuntime + start script + Xvfb prebuilt (Arch xorg-server-xvfb 21.1.26-1, licence kept); cbfbcfce owner-check answer (Steam's lsof test of websocket peers) + popup windows; 934747e1 "popup-created" message + no fake network functions; 149fc6a0 one sign-in (SteamPrefs refresh token -> SteamClient.Auth.SetLoginToken) + controller A/B/Back keys; 918b403b support for Steam builds from December 2026 (function changed + message numbers moved: 66->67, 69->71, 88->91, 90->93 measured on build 1797035034; hook translates, app side keeps the reference numbering); 0190676a start script retries after Steam's first self-update.
+- CI: 49097880294 (361a35eb) green x4; 49102004649 (149fc6a0) green; 49103865002 (0190676a) running.
+- Device test (RM12, bench mode = Steam running in the Termux container, app connects over loopback; marker file Download/Bannerlator/steamclient-external): Steam's real Big Picture SIGN-IN SCREEN shows in the app's WebView, with both Steam build 1792618285 and the newest 1797035034. Tap into the account box + Android keyboard typing works. Logcat: no FATAL from the app.
+- NOT tested yet: the in-app path (runtime download + Steam fetch + start inside the app), one sign-in (RM12 is not signed in to the Steam store), controller keys, anything after sign-in (library, downloads, game start).
+- Open: Steam's own font pack (clientui.uifont, packed) is not served -> page uses fallback fonts; BrowserView (store/community web pages inside Steam) is a stub; game launch hand-off not designed.
+- Resume: /root/steamlab (bench.sh, devrun.sh <secs> <shot>, peer/cdp.js); memory topic bannerlator-steam-native.
+
 ## 2026-12-13 — 3.3.2 release notes: "not tried" notes removed (user)
 - User ~03:00 EST (corrected: first written as ~06:0x EST, a wrong guess; the edit commit 49c000d1 is 08:00 UTC = 03:00 EST): "remove all the not tried lines on 3.3.2 release". Live release body edited (gh release edit 3.3.2 --notes-file): removed the "Not yet tried on a device" sentence of the Device-tested callout, the 6 "⚠️ Not tried / Not yet confirmed / Not yet looked at" callout tails (NeuralScale, controllers, caches, Wayland, containers, antivirus) and "⚠️ not yet confirmed in the game itself" (Plague Tale saves); kept "The new texts are in English only for now." and the Carried over list. Live text == edited file (+1 trailing newline), VirusTotal block intact, still Latest, not prerelease.
 - Same 8 lines changed in docs/releases/3.3.2.md here.

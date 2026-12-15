@@ -118,6 +118,8 @@ internal fun SimpleContentsPage(onNavigate: (String) -> Unit, onBack: () -> Unit
     // A running download's progress pop-up asked for from its row; file installs open theirs by themselves.
     var progressKey by remember { mutableStateOf<String?>(null) }
     var linuxShown by remember { mutableStateOf(startSection == "linux") }
+    val linuxCtx = androidx.compose.ui.platform.LocalContext.current
+    val linuxOffered = remember { com.winlator.star.linux.LinuxRuntime.isInstalled(linuxCtx) }
     // A driver zip AdrenoTools refused that has no "kind" in its meta.json but a Wayland / Linux library: which list.
     var otherList by remember { mutableStateOf<Uri?>(null) }
 
@@ -429,11 +431,12 @@ internal fun SimpleContentsPage(onNavigate: (String) -> Unit, onBack: () -> Unit
     SimpleMenuPage(
         overline = L("Manage"),
         title = L("Contents"),
-        sections = listOf(
+        sections = listOfNotNull(
             MenuSection("download", L("Download components"), Icons.Filled.Download, download, empty = L("No repositories."), primary = MenuAction(L("Add a repository"), { addRepo = true })),
             MenuSection("installed", L("Installed"), Icons.Filled.CheckCircle, installed, empty = L("Only the built-in components so far."), primary = MenuAction(L("Install content from file"), { fromFile() })),
             MenuSection("files", L("My files"), Icons.Filled.Save, files, empty = L("No saved files. Use ⋯ › Save the file only on a download.")),
-            MenuSection("linux", L("Linux runtime"), Icons.Filled.Terminal, linuxRows),
+            // No longer offered (the Steam screen took its place); kept where it is already installed.
+            if (linuxOffered) MenuSection("linux", L("Linux runtime"), Icons.Filled.Terminal, linuxRows) else null,
         ),
         // B ends a search first.
         onBack = { if (query.isNotBlank()) vm.setQuery("") else onBack() },

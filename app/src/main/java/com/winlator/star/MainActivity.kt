@@ -236,6 +236,11 @@ class MainActivity : AppCompatActivity() {
         }
         // If willInstall == true: permissions are requested after user taps Proceed
 
+        // A game started from the Steam screen was closed: go back to the Steam screen once.
+        if (savedInstanceState == null && prefs.getBoolean(com.winlator.star.steamclient.SteamClientActivity.PREF_RETURN, false)) {
+            prefs.edit().remove(com.winlator.star.steamclient.SteamClientActivity.PREF_RETURN).apply()
+            if (!willInstall) launchStore(Screen.SteamClient)
+        }
         // First-run/install decision is made; let the OS splash hand off to the Compose UI.
         contentReady = true
         // The start-up sound, once per app start (not on rotation or coming back to the screen).
@@ -358,9 +363,13 @@ class MainActivity : AppCompatActivity() {
             Screen.Amazon -> AmazonMainActivity::class.java
             Screen.Xbox   -> com.winlator.star.store.xbox.XboxMainActivity::class.java
             Screen.Steam  -> SteamMainActivity::class.java
+            Screen.SteamClient -> com.winlator.star.steamclient.SteamClientActivity::class.java
             else          -> return
         }
-        startActivity(Intent(this, cls))
+        // The Steam screen may still be open behind this one (its bubble's "back to the app"): bring it forward.
+        val intent = Intent(this, cls)
+        if (screen == Screen.SteamClient) intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+        startActivity(intent)
     }
 
     override fun onRequestPermissionsResult(

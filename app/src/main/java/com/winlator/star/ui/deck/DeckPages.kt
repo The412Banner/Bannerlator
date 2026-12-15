@@ -94,11 +94,18 @@ internal fun DeckComponentsPage() {
             DeckComponentsTabs.requested = null
         }
     }
+    val linuxCtx = androidx.compose.ui.platform.LocalContext.current
+    val linuxOffered = androidx.compose.runtime.remember { com.winlator.star.linux.LinuxRuntime.isInstalled(linuxCtx) }
+    // The tab numbers the pages know (0 Browse, 1 Installed, 2 Saved archives, 3 Linux runtime, then Wrappers and
+    // Adrenotools) stay as they are; this is which of them the strip shows, in order.
+    val shown = buildList { add(0); add(1); add(2); if (linuxOffered) add(3); if (xmb) { add(DeckComponentsTabs.WRAPPERS); add(DeckComponentsTabs.ADRENOTOOLS) } }
+    if (tab !in shown) tab = 0
     val tabs = buildList {
         add(DeckTabItem("Browse", Icons.Filled.Download))
         add(DeckTabItem("Installed", Icons.Filled.CheckCircle))
         add(DeckTabItem("Saved archives", Icons.Filled.Folder))
-        add(DeckTabItem("Linux runtime", Icons.Filled.DeveloperBoard))
+        // No longer offered (the Steam screen took its place); kept where it is already installed.
+        if (linuxOffered) add(DeckTabItem("Linux runtime", Icons.Filled.DeveloperBoard))
         if (xmb) {
             add(DeckTabItem("Wrappers", Icons.Filled.Layers))
             add(DeckTabItem("Adrenotools", Icons.Filled.Memory))
@@ -110,8 +117,8 @@ internal fun DeckComponentsPage() {
         description = if (xmb) "Wine and Proton builds, graphics translation layers, wrappers, drivers and x86 translators. Install once, use in any container."
         else "Wine and Proton builds, graphics translation layers, drivers and x86 translators. Install once, use in any container.",
         tabs = tabs,
-        selected = tab,
-        onSelect = { tab = it },
+        selected = shown.indexOf(tab).coerceAtLeast(0),
+        onSelect = { tab = shown.getOrElse(it) { 0 } },
         tabLabel = "View",
     ) {
         when {

@@ -28,8 +28,13 @@ import kotlinx.coroutines.launch
  *    not paused, so [SteamFriendsStore.isAvailable] is the whole test.
  *  - [Kind.RELAY_STOPPED]: the relay WAS live and then went away (`friends_relay off` or the channel
  *    dropped) — the tab stays, showing one "relay stopped" line instead of a stale/empty roster.
- *  - [Kind.NONE]: no tab. Friends/chat not opted in at launch ([SteamPrefs.isSocialEnabled], read once
- *    in [arm]), or no live source.
+ *  - [Kind.OFF]: Friends/chat is off ([SteamPrefs.isSocialEnabled], read once in [arm]) but the app is
+ *    signed in to Steam: the tab shows, with a button that turns it on ([turnOn]).
+ *  - [Kind.STARTING]: just turned on during the game; a SteamLite game's agent was asked to start its
+ *    relay now (agent p12 `friends_on`) and has [STARTING_WAIT_MS] to send the roster.
+ *  - [Kind.NEXT_START]: turned on during this game, but its source did not come up (an older agent, or
+ *    no agent channel): the tab says friends come at the next start.
+ *  - [Kind.NONE]: no tab: not signed in to Steam, or no live source.
  *
  * Lifecycle is owned by XServerDisplayActivity: [arm] at launch, [setRealSteamLaunch] once the
  * RealSteam plan is (or isn't) armed, [onRelayVerdict] / [onRelayDropped] from the agent channel, and
@@ -40,7 +45,7 @@ object InGameFriendsSource {
 
     private const val TAG = "BH_INGAME_FRIENDS"
 
-    enum class Kind { NONE, AGENT_RELAY, APP_SESSION, RELAY_STOPPED }
+    enum class Kind { NONE, AGENT_RELAY, APP_SESSION, RELAY_STOPPED, OFF, STARTING, NEXT_START }
 
     data class State(val kind: Kind) {
         /** Show the Friends tab in the drawer rail at all. */
@@ -66,6 +71,10 @@ object InGameFriendsSource {
     @Volatile private var relayEverLive = false
     @Volatile private var relayVerdictOff = false
     @Volatile private var appSessionRefreshed = false
+    @Volatile private var signedIn = false
+    @Volatile private var turnedOnInGame = false
+    @Volatile private var turnedOnAt = 0L
+    private const val STARTING_WAIT_MS = 20_000L
 
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private var watchJob: Job? = null
@@ -82,6 +91,8 @@ object InGameFriendsSource {
         try {
             SteamFriendsStore.init(context)
             optedIn = try { SteamPrefs.isSocialEnabled(context) } catch (_: Throwable) { false }
+            signedIn = try { SteamPrefs.init(context); SteamPrefs.isLoggedIn } catch (_: Throwable) { false }
+            turnedOnInGame = false
             realSteam = realSteamHint
             relayEverLive = false
             relayVerdictOff = false
@@ -96,6 +107,23 @@ object InGameFriendsSource {
         } catch (t: Throwable) {
             Log.w(TAG, "arm failed", t)
         }
+    }
+
+    /**
+     * The tab's "Turn on": Friends & chat on from now. A game started without it (a SteamLite game's relay is set up at
+     * launch) shows friends from its next start; a game on the app's own session can pick them up now.
+     */
+    fun turnOn(context: Context) {
+        try { SteamFriendsStore.setSocialEnabled(context.applicationContext, true) } catch (t: Throwable) { Log.w(TAG, "turn on failed", t) }
+        optedIn = true
+        turnedOnInGame = true
+        turnedOnAt = android.os.SystemClock.elapsedRealtime()
+        relayVerdictOff = false
+        val asked = try { SteamAgentFriendsBridge.requestRelayOn() } catch (_: Throwable) { false }
+        Log.i(TAG, "turned on from the game (relay asked: $asked)")
+        poke()
+        // Re-check until the roster is in or the wait is over (the roster push itself also pokes).
+        scope.launch { repeat((STARTING_WAIT_MS / 2000).toInt() + 1) { delay(2000); poke() } }
     }
 
     /** RealSteam staging finished: true = the plan is armed (relay source), false = fell back to a normal launch. */
@@ -144,12 +172,13 @@ object InGameFriendsSource {
     }
 
     private fun compute(): Kind {
-        if (!armed || !optedIn) return Kind.NONE
+        if (!armed) return Kind.NONE
+        if (!optedIn) return if (signedIn) Kind.OFF else Kind.NONE
         val repo = SteamRepository.getInstance()
         if (realSteam) {
             val relayUp = try { repo.isSuspendedForRealSteam && SteamAgentFriendsBridge.isLive() } catch (_: Throwable) { false }
             if (relayUp && !relayVerdictOff) { relayEverLive = true; return Kind.AGENT_RELAY }
-            return if (relayEverLive) Kind.RELAY_STOPPED else Kind.NONE
+            return if (relayEverLive) Kind.RELAY_STOPPED else if (turnedOnInGame) waitingKind() else Kind.NONE
         }
         if (try { !repo.isSuspendedForRealSteam && SteamFriendsStore.isAvailable() } catch (_: Throwable) { false }) {
             // First time the app session shows up as the source: pull the roster once, the same way the
@@ -157,6 +186,9 @@ object InGameFriendsSource {
             if (!appSessionRefreshed) { appSessionRefreshed = true; SteamFriendsStore.refresh() }
             return Kind.APP_SESSION
         }
-        return Kind.NONE
+        return if (turnedOnInGame) waitingKind() else Kind.NONE
     }
+
+    private fun waitingKind(): Kind =
+        if (android.os.SystemClock.elapsedRealtime() - turnedOnAt < STARTING_WAIT_MS) Kind.STARTING else Kind.NEXT_START
 }

@@ -274,6 +274,7 @@ private fun containerLayout(defaults: Boolean): List<CTab> = listOf(
             CGroup("container", L("Container"), Icons.Filled.Inventory2, listOf(
                 CRow("windows.containerName", L("Name")),
                 CRow("windows.wineVersion", L("Wine Version")),
+                CExtra("windows", L("Download Wine and Proton versions"), { it.startsWith("windows-wine") }),
             )),
             CGroup("launch", L("Launch"), Icons.Filled.RocketLaunch, listOf(
                 CRow("windows.closeOnExit", L("Close when game exits")),
@@ -1475,8 +1476,16 @@ private fun GroupDivider() {
     Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(2.dp).background(SimpleLine.copy(alpha = (SimpleLine.alpha * 2.2f).coerceAtMost(1f))))
 }
 
-/** A group's summary: up to three of its values, short ("1280 × 720 · Centre · Windowed"); a switch that is on by its name. */
+/** A group's summary: up to three of its values, short ("1280 × 720 · Centre · Windowed"); a switch that is on by its
+ *  name; the same value once. A group with nothing to show that way shows its first row ("FPS Limiter Off"). */
 private fun foldSummary(f: RFold, source: SettingsSource, env: SettingsEnv, values: (String) -> String): String? =
+    foldValues(f, source, env, values).distinct().take(3).joinToString(" · ").ifBlank {
+        f.lines.firstNotNullOfOrNull { l ->
+            (l as? RSet)?.let { s -> runCatching { L(s.label).substringBefore(" (") + " " + L(labelFor(s.def.control(env, values), source.value(s.def))) }.getOrNull() }
+        }
+    }
+
+private fun foldValues(f: RFold, source: SettingsSource, env: SettingsEnv, values: (String) -> String): List<String> =
     f.lines.mapNotNull { l ->
         when (l) {
             is RSet -> runCatching {
@@ -1488,7 +1497,7 @@ private fun foldSummary(f: RFold, source: SettingsSource, env: SettingsEnv, valu
             is RLink -> l.h.value?.takeIf { it.isNotBlank() && it !in SKIP_IN_SUMMARY }?.substringBefore(" (")
             else -> null
         }
-    }.take(3).joinToString(" · ").ifBlank { null }
+    }
 
 /** Values that say nothing without their row's name. */
 private val SKIP_IN_SUMMARY = setOf("Off", "None", "empty", "—", "Default", "Auto")

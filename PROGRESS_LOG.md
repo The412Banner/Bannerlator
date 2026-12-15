@@ -8,6 +8,8 @@
 - Next: CI green -> stage pubg APK -> ask before install -> Odin check (look, corners, size cycle, drag, HDR/upscaler lines).
 - CI 49626740779 GREEN x4 (headSha 61476503). User: "install pill build for now while the rest build" -> staged Download/Bannerlator-hud-neon-pill-61476503-pubg.apk (sha 6b5bb2e5, host == device), installing on the Odin 3 over 3.3.2.
 - User next: outline follows the app theme accent, two-toned; build the 4 mocked-up views (Minimal/Full/Tiles/Mega) in the same style (in progress on this branch).
+- 14:37 EST Pill build INSTALLED on the Odin 3 (installed sha == staged 6b5bb2e5), no crash so far.
+- b5002c0f: all 5 sizes in the neon look (Full/Mega columns + big FPS block, Tiles neon boxes, Mega core bars, Minimal caption + footer), frame = app accent fading into a second shade (grey stays grey), bold sans everywhere, graph fixed 0-50 ms with a glow (data unchanged: 1 sample/s), Resolution switch for Full/Tiles too. CI 49631237168 running, NOT device-tested.
 
 ## 2026-12-15 — Lab texts for 3.4.0: 44 missing texts in all 32 languages, MERGED to main (fast-forward)
 - Why: user "do the translations" for 3.4.0 (main had 44 untranslated Lab texts: Steam screen, in-game Steam page, caches, game thread hints).

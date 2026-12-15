@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — NPU work MERGED to main (fast-forward from testbuild/npu-combined; user "install on both and test Odin 2 portal, once all is good merge to main and build main artifacts only after")
+- Tested build: 527953d6 (CI 49591318547 green x4), pubg sha e629e082 staged == installed on the Odin 3 AND the Odin 2 (~11:48 EST).
+- Odin 2 retest 11:49-11:55 EST: NPU page hints L2/R2, R2 -> Games tab; NPU game page -> Game settings -> B = back to the Hades NPU page (one step); Library game page -> All settings -> B = game page, B again = Home (one step each); Game details -> B and system Back both = game page (that page's own design); Controls -> B = Home (shell B still works); container value left-aligned. 0 crash lines on both devices.
+- Merge: refs/backup/20261215/main-before-npu = 557f23f0; main fast-forwarded to this branch (no main commits since the branch point). Then build-artifacts on main only.
+- Contains: feat/npu-chips (v73/v75 detect + one NPU pack per chip from winlator-contents neuralscale-npu-v3 + pill reorder) + feat/npu-page (Lab NPU page + Home tile + game settings NPU tab + L2/R2 + app-wide B double-back fix + layout fixes). Not released.
+- Not tested: NPU upscaling inside a game on the Odin 2 (its only game Hades II has no upscaler), v75 devices, landscape on the Odin 3 (sensor orientation), Classic NPU tab.
+- Leftover branches feat/npu-chips, feat/npu-page, testbuild/npu-combined + worktrees: delete = user word.
+
 ## 2026-12-15 — Odin 2 (8 Gen 2, v73) NPU test over ssh + 3 fixes (testbuild/npu-combined 527953d6, CI 49591318547 running)
 - Why: user "just test Odin 2 portal"; the Odin 2's own Claude is signed out, user picked "1" = the Odin 3 session drives it over ssh (lbsu, screencap, input/sendevent). PIN lock removed with the user's code (not stored anywhere).
 - Odin 2 on a0f2a3f6 (pubg, sha 600f7543 downloaded on the Odin 2 itself, staged == installed), 11:22-11:44 EST:

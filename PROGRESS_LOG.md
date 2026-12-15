@@ -9,7 +9,9 @@
 - CI: all green (DInput Wine tests: 5 new auto-visibility checks pass on x86_64, i386 and arm64ec; app x4). APK sha256 3fe74517, INSTALLED Odin 07:01 EST (user "install when done"; installed == staged, no crash lines).
 - Device test (Odin, 07:06 EST, user "showdown works fine"): DiRT Showdown (XInput + DirectInput game) = DEVICE-PROVEN: auto visibility on (registry no entry, BANNERIN_DINPUT_AUTOHIDE=1), BANNERIN-DInput left the pads out of the game's DirectInput lists 3x (xinput1_3 loaded) = no double pad, Direct XInput + rumble OK, the one in-game row flipped both sources live (Wine and back). No new crash.
 - Device test (Odin, 07:08 EST, user "streets of rage worked"): Streets of Rage Remake (DirectInput only) = DEVICE-PROVEN with no per-game setting: pad visible (no hide lines, the game never loads XInput), BANNERIN-DInput wrapped the pad direct, Wine read 147 frames. Before this build the container hid the pad from DirectInput. No new crash.
-- Not tested: Classic screens, container screen save, DirectInput rumble felt, config export, games with their own xinput DLL. Merge = user word.
+- Not tested: Classic screens, container screen save, DirectInput rumble felt, config export, games with their own xinput DLL.
+- MERGED to main 07:1x EST (user "merge to main"): fast-forward c08d9626 -> 8d0dda6c; code == tested e974c633 (diff without this log file empty). No main push build (head is a [skip ci] log commit); tested artifact = CI 49532810881. Not released.
+- MISTAKE: the backup ref push failed (I typed the SHA wrong, "c08d9626b") and I pushed main before checking it; backup refs/backup/20261215/main-before-direct-controller = c08d9626 made right after (old main unchanged, nothing lost). Lesson: check `git ls-remote` for the backup ref before pushing main.
 - (old plan line) Plan: Odin, DInput-only (Streets of Rage Remake, DInput Rumble Test, copied from the FIT) + both-API (DiRT Showdown): pad seen once, live Direct/Wine flip, rumble, logcat.
 - Resume: worktree /root/src/Bannerlator-wt/direct-controller; wait for the 3 runs, read the Wine test lines "auto visibility", stage APK, ask install.
 

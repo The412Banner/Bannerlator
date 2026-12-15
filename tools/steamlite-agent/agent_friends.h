@@ -140,6 +140,7 @@ static af_create_interface_fn g_ci = nullptr;
 static int          g_hUser = 0;
 static int          g_pipe = 0;
 static bool         g_force = false;
+static inline bool init(af_create_interface_fn ci, int hUser, int pipe, ac_log_fn log, const char* stage);
 
 // One friend as the client last showed it to us. `known` = the client confirmed this friend's
 // presence (RequestUserInformation said "already available", or a PersonaStateChange_t arrived);

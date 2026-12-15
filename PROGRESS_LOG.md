@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — NPU combined test build INSTALLED on the Odin 3 (testbuild/npu-combined, NOT device-tested yet)
+- testbuild/npu-combined 67fe7291 = feat/npu-chips 692862dd + merge feat/npu-page 8e0e7684 (only PROGRESS_LOG clashed; both entries kept). A test/* name is impossible here: a remote branch named "test" exists.
+- CI build-artifacts 49564818250 (headSha 67fe7291 verified) green x4. pubg APK sha256 e956d493 staged in Odin Download, INSTALLED (user "install when done"); installed base.apk == staged, no crash lines after install.
+- Next: user tests the NPU page (☰ / rail NPU + Home tile), game settings NPU tab, overlay pill; then Odin 2 (v73) / Pocket FIT (v75) = ask.
+
 ## 2026-12-15 — NPU upscaler on 8 Gen 2 / 8 Gen 3 + one NPU pack per chip + overlay pill reorder (feat/npu-chips, CI running, NOT device-tested)
 - Why: user (Odin, 12-15): match DroidDeck's NPU compatibility (DD #4256), host all NPU packs on winlator-contents, HUD pill reordered and the upscaler on two lines ("do it" after the HTML preview /sdcard/Download/BL-NPU-upscaler-preview.html).
 - Built: 4e6d1ca5 — NeuralScaleNpu.socArch = DD's table (v73: SM8550/QCS8550/SM8635; v75: SM8650/SM8735/SG8350P; v79: SM8750/CQ8725; v81: SM8850/SM8845; platform kalama/cliffs/pineapple/sun/canoe only when the model is empty — Pocket FIT reports pineapple + no model). Descriptor URL -> neuralscale-npu-v3 (schemaVersion 2, one pack per generation; schemaVersion 1 single pack still read). FusionHudView pill: GPU name · W / GPU % · GPU temp / CPU % · CPU temp / BAT % · BAT temp / display server · ms / HDR / upscaler 2 lines; RAM left out of the pill; GPU + battery temperature on in the pill unless their setting is off.

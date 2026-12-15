@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Direct controller: one switch + automatic DirectInput visibility (feat/direct-controller, CI running, NOT device-tested)
+- Why: user (Odin, 12-15): games should just work with the controller like DroidDeck, no picking XInput/DInput; "1 yes build it on a side branch off main" (automatic DirectInput visibility). Saved request from 12-08.
+- Before (main c08d9626): container 5 rows (Direct XInput on for new, Allow in-game switching, Direct DInput OFF, DirectInput games can see the controller OFF = DInput-only games saw no pad, DirectInput vibration), game 6, in-game Pad 4.
+- Built: e974c633 — core.DirectController (container `directController` default on, game extra; old per-API game values carried over, "0" wins); BannerinXInput/DInput.effective follow it (per-API env vars still win); in-game switching always on; DInput vibration always on (BANNERIN_DINPUT_FF wins). Auto visibility: registry leaves pads visible + BANNERIN_DINPUT_AUTOHIDE=1; BANNERIN-DInput leaves BANNERIN pads out of EnumDevices (also FF path) / EnumDevicesBySemantics once an xinput*.dll is loaded in the game process; BANNERIN_DINPUT_VISIBLE=1/0 forces. Classic DInput pad identity + RealSteam passthrough still force visible. UI: one row in container (Classic + Lab registry), game (Classic + Lab), in-game Pad (Classic + Lab). Community configs export directController. Lab text 3 strings x 32 languages.
+- Kept: "Use Direct XInput over the game's own XInput DLL" stays a per-game option (user did not answer that choice).
+- CI: BANNERIN-DInput 49532764831 + bannerin check 49532764773 (push), app build-artifacts 49532810881 (headSha e974c633 verified).
+- Device test: none yet. Plan: Odin, one XInput game + one DInput-only game (Halo / Streets of Rage), check pad seen once, live Direct/Wine flip, rumble, logcat.
+- Resume: worktree /root/src/Bannerlator-wt/direct-controller; wait for the 3 runs, read the Wine test lines "auto visibility", stage APK, ask install.
+
 ## 2026-12-15 — Steam screen MERGED into main (51f475fc) + SteamLite v14 published (Odin 3 Portal round)
 - Why: user (Odin, 12-14/15): finish the Steam screen round, "merge if there's no conflict", "publish it like we did 13".
 - Merge: `feat/steam-native` 834c50f3 -> main as merge commit 51f475fc (main had moved by one log line, db85f8e0; `git merge-tree` clean; merged tree == tested 834c50f3 except that PROGRESS_LOG line). Backup: refs/backup/20261215/main-before-steam-native = db85f8e0.

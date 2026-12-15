@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Lab texts for 3.4.0: 44 missing texts in all 32 languages, MERGED to main (fast-forward)
+- Why: user "do the translations" for 3.4.0 (main had 44 untranslated Lab texts: Steam screen, in-game Steam page, caches, game thread hints).
+- Built: feat/i18n-3.4.0 b2577700 (lab_strings.py fill per language; every language 3658/3658, placeholders checked), CI 49622951292 GREEN x4. Not checked on a device in another language.
+- main before: c5b8537b (build 49619705885 GREEN x4, VirusTotal standard APK 0/44 flagged). Backup refs/backup/20261215/main-before-i18n-3.4.0 = c5b8537b. Fast-forward.
+- User 3.4.0 decisions: skip NPU upscaling tests on 8 Gen 2/3 (no hardware) at release; Steam friends tested fine; new settings layout fine, feedback -> 3.4.1 hotfix if needed. Notes draft: Odin 3 /sdcard/Download/Bannerlator-3.4.0-release-notes-DRAFT.md. Release = user "cut it".
+
 ## 2026-12-15 — Settings fold-away MERGED to main (fast-forward; user "merge")
 - Backup: refs/backup/20261215/main-before-settings-fold-away = a221d752. main fast-forwarded to feat/settings-fold-away (no main commits since the branch point); main tree == tested ee725cb3 except PROGRESS_LOG.
 - In it: fold-away groups on the game, container and new-container General tabs; VKD3D row + VKD3D settings page; portrait art header + 2x2 facts; back bar on sub-pages; no cut-off names/values; portrait tabs as icons; group/row lines. 5 new Lab texts x 32 languages. Not released.

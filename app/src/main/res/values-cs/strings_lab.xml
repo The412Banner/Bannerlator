@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Klip náhledu</string>
     <string name="lab_187e8ab4">tato hra</string>
     <string name="lab_188dc386">Nastavuje se ve Výkon › Synchronizace.</string>
-    <string name="lab_18991a24">Jiné</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Režim Steam Deck je zapnutý: hry nedostávají vstup z ovladače. Pokud se v sekci Systém zobrazí aktualizace klienta Steam, kterou nelze nainstalovat, nemačkejte u ní Použít.</string>
     <string name="lab_189ddac0">Jeho soubor balíčku se z aplikace odstraní. Kdykoli ho můžete stáhnout znovu.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Teplota</string>
     <string name="lab_38f46bd4">Přeskočit nabídku spuštění</string>
     <string name="lab_38f52cc5">Vypnuto: náhledy hrají bez zvuku</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Tento kontejner už neexistuje.</string>
     <string name="lab_390bed76">DirectDraw a Direct3D 7 přes Vulkan.</string>
     <string name="lab_391a454c">V rozhraní Deck se Hry i Big Picture otevírají na Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Tréninkový záznam generování snímků zapnut</string>
     <string name="lab_42bbc821">Experimentální: overlay Epic ve hře přes Shift+F3. Vyžaduje, aby kontejner povoloval všechny služby.</string>
     <string name="lab_42ca94f9">Hlavní ovladač</string>
+    <string name="lab_431c2ca3">Nastavení VKD3D</string>
     <string name="lab_4323185a">Lossless.dll nastaven z instalace v obchodě Steam.</string>
     <string name="lab_43316731">Jsou tu jen C: (prefix Windows) a Z:. Pro složku s hrami přidejte jednotku.</string>
     <string name="lab_434214cc">Vrátit zpět</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Jen pro čtení</string>
     <string name="lab_64da5a0f">Ostrost</string>
     <string name="lab_64e7d0c4">Vybrat SoundFont</string>
+    <string name="lab_651f0f69">Emulátor</string>
     <string name="lab_65306cbd">Profil Všechny kontejnery, ze kterého vycházejí nové kontejnery. Použije se před výchozími předvolbami výše.</string>
     <string name="lab_654c7530">Odebere se jen uložený disk; nic na něm se nesmaže.</string>
     <string name="lab_65587074">Informace o obsahu</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">data znalostí nedostupná — klíče se zobrazují bez klasifikace</string>
     <string name="lab_784dd132">Otestovat</string>
     <string name="lab_78508f15">Jen upstream</string>
+    <string name="lab_786dd395">%1$d nastaveno zde</string>
     <string name="lab_787f7807">Teplota GPU</string>
     <string name="lab_7885cc0a">Duplikovat předvolbu</string>
     <string name="lab_78acc9e3">X11 je klasická cesta a funguje všude. Wayland předává snímky hry na obrazovku příměji na vrstvách, které jsou pro něj sestavené.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Výkonový režim AAudio</string>
     <string name="lab_b7c337c7">Zadejte jako šířka x výška, např. 1600x900.</string>
     <string name="lab_b7d4edb2">Úroveň funkcí DirectX 12</string>
-    <string name="lab_b7e2758f">Emulace</string>
     <string name="lab_b7eaf82a">Čára pod každým kanálem</string>
     <string name="lab_b8000e1d">„%1$s“ je ve vaší knihovně</string>
     <string name="lab_b852c5d1">Vzhled Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Soubor předvolby .wbp. Přidá se do seznamu předvoleb, ze kterého vybírají všechny kontejnery a hry.</string>
     <string name="lab_e0b34ef5">Udělit root</string>
     <string name="lab_e0cfb1da">Takty CPU / GPU, teploty, paměť a profil napájení — živé ukazatele, s ohledem na root.</string>
+    <string name="lab_e0f0cdc5">Emulátor a mezipaměti</string>
     <string name="lab_e0f576b2">Tip: zapněte na TV Herní režim pro nejnižší zpoždění vstupu.</string>
     <string name="lab_e0fea1a8">Rozlišení a obnovovací frekvence</string>
     <string name="lab_e1080ef9">Hry se vykreslují v této velikosti a obraz se pak škáluje na vaši obrazovku. Nižší rozlišení je rychlejší a méně hřeje; vyšší je ostřejší.</string>

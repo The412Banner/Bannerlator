@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Clip de vista previa</string>
     <string name="lab_187e8ab4">este juego</string>
     <string name="lab_188dc386">Lo define Rendimiento › Sincronización.</string>
-    <string name="lab_18991a24">Otros</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">El modo Deck está activado: los juegos no reciben el control. Si en Sistema aparece una actualización del cliente de Steam que no se instala, no presiones Aplicar en ella.</string>
     <string name="lab_189ddac0">Su archivo de paquete se elimina de la app. Puedes volver a descargarlo cuando quieras.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatura</string>
     <string name="lab_38f46bd4">Omitir el menú de inicio</string>
     <string name="lab_38f52cc5">Desactivado: las vistas previas se reproducen sin sonido</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Este contenedor ya no existe.</string>
     <string name="lab_390bed76">DirectDraw y Direct3D 7 sobre Vulkan.</string>
     <string name="lab_391a454c">En la interfaz Deck, Juegos y Big Picture abren ambos en Inicio.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Captura de entrenamiento de generación de fotogramas activada</string>
     <string name="lab_42bbc821">Experimental: la superposición de Epic en el juego con Shift+F3. Requiere que el contenedor permita todos los servicios.</string>
     <string name="lab_42ca94f9">Control principal</string>
+    <string name="lab_431c2ca3">Configuración de VKD3D</string>
     <string name="lab_4323185a">Lossless.dll definido desde la instalación de la tienda de Steam.</string>
     <string name="lab_43316731">Solo están C: (el prefijo de Windows) y Z:. Agrega una unidad para una carpeta de juegos.</string>
     <string name="lab_434214cc">Deshacer</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Solo lectura</string>
     <string name="lab_64da5a0f">Nitidez</string>
     <string name="lab_64e7d0c4">Seleccionar SoundFont</string>
+    <string name="lab_651f0f69">Emulador</string>
     <string name="lab_65306cbd">El perfil Todos los contenedores del que parten los contenedores nuevos. Se aplica antes que los preajustes predeterminados de arriba.</string>
     <string name="lab_654c7530">Solo se quita la unidad guardada; no se elimina nada de su contenido.</string>
     <string name="lab_65587074">Información del contenido</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">datos de información no disponibles: claves sin clasificar</string>
     <string name="lab_784dd132">Probar</string>
     <string name="lab_78508f15">Solo upstream</string>
+    <string name="lab_786dd395">%1$d ajustados aquí</string>
     <string name="lab_787f7807">Temperatura de la GPU</string>
     <string name="lab_7885cc0a">Duplicar preajuste</string>
     <string name="lab_78acc9e3">X11 es la vía clásica y funciona en todas partes. Wayland entrega los fotogramas del juego a la pantalla de forma más directa en las capas creadas para él.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Modo de rendimiento de AAudio</string>
     <string name="lab_b7c337c7">Escríbela como ancho x alto, p. ej. 1600x900.</string>
     <string name="lab_b7d4edb2">Nivel de características de DirectX 12</string>
-    <string name="lab_b7e2758f">Emulación</string>
     <string name="lab_b7eaf82a">Una línea bajo cada canal</string>
     <string name="lab_b8000e1d">«%1$s» está en tu biblioteca</string>
     <string name="lab_b852c5d1">Aspecto de Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Un archivo de preajuste .wbp. Se suma a la lista de preajustes de la que eligen todos los contenedores y juegos.</string>
     <string name="lab_e0b34ef5">Conceder root</string>
     <string name="lab_e0cfb1da">Frecuencias de CPU / GPU, temperatura, memoria y perfil de energía — indicadores en vivo, con soporte de root.</string>
+    <string name="lab_e0f0cdc5">Emulador y cachés</string>
     <string name="lab_e0f576b2">Consejo: activa el modo de juego en tu TV para el menor retraso de entrada.</string>
     <string name="lab_e0fea1a8">Resolución y frecuencia</string>
     <string name="lab_e1080ef9">Los juegos se renderizan a este tamaño y luego la imagen se escala a tu pantalla. Una resolución más baja es más rápida y calienta menos; una más alta es más nítida.</string>

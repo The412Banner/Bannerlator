@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">คลิปตัวอย่าง</string>
     <string name="lab_187e8ab4">เกมนี้</string>
     <string name="lab_188dc386">ตั้งค่าโดย ประสิทธิภาพ › ซิงค์</string>
-    <string name="lab_18991a24">อื่น ๆ</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">โหมด Deck เปิดอยู่: เกมจะไม่ได้รับคอนโทรลเลอร์ หากมีอัปเดต Steam Client ที่ติดตั้งไม่ได้แสดงในส่วน System อย่ากด Apply</string>
     <string name="lab_189ddac0">ไฟล์แพ็กเกจจะถูกลบออกจากแอป ดาวน์โหลดใหม่ได้ทุกเมื่อ</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">อุณหภูมิ</string>
     <string name="lab_38f46bd4">ข้ามเมนูเปิดเกม</string>
     <string name="lab_38f52cc5">ปิด: ตัวอย่างจะเล่นแบบไม่มีเสียง</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">คอนเทนเนอร์นี้ไม่มีอยู่แล้ว</string>
     <string name="lab_390bed76">DirectDraw และ Direct3D 7 บน Vulkan</string>
     <string name="lab_391a454c">ในอินเทอร์เฟซ Deck ทั้งเกมและ Big Picture จะเปิดที่ Home</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">เปิดการจับภาพสำหรับฝึกการสร้างเฟรมแล้ว</string>
     <string name="lab_42bbc821">ทดลอง: โอเวอร์เลย์ของ Epic ในเกมด้วย Shift+F3 คอนเทนเนอร์ต้องอนุญาตเซอร์วิสทั้งหมด</string>
     <string name="lab_42ca94f9">คอนโทรลเลอร์หลัก</string>
+    <string name="lab_431c2ca3">การตั้งค่า VKD3D</string>
     <string name="lab_4323185a">ตั้ง Lossless.dll จากการติดตั้งในสโตร์ Steam แล้ว</string>
     <string name="lab_43316731">มีแค่ C: (Windows prefix) และ Z: เพิ่มไดรฟ์สำหรับโฟลเดอร์เกม</string>
     <string name="lab_434214cc">เลิกทำ</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">อ่านอย่างเดียว</string>
     <string name="lab_64da5a0f">ความคมชัด</string>
     <string name="lab_64e7d0c4">เลือก SoundFont</string>
+    <string name="lab_651f0f69">อีมูเลเตอร์</string>
     <string name="lab_65306cbd">โปรไฟล์ ทุกคอนเทนเนอร์ ที่คอนเทนเนอร์ใหม่ใช้เป็นจุดเริ่มต้น มีลำดับก่อนพรีเซ็ตเริ่มต้นด้านบน</string>
     <string name="lab_654c7530">ลบเฉพาะไดรฟ์ที่บันทึกไว้ ข้อมูลในไดรฟ์จะไม่ถูกลบ</string>
     <string name="lab_65587074">ข้อมูลเนื้อหา</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">ข้อมูลความรู้ไม่พร้อมใช้งาน — แสดงคีย์โดยไม่จัดประเภท</string>
     <string name="lab_784dd132">ทดสอบ</string>
     <string name="lab_78508f15">เฉพาะต้นทาง</string>
+    <string name="lab_786dd395">ตั้งไว้ที่นี่ %1$d</string>
     <string name="lab_787f7807">อุณหภูมิ GPU</string>
     <string name="lab_7885cc0a">ทำสำเนาพรีเซ็ต</string>
     <string name="lab_78acc9e3">X11 เป็นเส้นทางแบบดั้งเดิมและใช้ได้ทุกที่ Wayland ส่งเฟรมเกมไปยังหน้าจอได้ตรงกว่าบนเลเยอร์ที่สร้างมาเพื่อรองรับ</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">โหมดประสิทธิภาพ AAudio</string>
     <string name="lab_b7c337c7">พิมพ์เป็น กว้าง x สูง เช่น 1600x900</string>
     <string name="lab_b7d4edb2">ระดับฟีเจอร์ DirectX 12</string>
-    <string name="lab_b7e2758f">การจำลอง</string>
     <string name="lab_b7eaf82a">เส้นใต้ทุกช่อง</string>
     <string name="lab_b8000e1d">\"%1$s\" อยู่ในไลบรารีของคุณ</string>
     <string name="lab_b852c5d1">รูปลักษณ์ Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">ไฟล์พรีเซ็ต .wbp จะถูกเพิ่มเข้ารายการพรีเซ็ตที่ทุกคอนเทนเนอร์และทุกเกมเลือกใช้</string>
     <string name="lab_e0b34ef5">ให้สิทธิ์รูท</string>
     <string name="lab_e0cfb1da">คล็อก CPU / GPU ความร้อน หน่วยความจำ และโปรไฟล์พลังงาน — มาตรวัดแบบสด รองรับรูท</string>
+    <string name="lab_e0f0cdc5">อีมูเลเตอร์และแคช</string>
     <string name="lab_e0f576b2">เคล็ดลับ: เปิด Game Mode บนทีวีเพื่อให้อินพุตหน่วงน้อยที่สุด</string>
     <string name="lab_e0fea1a8">ความละเอียดและอัตรารีเฟรช</string>
     <string name="lab_e1080ef9">เกมจะเรนเดอร์ที่ขนาดนี้ แล้วปรับภาพให้เข้ากับหน้าจอ ความละเอียดต่ำจะเร็วและเย็นกว่า ความละเอียดสูงจะคมกว่า</string>

@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">プレビュー動画</string>
     <string name="lab_187e8ab4">このゲーム</string>
     <string name="lab_188dc386">パフォーマンス › 同期 で設定されます。</string>
-    <string name="lab_18991a24">その他</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck モードがオンです: ゲームにコントローラーの入力が届きません。「システム」にインストールできない Steam クライアントのアップデートが表示されても、「適用」を押さないでください。</string>
     <string name="lab_189ddac0">パッケージファイルがアプリから削除されます。いつでも再ダウンロードできます。</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">温度</string>
     <string name="lab_38f46bd4">起動メニューをスキップ</string>
     <string name="lab_38f52cc5">オフ: プレビューは消音で再生されます</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">このコンテナはもう存在しません。</string>
     <string name="lab_390bed76">DirectDraw と Direct3D 7 を Vulkan で実行。</string>
     <string name="lab_391a454c">Deck インターフェースでは、ゲームと Big Picture はどちらもホームで開きます。</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">フレーム生成の学習用キャプチャ: オン</string>
     <string name="lab_42bbc821">実験的: ゲーム中に Shift+F3 で Epic のオーバーレイを表示します。コンテナですべてのサービスを許可する必要があります。</string>
     <string name="lab_42ca94f9">メインコントローラー</string>
+    <string name="lab_431c2ca3">VKD3D の設定</string>
     <string name="lab_4323185a">Steam ストアのインストールから Lossless.dll を設定しました。</string>
     <string name="lab_43316731">C:（Windows プレフィックス）と Z: しかありません。ゲームフォルダー用にドライブを追加してください。</string>
     <string name="lab_434214cc">元に戻す</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">読み取り専用</string>
     <string name="lab_64da5a0f">シャープネス</string>
     <string name="lab_64e7d0c4">SoundFont を選択</string>
+    <string name="lab_651f0f69">エミュレーター</string>
     <string name="lab_65306cbd">新しいコンテナの初期値となる「すべてのコンテナ」のプロファイル。上のデフォルトプリセットより優先されます。</string>
     <string name="lab_654c7530">削除されるのは保存したドライブの登録のみで、中身は削除されません。</string>
     <string name="lab_65587074">コンテンツ情報</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">ナレッジデータを利用できません — キーを未分類で表示</string>
     <string name="lab_784dd132">テスト</string>
     <string name="lab_78508f15">アップストリームのみ</string>
+    <string name="lab_786dd395">ここで %1$d 件設定</string>
     <string name="lab_787f7807">GPU温度</string>
     <string name="lab_7885cc0a">プリセットを複製</string>
     <string name="lab_78acc9e3">X11 は従来の方式で、どこでも動作します。Wayland は、対応するレイヤーでゲームのフレームをより直接的に画面へ渡します。</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio パフォーマンスモード</string>
     <string name="lab_b7c337c7">幅 x 高さの形式で入力してください（例: 1600x900）。</string>
     <string name="lab_b7d4edb2">DirectX 12 機能レベル</string>
-    <string name="lab_b7e2758f">エミュレーション</string>
     <string name="lab_b7eaf82a">各チャンネルの下に 1 行</string>
     <string name="lab_b8000e1d">「%1$s」はライブラリにあります</string>
     <string name="lab_b852c5d1">Lab の外観</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">.wbp プリセットファイル。すべてのコンテナとゲームが選べるプリセット一覧に追加されます。</string>
     <string name="lab_e0b34ef5">root 権限を付与</string>
     <string name="lab_e0cfb1da">CPU / GPU のクロック、温度、メモリ、電源プロファイル。リアルタイムのゲージ表示、root に対応。</string>
+    <string name="lab_e0f0cdc5">エミュレーターとキャッシュ</string>
     <string name="lab_e0f576b2">ヒント: テレビのゲームモードをオンにすると入力遅延が最小になります。</string>
     <string name="lab_e0fea1a8">解像度とリフレッシュレート</string>
     <string name="lab_e1080ef9">ゲームはこのサイズで描画され、その後画面に合わせて拡大縮小されます。解像度が低いほど高速で発熱が少なく、高いほど鮮明になります。</string>

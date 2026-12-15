@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Klip podglądu</string>
     <string name="lab_187e8ab4">ta gra</string>
     <string name="lab_188dc386">Ustawiane w Wydajność › Synchronizacja.</string>
-    <string name="lab_18991a24">Inne</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Tryb Decka jest włączony: gry nie otrzymują kontrolera. Jeśli w sekcji System pojawi się aktualizacja klienta Steam, która się nie instaluje, nie naciskaj przy niej Zastosuj.</string>
     <string name="lab_189ddac0">Jego plik pakietu zostanie usunięty z aplikacji. Możesz go pobrać ponownie w dowolnej chwili.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatura</string>
     <string name="lab_38f46bd4">Pomiń menu uruchamiania</string>
     <string name="lab_38f52cc5">Wył.: podglądy odtwarzają się bez dźwięku</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Ten kontener już nie istnieje.</string>
     <string name="lab_390bed76">DirectDraw i Direct3D 7 przez Vulkan.</string>
     <string name="lab_391a454c">W interfejsie Deck zarówno Gry, jak i Big Picture otwierają się na ekranie Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Włączono nagrywanie treningowe generowania klatek</string>
     <string name="lab_42bbc821">Eksperymentalne: nakładka Epic w grze pod Shift+F3. Wymaga, aby kontener zezwalał na pełne usługi.</string>
     <string name="lab_42ca94f9">Główny kontroler</string>
+    <string name="lab_431c2ca3">Ustawienia VKD3D</string>
     <string name="lab_4323185a">Ustawiono Lossless.dll z instalacji ze sklepu Steam.</string>
     <string name="lab_43316731">Są tylko C: (prefiks Windows) i Z:. Dodaj dysk dla folderu z grami.</string>
     <string name="lab_434214cc">Cofnij</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Tylko do odczytu</string>
     <string name="lab_64da5a0f">Ostrość</string>
     <string name="lab_64e7d0c4">Wybierz SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Profil Wszystkie kontenery, od którego startują nowe kontenery. Jest stosowany przed domyślnymi presetami powyżej.</string>
     <string name="lab_654c7530">Usuwany jest tylko zapisany dysk; nic na nim nie jest kasowane.</string>
     <string name="lab_65587074">Informacje o zawartości</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">dane wiedzy niedostępne — klucze pokazane bez klasyfikacji</string>
     <string name="lab_784dd132">Testuj</string>
     <string name="lab_78508f15">Tylko upstream</string>
+    <string name="lab_786dd395">%1$d ustawione tutaj</string>
     <string name="lab_787f7807">Temperatura GPU</string>
     <string name="lab_7885cc0a">Duplikuj preset</string>
     <string name="lab_78acc9e3">X11 to klasyczna ścieżka i działa wszędzie. Wayland przekazuje klatki gry na ekran bardziej bezpośrednio na warstwach zbudowanych z jego obsługą.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Tryb wydajności AAudio</string>
     <string name="lab_b7c337c7">Wpisz jako szerokość x wysokość, np. 1600x900.</string>
     <string name="lab_b7d4edb2">Poziom funkcji DirectX 12</string>
-    <string name="lab_b7e2758f">Emulacja</string>
     <string name="lab_b7eaf82a">Linia pod każdym kanałem</string>
     <string name="lab_b8000e1d">„%1$s” jest w Twojej bibliotece</string>
     <string name="lab_b852c5d1">Wygląd Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Plik presetu .wbp. Trafia na listę presetów, z której wybiera każdy kontener i gra.</string>
     <string name="lab_e0b34ef5">Przyznaj root</string>
     <string name="lab_e0cfb1da">Taktowanie CPU / GPU, temperatury, pamięć i profil zasilania — wskaźniki na żywo, z obsługą roota.</string>
+    <string name="lab_e0f0cdc5">Emulator i pamięci podręczne</string>
     <string name="lab_e0f576b2">Wskazówka: włącz Tryb gry w telewizorze, aby uzyskać najniższe opóźnienie wejścia.</string>
     <string name="lab_e0fea1a8">Rozdzielczość i odświeżanie</string>
     <string name="lab_e1080ef9">Gry renderują się w tym rozmiarze, a potem obraz jest skalowany do ekranu. Niższa rozdzielczość działa szybciej i mniej grzeje; wyższa daje ostrzejszy obraz.</string>

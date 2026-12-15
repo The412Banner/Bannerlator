@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Forhåndsvisningsklip</string>
     <string name="lab_187e8ab4">dette spil</string>
     <string name="lab_188dc386">Indstilles under Ydelse › Synkronisering.</string>
-    <string name="lab_18991a24">Andet</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-tilstand er slået til: spil modtager ikke controlleren. Hvis der under System vises en Steam Client-opdatering, der ikke vil installeres, så tryk ikke på Apply.</string>
     <string name="lab_189ddac0">Dens pakkefil fjernes fra appen. Du kan downloade den igen når som helst.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatur</string>
     <string name="lab_38f46bd4">Spring startmenuen over</string>
     <string name="lab_38f52cc5">Fra: forhåndsvisninger afspilles uden lyd</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Denne container findes ikke længere.</string>
     <string name="lab_390bed76">DirectDraw og Direct3D 7 på Vulkan.</string>
     <string name="lab_391a454c">I Deck-brugerfladen åbner både Spil og Big Picture på Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Træningsoptagelse til billedgenerering slået til</string>
     <string name="lab_42bbc821">Eksperimentel: Epics overlay i spillet med Shift+F3. Kræver, at containeren tillader alle tjenester.</string>
     <string name="lab_42ca94f9">Primær controller</string>
+    <string name="lab_431c2ca3">VKD3D-indstillinger</string>
     <string name="lab_4323185a">Lossless.dll angivet fra installationen fra Steam-butikken.</string>
     <string name="lab_43316731">Kun C: (Windows-præfikset) og Z: findes. Tilføj et drev til en mappe med spil.</string>
     <string name="lab_434214cc">Fortryd</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Skrivebeskyttet</string>
     <string name="lab_64da5a0f">Skarphed</string>
     <string name="lab_64e7d0c4">Vælg SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Profilen Alle containere, som nye containere starter fra. Den kommer før standardforudindstillingerne ovenfor.</string>
     <string name="lab_654c7530">Kun det gemte drev fjernes; intet på det slettes.</string>
     <string name="lab_65587074">Indholdsinfo</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">vidensdata utilgængelige — viser nøgler uden klassificering</string>
     <string name="lab_784dd132">Test</string>
     <string name="lab_78508f15">Kun upstream</string>
+    <string name="lab_786dd395">%1$d sat her</string>
     <string name="lab_787f7807">GPU-temperatur</string>
     <string name="lab_7885cc0a">Duplikér forudindstilling</string>
     <string name="lab_78acc9e3">X11 er den klassiske vej og virker overalt. Wayland giver spilbilleder mere direkte til skærmen på de lag, der er bygget til det.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio-ydelsestilstand</string>
     <string name="lab_b7c337c7">Skriv den som bredde x højde, f.eks. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12-funktionsniveau</string>
-    <string name="lab_b7e2758f">Emulering</string>
     <string name="lab_b7eaf82a">En linje under hver kanal</string>
     <string name="lab_b8000e1d">»%1$s« er i dit bibliotek</string>
     <string name="lab_b852c5d1">Lab-udseende</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">En .wbp-forudindstillingsfil. Den kommer på listen over forudindstillinger, som alle containere og spil vælger fra.</string>
     <string name="lab_e0b34ef5">Giv root</string>
     <string name="lab_e0cfb1da">CPU-/GPU-clockfrekvenser, temperatur, hukommelse og strømprofil — live-målere, tilpasset root.</string>
+    <string name="lab_e0f0cdc5">Emulator og cache</string>
     <string name="lab_e0f576b2">Tip: slå spiltilstand til på dit tv for den laveste inputforsinkelse.</string>
     <string name="lab_e0fea1a8">Opløsning og opdateringshastighed</string>
     <string name="lab_e1080ef9">Spil renderes i denne størrelse, hvorefter billedet skaleres til din skærm. En lavere opløsning er hurtigere og køligere; en højere er skarpere.</string>

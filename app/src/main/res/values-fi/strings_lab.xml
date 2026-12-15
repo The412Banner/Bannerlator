@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Esikatseluleike</string>
     <string name="lab_187e8ab4">tämä peli</string>
     <string name="lab_188dc386">Asetetaan kohdassa Suorituskyky › Synkronointi.</string>
-    <string name="lab_18991a24">Muu</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-tila on päällä: pelit eivät saa ohjainta. Jos System-kohdassa näkyy Steam Client -päivitys, joka ei asennu, älä paina sen kohdalla Apply.</string>
     <string name="lab_189ddac0">Sen pakettitiedosto poistetaan sovelluksesta. Voit ladata sen uudelleen milloin tahansa.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Lämpötila</string>
     <string name="lab_38f46bd4">Ohita käynnistysvalikko</string>
     <string name="lab_38f52cc5">Pois: esikatselut toistetaan ilman ääntä</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Tätä konttia ei ole enää.</string>
     <string name="lab_390bed76">DirectDraw ja Direct3D 7 Vulkanin päällä.</string>
     <string name="lab_391a454c">Deck-käyttöliittymässä sekä Pelit että Big Picture avautuvat Home-näkymään.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Ruutugeneroinnin koulutustallennus käytössä</string>
     <string name="lab_42bbc821">Kokeellinen: Epicin peittokuva pelissä näppäimillä Shift+F3. Vaatii, että kontti sallii kaikki palvelut.</string>
     <string name="lab_42ca94f9">Ensisijainen ohjain</string>
+    <string name="lab_431c2ca3">VKD3D-asetukset</string>
     <string name="lab_4323185a">Lossless.dll asetettu Steam-kaupan asennuksesta.</string>
     <string name="lab_43316731">Vain C: (Windows-prefiksi) ja Z: ovat olemassa. Lisää asema pelikansiota varten.</string>
     <string name="lab_434214cc">Kumoa</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Vain luku</string>
     <string name="lab_64da5a0f">Terävyys</string>
     <string name="lab_64e7d0c4">Valitse SoundFont</string>
+    <string name="lab_651f0f69">Emulaattori</string>
     <string name="lab_65306cbd">Kaikki kontit -profiili, josta uudet kontit alkavat. Se on etusijalla ennen yllä olevia oletusesiasetuksia.</string>
     <string name="lab_654c7530">Vain tallennettu asema poistetaan; sen sisältöä ei poisteta.</string>
     <string name="lab_65587074">Sisällön tiedot</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">tietämysdata ei saatavilla — avaimet näytetään luokittelemattomina</string>
     <string name="lab_784dd132">Testaa</string>
     <string name="lab_78508f15">Vain lähdeprojektissa</string>
+    <string name="lab_786dd395">%1$d asetettu tässä</string>
     <string name="lab_787f7807">GPU:n lämpötila</string>
     <string name="lab_7885cc0a">Monista esiasetus</string>
     <string name="lab_78acc9e3">X11 on perinteinen reitti ja toimii kaikkialla. Wayland vie pelin ruudut suoremmin näytölle sitä varten rakennetuilla kerroksilla.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio-suorituskykytila</string>
     <string name="lab_b7c337c7">Kirjoita muodossa leveys x korkeus, esim. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12 -ominaisuustaso</string>
-    <string name="lab_b7e2758f">Emulointi</string>
     <string name="lab_b7eaf82a">Viiva jokaisen kanavan alla</string>
     <string name="lab_b8000e1d">”%1$s” on kirjastossasi</string>
     <string name="lab_b852c5d1">Lab-ulkoasu</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Esiasetustiedosto (.wbp). Se lisätään esiasetusluetteloon, josta kaikki kontit ja pelit valitsevat.</string>
     <string name="lab_e0b34ef5">Myönnä root</string>
     <string name="lab_e0cfb1da">CPU:n / GPU:n kellotaajuudet, lämpötila, muisti ja virtaprofiili — reaaliaikaiset mittarit, root huomioiden.</string>
+    <string name="lab_e0f0cdc5">Emulaattori ja välimuistit</string>
     <string name="lab_e0f576b2">Vinkki: ota television pelitila käyttöön pienimmän syöteviiveen saamiseksi.</string>
     <string name="lab_e0fea1a8">Resoluutio ja virkistystaajuus</string>
     <string name="lab_e1080ef9">Pelit renderöidään tässä koossa, minkä jälkeen kuva skaalataan näytöllesi. Pienempi resoluutio on nopeampi ja viileämpi; suurempi on terävämpi.</string>

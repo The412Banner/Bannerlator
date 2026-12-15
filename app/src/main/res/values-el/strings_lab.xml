@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Κλιπ προεπισκόπησης</string>
     <string name="lab_187e8ab4">αυτό το παιχνίδι</string>
     <string name="lab_188dc386">Ορίζεται από Απόδοση › Συγχρονισμός.</string>
-    <string name="lab_18991a24">Άλλα</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Η λειτουργία Deck είναι ενεργή: τα παιχνίδια δεν λαμβάνουν το χειριστήριο. Αν στο Σύστημα εμφανιστεί μια ενημέρωση του Steam client που δεν εγκαθίσταται, μην πατήσετε Εφαρμογή σε αυτή.</string>
     <string name="lab_189ddac0">Το αρχείο πακέτου του αφαιρείται από την εφαρμογή. Μπορείτε να το κατεβάσετε ξανά οποιαδήποτε στιγμή.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Θερμοκρασία</string>
     <string name="lab_38f46bd4">Παράλειψη μενού εκκίνησης</string>
     <string name="lab_38f52cc5">Ανενεργό: οι προεπισκοπήσεις παίζουν χωρίς ήχο</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Αυτό το κοντέινερ δεν υπάρχει πλέον.</string>
     <string name="lab_390bed76">DirectDraw και Direct3D 7 μέσω Vulkan.</string>
     <string name="lab_391a454c">Στη διεπαφή Deck, τα Παιχνίδια και το Big Picture ανοίγουν και τα δύο στο Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Η καταγραφή εκπαίδευσης δημιουργίας καρέ ενεργοποιήθηκε</string>
     <string name="lab_42bbc821">Πειραματικό: το overlay της Epic μέσα στο παιχνίδι με Shift+F3. Το κοντέινερ πρέπει να επιτρέπει όλες τις υπηρεσίες.</string>
     <string name="lab_42ca94f9">Κύριο χειριστήριο</string>
+    <string name="lab_431c2ca3">Ρυθμίσεις VKD3D</string>
     <string name="lab_4323185a">Το Lossless.dll ορίστηκε από την εγκατάσταση του καταστήματος Steam.</string>
     <string name="lab_43316731">Υπάρχουν μόνο το C: (το prefix των Windows) και το Z:. Προσθέστε μια μονάδα για έναν φάκελο παιχνιδιών.</string>
     <string name="lab_434214cc">Αναίρεση</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Μόνο για ανάγνωση</string>
     <string name="lab_64da5a0f">Ευκρίνεια</string>
     <string name="lab_64e7d0c4">Επιλογή SoundFont</string>
+    <string name="lab_651f0f69">Εξομοιωτής</string>
     <string name="lab_65306cbd">Το προφίλ Όλα τα κοντέινερ από το οποίο ξεκινούν τα νέα κοντέινερ. Προηγείται των προεπιλεγμένων προρρυθμίσεων παραπάνω.</string>
     <string name="lab_654c7530">Αφαιρείται μόνο η αποθηκευμένη μονάδα· τίποτα σε αυτήν δεν διαγράφεται.</string>
     <string name="lab_65587074">Πληροφορίες περιεχομένου</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">τα δεδομένα γνώσης δεν είναι διαθέσιμα — τα κλειδιά εμφανίζονται χωρίς ταξινόμηση</string>
     <string name="lab_784dd132">Δοκιμή</string>
     <string name="lab_78508f15">Μόνο upstream</string>
+    <string name="lab_786dd395">%1$d ορίστηκαν εδώ</string>
     <string name="lab_787f7807">Θερμοκρασία GPU</string>
     <string name="lab_7885cc0a">Αντιγραφή προρρύθμισης</string>
     <string name="lab_78acc9e3">Το X11 είναι η κλασική διαδρομή και λειτουργεί παντού. Το Wayland δίνει τα καρέ του παιχνιδιού στην οθόνη πιο άμεσα στα επίπεδα που φτιάχτηκαν για αυτό.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Λειτουργία απόδοσης AAudio</string>
     <string name="lab_b7c337c7">Πληκτρολογήστε το ως πλάτος x ύψος, π.χ. 1600x900.</string>
     <string name="lab_b7d4edb2">Επίπεδο λειτουργιών DirectX 12</string>
-    <string name="lab_b7e2758f">Εξομοίωση</string>
     <string name="lab_b7eaf82a">Μια γραμμή κάτω από κάθε κανάλι</string>
     <string name="lab_b8000e1d">Το «%1$s» είναι στη βιβλιοθήκη σας</string>
     <string name="lab_b852c5d1">Εμφάνιση Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Ένα αρχείο προρρύθμισης .wbp. Μπαίνει στη λίστα προρρυθμίσεων από την οποία επιλέγουν όλα τα κοντέινερ και τα παιχνίδια.</string>
     <string name="lab_e0b34ef5">Παραχώρηση root</string>
     <string name="lab_e0cfb1da">Συχνότητες CPU / GPU, θερμοκρασίες, μνήμη και προφίλ ενέργειας — ζωντανοί δείκτες, με περισσότερα στοιχεία όταν υπάρχει root.</string>
+    <string name="lab_e0f0cdc5">Εξομοιωτής &amp; κρυφές μνήμες</string>
     <string name="lab_e0f576b2">Συμβουλή: ενεργοποιήστε τη Λειτουργία παιχνιδιού στην τηλεόρασή σας για τη χαμηλότερη καθυστέρηση εισόδου.</string>
     <string name="lab_e0fea1a8">Ανάλυση και ρυθμός ανανέωσης</string>
     <string name="lab_e1080ef9">Τα παιχνίδια κάνουν render σε αυτό το μέγεθος και μετά η εικόνα κλιμακώνεται στην οθόνη σας. Μικρότερη ανάλυση σημαίνει ταχύτερο και πιο δροσερό, μεγαλύτερη σημαίνει πιο καθαρό.</string>

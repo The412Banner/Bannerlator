@@ -347,7 +347,6 @@
     <string name="lab_183f03ee">Preview clip</string>
     <string name="lab_187e8ab4">this game</string>
     <string name="lab_188dc386">Performance › Sync sets this one.</string>
-    <string name="lab_18991a24">Other</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck mode is on: games do not receive the controller. If a Steam Client update shows under System that will not install, do not press Apply on it.</string>
     <string name="lab_189ddac0">Its package file is removed from the app. You can download it again any time.</string>
@@ -822,6 +821,7 @@
     <string name="lab_38d2a5bb">Temperature</string>
     <string name="lab_38f46bd4">Skip the launch menu</string>
     <string name="lab_38f52cc5">Off: previews play muted</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">This container no longer exists.</string>
     <string name="lab_390bed76">DirectDraw and Direct3D 7 on Vulkan.</string>
     <string name="lab_391a454c">In the Deck interface, Games and Big Picture both open on Home.</string>
@@ -964,6 +964,7 @@
     <string name="lab_4274bd3f">Frame-gen training capture enabled</string>
     <string name="lab_42bbc821">Experimental: Epic\'s overlay in-game on Shift+F3. Needs the container to allow full services.</string>
     <string name="lab_42ca94f9">Primary controller</string>
+    <string name="lab_431c2ca3">VKD3D settings</string>
     <string name="lab_4323185a">Lossless.dll set from the Steam store install.</string>
     <string name="lab_43316731">Only C: (the Windows prefix) and Z: are there. Add a drive for a folder of games.</string>
     <string name="lab_434214cc">Undo</string>
@@ -1433,6 +1434,7 @@
     <string name="lab_64cede65">Read-only</string>
     <string name="lab_64da5a0f">Sharpness</string>
     <string name="lab_64e7d0c4">Select SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">The All containers profile new containers start from. It comes before the default presets above.</string>
     <string name="lab_654c7530">Only the saved drive is removed; nothing on it is deleted.</string>
     <string name="lab_65587074">Content info</string>
@@ -1721,6 +1723,7 @@
     <string name="lab_784cc561">knowledge data unavailable — showing keys unclassified</string>
     <string name="lab_784dd132">Test</string>
     <string name="lab_78508f15">Upstream only</string>
+    <string name="lab_786dd395">%1$d set here</string>
     <string name="lab_787f7807">GPU temperature</string>
     <string name="lab_7885cc0a">Duplicate preset</string>
     <string name="lab_78acc9e3">X11 is the classic path and works everywhere. Wayland hands game frames to the screen more directly on the layers built for it.</string>
@@ -2621,7 +2624,6 @@
     <string name="lab_b7a8dafd">AAudio performance mode</string>
     <string name="lab_b7c337c7">Type it as width x height, e.g. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12 feature level</string>
-    <string name="lab_b7e2758f">Emulation</string>
     <string name="lab_b7eaf82a">A line under every channel</string>
     <string name="lab_b8000e1d">\"%1$s\" is in your library</string>
     <string name="lab_b852c5d1">Lab look</string>
@@ -3223,6 +3225,7 @@
     <string name="lab_e0aced87">A .wbp preset file. It joins the preset list every container and game picks from.</string>
     <string name="lab_e0b34ef5">Grant root</string>
     <string name="lab_e0cfb1da">CPU / GPU clocks, thermal, memory and power profile — live gauges, root-aware.</string>
+    <string name="lab_e0f0cdc5">Emulator &amp; caches</string>
     <string name="lab_e0f576b2">Tip: enable Game Mode on your TV for the lowest input lag.</string>
     <string name="lab_e0fea1a8">Resolution &amp; refresh</string>
     <string name="lab_e1080ef9">Games render at this size, then the picture is scaled to your screen. A lower resolution is faster and cooler; a higher one is sharper.</string>

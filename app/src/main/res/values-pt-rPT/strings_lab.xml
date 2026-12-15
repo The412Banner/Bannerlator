@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Clipe de pré-visualização</string>
     <string name="lab_187e8ab4">este jogo</string>
     <string name="lab_188dc386">Definido em Desempenho › Sincronização.</string>
-    <string name="lab_18991a24">Outros</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">O modo Deck está ativo: os jogos não recebem o comando. Se aparecer em Sistema uma atualização do Steam Client que não instala, não prima Aplicar.</string>
     <string name="lab_189ddac0">O ficheiro do pacote é removido da app. Pode transferi-lo novamente a qualquer momento.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatura</string>
     <string name="lab_38f46bd4">Saltar o menu de arranque</string>
     <string name="lab_38f52cc5">Desligado: as pré-visualizações são reproduzidas sem som</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Este contentor já não existe.</string>
     <string name="lab_390bed76">DirectDraw e Direct3D 7 sobre Vulkan.</string>
     <string name="lab_391a454c">Na interface Deck, Jogos e Big Picture abrem ambos em Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Captura de treino da geração de frames ativada</string>
     <string name="lab_42bbc821">Experimental: a sobreposição da Epic no jogo com Shift+F3. O contentor tem de permitir todos os serviços.</string>
     <string name="lab_42ca94f9">Comando principal</string>
+    <string name="lab_431c2ca3">Definições do VKD3D</string>
     <string name="lab_4323185a">Lossless.dll definida a partir da instalação da loja Steam.</string>
     <string name="lab_43316731">Só existem C: (o prefixo Windows) e Z:. Adicione uma unidade para uma pasta de jogos.</string>
     <string name="lab_434214cc">Anular</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Só de leitura</string>
     <string name="lab_64da5a0f">Nitidez</string>
     <string name="lab_64e7d0c4">Selecionar SoundFont</string>
+    <string name="lab_651f0f69">Emulador</string>
     <string name="lab_65306cbd">O perfil Todos os contentores de onde partem os novos contentores. Tem prioridade sobre as predefinições padrão acima.</string>
     <string name="lab_654c7530">Só é removida a unidade guardada; nada nela é eliminado.</string>
     <string name="lab_65587074">Informações do conteúdo</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">dados de conhecimento indisponíveis — a mostrar chaves sem classificação</string>
     <string name="lab_784dd132">Testar</string>
     <string name="lab_78508f15">Apenas upstream</string>
+    <string name="lab_786dd395">%1$d definidos aqui</string>
     <string name="lab_787f7807">Temperatura da GPU</string>
     <string name="lab_7885cc0a">Duplicar predefinição</string>
     <string name="lab_78acc9e3">O X11 é o caminho clássico e funciona em todo o lado. O Wayland entrega os frames do jogo ao ecrã de forma mais direta nas camadas criadas para ele.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Modo de desempenho do AAudio</string>
     <string name="lab_b7c337c7">Escreva como largura x altura, p. ex. 1600x900.</string>
     <string name="lab_b7d4edb2">Nível de funcionalidades DirectX 12</string>
-    <string name="lab_b7e2758f">Emulação</string>
     <string name="lab_b7eaf82a">Uma linha por baixo de cada canal</string>
     <string name="lab_b8000e1d">\"%1$s\" está na sua biblioteca</string>
     <string name="lab_b852c5d1">Visual do Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Um ficheiro de predefinição .wbp. Junta-se à lista de predefinições de onde todos os contentores e jogos escolhem.</string>
     <string name="lab_e0b34ef5">Conceder root</string>
     <string name="lab_e0cfb1da">Frequências da CPU / GPU, temperatura, memória e perfil de energia — indicadores em tempo real, com suporte para root.</string>
+    <string name="lab_e0f0cdc5">Emulador e caches</string>
     <string name="lab_e0f576b2">Dica: ative o Modo de jogo na TV para ter o menor atraso de entrada.</string>
     <string name="lab_e0fea1a8">Resolução e taxa de atualização</string>
     <string name="lab_e1080ef9">Os jogos são renderizados neste tamanho e depois a imagem é ajustada ao seu ecrã. Uma resolução mais baixa é mais rápida e aquece menos; uma mais alta é mais nítida.</string>

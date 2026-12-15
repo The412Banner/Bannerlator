@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Klip pratonton</string>
     <string name="lab_187e8ab4">permainan ini</string>
     <string name="lab_188dc386">Ditetapkan oleh Prestasi › Penyegerakan.</string>
-    <string name="lab_18991a24">Lain-lain</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Mod Deck hidup: permainan tidak menerima pengawal. Jika kemas kini Steam Client muncul di bawah System dan tidak dapat dipasang, jangan tekan Apply padanya.</string>
     <string name="lab_189ddac0">Fail pakejnya dialih keluar daripada apl. Anda boleh memuat turunnya semula bila-bila masa.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Suhu</string>
     <string name="lab_38f46bd4">Langkau menu pelancaran</string>
     <string name="lab_38f52cc5">Mati: pratonton dimainkan tanpa bunyi</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Container ini tidak wujud lagi.</string>
     <string name="lab_390bed76">DirectDraw dan Direct3D 7 di atas Vulkan.</string>
     <string name="lab_391a454c">Dalam antara muka Deck, Permainan dan Big Picture kedua-duanya dibuka pada Laman Utama.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Tangkapan latihan jana bingkai didayakan</string>
     <string name="lab_42bbc821">Percubaan: overlay Epic dalam permainan pada Shift+F3. Container perlu membenarkan perkhidmatan penuh.</string>
     <string name="lab_42ca94f9">Pengawal utama</string>
+    <string name="lab_431c2ca3">Tetapan VKD3D</string>
     <string name="lab_4323185a">Lossless.dll ditetapkan daripada pemasangan kedai Steam.</string>
     <string name="lab_43316731">Hanya C: (prefix Windows) dan Z: yang ada. Tambah drive untuk folder permainan.</string>
     <string name="lab_434214cc">Buat asal</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Baca sahaja</string>
     <string name="lab_64da5a0f">Ketajaman</string>
     <string name="lab_64e7d0c4">Pilih SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Profil Semua container yang menjadi permulaan container baharu. Ia didahulukan sebelum pratetap lalai di atas.</string>
     <string name="lab_654c7530">Hanya drive yang disimpan dialih keluar; tiada apa padanya dipadam.</string>
     <string name="lab_65587074">Maklumat kandungan</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">data pengetahuan tidak tersedia — memaparkan kunci tanpa pengelasan</string>
     <string name="lab_784dd132">Uji</string>
     <string name="lab_78508f15">Upstream sahaja</string>
+    <string name="lab_786dd395">%1$d ditetapkan di sini</string>
     <string name="lab_787f7807">Suhu GPU</string>
     <string name="lab_7885cc0a">Pendua pratetap</string>
     <string name="lab_78acc9e3">X11 ialah laluan klasik dan berfungsi di mana-mana. Wayland menyerahkan bingkai permainan ke skrin dengan lebih terus pada lapisan yang dibina untuknya.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Mod prestasi AAudio</string>
     <string name="lab_b7c337c7">Taip sebagai lebar x tinggi, cth. 1600x900.</string>
     <string name="lab_b7d4edb2">Tahap ciri DirectX 12</string>
-    <string name="lab_b7e2758f">Emulasi</string>
     <string name="lab_b7eaf82a">Garisan di bawah setiap saluran</string>
     <string name="lab_b8000e1d">\"%1$s\" ada dalam pustaka anda</string>
     <string name="lab_b852c5d1">Rupa Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Fail pratetap .wbp. Ia masuk ke senarai pratetap yang dipilih oleh setiap container dan permainan.</string>
     <string name="lab_e0b34ef5">Beri root</string>
     <string name="lab_e0cfb1da">Kelajuan jam CPU / GPU, terma, memori dan profil kuasa — tolok langsung, menyokong root.</string>
+    <string name="lab_e0f0cdc5">Emulator &amp; cache</string>
     <string name="lab_e0f576b2">Petua: hidupkan Mod Permainan pada TV anda untuk lengah input terendah.</string>
     <string name="lab_e0fea1a8">Resolusi &amp; kadar segar semula</string>
     <string name="lab_e1080ef9">Permainan dipaparkan pada saiz ini, kemudian gambar diskalakan ke skrin anda. Resolusi lebih rendah lebih pantas dan sejuk; yang lebih tinggi lebih tajam.</string>

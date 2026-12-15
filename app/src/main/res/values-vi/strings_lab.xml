@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Clip xem trước</string>
     <string name="lab_187e8ab4">game này</string>
     <string name="lab_188dc386">Được đặt bởi Hiệu năng › Đồng bộ.</string>
-    <string name="lab_18991a24">Khác</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Chế độ Deck đang bật: game không nhận tay cầm. Nếu mục Hệ thống hiện bản cập nhật Steam Client không cài được, đừng bấm Áp dụng.</string>
     <string name="lab_189ddac0">Tệp gói của nó bị xóa khỏi ứng dụng. Bạn có thể tải lại bất cứ lúc nào.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Nhiệt độ</string>
     <string name="lab_38f46bd4">Bỏ qua menu khởi chạy</string>
     <string name="lab_38f52cc5">Tắt: xem trước phát không tiếng</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Container này không còn tồn tại.</string>
     <string name="lab_390bed76">DirectDraw và Direct3D 7 trên Vulkan.</string>
     <string name="lab_391a454c">Trong giao diện Deck, Game và Big Picture đều mở ở Trang chủ.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Đã bật ghi dữ liệu huấn luyện tạo khung hình</string>
     <string name="lab_42bbc821">Thử nghiệm: lớp phủ Epic trong game bằng Shift+F3. Container cần cho phép đầy đủ dịch vụ.</string>
     <string name="lab_42ca94f9">Tay cầm chính</string>
+    <string name="lab_431c2ca3">Cài đặt VKD3D</string>
     <string name="lab_4323185a">Lossless.dll đã được đặt từ bản cài của cửa hàng Steam.</string>
     <string name="lab_43316731">Chỉ có C: (prefix Windows) và Z:. Thêm một ổ cho thư mục game.</string>
     <string name="lab_434214cc">Hoàn tác</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Chỉ đọc</string>
     <string name="lab_64da5a0f">Độ sắc nét</string>
     <string name="lab_64e7d0c4">Chọn SoundFont</string>
+    <string name="lab_651f0f69">Trình giả lập</string>
     <string name="lab_65306cbd">Hồ sơ Mọi container mà container mới bắt đầu từ đó. Nó được ưu tiên trước các preset mặc định ở trên.</string>
     <string name="lab_654c7530">Chỉ xóa ổ đã lưu; không có gì trên ổ bị xóa.</string>
     <string name="lab_65587074">Thông tin nội dung</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">không có dữ liệu kiến thức — hiện các khóa chưa phân loại</string>
     <string name="lab_784dd132">Thử</string>
     <string name="lab_78508f15">Chỉ upstream</string>
+    <string name="lab_786dd395">%1$d đặt tại đây</string>
     <string name="lab_787f7807">Nhiệt độ GPU</string>
     <string name="lab_7885cc0a">Nhân bản preset</string>
     <string name="lab_78acc9e3">X11 là đường truyền cổ điển và chạy ở mọi nơi. Wayland đưa khung hình game lên màn hình trực tiếp hơn trên các lớp được dựng cho nó.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Chế độ hiệu năng AAudio</string>
     <string name="lab_b7c337c7">Nhập dạng rộng x cao, ví dụ 1600x900.</string>
     <string name="lab_b7d4edb2">Cấp tính năng DirectX 12</string>
-    <string name="lab_b7e2758f">Giả lập</string>
     <string name="lab_b7eaf82a">Một dòng dưới mỗi kênh</string>
     <string name="lab_b8000e1d">\"%1$s\" đã có trong thư viện của bạn</string>
     <string name="lab_b852c5d1">Kiểu Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Tệp preset .wbp. Tệp sẽ được thêm vào danh sách preset mà mọi container và game đều chọn được.</string>
     <string name="lab_e0b34ef5">Cấp quyền root</string>
     <string name="lab_e0cfb1da">Xung nhịp CPU / GPU, nhiệt độ, bộ nhớ và cấu hình nguồn — đồng hồ đo trực tiếp, hỗ trợ root.</string>
+    <string name="lab_e0f0cdc5">Trình giả lập &amp; bộ nhớ đệm</string>
     <string name="lab_e0f576b2">Mẹo: bật Chế độ game trên TV để có độ trễ đầu vào thấp nhất.</string>
     <string name="lab_e0fea1a8">Độ phân giải và tần số quét</string>
     <string name="lab_e1080ef9">Game render ở kích thước này, sau đó hình được co giãn theo màn hình. Độ phân giải thấp nhanh và mát hơn; cao thì nét hơn.</string>

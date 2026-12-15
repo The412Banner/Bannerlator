@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Önizleme klibi</string>
     <string name="lab_187e8ab4">bu oyun</string>
     <string name="lab_188dc386">Performans › Eşitleme bunu ayarlar.</string>
-    <string name="lab_18991a24">Diğer</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck modu açık: oyunlar kumandayı almaz. Sistem altında yüklenmeyen bir Steam istemcisi güncellemesi görünürse, onun için Uygula\'ya basmayın.</string>
     <string name="lab_189ddac0">Paket dosyası uygulamadan kaldırılır. İstediğiniz zaman yeniden indirebilirsiniz.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Sıcaklık</string>
     <string name="lab_38f46bd4">Başlatma menüsünü atla</string>
     <string name="lab_38f52cc5">Kapalı: önizlemeler sessiz oynatılır</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Bu konteyner artık yok.</string>
     <string name="lab_390bed76">Vulkan üzerinde DirectDraw ve Direct3D 7.</string>
     <string name="lab_391a454c">Deck arayüzünde Oyunlar ve Big Picture ikisi de Home\'da açılır.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Kare oluşturma eğitim kaydı etkin</string>
     <string name="lab_42bbc821">Deneysel: Shift+F3 ile oyun içinde Epic katmanı. Konteynerin tüm hizmetlere izin vermesi gerekir.</string>
     <string name="lab_42ca94f9">Birincil kumanda</string>
+    <string name="lab_431c2ca3">VKD3D ayarları</string>
     <string name="lab_4323185a">Lossless.dll, Steam mağazası kurulumundan ayarlandı.</string>
     <string name="lab_43316731">Yalnızca C: (Windows öneki) ve Z: var. Bir oyun klasörü için disk ekleyin.</string>
     <string name="lab_434214cc">Geri al</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Salt okunur</string>
     <string name="lab_64da5a0f">Keskinlik</string>
     <string name="lab_64e7d0c4">SoundFont seç</string>
+    <string name="lab_651f0f69">Emülatör</string>
     <string name="lab_65306cbd">Yeni konteynerlerin başladığı Tüm konteynerler profili. Yukarıdaki varsayılan ön ayarlardan önceliklidir.</string>
     <string name="lab_654c7530">Yalnızca kayıtlı sürücü kaldırılır; üzerindeki hiçbir şey silinmez.</string>
     <string name="lab_65587074">İçerik bilgisi</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">bilgi verisi kullanılamıyor — anahtarlar sınıflandırılmadan gösteriliyor</string>
     <string name="lab_784dd132">Test et</string>
     <string name="lab_78508f15">Yalnızca üst kaynak</string>
+    <string name="lab_786dd395">%1$d burada ayarlı</string>
     <string name="lab_787f7807">GPU sıcaklığı</string>
     <string name="lab_7885cc0a">Ön ayarı çoğalt</string>
     <string name="lab_78acc9e3">X11 klasik yoldur ve her yerde çalışır. Wayland, onun için derlenmiş katmanlarda oyun karelerini ekrana daha doğrudan aktarır.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio performans modu</string>
     <string name="lab_b7c337c7">Genişlik x yükseklik olarak yazın, örn. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12 özellik düzeyi</string>
-    <string name="lab_b7e2758f">Emülasyon</string>
     <string name="lab_b7eaf82a">Her kanalın altında bir çizgi</string>
     <string name="lab_b8000e1d">\"%1$s\" kütüphanenizde</string>
     <string name="lab_b852c5d1">Lab görünümü</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Bir .wbp ön ayar dosyası. Tüm konteynerlerin ve oyunların seçtiği ön ayar listesine eklenir.</string>
     <string name="lab_e0b34ef5">Root izni ver</string>
     <string name="lab_e0cfb1da">CPU / GPU saat hızları, sıcaklık, bellek ve güç profili — canlı göstergeler, root\'a duyarlı.</string>
+    <string name="lab_e0f0cdc5">Emülatör ve önbellekler</string>
     <string name="lab_e0f576b2">İpucu: en düşük giriş gecikmesi için TV\'nizde Oyun Modu\'nu etkinleştirin.</string>
     <string name="lab_e0fea1a8">Çözünürlük ve yenileme</string>
     <string name="lab_e1080ef9">Oyunlar bu boyutta işlenir, ardından görüntü ekranınıza ölçeklenir. Düşük çözünürlük daha hızlı ve serindir; yüksek olan daha keskindir.</string>

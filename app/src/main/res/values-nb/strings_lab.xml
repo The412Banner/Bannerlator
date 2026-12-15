@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Forhåndsvisningsklipp</string>
     <string name="lab_187e8ab4">dette spillet</string>
     <string name="lab_188dc386">Angis under Ytelse › Synkronisering.</string>
-    <string name="lab_18991a24">Annet</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-modus er på: spill mottar ikke kontrolleren. Hvis en Steam Client-oppdatering som ikke vil installeres, vises under System, må du ikke trykke på Apply.</string>
     <string name="lab_189ddac0">Pakkefilen fjernes fra appen. Du kan laste den ned igjen når som helst.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatur</string>
     <string name="lab_38f46bd4">Hopp over startmenyen</string>
     <string name="lab_38f52cc5">Av: forhåndsvisninger spilles av uten lyd</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Denne containeren finnes ikke lenger.</string>
     <string name="lab_390bed76">DirectDraw og Direct3D 7 på Vulkan.</string>
     <string name="lab_391a454c">I Deck-grensesnittet åpner både Spill og Big Picture på Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Treningsopptak for bildegenerering slått på</string>
     <string name="lab_42bbc821">Eksperimentelt: Epics overlegg i spillet med Shift+F3. Krever at containeren tillater alle tjenester.</string>
     <string name="lab_42ca94f9">Primærkontroller</string>
+    <string name="lab_431c2ca3">VKD3D-innstillinger</string>
     <string name="lab_4323185a">Lossless.dll angitt fra installasjonen fra Steam-butikken.</string>
     <string name="lab_43316731">Bare C: (Windows-prefikset) og Z: finnes. Legg til en stasjon for en mappe med spill.</string>
     <string name="lab_434214cc">Angre</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Skrivebeskyttet</string>
     <string name="lab_64da5a0f">Skarphet</string>
     <string name="lab_64e7d0c4">Velg SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Profilen Alle containere, som nye containere starter fra. Den kommer før standard-forhåndsinnstillingene ovenfor.</string>
     <string name="lab_654c7530">Bare den lagrede stasjonen fjernes; ingenting på den slettes.</string>
     <string name="lab_65587074">Innholdsinfo</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">kunnskapsdata utilgjengelig — viser nøkler uten klassifisering</string>
     <string name="lab_784dd132">Test</string>
     <string name="lab_78508f15">Bare upstream</string>
+    <string name="lab_786dd395">%1$d satt her</string>
     <string name="lab_787f7807">GPU-temperatur</string>
     <string name="lab_7885cc0a">Dupliser forhåndsinnstilling</string>
     <string name="lab_78acc9e3">X11 er den klassiske veien og fungerer overalt. Wayland gir spillbilder mer direkte til skjermen på lagene som er bygget for det.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio-ytelsesmodus</string>
     <string name="lab_b7c337c7">Skriv den som bredde x høyde, f.eks. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12-funksjonsnivå</string>
-    <string name="lab_b7e2758f">Emulering</string>
     <string name="lab_b7eaf82a">En linje under hver kanal</string>
     <string name="lab_b8000e1d">«%1$s» er i biblioteket ditt</string>
     <string name="lab_b852c5d1">Lab-utseende</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">En .wbp-forhåndsinnstillingsfil. Den legges til listen over forhåndsinnstillinger som alle containere og spill velger fra.</string>
     <string name="lab_e0b34ef5">Gi root</string>
     <string name="lab_e0cfb1da">CPU-/GPU-klokkefrekvenser, temperatur, minne og strømprofil — sanntidsmålere, root-bevisst.</string>
+    <string name="lab_e0f0cdc5">Emulator og hurtigbuffere</string>
     <string name="lab_e0f576b2">Tips: slå på spillmodus på TV-en for lavest mulig inndataforsinkelse.</string>
     <string name="lab_e0fea1a8">Oppløsning og oppdateringsfrekvens</string>
     <string name="lab_e1080ef9">Spill gjengis i denne størrelsen, og så skaleres bildet til skjermen din. En lavere oppløsning er raskere og kjøligere; en høyere er skarpere.</string>

@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">미리보기 클립</string>
     <string name="lab_187e8ab4">이 게임</string>
     <string name="lab_188dc386">성능 › 동기화에서 설정됩니다.</string>
-    <string name="lab_18991a24">기타</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck 모드가 켜져 있습니다: 게임이 컨트롤러 입력을 받지 못합니다. 시스템 아래에 설치되지 않는 Steam 클라이언트 업데이트가 표시되면 \'적용\'을 누르지 마세요.</string>
     <string name="lab_189ddac0">패키지 파일이 앱에서 삭제됩니다. 언제든 다시 다운로드할 수 있습니다.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">온도</string>
     <string name="lab_38f46bd4">실행 메뉴 건너뛰기</string>
     <string name="lab_38f52cc5">끔: 미리보기가 음소거로 재생됩니다</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">이 컨테이너는 더 이상 존재하지 않습니다.</string>
     <string name="lab_390bed76">Vulkan 기반 DirectDraw 및 Direct3D 7.</string>
     <string name="lab_391a454c">Deck 인터페이스에서는 게임과 Big Picture 모두 홈에서 열립니다.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">프레임 생성 학습 캡처 켜짐</string>
     <string name="lab_42bbc821">실험적: 게임 중 Shift+F3으로 Epic 오버레이를 엽니다. 컨테이너에서 전체 서비스를 허용해야 합니다.</string>
     <string name="lab_42ca94f9">주 컨트롤러</string>
+    <string name="lab_431c2ca3">VKD3D 설정</string>
     <string name="lab_4323185a">Steam 스토어 설치에서 Lossless.dll을 설정했습니다.</string>
     <string name="lab_43316731">C:(Windows 프리픽스)와 Z:만 있습니다. 게임 폴더용 드라이브를 추가하세요.</string>
     <string name="lab_434214cc">실행 취소</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">읽기 전용</string>
     <string name="lab_64da5a0f">선명도</string>
     <string name="lab_64e7d0c4">SoundFont 선택</string>
+    <string name="lab_651f0f69">에뮬레이터</string>
     <string name="lab_65306cbd">새 컨테이너가 시작할 때 쓰는 \'모든 컨테이너\' 프로필입니다. 위의 기본 프리셋보다 우선합니다.</string>
     <string name="lab_654c7530">저장된 드라이브만 제거되며, 드라이브의 내용은 삭제되지 않습니다.</string>
     <string name="lab_65587074">콘텐츠 정보</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">지식 데이터 사용 불가 — 키를 분류하지 않고 표시합니다</string>
     <string name="lab_784dd132">테스트</string>
     <string name="lab_78508f15">업스트림만</string>
+    <string name="lab_786dd395">여기서 %1$d개 설정</string>
     <string name="lab_787f7807">GPU 온도</string>
     <string name="lab_7885cc0a">프리셋 복제</string>
     <string name="lab_78acc9e3">X11은 기존 방식으로 어디서나 작동합니다. Wayland는 이를 위해 빌드된 레이어에서 게임 프레임을 화면에 더 직접 전달합니다.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio 성능 모드</string>
     <string name="lab_b7c337c7">너비 x 높이 형식으로 입력하세요(예: 1600x900).</string>
     <string name="lab_b7d4edb2">DirectX 12 기능 수준</string>
-    <string name="lab_b7e2758f">에뮬레이션</string>
     <string name="lab_b7eaf82a">모든 채널 아래에 선</string>
     <string name="lab_b8000e1d">\"%1$s\"이(가) 라이브러리에 있습니다</string>
     <string name="lab_b852c5d1">Lab 외관</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">.wbp 프리셋 파일입니다. 모든 컨테이너와 게임이 선택하는 프리셋 목록에 추가됩니다.</string>
     <string name="lab_e0b34ef5">루트 권한 부여</string>
     <string name="lab_e0cfb1da">CPU / GPU 클럭, 온도, 메모리, 전원 프로필 — 실시간 게이지, 루트 지원.</string>
+    <string name="lab_e0f0cdc5">에뮬레이터 및 캐시</string>
     <string name="lab_e0f576b2">팁: 입력 지연을 최소화하려면 TV에서 게임 모드를 켜세요.</string>
     <string name="lab_e0fea1a8">해상도 및 주사율</string>
     <string name="lab_e1080ef9">게임은 이 크기로 렌더링된 후 화면에 맞게 조정됩니다. 해상도가 낮을수록 빠르고 발열이 적으며, 높을수록 선명합니다.</string>

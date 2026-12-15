@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Clip de previzualizare</string>
     <string name="lab_187e8ab4">acest joc</string>
     <string name="lab_188dc386">Setat din Performanță › Sincronizare.</string>
-    <string name="lab_18991a24">Altele</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Modul Deck este activ: jocurile nu primesc controllerul. Dacă la Sistem apare o actualizare Steam Client care nu se instalează, nu apăsa Aplică pe ea.</string>
     <string name="lab_189ddac0">Fișierul său de pachet este eliminat din aplicație. Îl poți descărca din nou oricând.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatură</string>
     <string name="lab_38f46bd4">Omite meniul de lansare</string>
     <string name="lab_38f52cc5">Dezactivat: previzualizările rulează fără sunet</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Acest container nu mai există.</string>
     <string name="lab_390bed76">DirectDraw și Direct3D 7 prin Vulkan.</string>
     <string name="lab_391a454c">În interfața Deck, atât Jocuri, cât și Big Picture se deschid pe Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Captura de antrenare pentru generarea de cadre activată</string>
     <string name="lab_42bbc821">Experimental: suprapunerea Epic în joc, cu Shift+F3. Necesită ca containerul să permită toate serviciile.</string>
     <string name="lab_42ca94f9">Controller principal</string>
+    <string name="lab_431c2ca3">Setări VKD3D</string>
     <string name="lab_4323185a">Lossless.dll setat din instalarea din magazinul Steam.</string>
     <string name="lab_43316731">Există doar C: (prefixul Windows) și Z:. Adaugă o unitate pentru un folder de jocuri.</string>
     <string name="lab_434214cc">Anulează</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Doar citire</string>
     <string name="lab_64da5a0f">Claritate</string>
     <string name="lab_64e7d0c4">Selectează SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Profilul Toate containerele, de la care pornesc containerele noi. Vine înaintea presetărilor implicite de mai sus.</string>
     <string name="lab_654c7530">Doar unitatea salvată este eliminată; nimic de pe ea nu este șters.</string>
     <string name="lab_65587074">Informații conținut</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">datele de cunoștințe indisponibile — cheile sunt afișate neclasificate</string>
     <string name="lab_784dd132">Testează</string>
     <string name="lab_78508f15">Doar upstream</string>
+    <string name="lab_786dd395">%1$d setate aici</string>
     <string name="lab_787f7807">Temperatură GPU</string>
     <string name="lab_7885cc0a">Duplică presetarea</string>
     <string name="lab_78acc9e3">X11 este calea clasică și funcționează peste tot. Wayland trimite cadrele jocului mai direct pe ecran, pe straturile construite pentru el.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Mod de performanță AAudio</string>
     <string name="lab_b7c337c7">Scrie-o ca lățime x înălțime, de ex. 1600x900.</string>
     <string name="lab_b7d4edb2">Nivel de funcții DirectX 12</string>
-    <string name="lab_b7e2758f">Emulare</string>
     <string name="lab_b7eaf82a">O linie sub fiecare canal</string>
     <string name="lab_b8000e1d">„%1$s” este în biblioteca ta</string>
     <string name="lab_b852c5d1">Aspect Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Un fișier de presetare .wbp. Intră în lista de presetări din care aleg toate containerele și jocurile.</string>
     <string name="lab_e0b34ef5">Acordă root</string>
     <string name="lab_e0cfb1da">Frecvențe CPU / GPU, temperaturi, memorie și profil de energie — indicatoare live, cu suport pentru root.</string>
+    <string name="lab_e0f0cdc5">Emulator și cache-uri</string>
     <string name="lab_e0f576b2">Sfat: activează Modul joc pe TV pentru cea mai mică întârziere la intrare.</string>
     <string name="lab_e0fea1a8">Rezoluție și reîmprospătare</string>
     <string name="lab_e1080ef9">Jocurile randează la această dimensiune, apoi imaginea e scalată la ecranul tău. O rezoluție mai mică e mai rapidă și încălzește mai puțin; una mai mare e mai clară.</string>

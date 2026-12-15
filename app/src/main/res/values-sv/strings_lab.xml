@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Förhandsvisningsklipp</string>
     <string name="lab_187e8ab4">detta spel</string>
     <string name="lab_188dc386">Ställs in under Prestanda › Synkronisering.</string>
-    <string name="lab_18991a24">Övrigt</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-läget är på: spel får inte handkontrollen. Om en Steam Client-uppdatering som inte går att installera visas under System, tryck inte på Verkställ.</string>
     <string name="lab_189ddac0">Paketfilen tas bort från appen. Du kan ladda ned den igen när som helst.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatur</string>
     <string name="lab_38f46bd4">Hoppa över startmenyn</string>
     <string name="lab_38f52cc5">Av: förhandsvisningar spelas utan ljud</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Denna container finns inte längre.</string>
     <string name="lab_390bed76">DirectDraw och Direct3D 7 på Vulkan.</string>
     <string name="lab_391a454c">I Deck-gränssnittet öppnar både Spel och Big Picture på Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Träningsinspelning för bildgenerering aktiverad</string>
     <string name="lab_42bbc821">Experimentellt: Epics överlägg i spelet med Shift+F3. Containern måste tillåta alla tjänster.</string>
     <string name="lab_42ca94f9">Primär handkontroll</string>
+    <string name="lab_431c2ca3">VKD3D-inställningar</string>
     <string name="lab_4323185a">Lossless.dll inställd från Steam-butikens installation.</string>
     <string name="lab_43316731">Bara C: (Windows-prefixet) och Z: finns. Lägg till en enhet för en mapp med spel.</string>
     <string name="lab_434214cc">Ångra</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Skrivskyddad</string>
     <string name="lab_64da5a0f">Skärpenivå</string>
     <string name="lab_64e7d0c4">Välj SoundFont</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Profilen Alla containrar som nya containrar utgår från. Den går före standardförinställningarna ovan.</string>
     <string name="lab_654c7530">Endast den sparade enheten tas bort; inget på den raderas.</string>
     <string name="lab_65587074">Innehållsinfo</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">kunskapsdata otillgänglig — visar nycklar oklassificerade</string>
     <string name="lab_784dd132">Testa</string>
     <string name="lab_78508f15">Endast uppströms</string>
+    <string name="lab_786dd395">%1$d inställda här</string>
     <string name="lab_787f7807">GPU-temperatur</string>
     <string name="lab_7885cc0a">Duplicera förinställning</string>
     <string name="lab_78acc9e3">X11 är den klassiska vägen och fungerar överallt. Wayland lämnar spelets bildrutor mer direkt till skärmen på de lager som byggts för det.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio-prestandaläge</string>
     <string name="lab_b7c337c7">Skriv det som bredd x höjd, t.ex. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12-funktionsnivå</string>
-    <string name="lab_b7e2758f">Emulering</string>
     <string name="lab_b7eaf82a">En linje under varje kanal</string>
     <string name="lab_b8000e1d">”%1$s” finns i ditt bibliotek</string>
     <string name="lab_b852c5d1">Lab-utseende</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">En .wbp-förinställningsfil. Den läggs till i förinställningslistan som alla containrar och spel väljer från.</string>
     <string name="lab_e0b34ef5">Ge root</string>
     <string name="lab_e0cfb1da">CPU-/GPU-klockor, temperatur, minne och energiprofil — mätare i realtid, root-medvetna.</string>
+    <string name="lab_e0f0cdc5">Emulator och cacheminnen</string>
     <string name="lab_e0f576b2">Tips: aktivera spelläget på din TV för lägsta inmatningsfördröjning.</string>
     <string name="lab_e0fea1a8">Upplösning och uppdateringsfrekvens</string>
     <string name="lab_e1080ef9">Spel renderas i denna storlek, sedan skalas bilden till din skärm. En lägre upplösning är snabbare och svalare; en högre är skarpare.</string>

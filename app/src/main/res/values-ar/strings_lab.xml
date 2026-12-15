@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">مقطع المعاينة</string>
     <string name="lab_187e8ab4">هذه اللعبة</string>
     <string name="lab_188dc386">يُضبط من الأداء › المزامنة.</string>
-    <string name="lab_18991a24">أخرى</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">وضع Deck مفعّل: لا تتلقى الألعاب وحدة التحكم. إذا ظهر تحت «النظام» تحديث لعميل Steam لا يُثبَّت، فلا تضغط «تطبيق» عليه.</string>
     <string name="lab_189ddac0">يُزال ملف الحزمة الخاص به من التطبيق. يمكنك تنزيله مجددًا في أي وقت.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">درجة الحرارة</string>
     <string name="lab_38f46bd4">تخطي قائمة التشغيل</string>
     <string name="lab_38f52cc5">إيقاف: تُشغَّل المعاينات بلا صوت</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">لم تعد هذه الحاوية موجودة.</string>
     <string name="lab_390bed76">DirectDraw وDirect3D 7 عبر Vulkan.</string>
     <string name="lab_391a454c">في واجهة Deck، يفتح كلٌّ من «الألعاب» وBig Picture على Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">تم تفعيل التقاط تدريب توليد الإطارات</string>
     <string name="lab_42bbc821">تجريبي: تراكب Epic أثناء اللعب عبر Shift+F3. يتطلب أن تسمح الحاوية بالخدمات الكاملة.</string>
     <string name="lab_42ca94f9">وحدة التحكم الأساسية</string>
+    <string name="lab_431c2ca3">إعدادات VKD3D</string>
     <string name="lab_4323185a">تم ضبط Lossless.dll من تثبيت متجر Steam.</string>
     <string name="lab_43316731">لا يوجد سوى C: (بادئة Windows) وZ:. أضف محرك أقراص لمجلد ألعاب.</string>
     <string name="lab_434214cc">تراجع</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">للقراءة فقط</string>
     <string name="lab_64da5a0f">الحدة</string>
     <string name="lab_64e7d0c4">اختيار SoundFont</string>
+    <string name="lab_651f0f69">المحاكي</string>
     <string name="lab_65306cbd">ملف «كل الحاويات» الذي تبدأ منه الحاويات الجديدة. يأتي قبل الإعدادات المسبقة الافتراضية أعلاه.</string>
     <string name="lab_654c7530">يُزال محرك الأقراص المحفوظ فقط؛ ولا يُحذف شيء مما عليه.</string>
     <string name="lab_65587074">معلومات المحتوى</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">بيانات المعرفة غير متاحة — تُعرض المفاتيح دون تصنيف</string>
     <string name="lab_784dd132">اختبار</string>
     <string name="lab_78508f15">في المصدر الأصلي فقط</string>
+    <string name="lab_786dd395">%1$d مضبوط هنا</string>
     <string name="lab_787f7807">درجة حرارة GPU</string>
     <string name="lab_7885cc0a">تكرار الإعداد المسبق</string>
     <string name="lab_78acc9e3">X11 هو المسار الكلاسيكي ويعمل في كل مكان. يسلّم Wayland إطارات اللعبة إلى الشاشة بشكل أكثر مباشرة على الطبقات المبنية له.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">وضع أداء AAudio</string>
     <string name="lab_b7c337c7">اكتبها بصيغة العرض x الارتفاع، مثل 1600x900.</string>
     <string name="lab_b7d4edb2">مستوى ميزات DirectX 12</string>
-    <string name="lab_b7e2758f">المحاكاة</string>
     <string name="lab_b7eaf82a">خط أسفل كل قناة</string>
     <string name="lab_b8000e1d">\"%1$s\" موجودة في مكتبتك</string>
     <string name="lab_b852c5d1">مظهر Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">ملف إعداد مسبق .wbp. يُضاف إلى قائمة الإعدادات المسبقة التي تختار منها كل الحاويات والألعاب.</string>
     <string name="lab_e0b34ef5">منح root</string>
     <string name="lab_e0cfb1da">ترددات CPU / GPU والحرارة والذاكرة وملف تعريف الطاقة — مقاييس مباشرة تراعي root.</string>
+    <string name="lab_e0f0cdc5">المحاكي وذاكرات التخزين المؤقت</string>
     <string name="lab_e0f576b2">نصيحة: فعّل وضع الألعاب على التلفاز لأقل تأخير في الإدخال.</string>
     <string name="lab_e0fea1a8">الدقة ومعدل التحديث</string>
     <string name="lab_e1080ef9">تُعرض الألعاب بهذا الحجم، ثم تُحجَّم الصورة لتناسب شاشتك. الدقة الأقل أسرع وأقل حرارة؛ والأعلى أوضح.</string>

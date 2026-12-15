@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Clip d\'aperçu</string>
     <string name="lab_187e8ab4">ce jeu</string>
     <string name="lab_188dc386">Défini par Performance › Synchronisation.</string>
-    <string name="lab_18991a24">Autre</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Le mode Deck est activé : les jeux ne reçoivent pas la manette. Si une mise à jour du client Steam apparaît sous Système et refuse de s\'installer, n\'appuyez pas sur Appliquer.</string>
     <string name="lab_189ddac0">Son fichier de paquet est supprimé de l\'appli. Vous pouvez le retélécharger à tout moment.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Température</string>
     <string name="lab_38f46bd4">Passer le menu de lancement</string>
     <string name="lab_38f52cc5">Désactivé : les aperçus sont lus sans le son</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Ce conteneur n\'existe plus.</string>
     <string name="lab_390bed76">DirectDraw et Direct3D 7 sur Vulkan.</string>
     <string name="lab_391a454c">Dans l\'interface Deck, Jeux et Big Picture s\'ouvrent tous deux sur l\'Accueil.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Capture d\'entraînement de génération d\'images activée</string>
     <string name="lab_42bbc821">Expérimental : la superposition Epic en jeu avec Maj+F3. Le conteneur doit autoriser tous les services.</string>
     <string name="lab_42ca94f9">Manette principale</string>
+    <string name="lab_431c2ca3">Réglages VKD3D</string>
     <string name="lab_4323185a">Lossless.dll défini depuis l\'installation de la boutique Steam.</string>
     <string name="lab_43316731">Seuls C: (le préfixe Windows) et Z: sont présents. Ajoutez un lecteur pour un dossier de jeux.</string>
     <string name="lab_434214cc">Annuler</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Lecture seule</string>
     <string name="lab_64da5a0f">Netteté</string>
     <string name="lab_64e7d0c4">Choisir une SoundFont</string>
+    <string name="lab_651f0f69">Émulateur</string>
     <string name="lab_65306cbd">Le profil Tous les conteneurs dont partent les nouveaux conteneurs. Il passe avant les préréglages par défaut ci-dessus.</string>
     <string name="lab_654c7530">Seul le lecteur enregistré est retiré ; rien n\'est supprimé dessus.</string>
     <string name="lab_65587074">Infos sur le contenu</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">données de connaissances indisponibles — clés affichées sans classification</string>
     <string name="lab_784dd132">Tester</string>
     <string name="lab_78508f15">Upstream uniquement</string>
+    <string name="lab_786dd395">%1$d définis ici</string>
     <string name="lab_787f7807">Température du GPU</string>
     <string name="lab_7885cc0a">Dupliquer le préréglage</string>
     <string name="lab_78acc9e3">X11 est la voie classique et fonctionne partout. Wayland transmet les images du jeu à l\'écran plus directement sur les couches conçues pour lui.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Mode performance AAudio</string>
     <string name="lab_b7c337c7">Saisissez-la au format largeur x hauteur, par ex. 1600x900.</string>
     <string name="lab_b7d4edb2">Niveau de fonctionnalités DirectX 12</string>
-    <string name="lab_b7e2758f">Émulation</string>
     <string name="lab_b7eaf82a">Une ligne sous chaque canal</string>
     <string name="lab_b8000e1d">« %1$s » est dans votre bibliothèque</string>
     <string name="lab_b852c5d1">Style Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Un fichier de préréglage .wbp. Il rejoint la liste de préréglages dans laquelle chaque conteneur et chaque jeu choisit.</string>
     <string name="lab_e0b34ef5">Accorder l\'accès root</string>
     <string name="lab_e0cfb1da">Fréquences CPU / GPU, températures, mémoire et profil d\'énergie — jauges en direct, compatibles root.</string>
+    <string name="lab_e0f0cdc5">Émulateur et caches</string>
     <string name="lab_e0f576b2">Astuce : activez le mode Jeu sur votre TV pour la latence d\'entrée la plus faible.</string>
     <string name="lab_e0fea1a8">Résolution et fréquence</string>
     <string name="lab_e1080ef9">Les jeux sont rendus à cette taille, puis l\'image est mise à l\'échelle de votre écran. Une résolution plus basse est plus rapide et chauffe moins ; une plus haute est plus nette.</string>

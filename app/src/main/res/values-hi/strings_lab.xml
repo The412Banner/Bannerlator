@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">प्रीव्यू क्लिप</string>
     <string name="lab_187e8ab4">यह गेम</string>
     <string name="lab_188dc386">इसे परफ़ॉर्मेंस › सिंक सेट करता है।</string>
-    <string name="lab_18991a24">अन्य</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck मोड चालू है: गेम को कंट्रोलर नहीं मिलता। अगर System में Steam Client का ऐसा अपडेट दिखे जो इंस्टॉल नहीं होता, तो उस पर Apply न दबाएं।</string>
     <string name="lab_189ddac0">इसकी पैकेज फ़ाइल ऐप से हटा दी जाती है। आप इसे कभी भी फिर से डाउनलोड कर सकते हैं।</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">तापमान</string>
     <string name="lab_38f46bd4">लॉन्च मेन्यू छोड़ें</string>
     <string name="lab_38f52cc5">बंद: प्रीव्यू बिना आवाज़ के चलते हैं</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">यह कंटेनर अब मौजूद नहीं है।</string>
     <string name="lab_390bed76">Vulkan पर DirectDraw और Direct3D 7।</string>
     <string name="lab_391a454c">Deck इंटरफ़ेस में गेम और Big Picture दोनों Home पर खुलते हैं।</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">फ़्रेम जनरेशन ट्रेनिंग कैप्चर चालू</string>
     <string name="lab_42bbc821">प्रायोगिक: गेम में Shift+F3 पर Epic का ओवरले। कंटेनर में पूरी सर्विस की अनुमति होनी चाहिए।</string>
     <string name="lab_42ca94f9">मुख्य कंट्रोलर</string>
+    <string name="lab_431c2ca3">VKD3D सेटिंग्स</string>
     <string name="lab_4323185a">Lossless.dll, Steam स्टोर इंस्टॉल से सेट हुई।</string>
     <string name="lab_43316731">सिर्फ़ C: (Windows प्रीफ़िक्स) और Z: मौजूद हैं। गेम वाले फ़ोल्डर के लिए ड्राइव जोड़ें।</string>
     <string name="lab_434214cc">पूर्ववत करें</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">रीड-ओनली</string>
     <string name="lab_64da5a0f">शार्पनेस</string>
     <string name="lab_64e7d0c4">SoundFont चुनें</string>
+    <string name="lab_651f0f69">एमुलेटर</string>
     <string name="lab_65306cbd">सभी कंटेनर प्रोफ़ाइल, जिससे नए कंटेनर शुरू होते हैं। यह ऊपर के डिफ़ॉल्ट प्रीसेट से पहले आती है।</string>
     <string name="lab_654c7530">सिर्फ़ सेव की गई ड्राइव हटाई जाती है; उस पर कुछ नहीं मिटता।</string>
     <string name="lab_65587074">कंटेंट जानकारी</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">जानकारी डेटा उपलब्ध नहीं — की बिना वर्गीकरण के दिख रही हैं</string>
     <string name="lab_784dd132">टेस्ट</string>
     <string name="lab_78508f15">सिर्फ़ अपस्ट्रीम</string>
+    <string name="lab_786dd395">%1$d यहाँ सेट</string>
     <string name="lab_787f7807">GPU तापमान</string>
     <string name="lab_7885cc0a">प्रीसेट डुप्लिकेट करें</string>
     <string name="lab_78acc9e3">X11 क्लासिक रास्ता है और हर जगह काम करता है। Wayland, अपने लिए बनी लेयर पर, गेम के फ़्रेम ज़्यादा सीधे स्क्रीन तक पहुंचाता है।</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio परफ़ॉर्मेंस मोड</string>
     <string name="lab_b7c337c7">इसे चौड़ाई x ऊंचाई के रूप में लिखें, जैसे 1600x900।</string>
     <string name="lab_b7d4edb2">DirectX 12 फ़ीचर लेवल</string>
-    <string name="lab_b7e2758f">एम्युलेशन</string>
     <string name="lab_b7eaf82a">हर चैनल के नीचे एक लाइन</string>
     <string name="lab_b8000e1d">\"%1$s\" आपकी लाइब्रेरी में है</string>
     <string name="lab_b852c5d1">Lab लुक</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">एक .wbp प्रीसेट फ़ाइल। यह उस प्रीसेट सूची में जुड़ जाती है जिससे हर कंटेनर और गेम चुनता है।</string>
     <string name="lab_e0b34ef5">root दें</string>
     <string name="lab_e0cfb1da">CPU / GPU क्लॉक, तापमान, मेमोरी और पावर प्रोफ़ाइल — लाइव गेज, root के हिसाब से।</string>
+    <string name="lab_e0f0cdc5">एमुलेटर और कैश</string>
     <string name="lab_e0f576b2">सुझाव: सबसे कम इनपुट लैग के लिए अपने TV पर गेम मोड चालू करें।</string>
     <string name="lab_e0fea1a8">रिज़ॉल्यूशन और रिफ़्रेश</string>
     <string name="lab_e1080ef9">गेम इस साइज़ पर रेंडर होते हैं, फिर तस्वीर आपकी स्क्रीन के हिसाब से स्केल होती है। कम रिज़ॉल्यूशन तेज़ और ठंडा रहता है; ज़्यादा रिज़ॉल्यूशन ज़्यादा शार्प होता है।</string>

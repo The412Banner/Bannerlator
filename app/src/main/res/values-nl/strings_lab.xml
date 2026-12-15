@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Previewclip</string>
     <string name="lab_187e8ab4">deze game</string>
     <string name="lab_188dc386">Wordt ingesteld via Prestaties › Synchronisatie.</string>
-    <string name="lab_18991a24">Overig</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck-modus staat aan: games krijgen de controller niet. Als er onder Systeem een Steam Client-update verschijnt die niet installeert, druk er dan niet op Toepassen.</string>
     <string name="lab_189ddac0">Het pakketbestand wordt uit de app verwijderd. Je kunt het altijd opnieuw downloaden.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Temperatuur</string>
     <string name="lab_38f46bd4">Startmenu overslaan</string>
     <string name="lab_38f52cc5">Uit: previews spelen zonder geluid</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Deze container bestaat niet meer.</string>
     <string name="lab_390bed76">DirectDraw en Direct3D 7 via Vulkan.</string>
     <string name="lab_391a454c">In de Deck-interface openen Games en Big Picture allebei op Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Framegeneratie-trainingsopname ingeschakeld</string>
     <string name="lab_42bbc821">Experimenteel: de overlay van Epic in de game via Shift+F3. De container moet alle services toestaan.</string>
     <string name="lab_42ca94f9">Primaire controller</string>
+    <string name="lab_431c2ca3">VKD3D-instellingen</string>
     <string name="lab_4323185a">Lossless.dll ingesteld vanuit de installatie uit de Steam-winkel.</string>
     <string name="lab_43316731">Alleen C: (de Windows-prefix) en Z: zijn er. Voeg een station toe voor een map met games.</string>
     <string name="lab_434214cc">Ongedaan maken</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Alleen-lezen</string>
     <string name="lab_64da5a0f">Scherpte</string>
     <string name="lab_64e7d0c4">SoundFont kiezen</string>
+    <string name="lab_651f0f69">Emulator</string>
     <string name="lab_65306cbd">Het profiel Alle containers waarmee nieuwe containers beginnen. Het gaat voor de standaardpresets hierboven.</string>
     <string name="lab_654c7530">Alleen het opgeslagen station wordt verwijderd; er wordt niets op verwijderd.</string>
     <string name="lab_65587074">Inhoudsinfo</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">kennisdata niet beschikbaar — sleutels worden ongeclassificeerd getoond</string>
     <string name="lab_784dd132">Testen</string>
     <string name="lab_78508f15">Alleen upstream</string>
+    <string name="lab_786dd395">%1$d hier ingesteld</string>
     <string name="lab_787f7807">GPU-temperatuur</string>
     <string name="lab_7885cc0a">Preset dupliceren</string>
     <string name="lab_78acc9e3">X11 is de klassieke route en werkt overal. Wayland geeft gameframes directer aan het scherm op de lagen die ervoor zijn gebouwd.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio-prestatiemodus</string>
     <string name="lab_b7c337c7">Typ het als breedte x hoogte, bijv. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12-functieniveau</string>
-    <string name="lab_b7e2758f">Emulatie</string>
     <string name="lab_b7eaf82a">Een regel onder elk kanaal</string>
     <string name="lab_b8000e1d">“%1$s” staat in je bibliotheek</string>
     <string name="lab_b852c5d1">Lab-stijl</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Een .wbp-presetbestand. Het komt in de presetlijst waaruit elke container en game kiest.</string>
     <string name="lab_e0b34ef5">Root verlenen</string>
     <string name="lab_e0cfb1da">CPU-/GPU-kloksnelheden, temperatuur, geheugen en energieprofiel — live meters, root-bewust.</string>
+    <string name="lab_e0f0cdc5">Emulator &amp; caches</string>
     <string name="lab_e0f576b2">Tip: zet Gamemodus aan op je tv voor de minste invoervertraging.</string>
     <string name="lab_e0fea1a8">Resolutie en verversing</string>
     <string name="lab_e1080ef9">Games renderen op dit formaat, daarna wordt het beeld naar je scherm geschaald. Een lagere resolutie is sneller en koeler; een hogere is scherper.</string>

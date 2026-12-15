@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">預覽片段</string>
     <string name="lab_187e8ab4">此遊戲</string>
     <string name="lab_188dc386">由「效能 › 同步」設定。</string>
-    <string name="lab_18991a24">其他</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Deck 模式已開啟：遊戲不會接收控制器輸入。如果「系統」下出現無法安裝的 Steam 用戶端更新，請不要對它按「套用」。</string>
     <string name="lab_189ddac0">其套件檔案將從應用程式中移除。你可以隨時重新下載。</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">溫度</string>
     <string name="lab_38f46bd4">跳過啟動選單</string>
     <string name="lab_38f52cc5">關閉：預覽靜音播放</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">此容器已不存在。</string>
     <string name="lab_390bed76">在 Vulkan 上執行 DirectDraw 和 Direct3D 7。</string>
     <string name="lab_391a454c">在 Deck 介面中，遊戲和 Big Picture 都會在 主頁 頁面開啟。</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">已啟用幀生成訓練擷取</string>
     <string name="lab_42bbc821">實驗性：在遊戲中按 Shift+F3 開啟 Epic 疊加層。需要容器允許所有服務。</string>
     <string name="lab_42ca94f9">主要控制器</string>
+    <string name="lab_431c2ca3">VKD3D 設定</string>
     <string name="lab_4323185a">已從 Steam 商店的安裝設定 Lossless.dll。</string>
     <string name="lab_43316731">目前只有 C:（Windows 前綴）和 Z:。可為遊戲資料夾新增一個磁碟機。</string>
     <string name="lab_434214cc">復原</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">唯讀</string>
     <string name="lab_64da5a0f">銳利度</string>
     <string name="lab_64e7d0c4">選擇 SoundFont</string>
+    <string name="lab_651f0f69">模擬器</string>
     <string name="lab_65306cbd">新容器起始使用的「所有容器」設定檔。它優先於上方設定的預設集。</string>
     <string name="lab_654c7530">只會移除已儲存的磁碟機；其中的內容都不會被刪除。</string>
     <string name="lab_65587074">內容資訊</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">無法取得知識資料 — 顯示未分類的鍵</string>
     <string name="lab_784dd132">測試</string>
     <string name="lab_78508f15">僅上游</string>
+    <string name="lab_786dd395">此處設定 %1$d 項</string>
     <string name="lab_787f7807">GPU 溫度</string>
     <string name="lab_7885cc0a">建立預設集副本</string>
     <string name="lab_78acc9e3">X11 是傳統方式，適用於所有情況。在專為它建置的層上，Wayland 能更直接地將遊戲畫面交給螢幕。</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio 效能模式</string>
     <string name="lab_b7c337c7">以「寬x高」的格式輸入，例如 1600x900。</string>
     <string name="lab_b7d4edb2">DirectX 12 功能等級</string>
-    <string name="lab_b7e2758f">模擬</string>
     <string name="lab_b7eaf82a">每個頻道下方顯示一行</string>
     <string name="lab_b8000e1d">「%1$s」已在你的收藏庫中</string>
     <string name="lab_b852c5d1">Lab 外觀</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">一個 .wbp 預設集檔案。它會加入所有容器和遊戲共用的預設集列表。</string>
     <string name="lab_e0b34ef5">授予 root 權限</string>
     <string name="lab_e0cfb1da">CPU / GPU 時脈、溫度、記憶體和電源設定檔：即時儀表，並會識別 root 狀態。</string>
+    <string name="lab_e0f0cdc5">模擬器與快取</string>
     <string name="lab_e0f576b2">提示：開啟電視的遊戲模式，可獲得最低的輸入延遲。</string>
     <string name="lab_e0fea1a8">解像度與刷新率</string>
     <string name="lab_e1080ef9">遊戲以此大小渲染，再將畫面縮放到你的螢幕。解像度越低速度越快、溫度越低；越高則越清晰。</string>

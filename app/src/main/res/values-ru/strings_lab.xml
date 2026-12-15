@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Ролик превью</string>
     <string name="lab_187e8ab4">эта игра</string>
     <string name="lab_188dc386">Задаётся в Производительность › Синхронизация.</string>
-    <string name="lab_18991a24">Другое</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Режим Deck включён: игры не получают контроллер. Если в разделе «Система» появится обновление клиента Steam, которое не устанавливается, не нажимайте для него «Применить».</string>
     <string name="lab_189ddac0">Файл пакета удаляется из приложения. Его можно скачать снова в любой момент.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Температура</string>
     <string name="lab_38f46bd4">Пропускать меню запуска</string>
     <string name="lab_38f52cc5">Выкл.: превью без звука</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Этого контейнера больше нет.</string>
     <string name="lab_390bed76">DirectDraw и Direct3D 7 через Vulkan.</string>
     <string name="lab_391a454c">В интерфейсе Deck и «Игры», и Big Picture открываются на Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Захват для обучения генерации кадров включён</string>
     <string name="lab_42bbc821">Экспериментально: оверлей Epic в игре по Shift+F3. Контейнер должен разрешать все службы.</string>
     <string name="lab_42ca94f9">Основной контроллер</string>
+    <string name="lab_431c2ca3">Настройки VKD3D</string>
     <string name="lab_4323185a">Lossless.dll задана из установки в магазине Steam.</string>
     <string name="lab_43316731">Есть только C: (префикс Windows) и Z:. Добавьте диск для папки с играми.</string>
     <string name="lab_434214cc">Отменить</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Только чтение</string>
     <string name="lab_64da5a0f">Резкость</string>
     <string name="lab_64e7d0c4">Выберите SoundFont</string>
+    <string name="lab_651f0f69">Эмулятор</string>
     <string name="lab_65306cbd">Профиль «Все контейнеры», с которого начинают новые контейнеры. Он имеет приоритет над пресетами по умолчанию выше.</string>
     <string name="lab_654c7530">Удаляется только сохранённый диск; ничего на нём не удаляется.</string>
     <string name="lab_65587074">Сведения о контенте</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">данные знаний недоступны — ключи показаны без классификации</string>
     <string name="lab_784dd132">Проверить</string>
     <string name="lab_78508f15">Только upstream</string>
+    <string name="lab_786dd395">%1$d задано здесь</string>
     <string name="lab_787f7807">Температура GPU</string>
     <string name="lab_7885cc0a">Дублировать пресет</string>
     <string name="lab_78acc9e3">X11 — классический путь, работает везде. Wayland передаёт кадры игры на экран более напрямую на слоях, собранных под него.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Режим производительности AAudio</string>
     <string name="lab_b7c337c7">Введите в виде ширина x высота, напр. 1600x900.</string>
     <string name="lab_b7d4edb2">Уровень функций DirectX 12</string>
-    <string name="lab_b7e2758f">Эмуляция</string>
     <string name="lab_b7eaf82a">Линия под каждым каналом</string>
     <string name="lab_b8000e1d">«%1$s» в вашей библиотеке</string>
     <string name="lab_b852c5d1">Вид Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Файл пресета .wbp. Он попадает в общий список пресетов, из которого выбирают все контейнеры и игры.</string>
     <string name="lab_e0b34ef5">Выдать root</string>
     <string name="lab_e0cfb1da">Частоты CPU / GPU, температура, память и профиль питания — показатели в реальном времени, с учётом root.</string>
+    <string name="lab_e0f0cdc5">Эмулятор и кэши</string>
     <string name="lab_e0f576b2">Совет: включите игровой режим на ТВ для минимальной задержки ввода.</string>
     <string name="lab_e0fea1a8">Разрешение и частота</string>
     <string name="lab_e1080ef9">Игры рендерятся в этом размере, затем изображение масштабируется под ваш экран. Меньшее разрешение — быстрее и меньше нагрев; большее — чётче.</string>

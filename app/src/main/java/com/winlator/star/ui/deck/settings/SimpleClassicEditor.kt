@@ -35,6 +35,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.DesktopWindows
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Monitor
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.RocketLaunch
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.GridView
@@ -72,6 +84,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
@@ -132,6 +145,8 @@ private class CLinks(val category: String) : CItem
 /** A category's extra drawn in place among the rows (not behind a row of its own), e.g. the adapter report. */
 private class CInline(val category: String, val keys: (String) -> Boolean) : CItem
 private class CTab(val title: String, val icon: ImageVector, val items: List<CItem>, val leftovers: Set<String> = emptySet())
+/** A fold-away group: its heading row opens its rows in place, one group open at a time (General tabs). */
+private class CGroup(val key: String, val title: String, val icon: ImageVector, val items: List<CItem>) : CItem
 /** One of the editor's own tools as a row (Classic's rail links: the glossary, Reset to app defaults). */
 private class CTool(val key: String, val title: String) : CItem
 
@@ -155,20 +170,16 @@ private const val COMPOSITOR_DRIVER = "graphics.compositorDriver"
 /** DeckWrapperDetectedSection's invisible extra that reads the picked wrapper's detected keys (kept running like GRAPHICS_PROBES). */
 private const val WRAPPER_DETECTED_PROBE = "wrapper-detected-probe"
 
+/** VKD3D's feature level: on the VKD3D settings page, not in DX wrapper settings. */
+private const val VKD3D_LEVEL = "graphics.dx.vkd3dLevel"
+
+/** The Graphics group: drivers, how the picture reaches the screen, DXVK (DX Wrapper + its settings), then VKD3D the
+ *  same way, OpenGL, and for a container its upscaler and ReShade. HDR and supersampling sit in the Screen group. */
 private fun graphicsItems(game: Boolean): List<CItem> = listOf(
-    CHead(L("Graphics")),
-    CRow("performance.syncMode", L("Sync")).takeIf { game },
     CRow("graphics.driver", L("Graphics Driver")),
-    CPage(L("Driver settings"), listOf(CMatch(pre("graphics.gdc.")))),
     CRow(COMPOSITOR_DRIVER, L("Graphics Driver")),
+    CPage(L("Driver settings"), listOf(CMatch(pre("graphics.gdc.")))),
     CPage(L("Wayland game driver"), listOf(CInline("graphics") { it == WAYLAND_ADAPTER_REPORT }, CMatch(pre("graphics.wl.")))),
-    CRow("display.hdrOutput", L("HDR output (HDR10)")),
-    CRow("graphics.fastOpenGL", L("OpenGL: Fast")),
-    CRow("graphics.glFpsHud", L("OpenGL: Show FPS")),
-    CRow("graphics.glVsyncOff", L("OpenGL: Vsync off")),
-    CRow("graphics.unrealHdr", L("Unreal Engine HDR")),
-    CRow("graphics.dxWrapper", L("DX Wrapper")),
-    CPage(L("DX wrapper settings"), listOf(CMatch(pre("graphics.dx.")))),
     CRow("graphics.renderer", L("Renderer")),
     CPage(
         L("Vulkan settings"),
@@ -179,14 +190,34 @@ private fun graphicsItems(game: Boolean): List<CItem> = listOf(
         ),
     ),
     CRow("graphics.sfColours", L("Correct SurfaceFlinger colours")),
-    CRow("display.renderScale", L("Render scale (supersampling)")),
+    CRow("performance.syncMode", L("Sync")),
+    CRow("graphics.dxWrapper", L("DX Wrapper")),
+    CPage(L("DX wrapper settings"), listOf(CMatch { d -> d.id.startsWith("graphics.dx.") && d.id != GraphicsRows.ID_VKD3D && d.id != VKD3D_LEVEL })),
+    CRow(GraphicsRows.ID_VKD3D, L("VKD3D")),
+    CPage(L("VKD3D settings"), listOf(CRow(VKD3D_LEVEL, L("DirectX 12 feature level")))),
+    CPage(L("OpenGL"), listOf(CRow("graphics.fastOpenGL", L("OpenGL: Fast")), CRow("graphics.glFpsHud", L("OpenGL: Show FPS")), CRow("graphics.glVsyncOff", L("OpenGL: Vsync off")))),
     // A container: the in-game upscaler on a page of its own here. A game has it on its NPU tab (npuTab).
     CPage(com.winlator.star.ui.neuralscale.NsText.LAB(com.winlator.star.R.string.neuralscale_title), upscalerItems()).takeIf { !game },
+    CPage(L("ReShade loadout"), listOf(CMatch(pre("visuals.reshade.")), CExtra("visuals", L("Effects"), { it.startsWith("reshade") }))).takeIf { !game },
     CPage(
         L("Wrapper settings and tools"),
         listOf(CMatch(pre("graphics.wrapperDetected.")), CExtra("graphics", L("Detected in this wrapper"), { it.startsWith("wrapper-detected") }), CExtra("graphics", L("Downloads and tools"), { !it.startsWith("ns-") })),  // the upscaler's own lines stay with its rows (NPU tab)
     ),
 ).filterNotNull()
+
+/** The Screen group: size and mode, refresh, the display backend, HDR (Wayland) / supersampling (X11). */
+private fun screenItems(): List<CItem> = listOf(
+    CRow("display.resolution", L("Screen Size")),
+    CRow("display.alignment", L("Screen Alignment")),
+    CRow("display.fullscreenMode", L("Fullscreen Mode")),
+    CRow("display.refreshInGame", L("In-game refresh rate")),
+    CRow("display.refreshAuto"),
+    CRow("display.refreshManual"),
+    CRow(SettingsEnv.ID_BACKEND, L("Display backend")),
+    CRow("display.hdrOutput", L("HDR output (HDR10)")),
+    CRow("display.renderScale", L("Render scale (supersampling)")),
+    CRow("graphics.unrealHdr", L("Unreal Engine HDR")),
+)
 
 /** The in-game upscaler's rows, then its sizes, the NPU pack download, Prepare NPU and "Use container settings" (each only
  *  while it applies). */
@@ -206,7 +237,6 @@ private fun npuTab(): CTab = CTab(
 )
 
 private fun audioItems(game: Boolean): List<CItem> = listOf(
-    CHead(L("Audio")),
     CRow("audio.driver", L("Audio Driver")),
     CPage(if (game) L("Audio settings · this game") else L("Audio settings"), listOf(CMatch(pre("audio.latency")), CExtra("audio", L("Sound")))),
     CRow("audio.microphone", L("Microphone")),
@@ -241,43 +271,40 @@ private fun containerLayout(defaults: Boolean): List<CTab> = listOf(
             CTool(TOOL_GLOSSARY, L("What is all this?")),
             CTool(TOOL_RESET, L("Reset to app defaults")).takeIf { defaults },
         ) + listOf(
-            CHead(L("Container")),
-            CRow("windows.containerName", L("Name")),
-            CRow("display.resolution", L("Screen Size")),
-            CRow("windows.wineVersion", L("Wine Version")),
-            CRow("performance.syncMode", L("Sync")),
-            CRow(SettingsEnv.ID_BACKEND, L("Display backend")),
-        ) + graphicsItems(game = false) + listOf(
-            CHead(L("Display")),
-            CRow("display.fullscreenMode", L("Fullscreen Mode")),
-            CRow("display.alignment", L("Screen Alignment")),
-            CRow("performance.frameGen", L("Frame Generation (AI)")),
-            CRow("performance.frameGenModel", L("Interpolation model")),
-            CRow("performance.fgCapture", L("Capture resolution")),
-            CRow("performance.lsfgVk11", L("LSFG on Vulkan 1.1 drivers (compat)")),
-            CRow("performance.fpsLimiter", L("FPS Limiter")),
-            CRow("display.refreshAuto", L("Auto (match FPS)")),
-            CRow("display.refreshManual", L("Manual refresh rate")),
-            CRow("display.refreshInGame", L("In-game refresh rate")),
-            CRow("hud.show", L("Show FPS Counter")),
-            CPage(L("FPS counter settings"), listOf(CMatch(pre("hud.")), CExtra("hud", L("Diagnostics")))),
-        ) + audioItems(game = false) + listOf(
-            CHead(L("Emulation")),
-            CRow("performance.translator", L("Emulator (32-bit)")),
-            CRow("performance.translator64", L("Emulator (64-bit)")),
-            CHead(L("Other")),
-            CRow("windows.closeOnExit", L("Close when game exits")),
-            CPage(L("ReShade loadout"), listOf(CMatch(pre("visuals.reshade.")), CExtra("visuals", L("Effects"), { it.startsWith("reshade") }))),
-            CRow("windows.locale", "LC_ALL"),
-            CHead(L("Desktop")),
-            CRow("windows.theme", L("Theme")),
-            CRow("windows.desktopBackground", L("Background")),
-            CRow("windows.wallpaperScope", L("Apply wallpaper to")),
-            CExtra("windows", L("Wallpaper Image"), { it.startsWith("windows-wallpaper") }),
-            CRow("windows.desktopColor", L("Background Color")),
-            CRow("input.mouseWarp", L("Mouse Warp Override")),
-            CRow("windows.openFileManager", L("Open the file manager at start")),
-            CRow("windows.runAsAdmin", L("Run as administrator")),
+            CGroup("container", L("Container"), Icons.Filled.Inventory2, listOf(
+                CRow("windows.containerName", L("Name")),
+                CRow("windows.wineVersion", L("Wine Version")),
+            )),
+            CGroup("launch", L("Launch"), Icons.Filled.RocketLaunch, listOf(
+                CRow("windows.closeOnExit", L("Close when game exits")),
+                CRow("windows.locale", "LC_ALL"),
+            )),
+            CGroup("screen", L("Screen"), Icons.Filled.Monitor, screenItems()),
+            CGroup("graphics", L("Graphics"), Icons.Filled.Palette, graphicsItems(game = false)),
+            CGroup("framerate", L("Frame rate"), Icons.Filled.Speed, listOf(
+                CRow("performance.fpsLimiter", L("FPS Limiter")),
+                CRow("performance.frameGen", L("Frame Generation (AI)")),
+                CRow("performance.frameGenModel", L("Interpolation model")),
+                CRow("performance.fgCapture", L("Capture resolution")),
+                CRow("performance.lsfgVk11", L("LSFG on Vulkan 1.1 drivers (compat)")),
+                CRow("hud.show", L("Show FPS Counter")),
+                CPage(L("FPS counter settings"), listOf(CMatch(pre("hud.")), CExtra("hud", L("Diagnostics")))),
+            )),
+            CGroup("audio", L("Audio"), Icons.Filled.MusicNote, audioItems(game = false)),
+            CGroup("emulator", L("Emulator"), Icons.Filled.Memory, listOf(
+                CRow("performance.translator", L("Emulator (32-bit)")),
+                CRow("performance.translator64", L("Emulator (64-bit)")),
+            )),
+            CGroup("desktop", L("Desktop"), Icons.Filled.DesktopWindows, listOf(
+                CRow("windows.theme", L("Theme")),
+                CRow("windows.desktopBackground", L("Background")),
+                CRow("windows.wallpaperScope", L("Apply wallpaper to")),
+                CExtra("windows", L("Wallpaper Image"), { it.startsWith("windows-wallpaper") }),
+                CRow("windows.desktopColor", L("Background Color")),
+                CRow("input.mouseWarp", L("Mouse Warp Override")),
+                CRow("windows.openFileManager", L("Open the file manager at start")),
+                CRow("windows.runAsAdmin", L("Run as administrator")),
+            )),
         ),
         leftovers = setOf("game", "launch", "display", "graphics", "audio", "hud", "windows", "linux"),
     ),
@@ -358,40 +385,40 @@ private fun gameLayout(wine: Boolean): List<CTab> = listOfNotNull(
         L("General"), Icons.Filled.Settings,
         listOf(
             CTool(TOOL_GLOSSARY, L("What is all this?")),
-            CHead(L("Game")),
-            CRow("game.name", L("Name")),
-            CRow("game.arguments", L("Exec Arguments")),
-            CLinks("game"),
-            CPage(L("Icon"), listOf(CExtra("game", L("Icon"), { it.startsWith("icon") }))),
-            CHead(L("Launch")),
-            CMatch(pre("launch.")),
-            CLinks("launch"),
-            CHead(L("Caches")),
-            CRow("performance.shaderCache", L("Shader cache")),
-            CRow("performance.fexCache", L("FEX code cache")),
-            CRow("performance.cacheSize", L("Cache size")),
-            CHead(L("Display")),
-            CRow("display.resolution", L("Screen Size")),
-            CRow("display.alignment", L("Screen Alignment")),
-            CRow("display.fullscreenMode", L("Fullscreen Mode")),
-            CRow("display.refreshInGame", L("In-game refresh rate")),
-            CRow(SettingsEnv.ID_BACKEND, L("Display backend")),
-        ) + graphicsItems(game = true) + listOf(
-            CRow("performance.frameGen", L("Frame Generation (AI)")),
-            CRow("performance.frameGenModel", L("Interpolation model")),
-            CRow("performance.fpsLimiter", L("FPS Limiter")),
-            CPage(L("Performance"), listOf(CMatch(pre("performance.power.", "performance.root.")), CExtra("performance", L("Power profile and root"), { it.startsWith("perf-power") }))),
-            CRow("hud.show", L("Show FPS Counter")),
-            CPage(L("FPS counter settings"), listOf(CMatch(pre("hud.")))),
-        ) + audioItems(game = true) + listOf(
-            CHead(L("Other")),
-            CRow("performance.translator", L("Emulator (32-bit)")),
-            CRow("performance.translator64", L("Emulator (64-bit)")),
-            CRow("windows.locale", "LC_ALL"),
-            CRow("windows.closeOnExit", L("Close when game exits")),
-            CHead(L("Linux runtime")),
-            CMatch { it.category == "linux" },
-            CExtra("linux", L("Games folders and components")),
+            CGroup("game", L("Game"), Icons.Filled.SportsEsports, listOf(
+                CRow("game.name", L("Name")),
+                CRow("game.arguments", L("Exec Arguments")),
+                CLinks("game"),
+                CPage(L("Icon"), listOf(CExtra("game", L("Icon"), { it.startsWith("icon") }))),
+            )),
+            CGroup("launch", L("Launch"), Icons.Filled.RocketLaunch, listOf(
+                CMatch(pre("launch.")),
+                CLinks("launch"),
+                CRow("windows.closeOnExit", L("Close when game exits")),
+                CRow("windows.locale", "LC_ALL"),
+            )),
+            CGroup("screen", L("Screen"), Icons.Filled.Monitor, screenItems()),
+            CGroup("graphics", L("Graphics"), Icons.Filled.Palette, graphicsItems(game = true)),
+            CGroup("framerate", L("Frame rate"), Icons.Filled.Speed, listOf(
+                CRow("performance.fpsLimiter", L("FPS Limiter")),
+                CRow("performance.frameGen", L("Frame Generation (AI)")),
+                CRow("performance.frameGenModel", L("Interpolation model")),
+                CPage(L("Performance"), listOf(CMatch(pre("performance.power.", "performance.root.")), CExtra("performance", L("Power profile and root"), { it.startsWith("perf-power") }))),
+                CRow("hud.show", L("Show FPS Counter")),
+                CPage(L("FPS counter settings"), listOf(CMatch(pre("hud.")))),
+            )),
+            CGroup("audio", L("Audio"), Icons.Filled.MusicNote, audioItems(game = true)),
+            CGroup("emulator", L("Emulator & caches"), Icons.Filled.Memory, listOf(
+                CRow("performance.translator", L("Emulator (32-bit)")),
+                CRow("performance.translator64", L("Emulator (64-bit)")),
+                CRow("performance.shaderCache", L("Shader cache")),
+                CRow("performance.fexCache", L("FEX code cache")),
+                CRow("performance.cacheSize", L("Cache size")),
+            )),
+            CGroup("linux", L("Linux runtime"), Icons.Filled.Terminal, listOf(
+                CMatch { it.category == "linux" },
+                CExtra("linux", L("Games folders and components")),
+            )),
         ),
         leftovers = setOf("game", "launch", "display", "graphics", "audio", "hud", "windows", "linux"),
     ),
@@ -447,6 +474,8 @@ private class RLink(val h: Handoff) : RLine
 private class RInline(val items: List<PageExtra>) : RLine
 private class RTab(val title: String, val icon: ImageVector, val lines: List<RLine>)
 private class RTool(val key: String, val title: String) : RLine
+/** A fold-away group's heading; its [lines] show under it while it is the open one. */
+private class RFold(val key: String, val title: String, val icon: ImageVector, val lines: List<RLine>) : RLine
 
 private fun pruneHeads(lines: List<RLine>): List<RLine> = lines.filterIndexed { i, l ->
     if (l !is RHead) true
@@ -456,6 +485,17 @@ private fun pruneHeads(lines: List<RLine>): List<RLine> = lines.filterIndexed { 
         while (j < lines.size && lines[j] !is RHead) { any = true; j++ }
         any
     }
+}
+
+/** A tab's lines with the open group's rows right under its heading. */
+private fun flatFolds(src: List<RLine>, open: String?): List<RLine> = buildList {
+    for (l in src) { add(l); if (l is RFold && l.key == open) addAll(l.lines) }
+}
+
+/** The sub-page (or list) called [title] among [src], or inside one of its fold-away groups. */
+private fun findSub(src: List<RLine>, title: String): RLine? {
+    fun hit(l: RLine) = (l is RPage && l.title == title) || (l is RExtra && l.title == title)
+    return src.firstOrNull(::hit) ?: src.firstNotNullOfOrNull { f -> (f as? RFold)?.lines?.firstOrNull(::hit) }
 }
 
 private fun resolve(
@@ -482,6 +522,10 @@ private fun resolve(
                 val lines = pruneHeads(res(it.items))
                 if (lines.isNotEmpty()) add(RPage(it.title, lines))
             }
+            is CGroup -> {
+                val lines = pruneHeads(res(it.items))
+                if (lines.any { l -> l !is RHead }) add(RFold(it.key, it.title, it.icon, lines))
+            }
             is CExtra -> {
                 val list = extraItems[it.category].orEmpty()
                     .filter { (p, top) -> "${it.category}|${p.key}" !in placedExtra && it.keys(p.key) && (it.top == null || it.top == top) }
@@ -504,18 +548,20 @@ private fun resolve(
     }
     val resolved = tabs.map { t -> t to res(t.items).toMutableList() }
     for ((t, lines) in resolved) {
+        val more = mutableListOf<RLine>()
         val left = defs.filter { d -> d !in placed && d.category in t.leftovers && applies(d) }
-        if (left.isNotEmpty()) {
-            lines += RHead(L("More"))
-            left.forEach { d -> placed += d; lines += RSet(d, d.label) }
-        }
+        left.forEach { d -> placed += d; more += RSet(d, d.label) }
         for (cat in t.leftovers) {
             val rest = extraItems[cat].orEmpty().filter { (p, _) -> "$cat|${p.key}" !in placedExtra }.map { (p, _) -> p }
             if (rest.isNotEmpty()) {
                 rest.forEach { p -> placedExtra += "$cat|${p.key}" }
-                if (lines.none { it is RHead && it.title == L("More") }) lines += RHead(L("More"))
-                lines += RExtra(categoryLabel(cat), rest)
+                more += RExtra(categoryLabel(cat), rest)
             }
+        }
+        // A tab of fold-away groups gets its leftovers as one more group; any other tab under a "More" heading.
+        if (more.isNotEmpty()) {
+            if (lines.any { it is RFold }) lines += RFold("more", L("More"), Icons.Filled.MoreHoriz, more)
+            else { lines += RHead(L("More")); lines += more }
         }
     }
     return resolved.map { (t, lines) -> RTab(t.title, t.icon, pruneHeads(lines)) }.filter { tab -> tab.lines.any { it !is RHead } }
@@ -570,17 +616,25 @@ internal fun SimpleClassicEditor(
     var stack by remember { mutableStateOf(listOf<Pair<String, Int>>()) }
     var row by rememberSaveable { mutableIntStateOf(0) }
     var zone by remember { mutableStateOf(KZone.ROWS) }
+    // The open fold-away group (its key), at most one.
+    var openFold by rememberSaveable { mutableStateOf<String?>(null) }
 
-    // The lines on screen: the tab's, or the open sub-page's. A page that no longer applies closes.
+    // The lines on screen: the tab's (open group's rows in place), or the open sub-page's. A page that no longer
+    // applies closes. A sub-page opened from a group's row is found inside that group.
     var lines: List<RLine> = tab?.lines.orEmpty()
     var openExtra: RExtra? = null
     var depth = 0
     for ((title, _) in stack) {
-        val next = lines.firstOrNull { (it is RPage && it.title == title) || (it is RExtra && it.title == title) }
+        val next = findSub(lines, title)
         if (next is RPage) { lines = next.lines; depth++ }
         else if (next is RExtra) { openExtra = next; depth++; break }
         else break
     }
+    if (depth == 0) lines = flatFolds(lines, openFold)
+    // The open group's own rows (indented under its heading).
+    val foldRows: IntRange? = if (depth == 0) lines.indexOfFirst { it is RFold && it.key == openFold }.takeIf { it >= 0 }?.let { h ->
+        (h + 1) until (h + 1 + (lines[h] as RFold).lines.size)
+    } else null
     val liveDepth = depth
     LaunchedEffect(liveDepth, stack.size) { if (liveDepth < stack.size) stack = stack.take(liveDepth) }
     // A tab that is only a list (Drives, the environment variables) shows that list straight away.
@@ -647,12 +701,18 @@ internal fun SimpleClassicEditor(
         if (tabs.isEmpty()) return
         tabKey = tabs[(i + tabs.size) % tabs.size].title
         stack = emptyList()
+        openFold = null
         row = 0
         if (zone == KZone.EXTRAS) zone = KZone.ROWS
     }
+    // The heading row of group [key] once [open] is the open group (it moves when a group above opens or closes).
+    fun foldRow(key: String?, open: String?): Int =
+        flatFolds(tab?.lines.orEmpty(), open).indexOfFirst { it is RFold && it.key == key }.coerceAtLeast(0)
     fun back() {
         when {
             stack.isNotEmpty() -> { row = stack.last().second; stack = stack.dropLast(1); zone = KZone.ROWS }
+            // B in an open group folds it and stays on its heading.
+            openFold != null -> { val k = openFold; openFold = null; row = foldRow(k, null); zone = KZone.ROWS }
             else -> onExit?.let { guard(it) }
         }
     }
@@ -688,6 +748,7 @@ internal fun SimpleClassicEditor(
                     is Control.Checklist -> { if (!c.items.isNullOrEmpty()) checklistFor = def }
                 }
             }
+            is RFold -> { val next = if (openFold == l.key) null else l.key; openFold = next; row = foldRow(l.key, next) }
             is RPage -> { stack = stack + (l.title to rowNow); row = 0 }
             is RExtra -> { stack = stack + (l.title to rowNow); row = 0 }
             is RLink -> guard { onHandoff(l.h) }
@@ -700,7 +761,7 @@ internal fun SimpleClassicEditor(
         }
     }
 
-    BackHandler(enabled = onExit != null || stack.isNotEmpty()) { back() }
+    BackHandler(enabled = onExit != null || stack.isNotEmpty() || openFold != null) { back() }
 
     // The legend in the Simple frame.
     val deckActions = LocalDeckActions.current
@@ -719,7 +780,7 @@ internal fun SimpleClassicEditor(
     val legend = buildList {
         add("B" to L("Back"))
         if (zone == KZone.ROWS && curDef != null && isStepped(curDef.control(env, values)) && source.editable(curDef)) add("◀▶" to L("Change"))
-        if (zone == KZone.ROWS && cur != null && cur !is RHead) add("A" to L("Open"))
+        if (zone == KZone.ROWS && cur != null && cur !is RHead) add("A" to if (cur is RFold && cur.key == openFold) L("Close") else L("Open"))
         if (tabs.size > 1) add("LB RB" to L("Tab"))
         if (createMode) add("X" to L("Create")) else if (dirty) add("X" to L("Save"))
         yAction?.let { add("Y" to it.first) }
@@ -805,6 +866,11 @@ internal fun SimpleClassicEditor(
                 },
         ) {
             val narrow = maxWidth < 760.dp
+            // Portrait: no side card. A game's art sits behind its name instead, and the card's facts sit in a 2 x 2
+            // grid above the General tab's groups. Landscape keeps the card on the right.
+            val portrait = LocalConfiguration.current.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT
+            val noCard = narrow || portrait
+            val facts = editorFacts(header, env, source, values, createMode, game)
             val crumb = stack.map { it.first }
             val title: @Composable (Boolean) -> Unit = { big ->
                 ClassicTitle(header, if (big) (crumb.lastOrNull() ?: tab?.title ?: "") else header.title, if (big) header.title else null, crumb, tab?.title, dirty, createMode, big, onAction = onAction)
@@ -814,9 +880,15 @@ internal fun SimpleClassicEditor(
                 if (ex != null) {
                     ExtrasPanel(ex, extrasAnchor, active = zone == KZone.EXTRAS, modifier = mod)
                 } else {
-                    LinesPanel("$tabKey/${stack.joinToString("/") { it.first }}", lines, rowNow, active = zone == KZone.ROWS, source = source, env = env, values = values, game = game, modifier = mod, onHelp = { helpFor = it }) { i ->
+                    val factsOnTop = noCard && stack.isEmpty() && tabIndex == 0 && lines.any { it is RFold }
+                    LinesPanel(
+                        "$tabKey/${stack.joinToString("/") { it.first }}", lines, rowNow, active = zone == KZone.ROWS, source = source, env = env, values = values, game = game,
+                        modifier = mod, openFold = openFold, foldRows = foldRows, top = if (factsOnTop) ({ FactsGrid(facts) }) else null, onHelp = { helpFor = it },
+                    ) { i ->
                         zone = KZone.ROWS
-                        if (i == rowNow) lines.getOrNull(i)?.let { activate(it) } else row = i
+                        val l = lines.getOrNull(i)
+                        // A group heading opens or closes on the first tap; any other row is picked first, then opened.
+                        if (i == rowNow || l is RFold) { row = i; l?.let { activate(it) } } else row = i
                     }
                 }
             }
@@ -842,9 +914,9 @@ internal fun SimpleClassicEditor(
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.weight(1f).fillMaxWidth()) {
                         body(Modifier.weight(1f).fillMaxHeight())
-                        if (!narrow) { Spacer(Modifier.width(20.dp)); card(Modifier.width(250.dp).fillMaxHeight()) }
+                        if (!noCard) { Spacer(Modifier.width(20.dp)); card(Modifier.width(250.dp).fillMaxHeight()) }
                     }
-                    if (showAction && narrow) {
+                    if (showAction && noCard) {
                         Spacer(Modifier.height(10.dp))
                         ActionButton(actionLabel, onAction, Modifier.fillMaxWidth())
                     }
@@ -852,17 +924,19 @@ internal fun SimpleClassicEditor(
                     TabStrip(tabs, tabIndex, active = zone == KZone.TABS) { goTab(it) }
                     Spacer(Modifier.height(6.dp))
                 }
-                else -> Column(Modifier.fillMaxSize().padding(start = 44.dp, end = 44.dp, top = 4.dp)) {
-                    title(false)
+                else -> Column(Modifier.fillMaxSize().padding(start = if (portrait) 16.dp else 44.dp, end = if (portrait) 16.dp else 44.dp, top = 4.dp)) {
+                    val art = env.shortcut
+                    if (portrait && art != null) ArtTitle(art) { title(false) } else title(false)
                     headerExtra?.invoke()
                     Spacer(Modifier.height(10.dp))
-                    TabTabs(tabs, tabIndex, compact = narrow) { goTab(it) }
+                    // Portrait: the other tabs as icons, so the row fits (the screen can be wide in dp with a small interface scale).
+                    TabTabs(tabs, tabIndex, compact = noCard) { goTab(it) }
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.weight(1f).fillMaxWidth()) {
                         body(Modifier.weight(1f).fillMaxHeight())
-                        if (!narrow) { Spacer(Modifier.width(22.dp)); card(Modifier.width(300.dp).fillMaxHeight()) }
+                        if (!noCard) { Spacer(Modifier.width(22.dp)); card(Modifier.width(300.dp).fillMaxHeight()) }
                     }
-                    if (showAction && narrow) {
+                    if (showAction && noCard) {
                         Spacer(Modifier.height(10.dp))
                         ActionButton(actionLabel, onAction, Modifier.fillMaxWidth())
                         Spacer(Modifier.height(8.dp))
@@ -1175,6 +1249,69 @@ private fun TabStrip(tabs: List<RTab>, index: Int, active: Boolean, onPick: (Int
     }
 }
 
+/** The side card's facts: the game's container (or the container's Wine), Arch, Display, and what this game sets. */
+private fun editorFacts(
+    header: EditorHeader,
+    env: SettingsEnv,
+    source: SettingsSource,
+    values: (String) -> String,
+    createMode: Boolean,
+    game: Boolean,
+): List<Pair<String, String>> {
+    val vm = env.vm
+    val s = env.shortcut
+    return buildList {
+        if (game) {
+            s?.container?.name?.let { add(L("Container") to it) }
+        } else if (vm != null && env.scope != EditorScope.DEFAULTS) {
+            add("Wine" to vm.selectedWineVersion)
+        }
+        if (vm != null) add("Arch" to if (vm.isArm64EC) "ARM64EC" else "x86-64")
+        add(L("Display") to if (values(SettingsEnv.ID_BACKEND) == com.winlator.star.container.Container.DISPLAY_BACKEND_WAYLAND) "Wayland" else "X11")
+        if (game) {
+            val n = SettingsRegistry.defs.count { d -> source.shows(d) && d.game != null && runCatching { source.origin(d) }.getOrNull() == Origin.SET_HERE }
+            add(L("Set for this game") to n.toString())
+        }
+    }
+}
+
+/** Portrait: the facts in a 2 x 2 grid above the General tab's groups. */
+@Composable
+private fun FactsGrid(kv: List<Pair<String, String>>) {
+    if (kv.isEmpty()) return
+    Column(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        kv.chunked(2).forEach { pair ->
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+                pair.forEach { (k, v) ->
+                    Column(
+                        Modifier.weight(1f).background(Color(0x12FFFFFF), SimpleShape).border(1.dp, SimpleLine, SimpleShape)
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                    ) {
+                        Text(k.uppercase(), color = SimpleMuted, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp)
+                        Text(v, color = SimpleStrong, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Portrait: the game's art behind its name (the title row with its crumb and Unsaved tag on top). */
+@Composable
+private fun ArtTitle(art: com.winlator.star.container.Shortcut, title: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth().heightIn(min = 104.dp).clip(SimpleShape).border(1.dp, SimpleLine, SimpleShape)) {
+        SimpleCover(art, Modifier.matchParentSize(), title = false)
+        Box(
+            Modifier.matchParentSize().background(
+                Brush.horizontalGradient(listOf(Color(0xE6060A0F), Color(0x8C060A0F), Color(0x26060A0F))),
+            ),
+        )
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3060A0F)))))
+        Box(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)) { title() }
+    }
+}
+
 /** What is being edited, beside the menu: the game's cover, or the container's main choices. */
 @Composable
 private fun SideCard(
@@ -1210,19 +1347,7 @@ private fun SideCard(
                 color = Color.White, fontFamily = SoraFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
         }
-        val kv = buildList {
-            if (game) {
-                s?.container?.name?.let { add(L("Container") to it) }
-            } else if (vm != null && env.scope != EditorScope.DEFAULTS) {
-                add("Wine" to vm.selectedWineVersion)
-            }
-            if (vm != null) add("Arch" to if (vm.isArm64EC) "ARM64EC" else "x86-64")
-            add(L("Display") to if (values(SettingsEnv.ID_BACKEND) == com.winlator.star.container.Container.DISPLAY_BACKEND_WAYLAND) "Wayland" else "X11")
-            if (game) {
-                val n = SettingsRegistry.defs.count { d -> source.shows(d) && d.game != null && runCatching { source.origin(d) }.getOrNull() == Origin.SET_HERE }
-                add(L("Set for this game") to n.toString())
-            }
-        }
+        val kv = editorFacts(header, env, source, values, createMode, game)
         kv.forEach { (k, v) ->
             Row(Modifier.fillMaxWidth()) {
                 Text(k, color = SimpleMuted, fontSize = 13.sp, modifier = Modifier.weight(1f))
@@ -1286,12 +1411,17 @@ private fun LinesPanel(
     values: (String) -> String,
     game: Boolean,
     modifier: Modifier,
+    openFold: String? = null,
+    foldRows: IntRange? = null,
+    top: (@Composable () -> Unit)? = null,
     onHelp: (SettingDef) -> Unit,
     onTap: (Int) -> Unit,
 ) {
     // One list state per page (the lines are rebuilt on every change; the state must not be).
     val state = remember(listKey) { LazyListState() }
-    LaunchedEffect(row, listKey) { if (lines.isNotEmpty()) state.keepVisible(row) }
+    val first = if (top != null) 1 else 0
+    LaunchedEffect(row, listKey) { if (lines.isNotEmpty()) state.keepVisible(row + first) }
+    val accent = MaterialTheme.colorScheme.primary
     LazyColumn(
         state = state,
         contentPadding = PaddingValues(start = 10.dp, end = 10.dp, top = 8.dp, bottom = 40.dp),
@@ -1300,11 +1430,26 @@ private fun LinesPanel(
             .background(SimplePanelBrush, SimpleShape)
             .border(1.dp, SimpleLine, SimpleShape),
     ) {
+        if (top != null) item(key = "top") { top() }
         itemsIndexed(lines) { i, l ->
-            Column {
-                // A faint line between two options (none under a section title).
-                if (l !is RHead && i > 0 && lines[i - 1] !is RHead) SimpleRowDivider()
+            // An open group's rows sit indented under its name, with a faint line down from its icon.
+            val child = foldRows?.contains(i) == true
+            Column(
+                if (child) Modifier.drawBehind {
+                    drawRect(accent.copy(alpha = 0.35f), topLeft = androidx.compose.ui.geometry.Offset(FOLD_GUIDE.toPx(), 0f), size = Size(2.dp.toPx(), size.height))
+                } else Modifier,
+            ) {
+                when {
+                    // A slightly stronger line between two groups; a faint one between two options (none under a section title).
+                    l is RFold && i > 0 -> GroupDivider()
+                    l !is RHead && i > 0 && lines[i - 1] !is RHead -> SimpleRowDivider(if (child) Modifier.padding(start = FOLD_INDENT) else Modifier)
+                }
+                Box(if (child) Modifier.padding(start = FOLD_INDENT) else Modifier) {
                 when (l) {
+                    is RFold -> ClassicFoldLine(
+                        l, open = l.key == openFold, summary = foldSummary(l, source, env, values),
+                        setHere = if (game) foldSetHere(l.lines, source) else 0, focused = i == row, active = active,
+                    ) { onTap(i) }
                     is RHead -> Text(l.title.uppercase(), color = SimpleDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(start = 14.dp, top = 12.dp, bottom = 4.dp))
                     is RSet -> ClassicSettingLine(l, source, env, values, game, focused = i == row, active = active, onHelp = { onHelp(l.def) }) { onTap(i) }
                     is RPage -> ClassicLinkLine(l.title, pageSummary(l, source, env, values), focused = i == row, active = active) { onTap(i) }
@@ -1313,8 +1458,91 @@ private fun LinesPanel(
                     is RTool -> ClassicLinkLine(l.title, null, focused = i == row, active = active) { onTap(i) }
                     is RInline -> Column(Modifier.fillMaxWidth()) { l.items.forEach { it.content() } }
                 }
+                }
             }
         }
+    }
+}
+
+/** A group heading's left part (padding + icon + gap): its rows' names start here. */
+private val FOLD_INDENT = 46.dp
+/** The guide line under an open group's icon (its middle: 14 + 16 dp, less half the line). */
+private val FOLD_GUIDE = 29.dp
+
+/** Between two fold-away groups: a little stronger than the line between two options. */
+@Composable
+private fun GroupDivider() {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(2.dp).background(SimpleLine.copy(alpha = (SimpleLine.alpha * 2.2f).coerceAtMost(1f))))
+}
+
+/** A group's summary: up to three of its values, short ("1280 × 720 · Centre · Windowed"); a switch that is on by its name. */
+private fun foldSummary(f: RFold, source: SettingsSource, env: SettingsEnv, values: (String) -> String): String? =
+    f.lines.mapNotNull { l ->
+        when (l) {
+            is RSet -> runCatching {
+                val c = l.def.control(env, values)
+                val v = source.value(l.def)
+                if (c == Control.Toggle) (if (v == "1") L(l.label).substringBefore(" (") else null)
+                else labelFor(c, v).takeIf { it.isNotBlank() && it !in SKIP_IN_SUMMARY }?.let { L(it).substringBefore(" (") }
+            }.getOrNull()
+            is RLink -> l.h.value?.takeIf { it.isNotBlank() && it !in SKIP_IN_SUMMARY }?.substringBefore(" (")
+            else -> null
+        }
+    }.take(3).joinToString(" · ").ifBlank { null }
+
+/** Values that say nothing without their row's name. */
+private val SKIP_IN_SUMMARY = setOf("Off", "None", "empty", "—", "Default", "Auto")
+
+/** How many of [lines] (and their sub-pages) this game sets itself. */
+private fun foldSetHere(lines: List<RLine>, source: SettingsSource): Int = lines.sumOf { l ->
+    when (l) {
+        is RSet -> if (runCatching { source.origin(l.def) }.getOrNull() == Origin.SET_HERE) 1 else 0
+        is RPage -> foldSetHere(l.lines, source)
+        else -> 0
+    }.toInt()
+}
+
+/** A fold-away group's heading: icon, name, its values, what this game sets here, how many rows, open or closed. */
+@Composable
+private fun ClassicFoldLine(f: RFold, open: Boolean, summary: String?, setHere: Int, focused: Boolean, active: Boolean, onTap: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 58.dp)
+            .then(if (open) Modifier.background(accent.copy(alpha = 0.10f)) else Modifier)
+            .simpleRowFocus(focused, active)
+            .simpleTap(onTap)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        // 14 + 32 + 14 = 60 dp to the name: a row's own 14 dp + FOLD_INDENT puts the group's rows right under it.
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(32.dp).background(Color(0x12FFFFFF), SimpleShape).border(1.dp, SimpleLine, SimpleShape),
+        ) {
+            Icon(f.icon, contentDescription = null, tint = if (open || focused) accent else SimpleMuted, modifier = Modifier.size(19.dp))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(L(f.title), color = if (focused || open) SimpleStrong else SimpleInk, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            if (!summary.isNullOrBlank()) Text(summary, color = SimpleMuted, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (setHere > 0) {
+            Text(
+                L("%1\$d set here", setHere),
+                color = SimpleStrong, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                modifier = Modifier.padding(start = 8.dp).background(accent.copy(alpha = 0.3f), SimpleShape).padding(horizontal = 7.dp, vertical = 2.dp),
+            )
+        }
+        Text(
+            f.lines.count { it !is RHead && it !is RInline }.toString(),
+            color = SimpleDim, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 10.dp),
+        )
+        Icon(
+            if (open) Icons.Filled.ExpandMore else Icons.Filled.ChevronRight, contentDescription = null,
+            tint = if (focused) accent else SimpleMuted, modifier = Modifier.padding(start = 4.dp).size(20.dp),
+        )
     }
 }
 
@@ -1363,31 +1591,44 @@ private fun ClassicSettingLine(
     val note = def.note(env, values)
     val shown = runCatching { labelFor(control, value) }.getOrDefault(value)
     val shift by animateFloatAsState(if (focused && active) 4f else 0f, tween(160), label = "simpleClassicShift")
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 50.dp)
-            .graphicsLayer { translationX = shift * density }
-            .simpleRowFocus(focused, active)
-            .simpleTap(onTap)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-    ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f, fill = false)) {
-                Text(L(l.label), color = if (editable) (if (focused) SimpleStrong else SimpleInk.copy(alpha = 0.9f)) else SimpleDim, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                val sub = disabled ?: (if (focused) note else null)
-                if (sub != null) Text(L(sub), color = SimpleDim, fontSize = 12.sp, maxLines = if (focused) 2 else 1, overflow = TextOverflow.Ellipsis)
-            }
-            if (com.winlator.star.ui.simple.LabFieldHelp.has(def)) HelpDot(focused, onHelp)
-        }
-        if (game) {
-            val tag = when (origin) {
-                Origin.SET_HERE -> L("This game")
-                Origin.FROM_CONTAINER -> L("Container")
-                Origin.FROM_APP -> L("App")
-                Origin.CONTAINER_ONLY -> L("Container only")
-                else -> null
+    val tag = if (!game) null else when (origin) {
+        Origin.SET_HERE -> L("This game")
+        Origin.FROM_CONTAINER -> L("Container")
+        Origin.FROM_APP -> L("App")
+        Origin.CONTAINER_ONLY -> L("Container only")
+        else -> null
+    }
+    val stepped = isStepped(control) && editable
+    val valueText = L(shown).ifBlank { "—" }
+    // Nothing is cut: the name wraps, and a value that does not fit beside it (about 8 dp a character) goes under it.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = (maxWidth.value / 8f).toInt()
+        val need = L(l.label).length + valueText.length + (tag?.length?.plus(3) ?: 0) + 8
+        val under = control != Control.Toggle && need > room
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 50.dp)
+                .graphicsLayer { translationX = shift * density }
+                .simpleRowFocus(focused, active)
+                .simpleTap(onTap)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(L(l.label), color = if (editable) (if (focused) SimpleStrong else SimpleInk.copy(alpha = 0.9f)) else SimpleDim, fontSize = 15.sp)
+                    val sub = disabled ?: (if (focused) note else null)
+                    if (sub != null) Text(L(sub), color = SimpleDim, fontSize = 12.sp, maxLines = 4, overflow = TextOverflow.Ellipsis)
+                    if (under) {
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
+                            if (stepped) Text("‹ ", color = if (focused) accent else SimpleMuted, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                            Text(valueText, color = if (editable) SimpleStrong else SimpleMuted, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp)
+                            if (stepped) Text(" ›", color = if (focused) accent else SimpleMuted, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                if (com.winlator.star.ui.simple.LabFieldHelp.has(def)) HelpDot(focused, onHelp)
             }
             if (tag != null) {
                 Text(
@@ -1400,24 +1641,22 @@ private fun ClassicSettingLine(
                         .padding(horizontal = 7.dp, vertical = 2.dp),
                 )
             }
-        }
-        Spacer(Modifier.width(10.dp))
-        val stepped = isStepped(control) && editable
-        when {
-            control == Control.Toggle -> ToggleBox(value == "1", editable)
-            else -> {
-                if (stepped) Text("‹", color = if (focused) accent else Color.Transparent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text(
-                    L(shown).ifBlank { "—" },
-                    color = if (editable) SimpleStrong else SimpleMuted,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(min = 90.dp, max = 300.dp).padding(horizontal = 8.dp),
-                )
-                if (stepped) Text("›", color = if (focused) accent else Color.Transparent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                else if (editable) Text("›", color = SimpleMuted, fontSize = 16.sp)
+            Spacer(Modifier.width(10.dp))
+            when {
+                control == Control.Toggle -> ToggleBox(value == "1", editable)
+                under -> { if (editable && !stepped) Text("›", color = SimpleMuted, fontSize = 16.sp) }
+                else -> {
+                    if (stepped) Text("‹", color = if (focused) accent else Color.Transparent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        valueText,
+                        color = if (editable) SimpleStrong else SimpleMuted,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        modifier = Modifier.widthIn(min = 90.dp).padding(horizontal = 8.dp),
+                    )
+                    if (stepped) Text("›", color = if (focused) accent else Color.Transparent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    else if (editable) Text("›", color = SimpleMuted, fontSize = 16.sp)
+                }
             }
         }
     }
@@ -1465,20 +1704,28 @@ private val RoundedSquare = androidx.compose.foundation.shape.RoundedCornerShape
 @Composable
 private fun ClassicLinkLine(title: String, summary: String?, focused: Boolean, active: Boolean, onTap: () -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 50.dp)
-            .simpleRowFocus(focused, active)
-            .simpleTap(onTap)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
-    ) {
-        Text(L(title), color = if (focused) SimpleStrong else SimpleInk.copy(alpha = 0.9f), fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (!summary.isNullOrBlank()) {
-            Text(summary, color = SimpleMuted, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 280.dp).padding(start = 10.dp))
+    // Nothing is cut: the name wraps, and a summary that does not fit beside it goes under it.
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = (maxWidth.value / 8f).toInt()
+        val under = !summary.isNullOrBlank() && L(title).length + summary.length + 6 > room
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 50.dp)
+                .simpleRowFocus(focused, active)
+                .simpleTap(onTap)
+                .padding(horizontal = 14.dp, vertical = 6.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(L(title), color = if (focused) SimpleStrong else SimpleInk.copy(alpha = 0.9f), fontSize = 15.sp)
+                if (under) Text(summary!!, color = SimpleMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 2.dp))
+            }
+            if (!under && !summary.isNullOrBlank()) {
+                Text(summary, color = SimpleMuted, fontSize = 13.sp, modifier = Modifier.padding(start = 10.dp))
+            }
+            Spacer(Modifier.width(8.dp))
+            Text("›", color = if (focused) accent else SimpleMuted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
-        Spacer(Modifier.width(8.dp))
-        Text("›", color = if (focused) accent else SimpleMuted, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
 }

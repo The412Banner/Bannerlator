@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Клип за преглед</string>
     <string name="lab_187e8ab4">тази игра</string>
     <string name="lab_188dc386">Задава се от Производителност › Синхронизиране.</string>
-    <string name="lab_18991a24">Други</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">Режимът Deck е включен: игрите не получават контролера. Ако под Система се покаже актуализация на клиента на Steam, която не се инсталира, не натискайте Приложи върху нея.</string>
     <string name="lab_189ddac0">Пакетният му файл се премахва от приложението. Можете да го изтеглите отново по всяко време.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Температура</string>
     <string name="lab_38f46bd4">Пропусни менюто за стартиране</string>
     <string name="lab_38f52cc5">Изключено: клиповете вървят без звук</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Този контейнер вече не съществува.</string>
     <string name="lab_390bed76">DirectDraw и Direct3D 7 през Vulkan.</string>
     <string name="lab_391a454c">В интерфейса Deck и Игри, и Big Picture се отварят на Home.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Тренировъчният запис за генериране на кадри е включен</string>
     <string name="lab_42bbc821">Експериментално: overlay-ят на Epic в играта с Shift+F3. Контейнерът трябва да позволява всички услуги.</string>
     <string name="lab_42ca94f9">Основен контролер</string>
+    <string name="lab_431c2ca3">Настройки на VKD3D</string>
     <string name="lab_4323185a">Lossless.dll е зададен от инсталацията в магазина Steam.</string>
     <string name="lab_43316731">Има само C: (префиксът на Windows) и Z:. Добавете диск за папка с игри.</string>
     <string name="lab_434214cc">Отмени</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Само за четене</string>
     <string name="lab_64da5a0f">Острота</string>
     <string name="lab_64e7d0c4">Избери SoundFont</string>
+    <string name="lab_651f0f69">Емулатор</string>
     <string name="lab_65306cbd">Профилът Всички контейнери, от който започват новите контейнери. Той идва преди пресетите по подразбиране по-горе.</string>
     <string name="lab_654c7530">Премахва се само запазеното устройство; нищо на него не се изтрива.</string>
     <string name="lab_65587074">Информация за съдържанието</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">данните за знания не са налични — ключовете се показват некласифицирани</string>
     <string name="lab_784dd132">Тест</string>
     <string name="lab_78508f15">Само от източника</string>
+    <string name="lab_786dd395">%1$d зададени тук</string>
     <string name="lab_787f7807">Температура на GPU</string>
     <string name="lab_7885cc0a">Дублирай пресета</string>
     <string name="lab_78acc9e3">X11 е класическият път и работи навсякъде. Wayland предава кадрите на играта към екрана по-директно в слоевете, създадени за него.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">Режим на производителност на AAudio</string>
     <string name="lab_b7c337c7">Въведете го като ширина x височина, напр. 1600x900.</string>
     <string name="lab_b7d4edb2">Ниво на функции на DirectX 12</string>
-    <string name="lab_b7e2758f">Емулация</string>
     <string name="lab_b7eaf82a">Ред под всеки канал</string>
     <string name="lab_b8000e1d">„%1$s“ е в библиотеката ви</string>
     <string name="lab_b852c5d1">Изглед на Lab</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Файл с пресет .wbp. Добавя се към списъка с пресети, от който избират всички контейнери и игри.</string>
     <string name="lab_e0b34ef5">Дай root</string>
     <string name="lab_e0cfb1da">Честоти на CPU / GPU, температура, памет и профил на захранването — индикатори на живо, с повече данни при root.</string>
+    <string name="lab_e0f0cdc5">Емулатор и кешове</string>
     <string name="lab_e0f576b2">Съвет: включете режима за игри на телевизора за най-малко забавяне на входа.</string>
     <string name="lab_e0fea1a8">Резолюция и опресняване</string>
     <string name="lab_e1080ef9">Игрите се рендерират в този размер, след което картината се мащабира до екрана ви. По-ниската резолюция е по-бърза и по-хладна; по-високата е по-остра.</string>

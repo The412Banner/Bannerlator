@@ -344,7 +344,6 @@
     <string name="lab_183f03ee">Előnézeti klip</string>
     <string name="lab_187e8ab4">ez a játék</string>
     <string name="lab_188dc386">A Teljesítmény › Szinkronizálás állítja be.</string>
-    <string name="lab_18991a24">Egyéb</string>
     <string name="lab_189c9ae3">Metacritic %1$s</string>
     <string name="lab_189cd0dc">A Deck mód be van kapcsolva: a játékok nem kapják meg a kontrollert. Ha a Rendszer alatt olyan Steam-kliensfrissítés jelenik meg, amely nem települ, ne nyomd meg rajta az Alkalmaz gombot.</string>
     <string name="lab_189ddac0">A csomagfájlja törlődik az alkalmazásból. Bármikor újra letöltheted.</string>
@@ -816,6 +815,7 @@
     <string name="lab_38d2a5bb">Hőmérséklet</string>
     <string name="lab_38f46bd4">Indítómenü kihagyása</string>
     <string name="lab_38f52cc5">Ki: az előnézetek hang nélkül játszódnak le</string>
+    <string name="lab_38fdccb7">OpenGL</string>
     <string name="lab_39052457">Ez a konténer már nem létezik.</string>
     <string name="lab_390bed76">DirectDraw és Direct3D 7 Vulkanon.</string>
     <string name="lab_391a454c">A Deck felületen a Játékok és a Big Picture is a Home képernyőn nyílik meg.</string>
@@ -956,6 +956,7 @@
     <string name="lab_4274bd3f">Képkocka-gen. tanítófelvétel bekapcsolva</string>
     <string name="lab_42bbc821">Kísérleti: az Epic overlay játék közben Shift+F3-ra. A konténerben engedélyezni kell a teljes szolgáltatásokat.</string>
     <string name="lab_42ca94f9">Elsődleges kontroller</string>
+    <string name="lab_431c2ca3">VKD3D-beállítások</string>
     <string name="lab_4323185a">Lossless.dll beállítva a Steam áruházas telepítésből.</string>
     <string name="lab_43316731">Csak a C: (a Windows-prefix) és a Z: van meg. Adj hozzá egy meghajtót egy játékmappához.</string>
     <string name="lab_434214cc">Visszavonás</string>
@@ -1418,6 +1419,7 @@
     <string name="lab_64cede65">Írásvédett</string>
     <string name="lab_64da5a0f">Élesség</string>
     <string name="lab_64e7d0c4">SoundFont kiválasztása</string>
+    <string name="lab_651f0f69">Emulátor</string>
     <string name="lab_65306cbd">Az Összes konténer profil, amelyből az új konténerek indulnak. A fenti alapértelmezett előbeállítások előtt kerül alkalmazásra.</string>
     <string name="lab_654c7530">Csak a mentett meghajtó kerül eltávolításra; a rajta lévő tartalom nem törlődik.</string>
     <string name="lab_65587074">Tartalominformáció</string>
@@ -1703,6 +1705,7 @@
     <string name="lab_784cc561">a tudásadatok nem érhetők el — a kulcsok besorolás nélkül jelennek meg</string>
     <string name="lab_784dd132">Teszt</string>
     <string name="lab_78508f15">Csak az upstream</string>
+    <string name="lab_786dd395">%1$d itt beállítva</string>
     <string name="lab_787f7807">GPU-hőmérséklet</string>
     <string name="lab_7885cc0a">Előbeállítás duplikálása</string>
     <string name="lab_78acc9e3">Az X11 a klasszikus út, és mindenhol működik. A Wayland a hozzá készült rétegeken közvetlenebbül adja át a játék képkockáit a képernyőnek.</string>
@@ -2592,7 +2595,6 @@
     <string name="lab_b7a8dafd">AAudio teljesítménymód</string>
     <string name="lab_b7c337c7">Szélesség x magasság formában add meg, pl. 1600x900.</string>
     <string name="lab_b7d4edb2">DirectX 12 funkciószint</string>
-    <string name="lab_b7e2758f">Emuláció</string>
     <string name="lab_b7eaf82a">Egy vonal minden csatorna alatt</string>
     <string name="lab_b8000e1d">„%1$s” a könyvtáradban van</string>
     <string name="lab_b852c5d1">Lab megjelenés</string>
@@ -3186,6 +3188,7 @@
     <string name="lab_e0aced87">Egy .wbp előbeállítás-fájl. Bekerül abba az előbeállítás-listába, amelyből minden konténer és játék választ.</string>
     <string name="lab_e0b34ef5">Root engedélyezése</string>
     <string name="lab_e0cfb1da">CPU-/GPU-órajelek, hőmérséklet, memória és energiaprofil — élő kijelzők, roottal bővebb adatokkal.</string>
+    <string name="lab_e0f0cdc5">Emulátor és gyorsítótárak</string>
     <string name="lab_e0f576b2">Tipp: a legkisebb bemeneti késleltetéshez kapcsold be a TV Játék módját.</string>
     <string name="lab_e0fea1a8">Felbontás és frissítés</string>
     <string name="lab_e1080ef9">A játékok ebben a méretben renderelnek, majd a kép a képernyődhöz méreteződik. Az alacsonyabb felbontás gyorsabb és hűvösebb, a magasabb élesebb.</string>

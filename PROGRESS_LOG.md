@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — 3.4.0 STABLE PREP (release/3.4.0 f72d2075, NOT published; cut needs the user's "cut it")
+- User: "prep 3.4.0 release", "leave out untested lines on release description this time also".
+- Branch release/3.4.0 (worktree /root/src/Bannerlator-wt/hud-neon-pill, sparse + docs/releases, README, scripts, i18n) off feat/i18n-hud-bar 1b741ef1 (= main f3501f84 + "Bar" in all 32 languages; Tiles helper T renamed TileSpec because lab_strings.py reads T("...") as a text). Commits: vc 113 / 3.4.0; docs/releases/3.4.0.md (from the 14:02 draft + neon HUD section, badge, highlight [replaces the Direct controller one, max 5], carried-over / Proton 9 / collapsed credits sections; no untested lines) + README (version row, contents, 3.4.0 section). scripts/release_notes.py: "stable 3.4.0: layout OK, 12 changes since 3.3.2", 5 highlights.
+- Builds: i18n CI 49638782279, RC 49640179484 (f72d2075) running. Main FROZEN: root-24, root-8d, root-e9 told (root-24 + root-e9 acked; root-24: friends mid-game Turn on not device-tested -> notes claim only friends shown). No size line in the notes (3.3.2 had one; needs the tmp/size recipe).
+- Cut steps: main still f3501f84? -> backup refs/backup/20261215/main-before-3.4.0 -> FF main to release/3.4.0 -> release.yml tag 3.4.0 / title "Bannerlator 3.4.0" / number 3.4.0 / make_prerelease false (assert headSha) -> verify tag == built, Latest, 4 APKs + update.json vc113, manifest, patches, VT -> tell peers main is free.
+
 ## 2026-12-15 — Neon Fusion HUD (all sizes + Bar) MERGED to main (fast-forward; user "merge to main")
 - Backup: refs/backup/20261215/main-before-hud-neon = 0247d0ed. main fast-forwarded 0247d0ed -> 3eb7420e (no main commits since the branch point); app code on main == tested f9d9eaa4 (only PROGRESS_LOG lines differ).
 - In it: neon look for Full/Tiles/Pill/Minimal/Mega, new Bar size (shared switches), frame = app accent two-tone, bold sans, corner fit for every size, "— ms" with no frames, graph 0-50 ms with glow, Resolution switch for Full/Tiles. Defaults unchanged (Fusion + Pill).

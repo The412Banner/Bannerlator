@@ -307,7 +307,7 @@ private fun TapRow(label: String, sub: String? = null, requester: FocusRequester
 private fun ValueText(text: String, dim: Boolean = false) {
     Text(
         text, color = if (dim) SimpleMuted else SimpleStrong, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
-        overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 280.dp),
+        overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Start, modifier = Modifier.widthIn(max = 280.dp),
     )
 }
 

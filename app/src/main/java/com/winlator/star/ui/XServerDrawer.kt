@@ -265,19 +265,11 @@ fun XServerDrawer() {
                                 handleTabClick(TabType.COMPONENTS, state)
                             }
                         }
-                        if (steamGame) {
+                        // Friends is a section of the Steam tab (user 12-14), so the tab also shows for friends alone.
+                        if (steamGame || friendsSource.tabVisible) {
                             Spacer(Modifier.height(6.dp))
-                            TabIconButton(rememberVectorPainter(SteamLogoIcon), selectedTab == TabType.STEAM) {
+                            TabIconButton(rememberVectorPainter(SteamLogoIcon), selectedTab == TabType.STEAM || selectedTab == TabType.FRIENDS) {
                                 handleTabClick(TabType.STEAM, state)
-                            }
-                        }
-                        if (friendsSource.tabVisible) {
-                            Spacer(Modifier.height(6.dp))
-                            FriendsTabButton(
-                                isSelected = selectedTab == TabType.FRIENDS,
-                                unread = friendsUnread.values.any { it > 0 },
-                            ) {
-                                handleTabClick(TabType.FRIENDS, state)
                             }
                         }
                         // TV / Cast tab: shown while a TV is wired-connected OR wireless casting is

@@ -254,12 +254,25 @@ internal fun SteamGameContent(state: XServerDrawerState) {
     val appId by state.steamAppId.collectAsState()
     val menuOpen by XServerDialogState.menuOpen.collectAsState()
     val ach = rememberInGameAchievements(appId, active = menuOpen)
-    var achOpen by remember(appId) { mutableStateOf(false) }
-    var guidesOpen by remember(appId) { mutableStateOf(false) }
     Text("Steam", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = cs.onSurface)
     Spacer(Modifier.height(2.dp))
-    Text("This game's Steam achievements and guides", color = cs.onSurfaceVariant, fontSize = 12.sp)
+    Text("Steam achievements, guides and friends", color = cs.onSurfaceVariant, fontSize = 12.sp)
     Spacer(Modifier.height(8.dp))
+    if (appId > 0) SteamGameSections(state, appId, ach, menuOpen)
+    val friendsSource by com.winlator.star.store.InGameFriendsSource.state.collectAsState()
+    var friendsOpen by remember(appId) { mutableStateOf(false) }
+    if (friendsSource.tabVisible) {
+        ClassicDropHeader("Friends", null, friendsOpen) { friendsOpen = !friendsOpen }
+        // The roster scrolls by itself (a lazy list), so it gets a fixed height inside the drawer's scrolling column.
+        if (friendsOpen) Box(Modifier.fillMaxWidth().height(420.dp)) { FriendsContent(state) }
+    }
+}
+
+@Composable
+private fun SteamGameSections(state: XServerDrawerState, appId: Int, ach: SteamPageAchievements, menuOpen: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    var achOpen by remember(appId) { mutableStateOf(false) }
+    var guidesOpen by remember(appId) { mutableStateOf(false) }
     val message = steamPageMessage(ach)
     ClassicDropHeader("Achievements", if (message == null && ach.total > 0) "${ach.done}/${ach.total}" else null, achOpen) { achOpen = !achOpen }
     if (achOpen) {

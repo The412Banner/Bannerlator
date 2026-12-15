@@ -141,6 +141,7 @@ internal fun FriendsTabButton(isSelected: Boolean, unread: Boolean, onClick: () 
 }
 
 internal const val FRIENDS_OFF_TEXT = "Friends & chat is off. Turn it on to see your Steam friends and chat here."
+internal const val FRIENDS_STARTING_TEXT = "Turning on… your friends show here in a moment."
 internal const val FRIENDS_NEXT_START_TEXT = "Friends & chat is on. Your friends show here the next time you start the game."
 
 @Composable
@@ -206,6 +207,11 @@ internal fun FriendsContent(state: XServerDrawerState) {
                 Spacer(Modifier.height(10.dp))
                 androidx.compose.material3.Button(onClick = { InGameFriendsSource.turnOn(ctx) }) { Text("Turn on") }
             }
+            src.kind == InGameFriendsSource.Kind.STARTING -> Text(
+                FRIENDS_STARTING_TEXT,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 13.sp,
+            )
             src.kind == InGameFriendsSource.Kind.NEXT_START -> Text(
                 FRIENDS_NEXT_START_TEXT,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

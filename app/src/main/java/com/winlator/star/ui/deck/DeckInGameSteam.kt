@@ -8,6 +8,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.mutableStateOf
@@ -67,50 +69,76 @@ internal fun SteamGamePage(state: XServerDrawerState) {
     var guidesOpen by rememberSaveable(appId) { mutableStateOf(false) }
     val lab = com.winlator.star.ui.theme.AppThemeState.simpleLook
     val message = steamPageMessage(ach)
-    IgCard {
-        SteamDropHeader(Icons.Filled.EmojiEvents, L("Achievements"), if (message == null && ach.total > 0) "${ach.done}/${ach.total}" else null, achOpen) { achOpen = !achOpen }
-        if (achOpen) {
-            IgDivider()
-            if (message != null) IgInfo(L(message))
-            else {
-                Column(Modifier.fillMaxWidth().padding(horizontal = if (lab) 14.dp else 18.dp, vertical = if (lab) 10.dp else 14.dp)) {
-                    AchievementProgress(ach.done, ach.total, L("%1\$s of %2\$s achievements", ach.done, ach.total), barHeight = if (lab) 5.dp else 7.dp, fontFamily = NunitoSansFamily)
-                    steamPageNote(ach)?.let { note ->
-                        Text(
-                            L(note),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontFamily = NunitoSansFamily,
-                            fontSize = 12.5.sp,
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
+    if (appId > 0) {
+        IgCard {
+            SteamDropHeader(Icons.Filled.EmojiEvents, L("Achievements"), if (message == null && ach.total > 0) "${ach.done}/${ach.total}" else null, achOpen) { achOpen = !achOpen }
+            if (achOpen) {
+                IgDivider()
+                if (message != null) IgInfo(L(message))
+                else {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = if (lab) 14.dp else 18.dp, vertical = if (lab) 10.dp else 14.dp)) {
+                        AchievementProgress(ach.done, ach.total, L("%1\$s of %2\$s achievements", ach.done, ach.total), barHeight = if (lab) 5.dp else 7.dp, fontFamily = NunitoSansFamily)
+                        steamPageNote(ach)?.let { note ->
+                            Text(
+                                L(note),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontFamily = NunitoSansFamily,
+                                fontSize = 12.5.sp,
+                                modifier = Modifier.padding(top = 6.dp),
+                            )
+                        }
+                    }
+                    ach.list.forEach { a ->
+                        IgDivider()
+                        AchievementRow(a)
                     }
                 }
-                ach.list.forEach { a ->
-                    IgDivider()
-                    AchievementRow(a)
+            }
+        }
+        Spacer(Modifier.height(if (lab) 8.dp else 10.dp))
+        val (guides, guidesFailed) = rememberSteamGuides(appId, guidesOpen)
+        var reading by remember { mutableStateOf<SteamGuide?>(null) }
+        IgCard {
+            SteamDropHeader(Icons.AutoMirrored.Filled.LibraryBooks, L("Guides"), guides?.takeIf { it.isNotEmpty() }?.size?.toString(), guidesOpen) { guidesOpen = !guidesOpen }
+            if (guidesOpen) {
+                IgDivider()
+                when {
+                    guidesFailed -> IgInfo(L("Steam could not be reached. Try again later."))
+                    guides == null -> IgInfo(L("Loading guides…"))
+                    guides.isEmpty() -> IgInfo(L("This game has no guides yet."))
+                    else -> guides.forEachIndexed { i, g ->
+                        if (i > 0) IgDivider()
+                        GuideRow(g) { reading = g }
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(if (lab) 8.dp else 10.dp))
+        reading?.let { g -> SteamGuideReader(g) { reading = null } }
+    }
+    val friendsSource by com.winlator.star.store.InGameFriendsSource.state.collectAsState()
+    var friendsOpen by rememberSaveable(appId) { mutableStateOf(false) }
+    if (friendsSource.tabVisible) {
+        val friends by com.winlator.star.store.SteamFriendsStore.friends.collectAsState()
+        val unread by com.winlator.star.store.SteamFriendsStore.unread.collectAsState()
+        val online = friends.count { it.presence == com.winlator.star.store.SteamFriendsStore.Presence.ONLINE || it.presence == com.winlator.star.store.SteamFriendsStore.Presence.IN_GAME || it.presence == com.winlator.star.store.SteamFriendsStore.Presence.AWAY }
+        val unreadCount = unread.values.sum()
+        val summary = when {
+            !friendsSource.live -> null
+            unreadCount > 0 -> L("%1\$s new", unreadCount)
+            else -> L("%1\$s online", online)
+        }
+        IgCard {
+            SteamDropHeader(Icons.Outlined.People, L("Friends"), summary, friendsOpen) { friendsOpen = !friendsOpen }
+            if (friendsOpen) {
+                IgDivider()
+                // The roster scrolls by itself (a lazy list), so it gets a fixed height inside this scrolling page.
+                Box(Modifier.fillMaxWidth().height(if (lab) 420.dp else 460.dp).padding(if (lab) 8.dp else 12.dp)) {
+                    if (lab) LabFriendsPanel(state) else com.winlator.star.ui.FriendsContent(state)
                 }
             }
         }
     }
-    Spacer(Modifier.height(if (lab) 8.dp else 10.dp))
-    val (guides, guidesFailed) = rememberSteamGuides(appId, guidesOpen)
-    var reading by remember { mutableStateOf<SteamGuide?>(null) }
-    IgCard {
-        SteamDropHeader(Icons.AutoMirrored.Filled.LibraryBooks, L("Guides"), guides?.takeIf { it.isNotEmpty() }?.size?.toString(), guidesOpen) { guidesOpen = !guidesOpen }
-        if (guidesOpen) {
-            IgDivider()
-            when {
-                guidesFailed -> IgInfo(L("Steam could not be reached. Try again later."))
-                guides == null -> IgInfo(L("Loading guides…"))
-                guides.isEmpty() -> IgInfo(L("This game has no guides yet."))
-                else -> guides.forEachIndexed { i, g ->
-                    if (i > 0) IgDivider()
-                    GuideRow(g) { reading = g }
-                }
-            }
-        }
-    }
-    reading?.let { g -> SteamGuideReader(g) { reading = null } }
 }
 
 /** A section's heading row: tap or A opens or closes it; [summary] stays visible while it is closed. */

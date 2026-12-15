@@ -275,7 +275,7 @@ static inline void handle_command(const std::string& line) {
     } else if (cmd == "logoff") {
         bool was = g_logoff_requested.exchange(true);
         if (!was && g_log) g_log("[wn-launcher] agent channel: logoff requested by app");
-    } else if (cmd == "chat_send" || cmd == "friends_refresh" || cmd == "chat_typing") {
+    } else if (cmd == "chat_send" || cmd == "friends_refresh" || cmd == "chat_typing" || cmd == "friends_on") {
         // Friends relay commands (agent p3): queued for the main thread — see agent_friends.h.
         std::lock_guard<std::mutex> lk(g_cmd_mu);
         if (g_friends_cmds.size() < 256) g_friends_cmds.push_back(line);

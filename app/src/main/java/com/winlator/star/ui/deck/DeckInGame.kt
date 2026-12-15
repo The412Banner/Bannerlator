@@ -907,7 +907,7 @@ internal fun menuTabDesc(t: MenuTab, kind: InGameSessionKind) = when (t) {
         else -> L("On-screen controls, mouse, rumble, motion aim, players.")
     }
     MenuTab.AUDIO -> L("Sound profile, and a quick fix for crackle or silence.")
-    MenuTab.STEAM -> if (kind.isWine) L("This game's Steam achievements and guides.") else L("The Linux Steam client session.")
+    MenuTab.STEAM -> if (kind.isWine) L("Steam achievements, guides and friends.") else L("The Linux Steam client session.")
     MenuTab.TV -> L("Play on a TV or cast to one.")
     MenuTab.FRIENDS -> L("Steam friends and chat.")
     MenuTab.MODS -> L("This game's mods and their menus.")
@@ -1235,7 +1235,7 @@ private fun LabInGameMenu(modifier: Modifier, onExit: () -> Unit) {
             DeckGlyph("L1", GlyphKind.BUMPER)
             TabChip(Icons.Outlined.Bolt, L("Quick"), quick) { DeckInGameState.selectLabQuick() }
             tabs.forEach { t ->
-                TabChip(menuTabIcon(t), menuTabTitle(t), !quick && t == shown, dot = t == MenuTab.FRIENDS && friendsUnread.values.any { it > 0 }) { DeckInGameState.selectMenuTab(t) }
+                TabChip(menuTabIcon(t), menuTabTitle(t), !quick && t == shown, dot = (t == MenuTab.STEAM || t == MenuTab.FRIENDS) && friendsUnread.values.any { it > 0 }) { DeckInGameState.selectMenuTab(t) }
             }
             DeckGlyph("R1", GlyphKind.BUMPER)
         }

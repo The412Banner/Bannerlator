@@ -461,6 +461,7 @@ internal fun LabFriendsPanel(state: XServerDrawerState) {
                     IgButton(L("Turn on"), null, { InGameFriendsSource.turnOn(ctx) }, Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp), primary = true)
                 }
             }
+            src.kind == InGameFriendsSource.Kind.STARTING -> IgCard { IgInfo(L(com.winlator.star.ui.FRIENDS_STARTING_TEXT)) }
             src.kind == InGameFriendsSource.Kind.NEXT_START -> IgCard { IgInfo(L(com.winlator.star.ui.FRIENDS_NEXT_START_TEXT)) }
             src.kind == InGameFriendsSource.Kind.RELAY_STOPPED -> IgCard { IgInfo(L(InGameFriendsSource.RELAY_STOPPED_TEXT)) }
             selectedId != 0L -> {

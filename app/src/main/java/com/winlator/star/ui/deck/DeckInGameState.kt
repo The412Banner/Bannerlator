@@ -184,9 +184,10 @@ object DeckInGameState {
         steamGame: Boolean = steamGameTabShown(),
     ): List<MenuTab> = MenuTab.values().filter {
         when (it) {
-            MenuTab.STEAM -> kind == InGameSessionKind.LINUX_STEAM || (kind.isWine && steamGame)
+            // Friends is a section of the Steam page (user 12-14), not a tab of its own.
+            MenuTab.STEAM -> kind == InGameSessionKind.LINUX_STEAM || (kind.isWine && (steamGame || friends))
             MenuTab.TV -> tv
-            MenuTab.FRIENDS -> friends
+            MenuTab.FRIENDS -> false
             MenuTab.MODS -> mods
             else -> true
         }

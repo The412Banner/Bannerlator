@@ -134,6 +134,12 @@ static bool         g_ready = false;
 static bool         g_rpOk = false;          // GetFriendRichPresence slot usable
 static ULONGLONG    g_lastRoster = 0;
 static ac_log_fn    g_log = nullptr;
+// p12: what init() was called with, so the app's `friends_on` (Friends & chat turned on during the game) can
+// start the relay later in a run that was launched without BL_AGENT_FRIENDS=1.
+static af_create_interface_fn g_ci = nullptr;
+static int          g_hUser = 0;
+static int          g_pipe = 0;
+static bool         g_force = false;
 
 // One friend as the client last showed it to us. `known` = the client confirmed this friend's
 // presence (RequestUserInformation said "already available", or a PersonaStateChange_t arrived);
@@ -522,7 +528,18 @@ static inline void handle_command(const std::string& cmd, const std::string& lin
 // Per-loop-tick work: drain queued commands, one batch of presence requests, periodic roster
 // snapshot (every kRosterRefreshMs; re-asks for still-unknown friends, bounded by kRequestRounds).
 static inline void tick() {
-    if (!g_enabled) return;
+    if (!g_enabled) {
+        // Relay off for this run: only the app's `friends_on` is acted on (the user turned Friends & chat on in the
+        // game). Before init() has run (game not up yet) it just marks the run, and init() starts the relay then.
+        std::vector<std::string> off = ac::drain_friends_commands();
+        for (const std::string& line : off) {
+            if (ac::extract_cmd(line) != "friends_on" || g_force) continue;
+            g_force = true;
+            if (g_log) g_log("[wn-launcher] friends: turned on by the app during the game");
+            if (g_ci) init(g_ci, g_hUser, g_pipe, g_log, "turned on in game");
+        }
+        return;
+    }
     std::vector<std::string> pending = ac::drain_friends_commands();
     for (const std::string& line : pending) handle_command(ac::extract_cmd(line), line);
     pump_presence_requests();
@@ -573,8 +590,9 @@ static inline bool relay_off(const char* reason) {
 // is launched. `stage` is just for the log line.
 static inline bool init(af_create_interface_fn ci, int hUser, int pipe, ac_log_fn log, const char* stage) {
     g_log = log;
+    g_ci = ci; g_hUser = hUser; g_pipe = pipe;
     const char* env = getenv("BL_AGENT_FRIENDS");
-    g_enabled = env && (*env == '1' || *env == 't' || *env == 'T');
+    g_enabled = g_force || (env && (*env == '1' || *env == 't' || *env == 'T'));
     if (!g_enabled) return relay_off("BL_AGENT_FRIENDS not set");
     if (!ac::alive()) return relay_off("channel not up");
     if (!ci) return relay_off("CreateInterface export missing");

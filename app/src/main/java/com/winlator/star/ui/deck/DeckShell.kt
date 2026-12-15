@@ -391,6 +391,7 @@ private fun DeckShellContent(
     // are in XmbHomeExit.kt. [exitPillTick] > 0 shows the pill and restarts its timer; leaving Home forgets a waiting first press.
     val homeExit = remember { XmbHomeExit() }
     val homeBArm = remember { XmbBackKeyArm() }
+    val pageBArm = remember { XmbBackKeyArm() }
     var exitPillTick by remember { mutableStateOf(0) }
     var exitPillShown by remember { mutableStateOf(false) }
     val exitActivity = context.findActivity()
@@ -533,6 +534,7 @@ private fun DeckShellContent(
                 KeyEvent.KEYCODE_BUTTON_R2 -> { if (first) deckActions.subTab.value?.let { com.winlator.star.sound.UiSounds.cue(com.winlator.star.sound.UiCue.TAB); it(1) } ?: run { if (!simpleHomeNow) switchMenu(1) }; true }
                 KeyEvent.KEYCODE_BUTTON_B -> {
                     if (nav.currentRoute() == DeckRoutes.HOME) {
+                        pageBArm.reset()
                         if (!xmbHomeNow) return@handler false
                         // XMB home: this is only reached for a B the Home view did not consume. Its key-down is consumed when
                         // something is open (menu, option column, tabs page...) but its key-up never is, so the key-up of an
@@ -545,7 +547,9 @@ private fun DeckShellContent(
                         return@handler press || ev.action == KeyEvent.ACTION_DOWN
                     }
                     homeBArm.reset()
-                    if (ev.action == KeyEvent.ACTION_UP && !ev.isCanceled) {
+                    // Same rule off Home: a page that already went back on the key-down (the settings editor) leaves only its
+                    // key-up here; acting on that went back a second time (editor -> game page -> Home).
+                    if (pageBArm.onKey(ev.action == KeyEvent.ACTION_DOWN, ev.repeatCount, ev.isCanceled)) {
                         if (backDispatcher != null) backDispatcher.onBackPressed() else nav.back()
                     }
                     true

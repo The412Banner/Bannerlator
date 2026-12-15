@@ -80,6 +80,14 @@ class SteamAgentChannel private constructor(private val server: ServerSocket) {
 
     fun eventLines(): List<String> = synchronized(eventLog) { eventLog.toList() }
 
+    /** A command the app sent, kept in the event log (shared with the SteamLite log) so a missing reply can be traced. */
+    fun noteSent(cmd: String, ok: Boolean) {
+        synchronized(eventLog) {
+            eventLog.addLast("app -> agent: $cmd (sent=$ok)")
+            while (eventLog.size > MAX_EVENTS) eventLog.removeFirst()
+        }
+    }
+
     /** Send one command line to the agent. False when the agent isn't connected / write failed. */
     fun send(cmdJson: String): Boolean {
         val w = writer ?: return false

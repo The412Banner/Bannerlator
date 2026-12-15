@@ -536,7 +536,8 @@ static inline void tick() {
         for (const std::string& line : off) {
             if (ac::extract_cmd(line) != "friends_on" || g_force) continue;
             g_force = true;
-            if (g_log) g_log("[wn-launcher] friends: turned on by the app during the game");
+            if (g_log) g_log("[wn-launcher] friends: turned on by the app during the game (init %s)", g_ci ? "now" : "at game start");
+            ac::emit(std::string("{\"ev\":\"friends_on\",\"init\":") + (g_ci ? "\"now\"" : "\"later\"") + "}");
             if (g_ci) init(g_ci, g_hUser, g_pipe, g_log, "turned on in game");
         }
         return;

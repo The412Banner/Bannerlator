@@ -169,8 +169,11 @@ object SteamAgentFriendsBridge {
      * agent is connected. An older agent ignores the command, and the relay then comes at the next start.
      */
     fun requestRelayOn(): Boolean {
-        val ch = channel.get() ?: return false
-        return ch.isConnected && ch.send("{\"cmd\":\"friends_on\"}")
+        val ch = channel.get()
+        if (ch == null) { Log.w(TAG, "friends_on: no agent channel"); return false }
+        val ok = ch.isConnected && ch.send("{\"cmd\":\"friends_on\"}")
+        ch.noteSent("friends_on (connected=${ch.isConnected})", ok)
+        return ok
     }
 
     /** Ask for a fresh roster snapshot (the agent also refreshes on its own every 30 s). */

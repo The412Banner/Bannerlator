@@ -119,7 +119,7 @@ object InGameFriendsSource {
         turnedOnInGame = true
         turnedOnAt = android.os.SystemClock.elapsedRealtime()
         relayVerdictOff = false
-        val asked = realSteam && try { SteamAgentFriendsBridge.requestRelayOn() } catch (_: Throwable) { false }
+        val asked = try { SteamAgentFriendsBridge.requestRelayOn() } catch (_: Throwable) { false }
         Log.i(TAG, "turned on from the game (relay asked: $asked)")
         poke()
         // Re-check until the roster is in or the wait is over (the roster push itself also pokes).

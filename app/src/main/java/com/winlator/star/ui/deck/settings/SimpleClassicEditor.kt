@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +36,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.ExpandMore
@@ -873,18 +875,25 @@ internal fun SimpleClassicEditor(
             val noCard = narrow || portrait
             val facts = editorFacts(header, env, source, values, createMode, game)
             val crumb = stack.map { it.first }
+            val parentTitle = if (stack.size >= 2) stack[stack.size - 2].first else (tab?.title ?: "")
             val title: @Composable (Boolean) -> Unit = { big ->
                 ClassicTitle(header, if (big) (crumb.lastOrNull() ?: tab?.title ?: "") else header.title, if (big) header.title else null, crumb, tab?.title, dirty, createMode, big, onAction = onAction)
             }
             val body: @Composable (Modifier) -> Unit = { mod ->
                 val ex = openExtra
                 if (ex != null) {
-                    ExtrasPanel(ex, extrasAnchor, active = zone == KZone.EXTRAS, modifier = mod)
+                    ExtrasPanel(ex, extrasAnchor, active = zone == KZone.EXTRAS, modifier = mod, back = if (stack.isNotEmpty()) ({ BackBar(parentTitle) { back() } }) else null)
                 } else {
                     val factsOnTop = noCard && stack.isEmpty() && tabIndex == 0 && lines.any { it is RFold }
+                    // A sub-page: a back arrow to tap (touch has no B), named after the page it goes back to.
+                    val topSlot: (@Composable () -> Unit)? = when {
+                        factsOnTop -> ({ FactsGrid(facts) })
+                        stack.isNotEmpty() -> ({ BackBar(parentTitle) { back() } })
+                        else -> null
+                    }
                     LinesPanel(
                         "$tabKey/${stack.joinToString("/") { it.first }}", lines, rowNow, active = zone == KZone.ROWS, source = source, env = env, values = values, game = game,
-                        modifier = mod, openFold = openFold, foldRows = foldRows, top = if (factsOnTop) ({ FactsGrid(facts) }) else null, onHelp = { helpFor = it },
+                        modifier = mod, openFold = openFold, foldRows = foldRows, top = topSlot, onHelp = { helpFor = it },
                     ) { i ->
                         zone = KZone.ROWS
                         val l = lines.getOrNull(i)
@@ -1298,17 +1307,13 @@ private fun FactsGrid(kv: List<Pair<String, String>>) {
     }
 }
 
-/** Portrait: the game's art behind its name (the title row with its crumb and Unsaved tag on top). */
+/** Portrait: the game's wide art (its pick, Steam's header, else the cover) at a header's shape behind its name, the title
+ *  row (crumb, Unsaved tag) on a shade over the bottom only, so the picture stays readable. */
 @Composable
 private fun ArtTitle(art: com.winlator.star.container.Shortcut, title: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 104.dp).clip(SimpleShape).border(1.dp, SimpleLine, SimpleShape)) {
-        SimpleCover(art, Modifier.matchParentSize(), title = false)
-        Box(
-            Modifier.matchParentSize().background(
-                Brush.horizontalGradient(listOf(Color(0xE6060A0F), Color(0x8C060A0F), Color(0x26060A0F))),
-            ),
-        )
-        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xB3060A0F)))))
+    Box(Modifier.fillMaxWidth().aspectRatio(2.15f).clip(SimpleShape).border(1.dp, SimpleLine, SimpleShape)) {
+        com.winlator.star.ui.simple.LabWideCard(art, Modifier.matchParentSize(), title = false)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color(0xD9060A0F))))
         Box(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)) { title() }
     }
 }
@@ -1470,6 +1475,25 @@ private val FOLD_INDENT = 46.dp
 /** The guide line under an open group's icon (its middle: 14 + 16 dp, less half the line). */
 private val FOLD_GUIDE = 29.dp
 
+/** On a sub-page: "‹ General" (the page it goes back to), for touch. Taps only, not a D-pad stop (B goes back). */
+@Composable
+private fun BackBar(title: String, onBack: () -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .padding(start = 4.dp, end = 4.dp, top = 2.dp, bottom = 6.dp)
+            .background(Color(0x12FFFFFF), SimpleShape)
+            .border(1.dp, SimpleLine, SimpleShape)
+            .simpleTap(onBack)
+            .padding(start = 6.dp, end = 14.dp, top = 8.dp, bottom = 8.dp),
+    ) {
+        Icon(Icons.Filled.ChevronLeft, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(4.dp))
+        Text(title, color = SimpleStrong, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
 /** Between two fold-away groups: a little stronger than the line between two options. */
 @Composable
 private fun GroupDivider() {
@@ -1563,7 +1587,7 @@ private fun pageSummary(p: RPage, source: SettingsSource, env: SettingsEnv, valu
 
 /** A section's own lists and actions (drives, variables, components ...), driven by the controller's focus. B comes back. */
 @Composable
-private fun ExtrasPanel(ex: RExtra, anchor: FocusRequester, active: Boolean, modifier: Modifier) {
+private fun ExtrasPanel(ex: RExtra, anchor: FocusRequester, active: Boolean, modifier: Modifier, back: (@Composable () -> Unit)? = null) {
     Column(
         modifier = modifier
             .simpleDepth(high = true)
@@ -1573,6 +1597,7 @@ private fun ExtrasPanel(ex: RExtra, anchor: FocusRequester, active: Boolean, mod
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        back?.invoke()
         Box(Modifier.size(1.dp).focusRequester(anchor).focusable())
         ex.items.forEach { p -> Box(Modifier.fillMaxWidth()) { p.content() } }
     }

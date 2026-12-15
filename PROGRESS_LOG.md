@@ -7,7 +7,8 @@
 - Kept: "Use Direct XInput over the game's own XInput DLL" stays a per-game option (user did not answer that choice).
 - CI: BANNERIN-DInput 49532764831 + bannerin check 49532764773 (push), app build-artifacts 49532810881 (headSha e974c633 verified).
 - CI: all green (DInput Wine tests: 5 new auto-visibility checks pass on x86_64, i386 and arm64ec; app x4). APK sha256 3fe74517, INSTALLED Odin 07:01 EST (user "install when done"; installed == staged, no crash lines).
-- Device test: none yet. Plan: Odin, DInput-only (Streets of Rage Remake, DInput Rumble Test, copied from the FIT) + both-API (DiRT Showdown): pad seen once, live Direct/Wine flip, rumble, logcat.
+- Device test (Odin, 07:06 EST, user "showdown works fine"): DiRT Showdown (XInput + DirectInput game) = DEVICE-PROVEN: auto visibility on (registry no entry, BANNERIN_DINPUT_AUTOHIDE=1), BANNERIN-DInput left the pads out of the game's DirectInput lists 3x (xinput1_3 loaded) = no double pad, Direct XInput + rumble OK, the one in-game row flipped both sources live (Wine and back). No new crash.
+- Still to test: Plan: Odin, DInput-only (Streets of Rage Remake, DInput Rumble Test, copied from the FIT) + both-API (DiRT Showdown): pad seen once, live Direct/Wine flip, rumble, logcat.
 - Resume: worktree /root/src/Bannerlator-wt/direct-controller; wait for the 3 runs, read the Wine test lines "auto visibility", stage APK, ask install.
 
 ## 2026-12-15 — Steam screen MERGED into main (51f475fc) + SteamLite v14 published (Odin 3 Portal round)

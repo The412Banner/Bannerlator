@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Fusion HUD Pill: neon panel look (feat/hud-neon-pill 61476503, CI 49626740779 running, NOT device-tested)
+- Why: user sent a neon mockup of the Pill ("change pill to this") after the 14:07 EST screenshot showed text touching the round ends and "1000.0ms" with no frames.
+- Built (FusionHudView.kt only): cut-corner neon frame (cyan -> green) with glow, slanted stripes on the top and bottom edges, divider between FPS side and stats, clock icon, GPU name · watts over a fading line, GPU / CPU / BAT in aligned columns (name, %, ·, temperature), display server · ms. Bold sans for the Pill only. Every line is kept clear of the cut corners (the old capsule check only ran with HDR/upscaler lines). No frames = "— ms". Frame drawn once into a bitmap (software canvas) so the glow works on Android 8/9. Row order unchanged (user, this morning).
+- Settings: outline slider = frame thickness (0 = no frame), "Outline color: accent" = the mockup cyan (not the theme accent), grey = grey frame. Opacity + Soft/Mid/Vivid still apply.
+- Mockups for the other 4 views (Minimal, Full, Tiles, Mega) in the same style: Odin Download/FusionHUD-neon-mockups (PNG + sheet), awaiting user picks. Nothing built for them.
+- Next: CI green -> stage pubg APK -> ask before install -> Odin check (look, corners, size cycle, drag, HDR/upscaler lines).
+
 ## 2026-12-15 — Lab texts for 3.4.0: 44 missing texts in all 32 languages, MERGED to main (fast-forward)
 - Why: user "do the translations" for 3.4.0 (main had 44 untranslated Lab texts: Steam screen, in-game Steam page, caches, game thread hints).
 - Built: feat/i18n-3.4.0 b2577700 (lab_strings.py fill per language; every language 3658/3658, placeholders checked), CI 49622951292 GREEN x4. Not checked on a device in another language.

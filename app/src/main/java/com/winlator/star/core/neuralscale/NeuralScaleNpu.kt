@@ -19,12 +19,15 @@ import java.security.MessageDigest
 internal object NeuralScaleNpu {
     private const val TAG = "NeuralScaleNpu"
 
+    /** One pack per Hexagon generation (schemaVersion 2: "packs" by "v73" / "v75" / "v79" / "v81"). */
     const val DESCRIPTOR_URL =
-        "https://github.com/The412Banner/winlator-contents/releases/download/neuralscale-npu-v2/neuralscale-npu.json"
+        "https://github.com/The412Banner/winlator-contents/releases/download/neuralscale-npu-v3/neuralscale-npu.json"
 
-    /** Download and unpacked size of the pack the descriptor named when this build was made (used until it is read). */
-    private const val PACK_SIZE_HINT = 43_273_233L
-    private const val UNPACKED_SIZE_HINT = 146_910_234L
+    /** Download and unpacked size of each generation's pack when this build was made (used until the descriptor is read). */
+    private val PACK_SIZE_HINT = mapOf("v73" to 32_841_242L, "v75" to 32_857_982L, "v79" to 36_180_672L, "v81" to 36_743_741L)
+    private val UNPACKED_SIZE_HINT = mapOf("v73" to 108_292_775L, "v75" to 108_296_875L, "v79" to 120_541_217L, "v81" to 122_377_600L)
+    private fun sizeHint(arch: String?) = PACK_SIZE_HINT[arch] ?: 36_743_741L
+    private fun unpackedHint(arch: String?) = UNPACKED_SIZE_HINT[arch] ?: 122_377_600L
 
     /** Download/<this>: a copy of the pack's files (same layout, with manifest.json). */
     private const val MANUAL_DIR = "Bannerlator-neuralscale-npu"
@@ -40,7 +43,7 @@ internal object NeuralScaleNpu {
     data class Hardware(
         /** HTP generation of the phone's own QNN runtime (vendor libraries apps may load), or null. */
         val systemArch: String?,
-        /** HTP generation the NPU pack serves on this chip (v79 / v81), or null. */
+        /** HTP generation the NPU pack serves on this chip (v73 / v75 / v79 / v81), or null. */
         val packArch: String?,
         /** FastRPC to the compute DSP is there (device node + libcdsprpc.so). */
         val fastRpc: Boolean,
@@ -88,19 +91,27 @@ internal object NeuralScaleNpu {
         return archs.singleOrNull()?.let { "v$it" }
     }
 
-    /** The HTP generation the NPU pack carries files for: v79 on the Snapdragon 8 Elite, v81 on the 8 Elite Gen 5 / 8 Gen 5.
-     *  CQ8725S = Dragonwing Q-8750 (AYN Odin 3 Portal): an 8 Elite part (platform "sun", HTP v79). Its NPU is off
-     *  at stock and only usable when the CDSP was switched on (then /dev/fastrpc-cdsp exists, checked in [support]). */
+    /**
+     * The HTP generation whose NPU pack serves this chip: v73 on the Snapdragon 8 Gen 2 family (SM8550, QCS8550 = AYN Odin 2
+     * Portal, SM8635 = 8s Gen 3), v75 on the 8 Gen 3 family (SM8650, SM8735 = 8s Gen 4, SG8350P = G3 Gen 3), v79 on the
+     * 8 Elite (SM8750, CQ8725S = Dragonwing Q-8750 in the AYN Odin 3 Portal), v81 on the 8 Elite Gen 5 (SM8850, SM8845).
+     * The board platform names the chip only when the model is empty (the Pocket FIT reports "pineapple" and no model).
+     * Same table as DroidDeck (UpscaleComponent.packArch, #4256). Some of these NPUs are off at stock and only usable once
+     * switched on (then /dev/fastrpc-cdsp exists, checked in [support]).
+     */
     internal fun socArch(model: String, platform: String): String? {
         val soc = SocNames.normalizedModel(model)
-        return when {
-            soc.startsWith("SM8750") || soc.startsWith("CQ8725") -> "v79"
-            soc.startsWith("SM8850") || soc.startsWith("SM8845") -> "v81"
-            soc.isEmpty() && platform.equals("sun", ignoreCase = true) -> "v79"
-            soc.isEmpty() && platform.equals("canoe", ignoreCase = true) -> "v81"
-            else -> null
-        }
+        if (soc.isEmpty()) return PLATFORM_ARCH[platform.lowercase()]
+        return MODEL_ARCH.firstOrNull { (prefix, _) -> soc.startsWith(prefix) }?.second
     }
+
+    private val MODEL_ARCH = listOf(
+        "SM8550" to "v73", "QCS8550" to "v73", "SM8635" to "v73",
+        "SM8650" to "v75", "SM8735" to "v75", "SG8350" to "v75",
+        "SM8750" to "v79", "CQ8725" to "v79",
+        "SM8850" to "v81", "SM8845" to "v81",
+    )
+    private val PLATFORM_ARCH = mapOf("kalama" to "v73", "cliffs" to "v73", "pineapple" to "v75", "sun" to "v79", "canoe" to "v81")
 
     fun root(context: Context) = File(context.filesDir, "neuralscale")
     fun packDir(context: Context) = File(root(context), "npu")
@@ -165,38 +176,48 @@ internal object NeuralScaleNpu {
 
     // ── Descriptor ──────────────────────────────────────────────────────────────────────────────────
 
-    private data class Descriptor(val version: String, val url: String, val sha256: String, val size: Long, val unpacked: Long)
+    private data class Pack(val url: String, val sha256: String, val size: Long, val unpacked: Long)
+
+    /** [packs] by HTP generation; "" = a single pack for every generation (schemaVersion 1). */
+    private data class Descriptor(val version: String, val packs: Map<String, Pack>) {
+        fun packFor(arch: String?): Pack? = (arch?.let { packs[it] }) ?: packs[""]
+    }
 
     @Volatile private var cachedDescriptor: Descriptor? = null
     @Volatile private var descriptorFetching = false
+
+    private fun JSONObject.pack(): Pack? {
+        val p = Pack(optString("url").trim(), optString("sha256").trim().lowercase(), optLong("size", 0L), optLong("unpacked_size", 0L))
+        return p.takeIf { it.url.isNotEmpty() && it.sha256.length == 64 }
+    }
 
     private fun fetchDescriptor(): Descriptor? {
         val text = Downloader.downloadString(DESCRIPTOR_URL) ?: return null
         val d = runCatching {
             val o = JSONObject(text)
-            Descriptor(
-                version = o.getString("version"),
-                url = o.getString("url").trim(),
-                sha256 = o.getString("sha256").trim().lowercase(),
-                size = o.optLong("size", 0L),
-                unpacked = o.optLong("unpacked_size", 0L),
-            )
+            val packs = LinkedHashMap<String, Pack>()
+            o.optJSONObject("packs")?.let { all -> all.keys().forEach { arch -> all.optJSONObject(arch)?.pack()?.let { packs[arch] = it } } }
+            if (packs.isEmpty()) o.pack()?.let { packs[""] = it }
+            Descriptor(o.getString("version"), packs)
         }.onFailure { Log.w(TAG, "NPU pack descriptor unreadable", it) }.getOrNull()
-        if (d != null && d.url.isNotEmpty() && d.sha256.length == 64) cachedDescriptor = d else return null
+        if (d == null || d.packs.isEmpty()) return null
+        cachedDescriptor = d
         return d
     }
 
+    /** Download size of this phone's NPU pack. */
     fun packSizeBytes(context: Context): Long? {
-        cachedDescriptor?.let { return it.size.takeIf { s -> s > 0 } }
+        val arch = hardware().packArch
+        cachedDescriptor?.packFor(arch)?.let { return it.size.takeIf { s -> s > 0 } }
         if (Looper.myLooper() == Looper.getMainLooper()) {
             // No network on the main thread: answer with this build's figure and read the descriptor for next time.
             if (!descriptorFetching) {
                 descriptorFetching = true
                 Thread({ try { fetchDescriptor() } finally { descriptorFetching = false } }, "neuralscale-npu-size").start()
             }
-            return PACK_SIZE_HINT
+            return sizeHint(arch)
         }
-        return fetchDescriptor()?.size?.takeIf { it > 0 }
+        return fetchDescriptor()?.packFor(arch)?.size?.takeIf { it > 0 }
     }
 
     // ── Install ─────────────────────────────────────────────────────────────────────────────────────
@@ -234,19 +255,22 @@ internal object NeuralScaleNpu {
             return null
         }
         val d = fetchDescriptor() ?: return context.getString(R.string.neuralscale_pack_offline)
+        val arch = hardware().packArch
+        // Only this phone's generation (each pack carries the shared runtime plus that generation's stub and skel).
+        val pack = d.packFor(arch) ?: return context.getString(R.string.neuralscale_pack_failed)
         val root = root(context).apply { mkdirs() }
-        val need = (if (d.size > 0) d.size else PACK_SIZE_HINT) + (if (d.unpacked > 0) d.unpacked else UNPACKED_SIZE_HINT) + (32L shl 20)
+        val need = (if (pack.size > 0) pack.size else sizeHint(arch)) + (if (pack.unpacked > 0) pack.unpacked else unpackedHint(arch)) + (32L shl 20)
         if (root.usableSpace in 1L until need) return context.getString(R.string.neuralscale_pack_no_space)
 
         val cache = File(context.cacheDir, "neuralscale").apply { mkdirs() }
-        val archiveName = "npu-" + d.version.replace(Regex("[^A-Za-z0-9._-]"), "_") + ".tzst"
+        val archiveName = "npu-" + (d.version + (arch?.let { "-$it" } ?: "")).replace(Regex("[^A-Za-z0-9._-]"), "_") + ".tzst"
         cache.listFiles()?.forEach { if (it.name != archiveName && it.name.startsWith("npu-")) it.delete() }
         val archive = File(cache, archiveName)
         try {
-            if (archive.isFile && d.size > 0 && archive.length() > d.size) archive.delete()
-            val ok = Downloader.downloadFile(d.url, archive, true) { f -> if (f >= 0f) onProgress(f.coerceIn(0f, 1f) * 0.85f) }
+            if (archive.isFile && pack.size > 0 && archive.length() > pack.size) archive.delete()
+            val ok = Downloader.downloadFile(pack.url, archive, true) { f -> if (f >= 0f) onProgress(f.coerceIn(0f, 1f) * 0.85f) }
             if (!ok) return context.getString(R.string.neuralscale_pack_failed)
-            if ((d.size > 0 && archive.length() != d.size) || sha256(archive) != d.sha256) {
+            if ((pack.size > 0 && archive.length() != pack.size) || sha256(archive) != pack.sha256) {
                 Log.w(TAG, "NPU pack checksum mismatch (${archive.length()} B)")
                 archive.delete()
                 return context.getString(R.string.neuralscale_pack_corrupt)
@@ -267,7 +291,7 @@ internal object NeuralScaleNpu {
                 return context.getString(R.string.neuralscale_pack_corrupt)
             }
             if (!swapIn(context, staging, d.version)) return context.getString(R.string.neuralscale_pack_failed)
-            Log.i(TAG, "NPU pack ${d.version} installed")
+            Log.i(TAG, "NPU pack ${d.version} (${arch ?: "all"}) installed")
             onProgress(1f)
             return null
         } finally {

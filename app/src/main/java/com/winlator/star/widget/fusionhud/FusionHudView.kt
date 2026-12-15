@@ -96,6 +96,9 @@ class FusionHudView(
     private var showBattery = true
     private var showPower = true
     private var showBatteryTemp = false
+    // The pill shows GPU and battery temperature unless their setting was switched off (default on there only).
+    private var showGpuTempPill = true
+    private var showBatteryTempPill = true
     private var showGraph = false
     private var showLow001 = true
     private var fpsDecimal = true
@@ -243,6 +246,8 @@ class FusionHudView(
         showBattery = cfg.get("showBattery", "1") == "1"
         showPower = cfg.get("showPower", "1") == "1"
         showBatteryTemp = cfg.get("showBatteryTemp", "0") == "1"
+        showGpuTempPill = cfg.get("showGpuTemp", "1") == "1"
+        showBatteryTempPill = cfg.get("showBatteryTemp", "1") == "1"
         showGraph = cfg.get("showFPSGraph", "0") == "1"
         showLow001 = cfg.get("showLow001", "1") == "1"
         fpsDecimal = cfg.get("fpsDecimal", "1") == "1"
@@ -434,6 +439,28 @@ class FusionHudView(
         st.npuMs?.let { out += Span(sep + fmt1(it), colValue, px); out += Span("ms NPU", colDim, px) }
         if (st.gpuFallback) out += Span(sep + (if (compact) "fallback" else "GPU fallback"), colBat, px)
         return out
+    }
+    /** The pill's two upscaler lines: "FSR 4.1 Lite · NPU" (the engine label's mark after a dot) and
+     *  "479→720p · GPU 3.6 · NPU 5.3 ms" ("idle" / "GPU fallback" in place of the timings). */
+    private fun upscalerPillLines(px: Float): List<List<Span>> {
+        val st = upscaler ?: return emptyList()
+        val label = st.engineLabel
+        val m = Regex("^(.*?)\\s*\\(([^)]*)\\)\\s*$").find(label)
+        val first = if (m != null) listOf(Span(m.groupValues[1], colUps, px), Span(" · ", colDim, px), Span(m.groupValues[2], colUps, px))
+                    else listOf(Span(label, colUps, px))
+        if (!st.active) return listOf(first, listOf(Span("idle", colDim, px)))
+        val second = ArrayList<Span>()
+        val r = st.renderSize?.takeIf { it.isNotEmpty() }
+        val o = st.outputSize?.takeIf { it.isNotEmpty() }
+        if (r != null && o != null) {
+            second += Span(NeuralScaleUi.sizeLabel(r, heightOnly = true).removeSuffix("p") + "→" + NeuralScaleUi.sizeLabel(o, heightOnly = true), colValue, px)
+        }
+        var ms = false
+        st.gpuMs?.let { if (second.isNotEmpty()) second += Span(" · ", colDim, px); second += Span("GPU ", colDim, px); second += Span(fmt1(it), colValue, px); ms = true }
+        st.npuMs?.let { if (second.isNotEmpty()) second += Span(" · ", colDim, px); second += Span("NPU ", colDim, px); second += Span(fmt1(it), colValue, px); ms = true }
+        if (ms) second += Span(" ms", colDim, px)
+        if (st.gpuFallback) { if (second.isNotEmpty()) second += Span(" · ", colDim, px); second += Span("GPU fallback", colBat, px) }
+        return if (second.isEmpty()) listOf(first) else listOf(first, second)
     }
     private fun upscalerSub(): String? {
         val st = upscaler ?: return null
@@ -774,49 +801,60 @@ class FusionHudView(
         // such as "Radeon RX 6800/6800 XT / 6900 XT spoof") would set the stack's width and stretch the
         // whole capsule around empty space, so that name gets its own line across the top of the pill
         // instead, starting over the API caption (see nameOnTop below).
-        val gpuName = if (showGpuModel && gpuNameText().isNotBlank()) gpuModelSpans(stkPx, colDim, compact = true) else null
-        run {
+        // Pill order (user, 2026-12-15): GPU name · watts / GPU % · GPU temp / CPU % · CPU temp /
+        // battery % · battery temp / display server · frame time, then HDR and the upscaler's two lines.
+        // RAM stays in the other sizes. GPU and battery temperature show here unless switched off
+        // (showGpuTempPill / showBatteryTempPill: their settings default to on for the pill only).
+        val wattsSpan = if (showPower && s.battery.watts > 0f) Span("${fmt1(s.battery.watts)}W", colDim, stkPx) else null
+        val gpuName = if (showGpuModel && gpuNameText().isNotBlank()) {
+            val l = ArrayList(gpuModelSpans(stkPx, colDim, compact = true))
+            if (wattsSpan != null) { l += Span(" · ", colDim, stkPx); l += wattsSpan }
+            l
+        } else null
+        val tempUnitPx = stkPx * 0.62f
+        if (showGPU || (showGpuTempPill && s.gpuTempC != null)) {
             val l = ArrayList<Span>()
-            if (showGPU) { l += Span("GPU ${s.gpuPercent ?: "—"}%", colGpu, stkPx) }
-            if (showCPU) { if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx); l += Span("CPU ${s.cpuPercent ?: "—"}%", colCpu, stkPx) }
-            if (l.isNotEmpty()) stack.add(l)
-        }
-        // RAM % (system-wide) takes the slot the latency row used to occupy, matching the GPU/CPU idiom
-        // on the row above it. colRam keeps RAM's identity colour consistent with the Full/Tiles sizes.
-        if (showRAM) {
-            val l = ArrayList<Span>()
-            l += Span("RAM ${s.ramPercent.roundToInt()}%", colRam, stkPx)
-            // Battery temperature as a "BAT" chip right after RAM (pill-only placement, per user
-            // request). Colour-banded warm→red via tempSpans/TempSensor.BATTERY — the exact same
-            // danger bands the GPU/CPU temps use. Only shown when the battery-temp toggle is on
-            // and a reading is available; the other sizes keep battery temp in the battery row.
-            if (showBatteryTemp && s.battery.tempC != null) {
-                l += Span(" · ", colDim, stkPx)
-                l += Span("BAT ", colBat, stkPx)
-                l += tempSpans(s.battery.tempC, HudMetrics.TempSensor.BATTERY, stkPx, stkPx * 0.62f)
+            if (showGPU) l += Span("GPU ${s.gpuPercent ?: "—"}%", colGpu, stkPx)
+            if (showGpuTempPill && s.gpuTempC != null) {
+                if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx) else l += Span("GPU ", colGpu, stkPx)
+                l += tempSpans(s.gpuTempC, HudMetrics.TempSensor.GPU, stkPx, tempUnitPx)
             }
             stack.add(l)
         }
-        if (showBattery || showPower) {
-            val l = ArrayList<Span>(); var any = false
-            if (showBattery && s.battery.percent != null) { l += Span("BAT ${s.battery.percent}%", colBat, stkPx); any = true }
-            if (showPower && s.battery.watts > 0f) { if (any) l += Span(" · ", colDim, stkPx); l += Span("${fmt1(s.battery.watts)}W", colDim, stkPx) }
-            if (any) stack.add(l)
+        if (showCPU || (showCpuTemp && s.cpuTempC != null)) {
+            val l = ArrayList<Span>()
+            if (showCPU) l += Span("CPU ${s.cpuPercent ?: "—"}%", colCpu, stkPx)
+            if (showCpuTemp && s.cpuTempC != null) {
+                if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx) else l += Span("CPU ", colCpu, stkPx)
+                l += tempSpans(s.cpuTempC, HudMetrics.TempSensor.CPU, stkPx, tempUnitPx)
+            }
+            stack.add(l)
         }
-        // Latency (+ the display server, + optional VRAM) drops to the bottom of the stack, under the
-        // battery row. The display server sits here, not on the GPU-model line: that line is the
-        // pill's widest and ran into the capsule's rounded edge.
         run {
             val l = ArrayList<Span>()
+            if (showBattery && s.battery.percent != null) l += Span("BAT ${s.battery.percent}%", colBat, stkPx)
+            if (showBatteryTempPill && s.battery.tempC != null) {
+                if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx) else l += Span("BAT ", colBat, stkPx)
+                l += tempSpans(s.battery.tempC, HudMetrics.TempSensor.BATTERY, stkPx, tempUnitPx)
+            }
+            // No GPU name line to carry the watts: they go with the battery.
+            if (gpuName == null && wattsSpan != null) { if (l.isNotEmpty()) l += Span(" · ", colDim, stkPx); l += wattsSpan }
+            if (l.isNotEmpty()) stack.add(l)
+        }
+        // Display server · frame time (+ optional VRAM) at the bottom of the stats.
+        run {
+            val l = ArrayList<Span>()
+            if (displayServer.isNotBlank()) { l += Span(displayServer, colDisp, stkPx); l += Span(" · ", colDim, stkPx) }
             l += Span("${fmt1(1000f / max(fpsNow, 1f))}ms", colDim, stkPx)
-            if (displayServer.isNotBlank()) { l += Span(" · ", colDim, stkPx); l += Span(displayServer, colDisp, stkPx) }
             if (showVram && s.vramText() != null) { l += Span(" · ", colDim, stkPx); l += Span("${s.vramText()} vram", colDim, stkPx) }
             stack.add(l)
         }
-        // Wayland HDR state on its OWN line directly under the latency · display-server line (it ran off
-        // the capsule's right edge as "40.3ms · Wayland · HDR (no headroom)"). Only in HDR sessions.
+        // Wayland HDR state on its OWN line directly under it (it ran off the capsule's right edge when it
+        // shared a line). Only in HDR sessions.
         if (hdrState != FusionHdr.NONE) stack.add(hdrLine(stkPx))
-        if (upscaler != null) stack.add(upscalerValue(stkPx, compact = true))
+        // The upscaler on two lines so it stays inside the capsule: "FSR 4.1 Lite · NPU" and
+        // "479→720p · GPU 3.6 · NPU 5.3 ms".
+        if (upscaler != null) stack.addAll(upscalerPillLines(stkPx))
 
         var statsW = 0f
         for (l in stack) statsW = max(statsW, runWidth(l))

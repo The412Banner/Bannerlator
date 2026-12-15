@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — Neon Fusion HUD (all sizes + Bar) MERGED to main (fast-forward; user "merge to main")
+- Backup: refs/backup/20261215/main-before-hud-neon = 0247d0ed. main fast-forwarded 0247d0ed -> 3eb7420e (no main commits since the branch point); app code on main == tested f9d9eaa4 (only PROGRESS_LOG lines differ).
+- In it: neon look for Full/Tiles/Pill/Minimal/Mega, new Bar size (shared switches), frame = app accent two-tone, bold sans, corner fit for every size, "— ms" with no frames, graph 0-50 ms with glow, Resolution switch for Full/Tiles. Defaults unchanged (Fusion + Pill).
+- Device: f9d9eaa4 installed on the Odin 3 15:10 EST; user opened games 15:11 + 15:12 EST, crash buffer empty. Sizes not checked one by one by me (user's look). Not released. Branch feat/hud-neon-pill + worktree kept (delete = user word).
+- Open: "Bar" label not translated yet; graph data still 1 sample/s (MangoHud-accurate frames = later step); FusionHUD library repo sync = later, user word.
+
 ## 2026-12-15 — Fusion HUD Pill: neon panel look (feat/hud-neon-pill 61476503, CI 49626740779 running, NOT device-tested)
 - Why: user sent a neon mockup of the Pill ("change pill to this") after the 14:07 EST screenshot showed text touching the round ends and "1000.0ms" with no frames.
 - Built (FusionHudView.kt only): cut-corner neon frame (cyan -> green) with glow, slanted stripes on the top and bottom edges, divider between FPS side and stats, clock icon, GPU name · watts over a fading line, GPU / CPU / BAT in aligned columns (name, %, ·, temperature), display server · ms. Bold sans for the Pill only. Every line is kept clear of the cut corners (the old capsule check only ran with HDR/upscaler lines). No frames = "— ms". Frame drawn once into a bitmap (software canvas) so the glow works on Android 8/9. Row order unchanged (user, this morning).

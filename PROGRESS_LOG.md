@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-15 — NPU fix build a0f2a3f6 DEVICE-PROVEN on the Odin 3 (testbuild/npu-combined, not merged)
+- Why: user "make the fixes first tho and test here" (after the first Odin 3 test of 67fe7291).
+- Built: a0f2a3f6 = 67fe7291 + feat/npu-page 862f4be1 (editor NPU tab rows, portrait one column, container value on two lines). CI 49577894274: pubg/standard/antutu green (ludashi was still building when tested).
+- Installed 10:58 EST on the Odin 3 (pubg, Download/Bannerlator-npu-combined-a0f2a3f6-pubg.apk, sha 600f7543 staged == installed).
+- Device test 10:58-11:00 EST (portrait, taps): Home NPU tile Ready v79; NPU Overview + Games tab = ONE column in portrait (was two); HZD page Container = "Container-1" + "Proton-11.0-14.1-arm64ec-20" (the full Wine name, not cut); Game settings NPU tab now lists Upscaler/Engine/Use NPU/NPU power/NPU sync/Sharpness/NVIDIA spoof + Resolution / Prepare NPU / Use container settings / Open the NPU page; Resolution opens (render sizes 854x480 ... 426x240); General tab has no upscaler rows left (checked to the bottom). logcat: no crash lines.
+- Not tested: landscape app pages (BL asks for SENSOR orientation, so the rotation lock cannot turn it; needs the device turned by hand; user rotation settings restored 0/1), D-pad focus on the new pages, Classic NPU tab, v73 (Odin 2) path.
+- Next: Odin 2 tests itself (memory handoff-odin2-npu-test); merge = user word.
+
 ## 2026-12-15 — NPU combined test build INSTALLED on the Odin 3 (testbuild/npu-combined, NOT device-tested yet)
 - testbuild/npu-combined 67fe7291 = feat/npu-chips 692862dd + merge feat/npu-page 8e0e7684 (only PROGRESS_LOG clashed; both entries kept). A test/* name is impossible here: a remote branch named "test" exists.
 - CI build-artifacts 49564818250 (headSha 67fe7291 verified) green x4. pubg APK sha256 e956d493 staged in Odin Download, INSTALLED (user "install when done"); installed base.apk == staged, no crash lines after install.

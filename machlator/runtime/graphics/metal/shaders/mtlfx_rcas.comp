@@ -1,0 +1,72 @@
+#version 450
+// MetalFX scaler replacement, Pass 2: HDR-safe AMD RCAS (robust contrast adaptive sharpening) with denoise.
+// Reads Pass 1's clean RGBA16F output-resolution image (leaving history unsharpened) and writes outputTexture.
+// Adapted for linear HDR via reversible Karis tonemap [0, +inf) <-> [0, 1) from AMD FidelityFX FSR 1.0 ffx_fsr1.h
+// (Copyright (c) 2021 Advanced Micro Devices, Inc., MIT license).
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num mtlfx_rcas.comp -o mtlfx_rcas.spv.inc
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0) uniform sampler2DArray u_src;
+layout(set = 0, binding = 1) uniform writeonly image2DArray u_dst;
+
+layout(push_constant) uniform RcasParams {
+    ivec2 out_size;
+    float sharp;  // exp2(-stops), e.g. 0.80 (~0.32 stops) for crisp temporal upscale without haloing
+    float pad;
+} pc;
+
+const float kRcasLimit = 0.25 - (1.0 / 16.0);
+
+float luma(vec3 c) {
+    return dot(c, vec3(0.2126, 0.7152, 0.0722));
+}
+
+vec3 load_tm(ivec2 p, ivec2 mx) {
+    vec3 c = texelFetch(u_src, ivec3(clamp(p, ivec2(0), mx), 0), 0).rgb;
+    if (any(isnan(c)) || any(isinf(c))) c = vec3(0.0);
+    c = clamp(c, vec3(0.0), vec3(65000.0));
+    return c / (1.0 + luma(c));
+}
+
+vec3 tm_to_hdr(vec3 tm) {
+    tm = clamp(tm, vec3(0.0), vec3(0.9995));
+    float l = min(luma(tm), 0.9995);
+    return tm / max(1.0 - l, 5e-4);
+}
+
+void main() {
+    const ivec2 sp = ivec2(gl_GlobalInvocationID.xy);
+    if (sp.x >= pc.out_size.x || sp.y >= pc.out_size.y) return;
+    const ivec2 mx = max(pc.out_size - 1, ivec2(0));
+
+    const vec3 b = load_tm(sp + ivec2( 0, -1), mx);
+    const vec3 d = load_tm(sp + ivec2(-1,  0), mx);
+    const vec3 e = load_tm(sp,                 mx);
+    const vec3 f = load_tm(sp + ivec2( 1,  0), mx);
+    const vec3 h = load_tm(sp + ivec2( 0,  1), mx);
+
+    const float bL = b.b * 0.5 + (b.r * 0.5 + b.g);
+    const float dL = d.b * 0.5 + (d.r * 0.5 + d.g);
+    const float eL = e.b * 0.5 + (e.r * 0.5 + e.g);
+    const float fL = f.b * 0.5 + (f.r * 0.5 + f.g);
+    const float hL = h.b * 0.5 + (h.r * 0.5 + h.g);
+
+    float nz = 0.25 * (bL + dL + fL + hL) - eL;
+    const float rng = max(max(max(bL, dL), max(eL, fL)), hL) - min(min(min(bL, dL), min(eL, fL)), hL);
+    nz = clamp(abs(nz) / max(rng, 1.0 / 65536.0), 0.0, 1.0);
+    nz = -0.5 * nz + 1.0;
+
+    const vec3 mn4 = min(min(min(b, d), f), h);
+    const vec3 mx4 = max(max(max(b, d), f), h);
+    const vec3 hitMin = mn4 / max(4.0 * mx4, vec3(1.0 / 65536.0));
+    const vec3 hitMax = (1.0 - mx4) / min(4.0 * mn4 - 4.0, vec3(-1.0 / 65536.0));
+    const vec3 lobeRGB = max(-hitMin, hitMax);
+    float lobe = max(-kRcasLimit, min(max(lobeRGB.r, max(lobeRGB.g, lobeRGB.b)), 0.0)) * pc.sharp;
+    lobe *= nz;
+
+    vec3 c_tm = (lobe * (b + d + h + f) + e) / (4.0 * lobe + 1.0);
+    // Strict anti-ringing clamp to local 5-tap range before HDR expansion.
+    c_tm = clamp(c_tm, min(mn4, e), max(mx4, e));
+    imageStore(u_dst, ivec3(sp, 0), vec4(tm_to_hdr(c_tm), 1.0));
+}

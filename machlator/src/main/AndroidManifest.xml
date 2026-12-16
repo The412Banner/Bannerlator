@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Machlator 0.4.12 inside Bannerlator ("Mac games"). Taken from Machlator's own manifest; see
+     ../BANNERLATOR.md for every change. The host app supplies the <application> attributes
+     (Bannerlator already extracts native libs, which the custom-driver hook needs). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <uses-feature android:name="android.hardware.vulkan.level" android:version="1" android:required="false" />
+    <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="false" />
+
+    <application>
+
+        <!-- Machlator's library screen: opened from Bannerlator's "+" (Add a game, Mac game). No launcher entry. -->
+        <activity
+            android:name="com.K1rAQu.Machlator.LibraryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Machlator" />
+
+        <!-- The screen of one game (start, settings, logs). Bannerlator's Mac game cards open it. -->
+        <activity
+            android:name="com.K1rAQu.Machlator.MainActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Machlator"
+            android:windowSoftInputMode="stateHidden" />
+
+        <!-- The game runs in a process of its own: one game per process, ended when the game ends. -->
+        <activity
+            android:name="com.K1rAQu.Machlator.GameActivity"
+            android:exported="false"
+            android:process=":game"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.Machlator.Game"
+            android:configChanges="orientation|screenSize|screenLayout|keyboard|keyboardHidden|navigation|touchscreen|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection|colorMode" />
+
+        <service
+            android:name="com.K1rAQu.Machlator.GameKeepAliveService"
+            android:exported="false"
+            android:process=":game"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <service
+            android:name="com.K1rAQu.Machlator.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name="com.K1rAQu.Machlator.SteamHostService"
+            android:exported="false"
+            android:process=":steam" />
+
+        <provider
+            android:name="com.K1rAQu.Machlator.LogFileProvider"
+            android:authorities="${applicationId}.logs"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <provider
+            android:name="com.K1rAQu.Machlator.SavesDocumentsProvider"
+            android:authorities="${applicationId}.saves"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER" />
+            </intent-filter>
+        </provider>
+    </application>
+</manifest>

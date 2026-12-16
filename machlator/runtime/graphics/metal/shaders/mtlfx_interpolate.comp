@@ -1,0 +1,136 @@
+#version 450
+// MetalFX Frame Interpolation replacement (docs/metalfx_frame_interpolation.md, stage 3): the frame between the
+// previous and the current game frame (halfway, or where it is shown in time since 0.1.202), by camera reprojection. The game gives the interpolator no motion vectors
+// (its "motion" texture is the depth texture) but the camera matrices of every frame, so the generated frame is the
+// current frame seen from a camera halfway between the previous and the current one:
+//
+//   for each output pixel m (normalized device coordinates of the halfway view) find the current-frame pixel x whose
+//   depth reprojects to m (fixed-point iteration x += m - mid(x, depth(x)), three steps), take the current colour
+//   there and blend in the previous frame's colour at the same world point where the two agree.
+//
+// Objects that move by themselves are shown where they are in the current frame (no motion vectors: a limit of the
+// game's input). Pixels closer than params.y metres (the player's arms, weapon, car cockpit) move with the camera and
+// are taken from the current frame unmoved. All matrices map current NDC + depth (x, y, z, 1) to clip space of the
+// target view; the host composes them in double precision (world coordinates are kilometres).
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num mtlfx_interpolate.comp -o mtlfx_interpolate.spv.inc
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0) uniform sampler2DArray u_cur;    // current colour (without the interface), linear filter
+layout(set = 0, binding = 1) uniform sampler2DArray u_prev;   // previous colour, linear filter
+// Current depth (reversed Z, render size), nearest: since 0.1.201 the snapshot taken when the game wrote this frame's
+// colour (R32F, mtlfx_fg_snapshot.comp), the game's live depth texture when there is none.
+layout(set = 0, binding = 2) uniform sampler2DArray u_depth;
+layout(set = 0, binding = 3) uniform writeonly image2DArray u_out;
+
+layout(push_constant) uniform InterpParams {
+    mat4 cur_to_mid;   // current NDC + depth -> clip space of the halfway camera
+    mat4 cur_to_prev;  // current NDC + depth -> clip space of the previous camera
+    vec4 params;       // x near plane, y near-field distance (m), z 1 = encode sRGB on store,
+                       // w 1 = reproject + blend the previous frame, 0 = copy
+    vec4 sizes;        // xy output size, zw depth content region / depth texture size (the content sits top-left:
+                       // dynamic resolution with the MetalFX upscaler renders 652x367 into 832x468, log 074741)
+    vec4 extra;        // x weight of the previous frame's colour where the two agree: how far back from the current
+                       // frame the target camera lies (0.5 = halfway; 0.1.202), yzw unused (zw: the late camera's
+                       // address of the extrapolation mode until 0.1.235)
+} pc;
+
+vec2 ndc_to_uv(vec2 n) { return vec2(n.x * 0.5 + 0.5, 0.5 - n.y * 0.5); }  // Metal: NDC y up, texture y down
+vec2 uv_to_ndc(vec2 uv) { return vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0); }
+
+float depth_at(vec2 uv) {
+    const vec2 s = pc.sizes.zw;
+    return textureLod(u_depth, vec3(min(clamp(uv, 0.0, 1.0) * s, s - 1e-4), 0.0), 0.0).r;
+}
+
+// Reversed Z without a far plane: z_ndc = near / z_view.
+bool near_field(float d) { return d > 0.0 && pc.params.x / d < pc.params.y; }
+
+vec3 srgb_encode(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
+
+// Where current NDC x at depth d lands in the halfway view (far away when the point is behind that camera).
+vec2 to_mid(vec2 x, float d) {
+    const vec4 c = pc.cur_to_mid * vec4(x, d, 1.0);
+    return abs(c.w) < 1e-7 ? vec2(1e6) : c.xy / c.w;
+}
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const ivec2 osz = ivec2(pc.sizes.xy);
+    if (p.x >= osz.x || p.y >= osz.y) return;
+    const vec2 uv = (vec2(p) + 0.5) / vec2(osz);
+
+    vec4 col = textureLod(u_cur, vec3(uv, 0.0), 0.0);
+    const float d_out = depth_at(uv);
+    if (pc.params.w > 0.5 && !near_field(d_out)) {
+        const vec2 m = uv_to_ndc(uv);
+        const vec2 px = 2.0 / vec2(osz);  // one output pixel in NDC
+        vec2 x = m;
+        float d = 0.0;
+        for (int i = 0; i < 3; ++i) {
+            d = depth_at(ndc_to_uv(x));
+            x = clamp(x + (m - to_mid(x, d)), vec2(-1.0), vec2(1.0));
+        }
+        d = depth_at(ndc_to_uv(x));
+        // 0.1.182: two checks at the point the search found.
+        //  * It did not converge (the point found does not reproject to this pixel): a depth edge, where the steps
+        //    jump between the near and the far surface. Usually a disocclusion - the halfway view sees the far
+        //    surface there - so the search runs again at the farthest depth around the point, which fills the gap
+        //    with the background instead of smearing the foreground edge.
+        //  * It landed on the near field (arms, weapon, cockpit): those stay put on screen, so a world pixel must not
+        //    take their colour (a seam as wide as the shift around them). The far surface around it is used the
+        //    same way.
+        // When neither gives a world point, the pixel keeps the current frame's colour at its own place.
+        vec2 r = abs(m - to_mid(x, d)) / px;
+        if (max(r.x, r.y) > 1.5) {
+            // Large shifts (fast turns, close geometry) may just need more steps: two more before calling it an edge.
+            for (int i = 0; i < 2; ++i) {
+                x = clamp(x + (m - to_mid(x, d)), vec2(-1.0), vec2(1.0));
+                d = depth_at(ndc_to_uv(x));
+            }
+            r = abs(m - to_mid(x, d)) / px;
+        }
+        const float miss = max(r.x, r.y);
+        if (miss > 1.5 || near_field(d)) {
+            const float s = clamp(miss, 2.0, 16.0);
+            float dfar = near_field(d) ? 2.0 : d;  // reversed Z: smaller is farther, 0 = infinitely far
+            for (int k = 0; k < 8; ++k) {
+                const float a = float(k) * 0.78539816;
+                const float t = depth_at(ndc_to_uv(x + vec2(cos(a), sin(a)) * px * s));
+                if (t >= 0.0 && !near_field(t)) dfar = min(dfar, t);
+            }
+            vec2 y = x;
+            if (dfar <= 1.0) {
+                for (int i = 0; i < 3; ++i) y = clamp(y + (m - to_mid(y, dfar)), vec2(-1.0), vec2(1.0));
+            }
+            const float dy = depth_at(ndc_to_uv(y));
+            if (dfar <= 1.0 && !near_field(dy)) {
+                x = y;
+                d = dy;
+            } else {
+                x = m;
+                d = d_out;
+            }
+        }
+        const vec4 cur = textureLod(u_cur, vec3(ndc_to_uv(x), 0.0), 0.0);
+        col = cur;
+        const vec4 pc4 = pc.cur_to_prev * vec4(x, d, 1.0);
+        if (pc4.w > 1e-7) {
+            const vec2 pn = pc4.xy / pc4.w;
+            if (all(lessThanEqual(abs(pn), vec2(1.0)))) {
+                // Same world point in the previous frame: averaged where it shows the same thing (calms aliasing
+                // shimmer), the current colour where it differs (a moving object or a newly visible surface).
+                const vec3 prev = textureLod(u_prev, vec3(ndc_to_uv(pn), 0.0), 0.0).rgb;
+                const vec3 dv = abs(cur.rgb - prev);
+                const float diff = max(dv.r, max(dv.g, dv.b));
+                const float w = clamp(pc.extra.x, 0.0, 1.0) * (1.0 - smoothstep(0.03, 0.12, diff));
+                col.rgb = mix(cur.rgb, prev, w);
+            }
+        }
+    }
+    if (pc.params.z > 0.5) col.rgb = srgb_encode(col.rgb);
+    imageStore(u_out, ivec3(p, 0), col);
+}

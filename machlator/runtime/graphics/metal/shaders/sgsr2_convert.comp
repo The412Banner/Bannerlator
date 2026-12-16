@@ -1,0 +1,145 @@
+#version 450
+//============================================================================================================
+//  Snapdragon Game Super Resolution 2 (SGSR 2), two-pass compute variant, pass 1 of 2: Convert.
+//
+//  Copyright (c) 2024, Qualcomm Innovation Center, Inc. All rights reserved.
+//  SPDX-License-Identifier: BSD-3-Clause (the full licence text is in THIRD_PARTY_NOTICES.md)
+//  Original: https://github.com/SnapdragonStudios/snapdragon-gsr (commit d926f07),
+//            sgsr/v2/include/glsl_2_pass_cs/sgsr2_convert.comp
+//============================================================================================================
+// Adapted for Machlator as the second implementation of the game's MetalFX temporal scaler
+// (metal_runtime_mtlfx.inl, namespace mtlfx::sgsr2). Changes from the original:
+//   * The inputs are the game's MetalFX textures (2D-array views): linear HDR colour, depth (reversed-Z in
+//     Cyberpunk: flipped here so that near = 0 and far = 1, as the original's min / (1 - depth) terms expect) and
+//     full-screen motion vectors that point to the previous position in input pixels once multiplied by
+//     motionVectorScale (prev = cur + mv).
+//   * The original's two motion sources (encoded velocity of moving objects; camera reprojection with clipToPrevClip
+//     at the nearest depth of the 3x3 neighbourhood for the rest) become one: the game's vector, read at the
+//     nearest-depth texel of that 3x3 neighbourhood and converted to the original's motion (NDC position now minus
+//     NDC position before, y down: the original without REQUEST_NDC_Y_UP).
+//   * Dynamic resolution: the frame covers only the first content.xy texels of larger textures. Reads stay inside
+//     it, and the outputs get one extra column and row that repeat the last texel, because pass 2 reads up to one
+//     texel past the one under the output pixel.
+//   * NaN / Inf colour is replaced by black and colour is clamped to the half-float range.
+//   * Push constants instead of the uniform buffer.
+//   The depth clip, the simple tonemap and the packed 11:11:10 YCoCg are the original's.
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num sgsr2_convert.comp -o sgsr2_convert.spv.inc
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform highp sampler2DArray InputColor;     // nearest
+layout(set = 0, binding = 1) uniform highp sampler2DArray InputDepth;     // nearest, gathered
+layout(set = 0, binding = 2) uniform highp sampler2DArray InputVelocity;  // nearest
+layout(set = 0, binding = 3, rgba16f) uniform writeonly mediump image2DArray MotionDepthClipAlphaBuffer;
+layout(set = 0, binding = 4, r32ui) uniform writeonly highp uimage2DArray YCoCgColor;
+
+layout(push_constant) uniform Params
+{
+    vec2  content;      // render size: the frame's texels in the input textures
+    vec2  depthRcp;     // 1 / depthTexture size
+    vec2  mvScale;      // motionTexture value -> input pixels (MetalFX motionVectorScale)
+    vec2  mvTexel;      // input pixel -> motionTexture texel (1, or output / content for full-size vectors)
+    float depthMode;    // +1 reversed-Z (near = 1), -1 standard-Z (near = 0), 0 no depth texture
+    float depthSep;     // Ksep * Kfov * length(renderSize) of the original
+    float preExposure;  // the original's preExposure: the constant of its simple tonemap
+    float pad;
+} params;
+
+// The 2x2 texels around texel corner `corner` (x = (c-1, c), y = (c, c), z = (c, c-1), w = (c-1, c-1)), near = 0.
+// The corner is kept inside the frame, so the four texels are always frame texels.
+vec4 gatherDepth(ivec2 corner)
+{
+    const vec2 c = vec2(clamp(corner, ivec2(1), max(ivec2(params.content) - 1, ivec2(1))));
+    const vec4 d = textureGather(InputDepth, vec3(c * params.depthRcp, 0.0), 0);
+    return params.depthMode > 0.0 ? vec4(1.0) - d : d;
+}
+
+void nearer(float z, ivec2 off, inout float best, inout ivec2 bestOff)
+{
+    if (z < best)
+    {
+        best = z;
+        bestOff = off;
+    }
+}
+
+void main()
+{
+    const ivec2 maxPos = max(ivec2(params.content) - 1, ivec2(0));
+    const ivec2 OutPos = ivec2(gl_GlobalInvocationID.xy);
+    if (OutPos.x > maxPos.x + 1 || OutPos.y > maxPos.y + 1) return;
+    const ivec2 InputPos = min(OutPos, maxPos);  // the extra column / row repeats the last texel
+
+    //derived from ffx_fsr2_reconstruct_dilated_velocity_and_previous_depth.h
+    //FindNearestDepth: the 4x4 texels InputPos - 1 .. InputPos + 2 in four gathers
+
+    float depthclip = 0.0;
+    ivec2 nearestOff = ivec2(0);
+    if (params.depthMode != 0.0)
+    {
+        const vec4 topleft = gatherDepth(InputPos);
+        const vec4 topRight = gatherDepth(InputPos + ivec2(2, 0));
+        const vec4 bottomLeft = gatherDepth(InputPos + ivec2(0, 2));
+        const vec4 bottomRight = gatherDepth(InputPos + ivec2(2, 2));
+        float maxC = min(min(min(topleft.y, topRight.x), bottomLeft.z), bottomRight.w);
+        float topleft4 = min(min(min(topleft.y, topleft.x), topleft.z), topleft.w);
+
+        // The nearest texel of the 3x3 around InputPos (the original's topLeftMax9): its motion is used.
+        float nearest = topleft.y;
+        nearer(topleft.x, ivec2(-1, 0), nearest, nearestOff);
+        nearer(topleft.z, ivec2(0, -1), nearest, nearestOff);
+        nearer(topleft.w, ivec2(-1, -1), nearest, nearestOff);
+        nearer(topRight.x, ivec2(1, 0), nearest, nearestOff);
+        nearer(topRight.w, ivec2(1, -1), nearest, nearestOff);
+        nearer(bottomLeft.z, ivec2(0, 1), nearest, nearestOff);
+        nearer(bottomLeft.w, ivec2(-1, 1), nearest, nearestOff);
+        nearer(bottomRight.w, ivec2(1, 1), nearest, nearestOff);
+
+        if (maxC < 1.0 - 1.0e-05f)
+        {
+            float topRight4 = min(min(min(topRight.y, topRight.x), topRight.z), topRight.w);
+            float bottomLeft4 = min(min(min(bottomLeft.y, bottomLeft.x), bottomLeft.z), bottomLeft.w);
+            float bottomRight4 = min(min(min(bottomRight.y, bottomRight.x), bottomRight.z), bottomRight.w);
+
+            float Wdepth = 0.0;
+            float Depthsep = params.depthSep * (1.0 - maxC);
+            float EPSILON = 1.19e-07f;
+            Wdepth += clamp((Depthsep / (abs(maxC - topleft4) + EPSILON)), 0.0, 1.0);
+            Wdepth += clamp((Depthsep / (abs(maxC - topRight4) + EPSILON)), 0.0, 1.0);
+            Wdepth += clamp((Depthsep / (abs(maxC - bottomLeft4) + EPSILON)), 0.0, 1.0);
+            Wdepth += clamp((Depthsep / (abs(maxC - bottomRight4) + EPSILON)), 0.0, 1.0);
+            depthclip = clamp(1.0f - Wdepth * 0.25, 0.0, 1.0);
+        }
+    }
+
+    // Dilated motion: the game's vector at the nearest texel, as the original's NDC difference (now - before).
+    const ivec2 mvMax = max(ivec2(params.content * params.mvTexel) - 1, ivec2(0));
+    const vec2 src = vec2(clamp(InputPos + nearestOff, ivec2(0), maxPos)) + vec2(0.5);
+    const ivec2 mvPos = clamp(ivec2(src * params.mvTexel), ivec2(0), mvMax);
+    vec2 mv = texelFetch(InputVelocity, ivec3(mvPos, 0), 0).xy * params.mvScale;  // input pixels, prev = cur + mv
+    if (any(isnan(mv)) || any(isinf(mv))) mv = vec2(0.0);
+    const vec2 motion = -2.0 * mv / params.content;
+
+    ////////////compute luma
+    vec3 Colorrgb = texelFetch(InputColor, ivec3(InputPos, 0), 0).xyz;
+    if (any(isnan(Colorrgb)) || any(isinf(Colorrgb))) Colorrgb = vec3(0.0);
+    Colorrgb = clamp(Colorrgb, vec3(0.0), vec3(65000.0));
+
+    ///simple tonemap
+    float ColorMax = max(max(Colorrgb.x, Colorrgb.y), Colorrgb.z) + params.preExposure;
+    Colorrgb /= vec3(ColorMax);
+
+    vec3 Colorycocg;
+    Colorycocg.x = 0.25 * (Colorrgb.x + 2.0 * Colorrgb.y + Colorrgb.z);
+    Colorycocg.y = clamp(0.5 * Colorrgb.x + 0.5 - 0.5 * Colorrgb.z, 0.0, 1.0);
+    Colorycocg.z = clamp(Colorycocg.x + Colorycocg.y - Colorrgb.x, 0.0, 1.0);
+
+    //now color YCoCG all in the range of [0,1]
+    uint x11 = uint(Colorycocg.x * 2047.5);
+    uint y11 = uint(Colorycocg.y * 2047.5);
+    uint z10 = uint(Colorycocg.z * 1023.5);
+
+    imageStore(YCoCgColor, ivec3(OutPos, 0), uvec4(((x11 << 21u) | (y11 << 10u)) | z10));
+    imageStore(MotionDepthClipAlphaBuffer, ivec3(OutPos, 0), vec4(motion, depthclip, ColorMax));
+}

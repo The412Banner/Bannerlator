@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transparent placeholder for Android 12+ system StartingWindow so the OS does not flash the round launcher icon
+     before LibraryActivity renders the full Machlator launch splash. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <path
+        android:pathData="M0,0h288v288h-288z"
+        android:fillColor="#00000000" />
+</vector>

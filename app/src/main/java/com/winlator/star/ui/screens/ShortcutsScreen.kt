@@ -4054,7 +4054,8 @@ internal fun isCustomShortcut(shortcut: Shortcut): Boolean =
 // A game that runs in a Wine container. The Linux Steam entry and Android games don't, so they never get
 // the Wine-only actions (clone, Drive C, exe, export, community configs, logs, save backups).
 internal fun isWineEntry(shortcut: Shortcut): Boolean =
-    !AndroidGames.isAndroidEntry(shortcut) && !LinuxShortcuts.isLinuxEntry(shortcut)
+    !AndroidGames.isAndroidEntry(shortcut) && !LinuxShortcuts.isLinuxEntry(shortcut) &&
+        !com.winlator.star.macgames.MacGames.isMacEntry(shortcut)
 
 internal fun launchSaveManager(context: Context, focusAppId: Int) {
     // Lab: its own Save Manager page on this game, in the Lab frame (the Activity, Lab-skinned, when the frame is not up).

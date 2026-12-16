@@ -1,0 +1,13 @@
+Bannerlator's Mac games part (machlator/) is Machlator 0.4.12 by K1rAQu
+https://github.com/K1rAQu/Machlator (tag v0.4.12, commit 544576e)
+
+Machlator's own code is released under the MIT licence:
+  Copyright (c) 2026 K1rAQu and the CyPort-Android contributors
+  (full text: machlator/LICENSE)
+
+Third-party code inside it keeps its own licence (machlator/THIRD_PARTY_NOTICES.md):
+  runtime/third_party/lsfg/  GNU General Public License v3.0
+  runtime/third_party/dxbc/  zlib licence
+  runtime/third_party/fsr3/  see its LICENSE.txt
+
+What Bannerlator changed is listed in machlator/BANNERLATOR.md.

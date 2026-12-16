@@ -1,0 +1,96 @@
+#version 450
+// REFERENCE kernel: the first INT8 convolution of the network upscaler (Machlator 0.1.88), kept unchanged as the
+// bit-for-bit reference of nn_conv.comp: the one-time self-check of nn_vk.cpp and tests/test_nn/run_nn_conv_test.py.
+// It does not run the network. One invocation: one output pixel, four output channels (one packed word). Tensors are
+// int8, four channels packed in a uint, [y][x][c / 4]; weights the same, [cout][ky][kx][cin / 4]. The input is the
+// concatenation of in0 (read at half resolution when up0 = 2: nearest upsampling fused into the read) and in1
+// (cin1 = 0: none); each part has its own quantization scale.
+//
+// Built once, without NN_DOT (tools/build_nn_shaders.py: nn_conv_ref): the products are unpacked and multiplied one by
+// one (exact integers, the same sums as OpSDot).
+#extension GL_EXT_spirv_intrinsics : enable
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer In0 { uint in0[]; };
+layout(std430, set = 0, binding = 1) readonly buffer In1 { uint in1[]; };
+layout(std430, set = 0, binding = 2) readonly buffer W { uint wts[]; };
+layout(std430, set = 0, binding = 3) readonly buffer P { vec2 scale_bias[]; };  // per output channel: weight scale, bias
+layout(std430, set = 0, binding = 4) writeonly buffer Out { uint outp[]; };
+
+layout(push_constant) uniform Push {
+    ivec2 in_size;    // size of in0 as stored (before upsampling)
+    ivec2 grid;       // the conv's input grid: in0's size times up0, or in1's size when there is in1
+    ivec2 out_size;
+    int cin0_4;       // words per pixel of in0
+    int cin1_4;       // words per pixel of in1 (0 = no second input; in1 has the size of the grid)
+    int cout_4;       // words per pixel of the output
+    int k;            // kernel size (1 or 3)
+    int stride;       // 1 or 2
+    int up0;          // 1, or 2 = in0 is read at half resolution
+    int relu;         // 1 = ReLU
+    float s0;         // scale of in0's values
+    float s1;         // scale of in1's values
+    float out_inv;    // 1 / scale of the output's values
+} pc;
+
+#ifdef NN_DOT
+spirv_instruction(extensions = ["SPV_KHR_integer_dot_product"], capabilities = [6019, 6018], id = 4450)
+int sdot4x8(uint a, uint b, spirv_literal int fmt);
+int dot4(uint a, uint b) { return sdot4x8(a, b, 0); }
+#else
+int dot4(uint a, uint b) {
+    ivec4 x = ivec4(bitfieldExtract(int(a), 0, 8), bitfieldExtract(int(a), 8, 8), bitfieldExtract(int(a), 16, 8),
+                    bitfieldExtract(int(a), 24, 8));
+    ivec4 y = ivec4(bitfieldExtract(int(b), 0, 8), bitfieldExtract(int(b), 8, 8), bitfieldExtract(int(b), 16, 8),
+                    bitfieldExtract(int(b), 24, 8));
+    return x.x * y.x + x.y * y.y + x.z * y.z + x.w * y.w;
+}
+#endif
+
+uint pack4(ivec4 q) {
+    return (uint(q.x) & 0xFFu) | ((uint(q.y) & 0xFFu) << 8) | ((uint(q.z) & 0xFFu) << 16) | ((uint(q.w) & 0xFFu) << 24);
+}
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const int o4 = int(gl_GlobalInvocationID.z);
+    if (p.x >= pc.out_size.x || p.y >= pc.out_size.y || o4 >= pc.cout_4) return;
+    const ivec2 grid = pc.grid;
+    const int cin_4 = pc.cin0_4 + pc.cin1_4;
+    const int r = pc.k / 2;
+    ivec4 acc0 = ivec4(0), acc1 = ivec4(0);
+    for (int ky = 0; ky < pc.k; ++ky) {
+        for (int kx = 0; kx < pc.k; ++kx) {
+            const ivec2 q = p * pc.stride + ivec2(kx - r, ky - r);
+            if (q.x < 0 || q.y < 0 || q.x >= grid.x || q.y >= grid.y) continue;  // zero padding
+            const int tap = ky * pc.k + kx;
+            const ivec2 q0 = min(q / pc.up0, pc.in_size - 1);
+            const int base0 = (q0.y * pc.in_size.x + q0.x) * pc.cin0_4;
+            for (int c = 0; c < pc.cin0_4; ++c) {
+                const uint a = in0[base0 + c];
+                for (int j = 0; j < 4; ++j) {
+                    const uint w = wts[((o4 * 4 + j) * pc.k * pc.k + tap) * cin_4 + c];
+                    acc0[j] += dot4(a, w);
+                }
+            }
+            if (pc.cin1_4 > 0) {
+                const int base1 = (q.y * grid.x + q.x) * pc.cin1_4;
+                for (int c = 0; c < pc.cin1_4; ++c) {
+                    const uint a = in1[base1 + c];
+                    for (int j = 0; j < 4; ++j) {
+                        const uint w = wts[((o4 * 4 + j) * pc.k * pc.k + tap) * cin_4 + pc.cin0_4 + c];
+                        acc1[j] += dot4(a, w);
+                    }
+                }
+            }
+        }
+    }
+    ivec4 res;
+    for (int j = 0; j < 4; ++j) {
+        const vec2 sb = scale_bias[o4 * 4 + j];
+        float v = (float(acc0[j]) * pc.s0 + float(acc1[j]) * pc.s1) * sb.x + sb.y;
+        if (pc.relu != 0) v = max(v, 0.0);
+        res[j] = int(clamp(round(v * pc.out_inv), -127.0, 127.0));
+    }
+    outp[(p.y * pc.out_size.x + p.x) * pc.cout_4 + o4] = pack4(res);
+}

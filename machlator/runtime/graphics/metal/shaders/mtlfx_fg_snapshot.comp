@@ -1,0 +1,41 @@
+#version 450
+// Game frame generation (docs/metalfx_frame_interpolation.md, section 9): the depth and the motion vectors of the frame
+// whose HUD-free colour the game is about to write, copied before the next frame overwrites them. Recorded on the
+// game's render thread, in the command buffer of the render pass that writes that colour (metal_runtime_mtlfx.inl,
+// fg_snap::take); the interpolator of that frame reads the copies on the present thread later.
+//
+// The game's depth and motion textures are single textures that every frame renders into again, and the interpolator
+// runs on the game's present thread up to a frame later: reading them there may see the next frame's depth / motion
+// (log 074741: scaler encode #k+1 came before interpolator encode #k).
+//
+// Output (content region, top-left of the snapshot images): o_depth = the depth value as it is (reversed Z),
+// o_mv = motion in content UV units (the current pixel's position in the previous frame minus its position now), as
+// packHalf2x16 in an R32_UINT image (a base storage format: R16G16_SFLOAT storage needs an optional feature).
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num mtlfx_fg_snapshot.comp -o mtlfx_fg_snapshot.spv.inc
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0) uniform sampler2DArray u_depth;   // the game's depth (nearest)
+layout(set = 0, binding = 1) uniform sampler2DArray u_motion;  // the scaler's motion vectors (nearest), or the depth
+layout(set = 0, binding = 4, r32f) uniform writeonly image2DArray o_depth;
+layout(set = 0, binding = 5, r32ui) uniform writeonly uimage2DArray o_mv;
+
+layout(push_constant) uniform SnapParams {
+    vec4 p0;  // xy content size (pixels), zw motion texel per depth texel (motion texture size / depth texture size)
+    vec4 p1;  // xy motion value -> content UV (motionVectorScale / content size), z 1 = motion valid
+    vec4 p2;  // unused
+    vec4 p3;  // unused
+} pc;
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= int(pc.p0.x) || p.y >= int(pc.p0.y)) return;
+    imageStore(o_depth, ivec3(p, 0), vec4(texelFetch(u_depth, ivec3(p, 0), 0).r, 0.0, 0.0, 0.0));
+    vec2 mv = vec2(0.0);
+    if (pc.p1.z > 0.5) {
+        const ivec2 m = ivec2((vec2(p) + 0.5) * pc.p0.zw);
+        mv = texelFetch(u_motion, ivec3(m, 0), 0).xy * pc.p1.xy;
+        if (any(isnan(mv)) || any(isinf(mv))) mv = vec2(0.0);
+    }
+    imageStore(o_mv, ivec3(p, 0), uvec4(packHalf2x16(mv), 0u, 0u, 0u));
+}

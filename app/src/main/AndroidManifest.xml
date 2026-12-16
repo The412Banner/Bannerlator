@@ -3,6 +3,9 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Mac games (machlator/, minSdk 31): the app keeps its own floor and offers Mac games on Android 12+ only. -->
+    <uses-sdk tools:overrideLibrary="com.K1rAQu.Machlator" />
+
     <!-- Declare features that might be needed -->
     <uses-feature
         android:glEsVersion="0x00020000"

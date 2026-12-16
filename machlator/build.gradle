@@ -1,0 +1,76 @@
+// Machlator 0.4.12 (K1rAQu/Machlator, MIT) built into Bannerlator as its "Mac games" part: native macOS arm64
+// games run straight on the phone, no Wine, no container. Machlator's own APK build is tools/build_apk.py; this
+// file reproduces what it does for the parts Bannerlator uses (see BANNERLATOR.md).
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'
+    }
+}
+
+plugins {
+    id 'com.android.library'
+}
+apply plugin: 'kotlin-android'
+
+android {
+    namespace 'com.K1rAQu.Machlator'
+    compileSdk 35
+    buildToolsVersion "35.0.0"
+    ndkVersion '29.0.14206865'
+
+    defaultConfig {
+        // Machlator's own floor. Bannerlator (minSdk 26) offers Mac games only on Android 12+ (MacGames.supported).
+        minSdkVersion 31
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+        externalNativeBuild {
+            cmake {
+                cppFlags '-std=c++20', '-O2'
+                // build_apk.py links -static-libstdc++: the runtime keeps its own libc++.
+                arguments '-DANDROID_STL=c++_static'
+            }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path 'CMakeLists.txt'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += 'src/main/kotlin'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+        freeCompilerArgs += ['-Xskip-metadata-version-check']
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // Machlator's store code is written against JavaSteam 1.8.0; Bannerlator ships GameNative's 1.8.0 fork of it
+    // (same packages), so the module uses that one and the app carries a single copy.
+    implementation 'io.github.joshuatam:javasteam:1.8.0.1-26-20260801.180149-1'
+    implementation 'org.tukaani:xz:1.10'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
+    implementation 'org.bouncycastle:bcprov-jdk15on:1.68'
+}

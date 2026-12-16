@@ -123,7 +123,10 @@ class ShortcutActions internal constructor(
     /** Open the per-game menu item [action] for [shortcut], exactly as the Games screen's ⋮ menu does. */
     fun perform(action: GameMenuAction, shortcut: Shortcut) {
         when (action) {
-            GameMenuAction.SETTINGS -> settingsShortcut = shortcut
+            GameMenuAction.SETTINGS ->
+                // A Mac game's settings are on its Machlator page (graphics, system, logs).
+                if (com.winlator.star.macgames.MacGames.isMacEntry(shortcut)) com.winlator.star.macgames.MacGames.openPage(context, shortcut)
+                else settingsShortcut = shortcut
             GameMenuAction.REMOVE -> confirmRemove = shortcut
             GameMenuAction.CLONE -> cloneTarget = shortcut
             GameMenuAction.MOVE_TO_CONTAINER -> moveTarget = shortcut
@@ -218,7 +221,9 @@ internal fun gameMenuOffers(action: GameMenuAction, shortcut: Shortcut): Boolean
         GameMenuAction.CLOUD_SAVES -> wine && isSteamOriginShortcut(shortcut)
         GameMenuAction.BACKUP_SAVES, GameMenuAction.RESTORE_SAVES -> wine && isCustomShortcut(shortcut)
         GameMenuAction.ADD_GAME -> false
-        GameMenuAction.REMOVE, GameMenuAction.ADD_TO_HOME, GameMenuAction.GAME_DETAILS,
+        // A home-screen pin starts a game through the Wine launch path, which knows nothing of Mac games yet.
+        GameMenuAction.ADD_TO_HOME -> !com.winlator.star.macgames.MacGames.isMacEntry(shortcut)
+        GameMenuAction.REMOVE, GameMenuAction.GAME_DETAILS,
         GameMenuAction.SCRAPE_COVER, GameMenuAction.PROPERTIES -> true
     }
 }

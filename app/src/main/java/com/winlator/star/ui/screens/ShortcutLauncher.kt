@@ -336,6 +336,12 @@ class ShortcutLauncher internal constructor(
         UbisoftPendingLaunch.clear(context)
         // Nothing about the launch-method popup (SteamLite/Goldberg/Raw) applies to an Android app.
         if (AndroidGames.isAndroidEntry(shortcut)) { launchAndroidGame(shortcut); return }
+        // Mac games run in Machlator, straight on the phone: no container, no Wine, no launch method.
+        if (com.winlator.star.macgames.MacGames.isMacEntry(shortcut)) {
+            if (com.winlator.star.macgames.MacGames.launch(activity, shortcut)) recordLastPlayed(shortcut)
+            else Toast.makeText(context, "Couldn't open ${shortcut.name}", Toast.LENGTH_SHORT).show()
+            return
+        }
         // EA-published Steam titles have exactly one working path: the genuine client (SteamLite) via
         // EA Desktop's launcher chain. Skip the method popup, make sure the prefix is set up (wine-mono +
         // EA Desktop, one-time), and refuse titles that ship EA Javelin anti-cheat (kernel driver).

@@ -1,0 +1,33 @@
+#version 460
+// Driver self-test (metal_runtime.cpp, run_driver_selftest): does the driver's compiler split a 64-bit integer into two
+// 32-bit words correctly? The translator's address guard does that on every pointer it checks.
+// Compiled offline to SPIR-V and embedded as driver_selftest.spv.inc:
+//   glslc --target-env=vulkan1.2 -O0 -mfmt=num driver_selftest.comp -o driver_selftest.spv.inc
+// (-O0: the OpBitcast must stay exactly as written.)
+//
+// Qualcomm's proprietary driver (build b8f3a6b392, compiler E031.47.18.56) returns only the low 16 bits of the low
+// word when the OpBitcast u64 -> uvec2 is applied to a value loaded from a push constant or from memory
+// (0x5678 for 0x12345678); convert + shift gives the right words. Found with tools/qgl_probe (selftest).
+#extension GL_EXT_buffer_reference : require
+#extension GL_EXT_shader_explicit_arithmetic_types_int64 : require
+#extension GL_EXT_scalar_block_layout : require
+
+layout(local_size_x = 1) in;
+
+layout(push_constant, scalar) uniform PC { uint64_t m[21]; } pc;  // the runtime's PushConstantsData size
+layout(buffer_reference, scalar, buffer_reference_align = 8) buffer Slots { uint64_t v[]; };
+
+void main() {
+    Slots o = Slots(pc.m[0]);      // results
+    Slots mem = Slots(pc.m[1]);    // one u64 in memory
+    uvec2 a = unpackUint2x32(pc.m[2]);
+    uvec2 b = unpackUint2x32(mem.v[0]);
+    o.v[0] = uint64_t(a.x);
+    o.v[1] = uint64_t(a.y);
+    o.v[2] = uint64_t(b.x);
+    o.v[3] = uint64_t(b.y);
+    o.v[4] = uint64_t(uint(pc.m[2]));
+    o.v[5] = uint64_t(uint(pc.m[2] >> 32));
+    o.v[6] = packUint2x32(uvec2(uint(mem.v[0]), uint(mem.v[0] >> 32)));
+    o.v[7] = uint64_t(0x600DC0DEu);  // the shader ran
+}

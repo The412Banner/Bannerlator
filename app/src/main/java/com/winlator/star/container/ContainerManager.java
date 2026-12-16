@@ -564,6 +564,24 @@ public class ContainerManager {
             Log.w("ContainerManager", "could not list the Android games", e);
         }
 
+        // Mac games ("+" → Mac game): Machlator's library, listed from their own container-free home.
+        try {
+            if (com.winlator.star.macgames.MacGames.supported()) {
+                Container mac = getMacGamesContainer();
+                com.winlator.star.macgames.MacGames.sync(context, mac);
+                File[] macFiles = mac.getDesktopDir().listFiles();
+                if (macFiles != null) {
+                    for (File file : macFiles) {
+                        if (!file.getName().endsWith(".desktop")) continue;
+                        Shortcut shortcut = loadShortcutOrNull(mac, file);
+                        if (shortcut != null) shortcuts.add(shortcut);
+                    }
+                }
+            }
+        } catch (Throwable e) {
+            Log.w("ContainerManager", "could not list the Mac games", e);
+        }
+
         shortcuts.sort(Comparator.comparing(a -> a.name));
         return shortcuts;
     }
@@ -751,6 +769,7 @@ public class ContainerManager {
     public Container getContainerById(int id) {
         if (com.winlator.star.linux.LinuxSettings.isLinuxContainer(id)) return getLinuxContainer();
         if (com.winlator.star.androidgames.AndroidGames.isHome(id)) return getAndroidGamesContainer();
+        if (com.winlator.star.macgames.MacGames.isHome(id)) return getMacGamesContainer();
         for (Container container : snapshotContainers()) if (container.id == id) return container;
         return null;
     }
@@ -781,6 +800,19 @@ public class ContainerManager {
             androidGamesContainer = com.winlator.star.androidgames.AndroidGames.homeContainer(context, this);
         }
         return androidGamesContainer;
+    }
+
+    private Container macGamesContainer;
+
+    /**
+     * Where Mac games are listed: container-free, never in {@link #getContainers()}. See
+     * {@link com.winlator.star.macgames.MacGames#homeContainer}.
+     */
+    public synchronized Container getMacGamesContainer() {
+        if (macGamesContainer == null) {
+            macGamesContainer = com.winlator.star.macgames.MacGames.homeContainer(context, this);
+        }
+        return macGamesContainer;
     }
 
     private void extractCommonDlls(WineInfo wineInfo, String srcName, String dstName, File containerDir, OnExtractFileListener onExtractFileListener) throws JSONException {

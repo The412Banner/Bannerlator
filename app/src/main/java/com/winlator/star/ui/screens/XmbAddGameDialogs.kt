@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Folder
@@ -78,11 +79,13 @@ internal fun XmbImportMethodDialog(
     onFolder: () -> Unit,
     onAndroid: () -> Unit,
     onWindowsSteam: () -> Unit,
+    onMac: (() -> Unit)? = null,
 ) {
-    val options = listOf(
+    val options = listOfNotNull(
         XmbMethod("Add game EXE", "Pick one game's .exe file", Icons.Filled.InsertDriveFile, onExe),
         XmbMethod("Add games folder", "Scan a folder that holds all your games for their .exe files", Icons.Filled.Folder, onFolder),
         XmbMethod("Add Android game", "Games installed on this phone, opened as normal Android apps", Icons.Filled.Android, onAndroid),
+        onMac?.let { XmbMethod("Add Mac game", "A Mac game's .app folder or .dmg file, run without Wine", Icons.Filled.Computer, it) },
         XmbMethod("Add Windows Steam client x64", "Valve's 64-bit Steam for Windows, downloaded from Steam", Icons.Filled.DesktopWindows, onWindowsSteam),
     )
     XmbDialogFrame(

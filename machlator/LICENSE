@@ -1,0 +1,42 @@
+MIT License
+
+Copyright (c) 2026 K1rAQu and the CyPort-Android contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+This licence covers the code written for CyPort-Android. Some directories hold
+third-party code under its own licence, and that licence applies there:
+
+  runtime/third_party/lsfg/   GNU General Public License v3.0 (see its LICENSE)
+  runtime/third_party/dxbc/   zlib licence (see its LICENSE.md)
+
+An APK that contains the library built from runtime/third_party/lsfg/
+(libmlr_lsfg.so) is, as a whole, distributed under the terms of the GNU General
+Public License v3.0. The code this licence covers stays available under this
+licence on its own.
+
+A few shaders are ports of AMD FidelityFX FSR 1 (MIT) and Qualcomm Snapdragon
+Game Super Resolution 1 (BSD-3-Clause). THIRD_PARTY_NOTICES.md lists every
+third-party component, its licence and where it is used.
+
+Cyberpunk 2077 is not part of this project. Its files, and any Lossless.dll or
+GPU driver the user installs, are the user's own and are not covered by this
+licence.

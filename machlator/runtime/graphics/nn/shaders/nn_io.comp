@@ -1,0 +1,39 @@
+#version 450
+// Input and output of the network upscaler (runtime/graphics/nn), one file, two entry builds (tools/build_nn_shaders.py):
+//   NN_PACK:   the upscaled colour image (RGBA16F, linear HDR) -> tensor 0: four int8 channels per pixel (Karis-tonemapped
+//              r, g, b in [0, 1) and their luma), value = channel / scale.
+//   NN_APPLY:  the network's last tensor (four channels: r, g, b correction, unused) is added to the image in the same
+//              tonemapped space and mapped back; strength 0 leaves the image as it was (the speed test on random weights).
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0, rgba16f) uniform image2D img;
+layout(std430, set = 0, binding = 1) buffer T { uint t[]; };
+
+layout(push_constant) uniform Push {
+    ivec2 size;
+    float scale;     // NN_PACK: 1 / scale of tensor 0; NN_APPLY: scale of the last tensor
+    float strength;  // NN_APPLY: how much of the correction is applied (0..1)
+} pc;
+
+vec3 tonemap(vec3 c) { return c / (1.0 + max(max(c.r, c.g), c.b)); }
+vec3 untonemap(vec3 c) { return c / max(1.0 - max(max(c.r, c.g), c.b), 1.0 / 4096.0); }
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    if (p.x >= pc.size.x || p.y >= pc.size.y) return;
+    const int idx = p.y * pc.size.x + p.x;
+    vec4 c = imageLoad(img, p);
+    const vec3 tm = tonemap(max(c.rgb, vec3(0.0)));
+#ifdef NN_PACK
+    const float luma = dot(tm, vec3(0.299, 0.587, 0.114));
+    const ivec4 q = ivec4(clamp(round(vec4(tm, luma) * pc.scale), -127.0, 127.0));
+    t[idx] = (uint(q.x) & 0xFFu) | ((uint(q.y) & 0xFFu) << 8) | ((uint(q.z) & 0xFFu) << 16) | ((uint(q.w) & 0xFFu) << 24);
+#else
+    const uint w = t[idx];
+    const int a = int(w);
+    const vec3 d = vec3(bitfieldExtract(a, 0, 8), bitfieldExtract(a, 8, 8), bitfieldExtract(a, 16, 8)) * pc.scale;
+    const vec3 res = clamp(tm + d * pc.strength, vec3(0.0), vec3(0.999));
+    c.rgb = untonemap(res);
+    imageStore(img, p, c);
+#endif
+}

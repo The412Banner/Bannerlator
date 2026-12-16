@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Folder
@@ -493,6 +494,10 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
                 pendingImportKind = ImportKind.WINDOWS_STEAM
                 showImportContainerPicker = true
             },
+            onMac = if (com.winlator.star.macgames.MacGames.supported()) ({
+                showImportMethodPicker = false
+                com.winlator.star.macgames.MacGames.openAdd(context)
+            }) else null,
         )
     } else if (showImportMethodPicker && lab) {
         com.winlator.star.ui.simple.LabImportMethodDialog(
@@ -516,6 +521,10 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
                 pendingImportKind = ImportKind.WINDOWS_STEAM
                 showImportContainerPicker = true
             },
+            onMac = if (com.winlator.star.macgames.MacGames.supported()) ({
+                showImportMethodPicker = false
+                com.winlator.star.macgames.MacGames.openAdd(context)
+            }) else null,
         )
     } else if (showImportMethodPicker) {
         OutlinedAlertDialog(
@@ -549,6 +558,15 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
                     ) {
                         showImportMethodPicker = false
                         showAndroidPicker = true
+                    }
+                    // No container either: Mac games run in Machlator (see MacGames), which adds them itself.
+                    if (com.winlator.star.macgames.MacGames.supported()) MenuOptionCard(
+                        title = "Add Mac game",
+                        subtitle = "A Mac game's .app folder or .dmg file — runs without Wine",
+                        icon = Icons.Filled.Computer,
+                    ) {
+                        showImportMethodPicker = false
+                        com.winlator.star.macgames.MacGames.openAdd(context)
                     }
                     // Valve's 64-bit Windows Steam, downloaded from Valve onto the storage picked after the container.
                     MenuOptionCard(

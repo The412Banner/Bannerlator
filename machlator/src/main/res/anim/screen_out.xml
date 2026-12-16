@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A launcher screen leaving on the way back (UiKit.fadeBetweenScreens): it fades out while it shrinks a few percent,
+     over the screen under it: the reverse of screen_in, so back reads as back. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/accelerate_quad"
+    android:shareInterpolator="true">
+    <alpha
+        android:fromAlpha="1.0"
+        android:toAlpha="0.0"
+        android:duration="140" />
+    <scale
+        android:fromXScale="1.0"
+        android:toXScale="0.965"
+        android:fromYScale="1.0"
+        android:toYScale="0.965"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:duration="140" />
+</set>

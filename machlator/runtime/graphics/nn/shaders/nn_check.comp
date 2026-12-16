@@ -1,0 +1,25 @@
+#version 450
+// Self-check of the network upscaler's conv (nn_vk.cpp, once per network): counts the words in which two tensors of n
+// words differ (a layer's output of nn_conv.comp against nn_conv_ref.comp's on the same input). Set layout of the conv
+// (bindings 2 and 3 unused); cnt[2 * slot] += differing words, cnt[2 * slot + 1] = n (shows the check ran).
+layout(local_size_x = 64) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer A { uint a[]; };
+layout(std430, set = 0, binding = 1) readonly buffer B { uint b[]; };
+layout(std430, set = 0, binding = 4) buffer C { uint cnt[]; };
+
+layout(push_constant) uniform Push {
+    int n;
+    int slot;
+} pc;
+
+void main() {
+    const uint id = gl_GlobalInvocationID.x;
+    const uint step = gl_NumWorkGroups.x * 64u;
+    uint diff = 0u;
+    for (uint i = id; i < uint(pc.n); i += step) {
+        if (a[i] != b[i]) ++diff;
+    }
+    if (diff != 0u) atomicAdd(cnt[2 * pc.slot], diff);
+    if (id == 0u) cnt[2 * pc.slot + 1] = uint(pc.n);
+}

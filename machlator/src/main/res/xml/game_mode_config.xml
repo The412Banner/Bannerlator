@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Game Mode (GameActivity.reportGameState): the modes the player may pick for this app in the system's game
+     dashboard. No system downscaling (the runtime sizes the game's surface itself) and no system fps override (the
+     runtime's own limit and frame generation pace the frames). -->
+<game-mode-config xmlns:android="http://schemas.android.com/apk/res/android"
+    android:supportsPerformanceGameMode="true"
+    android:supportsBatteryGameMode="true"
+    android:allowGameAngleDriver="false"
+    android:allowGameDownscaling="false"
+    android:allowGameFpsOverride="false" />

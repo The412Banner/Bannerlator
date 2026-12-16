@@ -1,0 +1,187 @@
+#version 450
+// INT8 convolution of the network upscaler (runtime/graphics/nn). Tensors are int8, four channels packed in a uint,
+// [y][x][c / 4]; weights the same, [cout][ky][kx][cin / 4] (the package's order, uploaded unchanged). The input is the
+// concatenation of in0 (read at half resolution when UP0 = 2: nearest upsampling fused into the read) and in1
+// (CIN1_4 = 0: none); each part has its own quantization scale and its own int32 sum.
+//
+// One pipeline per layer: the layer's shape comes in as specialization constants (nn_vk.cpp conv_spec), so the driver
+// sees constant loop bounds and unrolls. Workgroup: 8 x 8 output pixels and OB output words (4 * OB channels, chunk
+// gl_WorkGroupID.z of COUT_4 / OB). Before the sums the workgroup copies, once:
+//   WSH = 1:  the chunk's weights into shared memory, as uvec4 sw[(tap * CIN_4 + c) * OB + ob] = the input word c of
+//             tap for the 4 channels of output word ob (one 16-byte broadcast load feeds 4 dot products);
+//   TILE = 1: the input pixels the 8 x 8 outputs read (TW x TW grid pixels from the workgroup's corner minus R, zero
+//             outside the grid: the zero padding), st[(ty * TW + tx) * CIN_4 + c].
+// Each invocation then reads its input once and adds into 4 * OB int32 sums per input part. The products and the sums
+// are those of the reference kernel nn_conv_ref.comp (integers: the order does not matter) and the float epilogue is
+// its expression, so the output is the same bit for bit (tests/test_nn/run_nn_conv_test.py, the self-check of
+// nn_vk.cpp).
+//
+// Two builds of this file (tools/build_nn_shaders.py): with NN_DOT the 4x8-bit products are one OpSDot
+// (SPV_KHR_integer_dot_product, shaderIntegerDotProduct); without it they are unpacked and multiplied one by one.
+#extension GL_EXT_spirv_intrinsics : enable
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer In0 { uint in0[]; };
+layout(std430, set = 0, binding = 1) readonly buffer In1 { uint in1[]; };
+layout(std430, set = 0, binding = 2) readonly buffer W { uint wts[]; };
+layout(std430, set = 0, binding = 3) readonly buffer P { vec2 scale_bias[]; };  // per output channel: weight scale, bias
+layout(std430, set = 0, binding = 4) writeonly buffer Out { uint outp[]; };
+
+// The block of nn_conv_ref.comp; k, stride, up0, relu and the channel counts are read from the constants below.
+layout(push_constant) uniform Push {
+    ivec2 in_size;    // size of in0 as stored (before upsampling)
+    ivec2 grid;       // the conv's input grid: in0's size times up0, or in1's size when there is in1
+    ivec2 out_size;
+    int cin0_4;
+    int cin1_4;
+    int cout_4;
+    int k;
+    int stride;
+    int up0;
+    int relu;
+    float s0;         // scale of in0's values
+    float s1;         // scale of in1's values
+    float out_inv;    // 1 / scale of the output's values
+} pc;
+
+// Specialization constants (ids: nn_vk.cpp ConvSpec, tests/test_nn/run_nn_conv_test.py).
+layout(constant_id = 0) const int K = 3;        // kernel size (1 or 3)
+layout(constant_id = 1) const int STRIDE = 1;   // 1 or 2
+layout(constant_id = 2) const int UP0 = 1;      // 1, or 2 = in0 is read at half resolution
+layout(constant_id = 3) const int CIN0_4 = 1;   // words per pixel of in0
+layout(constant_id = 4) const int CIN1_4 = 0;   // words per pixel of in1 (0 = none; in1 has the size of the grid)
+layout(constant_id = 5) const int COUT_4 = 1;   // words per pixel of the output
+layout(constant_id = 6) const int OB = 1;       // output words per invocation (divides COUT_4, at most MAX_OB)
+layout(constant_id = 7) const int RELU = 0;     // 1 = ReLU
+layout(constant_id = 8) const int WSH = 0;      // 1 = the chunk's weights in shared memory
+layout(constant_id = 9) const int TILE = 0;     // 1 = the input tile in shared memory
+layout(constant_id = 10) const int SW_N = 1;    // uvec4 entries of sw: OB * K * K * CIN_4 (WSH), else 1
+layout(constant_id = 11) const int ST_N = 1;    // words of st: TW * TW * CIN_4 (TILE), else 1
+
+#define MAX_OB 8
+const int R = K / 2;
+const int KK = K * K;
+const int CIN_4 = CIN0_4 + CIN1_4;
+const int TW = 7 * STRIDE + K;  // grid pixels per side read by 8 x 8 outputs
+
+shared uvec4 sw[SW_N];
+shared uint st[ST_N];
+
+#ifdef NN_DOT
+spirv_instruction(extensions = ["SPV_KHR_integer_dot_product"], capabilities = [6019, 6018], id = 4450)
+int sdot4x8(uint a, uint b, spirv_literal int fmt);
+#define AType uint
+AType prep(uint a) { return a; }
+int dot4(uint a, uint b) { return sdot4x8(a, b, 0); }
+#else
+ivec4 unpack4(uint a) {
+    return ivec4(bitfieldExtract(int(a), 0, 8), bitfieldExtract(int(a), 8, 8), bitfieldExtract(int(a), 16, 8),
+                 bitfieldExtract(int(a), 24, 8));
+}
+#define AType ivec4
+AType prep(uint a) { return unpack4(a); }
+int dot4(ivec4 x, uint b) {
+    const ivec4 y = unpack4(b);
+    return x.x * y.x + x.y * y.y + x.z * y.z + x.w * y.w;
+}
+#endif
+
+uint pack4(ivec4 q) {
+    return (uint(q.x) & 0xFFu) | ((uint(q.y) & 0xFFu) << 8) | ((uint(q.z) & 0xFFu) << 16) | ((uint(q.w) & 0xFFu) << 24);
+}
+
+// The weights of input word ci (0..CIN_4) at tap for the 4 channels of output word ob of this chunk.
+uvec4 weights(int tap, int ci, int ob, int o_first) {
+    if (WSH != 0) return sw[(tap * CIN_4 + ci) * OB + ob];
+    const int o = (o_first + ob) * 4;
+    return uvec4(wts[((o + 0) * KK + tap) * CIN_4 + ci], wts[((o + 1) * KK + tap) * CIN_4 + ci],
+                 wts[((o + 2) * KK + tap) * CIN_4 + ci], wts[((o + 3) * KK + tap) * CIN_4 + ci]);
+}
+
+void main() {
+    const ivec2 lp = ivec2(gl_LocalInvocationID.xy);
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const int lid = int(gl_LocalInvocationIndex);
+    const int o_first = int(gl_WorkGroupID.z) * OB;  // first output word of this chunk
+    const ivec2 grid = pc.grid;
+
+    if (WSH != 0) {
+        for (int i = lid; i < OB * KK * CIN_4; i += 64) {
+            const int ob = i % OB;
+            const int rest = i / OB;
+            const int ci = rest % CIN_4;
+            const int tap = rest / CIN_4;
+            const int o = (o_first + ob) * 4;
+            sw[i] = uvec4(wts[((o + 0) * KK + tap) * CIN_4 + ci], wts[((o + 1) * KK + tap) * CIN_4 + ci],
+                          wts[((o + 2) * KK + tap) * CIN_4 + ci], wts[((o + 3) * KK + tap) * CIN_4 + ci]);
+        }
+    }
+    if (TILE != 0) {
+        const ivec2 org = ivec2(gl_WorkGroupID.xy) * (8 * STRIDE) - R;
+        for (int i = lid; i < TW * TW * CIN_4; i += 64) {
+            const int ci = i % CIN_4;
+            const int pix = i / CIN_4;
+            const ivec2 q = org + ivec2(pix % TW, pix / TW);
+            uint v = 0u;  // outside the grid: zero padding (the reference skips the tap: the same sum)
+            if (q.x >= 0 && q.y >= 0 && q.x < grid.x && q.y < grid.y) {
+                if (ci < CIN0_4) {
+                    const ivec2 q0 = min(q / UP0, pc.in_size - 1);
+                    v = in0[(q0.y * pc.in_size.x + q0.x) * CIN0_4 + ci];
+                } else {
+                    v = in1[(q.y * grid.x + q.x) * CIN1_4 + (ci - CIN0_4)];
+                }
+            }
+            st[i] = v;
+        }
+    }
+    if (WSH != 0 || TILE != 0) barrier();
+    if (p.x >= pc.out_size.x || p.y >= pc.out_size.y) return;
+
+    ivec4 acc0[MAX_OB], acc1[MAX_OB];
+    for (int ob = 0; ob < OB; ++ob) {
+        acc0[ob] = ivec4(0);
+        acc1[ob] = ivec4(0);
+    }
+    for (int ky = 0; ky < K; ++ky) {
+        for (int kx = 0; kx < K; ++kx) {
+            const int tap = ky * K + kx;
+            int tb = 0, base0 = 0, base1 = 0;
+            if (TILE != 0) {
+                tb = ((lp.y * STRIDE + ky) * TW + lp.x * STRIDE + kx) * CIN_4;
+            } else {
+                const ivec2 q = p * STRIDE + ivec2(kx - R, ky - R);
+                if (q.x < 0 || q.y < 0 || q.x >= grid.x || q.y >= grid.y) continue;  // zero padding
+                const ivec2 q0 = min(q / UP0, pc.in_size - 1);
+                base0 = (q0.y * pc.in_size.x + q0.x) * CIN0_4;
+                base1 = (q.y * grid.x + q.x) * CIN1_4;
+            }
+            for (int c = 0; c < CIN0_4; ++c) {
+                const AType a = prep(TILE != 0 ? st[tb + c] : in0[base0 + c]);
+                for (int ob = 0; ob < OB; ++ob) {
+                    const uvec4 w = weights(tap, c, ob, o_first);
+                    acc0[ob] += ivec4(dot4(a, w.x), dot4(a, w.y), dot4(a, w.z), dot4(a, w.w));
+                }
+            }
+            for (int c = 0; c < CIN1_4; ++c) {
+                const AType a = prep(TILE != 0 ? st[tb + CIN0_4 + c] : in1[base1 + c]);
+                for (int ob = 0; ob < OB; ++ob) {
+                    const uvec4 w = weights(tap, CIN0_4 + c, ob, o_first);
+                    acc1[ob] += ivec4(dot4(a, w.x), dot4(a, w.y), dot4(a, w.z), dot4(a, w.w));
+                }
+            }
+        }
+    }
+    const int obase = (p.y * pc.out_size.x + p.x) * COUT_4 + o_first;
+    for (int ob = 0; ob < OB; ++ob) {
+        const int o4 = o_first + ob;
+        ivec4 res;
+        for (int j = 0; j < 4; ++j) {
+            // The reference's expression, term for term (acc1 is 0 and s1 is 0 without in1, as there).
+            const vec2 sb = scale_bias[o4 * 4 + j];
+            float v = (float(acc0[ob][j]) * pc.s0 + float(acc1[ob][j]) * pc.s1) * sb.x + sb.y;
+            if (RELU != 0) v = max(v, 0.0);
+            res[j] = int(clamp(round(v * pc.out_inv), -127.0, 127.0));
+        }
+        outp[obase + ob] = pack4(res);
+    }
+}

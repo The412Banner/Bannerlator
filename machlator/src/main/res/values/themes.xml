@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_bg">#FF08090D</color>
+    <!-- The launcher's palette (UiKit.kt, object Ui) for what the system draws itself: its dialogs, the text cursor,
+         check marks, the glow at the end of a scroll. Keep in step with Ui. -->
+    <color name="ui_surface">#FF151820</color>
+    <color name="ui_line">#FF272C39</color>
+    <color name="ui_text">#FFF1F3F7</color>
+    <color name="ui_muted">#FF9BA3B4</color>
+    <color name="ui_accent">#FF7B6CFF</color>
+    <color name="ui_accent_soft">#557B6CFF</color>
+
+    <style name="Theme.Machlator" parent="@android:style/Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:colorBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@color/splash_bg</item>
+        <item name="android:navigationBarColor">@color/splash_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_blank</item>
+        <!-- One accent everywhere: without these the cursor, the selection handles, check boxes and the scroll glow
+             took the phone maker's colour (green, blue or orange, by the phone). -->
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:colorControlActivated">@color/ui_accent</item>
+        <item name="android:colorEdgeEffect">@color/ui_accent</item>
+        <item name="android:textColorHighlight">@color/ui_accent_soft</item>
+        <!-- The system's dialogs (questions, lists, progress) in the launcher's look instead of the phone maker's. -->
+        <item name="android:alertDialogTheme">@style/Theme.Machlator.Dialog</item>
+    </style>
+
+    <!-- A question, a list of choices or a notice (AlertDialog): a rounded card of the launcher's surface colour with
+         the accent on its buttons. The launcher's own windows (UiKit.dialog) do not use this. -->
+    <style name="Theme.Machlator.Dialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg</item>
+        <item name="android:colorBackground">@color/ui_surface</item>
+        <item name="android:colorAccent">@color/ui_accent</item>
+        <item name="android:colorControlActivated">@color/ui_accent</item>
+        <item name="android:colorControlNormal">@color/ui_muted</item>
+        <item name="android:colorEdgeEffect">@color/ui_accent</item>
+        <item name="android:textColorPrimary">@color/ui_text</item>
+        <item name="android:textColorSecondary">@color/ui_muted</item>
+        <item name="android:textColorHighlight">@color/ui_accent_soft</item>
+    </style>
+
+    <!-- The game screen. It lives in a process of its own, and while that process came up the system showed its
+         empty starting window: a blank screen for a second or two between "Start" and the game's loading picture.
+         Without the preview the launcher's screen, which already shows that picture, stays until the game screen has
+         drawn its first frame. -->
+    <style name="Theme.Machlator.Game">
+        <item name="android:windowDisablePreview">true</item>
+    </style>
+</resources>

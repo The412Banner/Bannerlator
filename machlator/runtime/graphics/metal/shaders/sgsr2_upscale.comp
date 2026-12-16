@@ -1,0 +1,260 @@
+#version 450
+//============================================================================================================
+//  Snapdragon Game Super Resolution 2 (SGSR 2), two-pass compute variant, pass 2 of 2: Upscale.
+//
+//  Copyright (c) 2024, Qualcomm Innovation Center, Inc. All rights reserved.
+//  SPDX-License-Identifier: BSD-3-Clause (the full licence text is in THIRD_PARTY_NOTICES.md)
+//  Original: https://github.com/SnapdragonStudios/snapdragon-gsr (commit d926f07),
+//            sgsr/v2/include/glsl_2_pass_cs/sgsr2_upscale.comp
+//============================================================================================================
+// Adapted for Machlator as the second implementation of the game's MetalFX temporal scaler
+// (metal_runtime_mtlfx.inl, namespace mtlfx::sgsr2). Changes from the original:
+//   * Pass 1's images are larger than the frame (dynamic resolution: content.xy texels plus one repeated column and
+//     row), so they are addressed with their own reciprocal size (interRcp) instead of renderSizeRcp, and the input
+//     texel under an output pixel is kept inside the frame.
+//   * Always the five-sample path (the original's sameCameraFrmNum == 0): the scaler gets no camera matrices to tell
+//     a still camera, and Qualcomm's fragment-shader variant ships with the nine-sample path switched off as well.
+//   * SceneColorOutput is the game's output texture (a storage view of any float format), or an RGBA16F image the
+//     runtime copies into it; its alpha is 1.
+//   * Bounds check for the partial 8x8 groups at the right / bottom edge; push constants instead of the uniform
+//     buffer.
+//   The reconstruction (Lanczos-like kernel, box from five samples, history clamp and blend, YCoCg -> RGB and the
+//   inverse tonemap) is the original's.
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num sgsr2_upscale.comp -o sgsr2_upscale.spv.inc
+
+float FastLanczos(float base)
+{
+    float y = base - 1.0f;
+    float y2 = y * y;
+    float y_temp = 0.75f * y + y2;
+    return y_temp * y2;
+}
+
+vec3 DecodeColor(uint sample32)
+{
+    uint x11 = sample32 >> 21u;
+    uint y11 = sample32 & (2047u << 10u);
+    uint z10 = sample32 & 1023u;
+    vec3 samplecolor;
+    samplecolor.x = (float(x11) * (1.0 / 2047.5));
+    samplecolor.y = (float(y11) * (4.76953602e-7)) - 0.5;
+    samplecolor.z = (float(z10) * (1.0 / 1023.5)) - 0.5;
+
+    return samplecolor;
+}
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+
+layout(set = 0, binding = 0) uniform highp sampler2DArray PrevHistoryOutput;           // linear
+layout(set = 0, binding = 1) uniform highp sampler2DArray MotionDepthClipAlphaBuffer;  // linear
+layout(set = 0, binding = 2) uniform highp usampler2DArray YCoCgColor;                 // nearest, gathered
+layout(set = 0, binding = 3) uniform writeonly image2DArray SceneColorOutput;
+layout(set = 0, binding = 4, rgba16f) uniform writeonly mediump image2DArray HistoryOutput;
+
+layout(push_constant) uniform Params
+{
+    vec2  renderSize;           // the frame's size in input texels (MetalFX inputContentWidth / Height)
+    vec2  interRcp;             // 1 / size of pass 1's images
+    vec2  displaySize;          // output size
+    vec2  jitterOffset;         // input pixels, the original's sign (= MetalFX jitterOffset)
+    float preExposure;
+    float MinLerpContribution;
+    float reset;                // 1 = drop the history
+    float pad;
+} params;
+
+void main()
+{
+    const ivec2 OutPos = ivec2(gl_GlobalInvocationID.xy);
+    if (OutPos.x >= int(params.displaySize.x) || OutPos.y >= int(params.displaySize.y)) return;
+
+    float Biasmax_viewportXScale = min(params.displaySize.x / params.renderSize.x, 1.99);  //Biasmax_viewportXScale
+    float scalefactor = min(20.0, pow((params.displaySize.x / params.renderSize.x) * (params.displaySize.y / params.renderSize.y), 3.0));
+    vec2 HistoryInfoViewportSizeInverse = vec2(1.0) / params.displaySize;
+    vec2 HistoryInfoViewportSize = params.displaySize;
+    vec2 InputJitter = params.jitterOffset;
+    vec2 InputInfoViewportSize = params.renderSize;
+    vec2 renderSizeRcp = vec2(1.0) / params.renderSize;
+    vec2 Hruv = (vec2(OutPos) + vec2(0.5)) * HistoryInfoViewportSizeInverse;
+    vec2 Jitteruv;
+    Jitteruv.x = clamp(Hruv.x + (InputJitter.x * renderSizeRcp.x), 0.0, 1.0);
+    Jitteruv.y = clamp(Hruv.y + (InputJitter.y * renderSizeRcp.y), 0.0, 1.0);
+
+    ivec2 InputPos = min(ivec2(Jitteruv * InputInfoViewportSize), ivec2(InputInfoViewportSize) - 1);
+    vec4 mda = textureLod(MotionDepthClipAlphaBuffer, vec3(Jitteruv * InputInfoViewportSize * params.interRcp, 0.0), 0.0).xyzw;
+    vec2 Motion = mda.xy;
+
+    ///ScreenPosToViewportScale&Bias
+    vec2 PrevUV;
+    PrevUV.x = clamp(-0.5 * Motion.x + Hruv.x, 0.0, 1.0);
+    PrevUV.y = clamp(-0.5 * Motion.y + Hruv.y, 0.0, 1.0);
+
+    float depthfactor = mda.z;
+    float ColorMax = mda.w;
+
+    vec4 History = textureLod(PrevHistoryOutput, vec3(PrevUV, 0.0), 0.0);
+    vec3 HistoryColor = History.xyz;
+    float Historyw = History.w;
+    float Wfactor = clamp(abs(Historyw), 0.0, 1.0);
+
+    /////upsample and compute box
+    vec4 Upsampledcw = vec4(0.0);
+    float kernelfactor = clamp(Wfactor + params.reset, 0.0, 1.0);
+    float biasmax = Biasmax_viewportXScale - Biasmax_viewportXScale * kernelfactor;
+    float biasmin = max(1.0f, 0.3 + 0.3 * biasmax);
+    float biasfactor = max(0.25f * depthfactor, kernelfactor);
+    float kernelbias = mix(biasmax, biasmin, biasfactor);
+    float motion_viewport_len = length(Motion * HistoryInfoViewportSize);
+    float curvebias = mix(-2.0, -3.0, clamp(motion_viewport_len * 0.02, 0.0, 1.0));
+
+    vec3 rectboxcenter = vec3(0.0);
+    vec3 rectboxvar = vec3(0.0);
+    float rectboxweight = 0.0;
+    vec2 srcpos = vec2(InputPos) + vec2(0.5) - InputJitter;
+    vec2 srcOutputPos = Hruv * InputInfoViewportSize;
+
+    kernelbias *= 0.5f;
+    float kernelbias2 = kernelbias * kernelbias;
+    vec2 srcpos_srcOutputPos = srcpos - srcOutputPos;
+
+    // Gather at texel corner InputPos: x = left, y = centre, z = above; at corner InputPos + 1: x = below, z = right.
+    vec2 gatherCoord = vec2(InputPos) * params.interRcp;
+    uvec4 topleft = textureGather(YCoCgColor, vec3(gatherCoord, 0.0));
+    uvec2 btmRight = textureGather(YCoCgColor, vec3(gatherCoord + params.interRcp, 0.0)).xz;
+    uint bottomLeftY = btmRight.x;
+    uint topRightX = btmRight.y;
+
+    vec3 rectboxmin;
+    vec3 rectboxmax;
+    {
+        vec3 samplecolor = DecodeColor(bottomLeftY);
+        vec2 baseoffset = srcpos_srcOutputPos + vec2(0.0, 1.0);
+        float baseoffset_dot = dot(baseoffset, baseoffset);
+        float base = clamp(baseoffset_dot * kernelbias2, 0.0f, 1.0f);
+        float weight = FastLanczos(base);
+        Upsampledcw += vec4(samplecolor * weight, weight);
+        float boxweight = exp(baseoffset_dot * curvebias);
+        rectboxmin = samplecolor;
+        rectboxmax = samplecolor;
+        vec3 wsample = samplecolor * boxweight;
+        rectboxcenter += wsample;
+        rectboxvar += (samplecolor * wsample);
+        rectboxweight += boxweight;
+    }
+    {
+        vec3 samplecolor = DecodeColor(topRightX);
+        vec2 baseoffset = srcpos_srcOutputPos + vec2(1.0, 0.0);
+        float baseoffset_dot = dot(baseoffset, baseoffset);
+        float base = clamp(baseoffset_dot * kernelbias2, 0.0f, 1.0f);
+        float weight = FastLanczos(base);
+        Upsampledcw += vec4(samplecolor * weight, weight);
+        float boxweight = exp(baseoffset_dot * curvebias);
+        rectboxmin = min(rectboxmin, samplecolor);
+        rectboxmax = max(rectboxmax, samplecolor);
+        vec3 wsample = samplecolor * boxweight;
+        rectboxcenter += wsample;
+        rectboxvar += (samplecolor * wsample);
+        rectboxweight += boxweight;
+    }
+    {
+        vec3 samplecolor = DecodeColor(topleft.x);
+        vec2 baseoffset = srcpos_srcOutputPos + vec2(-1.0, 0.0);
+        float baseoffset_dot = dot(baseoffset, baseoffset);
+        float base = clamp(baseoffset_dot * kernelbias2, 0.0f, 1.0f);
+        float weight = FastLanczos(base);
+        Upsampledcw += vec4(samplecolor * weight, weight);
+        float boxweight = exp(baseoffset_dot * curvebias);
+        rectboxmin = min(rectboxmin, samplecolor);
+        rectboxmax = max(rectboxmax, samplecolor);
+        vec3 wsample = samplecolor * boxweight;
+        rectboxcenter += wsample;
+        rectboxvar += (samplecolor * wsample);
+        rectboxweight += boxweight;
+    }
+    {
+        vec3 samplecolor = DecodeColor(topleft.y);
+        vec2 baseoffset = srcpos_srcOutputPos;
+        float baseoffset_dot = dot(baseoffset, baseoffset);
+        float base = clamp(baseoffset_dot * kernelbias2, 0.0f, 1.0f);
+        float weight = FastLanczos(base);
+        Upsampledcw += vec4(samplecolor * weight, weight);
+        float boxweight = exp(baseoffset_dot * curvebias);
+        rectboxmin = min(rectboxmin, samplecolor);
+        rectboxmax = max(rectboxmax, samplecolor);
+        vec3 wsample = samplecolor * boxweight;
+        rectboxcenter += wsample;
+        rectboxvar += (samplecolor * wsample);
+        rectboxweight += boxweight;
+    }
+    {
+        vec3 samplecolor = DecodeColor(topleft.z);
+        vec2 baseoffset = srcpos_srcOutputPos + vec2(0.0, -1.0);
+        float baseoffset_dot = dot(baseoffset, baseoffset);
+        float base = clamp(baseoffset_dot * kernelbias2, 0.0f, 1.0f);
+        float weight = FastLanczos(base);
+        Upsampledcw += vec4(samplecolor * weight, weight);
+        float boxweight = exp(baseoffset_dot * curvebias);
+        rectboxmin = min(rectboxmin, samplecolor);
+        rectboxmax = max(rectboxmax, samplecolor);
+        vec3 wsample = samplecolor * boxweight;
+        rectboxcenter += wsample;
+        rectboxvar += (samplecolor * wsample);
+        rectboxweight += boxweight;
+    }
+
+    rectboxweight = 1.0 / rectboxweight;
+    rectboxcenter *= rectboxweight;
+    rectboxvar *= rectboxweight;
+    rectboxvar = sqrt(abs(rectboxvar - rectboxcenter * rectboxcenter));
+
+    Upsampledcw.xyz =  clamp(Upsampledcw.xyz / Upsampledcw.w, rectboxmin-vec3(0.05), rectboxmax+vec3(0.05));
+    Upsampledcw.w = Upsampledcw.w * (1.0f / 3.0f) ;
+
+    float OneMinusWfactor = 1.0f - Wfactor;
+
+    float baseupdate = OneMinusWfactor - OneMinusWfactor * depthfactor;
+    baseupdate = min(baseupdate, mix(baseupdate, Upsampledcw.w *10.0f, clamp(10.0f* motion_viewport_len, 0.0, 1.0)));
+    baseupdate = min(baseupdate, mix(baseupdate, Upsampledcw.w, clamp(motion_viewport_len *0.05f, 0.0, 1.0)));
+    float basealpha = baseupdate;
+
+    const float EPSILON = 1.192e-07f;
+    float boxscale = max(depthfactor, clamp(motion_viewport_len * 0.05f, 0.0, 1.0));
+    float boxsize = mix(scalefactor, 1.0f, boxscale);
+    vec3 sboxvar = rectboxvar * boxsize;
+    vec3 boxmin = rectboxcenter - sboxvar;
+    vec3 boxmax = rectboxcenter + sboxvar;
+    rectboxmax = min(rectboxmax, boxmax);
+    rectboxmin = max(rectboxmin, boxmin);
+
+    vec3 clampedcolor = clamp(HistoryColor, rectboxmin, rectboxmax);
+    float startLerpValue = params.MinLerpContribution;
+    if ((abs(mda.x) + abs(mda.y)) > 0.000001) startLerpValue = 0.0;
+    float lerpcontribution = (any(greaterThan(rectboxmin, HistoryColor)) || any(greaterThan(HistoryColor, rectboxmax))) ? startLerpValue : 1.0f;
+
+    HistoryColor = mix(clampedcolor, HistoryColor, clamp(lerpcontribution, 0.0, 1.0));
+    float basemin = min(basealpha, 0.1f);
+    basealpha = mix(basemin, basealpha, clamp(lerpcontribution, 0.0, 1.0));
+
+    ////blend color
+    float alphasum = max(EPSILON, basealpha + Upsampledcw.w);
+    float alpha = clamp(Upsampledcw.w / alphasum + params.reset, 0.0, 1.0);
+    Upsampledcw.xyz = mix(HistoryColor, Upsampledcw.xyz, alpha);
+
+    imageStore(HistoryOutput, ivec3(OutPos, 0), vec4(Upsampledcw.xyz, Wfactor));
+
+    ////ycocg to rgb
+    float x_z = Upsampledcw.x - Upsampledcw.z;
+    Upsampledcw.xyz = vec3(
+        clamp(x_z + Upsampledcw.y, 0.0, 1.0),
+        clamp(Upsampledcw.x + Upsampledcw.z, 0.0, 1.0),
+        clamp(x_z - Upsampledcw.y, 0.0, 1.0));
+
+    float compMax = max(Upsampledcw.x, Upsampledcw.y);
+    compMax = clamp(max(compMax, Upsampledcw.z), 0.0f, 1.0f);
+    float scale = params.preExposure /  ((1.0f + 600.0f / 65504.0f) - compMax);
+
+    if (ColorMax > 4000.0f) scale = ColorMax;
+    Upsampledcw.xyz = Upsampledcw.xyz * scale;
+    imageStore(SceneColorOutput, ivec3(OutPos, 0), vec4(Upsampledcw.xyz, 1.0));
+}

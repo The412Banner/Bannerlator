@@ -41,3 +41,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "Winlator"
 include ':app'
+// Mac games: Machlator (native macOS arm64 games), see machlator/BANNERLATOR.md.
+include ':machlator'

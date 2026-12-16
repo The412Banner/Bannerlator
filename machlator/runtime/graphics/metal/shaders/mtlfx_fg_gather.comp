@@ -1,0 +1,219 @@
+#version 450
+// Game frame generation by motion vectors (docs/metalfx_frame_interpolation.md, section 9), pass 2 of 2: the generated
+// frame from the field that mtlfx_fg_scatter.comp left (per content pixel of the generated frame: the depth key of the
+// nearest surface that lands there and the offset back to its source pixel, 0 = nothing landed); the displacement is
+// that source pixel's motion vector scaled by t.
+//
+//   * Something landed: its colour comes from the current frame at uv - disp. Interpolation (p1.x = b > 0: how far back
+//     from the current frame, 0.5 = halfway) also reads the same point in the previous frame (+ its motion vector) and
+//     blends it in by b where the two agree (calms aliasing shimmer; nearer in time weighs more).
+//     Where they differ (0.1.205), the point may not have moved the way its surface did: a shadow or a reflection that
+//     stays where it is on the screen while the ground under it moves (the shadow of the player's car seen from behind
+//     it, reported as "the shadow blinks"), or one that moves over a still surface. When the same place of the screen
+//     agrees between the two frames, the frame takes it from there instead (no motion); otherwise the current colour
+//     stays (the point was hidden in one of the frames).
+//   * Nothing landed, with the two direct neighbours on one line (left / right, up / down or a diagonal) written by one
+//     surface (depth keys within kGapKeys, 0.1.205): a gap the scatter left where the surface stretches on the screen
+//     (moving towards it, turning). Their displacements are averaged and the point is shaded as one that landed. These
+//     single-pixel gaps were filled as holes before, from the previous frame: lines in a grid wherever the two frames
+//     differ ("a grid appears").
+//   * Otherwise (a hole): the place was uncovered by something moving away. The written neighbour with the farthest
+//     depth in eight directions gives the background's displacement. Interpolation takes the previous frame there (the
+//     place was visible before the object moved over it); without a previous frame (p1.y = 0) the background next to
+//     it is stretched.
+//
+// Colours are read in the encoding they are stored in; params z = 1 encodes sRGB on store, for an sRGB view sampled as
+// linear and stored through a UNORM storage view.
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num mtlfx_fg_gather.comp -o mtlfx_fg_gather.spv.inc
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0) uniform sampler2DArray u_depth; // snapshot depth (R32_SFLOAT), nearest
+layout(set = 0, binding = 1) uniform usampler2DArray u_mv;   // snapshot motion (content UV, packHalf2x16), nearest
+layout(set = 0, binding = 2) uniform sampler2DArray u_cur;   // current colour (without the interface), linear
+layout(set = 0, binding = 3) uniform sampler2DArray u_prev;  // previous colour, linear (interpolation only)
+layout(set = 0, binding = 4, r32ui) uniform readonly uimage2DArray u_fx;
+layout(set = 0, binding = 6) uniform writeonly image2DArray u_out;
+
+layout(push_constant) uniform GatherParams {
+    vec4 p0;  // xy output size, zw content size of the displacement field
+    vec4 p1;  // x t (displacement scale b), y 1 = interpolation (the previous colour is bound), z 1 = encode sRGB, w 1 = reversed Z
+    vec4 p2;  // unused
+    vec4 p3;  // unused
+} pc;
+
+// Depth keys are upper 16 bits of IEEE-754 float depth (~0.78 % relative depth per key unit, 128 units per 2x depth).
+// Two direct neighbours belong to one continuous surface when their depth keys differ by at most kGapKeys (~12 %).
+const int kGapKeys = 16;
+// A moving pixel (cu) and the screen position (uv) lie on the same underlying depth surface when their depth keys
+// differ by at most kSurfaceKeys (~18 %).
+const int kSurfaceKeys = 24;
+
+uint depth_key_at(ivec2 q) {
+    const float depth = texelFetch(u_depth, ivec3(q, 0), 0).r;
+    const float d = pc.p1.w < 0.5 ? 1.0 - depth : depth;
+    return min((floatBitsToUint(clamp(d, 0.0, 1.0)) >> 16) + 1u, 0xFFFFu);
+}
+
+vec3 srgb_encode(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+}
+
+// The displacement of the surface that landed on field texel rq (field word vx): its source pixel's motion vector * t.
+vec2 disp_at(uint vx, ivec2 rq, ivec2 cs) {
+    const ivec2 delta = ivec2(int(vx & 0xFFu) - 128, int((vx >> 8) & 0xFFu) - 128);
+    const ivec2 sp = clamp(rq + delta, ivec2(0), cs - 1);
+    return pc.p1.x * unpackHalf2x16(texelFetch(u_mv, ivec3(sp, 0), 0).r);
+}
+
+bool inside(vec2 uv) { return all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0))); }
+
+vec4 cur_at(vec2 uv) { return textureLod(u_cur, vec3(clamp(uv, 0.0, 1.0), 0.0), 0.0); }
+vec3 prev_at(vec2 uv) { return textureLod(u_prev, vec3(clamp(uv, 0.0, 1.0), 0.0), 0.0).rgb; }
+
+float max_diff(vec3 a, vec3 b) {
+    const vec3 d = abs(a - b);
+    return max(d.r, max(d.g, d.b));
+}
+
+// The game's motion vector at a point of the current frame (prev_uv = uv + mv).
+vec2 mv_at(vec2 uv) {
+    const ivec2 cs = ivec2(pc.p0.zw);
+    const ivec2 q = clamp(ivec2(clamp(uv, 0.0, 1.0) * pc.p0.zw), ivec2(0), cs - 1);
+    return unpackHalf2x16(texelFetch(u_mv, ivec3(q, 0), 0).r);
+}
+
+// The generated frame's colour at uv of the surface point that moved by disp from its place in the current frame.
+vec4 shade(vec2 disp, uint key_cu, ivec2 q, vec2 uv, float b, bool interp) {
+    const vec2 cu = uv - disp;
+    vec4 col = cur_at(cu);
+    if (!interp || b <= 1e-3) return col;
+    // Use the depth-winning displacement from the scatter directly (mv = disp / b) instead of nearest-neighbour mv_at(cu),
+    // which at object silhouettes rounds half a low-res texel onto the background and shatters moving object edges.
+    const vec2 pu = cu + disp / b;
+    if (!inside(pu)) return col;
+    const vec3 prev = prev_at(pu);
+    const float dm = max_diff(col.rgb, prev);
+    vec3 res = mix(col.rgb, prev, b * (1.0 - smoothstep(0.03, 0.12, dm)));
+    if (dm > 0.03) {
+        // Lazy depth fetch: only read u_depth(q) on the ~5-15 % of pixels where col and prev disagree.
+        const uint key_uv = depth_key_at(q);
+        if (abs(int(key_cu) - int(key_uv)) <= kSurfaceKeys) {
+            // Same underlying depth surface (no foreground occluder moving over a background at uv): translucent /
+            // volumetric / screen-space effects that do not write depth or motion vectors (headlight beams, wheel dust,
+            // exhaust smoke, car shadows) disagree along the background motion vector (dm large) while agreeing at uv
+            // (d0 < dm). Blend smoothly toward the unshifted interpolation at uv.
+            const vec3 c0 = cur_at(uv).rgb;
+            const vec3 p0 = prev_at(uv);
+            const float d0 = max_diff(c0, p0);
+            if (d0 < dm) {
+                res = mix(res, mix(c0, p0, b), smoothstep(0.02, 0.08, dm - d0));
+            }
+        }
+    }
+    return vec4(res, col.a);
+}
+
+const int kStep[5] = int[5](1, 2, 4, 8, 12);
+const ivec2 kLine[4] = ivec2[4](ivec2(1, 0), ivec2(0, 1), ivec2(1, 1), ivec2(1, -1));
+
+bool in_field(ivec2 n, ivec2 cs) { return n.x >= 0 && n.y >= 0 && n.x < cs.x && n.y < cs.y; }
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const ivec2 osz = ivec2(pc.p0.xy);
+    if (p.x >= osz.x || p.y >= osz.y) return;
+    const vec2 uv = (vec2(p) + 0.5) / vec2(osz);
+    const ivec2 cs = ivec2(pc.p0.zw);
+    const ivec2 q = clamp(ivec2(uv * pc.p0.zw), ivec2(0), cs - 1);
+    const float b = clamp(pc.p1.x, 0.0, 1.0);
+    const bool interp = pc.p1.y > 0.5;
+
+    vec4 col;
+    const uint vx = imageLoad(u_fx, ivec3(q, 0)).r;
+    if (vx != 0u) {
+        col = shade(disp_at(vx, q, cs), vx >> 16, q, uv, b, interp);
+    } else {
+        // A gap inside one stretched surface: the pair of direct neighbours with the closest depth keys.
+        // Also caches the 8 distance-1 samples (v_step1) so the disocclusion hole search never re-loads them.
+        int best_dk = 0x7FFFFFFF;
+        ivec2 best_a = q, best_c = q;
+        uint best_va = 0u, best_vc = 0u;
+        uint v_step1[8];
+        for (int k = 0; k < 4; ++k) {
+            const ivec2 a = q + kLine[k], c = q - kLine[k];
+            const uint va = in_field(a, cs) ? imageLoad(u_fx, ivec3(a, 0)).r : 0u;
+            const uint vc = in_field(c, cs) ? imageLoad(u_fx, ivec3(c, 0)).r : 0u;
+            v_step1[k] = va;
+            v_step1[k + 4] = vc;
+            if (va == 0u || vc == 0u) continue;
+            const int ka = int(va >> 16), kc = int(vc >> 16);
+            const int dk = abs(ka - kc);
+            if (dk <= kGapKeys && dk < best_dk) {
+                best_dk = dk;
+                best_a = a;
+                best_c = c;
+                best_va = va;
+                best_vc = vc;
+            }
+        }
+        if (best_dk <= kGapKeys) {
+            const uint gap_key = ((best_va >> 16) + (best_vc >> 16)) >> 1;
+            const vec2 gap_disp = 0.5 * (disp_at(best_va, best_a, cs) + disp_at(best_vc, best_c, cs));
+            col = shade(gap_disp, gap_key, q, uv, b, interp);
+        } else {
+            uint best = 0xFFFFFFFFu;
+            uint near_v = 0u;
+            ivec2 bq = q;
+            const ivec2 kRay[8] = ivec2[8](kLine[0], kLine[1], kLine[2], kLine[3],
+                                           -kLine[0], -kLine[1], -kLine[2], -kLine[3]);
+            for (int k = 0; k < 8; ++k) {
+                uint v = v_step1[k];
+                if (v != 0u) {
+                    if ((v >> 16) < (best >> 16)) {
+                        best = v;
+                        bq = q + kRay[k];
+                    }
+                    if ((v >> 16) > (near_v >> 16)) near_v = v;
+                    continue;
+                }
+                for (int s = 1; s < 5; ++s) {
+                    const ivec2 n = q + kRay[k] * kStep[s];
+                    if (!in_field(n, cs)) break;
+                    v = imageLoad(u_fx, ivec3(n, 0)).r;
+                    if (v != 0u) {
+                        if ((v >> 16) < (best >> 16)) {
+                            best = v;
+                            bq = n;
+                        }
+                        if ((v >> 16) > (near_v >> 16)) near_v = v;
+                        break;
+                    }
+                }
+            }
+            if (best == 0xFFFFFFFFu) {
+                col = cur_at(uv);
+            } else {
+                const vec2 dn = disp_at(best, bq, cs);
+                const int k_far = int(best >> 16), k_near = int(near_v >> 16);
+                // If all surrounding neighbours lie on the same surface (no foreground occluder), shade normally
+                // rather than switching to 100% u_prev.
+                if (k_near - k_far <= kSurfaceKeys) {
+                    col = shade(dn, best >> 16, q, uv, b, interp);
+                } else {
+                    const vec2 bu = uv - dn;  // this place, moved back with the background next to it
+                    const vec2 pu = (interp && b > 1e-3) ? (bu + dn / b) : (bu + mv_at(bu));
+                    if (interp && inside(pu)) {
+                        col = textureLod(u_prev, vec3(pu, 0.0), 0.0);
+                    } else {
+                        // The background pixel that landed next to the hole, from where it is in the current frame.
+                        col = cur_at((vec2(bq) + 0.5) / pc.p0.zw - dn);
+                    }
+                }
+            }
+        }
+    }
+    if (pc.p1.z > 0.5) col.rgb = srgb_encode(col.rgb);
+    imageStore(u_out, ivec3(p, 0), col);
+}

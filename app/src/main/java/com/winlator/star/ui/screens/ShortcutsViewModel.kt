@@ -1247,6 +1247,8 @@ class ShortcutsViewModel(app: Application) : AndroidViewModel(app) {
         if (deleted) {
             disableOnScreen(context, shortcut)
             if (AndroidGames.isHome(shortcut.container)) AndroidGames.deleteArt(shortcut)
+            // A Mac game leaves Machlator's library too (its files and saves stay), or the next list sync re-adds it.
+            if (com.winlator.star.macgames.MacGames.isHome(shortcut.container)) com.winlator.star.macgames.MacGames.forget(context, shortcut)
             refresh()
             // "Also uninstall Steam?" is asked by GameActionsHost.
             steamUninstall?.let { WindowsSteamClient.offerUninstall(it) }

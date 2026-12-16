@@ -1,0 +1,59 @@
+#version 450
+// Game frame generation by motion vectors (docs/metalfx_frame_interpolation.md, section 9), pass 1 of 2: every pixel
+// of the current frame is moved to where it is at the generated frame's time (t * mv, p0.z = t = b: how far back towards
+// the previous frame, 0.5 = halfway) and leaves where it came from there. Where several pixels land on one, the one
+// nearest to the camera wins: the field is written with imageAtomicMax as (depth key << 16) | (dy << 8) | dx, the depth
+// key being the upper 16 bits of the reversed-Z depth (monotonic for positive floats, 1/128 relative precision), plus
+// one so that 0 means "nothing landed here", and (dx, dy) the offset from the landing place back to the source pixel
+// (+128 each, clamped to +-127). Pass 2 (mtlfx_fg_gather.comp) reads the field back for every output pixel and takes the
+// displacement from the source pixel's own motion vector, so both components always come from one pixel.
+//
+// A gather by fixed-point iteration (as the camera reprojection does) finds only one of the surfaces that can land on
+// a pixel: at the leading edge of a moving object it converges to the background the object should cover.
+//
+// Until 0.1.235 the shader also served the extrapolation mode (the next frame's camera through host-written late
+// parameters, a two-run x / y field and the pairing check); that mode was removed (docs/runtime-audit.md, V6).
+//
+//   glslc --target-env=vulkan1.1 -O -mfmt=num mtlfx_fg_scatter.comp -o mtlfx_fg_scatter.spv.inc
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(set = 0, binding = 0) uniform sampler2DArray u_depth;  // snapshot depth (R32F, content region), nearest
+layout(set = 0, binding = 1) uniform usampler2DArray u_mv;    // snapshot motion (content UV, packHalf2x16), nearest
+layout(set = 0, binding = 4, r32ui) uniform coherent uimage2DArray o_fx;
+
+layout(push_constant) uniform ScatterParams {
+    vec4 p0;  // xy content size (pixels), z t (displacement = t * mv), w 1 = reversed Z (larger = nearer)
+    vec4 p1;  // unused
+    vec4 p2;  // unused
+    vec4 p3;  // unused
+} pc;
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const ivec2 cs = ivec2(pc.p0.xy);
+    if (p.x >= cs.x || p.y >= cs.y) return;
+    const float depth = texelFetch(u_depth, ivec3(p, 0), 0).r;
+    const vec2 mv = unpackHalf2x16(texelFetch(u_mv, ivec3(p, 0), 0).r);
+    const vec2 uv = (vec2(p) + 0.5) / pc.p0.xy;
+    const vec2 disp = pc.p0.z * mv;
+    const vec2 tgt = (uv + disp) * pc.p0.xy;
+    const float d = pc.p0.w < 0.5 ? 1.0 - depth : depth;
+    const uint key = min((floatBitsToUint(clamp(d, 0.0, 1.0)) >> 16) + 1u, 0xFFFFu);
+    // Splat across the 2x2 destination texels whose centers lie within 0.75 px of tgt (c = tgt - 0.5 in texel-center
+    // coordinates). Stationary pixels (frac == 0) touch only 1 texel; pixels stretched across texel midpoints (0.25..0.75)
+    // touch both neighbours so perspective expansion and camera turns leave no 1-pixel or 2D-intersection cracks.
+    const vec2 c = tgt - 0.5;
+    const ivec2 q0 = ivec2(floor(c));
+    const vec2 f = c - vec2(q0);
+    const int dx0 = f.x <= 0.75 ? 0 : 1, dx1 = f.x >= 0.25 ? 1 : 0;
+    const int dy0 = f.y <= 0.75 ? 0 : 1, dy1 = f.y >= 0.25 ? 1 : 0;
+    for (int dy = dy0; dy <= dy1; ++dy) {
+        for (int dx = dx0; dx <= dx1; ++dx) {
+            const ivec2 q = q0 + ivec2(dx, dy);
+            if (q.x < 0 || q.y < 0 || q.x >= cs.x || q.y >= cs.y) continue;
+            const ivec2 delta = clamp(p - q, ivec2(-127), ivec2(127));
+            const uint packed_delta = ((uint(delta.y + 128) & 0xFFu) << 8) | (uint(delta.x + 128) & 0xFFu);
+            imageAtomicMax(o_fx, ivec3(q, 0), (key << 16) | packed_delta);
+        }
+    }
+}

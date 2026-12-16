@@ -39,7 +39,8 @@
 #include <thread>
 #include <vector>
 
-#include "../../../../../runtime/frameworks/steam_sem_compat.hpp"
+// Bannerlator: runtime/ sits one folder higher here (machlator/runtime), see BANNERLATOR.md.
+#include "../../../../runtime/frameworks/steam_sem_compat.hpp"
 
 namespace {
 

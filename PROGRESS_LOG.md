@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-16 — Mac games: Machlator built in (feat/mac-games b43eee51, CI 49819910071 running, NOT device-tested)
+- **Why:** user 2026-12-16 ~06:0x EST: add Machlator's capability (native macOS arm64 games) to Bannerlator, option 2 = built in, with "+" offering to pick the game file; "start on a new branch off main".
+- **Built (b43eee51, off main 6481e004):** `machlator/` library module = K1rAQu/Machlator v0.4.12 (544576e, MIT; lsfg GPL-3.0, dxbc zlib) runtime + Kotlin app (package com.K1rAQu.Machlator kept) + CMake; changes in machlator/BANNERLATOR.md (library manifest without launcher/AppUpdateReceiver, launcher icons removed, self-updater off via BannerlatorHost.EMBEDDED because com.tencent.ig/com.ludashi.benchmark are Machlator variant names, LibraryActivity EXTRA_ADD_GAME, CMake RUNTIME_DIR + MLR_TRANSLATOR_ID 0x40b0b273d76e7c58 + version define). Gradle: settings include ':machlator', app implementation project(':machlator'), manifest overrideLibrary (module minSdk 31, app 26).
+- **App side:** `macgames/MacGames.kt` = home `files/mac-games`, container id -9 (Android games pattern), sync from Machlator's `files/library/games.json` on every list load; "+" Add Mac game (classic/Lab/XMB dialogs, Android 12+) opens Machlator's add flow (.app folder or .dmg); Play opens the game's Machlator page with autostart; Settings opens the page; Remove also takes it out of Machlator's library (files/saves stay); Wine-only actions + Add to home screen hidden for Mac cards. NOTICE_MACHLATOR.txt added.
+- **Test plan:** Odin 3, Cyberpunk 2077 Mac .dmg on the SD card (153.7 GB UDIF; SD 168 GB free, internal ~175 GB).
+- **Open:** CI result; Kotlin 2.0.21 vs Machlator's 2.3.10 compiler; JavaSteam fork API match; native build with NDK 29 / API 31 headers.
+
 ## 2026-12-15 — HUD API label: newest game screen wins (fix/hud-api-real-renderer 237b9498, CI 49655946846 running, NOT device-tested)
 - **Why:** user screenshots: Resident Evil Requiem (D3D12) shown as "D3D11 · DXVK" (Aizen, S25U); an old build showed a D3D11 game as "D3D12 · VKD3D". User wants the label correct and live.
 - **Found:** (1) the first branch commit 14029403 counted a DXVK log as "drew" on any "swapchain" text, but every DXVK log lists the VK_KHR_swapchain feature at start, so it passed side devices too (seen on Odin: Plague Tale Requiem's side D3D11 log has no Presenter line). (2) main's resolver returned the first winner for as long as that log did not change, so a log written later (the game's D3D12 screen) was never looked at.

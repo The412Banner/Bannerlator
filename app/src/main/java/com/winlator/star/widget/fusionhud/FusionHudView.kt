@@ -962,7 +962,7 @@ class FusionHudView(
         val keyPx = sp(9f); val valPx = sp(17f); val subPx = sp(9.5f); val px = sp(11.5f)
         val pad = sp(17f); val tileGap = sp(7f); val innerPad = sp(9f)
 
-        class T(val key: String, val col: Int, val value: List<Span>, val sub: List<Span>?, val wide: Boolean = false)
+        class TileSpec(val key: String, val col: Int, val value: List<Span>, val sub: List<Span>?, val wide: Boolean = false)
         fun subOf(text: String?): List<Span>? = text?.let { listOf(Span(it, colDim, subPx)) }
         fun dotJoin(parts: List<List<Span>>): List<Span>? {
             if (parts.isEmpty()) return null
@@ -970,39 +970,39 @@ class FusionHudView(
             for (p in parts) { if (l.isNotEmpty()) l += Span("  ·  ", colDim, subPx); l += p }
             return l
         }
-        val tiles = ArrayList<T>()
+        val tiles = ArrayList<TileSpec>()
         if (showFPS) {
-            tiles += T("FPS", colFps, listOf(Span(fpsText(fpsNow), colValue, valPx), Span(" fps", colDim, valPx * 0.5f)),
+            tiles += TileSpec("FPS", colFps, listOf(Span(fpsText(fpsNow), colValue, valPx), Span(" fps", colDim, valPx * 0.5f)),
                 subOf("${fmt1(fpsAvg)} avg · ${lowText(lows.low1Fps) ?: "—"} 1%"))
-            tiles += T("FRAME", colDim, msSpans(valPx, valPx * 0.5f), subOf("${fmt1(lows.minMs)} – ${fmt1(lows.maxMs)} ms"))
+            tiles += TileSpec("FRAME", colDim, msSpans(valPx, valPx * 0.5f), subOf("${fmt1(lows.minMs)} – ${fmt1(lows.maxMs)} ms"))
         }
-        if (showGPU) tiles += T("GPU", colGpu, numUnit(s.gpuPercent?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(
+        if (showGPU) tiles += TileSpec("GPU", colGpu, numUnit(s.gpuPercent?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(
             if (showGpuTemp) pillTemp(s.gpuTempC, HudMetrics.TempSensor.GPU, subPx, subPx * 0.8f).ifEmpty { null } else null,
             s.gpuClockMhz?.let { listOf(Span("${it}MHz", colDim, subPx)) })))
-        if (showCPU) tiles += T("CPU", colCpu, numUnit(s.cpuPercent?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(
+        if (showCPU) tiles += TileSpec("CPU", colCpu, numUnit(s.cpuPercent?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(
             if (showCpuTemp) pillTemp(s.cpuTempC, HudMetrics.TempSensor.CPU, subPx, subPx * 0.8f).ifEmpty { null } else null,
             s.cpuClockMhz?.let { listOf(Span("${it}MHz", colDim, subPx)) })))
-        if (showVram) s.vramText()?.let { tiles += T("VRAM", colVram, valueUnit(it, valPx, valPx * 0.5f), null) }
-        if (showRAM) tiles += T("RAM", colRam, numUnit(s.ramPercent.roundToInt().toString(), "%", valPx, valPx * 0.5f),
+        if (showVram) s.vramText()?.let { tiles += TileSpec("VRAM", colVram, valueUnit(it, valPx, valPx * 0.5f), null) }
+        if (showRAM) tiles += TileSpec("RAM", colRam, numUnit(s.ramPercent.roundToInt().toString(), "%", valPx, valPx * 0.5f),
             subOf("${s.ramUsedText()} / ${s.ramTotalText()}"))
         run {
             val bp = if (showBattery) s.battery.percent else null
             val bt = if (showBatteryTemp) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, subPx, subPx * 0.8f) else emptyList()
             val bw = if (showPower && s.battery.watts > 0f) listOf(Span("${fmt1(s.battery.watts)}W", colDim, subPx)) else null
             if (bp != null || bt.isNotEmpty() || bw != null)
-                tiles += T("BAT", colBat, numUnit(bp?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(bt.ifEmpty { null }, bw)))
+                tiles += TileSpec("BAT", colBat, numUnit(bp?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(bt.ifEmpty { null }, bw)))
         }
         if (showEngine && engineLabel.isNotBlank())
-            tiles += T("API", colFps, listOf(Span(engineLabel, colValue, valPx * 0.82f)), subOf(dxVersion().ifBlank { null }))
+            tiles += TileSpec("API", colFps, listOf(Span(engineLabel, colValue, valPx * 0.82f)), subOf(dxVersion().ifBlank { null }))
         if (displayServer.isNotBlank())
-            tiles += T("DISPLAY", colDisp, listOf(Span(displayServer, colValue, valPx * 0.82f)),
+            tiles += TileSpec("DISPLAY", colDisp, listOf(Span(displayServer, colValue, valPx * 0.82f)),
                 if (hdrState != FusionHdr.NONE) hdrLine(subPx) else if (showResolution) subOf(resolutionString()) else null)
-        upscaler?.let { st -> tiles += T("UPSCALER", colUps, listOf(Span(st.engineLabel, colValue, valPx * 0.82f)), subOf(upscalerSub()), wide = true) }
+        upscaler?.let { st -> tiles += TileSpec("UPSCALER", colUps, listOf(Span(st.engineLabel, colValue, valPx * 0.82f)), subOf(upscalerSub()), wide = true) }
         // The GPU name heads the panel (the watts live in the BAT tile here).
         val header = headerSpans(s, px, watts = false)
         if (tiles.isEmpty() && header == null) { contentW = 0f; contentH = 0f; return }
 
-        fun tileW(t: T) = max(max(measure(t.key, keyPx), runWidth(t.value)), t.sub?.let { runWidth(it) } ?: 0f) + innerPad * 2
+        fun tileW(t: TileSpec) = max(max(measure(t.key, keyPx), runWidth(t.value)), t.sub?.let { runWidth(it) } ?: 0f) + innerPad * 2
         var normalW = sp(100f)
         for (t in tiles) normalW = if (t.wide) max(normalW, (tileW(t) - tileGap) / 2f) else max(normalW, tileW(t))
         val fullW = normalW * 2 + tileGap
@@ -1017,7 +1017,7 @@ class FusionHudView(
             d.underlines += NSeg(pad + sp(4f), y + lh + sp(2f), end, y + lh + sp(2f))
             y += lh + sp(9f)
         }
-        fun place(t: T, tx: Float, ty: Float, tw: Float) {
+        fun place(t: TileSpec, tx: Float, ty: Float, tw: Float) {
             d.tiles += NTile(tx, ty, tx + tw, ty + tileH, t.col)
             var b = ty + sp(8f) + capH(keyPx)
             placeRun(tx + innerPad, b, listOf(Span(t.key, t.col, keyPx)))

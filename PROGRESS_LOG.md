@@ -7,6 +7,22 @@
 - **Checked off-device (code extracted, run with java on the Odin's real logs):** 10 games same label as main on finished logs; replay side-D3D11-then-D3D12 and D3D11-then-D3D12: old stays D3D11, new D3D12; D3D12-then-D3D11: new follows. NOT a device test.
 - **Open:** CI result, stage APK, install = user word, device check (HZD + DiRT + Plague Tale), Aizen logs for RE Requiem; D3D10 in modern DXVK logs as d3d11 (shows D3D11); next = Wine helper plan (user: talk through after this fix). Merge: main frozen for 3.4.0; 3.4.0/3.4.1 = user word.
 - **Resume:** worktree /root/src/Bannerlator-wt/settings-fold; harness /tmp/hudfix (H.java new, M.java main).
+## 2026-12-15 — 3.4.0 STABLE RELEASED = Latest (user "release")
+- release.yml 49648000385 SUCCESS (notes, 4 builds, 4 patch jobs, release, virustotal). Published 16:36 EST. Tag 3.4.0 -> 948e2ac7 (== main == built), not draft/prerelease, Latest = 3.4.0. 4 APKs 608,248,418 B each + update.json (vc 113, 3.4.0, 5 highlights, 32 patches). Patches (Bannerlator-updates 3.4.0): standard from 3.3.2 35.1 MB, from 3.3.1 128.0 MB, from 3.3.0 128.1 MB. VirusTotal on the published APKs: standard 0/40, pubg 0/52, antutu 0/52, ludashi 0/51.
+- User after the cut: added by hand to the release text + this notes file: the update-size line and "Steam screen (experimental)" + a note that it is a work in progress and, if it works out, replaces the Windows Steam client on the + button. Release text checked: no untested lines.
+- Found (not changed, user "worry about 3.4.0"): the 3.3.2 release text says the update from 3.3.1 is about 40 MB; the real 3.3.2 patch is 126.8 MB (40 MB was RC 1, before the re-cut).
+- Main free again (peers told). Label fix fix/hud-api-real-renderer (root-8d) -> 3.4.1.
+
+## 2026-12-15 — 3.4.0 STABLE CUT (user "release")
+- Backup refs/backup/20261215/main-before-3.4.0 = f3501f84; main FF -> release/3.4.0 (this commit); release.yml tag 3.4.0 / title "Bannerlator 3.4.0" / number 3.4.0 / make_prerelease false. App code == RC f72d2075 (CI 49640179484 GREEN x4, VirusTotal 0 on all 4 APKs). DO NOT push to main until it ends.
+- Left out (user did not pick): root-8d's label fix fix/hud-api-real-renderer (-> 3.4.1), the update-size line.
+
+## 2026-12-15 — 3.4.0 STABLE PREP (release/3.4.0 f72d2075, NOT published; cut needs the user's "cut it")
+- User: "prep 3.4.0 release", "leave out untested lines on release description this time also".
+- Branch release/3.4.0 (worktree /root/src/Bannerlator-wt/hud-neon-pill, sparse + docs/releases, README, scripts, i18n) off feat/i18n-hud-bar 1b741ef1 (= main f3501f84 + "Bar" in all 32 languages; Tiles helper T renamed TileSpec because lab_strings.py reads T("...") as a text). Commits: vc 113 / 3.4.0; docs/releases/3.4.0.md (from the 14:02 draft + neon HUD section, badge, highlight [replaces the Direct controller one, max 5], carried-over / Proton 9 / collapsed credits sections; no untested lines) + README (version row, contents, 3.4.0 section). scripts/release_notes.py: "stable 3.4.0: layout OK, 12 changes since 3.3.2", 5 highlights.
+- Builds: i18n CI 49638782279, RC 49640179484 (f72d2075) running. Main FROZEN: root-24, root-8d, root-e9 told (root-24 + root-e9 acked; root-24: friends mid-game Turn on not device-tested -> notes claim only friends shown). No size line in the notes (3.3.2 had one; needs the tmp/size recipe).
+- 15:4x EST: i18n CI 49638782279 GREEN x4 (1b741ef1); RC 49640179484 GREEN x4 (f72d2075); VirusTotal standard RC 0/47 (run 49642294859, sha 13b432b3); VT all 4 clean: standard 0/47, pubg 0/51 (49643620642), ludashi 0/52 (49643651469), antutu 0/45 (49645988752). Open user picks: label fix fix/hud-api-real-renderer 14029403 (root-8d, CI green, not device-tested) in 3.4.0 or 3.4.1; size line yes/no; then "cut it".
+- Cut steps: main still f3501f84? -> backup refs/backup/20261215/main-before-3.4.0 -> FF main to release/3.4.0 -> release.yml tag 3.4.0 / title "Bannerlator 3.4.0" / number 3.4.0 / make_prerelease false (assert headSha) -> verify tag == built, Latest, 4 APKs + update.json vc113, manifest, patches, VT -> tell peers main is free.
 
 ## 2026-12-15 — Neon Fusion HUD (all sizes + Bar) MERGED to main (fast-forward; user "merge to main")
 - Backup: refs/backup/20261215/main-before-hud-neon = 0247d0ed. main fast-forwarded 0247d0ed -> 3eb7420e (no main commits since the branch point); app code on main == tested f9d9eaa4 (only PROGRESS_LOG lines differ).

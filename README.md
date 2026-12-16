@@ -79,7 +79,7 @@ Before any **stable release** is published, all changes are **manually debugged 
 |---|---|
 | **App label** | `Bannerlator Bionic` (standard) · `Bannerlator Bionic PuBG` (pubg) · `Bannerlator Bionic Ludashi` (ludashi) · `Bannerlator Bionic AnTuTu` (antutu) |
 | **Packages** | `com.winlator.banner` (standard) · `com.tencent.ig` (pubg) · `com.ludashi.benchmark` (ludashi) · `com.antutu.ABenchMark` (antutu) |
-| **Version** | Bannerlator **V 3.3.2** — built from Star **marcescence** (`versionName 3.3.2`, `versionCode 112`) |
+| **Version** | Bannerlator **V 3.4.0** — built from Star **marcescence** (`versionName 3.4.0`, `versionCode 113`) |
 | **Android SDK** | `compileSdk 34` · `targetSdk 28` · `minSdk 26` (Android 8.0+) |
 | **Lineage** | Winlator → cmod → Bionic Nightly → Star Bionic → **marcescence** → **Bannerlator** |
 
@@ -111,6 +111,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🤖 AI Disclaimer](#-ai-disclaimer)
 - [ℹ️ Information](#ℹ️-information)
 - [🐛 Report a Mali GPU Issue](#-report-a-mali-gpu-game-issue)
+- [🎮 Steam screen, NPU on more chips, tidier settings & a neon HUD (3.4.0)](#-steam-screen-npu-on-more-chips-tidier-settings--a-neon-hud-340)
 - [🔍 FSR 4 on the NPU, DirectInput controllers, a cache for each game & HDR on Wayland (3.3.2)](#-fsr-4-on-the-npu-directinput-controllers-a-cache-for-each-game--hdr-on-wayland-332)
 - [🔑 Own signing key & clean VirusTotal scans (3.3.1)](#-own-signing-key--clean-virustotal-scans-331)
 - [✨ Neon look, games from other Steam clients, card labels & Lab in 32 languages (3.3.0)](#-neon-look-games-from-other-steam-clients-card-labels--lab-in-32-languages-330)
@@ -142,6 +143,19 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🙏 Credits](#-credits)
 - [⚖️ Disclaimer](#️-disclaimer)
 - [📄 License](#-license)
+
+---
+
+## 🎮 Steam screen, NPU on more chips, tidier settings & a neon HUD (3.4.0)
+
+**[3.4.0](https://github.com/The412Banner/Bannerlator/releases/tag/3.4.0) is everything since 3.3.2:**
+
+- **Steam screen** — Valve's own Steam client inside the app, signed in with the Steam account Bannerlator already uses; Steam games start through the app.
+- **In-game Steam page** — achievements, community guides and friends for Windows Steam games.
+- **NPU on more chips** — the NPU upscaler also runs on the Snapdragon 8 Gen 2 and 8 Gen 3, with a new *NPU* page and an *NPU* tab in each game's settings.
+- **Tidier settings** — game, container and new-container settings in fold-away groups; nothing cut off.
+- **Neon Fusion HUD** — every HUD size is a neon panel in the app's accent colour, plus a new *Bar* size across the screen.
+- **One Direct controller switch** — Direct XInput and Direct DInput are one switch.
 
 ---
 

@@ -73,4 +73,6 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3'
     implementation 'org.bouncycastle:bcprov-jdk15on:1.68'
+    // SteamDownload reads okhttp3.Headers (JavaSteam's CDN client); the same okhttp the app ships.
+    implementation 'com.squareup.okhttp3:okhttp:4.9.3'
 }

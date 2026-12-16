@@ -11,6 +11,10 @@ set(RUNTIME_DIR "${CMAKE_CURRENT_SOURCE_DIR}/runtime")
 # atomics (ldadd / cas / swp) and LDAPR inline instead of the NDK's ARMv8.0 outline helpers (__aarch64_ldadd8_acq_rel
 # ...). The game binary itself needs ARMv8.5. add_compile_options reaches C, C++ and asm of the targets declared after it.
 add_compile_options(-march=armv8.2-a+lse+rcpc)
+# Bannerlator: the NDK's CMake toolchain turns on _FORTIFY_SOURCE for optimised builds; build_apk.py calls clang
+# directly without it, and the runtime takes the address of string functions (darwin_crt.cpp), which the fortify
+# overloads make ambiguous.
+add_compile_options(-U_FORTIFY_SOURCE)
 
 # The source lists of the add_library() calls and of target_sources(machlator ...) below are the single description of
 # what goes into the native libraries: tools/build_apk.py (the build that produces every APK) reads them from this

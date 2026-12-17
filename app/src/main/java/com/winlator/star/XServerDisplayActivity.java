@@ -9331,11 +9331,17 @@ public class XServerDisplayActivity extends AppCompatActivity {
             dinputVisible = visibleEnv;
             dinputWhy = com.winlator.star.core.DirectController.ENV_VISIBLE + " in the env vars";
         } else if (bdinputSync != null && bdinputSync.installed) {
-            // Auto visibility (core.DirectController): visible to DirectInput, and our DirectInput DLLs leave
-            // the pads out of DirectInput's lists once the game has XInput loaded.
+            // Visible to DirectInput, device lists left as Wine makes them (DroidDeck's way). The pads are
+            // listed as Wine's XInput HID devices (&IG_), as on Windows, so a game that reads both APIs skips
+            // them in DirectInput itself. The former auto-hide (left out once any xinput*.dll is loaded) hid
+            // the pad from games that load XInput but read DirectInput (God Eater 3). It stays in the DLL,
+            // behind BANNERIN_DINPUT_AUTOHIDE=1 in the env vars.
             dinputVisible = true;
-            launchDInputAutoHide = true;
-            dinputWhy = "auto: left out of DirectInput's lists once the game has XInput loaded";
+            launchDInputAutoHide = com.winlator.star.core.DirectController.autoHideRequested(container, shortcut);
+            dinputWhy = launchDInputAutoHide
+                    ? "on, left out of DirectInput's lists once the game has XInput loaded ("
+                            + com.winlator.star.core.DirectController.ENV_AUTOHIDE + "=1 in the env vars)"
+                    : "on, listed as Wine lists it";
         } else {
             // Our DirectInput DLLs are not in this prefix (no bundle for this Wine): the stored setting.
             dinputVisible = com.winlator.star.core.DInputVisibility.forGame(container, shortcut);

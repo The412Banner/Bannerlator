@@ -16,14 +16,15 @@ import com.winlator.star.container.Shortcut;
  * BannerinDInput.effective).
  *
  * <p>DirectInput visibility follows it: with our DirectInput DLLs in place the pads stay visible to
- * DirectInput and the DLLs leave them out of DirectInput's device lists once the game has XInput
- * loaded ({@value #ENV_AUTOHIDE}=1, auto visibility), so a DirectInput-only game sees the controller
- * and a game that supports both doesn't see it twice. {@value #ENV_VISIBLE}=1/0 in the env vars
- * forces it visible / hidden instead.
+ * DirectInput and the device lists stay Wine's (as DroidDeck does): Wine lists them as XInput HID
+ * devices (&amp;IG_), as Windows does, so a game that supports both APIs skips them itself.
+ * {@value #ENV_AUTOHIDE}=1 in the env vars brings back the old rule (left out of the lists once the
+ * game has any XInput DLL loaded, which hid the pad from games that load XInput but read DirectInput).
+ * {@value #ENV_VISIBLE}=1/0 forces it visible / hidden instead.
  */
 public final class DirectController {
     public static final String EXTRA = "directController";
-    /** Set for the guest when auto visibility is on (read by the BANNERIN-DInput DLLs). */
+    /** Guest env for the BANNERIN-DInput DLLs' old hide rule; set only when the user asks for it. */
     public static final String ENV_AUTOHIDE = "BANNERIN_DINPUT_AUTOHIDE";
     /** 1 = DirectInput always sees the controller, 0 = never (no auto visibility). */
     public static final String ENV_VISIBLE = "BANNERIN_DINPUT_VISIBLE";
@@ -91,5 +92,22 @@ public final class DirectController {
         } catch (Throwable ignored) {
         }
         return null;
+    }
+
+    /** True when the game's or the container's env vars ask for {@value #ENV_AUTOHIDE}=1 (off by default). */
+    public static boolean autoHideRequested(Container container, Shortcut shortcut) {
+        String v = envValue(shortcut != null ? shortcut.getExtra("envVars") : null, ENV_AUTOHIDE);
+        if (v == null && container != null) v = envValue(container.getEnvVars(), ENV_AUTOHIDE);
+        return "1".equals(v);
+    }
+
+    private static String envValue(String raw, String name) {
+        if (raw == null || raw.isEmpty()) return null;
+        try {
+            com.winlator.star.core.EnvVars e = new com.winlator.star.core.EnvVars(raw);
+            return e.has(name) ? e.get(name).trim() : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 }

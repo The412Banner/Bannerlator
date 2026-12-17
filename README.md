@@ -79,7 +79,7 @@ Before any **stable release** is published, all changes are **manually debugged 
 |---|---|
 | **App label** | `Bannerlator Bionic` (standard) · `Bannerlator Bionic PuBG` (pubg) · `Bannerlator Bionic Ludashi` (ludashi) · `Bannerlator Bionic AnTuTu` (antutu) |
 | **Packages** | `com.winlator.banner` (standard) · `com.tencent.ig` (pubg) · `com.ludashi.benchmark` (ludashi) · `com.antutu.ABenchMark` (antutu) |
-| **Version** | Bannerlator **V 3.4.0** — built from Star **marcescence** (`versionName 3.4.0`, `versionCode 113`) |
+| **Version** | Bannerlator **V 3.4.1** — built from Star **marcescence** (`versionName 3.4.1`, `versionCode 114`) |
 | **Android SDK** | `compileSdk 34` · `targetSdk 28` · `minSdk 26` (Android 8.0+) |
 | **Lineage** | Winlator → cmod → Bionic Nightly → Star Bionic → **marcescence** → **Bannerlator** |
 
@@ -111,6 +111,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🤖 AI Disclaimer](#-ai-disclaimer)
 - [ℹ️ Information](#ℹ️-information)
 - [🐛 Report a Mali GPU Issue](#-report-a-mali-gpu-game-issue)
+- [🎮 Controller fix and a correct HUD API label (3.4.1)](#-controller-fix-and-a-correct-hud-api-label-341)
 - [🎮 Steam screen, NPU on more chips, tidier settings & a neon HUD (3.4.0)](#-steam-screen-npu-on-more-chips-tidier-settings--a-neon-hud-340)
 - [🔍 FSR 4 on the NPU, DirectInput controllers, a cache for each game & HDR on Wayland (3.3.2)](#-fsr-4-on-the-npu-directinput-controllers-a-cache-for-each-game--hdr-on-wayland-332)
 - [🔑 Own signing key & clean VirusTotal scans (3.3.1)](#-own-signing-key--clean-virustotal-scans-331)
@@ -143,6 +144,15 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🙏 Credits](#-credits)
 - [⚖️ Disclaimer](#️-disclaimer)
 - [📄 License](#-license)
+
+---
+
+## 🎮 Controller fix and a correct HUD API label (3.4.1)
+
+**[3.4.1](https://github.com/The412Banner/Bannerlator/releases/tag/3.4.1) is everything since 3.4.0:**
+
+- **Direct controller** — games that load XInput but read DirectInput keep the pad in DirectInput's device list; the old behaviour is opt-in per game with `BANNERIN_DINPUT_AUTOHIDE=1`.
+- **HUD API label** — the HUD shows the API the game is really drawing with, live.
 
 ---
 

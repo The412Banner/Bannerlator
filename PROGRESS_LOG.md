@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-17 — 3.4.1 controller hot-fix release (release/3.4.1, cut saved BEFORE the release build)
+- **Why:** user: "can you run a 3.4.1 release for me, same as 3.4.0? ... it's just a controller hot fix release". Stable cut, plain tag 3.4.1, Latest, like 3.4.0.
+- **Plan:** version bump (versionCode 113 -> 114, versionName 3.4.0 -> 3.4.1) in the cut commit; short house-layout notes (docs/releases/3.4.1.md: plain-text opening, both fixes, device proof, Proton/Credits blocks) + README version row/contents/3.4.1 section; dispatch `Nightly Manual Release Build` with release_tag=3.4.1, release_number=3.4.1, release_title="Bannerlator 3.4.1", make_prerelease=false. The workflow creates the tag/release/update.json/manifest/patches/VT; do not create a tag by hand.
+- **Built:** branch release/3.4.1 off main e996e1c9 (worktree /root/src/Bannerlator-wt/release-3.4.1). App code on main at cut = 199e6e77 (DirectInput device lists) + 1dc28615/237b9498/14029403 (HUD API label newest-screen) — no new app code in this cut.
+- **Device test (done before cut, not re-run for the release):** Odin 3 controller.txt for God Eater 3 (09:25 EST, XInput slot 0 + XInputSetState ERROR_SUCCESS, "on, listed as Wine lists it", no hide line) and The Crew 2 (09:30 EST, healthy); HUD API label proven on Odin 3 in HZD D3D12 + DiRT D3D11 (see 12-15 entry). No "not tested" lines in the public notes.
+- **CI run:** pending — fill in after dispatch; assert run headSha == the cut SHA (not the log commit), judge by job conclusions, read logs, then verify tag/4 APKs/update.json/manifest/VT.
+- **Open-Next:** install/upgrade check = user word; DInput-only game (Streets of Rage Remake) + BANNERIN_DINPUT_AUTOHIDE=1 opt-in = user word; leftover test branches/worktrees cleanup = user word.
+- **Resume:** cut commits are being pushed to main now; no workflow dispatched yet; Latest stays 3.4.0 until the release job succeeds.
+
 ## 2026-12-17 — Direct controller: keep the pad in DirectInput's lists — MERGED to main (fast-forward 199e6e77, user "just merge it")
 - **Why:** since Direct controller, some games got no pad. God Eater 3 loaded xinput1_4 + xinput9_1_0 but never called XInput and read DirectInput; the auto-hide rule dropped the BANNERIN pads from DirectInput's device lists as soon as any xinput*.dll was loaded, so both APIs hid the pad.
 - **Built (199e6e77, branch fix/dinput-autohide-xinput-used):** app/src/main/java/com/winlator/star/XServerDisplayActivity.java + core/DirectController.java only. Device lists stay as Wine makes them (DroidDeck's way: Wine lists pads as XInput HID &IG_ devices, games reading both APIs skip them). The old hide rule is opt-in via BANNERIN_DINPUT_AUTOHIDE=1 in a game's or container's env vars (autoHideRequested); status line reads "on, listed as Wine lists it". No DLL/native change.

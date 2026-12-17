@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -141,14 +142,14 @@ internal object LabNpuScan {
 }
 
 /** "Games · 7": a tab or filter with its count. */
-private fun counted(label: String, n: Int): String = "$label · $n"
+internal fun counted(label: String, n: Int): String = "$label · $n"
 
 /** "DLSS · XeSS · FSR": what the scan found. */
-private fun foundLabel(f: NeuralScaleGameScan.Found): String =
+internal fun foundLabel(f: NeuralScaleGameScan.Found): String =
     listOfNotNull("DLSS".takeIf { f.dlss }, "XeSS".takeIf { f.xess }, "FSR".takeIf { f.fsr }).joinToString(" · ")
 
 /** The games the page lists: Wine games that are on the device (the Windows Steam client and Xbox games not downloaded left out). */
-private fun npuGames(all: List<Shortcut>): List<Shortcut> = all.filter {
+internal fun npuGames(all: List<Shortcut>): List<Shortcut> = all.filter {
     com.winlator.star.ui.screens.isWineEntry(it) &&
         !com.winlator.star.store.WindowsSteamClient.isWindowsSteamShortcut(it) &&
         !com.winlator.star.store.xbox.XboxCloudShortcuts.isNotInstalled(it)
@@ -168,6 +169,49 @@ private fun writeExtras(s: Shortcut, change: (Shortcut) -> Unit) {
     if (fresh == null) runCatching { s.saveData() }
 }
 
+/** Switches a game's upscaler on (Auto) or off: its own ENABLED value, saved. Lab's switch and the XMB NPU tab's share it. */
+internal fun setNpuGameOn(s: Shortcut, on: Boolean) =
+    writeExtras(s) { sc -> sc.putExtra(NeuralScaleKeys.ENABLED, if (on) NeuralScaleKeys.ENABLED_AUTO else NeuralScaleSettings.MODE_OFF) }
+
+/** Reset upscaler: the game's upscaler is switched off and saved. Lab's game page and the XMB NPU tab share it. */
+internal fun resetNpuGame(s: Shortcut) =
+    writeExtras(s) { sc -> sc.putExtra(NeuralScaleKeys.ENABLED, NeuralScaleSettings.MODE_OFF) }
+
+/** The game folders' scans, one after another for [games] (cached for the app's run; a folder not found is looked for again). */
+@Composable
+internal fun rememberNpuScans(games: List<Shortcut>, tick: Int): SnapshotStateMap<String, LabNpuScan.Result> {
+    val scans = remember { mutableStateMapOf<String, LabNpuScan.Result>() }
+    LaunchedEffect(Unit) { LabNpuScan.forgetMissing() }
+    LaunchedEffect(games, tick) {
+        for (g in games) {
+            val k = LabNpuScan.key(g)
+            if (scans.containsKey(k) && scans[k]?.found != null) continue
+            scans[k] = LabNpuScan.cached(g) ?: withContext(Dispatchers.IO) { LabNpuScan.scan(g) }
+        }
+    }
+    return scans
+}
+
+/** The game running with the upscaler now (its path, null when none) and the layer's live status for it. */
+internal data class NpuLive(val path: String?, val status: NeuralScaleStatus?)
+
+/** [NpuLive], read once a second while the page is shown. */
+@Composable
+internal fun rememberNpuLive(): NpuLive {
+    val app = LocalContext.current.applicationContext
+    var live by remember { mutableStateOf(NpuLive(null, null)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val (p, st) = withContext(Dispatchers.IO) {
+                runCatching { NeuralScaleLive.sessionGame(app) to NeuralScaleLive.status(app) }.getOrDefault(null to null)
+            }
+            live = NpuLive(p, st?.takeIf { p != null })
+            delay(1000)
+        }
+    }
+    return live
+}
+
 /** Saves the upscaler keys [next] changes from [prev] for the game; the keys it leaves keep following the container. */
 private fun saveChanged(s: Shortcut, prev: NeuralScaleSettings, next: NeuralScaleSettings) {
     val before = prev.toExtras()
@@ -175,9 +219,9 @@ private fun saveChanged(s: Shortcut, prev: NeuralScaleSettings, next: NeuralScal
     if (changed.isNotEmpty()) writeExtras(s) { sc -> changed.forEach { (k, v) -> sc.putExtra(k, v) } }
 }
 
-private enum class GState { RUNNING, ACTIVE, OFF, NO_UPSCALER, NOT_FOUND, CHECKING }
+internal enum class GState { RUNNING, ACTIVE, OFF, NO_UPSCALER, NOT_FOUND, CHECKING }
 
-private fun stateOf(settings: NeuralScaleSettings, scan: LabNpuScan.Result?, running: Boolean): GState {
+internal fun stateOf(settings: NeuralScaleSettings, scan: LabNpuScan.Result?, running: Boolean): GState {
     val found = scan?.found
     return when {
         running -> GState.RUNNING
@@ -200,7 +244,7 @@ private val GoodColor = Color(0xFF2EB872)
 private val WarnColor = Color(0xFFE0A526)
 
 /** "AYN Odin3 Portal": maker and model, the maker left out when the model already starts with it (as DroidDeck's page). */
-private fun npuDeviceName(): String {
+internal fun npuDeviceName(): String {
     val maker = Build.MANUFACTURER.orEmpty().trim()
     val model = Build.MODEL.orEmpty().trim()
     if (maker.isEmpty() || model.startsWith(maker, ignoreCase = true)) return model
@@ -370,7 +414,6 @@ private fun NpuChip(text: String, on: Boolean, requester: FocusRequester? = null
 @Composable
 internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = viewModel()) {
     val context = LocalContext.current
-    val app = context.applicationContext
     com.winlator.star.sound.PageSound()
     val shortcuts by vm.shortcuts.collectAsState(initial = SimpleSession.lastShortcuts)
     var resumeTick by remember { mutableIntStateOf(0) }
@@ -386,28 +429,11 @@ internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = v
 
     val npu = rememberLabNpu(resumeTick)
     // The game folders, scanned one after another (cached for the app's run; a folder not found is looked for again).
-    val scans = remember { mutableStateMapOf<String, LabNpuScan.Result>() }
-    LaunchedEffect(Unit) { LabNpuScan.forgetMissing() }
-    LaunchedEffect(games, resumeTick) {
-        for (g in games) {
-            val k = LabNpuScan.key(g)
-            if (scans.containsKey(k) && scans[k]?.found != null) continue
-            scans[k] = LabNpuScan.cached(g) ?: withContext(Dispatchers.IO) { LabNpuScan.scan(g) }
-        }
-    }
+    val scans = rememberNpuScans(games, resumeTick)
     // The game running with the upscaler now and the layer's live numbers, once a second.
-    var livePath by remember { mutableStateOf<String?>(null) }
-    var liveStatus by remember { mutableStateOf<NeuralScaleStatus?>(null) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            val (p, st) = withContext(Dispatchers.IO) {
-                runCatching { NeuralScaleLive.sessionGame(app) to NeuralScaleLive.status(app) }.getOrDefault(null to null)
-            }
-            livePath = p
-            liveStatus = st?.takeIf { p != null }
-            delay(1000)
-        }
-    }
+    val live = rememberNpuLive()
+    val livePath = live.path
+    val liveStatus = live.status
     val settingsOf = remember(games, version, resumeTick) {
         games.associate { it.file.path to runCatching { NeuralScale.settingsFor(it.container, it) }.getOrDefault(NeuralScaleSettings.DEFAULT) }
     }
@@ -456,7 +482,7 @@ internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = v
         com.winlator.star.sound.UiSounds.cue(com.winlator.star.sound.UiCue.TAB)
     }
     fun switchGame(s: Shortcut, on: Boolean) {
-        writeExtras(s) { sc -> sc.putExtra(NeuralScaleKeys.ENABLED, if (on) NeuralScaleKeys.ENABLED_AUTO else NeuralScaleSettings.MODE_OFF) }
+        setNpuGameOn(s, on)
         com.winlator.star.sound.toggleSound(on)
         version++
     }
@@ -575,7 +601,7 @@ internal fun LabNpuPage(onNavigate: (String) -> Unit, vm: ShortcutsViewModel = v
             onDismiss = { confirmReset = null },
         ) {
             confirmReset = null
-            writeExtras(s) { sc -> sc.putExtra(NeuralScaleKeys.ENABLED, NeuralScaleSettings.MODE_OFF) }
+            resetNpuGame(s)
             version++
         }
     }
@@ -709,7 +735,7 @@ private fun NpuGameCards(
 }
 
 /** A card's line: what it upscales with ("FSR 4.1 Lite (NPU) · Auto"), else what its folder ships. */
-private fun gameLine(s: NeuralScaleSettings, st: GState, found: NeuralScaleGameScan.Found?, npu: NpuSupport?): String = when (st) {
+internal fun gameLine(s: NeuralScaleSettings, st: GState, found: NeuralScaleGameScan.Found?, npu: NpuSupport?): String = when (st) {
     GState.ACTIVE, GState.RUNNING ->
         NeuralScaleControl.engineLabel(s.backendId(npu?.usable == true), null) + " · " + NsText.LAB(NeuralScaleUi.modeLabel(s.mode))
     GState.NOT_FOUND -> L("Game folder not found")

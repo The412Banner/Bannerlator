@@ -702,14 +702,16 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
 
     if (showAndroidPicker) {
         val added = remember(shortcuts) { AndroidGames.addedPackages(shortcuts) }
+        val addedShortcuts = remember(shortcuts) { AndroidGames.addedShortcutKeys(shortcuts) }
         AndroidGamePickerDialog(
             alreadyAdded = added,
+            alreadyAddedShortcuts = addedShortcuts,
             adding = androidAddRunning,
             onDismiss = { showAndroidPicker = false },
-            onAdd = { apps ->
+            onAdd = { apps, picks ->
                 androidAddRunning = true
                 scope.launch {
-                    val summary = withContext(Dispatchers.IO) { vm.addAndroidGames(apps, context) }
+                    val summary = withContext(Dispatchers.IO) { vm.addAndroidGames(apps, picks, context) }
                     androidAddRunning = false
                     showAndroidPicker = false
                     val message = if (summary.failed == 0) {

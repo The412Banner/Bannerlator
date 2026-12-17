@@ -25,6 +25,8 @@ internal object DeckRoutes {
     const val TOOLS = "deck_tools"
     const val COMPONENTS = "deck_components"
     const val CONTROLS = "deck_controls"
+    /** The NPU tab (XMB only): the phone's NPU and each game's upscaler. See DeckNpuPage.kt. */
+    const val NPU = "deck_npu"
     /** A game's page. The shortcut's .desktop path rides along URL-encoded in [GAME_ARG]. */
     const val GAME = "deck_game?path={path}"
     const val GAME_ARG = "path"

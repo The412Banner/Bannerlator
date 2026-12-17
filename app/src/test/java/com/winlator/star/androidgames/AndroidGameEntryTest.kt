@@ -78,4 +78,33 @@ class AndroidGameEntryTest {
         assertEquals("Asphalt_ Legends", AndroidGameEntry.safeName("Asphalt: Legends", "com.gameloft.a9"))
         assertEquals("com.gameloft.a9", AndroidGameEntry.safeName("   ", "com.gameloft.a9"))
     }
+
+    @Test fun shortcutEntry_carriesIntentAndIdAndStaysAnAndroidGame() {
+        val uri = "intent:#Intent;action=android.intent.action.VIEW;package=com.mojang.minecraftpe;end"
+        val text = AndroidGameEntry.desktopEntry("Play Now", "com.mojang.minecraftpe", null, null, 0L, uri, "play_now")
+        assertEquals("com.mojang.minecraftpe", AndroidGameEntry.packageOf(text))
+        assertEquals("android", AndroidGameEntry.extraOf(text, "storeSource"))
+        assertEquals(uri, AndroidGameEntry.extraOf(text, AndroidGameEntry.EXTRA_INTENT))
+        assertEquals("play_now", AndroidGameEntry.extraOf(text, AndroidGameEntry.EXTRA_SHORTCUT_ID))
+    }
+
+    @Test fun shortcutEntry_absentExtrasWhenWholeApp() {
+        val text = AndroidGameEntry.desktopEntry("Minecraft", "com.mojang.minecraftpe", null, null)
+        assertNull(AndroidGameEntry.extraOf(text, AndroidGameEntry.EXTRA_INTENT))
+        assertNull(AndroidGameEntry.extraOf(text, AndroidGameEntry.EXTRA_SHORTCUT_ID))
+    }
+
+    @Test fun desktopEntry_nameWithLineBreaks_staysOneLine() {
+        val text = AndroidGameEntry.desktopEntry("Line one\nLine two\r", "com.mojang.minecraftpe", null, null)
+        assertEquals(1, text.lines().count { it.startsWith("Name=") })
+        assertTrue(text.contains("\nName=Line one Line two \n"))
+        assertEquals("com.mojang.minecraftpe", AndroidGameEntry.packageOf(text))
+    }
+
+    @Test fun shortcutKey_keyedByPackageAndIdOrIntent() {
+        assertEquals("p|id|a", AndroidGameEntry.shortcutKey("p", "a", "intent:x"))
+        assertEquals("p|uri|intent:x", AndroidGameEntry.shortcutKey("p", null, "intent:x"))
+        assertEquals("p|uri|intent:x", AndroidGameEntry.shortcutKey("p", "", "intent:x"))
+        assertFalse(AndroidGameEntry.shortcutKey("p", "a", null) == AndroidGameEntry.shortcutKey("q", "a", null))
+    }
 }

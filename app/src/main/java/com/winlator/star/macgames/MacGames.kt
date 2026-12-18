@@ -22,8 +22,8 @@ import java.io.File
  * shader cache under `files/games/`). Bannerlator lists each of them as a plain `.desktop` entry in its own home,
  * `files/mac-games/` — a [Container] envelope with a reserved id, like the Android games' ([com.winlator.star.androidgames.AndroidGames]),
  * so cards, covers, rename and remove work unchanged. [sync] keeps the entries in step with Machlator's library.
- * Adding a game opens Machlator's own add flow (a game folder with its .app, or a .dmg to unpack); a card opens the
- * game's Machlator page and starts it.
+ * Bannerlator's own screens add them ([MacAdd]: a game folder with its .app, or a .dmg to unpack), set them up
+ * ([MacSettings]) and start them ([launch]: Machlator's game screen under Bannerlator's launch screen).
  */
 object MacGames {
     private const val TAG = "MacGames"
@@ -57,8 +57,71 @@ object MacGames {
         return shortcut.getExtra(EXTRA_GAME_ID).takeIf { it.isNotBlank() }
     }
 
+    /** Any Mac card: a game, or one still being installed from a disk image ([installingPath]). */
     @JvmStatic
-    fun isMacEntry(shortcut: Shortcut?): Boolean = gameIdOf(shortcut) != null
+    fun isMacEntry(shortcut: Shortcut?): Boolean = shortcut != null && shortcut.getExtra("storeSource") == STORE_SOURCE
+
+    /** A card added while its disk image is being installed: the .app folder the install makes. */
+    const val EXTRA_INSTALLING = "macInstalling"
+
+    @JvmStatic
+    fun installingPath(shortcut: Shortcut?): String? =
+        if (isMacEntry(shortcut)) shortcut!!.getExtra(EXTRA_INSTALLING).takeIf { it.isNotBlank() } else null
+
+    /**
+     * Where the install into [path] stands, for its card's bar: 0..1 while unpacking, -1 while it starts or checks the
+     * image, -2 paused or stopped (its journal is kept: Play continues it), null when nothing installs there.
+     */
+    @JvmStatic
+    fun installFraction(ctx: Context, path: String): Float? {
+        val job = com.K1rAQu.Machlator.DmgInstallJob
+        if (job.running && job.dest?.absolutePath == path) {
+            return if (job.phase != com.K1rAQu.Machlator.DmgInstaller.PHASE_VERIFY && job.total > 0) job.done.toFloat() / job.total else -1f
+        }
+        val pending = runCatching { job.installer(ctx.applicationContext).pending() }.getOrNull()
+        return if (pending?.dest?.absolutePath == path) -2f else null
+    }
+
+    /** The card of a game being installed into [dest] (…/Name.app), shown with a bar until [sync] makes it the game's. */
+    @JvmStatic
+    fun addInstalling(ctx: Context, manager: ContainerManager, name: String, dest: File) {
+        val home = manager.getMacGamesContainer()
+        val desktopDir = home.desktopDir
+        if (!desktopDir.isDirectory && !desktopDir.mkdirs()) return
+        var base = safeName(name, name)
+        var n = 2
+        while (File(desktopDir, "$base.desktop").exists()) base = "${safeName(name, name)} (Mac $n)".also { n++ }
+        val text = buildString {
+            append("[Desktop Entry]\nName=").append(name).append('\n')
+            append("Exec=").append(EXEC_PREFIX).append("installing\n")
+            append("Type=Application\nStartupWMClass=mac\n\n[Extra Data]\n")
+            append("storeSource=").append(STORE_SOURCE).append('\n')
+            append(EXTRA_INSTALLING).append('=').append(dest.absolutePath).append('\n')
+            append("eos=0\n")
+            append(ShortcutOrder.addedAtLine(System.currentTimeMillis()))
+        }
+        if (!FileUtils.writeString(File(desktopDir, "$base.desktop"), text)) Log.w(TAG, "could not write the installing card of $name")
+    }
+
+    /** Play on a card still installing: says how far it is, or continues a paused install. Null = nothing to say. */
+    @JvmStatic
+    fun installingMessage(ctx: Context, shortcut: Shortcut): String? {
+        val path = installingPath(shortcut) ?: return null
+        val job = com.K1rAQu.Machlator.DmgInstallJob
+        val f = installFraction(ctx, path)
+        return when {
+            f == null -> "The install of ${shortcut.name} did not finish. Remove the card and add the game again."
+            f == -2f -> {
+                val plan = runCatching { job.installer(ctx.applicationContext).pending() }.getOrNull()
+                if (plan != null && !job.running) {
+                    job.start(ctx.applicationContext, plan)
+                    "Installing ${shortcut.name} again from where it stopped"
+                } else "${shortcut.name} is waiting to install"
+            }
+            f < 0f -> "${shortcut.name} is being checked before it installs"
+            else -> "${shortcut.name} is installing: ${(f * 100).toInt()} %"
+        }
+    }
 
     /** The home envelope, built from the app's defaults (nothing to configure); [ContainerManager] keeps one. */
     @JvmStatic
@@ -79,33 +142,10 @@ object MacGames {
         return container
     }
 
-    /** "+" → Mac game: Machlator's add flow (game folder or .dmg), on its library screen. */
-    @JvmStatic
-    fun openAdd(context: Context): Boolean = start(context,
-        Intent(context, com.K1rAQu.Machlator.LibraryActivity::class.java)
-            .putExtra(com.K1rAQu.Machlator.LibraryActivity.EXTRA_ADD_GAME, true))
-
-    /** Machlator's own library screen (games, drivers, settings). */
+    /** Machlator's own library screen (games, drivers, settings): kept for the Mac engine's extras, not used by cards. */
     @JvmStatic
     fun openLibrary(context: Context): Boolean = start(context,
         Intent(context, com.K1rAQu.Machlator.LibraryActivity::class.java))
-
-    /** The game's Machlator page (start, graphics, system, logs) without starting it: the card's Settings. */
-    @JvmStatic
-    fun openPage(context: Context, shortcut: Shortcut): Boolean {
-        val id = gameIdOf(shortcut) ?: return false
-        return start(context, Intent(context, com.K1rAQu.Machlator.MainActivity::class.java)
-            .putExtra(com.K1rAQu.Machlator.MainActivity.EXTRA_GAME_ID, id))
-    }
-
-    /** Play: the game's page starts it at once, as Machlator's own Play button does. */
-    @JvmStatic
-    fun launch(context: Context, shortcut: Shortcut): Boolean {
-        val id = gameIdOf(shortcut) ?: return false
-        return start(context, Intent(context, com.K1rAQu.Machlator.MainActivity::class.java)
-            .putExtra(com.K1rAQu.Machlator.MainActivity.EXTRA_GAME_ID, id)
-            .putExtra(com.K1rAQu.Machlator.MainActivity.EXTRA_AUTOSTART, true))
-    }
 
     private fun start(context: Context, intent: Intent): Boolean {
         if (!supported()) return false
@@ -120,6 +160,121 @@ object MacGames {
             Log.w(TAG, "could not open Machlator", e)
             false
         }
+    }
+
+    /** Machlator's own process names (its game screen ":game", its Steam host ":steam"). */
+    @JvmStatic
+    fun isMachlatorProcess(): Boolean {
+        val name = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) android.app.Application.getProcessName() else return false
+        return name.endsWith(":game") || name.endsWith(":steam")
+    }
+
+    // ---------------------------------------------------------------- playing
+
+    /** Bannerlator's driver choice for a Mac game, in the game's Machlator settings: a driver id, [SYSTEM_DRIVER] or unset. */
+    const val KEY_BL_DRIVER = "bl_vk_driver"
+    const val SYSTEM_DRIVER = "system"
+
+    /** The cover Bannerlator shows for a card (launch and exit screens), or "". */
+    private fun coverPath(shortcut: Shortcut): String =
+        shortcut.customCoverArtPath?.takeIf { File(it).isFile }
+            ?: shortcut.iconFile?.takeIf { it.isFile }?.path ?: ""
+
+    /**
+     * Play: the Mac engine's game screen, started straight from Bannerlator with the game's settings (Bannerlator's
+     * Mac settings page writes them), under Bannerlator's launch screen ([MacGameScreen]). Null when it started, else
+     * what to tell the player.
+     */
+    @JvmStatic
+    fun launch(context: Context, shortcut: Shortcut): String? {
+        installingMessage(context, shortcut)?.let { return it }
+        val id = gameIdOf(shortcut) ?: return "Not a Mac game"
+        if (!supported()) return "Mac games need Android 12 or newer"
+        val app = context.applicationContext
+        val game = com.K1rAQu.Machlator.GameLibrary.select(app, id) ?: return "${shortcut.name} is not in the Mac library any more"
+        when (game.verdict()) {
+            com.K1rAQu.Machlator.GameEntry.Verdict.MISSING -> return "The game's files are not there: ${game.appDir}"
+            com.K1rAQu.Machlator.GameEntry.Verdict.BROKEN -> return game.shownProblem()
+            else -> {}
+        }
+        if (!android.os.Environment.isExternalStorageManager()) return "Allow all-files access for Bannerlator first"
+        val exe = File(game.exePath)
+        if (!exe.isFile || !exe.canRead()) return "The game's program is not readable: ${exe.path}"
+        val p = com.K1rAQu.Machlator.LogStorage.gamePrefs(app)
+        val live = com.K1rAQu.Machlator.LiveSettings.load(app)
+        val (driverDir, driverLib) = driverFor(app, p)
+        val logs = com.K1rAQu.Machlator.LogStorage.getLogsDir(app).apply { mkdirs() }
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+        val logFile = File(logs, "machlator_$stamp.log")
+        p.edit().putString(com.K1rAQu.Machlator.LogStorage.KEY_LAST_LOG, logFile.absolutePath).apply()
+        val dataDir = com.K1rAQu.Machlator.GameLibrary.dataDir(app, id).apply { mkdirs() }
+        val height = p.getInt(com.K1rAQu.Machlator.LogStorage.KEY_RENDER_HEIGHT, com.K1rAQu.Machlator.GameActivity.DEFAULT_RENDER_HEIGHT)
+        val (_, w, h) = com.K1rAQu.Machlator.GameActivity.resolutionForHeight(height)
+        val lsfg = listOf(com.winlator.star.core.LsfgNative.losslessDll(app), com.K1rAQu.Machlator.Components.lsfgDll(app))
+            .firstOrNull { it.isFile }?.absolutePath ?: ""
+        val G = com.K1rAQu.Machlator.GameActivity
+        val intent = Intent(context, com.K1rAQu.Machlator.GameActivity::class.java).apply {
+            putExtra(G.EXTRA_STEAM_APP_ID, 0)
+            putExtra(G.EXTRA_GAME_ROOT, game.dataRoot.trim())
+            putExtra(G.EXTRA_GAME_ID, game.id)
+            putExtra(G.EXTRA_PROFILE_ID, game.profileId)
+            putExtra(G.EXTRA_APP_BUNDLE, game.appDir)
+            putExtra(G.EXTRA_EXE_PATH, exe.absolutePath)
+            putExtra(G.EXTRA_DATA_DIR, dataDir.absolutePath)
+            putExtra(G.EXTRA_LOG_PATH, logFile.absolutePath)
+            putExtra(G.EXTRA_ALARM_SEC, 0)
+            putExtra(G.EXTRA_DEBUG_MODE, false)
+            putExtra(G.EXTRA_DEBUG_LOG, false)
+            putExtra(G.EXTRA_SHADER_DEBUG, false)
+            putExtra(G.EXTRA_PSO_WARMUP_ONLY, false)
+            putExtra(G.EXTRA_RENDER_WIDTH, w)
+            putExtra(G.EXTRA_RENDER_HEIGHT, h)
+            putExtra(G.EXTRA_VK_DRIVER_DIR, driverDir)
+            putExtra(G.EXTRA_VK_DRIVER_LIB, driverLib)
+            putExtra(G.EXTRA_TU_DEBUG, "")
+            putExtra(G.EXTRA_TU_AUTOTUNE, "")
+            putExtra(G.EXTRA_IR3_DEBUG, "")
+            putExtra(G.EXTRA_GPU_TURBO, live.gpuTurbo)
+            putExtra(G.EXTRA_PERF_DIAG, false)
+            putExtra(G.EXTRA_GPU_BREADCRUMBS, false)
+            putExtra(G.EXTRA_SPLIT_DRAWS, com.K1rAQu.Machlator.MachlatorJni.SPLIT_DRAWS_AUTO)
+            putExtra(G.EXTRA_AB_FLAGS, 0)
+            putExtra(G.EXTRA_LSFG_DLL, lsfg)
+            putExtra(G.EXTRA_GAME_RAM_MB, p.getInt(com.K1rAQu.Machlator.LogStorage.KEY_GAME_RAM_MB, 0))
+            putExtra(G.EXTRA_DISCORD_STUB, p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_DISCORD_STUB, true))
+            putExtra(G.EXTRA_STEAM_DRM_FREE, p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_STEAM_DRM_FREE, false))
+            val appStore = game.store == "App Store" || p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_APP_STORE_CHECK, false)
+            putExtra(G.EXTRA_MAC_ADDRESS, if (appStore) p.getString(com.K1rAQu.Machlator.LogStorage.KEY_MAC_ADDRESS, "") ?: "" else "")
+            putExtra(com.K1rAQu.Machlator.BannerlatorHost.EXTRA_BL_LAUNCH, true)
+            putExtra(com.K1rAQu.Machlator.BannerlatorHost.EXTRA_BL_TITLE, shortcut.name)
+            putExtra(com.K1rAQu.Machlator.BannerlatorHost.EXTRA_BL_COVER, coverPath(shortcut))
+        }
+        try {
+            com.K1rAQu.Machlator.StoreJob.pauseForGame(app)
+        } catch (e: Throwable) {
+            Log.w(TAG, "could not pause the Mac store downloads", e)
+        }
+        Log.i(TAG, "starting ${game.id} (${exe.path}) at ${w}x$h, driver ${driverLib.ifEmpty { "system" }}")
+        return if (start(context, intent)) null else "Couldn't open ${shortcut.name}"
+    }
+
+    /**
+     * The graphics driver for a start: Bannerlator's pick (one of its installed or bundled drivers, or the phone's own),
+     * else the Mac engine's own choice. ("", "") = the phone's driver.
+     */
+    private fun driverFor(ctx: Context, p: android.content.SharedPreferences): Pair<String, String> {
+        val pick = p.getString(KEY_BL_DRIVER, "") ?: ""
+        if (pick == SYSTEM_DRIVER) return "" to ""
+        if (pick.isNotEmpty()) {
+            val manager = com.winlator.star.contents.AdrenotoolsManager(ctx)
+            if (manager.isFromResources(pick)) manager.extractDriverFromResources(pick)
+            val lib = manager.getLibraryName(pick)
+            val dir = File(manager.getDriverPath(pick))
+            if (lib.isNotEmpty() && File(dir, lib).isFile) return dir.absolutePath to lib
+            Log.w(TAG, "driver $pick is not installed (any more); the Mac engine's choice is used")
+        }
+        val own = com.K1rAQu.Machlator.DriverStore.find(ctx, p.getString(com.K1rAQu.Machlator.LogStorage.KEY_VK_DRIVER, "") ?: "")
+        return (own?.dir?.absolutePath ?: "") to (own?.libraryName ?: "")
     }
 
     /**
@@ -201,9 +356,20 @@ object MacGames {
         val desktopDir = home.desktopDir
         if (!desktopDir.isDirectory && !desktopDir.mkdirs()) return
         val byId = HashMap<String, File>()
+        val appDirs = games.map { it.appDir }.toHashSet()
         desktopDir.listFiles { f -> f.name.endsWith(".desktop") }?.forEach { f ->
             val text = try { f.readText() } catch (_: Exception) { return@forEach }
             if (extraOf(text, "storeSource") != STORE_SOURCE) return@forEach
+            // An installing card whose game is in the library now: the game's own card (made below) takes over.
+            val installing = extraOf(text, EXTRA_INSTALLING)
+            if (installing != null) {
+                if (installing in appDirs) {
+                    try { deleteArt(Shortcut(home, f)) } catch (_: Exception) {}
+                    f.delete()
+                    Log.i(TAG, "installed: $installing")
+                }
+                return@forEach
+            }
             extraOf(text, EXTRA_GAME_ID)?.let { byId[it] = f }
         }
         val wanted = games.map { it.id }.toHashSet()

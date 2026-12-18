@@ -601,6 +601,17 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
     }
 
     private lateinit var loadingView: LoadingView
+    /** Bannerlator's launch and exit screens over this one (a start from Bannerlator's library; BannerlatorHost). */
+    private var blScreen: BannerlatorHost.GameScreen? = null
+
+    private fun blCall(what: String, call: (BannerlatorHost.GameScreen) -> Unit) {
+        val screen = blScreen ?: return
+        try {
+            call(screen)
+        } catch (e: Throwable) {
+            android.util.Log.w("Machlator", "Bannerlator screen ($what)", e)
+        }
+    }
 
     /**
      * The game's start waits for the screen. This screen lies on its side and the launcher usually stands upright, so
@@ -650,6 +661,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         if (!gameReturned) MachlatorJni.nativeLogLine("Start screen: stood upright while loading, turned on its side at the game's first frame ($how)")
         showGameUi()
         loadingView.finish()
+        blCall("first frame") { it.firstFrame() }
         reportGameState(loading = false)
     }
 
@@ -734,6 +746,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
             }
             if (turning) return
             loadingView.finish()
+            blCall("first frame") { it.firstFrame() }
             reportGameState(loading = false)
             return
         }
@@ -744,6 +757,18 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
         val secs = (SystemClock.elapsedRealtime() - startupSinceMs) / 1000
         MachlatorJni.nativeGetStartupProgress(startupProgress)
         val (stage, done, total) = startupProgress
+        blCall("progress") {
+            val what = when (stage) {
+                1 -> "Preparing shaders"
+                2, 6 -> "Compiling pipelines"
+                5 -> "Preparing effects"
+                3 -> "Loading the game"
+                4 -> "The game is starting"
+                else -> "Starting"
+            }
+            val counted = (stage == 1 || stage == 2 || stage == 5 || stage == 6) && total > 0
+            it.progress(stage, if (counted) "$what · ${done * 100L / total} % · $done / $total" else "$what · $secs s")
+        }
         loadingView.set(stage, done, total, secs, startupProgress[3],
             skip = if (psoWarmupOnly) null else ({ MachlatorJni.nativeSkipStartupCompiling() }))
     }
@@ -1171,6 +1196,14 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
             root.indexOfChild(overlay),
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT),
         )
+        // Started from Bannerlator's library: its launch screen over this one until the first frame (BannerlatorHost).
+        if (intent.getBooleanExtra(BannerlatorHost.EXTRA_BL_LAUNCH, false)) {
+            blScreen = BannerlatorHost.gameScreen
+            blCall("attach") {
+                it.attach(this, root, intent.getStringExtra(BannerlatorHost.EXTRA_BL_TITLE) ?: GameLibrary.current?.name ?: "",
+                    intent.getStringExtra(BannerlatorHost.EXTRA_BL_COVER) ?: "", Runnable { quitGame() })
+            }
+        }
 
         // On-screen controls over the whole window: one view that runs the layout chosen for this game (a virtual
         // gamepad, keyboard and mouse, or the player's own; ControlProfiles). Its gear opens the settings panel.
@@ -2164,6 +2197,7 @@ class GameActivity : Activity(), SurfaceHolder.Callback {
      * the keyboard goes; keys and controller buttons are swallowed from here on (dispatchKeyEvent).
      */
     private fun showClosing() {
+        blCall("closing") { it.closing() }
         if (::editor.isInitialized && editor.isShown) finishLayoutEditor()
         if (::settingsPanel.isInitialized && settingsPanel.isShown) settingsPanel.hide()
         if (::textInput.isInitialized) runCatching { textInput.hide() }

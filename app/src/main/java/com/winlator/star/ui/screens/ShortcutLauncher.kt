@@ -338,8 +338,9 @@ class ShortcutLauncher internal constructor(
         if (AndroidGames.isAndroidEntry(shortcut)) { launchAndroidGame(shortcut); return }
         // Mac games run in Machlator, straight on the phone: no container, no Wine, no launch method.
         if (com.winlator.star.macgames.MacGames.isMacEntry(shortcut)) {
-            if (com.winlator.star.macgames.MacGames.launch(activity, shortcut)) recordLastPlayed(shortcut)
-            else Toast.makeText(context, "Couldn't open ${shortcut.name}", Toast.LENGTH_SHORT).show()
+            val problem = com.winlator.star.macgames.MacGames.launch(activity, shortcut)
+            if (problem == null) recordLastPlayed(shortcut)
+            else Toast.makeText(context, problem, Toast.LENGTH_LONG).show()
             return
         }
         // EA-published Steam titles have exactly one working path: the genuine client (SteamLite) via

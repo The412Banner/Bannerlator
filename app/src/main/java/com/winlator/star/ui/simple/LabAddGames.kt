@@ -60,7 +60,7 @@ import kotlinx.coroutines.withContext
 /** "Add games": what to add (one .exe, a games folder, Android games, Windows Steam x64). */
 @Composable
 internal fun LabImportMethodDialog(onDismiss: () -> Unit, onExe: () -> Unit, onFolder: () -> Unit, onAndroid: () -> Unit, onWindowsSteam: () -> Unit,
-                                   onMac: (() -> Unit)? = null) {
+                                   onMac: (() -> Unit)? = null, onMacFolder: (() -> Unit)? = null) {
     val first = rememberLabFirstFocus()
     LabActionDialog(
         title = L("Add games"),
@@ -70,7 +70,8 @@ internal fun LabImportMethodDialog(onDismiss: () -> Unit, onExe: () -> Unit, onF
         LabActionRow(L("Add game EXE"), subtitle = L("Pick one game's .exe file"), icon = Icons.Filled.InsertDriveFile, requester = first, onClick = onExe)
         LabActionRow(L("Add games folder"), subtitle = L("Pick the folder holding all your games — each one is scanned for its .exe"), icon = Icons.Filled.Folder, onClick = onFolder)
         LabActionRow(L("Add Android game"), subtitle = L("Pick games installed on this phone — they open as normal Android apps"), icon = Icons.Filled.Android, onClick = onAndroid)
-        if (onMac != null) LabActionRow(L("Add Mac game"), subtitle = L("A Mac game's .app folder or .dmg file — runs without Wine"), icon = Icons.Filled.Computer, onClick = onMac)
+        if (onMac != null) LabActionRow(L("Add Mac game (.dmg)"), subtitle = L("A Mac game's disk image"), icon = Icons.Filled.Computer, onClick = onMac)
+        if (onMacFolder != null) LabActionRow(L("Add Mac game folder"), subtitle = L("A folder with a Mac game's .app"), icon = Icons.Filled.Computer, onClick = onMacFolder)
         LabActionRow(L("Add Windows Steam client x64"), subtitle = L("Valve's 64-bit Steam for Windows, downloaded from Steam"), icon = Icons.Filled.DesktopWindows, onClick = onWindowsSteam)
     }
 }

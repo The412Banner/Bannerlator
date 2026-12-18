@@ -28,6 +28,13 @@ class BannerlatorApp : Application() {
         com.winlator.star.ui.simple.LabLang.init(this)
         com.winlator.star.core.DirectAudioSupport.init(this)
 
+        // A Mac game's own processes (Machlator's ":game" and ":steam", macgames/MacGames): the game screen gets
+        // Bannerlator's launch and exit screens; none of the start-up work below belongs there.
+        if (com.winlator.star.macgames.MacGames.isMachlatorProcess()) {
+            com.K1rAQu.Machlator.BannerlatorHost.gameScreen = com.winlator.star.macgames.MacGameScreen
+            return
+        }
+
         // The Xbox sign-in window and the cloud player run in their own process (":xboxlogin", isolated WebView data). None of
         // the start-up work below belongs there; the xinput restore in particular must never run beside a
         // live game session in the main process.

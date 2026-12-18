@@ -707,6 +707,10 @@ fun ShortcutsScreen(vm: ShortcutsViewModel = viewModel()) {
 @Composable
 internal fun ShortcutActionDialogs(actions: ShortcutActions) {
     val vm = actions.vm
+    // A Mac game's settings page (macgames/MacSettings): every screen with game actions composes this.
+    actions.macSettingsShortcut?.let { s ->
+        com.winlator.star.macgames.MacSettingsDialog(s) { actions.macSettingsShortcut = null; vm.refresh() }
+    }
     val context = LocalContext.current
     val scope = actions.scope
     var confirmRemove by actions::confirmRemove
@@ -2089,9 +2093,18 @@ internal fun ShortcutActionDialogs(actions: ShortcutActions) {
     if (deckSettings != null) settingsShortcut?.let { s ->
         LaunchedEffect(s) {
             settingsShortcut = null
-            deckSettings(s.file.path)
+            if (com.winlator.star.macgames.MacGames.isMacEntry(s)) actions.macSettingsShortcut = s
+            else deckSettings(s.file.path)
         }
     } else settingsShortcut?.let { s ->
+        // A Mac game has its own settings page (macgames/MacSettings), shown by GameActionsHost.
+        if (com.winlator.star.macgames.MacGames.isMacEntry(s)) {
+            LaunchedEffect(s) {
+                settingsShortcut = null
+                actions.macSettingsShortcut = s
+            }
+            return@let
+        }
         ShortcutSettingsDialogScreen(
             shortcut = s,
             onDismiss = { settingsShortcut = null; vm.refresh() },
@@ -4191,6 +4204,10 @@ private fun ShortcutItemLayoutL(
                     showCustom = remember(shortcut) { isCustomOriginShortcut(shortcut) },
                                     showLinux = remember(shortcut) { LinuxShortcuts.isLinuxEntry(shortcut) },
                                     showAndroid = remember(shortcut) { AndroidGames.isAndroidEntry(shortcut) },
+            showMac = remember(shortcut) { com.winlator.star.macgames.MacGames.isMacEntry(shortcut) },
+            macInstall = com.winlator.star.macgames.rememberMacInstall(shortcut),
+                                    showMac = remember(shortcut) { com.winlator.star.macgames.MacGames.isMacEntry(shortcut) },
+                                    macInstall = com.winlator.star.macgames.rememberMacInstall(shortcut),
                     showWindowsSteam = remember(shortcut) { com.winlator.star.store.WindowsSteamClient.isWindowsSteamShortcut(shortcut) },
                     modifier = Modifier.padding(start = 6.dp),
                 )
@@ -10395,6 +10412,54 @@ private fun LinuxBadge(modifier: Modifier = Modifier) {
     }
 }
 
+/** A Mac game's install, on its card: a slim bar and the percent (paused: an empty bar and "Paused"). */
+@Composable
+private fun MacInstallBar(fraction: Float) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color.Black.copy(alpha = 0.6f))
+            .padding(horizontal = 5.dp, vertical = 3.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val track = Modifier.width(44.dp).height(4.dp).clip(RoundedCornerShape(2.dp))
+        when {
+            fraction >= 0f -> LinearProgressIndicator(progress = { fraction }, modifier = track,
+                color = Color(0xFF3EE6FF), trackColor = Color.White.copy(alpha = 0.25f))
+            fraction == -1f -> LinearProgressIndicator(modifier = track, color = Color(0xFF3EE6FF), trackColor = Color.White.copy(alpha = 0.25f))
+            else -> LinearProgressIndicator(progress = { 0f }, modifier = track, trackColor = Color.White.copy(alpha = 0.25f))
+        }
+        Spacer(Modifier.width(4.dp))
+        Text(
+            when {
+                fraction >= 0f -> "${(fraction * 100).toInt()}%"
+                fraction == -1f -> "…"
+                else -> "Paused"
+            },
+            color = Color.White,
+            fontSize = 9.sp,
+        )
+    }
+}
+
+/** Mac games ("+" → Mac game): a light grey pill, sized like the store pills. */
+@Composable
+private fun MacBadge(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color(0xFFE6E6EA))
+            .padding(horizontal = 5.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "MAC",
+            color = Color(0xFF1C1C1E),
+            style = MaterialTheme.typography.labelSmall,
+        )
+    }
+}
+
 /** An Android app from this phone (storeSource=android): Android green, sized like the store pills. */
 @Composable
 private fun AndroidBadge(modifier: Modifier = Modifier) {
@@ -11109,8 +11174,18 @@ internal fun ShortcutBadgeOverlay(
     showLinux: Boolean = false,
     showAndroid: Boolean = false,
     showWindowsSteam: Boolean = false,
+    showMac: Boolean = false,
+    macInstall: Float? = null,
     modifier: Modifier = Modifier,
 ) {
+    // A Mac game ("+" → Mac game): its own pill only, like Steam/Epic/GOG for theirs; while it installs, a live bar under it.
+    if (showMac) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            MacBadge()
+            if (macInstall != null) MacInstallBar(macInstall)
+        }
+        return
+    }
     // An Android game is only ever that: its package name can look like a store path to the
     // path-based rules above it, so it gets its own pill and nothing else.
     if (showAndroid) {

@@ -52,6 +52,8 @@ class ShortcutActions internal constructor(
     // The shortcut whose "Back up saves" layout-choice dialog is open (Winlator vs GameHub).
     internal var backupFormatShortcut by mutableStateOf<Shortcut?>(null)
     internal var settingsShortcut by mutableStateOf<Shortcut?>(null)
+    /** A Mac game's settings page (macgames/MacSettings), shown by GameActionsHost. */
+    internal var macSettingsShortcut by mutableStateOf<Shortcut?>(null)
     // "Copy to Drive C…" target — the game whose folder is being copied onto the container's C:
     // drive (and then repointed). Both entry points (the ⋮ menu item and the editor's Storage row)
     // set this; the shared CopyToDriveCCoordinator owns the whole confirm→copy→repoint flow.
@@ -124,8 +126,8 @@ class ShortcutActions internal constructor(
     fun perform(action: GameMenuAction, shortcut: Shortcut) {
         when (action) {
             GameMenuAction.SETTINGS ->
-                // A Mac game's settings are on its Machlator page (graphics, system, logs).
-                if (com.winlator.star.macgames.MacGames.isMacEntry(shortcut)) com.winlator.star.macgames.MacGames.openPage(context, shortcut)
+                // A Mac game has its own short settings page (driver, picture, frame rate, HUD, controls): MacSettings.
+                if (com.winlator.star.macgames.MacGames.isMacEntry(shortcut)) macSettingsShortcut = shortcut
                 else settingsShortcut = shortcut
             GameMenuAction.REMOVE -> confirmRemove = shortcut
             GameMenuAction.CLONE -> cloneTarget = shortcut

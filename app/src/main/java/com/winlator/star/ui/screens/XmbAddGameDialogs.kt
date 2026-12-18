@@ -80,12 +80,14 @@ internal fun XmbImportMethodDialog(
     onAndroid: () -> Unit,
     onWindowsSteam: () -> Unit,
     onMac: (() -> Unit)? = null,
+    onMacFolder: (() -> Unit)? = null,
 ) {
     val options = listOfNotNull(
         XmbMethod("Add game EXE", "Pick one game's .exe file", Icons.Filled.InsertDriveFile, onExe),
         XmbMethod("Add games folder", "Scan a folder that holds all your games for their .exe files", Icons.Filled.Folder, onFolder),
         XmbMethod("Add Android game", "Games installed on this phone, opened as normal Android apps", Icons.Filled.Android, onAndroid),
-        onMac?.let { XmbMethod("Add Mac game", "A Mac game's .app folder or .dmg file, run without Wine", Icons.Filled.Computer, it) },
+        onMac?.let { XmbMethod("Add Mac game (.dmg)", "A Mac game's disk image", Icons.Filled.Computer, it) },
+        onMacFolder?.let { XmbMethod("Add Mac game folder", "A folder with a Mac game's .app", Icons.Filled.Computer, it) },
         XmbMethod("Add Windows Steam client x64", "Valve's 64-bit Steam for Windows, downloaded from Steam", Icons.Filled.DesktopWindows, onWindowsSteam),
     )
     XmbDialogFrame(

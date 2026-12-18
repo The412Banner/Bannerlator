@@ -107,6 +107,8 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
     // Lab draws them with its own dialog kit (LabAddGames.kt).
     val lab = com.winlator.star.ui.theme.AppThemeState.simpleLook
     var settingsShortcut by actions::settingsShortcut
+    // Mac games (macgames/): "+" → Mac game's pickers and dialogs; the install's end refreshes the list.
+    if (com.winlator.star.macgames.MacGames.supported()) com.winlator.star.macgames.MacAddHost(onAdded = { vm.refresh() })
     var showMyAccount by actions::showMyAccount
     var showImportContainerPicker by remember { mutableStateOf(false) }
     var pendingImportContainerIndex by remember { mutableStateOf(-1) }
@@ -496,7 +498,11 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
             },
             onMac = if (com.winlator.star.macgames.MacGames.supported()) ({
                 showImportMethodPicker = false
-                com.winlator.star.macgames.MacGames.openAdd(context)
+                com.winlator.star.macgames.MacAdd.start(com.winlator.star.macgames.MacAdd.IMAGE)
+            }) else null,
+            onMacFolder = if (com.winlator.star.macgames.MacGames.supported()) ({
+                showImportMethodPicker = false
+                com.winlator.star.macgames.MacAdd.start(com.winlator.star.macgames.MacAdd.FOLDER)
             }) else null,
         )
     } else if (showImportMethodPicker && lab) {
@@ -523,7 +529,11 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
             },
             onMac = if (com.winlator.star.macgames.MacGames.supported()) ({
                 showImportMethodPicker = false
-                com.winlator.star.macgames.MacGames.openAdd(context)
+                com.winlator.star.macgames.MacAdd.start(com.winlator.star.macgames.MacAdd.IMAGE)
+            }) else null,
+            onMacFolder = if (com.winlator.star.macgames.MacGames.supported()) ({
+                showImportMethodPicker = false
+                com.winlator.star.macgames.MacAdd.start(com.winlator.star.macgames.MacAdd.FOLDER)
             }) else null,
         )
     } else if (showImportMethodPicker) {
@@ -559,14 +569,24 @@ fun GameActionsHost(vm: ShortcutsViewModel, actions: ShortcutActions) {
                         showImportMethodPicker = false
                         showAndroidPicker = true
                     }
-                    // No container either: Mac games run in Machlator (see MacGames), which adds them itself.
-                    if (com.winlator.star.macgames.MacGames.supported()) MenuOptionCard(
-                        title = "Add Mac game",
-                        subtitle = "A Mac game's .app folder or .dmg file — runs without Wine",
-                        icon = Icons.Filled.Computer,
-                    ) {
-                        showImportMethodPicker = false
-                        com.winlator.star.macgames.MacGames.openAdd(context)
+                    // No container either: Mac games run on the Mac engine (macgames/MacGames, MacAdd).
+                    if (com.winlator.star.macgames.MacGames.supported()) {
+                        MenuOptionCard(
+                            title = "Add Mac game (.dmg)",
+                            subtitle = "A Mac game's disk image",
+                            icon = Icons.Filled.Computer,
+                        ) {
+                            showImportMethodPicker = false
+                            com.winlator.star.macgames.MacAdd.start(com.winlator.star.macgames.MacAdd.IMAGE)
+                        }
+                        MenuOptionCard(
+                            title = "Add Mac game folder",
+                            subtitle = "A folder with a Mac game's .app",
+                            icon = Icons.Filled.Computer,
+                        ) {
+                            showImportMethodPicker = false
+                            com.winlator.star.macgames.MacAdd.start(com.winlator.star.macgames.MacAdd.FOLDER)
+                        }
                     }
                     // Valve's 64-bit Windows Steam, downloaded from Valve onto the storage picked after the container.
                     MenuOptionCard(

@@ -144,6 +144,13 @@ object PreloaderState {
         }
     }
 
+    /** A Mac game's start (macgames/MacGameScreen): the game, the Mac engine, shaders, loading, then its first frame. */
+    @JvmStatic fun showMac(title: String?, coverArt: Bitmap?) {
+        _ui.value = PreloaderUi(title = title ?: "", coverArt = coverArt, cancellable = true, stepTotal = 4,
+            stepRows = listOf("Preparing the Mac game…", "Starting the Mac engine…", "Preparing shaders…", "Loading the game…",
+                "Waiting for ${title ?: ""} to render…"))
+    }
+
     /** The in-app Steam screen's setup (steamclient/SteamClientActivity): the base, Steam's files, Steam starting, then its page. */
     @JvmStatic fun showSteamSetup() {
         _ui.value = PreloaderUi(title = "Steam", stepTotal = 3,

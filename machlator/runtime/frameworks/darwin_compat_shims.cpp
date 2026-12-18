@@ -29,6 +29,7 @@
 #endif
 
 #include <algorithm>
+#include <set>
 #include <atomic>
 #include <cctype>
 #include <chrono>
@@ -5126,6 +5127,22 @@ void set_free_display_link(bool on) { g_free_display_link.store(on, std::memory_
 void set_steam_drm_free(bool on) {
     g_steam_drm_free = on;
     if (on) MLR_LOGI(kTag, "Steam DRM-free: the offline Steam API shim will pretend init succeeded");
+}
+
+static uint64_t steam_offline_zero() { return 0; }
+
+void* steam_offline_stub(const char* symbol) {
+    if (!g_steam_drm_free || !symbol) return nullptr;
+    const char* s = symbol[0] == '_' ? symbol + 1 : symbol;
+    if (std::strncmp(s, "SteamAPI_", 9) != 0 && std::strncmp(s, "SteamInternal_", 14) != 0) return nullptr;
+    static std::mutex m;
+    static std::set<std::string> seen;
+    {
+        std::lock_guard<std::mutex> lock(m);
+        if (seen.insert(s).second)
+            MLR_LOGI(kTag, "%s: not in the offline Steam API shim; answers 0 / false / none (Steam DRM-free)", s);
+    }
+    return reinterpret_cast<void*>(&steam_offline_zero);
 }
 
 bool guest_image_loaded(const char* needle) {

@@ -33,6 +33,12 @@ bool set_mac_address(const std::string& text);
 // so a game that refuses to start without Steam can run offline. Before the game starts.
 void set_steam_drm_free(bool on);
 
+// Bannerlator: with Steam DRM-free on, a flat Steam API function the offline shim does not have (SteamAPI_* /
+// SteamInternal_*) answers 0 / false / none instead of being missing: Steamworks.NET games call such functions every
+// frame (The Long Dark: SteamAPI_ISteamInput_RunFrame from Rewired), and an EntryPointNotFoundException there broke
+// their input. Null when DRM-free is off or the name is not a Steam API function.
+void* steam_offline_stub(const char* symbol);
+
 // Launcher Debug switch "Free-running frame timer": CVDisplayLink ticks from a timer of its own again, as before
 // 0.3.69, instead of on the panel's refreshes (vsync_pacer.hpp). Before the game starts.
 void set_free_display_link(bool on);

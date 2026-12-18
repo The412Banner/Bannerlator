@@ -32,6 +32,10 @@
 #include "../core/logger.hpp"
 #include "../loader/dyld_compat.hpp"
 
+namespace machlator::frameworks {
+void* steam_offline_stub(const char* symbol);  // darwin_compat_shims.cpp (Bannerlator: Steam DRM-free fallback)
+}
+
 namespace machlator::darwin {
 namespace {
 
@@ -861,6 +865,8 @@ extern "C" void* darwin_dlsym(void* handle, const char* symbol) {
             // made under the C name.
             res = g_dyld->resolver().resolve("", std::string("_") + symbol, true);
             if (!res) res = g_dyld->resolver().resolve("", symbol, true);
+            // Steam DRM-free: a Steam API function the offline shim lacks answers 0 instead of being missing.
+            if (!res) res = machlator::frameworks::steam_offline_stub(symbol);
         }
     } else {
         auto* img = static_cast<loader::LoadedImage*>(handle);

@@ -234,6 +234,8 @@ object MacGames {
 
     /** Bannerlator's driver choice for a Mac game, in the game's Machlator settings: a driver id, [SYSTEM_DRIVER] or unset. */
     const val KEY_BL_DRIVER = "bl_vk_driver"
+    /** Set once Bannerlator has put a game on its Direct controller (so a later change on the settings page stays). */
+    const val KEY_BL_DIRECT_SET = "bl_direct_controller_set"
     const val SYSTEM_DRIVER = "system"
 
     /** The cover Bannerlator shows for a card (launch and exit screens), or "". */
@@ -262,6 +264,18 @@ object MacGames {
         val exe = File(game.exePath)
         if (!exe.isFile || !exe.canRead()) return "The game's program is not readable: ${exe.path}"
         val p = com.K1rAQu.Machlator.LogStorage.gamePrefs(app)
+        // Bannerlator's Direct controller for Mac games: the pad goes straight to the game's controller (never into
+        // the Mac engine's mouse-and-keys mode) and gyro aiming is off, set once per game; the Mac settings page's
+        // Controller row changes it.
+        if (!p.getBoolean(KEY_BL_DIRECT_SET, false)) {
+            runCatching {
+                val l = com.K1rAQu.Machlator.LiveSettings.load(app)
+                l.padMode = com.K1rAQu.Machlator.PadMode.GAMEPAD
+                l.gyroMode = 0
+                l.save(app)
+            }.onFailure { Log.w(TAG, "could not set the Direct controller", it) }
+            p.edit().putBoolean(KEY_BL_DIRECT_SET, true).apply()
+        }
         val live = com.K1rAQu.Machlator.LiveSettings.load(app)
         val (driverDir, driverLib) = driverFor(app, p)
         val logs = com.K1rAQu.Machlator.LogStorage.getLogsDir(app).apply { mkdirs() }

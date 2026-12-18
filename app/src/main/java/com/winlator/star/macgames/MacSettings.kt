@@ -68,6 +68,7 @@ object MacSettings {
         val controls: Boolean,
         val gpuTurbo: Int,
         val steamOffline: Boolean,   // the Mac engine's offline Steam API (LogStorage.KEY_STEAM_DRM_FREE)
+        val padMode: com.K1rAQu.Machlator.PadMode,  // GAMEPAD = Bannerlator's Direct controller
     )
 
     /** Points Machlator's "current game" at [id] (its settings files are per game). False: not in the Mac library. */
@@ -95,6 +96,7 @@ object MacSettings {
             controls = live.padEnabled,
             gpuTurbo = live.gpuTurbo,
             steamOffline = MacGames.steamOffline(p),
+            padMode = live.padMode,
         )
     }
 
@@ -120,6 +122,7 @@ object MacSettings {
             live.hudMode = v.hud
             live.padEnabled = v.controls
             live.gpuTurbo = v.gpuTurbo
+            live.padMode = v.padMode
             live.save(app)
         } catch (e: Exception) {
             Log.w(TAG, "could not save the settings of $id", e)
@@ -195,6 +198,8 @@ fun MacSettingsDialog(shortcut: Shortcut, onDismiss: () -> Unit) {
                     SettingRow("Frame generation", frameGenLabel(v.frameGen)) { open = "fg" }
                     SettingRow("Frame limit", if (v.fpsLimit == 0) "Off" else "${v.fpsLimit} fps") { open = "fps" }
                     SettingRow("GPU boost", turboLabel(v.gpuTurbo)) { open = "turbo" }
+                    Group("Controls")
+                    SettingRow("Controller", padLabel(v.padMode)) { open = "pad" }
                     Group("Steam")
                     SettingRow("Steam", if (v.steamOffline) "Offline" else "Off") { open = "steam" }
                     Group("Screen")
@@ -233,12 +238,20 @@ fun MacSettingsDialog(shortcut: Shortcut, onDismiss: () -> Unit) {
         }
         "turbo" -> ChoiceDialog("GPU boost", listOf(LiveSettings.TURBO_OFF, LiveSettings.TURBO_MAX_CLOCK, LiveSettings.TURBO_KEEP_AWAKE)
             .map { Choice(it, turboLabel(it)) }, v.gpuTurbo, { open = null }) { change(v.copy(gpuTurbo = it)) }
+        "pad" -> ChoiceDialog("Controller", com.K1rAQu.Machlator.PadMode.values().map { Choice(it.ordinal, padLabel(it)) },
+            v.padMode.ordinal, { open = null }) { change(v.copy(padMode = com.K1rAQu.Machlator.PadMode.values()[it])) }
         "steam" -> ChoiceDialog("Steam", listOf(Choice(1, "Offline"), Choice(0, "Off")), if (v.steamOffline) 1 else 0, { open = null }) {
             change(v.copy(steamOffline = it == 1))
         }
         "hud" -> ChoiceDialog("HUD", listOf(LiveSettings.HUD_OFF, LiveSettings.HUD_FPS, LiveSettings.HUD_FULL)
             .map { Choice(it, hudLabel(it)) }, v.hud, { open = null }) { change(v.copy(hud = it)) }
     }
+}
+
+private fun padLabel(m: com.K1rAQu.Machlator.PadMode) = when (m) {
+    com.K1rAQu.Machlator.PadMode.GAMEPAD -> "Direct"
+    com.K1rAQu.Machlator.PadMode.MOUSE -> "Mouse & keys"
+    else -> "Auto"
 }
 
 private fun spatialLabel(v: Int) = when (v) {

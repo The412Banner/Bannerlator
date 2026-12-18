@@ -6,6 +6,7 @@ import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +56,29 @@ object MacAdd {
     @JvmStatic
     fun start(kind: String) {
         request = kind
+    }
+
+    /** Room kept free beside a game's own size. */
+    const val SPARE = 256L * 1024 * 1024
+
+    /** Where a game can go: the Games folder on the phone and on each memory card or USB drive (with its free room). */
+    class Place(val label: String, val dir: File, val free: Long)
+
+    fun places(ctx: android.content.Context, chosen: File): List<Place> {
+        val roots = ctx.getExternalFilesDirs(null).filterNotNull().mapNotNull { f ->
+            f.absolutePath.substringBefore("/Android/").takeIf { it.isNotEmpty() }?.let { File(it) }
+        }.distinct()
+        val sm = ctx.getSystemService(android.os.storage.StorageManager::class.java)
+        return roots.map { root ->
+            val vol = runCatching { sm.getStorageVolume(root) }.getOrNull()
+            val label = when {
+                vol == null || vol.isPrimary -> "Phone"
+                vol.isRemovable -> (vol.getDescription(ctx)?.takeIf { it.isNotBlank() } ?: "SD card")
+                else -> vol.getDescription(ctx) ?: root.name
+            }
+            val dir = File(root, "Games")
+            Place(label, dir, runCatching { DmgInstallUi.freeBytes(dir) }.getOrDefault(0L))
+        }
     }
 
     fun gib(bytes: Long): String = if (bytes >= 1L shl 30) "%.1f GB".format(bytes / 1073741824.0) else "${bytes shr 20} MB"
@@ -207,31 +231,44 @@ fun MacAddHost(onAdded: () -> Unit) {
             val title = s.title
             // The folder keeps the bundle's own name (…/tld/tld.app); the card shows the game's title.
             val folder = s.found.name.removeSuffix(".app")
-            val dest = File(File(s.into, folder), s.found.name)
-            val problem = remember(s) { DmgInstallUi.folderProblem(s.into) }
-            val free = remember(s) { runCatching { DmgInstallUi.freeBytes(s.into) }.getOrDefault(-1L) }
-            val needs = s.found.bytes + 256L * 1024 * 1024
+            val places = remember(s) { MacAdd.places(context, s.into) }
+            val imageVolume = remember(s) { DmgInstallUi.volumeOf(s.image) }
+            // The pick: the folder chosen with "Other folder…", else the image's own drive when it has room, else any with room.
+            var into by remember(s) {
+                mutableStateOf(
+                    if (places.none { it.dir == s.into } || s.into != DmgInstallUi.defaultInstallDir(context)) s.into
+                    else (places.firstOrNull { DmgInstallUi.volumeOf(it.dir) == imageVolume && it.free >= s.found.bytes + MacAdd.SPARE }
+                        ?: places.firstOrNull { it.free >= s.found.bytes + MacAdd.SPARE } ?: places.firstOrNull { DmgInstallUi.volumeOf(it.dir) == imageVolume }
+                        ?: places.firstOrNull())?.dir ?: s.into,
+                )
+            }
+            var useUp by remember(s) { mutableStateOf(false) }
+            val dest = File(File(into, folder), s.found.name)
+            val sameDrive = DmgInstallUi.volumeOf(into) == imageVolume
+            // The image is used up as it unpacks: only on its own drive, and when the bundle can be laid out that way.
+            val canUseUp = sameDrive && s.found.consumeRoom >= 0
+            val problem = remember(into) { DmgInstallUi.folderProblem(into) }
+            val free = remember(into) { runCatching { DmgInstallUi.freeBytes(into) }.getOrDefault(-1L) }
+            val needs = if (useUp && canUseUp) s.found.consumeRoom + MacAdd.SPARE else s.found.bytes + MacAdd.SPARE
             val blocked = problem ?: when {
                 dest.exists() -> "${dest.path} already exists."
-                free in 0 until needs -> "Not enough room: ${MacAdd.gib(needs)} needed, ${MacAdd.gib(free)} free."
+                free in 0 until needs -> "Not enough room: ${MacAdd.gib(needs)} needed, ${MacAdd.gib(free)} free." +
+                    if (canUseUp && !useUp) " Turn on \"Delete the disk image as it installs\"." else ""
                 else -> null
             }
             AlertDialog(
                 onDismissRequest = { step = Step.Idle },
-                dismissButton = {
-                    TextButton(onClick = {
-                        pendingImage = s
-                        installDirPicker.launch(InAppFilePicker.buildDirIntent(context, "Install Mac games into"))
-                    }) { Text("Change folder") }
-                },
+                dismissButton = { TextButton(onClick = { step = Step.Idle }) { Text("Cancel") } },
                 confirmButton = {
                     TextButton(enabled = blocked == null, onClick = {
+                        val keep = !(useUp && canUseUp)
+                        val target = into
                         step = Step.Busy("Preparing the install…")
                         scope.launch {
                             val plan = withContext(Dispatchers.IO) {
                                 runCatching {
                                     DmgInstallJob.installer(context.applicationContext)
-                                        .plan(s.image, s.found.volumePath, File(s.into, folder), keepImage = true)
+                                        .plan(s.image, s.found.volumePath, File(target, folder), keepImage = keep)
                                 }
                             }
                             val p = plan.getOrNull()
@@ -254,11 +291,40 @@ fun MacAddHost(onAdded: () -> Unit) {
                 },
                 title = { Text("Install $title?") },
                 text = {
-                    Column {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text("Size: ${MacAdd.gib(s.found.bytes)}")
-                        Text("Into: ${s.into.path}")
-                        if (free >= 0) Text("Free there: ${MacAdd.gib(free)}")
-                        Text("The disk image is kept.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Spacer(Modifier.height(8.dp))
+                        Text("Install to", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        for (pl in places) {
+                            androidx.compose.foundation.layout.Row(
+                                Modifier.fillMaxWidth().clickable { into = pl.dir },
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            ) {
+                                androidx.compose.material3.RadioButton(selected = into == pl.dir, onClick = { into = pl.dir })
+                                Column {
+                                    Text(pl.label)
+                                    Text("${MacAdd.gib(pl.free)} free", style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                        if (places.none { it.dir == into }) Text("Folder: ${into.path}", style = MaterialTheme.typography.bodySmall)
+                        TextButton(onClick = {
+                            pendingImage = Step.Confirm(s.image, s.found, into, s.title, s.icon)
+                            installDirPicker.launch(InAppFilePicker.buildDirIntent(context, "Install Mac games into"))
+                        }) { Text("Other folder…") }
+                        if (canUseUp) {
+                            androidx.compose.foundation.layout.Row(
+                                Modifier.fillMaxWidth().clickable { useUp = !useUp },
+                                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                            ) {
+                                Text("Delete the disk image as it installs", modifier = Modifier.weight(1f))
+                                androidx.compose.material3.Switch(checked = useUp, onCheckedChange = { useUp = it })
+                            }
+                        } else {
+                            Text("The disk image is kept.", style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         if (blocked != null) {
                             Spacer(Modifier.height(8.dp))
                             Text(blocked, color = MaterialTheme.colorScheme.error)

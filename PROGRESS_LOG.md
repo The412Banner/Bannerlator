@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-18 — LSFG Native Vulkan 1.1 compat applied at every game start (fix/lsfg-vk11-ingame-switch 431da181, CI 50410345702 running, NOT device-tested)
+- **Why:** BannerHub report (Hot_Ice, #winlator-bannerlator-general msg 1583618800098607105): with "LSFG on Vulkan 1.1 drivers (compat)" ON and frame gen Off in the container, turning LSFG on from the side menu is blocked on the System (Vulkan 1.1) driver ("set Renderer Driver to a Turnip driver"). Worked before the in-game engine switch (76f0994b, 3.2.2). User: "build off main and post the link to him".
+- **Cause (code):** XServerDisplayActivity handed the compat flag to the renderer only when the LAUNCH engine was lsfg-native; the Vulkan device is created once per session, so a game started with frame gen Off got a device without spirv_1_4 / vulkan_memory_model and the later in-game pick failed the probe.
+- **Built (431da181, off main 0078e6c2 = 3.4.1):** flag applied whenever the container switch is on (FeatureFlags gate kept). On Vulkan 1.3+ (Turnip) the flag changes nothing (lsfg_probe.cpp takes the extension path only below 1.3); a refused feature chain still falls back to the pre-LSFG device. English hint text updated (translations not updated).
+- **CI run:** 50410345702 (workflow_dispatch "CI Build (artifacts only)", headSha 431da181 checked) — result pending.
+- **Device test:** none. Odin/FIT have no imported Lossless.dll; our devices run Vulkan 1.3+ drivers, so the 1.1 path can only be proven by the reporter.
+- **Second report (open):** "any Turnip driver tanks generated AND real FPS since the in-game switch update" — no cause found in code (renderer changes since 3.2.1 = upscale pass timing + NIS only; setFrameGenEngine early-returns on the same engine). Needs an A/B with Lossless.dll; blocked until the user imports Lossless.dll on the Odin.
+- **Open-Next:** post the artifact link to Hot_Ice via BannerBot (user word given), his result, merge = user word.
+- **Resume:** worktree /root/src/Bannerlator-wt/lsfg-vk11 (sparse), branch pushed.
+
 ## 2026-12-17 — 3.4.1 controller hot-fix release (release/3.4.1, cut saved BEFORE the release build)
 - **Why:** user: "can you run a 3.4.1 release for me, same as 3.4.0? ... it's just a controller hot fix release". Stable cut, plain tag 3.4.1, Latest, like 3.4.0.
 - **Plan:** version bump (versionCode 113 -> 114, versionName 3.4.0 -> 3.4.1) in the cut commit; short house-layout notes (docs/releases/3.4.1.md: plain-text opening, both fixes, device proof, Proton/Credits blocks) + README version row/contents/3.4.1 section; dispatch `Nightly Manual Release Build` with release_tag=3.4.1, release_number=3.4.1, release_title="Bannerlator 3.4.1", make_prerelease=false. The workflow creates the tag/release/update.json/manifest/patches/VT; do not create a tag by hand.

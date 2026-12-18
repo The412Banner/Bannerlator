@@ -303,7 +303,9 @@ object MacGames {
             putExtra(G.EXTRA_LSFG_DLL, lsfg)
             putExtra(G.EXTRA_GAME_RAM_MB, p.getInt(com.K1rAQu.Machlator.LogStorage.KEY_GAME_RAM_MB, 0))
             putExtra(G.EXTRA_DISCORD_STUB, p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_DISCORD_STUB, true))
-            putExtra(G.EXTRA_STEAM_DRM_FREE, p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_STEAM_DRM_FREE, false))
+            // Steam games start without the Steam client: the Mac engine's offline Steam API (Bannerlator's Goldberg
+            // for Mac games). On unless the game's Steam setting says Off.
+            putExtra(G.EXTRA_STEAM_DRM_FREE, steamOffline(p))
             val appStore = game.store == "App Store" || p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_APP_STORE_CHECK, false)
             putExtra(G.EXTRA_MAC_ADDRESS, if (appStore) p.getString(com.K1rAQu.Machlator.LogStorage.KEY_MAC_ADDRESS, "") ?: "" else "")
             putExtra(com.K1rAQu.Machlator.BannerlatorHost.EXTRA_BL_LAUNCH, true)
@@ -318,6 +320,11 @@ object MacGames {
         Log.i(TAG, "starting ${game.id} (${exe.path}) at ${w}x$h, driver ${driverLib.ifEmpty { "system" }}")
         return if (start(context, intent)) null else "Couldn't open ${shortcut.name}"
     }
+
+    /** Steam games run offline (no Steam client) unless the game's Steam setting is Off. */
+    @JvmStatic
+    fun steamOffline(p: android.content.SharedPreferences): Boolean =
+        p.getBoolean(com.K1rAQu.Machlator.LogStorage.KEY_STEAM_DRM_FREE, true)
 
     /**
      * The graphics driver for a start: Bannerlator's pick (one of its installed or bundled drivers, or the phone's own),

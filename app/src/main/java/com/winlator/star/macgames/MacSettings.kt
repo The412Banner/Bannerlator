@@ -67,6 +67,7 @@ object MacSettings {
         val hud: Int,
         val controls: Boolean,
         val gpuTurbo: Int,
+        val steamOffline: Boolean,   // the Mac engine's offline Steam API (LogStorage.KEY_STEAM_DRM_FREE)
     )
 
     /** Points Machlator's "current game" at [id] (its settings files are per game). False: not in the Mac library. */
@@ -93,6 +94,7 @@ object MacSettings {
             hud = live.hudMode,
             controls = live.padEnabled,
             gpuTurbo = live.gpuTurbo,
+            steamOffline = MacGames.steamOffline(p),
         )
     }
 
@@ -103,6 +105,7 @@ object MacSettings {
             LogStorage.gamePrefs(app).edit()
                 .putString(MacGames.KEY_BL_DRIVER, v.driver)
                 .putInt(LogStorage.KEY_RENDER_HEIGHT, v.renderHeight)
+                .putBoolean(LogStorage.KEY_STEAM_DRM_FREE, v.steamOffline)
                 .apply()
             val live = LiveSettings.load(app)
             live.mtlfxUpscaler = v.upscaler
@@ -192,6 +195,8 @@ fun MacSettingsDialog(shortcut: Shortcut, onDismiss: () -> Unit) {
                     SettingRow("Frame generation", frameGenLabel(v.frameGen)) { open = "fg" }
                     SettingRow("Frame limit", if (v.fpsLimit == 0) "Off" else "${v.fpsLimit} fps") { open = "fps" }
                     SettingRow("GPU boost", turboLabel(v.gpuTurbo)) { open = "turbo" }
+                    Group("Steam")
+                    SettingRow("Steam", if (v.steamOffline) "Offline" else "Off") { open = "steam" }
                     Group("Screen")
                     SettingRow("HUD", hudLabel(v.hud)) { open = "hud" }
                     SwitchRow("On-screen controls", v.controls) { change(v.copy(controls = it)) }
@@ -228,6 +233,9 @@ fun MacSettingsDialog(shortcut: Shortcut, onDismiss: () -> Unit) {
         }
         "turbo" -> ChoiceDialog("GPU boost", listOf(LiveSettings.TURBO_OFF, LiveSettings.TURBO_MAX_CLOCK, LiveSettings.TURBO_KEEP_AWAKE)
             .map { Choice(it, turboLabel(it)) }, v.gpuTurbo, { open = null }) { change(v.copy(gpuTurbo = it)) }
+        "steam" -> ChoiceDialog("Steam", listOf(Choice(1, "Offline"), Choice(0, "Off")), if (v.steamOffline) 1 else 0, { open = null }) {
+            change(v.copy(steamOffline = it == 1))
+        }
         "hud" -> ChoiceDialog("HUD", listOf(LiveSettings.HUD_OFF, LiveSettings.HUD_FPS, LiveSettings.HUD_FULL)
             .map { Choice(it, hudLabel(it)) }, v.hud, { open = null }) { change(v.copy(hud = it)) }
     }

@@ -1464,7 +1464,7 @@
     <string name="fg_capture_panel">Panel (default)</string>
     <string name="fg_capture_game">Game resolution</string>
     <string name="lsfg_vk11_compat">LSFG on Vulkan 1.1 drivers (compat)</string>
-    <string name="lsfg_vk11_compat_hint">Lets LSFG Native run on the compositor\'s stock driver when it only reports Vulkan 1.1 but offers the needed extensions (many Adreno phones). Applied when a game that runs LSFG Native launches, per-game engine overrides included. If the shaders fail to load, the game says so and frame gen goes back to Off.</string>
+    <string name="lsfg_vk11_compat_hint">Lets LSFG Native run on the compositor\'s stock driver when it only reports Vulkan 1.1 but offers the needed extensions (many Adreno phones). Applied at every game start, so LSFG Native can also be turned on from the in-game menu. If the shaders fail to load, the game says so and frame gen goes back to Off.</string>
     <string name="frame_generation_lsfg_native_preparing">Preparing frame-generation shaders from your Lossless.dll…</string>
     <string name="fg_performance_mode">Performance mode</string>
     <string name="fg_performance_mode_hint">Lower quality for higher FPS — helps on low-end devices. Also toggleable live from the in-game side menu.</string>

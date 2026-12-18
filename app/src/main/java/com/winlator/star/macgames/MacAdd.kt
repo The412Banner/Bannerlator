@@ -65,8 +65,8 @@ private sealed class Step {
     class Busy(val text: String) : Step()
     class Message(val title: String, val text: String) : Step()
     class FoundApps(val names: List<String>, val add: () -> Int) : Step()
-    class Intel(val image: File, val found: DmgInstaller.Found) : Step()
-    class Confirm(val image: File, val found: DmgInstaller.Found, val into: File) : Step()
+    class Intel(val image: File, val found: DmgInstaller.Found, val title: String, val icon: ByteArray?) : Step()
+    class Confirm(val image: File, val found: DmgInstaller.Found, val into: File, val title: String, val icon: ByteArray?) : Step()
 }
 
 /** Always composed by GameActionsHost: runs the add flow [MacAdd.request] asks for. */
@@ -75,7 +75,7 @@ fun MacAddHost(onAdded: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var step by remember { mutableStateOf<Step>(Step.Idle) }
-    var pendingImage by remember { mutableStateOf<Pair<File, DmgInstaller.Found>?>(null) }
+    var pendingImage by remember { mutableStateOf<Step.Confirm?>(null) }
 
     fun showFolder(dir: File) {
         step = Step.Busy("Looking for Mac games in ${dir.name}…")
@@ -96,11 +96,17 @@ fun MacAddHost(onAdded: () -> Unit) {
                 runCatching { DmgInstallJob.installer(context.applicationContext).bundlesIn(image) }
             }
             val list = found.getOrNull()
+            // The game's name and icon from inside the image (its Info.plist), else a title from the image's file name.
+            val first = list?.firstOrNull()
+            val peek = if (first != null) withContext(Dispatchers.IO) {
+                com.K1rAQu.Machlator.BannerlatorPeek.info(context.applicationContext, image, first.volumePath)
+            } else null
+            val title = peek?.name ?: MacGames.titleFromImage(image) ?: first?.name?.removeSuffix(".app") ?: image.nameWithoutExtension
             step = when {
                 list == null -> Step.Message("Can't read this disk image", found.exceptionOrNull()?.message ?: image.path)
-                list.isEmpty() -> Step.Message("No Mac game found", "There is no Mac game (.app) in ${image.name}.")
-                list.first().foreignCpu != null -> Step.Intel(image, list.first())
-                else -> Step.Confirm(image, list.first(), DmgInstallUi.defaultInstallDir(context))
+                first == null -> Step.Message("No Mac game found", "There is no Mac game (.app) in ${image.name}.")
+                first.foreignCpu != null -> Step.Intel(image, first, title, peek?.iconPng)
+                else -> Step.Confirm(image, first, DmgInstallUi.defaultInstallDir(context), title, peek?.iconPng)
             }
         }
     }
@@ -117,8 +123,7 @@ fun MacAddHost(onAdded: () -> Unit) {
         val path = if (r.resultCode == Activity.RESULT_OK) InAppFilePicker.pickedPath(r.data) else null
         val p = pendingImage
         pendingImage = null
-        if (path != null && p != null) step = Step.Confirm(p.first, p.second, File(path))
-        else if (p != null) step = Step.Confirm(p.first, p.second, DmgInstallUi.defaultInstallDir(context))
+        if (p != null) step = Step.Confirm(p.image, p.found, if (path != null) File(path) else p.into, p.title, p.icon)
     }
 
     // An install runs on its own (its card shows the bar): when it ends, the list takes the game in, or says why not.
@@ -192,15 +197,17 @@ fun MacAddHost(onAdded: () -> Unit) {
             onDismissRequest = { step = Step.Idle },
             dismissButton = { TextButton(onClick = { step = Step.Idle }) { Text("Cancel") } },
             confirmButton = {
-                TextButton(onClick = { step = Step.Confirm(s.image, s.found, DmgInstallUi.defaultInstallDir(context)) }) { Text("Install anyway") }
+                TextButton(onClick = { step = Step.Confirm(s.image, s.found, DmgInstallUi.defaultInstallDir(context), s.title, s.icon) }) { Text("Install anyway") }
             },
             title = { Text("This game will not run") },
-            text = { Text("${s.found.name.removeSuffix(".app")} is built for ${s.found.foreignCpu} only (Macs with Intel). " +
+            text = { Text("${s.title} is built for ${s.found.foreignCpu} only (Macs with Intel). " +
                 "Mac games here need Apple Silicon (arm64) builds.") },
         )
         is Step.Confirm -> {
-            val title = s.found.name.removeSuffix(".app")
-            val dest = File(File(s.into, title), s.found.name)
+            val title = s.title
+            // The folder keeps the bundle's own name (…/tld/tld.app); the card shows the game's title.
+            val folder = s.found.name.removeSuffix(".app")
+            val dest = File(File(s.into, folder), s.found.name)
             val problem = remember(s) { DmgInstallUi.folderProblem(s.into) }
             val free = remember(s) { runCatching { DmgInstallUi.freeBytes(s.into) }.getOrDefault(-1L) }
             val needs = s.found.bytes + 256L * 1024 * 1024
@@ -213,7 +220,7 @@ fun MacAddHost(onAdded: () -> Unit) {
                 onDismissRequest = { step = Step.Idle },
                 dismissButton = {
                     TextButton(onClick = {
-                        pendingImage = s.image to s.found
+                        pendingImage = s
                         installDirPicker.launch(InAppFilePicker.buildDirIntent(context, "Install Mac games into"))
                     }) { Text("Change folder") }
                 },
@@ -224,7 +231,7 @@ fun MacAddHost(onAdded: () -> Unit) {
                             val plan = withContext(Dispatchers.IO) {
                                 runCatching {
                                     DmgInstallJob.installer(context.applicationContext)
-                                        .plan(s.image, s.found.volumePath, File(s.into, title), keepImage = true)
+                                        .plan(s.image, s.found.volumePath, File(s.into, folder), keepImage = true)
                                 }
                             }
                             val p = plan.getOrNull()
@@ -235,10 +242,11 @@ fun MacAddHost(onAdded: () -> Unit) {
                             withContext(Dispatchers.IO) {
                                 runCatching {
                                     MacGames.addInstalling(context.applicationContext,
-                                        com.winlator.star.container.ContainerManager(context.applicationContext), title, p.dest)
+                                        com.winlator.star.container.ContainerManager(context.applicationContext), title, p.dest, s.icon)
                                 }.onFailure { Log.w("MacAdd", "installing card", it) }
                             }
                             DmgInstallJob.start(context.applicationContext, p)
+                            MacInstallService.start(context.applicationContext, title)
                             step = Step.Idle
                             onAdded()
                         }

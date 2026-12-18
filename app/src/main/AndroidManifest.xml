@@ -523,6 +523,7 @@
 
         <service android:name="com.winlator.star.store.SteamForegroundService" android:foregroundServiceType="dataSync" android:exported="false"/>
         <service android:name="com.winlator.star.store.download.DownloadForegroundService" android:foregroundServiceType="dataSync" android:exported="false"/>
+        <service android:name="com.winlator.star.macgames.MacInstallService" android:foregroundServiceType="dataSync" android:exported="false"/>
         <!-- NeuralScale: builds the NPU graph caches before a game needs them, in its own process (core.neuralscale.NeuralScaleCache). -->
         <service android:name="com.winlator.star.core.neuralscale.NeuralScalePrepService" android:process=":nsprep" android:exported="false"/>
         <!-- Held while a container/game session is running so the OS low-memory killer can't reap

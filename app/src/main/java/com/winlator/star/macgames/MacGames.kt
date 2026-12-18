@@ -82,17 +82,66 @@ object MacGames {
         return if (pending?.dest?.absolutePath == path) -2f else null
     }
 
+    /**
+     * A game's title from its disk image's file name, as images are usually named: "The.Long.Dark.v2.54.Incl.DLC.MacOS-U2B"
+     * becomes "The Long Dark" (words up to the first version, edition or platform word). Null when nothing is left.
+     */
+    @JvmStatic
+    fun titleFromImage(file: File): String? {
+        val base = file.name.substringBeforeLast('.')
+        val cut = Regex("""(?i)([ ._\-]v\d|[ ._\-]\d+\.\d+|[ ._\-](incl|including|dlc|macos|osx|mac|gog|steam|setup|build|repack|multi\d*|x64|arm64|universal|update)(?=[ ._\-]|$)|-[A-Za-z0-9]+$)""")
+            .find(base)?.range?.first ?: base.length
+        return base.substring(0, cut).replace(Regex("[._]+"), " ").trim().takeIf { it.length >= 2 }
+    }
+
+    /** A portrait cover (600x900) from SteamGridDB for [name], the same source as Bannerlator's "Cover art". Blocking. */
+    @JvmStatic
+    fun fetchCover(name: String): android.graphics.Bitmap? = runCatching {
+        val arr = org.json.JSONArray(com.winlator.star.store.StarLaunchBridge.sgdbFetchGridsJson(name))
+        for (i in 0 until minOf(arr.length(), 3)) {
+            val url = arr.getJSONObject(i).optString("url").takeIf { it.isNotEmpty() } ?: continue
+            val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 15000; c.readTimeout = 20000
+            val bmp = try { BitmapFactory.decodeStream(c.inputStream) } finally { c.disconnect() }
+            if (bmp != null) return@runCatching bmp
+        }
+        null
+    }.getOrNull()
+
+    /** Gives the card in [file] a cover from SteamGridDB when it has none, off the caller's thread; then [done]. */
+    @JvmStatic
+    fun coverLater(home: Container, file: File, name: String, done: (() -> Unit)? = null) {
+        Thread({
+            try {
+                val sc = Shortcut(home, file)
+                if (sc.customCoverArtPath?.let { File(it).isFile } != true) {
+                    fetchCover(name)?.let { sc.saveCustomCoverArt(it); Log.i(TAG, "cover for $name") }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "cover for $name", e)
+            }
+            done?.invoke()
+        }, "mac-cover").start()
+    }
+
     /** The card of a game being installed into [dest] (…/Name.app), shown with a bar until [sync] makes it the game's. */
     @JvmStatic
-    fun addInstalling(ctx: Context, manager: ContainerManager, name: String, dest: File) {
+    fun addInstalling(ctx: Context, manager: ContainerManager, name: String, dest: File, iconPng: ByteArray? = null) {
         val home = manager.getMacGamesContainer()
         val desktopDir = home.desktopDir
         if (!desktopDir.isDirectory && !desktopDir.mkdirs()) return
         var base = safeName(name, name)
         var n = 2
         while (File(desktopDir, "$base.desktop").exists()) base = "${safeName(name, name)} (Mac $n)".also { n++ }
+        val bitmap = iconPng?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+        var iconName: String? = null
+        if (bitmap != null) {
+            val iconsDir = home.getIconsDir(64)
+            if (iconsDir != null && (iconsDir.isDirectory || iconsDir.mkdirs()) && FileUtils.saveBitmapToFile(bitmap, File(iconsDir, "$base.png"))) iconName = base
+        }
         val text = buildString {
             append("[Desktop Entry]\nName=").append(name).append('\n')
+            if (iconName != null) append("Icon=").append(iconName).append('\n')
             append("Exec=").append(EXEC_PREFIX).append("installing\n")
             append("Type=Application\nStartupWMClass=mac\n\n[Extra Data]\n")
             append("storeSource=").append(STORE_SOURCE).append('\n')
@@ -100,7 +149,18 @@ object MacGames {
             append("eos=0\n")
             append(ShortcutOrder.addedAtLine(System.currentTimeMillis()))
         }
-        if (!FileUtils.writeString(File(desktopDir, "$base.desktop"), text)) Log.w(TAG, "could not write the installing card of $name")
+        val file = File(desktopDir, "$base.desktop")
+        if (!FileUtils.writeString(file, text)) {
+            Log.w(TAG, "could not write the installing card of $name")
+            return
+        }
+        // Cover: SteamGridDB's for the name, else the game's own icon.
+        coverLater(home, file, name) {
+            if (bitmap != null) runCatching {
+                val sc = Shortcut(home, file)
+                if (sc.customCoverArtPath?.let { File(it).isFile } != true) sc.saveCustomCoverArt(bitmap)
+            }
+        }
     }
 
     /** Play on a card still installing: says how far it is, or continues a paused install. Null = nothing to say. */
@@ -115,6 +175,7 @@ object MacGames {
                 val plan = runCatching { job.installer(ctx.applicationContext).pending() }.getOrNull()
                 if (plan != null && !job.running) {
                     job.start(ctx.applicationContext, plan)
+                    MacInstallService.start(ctx.applicationContext, shortcut.name)
                     "Installing ${shortcut.name} again from where it stopped"
                 } else "${shortcut.name} is waiting to install"
             }
@@ -356,17 +417,23 @@ object MacGames {
         val desktopDir = home.desktopDir
         if (!desktopDir.isDirectory && !desktopDir.mkdirs()) return
         val byId = HashMap<String, File>()
-        val appDirs = games.map { it.appDir }.toHashSet()
         desktopDir.listFiles { f -> f.name.endsWith(".desktop") }?.forEach { f ->
             val text = try { f.readText() } catch (_: Exception) { return@forEach }
             if (extraOf(text, "storeSource") != STORE_SOURCE) return@forEach
             // An installing card whose game is in the library now: the game's own card (made below) takes over.
             val installing = extraOf(text, EXTRA_INSTALLING)
             if (installing != null) {
-                if (installing in appDirs) {
-                    try { deleteArt(Shortcut(home, f)) } catch (_: Exception) {}
-                    f.delete()
-                    Log.i(TAG, "installed: $installing")
+                // Installed: the card becomes the game's, keeping its name, icon and cover.
+                val game = games.firstOrNull { it.appDir == installing }
+                if (game != null) {
+                    val now = text.lineSequence().filter { !it.startsWith("$EXTRA_INSTALLING=") }
+                        .map { if (it.startsWith("Exec=")) "Exec=$EXEC_PREFIX${game.id}" else it }.toMutableList()
+                    val at = now.indexOfFirst { it.trim() == "[Extra Data]" }
+                    if (at >= 0) now.add(at + 1, "$EXTRA_GAME_ID=${game.id}")
+                    if (FileUtils.writeString(f, now.joinToString("\n").trimEnd() + "\n")) {
+                        byId[game.id] = f
+                        Log.i(TAG, "installed: $installing as ${game.id}")
+                    }
                 }
                 return@forEach
             }
@@ -400,8 +467,11 @@ object MacGames {
                 Log.w(TAG, "could not write $file")
                 continue
             }
-            if (bitmap != null) {
-                try { Shortcut(home, file).saveCustomCoverArt(bitmap) } catch (e: Exception) { Log.w(TAG, "cover for $base", e) }
+            coverLater(home, file, g.name) {
+                if (bitmap != null) runCatching {
+                    val sc = Shortcut(home, file)
+                    if (sc.customCoverArtPath?.let { File(it).isFile } != true) sc.saveCustomCoverArt(bitmap)
+                }
             }
             Log.i(TAG, "added a card for ${g.id} as '$base'")
         }

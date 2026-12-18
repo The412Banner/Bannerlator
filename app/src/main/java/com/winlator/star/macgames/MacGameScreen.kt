@@ -52,6 +52,12 @@ object MacGameScreen : BannerlatorHost.GameScreen {
         this.title = title
         cover = coverPath.takeIf { it.isNotEmpty() }?.let { runCatching { BitmapFactory.decodeFile(it) }.getOrNull() }
         val o = Owner().also { it.start() }
+        // Compose finds its lifecycle from the window's top views (the game's root, the decor view), not from the
+        // overlay itself: a plain Activity has none there (first build crashed: "ViewTreeLifecycleOwner not found").
+        for (owner in listOf(activity.window.decorView, root)) {
+            owner.setViewTreeLifecycleOwner(o)
+            owner.setViewTreeSavedStateRegistryOwner(o)
+        }
         val v = ComposeView(activity).apply {
             setViewTreeLifecycleOwner(o)
             setViewTreeSavedStateRegistryOwner(o)

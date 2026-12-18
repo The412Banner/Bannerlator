@@ -143,6 +143,11 @@ internal fun LabGamePage(path: String, onNavigate: (String) -> Unit, onBack: () 
         }
         return
     }
+    // A Mac game (macgames/): its own short page, none of the Wine container's settings.
+    if (com.winlator.star.macgames.MacGames.isMacEntry(loaded)) {
+        LabMacGamePage(loaded, onNavigate, vm)
+        return
+    }
     LaunchedEffect(loaded) { exe = loaded.path }
     val shortcutState = remember(path) { mutableStateOf(loaded) }
     LaunchedEffect(loaded) { if (shortcutState.value.file.path != loaded.file.path) shortcutState.value = loaded }

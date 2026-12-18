@@ -88,7 +88,8 @@ import java.net.URLEncoder
 /** A shortcut by its .desktop path, from any container (and the Linux / Android homes), or null. */
 internal fun loadLabShortcut(context: Context, path: String): Shortcut? = runCatching {
     val manager = ContainerManager(context)
-    (manager.containers + listOfNotNull(runCatching { manager.linuxContainer }.getOrNull(), runCatching { manager.androidGamesContainer }.getOrNull())).firstNotNullOfOrNull { c ->
+    (manager.containers + listOfNotNull(runCatching { manager.linuxContainer }.getOrNull(), runCatching { manager.androidGamesContainer }.getOrNull(),
+        runCatching { manager.macGamesContainer }.getOrNull())).firstNotNullOfOrNull { c ->
         val file = File(path)
         if (file.isFile && file.parentFile?.canonicalPath == c.desktopDir.canonicalPath) Shortcut(c, file) else null
     }

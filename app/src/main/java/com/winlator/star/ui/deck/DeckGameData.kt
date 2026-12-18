@@ -117,6 +117,8 @@ internal fun continuePlayingOrder(shortcuts: List<Shortcut>, stats: Map<String, 
 internal val STORE_SHELVES: List<Pair<String, (Shortcut) -> Boolean>> = listOf(
     // Valve's Windows client added from "Add games" (checked first: it is no store game).
     com.winlator.star.store.WindowsSteamClient.BADGE_LABEL to { s: Shortcut -> com.winlator.star.store.WindowsSteamClient.isWindowsSteamShortcut(s) },
+    // Mac games ("+" → Mac game, macgames/): a shelf and a label of their own, like a store's.
+    "Mac" to { s: Shortcut -> com.winlator.star.macgames.MacGames.isMacEntry(s) },
     "Steam" to { s: Shortcut -> isSteamOriginShortcut(s) && !LinuxShortcuts.isLinuxEntry(s) },
     "Epic Games" to { s: Shortcut -> s.getExtra("storeSource") == "epic" },
     "GOG" to { s: Shortcut -> isGogShortcut(s) },

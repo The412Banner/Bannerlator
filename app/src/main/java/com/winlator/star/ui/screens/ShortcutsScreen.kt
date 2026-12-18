@@ -4204,8 +4204,6 @@ private fun ShortcutItemLayoutL(
                     showCustom = remember(shortcut) { isCustomOriginShortcut(shortcut) },
                                     showLinux = remember(shortcut) { LinuxShortcuts.isLinuxEntry(shortcut) },
                                     showAndroid = remember(shortcut) { AndroidGames.isAndroidEntry(shortcut) },
-            showMac = remember(shortcut) { com.winlator.star.macgames.MacGames.isMacEntry(shortcut) },
-            macInstall = com.winlator.star.macgames.rememberMacInstall(shortcut),
                                     showMac = remember(shortcut) { com.winlator.star.macgames.MacGames.isMacEntry(shortcut) },
                                     macInstall = com.winlator.star.macgames.rememberMacInstall(shortcut),
                     showWindowsSteam = remember(shortcut) { com.winlator.star.store.WindowsSteamClient.isWindowsSteamShortcut(shortcut) },
@@ -4516,6 +4514,8 @@ private fun ShortcutGridItem(
             showCustom = remember(shortcut) { isCustomOriginShortcut(shortcut) },
             showLinux = remember(shortcut) { LinuxShortcuts.isLinuxEntry(shortcut) },
             showAndroid = remember(shortcut) { AndroidGames.isAndroidEntry(shortcut) },
+            showMac = remember(shortcut) { com.winlator.star.macgames.MacGames.isMacEntry(shortcut) },
+            macInstall = com.winlator.star.macgames.rememberMacInstall(shortcut),
             showWindowsSteam = remember(shortcut) { com.winlator.star.store.WindowsSteamClient.isWindowsSteamShortcut(shortcut) },
             modifier = Modifier
                 .align(Alignment.TopStart)

@@ -299,6 +299,7 @@ struct surface {
     int sub_x, sub_y, sub_pending_x, sub_pending_y, sub_pending;
     int sub_sync;                           /* wl_subsurface mode: its frames reach the screen with the parent's commit */
     int hud_frame;                          /* a GPU frame arrived in this window since the HUD last counted one */
+    char gfx_api[16];                       /* graphics API presenting into it, from our Wine (banner_desktop_v1.set_api) */
     int below_parent;
     int fullscreen;                         /* xdg_toplevel.set_fullscreen: no client decorations */
 
@@ -975,6 +976,8 @@ static struct surface *hud_window(struct surface *s) {
     return s;
 }
 extern void banner_on_game_surface(const char *window, const char *gpu); /* window NULL = gone */
+/* The graphics API of the HUD's window as our Wine named it ("" = not named). */
+extern void banner_on_game_api(const char *api);
 extern void banner_on_game_frame(void);
 /* The program behind that window: its Linux pid (the Wayland client's credentials) and executable name
  * ("" when /proc gave none) - the app arms its CPU affinity on it (X11 does that from window events). */
@@ -1035,6 +1038,7 @@ static void take_dmabuf(struct surface *s, struct dmabuf_buffer *b, struct wl_re
             g_hud_surface = hud_window(s);
             g_hud_surface->hud_frame = 0;
             banner_on_game_surface(name, vkp_gpu_name());
+            banner_on_game_api(g_hud_surface->gfx_api[0] ? g_hud_surface->gfx_api : s->gfx_api);
             struct client_info *ci = client_info_of(wl_resource_get_client(s->resource));
             if (ci) banner_on_game_program((int)ci->pid, strncmp(ci->name, "pid ", 4) ? ci->name : "");
         }
@@ -2219,11 +2223,28 @@ static void desktop_set_zorder(struct wl_client *c, struct wl_resource *r, struc
     apply_zorder();
     schedule_render();
 }
+/* Version 2: our Wine names the graphics API presenting into a surface when the program creates its
+ * swapchain ("dxvk-d3d11", "vkd3d", "vulkan", ...). Kept on the surface and on the window it counts as
+ * for the HUD, and passed to the app when that is the HUD's window, so the HUD needs no guessing. */
+static void desktop_set_api(struct wl_client *c, struct wl_resource *r, struct wl_resource *surface,
+                            const char *api) {
+    struct surface *s = wl_resource_get_user_data(surface);
+    if (!s) return;
+    if (!strncmp(s->gfx_api, api ? api : "", sizeof(s->gfx_api))) return;
+    snprintf(s->gfx_api, sizeof(s->gfx_api), "%s", api ? api : "");
+    struct surface *w = hud_window(s);
+    if (w != s) snprintf(w->gfx_api, sizeof(w->gfx_api), "%s", s->gfx_api);
+    char name[160];
+    describe(s, name, sizeof(name));
+    banner_log("vulkan", "%s draws with %s (named by Wine)", name, s->gfx_api[0] ? s->gfx_api : "nothing");
+    if (g_hud_surface && (g_hud_surface == s || g_hud_surface == w)) banner_on_game_api(s->gfx_api);
+}
 static const struct banner_desktop_v1_interface desktop_impl = {
     .destroy = desktop_destroy_req,
     .set_desktop = desktop_set_desktop,
     .set_window = desktop_set_window,
     .set_zorder = desktop_set_zorder,
+    .set_api = desktop_set_api,
 };
 static void bind_desktop(struct wl_client *c, void *data, uint32_t ver, uint32_t id) {
     struct wl_resource *r = wl_resource_create(c, &banner_desktop_v1_interface, ver, id);
@@ -4593,7 +4614,7 @@ int banner_wayland_run(void) {
     wl_global_create(display, &zwp_linux_dmabuf_v1_interface, 4, NULL, bind_dmabuf);
     /* gamescope's Wayland backend refuses a seat older than 8. */
     wl_global_create(display, &wl_seat_interface, 9, NULL, bind_seat);
-    wl_global_create(display, &banner_desktop_v1_interface, 1, NULL, bind_desktop);
+    wl_global_create(display, &banner_desktop_v1_interface, 2, NULL, bind_desktop);
     wl_global_create(display, &wp_presentation_interface, 2, NULL, bind_presentation);
     wl_global_create(display, &zwp_pointer_constraints_v1_interface, 1, NULL, bind_pointer_constraints);
     wl_global_create(display, &zwp_relative_pointer_manager_v1_interface, 1, NULL, bind_relative_pointer_manager);

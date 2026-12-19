@@ -46,6 +46,10 @@ public final class WaylandCompositor {
          *  launch-time CPU affinity on it — on X11 that comes from window events, which a Wayland session
          *  has none of. Compositor thread — marshal to the UI thread. */
         default void onGameProgram(int pid, String program) {}
+        /** The graphics API presenting into that window as our Wine named it when the program made its
+         *  swapchain ({@code "dxvk-d3d11"}, {@code "vkd3d"}, {@code "vulkan"}, ...; {@code ""} = not named, e.g.
+         *  an older or community Wine). Compositor thread. */
+        default void onGameApi(String api) {}
     }
 
     private static volatile GameListener gameListener;
@@ -87,6 +91,13 @@ public final class WaylandCompositor {
         }
         GameListener l = gameListener;
         if (l != null) l.onGameFrame();
+    }
+
+    /** Invoked from native (banner_on_game_api) when the HUD's window gets, changes or loses its API name. */
+    @SuppressWarnings("unused")
+    static void onGameApi(String api) {
+        GameListener l = gameListener;
+        if (l != null) l.onGameApi(api != null ? api : "");
     }
 
     /** Invoked from native (banner_on_game_program) once per game window that starts presenting. */

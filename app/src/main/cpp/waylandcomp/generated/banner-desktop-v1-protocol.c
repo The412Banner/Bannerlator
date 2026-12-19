@@ -47,6 +47,8 @@ static const struct wl_interface *banner_desktop_v1_types[] = {
 	NULL,
 	NULL,
 	NULL,
+	&wl_surface_interface,
+	NULL,
 };
 
 static const struct wl_message banner_desktop_v1_requests[] = {
@@ -54,11 +56,12 @@ static const struct wl_message banner_desktop_v1_requests[] = {
 	{ "set_desktop", "o", banner_desktop_v1_types + 1 },
 	{ "set_window", "ouii", banner_desktop_v1_types + 2 },
 	{ "set_zorder", "a", banner_desktop_v1_types + 0 },
+	{ "set_api", "2os", banner_desktop_v1_types + 6 },
 };
 
 WL_PRIVATE const struct wl_interface banner_desktop_v1_interface = {
-	"banner_desktop_v1", 1,
-	4, banner_desktop_v1_requests,
+	"banner_desktop_v1", 2,
+	5, banner_desktop_v1_requests,
 	0, NULL,
 };
 

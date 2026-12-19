@@ -47,6 +47,7 @@ static jmethodID g_on_first_frame;   /* static void onFirstFramePresented() */
 static jmethodID g_on_game_surface;  /* static void onGameSurface(String, String) */
 static jmethodID g_on_game_frame;    /* static void onGameFrame() */
 static jmethodID g_on_game_program;  /* static void onGameProgram(int, String) */
+static jmethodID g_on_game_api;      /* static void onGameApi(String) */
 static jmethodID g_on_pointer_lock;  /* static void onPointerLock(boolean, int, int) */
 static jmethodID g_on_clipboard;     /* static void onClipboardText(byte[]) */
 static jmethodID g_on_clipboard_request; /* static void onClipboardRequest() */
@@ -69,6 +70,8 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {
             g_on_game_program = (*env)->GetStaticMethodID(env, g_compositor_cls, "onGameProgram",
                                                           "(ILjava/lang/String;)V");
             if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); g_on_game_program = NULL; }
+            g_on_game_api = (*env)->GetStaticMethodID(env, g_compositor_cls, "onGameApi", "(Ljava/lang/String;)V");
+            if ((*env)->ExceptionCheck(env)) { (*env)->ExceptionClear(env); g_on_game_api = NULL; }
             g_on_pointer_lock = (*env)->GetStaticMethodID(env, g_compositor_cls, "onPointerLock", "(ZII)V");
             g_on_clipboard = (*env)->GetStaticMethodID(env, g_compositor_cls, "onClipboardText", "([B)V");
             g_on_clipboard_request = (*env)->GetStaticMethodID(env, g_compositor_cls, "onClipboardRequest", "()V");
@@ -137,6 +140,16 @@ void banner_on_game_program(int pid, const char *program) {
     (*env)->CallStaticVoidMethod(env, g_compositor_cls, g_on_game_program, (jint)pid, jp);
     if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
     if (jp) (*env)->DeleteLocalRef(env, jp);
+}
+
+/* The graphics API of the HUD's window as our Wine named it ("" = not named). Compositor thread. */
+void banner_on_game_api(const char *api) {
+    JNIEnv *env;
+    if (!g_compositor_cls || !g_on_game_api || !(env = thread_env())) return;
+    jstring ja = (*env)->NewStringUTF(env, api ? api : "");
+    (*env)->CallStaticVoidMethod(env, g_compositor_cls, g_on_game_api, ja);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+    if (ja) (*env)->DeleteLocalRef(env, ja);
 }
 
 /* One GPU frame from that window. */

@@ -1411,6 +1411,72 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // Reset to -1 when the HUD unbinds.
     private volatile int glZinkHealedWindowId = -1;
 
+    // ---- P1b: the graphics API as our Wine names it ----------------------------------------------
+    // Our Wine layers (from the DroidDeck-Proton 11.0-19.1 hud-api-tag build on) work out which API a
+    // program draws with when it creates its Vulkan swapchain - from what DXVK / vkd3d / the program
+    // itself say about themselves - and tell the display once per swapchain: on X11 a _BANNER_GFX_API
+    // property on the window the swapchain presents into, on Wayland banner_desktop_v1.set_api for that
+    // surface (the compositor passes the HUD window's one up as onGameApi). Tokens: "dxvk-d3d9",
+    // "dxvk-d3d11", "dxvk" (DXVK before 2.4, which does not say which), "vkd3d", "wined3d", "vulkan".
+    // Older and community Wine layers never send one, and then the log/module resolvers below stand.
+    private volatile String waylandWineApi;
+
+    /** The HUD label for the API our Wine named for the HUD's window, or null when it named none. */
+    private String resolveApiFromWineTag(String wrapper) {
+        String token = waylandMode ? waylandWineApi : x11WineApiToken();
+        if (token == null || token.isEmpty()) return null;
+        final String SEP = " · ";
+        String dxvk = "VEGAS".equals(wrapper) ? wrapper : "DXVK";
+        switch (token) {
+            case "vkd3d":
+                return "D3D12" + SEP + "VKD3D";
+            case "dxvk-d3d11":
+                // DXVK draws D3D10 through its D3D11 part too; its logs cannot tell the two apart either.
+                return "D3D11" + SEP + dxvk;
+            case "dxvk-d3d9": {
+                // DXVK's D3D8 draws through its D3D9 part: the wrapper logs show the D3D8 program.
+                String logs = resolveApiFromWrapperLogs(wrapper);
+                return (logs != null && logs.startsWith("D3D8") ? "D3D8" : "D3D9") + SEP + dxvk;
+            }
+            case "dxvk": {
+                // A DXVK older than 2.4 says it is DXVK but not which D3D: take the level from its logs.
+                String logs = resolveApiFromWrapperLogs(wrapper);
+                if (logs != null && logs.startsWith("D3D") && !logs.startsWith("D3D12")) return logs;
+                return dxvk;
+            }
+            case "wined3d":
+                return "WineD3D";
+            case "vulkan":
+                return "Vulkan";
+            default:
+                return null;
+        }
+    }
+
+    /** _BANNER_GFX_API on the window the HUD counts frames from (or the window it self-healed onto),
+     *  that window's parents, or its direct children; null when none carries it. */
+    private String x11WineApiToken() {
+        int atom = Atom.getId("_BANNER_GFX_API");
+        if (atom <= 0 || xServer == null) return null;
+        int[] ids = { frameRatingWindowId, glZinkHealedWindowId };
+        try (XLock lock = xServer.lock(XServer.Lockable.WINDOW_MANAGER)) {
+            for (int id : ids) {
+                if (id == -1) continue;
+                Window w = xServer.windowManager.getWindow(id);
+                if (w == null) continue;
+                for (Window p = w; p != null; p = p.getParent()) {
+                    Property prop = p.getProperty(atom);
+                    if (prop != null) return prop.toString().trim();
+                }
+                for (Window c : w.getChildren()) {
+                    Property prop = c.getProperty(atom);
+                    if (prop != null) return prop.toString().trim();
+                }
+            }
+        } catch (Exception ignore) {}
+        return null;
+    }
+
     // Controller input pacing (BannerinWriter.onGameFrame) needs the game's frame rate whether or not
     // a HUD is shown, so it keeps its own copy of the HUD's window choice: the same rules as
     // changeFrameRatingVisibility (bind to a _MESA_DRV render window, upgrade off a fallback, rebind
@@ -1711,6 +1777,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     continue;
                 }
                 String api = readAppDeclaredApi();                                  // P1
+                if (api == null) api = resolveApiFromWineTag(fallback);             // P1b
                 if (api == null) api = resolveApiFromEngineLogTopLevel(fallback);   // P2
                 if (api == null) api = resolveApiFromWrapperLogs(fallback);         // P3
                 if (api == null && waylandMode) {
@@ -11049,6 +11116,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         com.winlator.star.wayland.WaylandCompositor.setGameListener(new com.winlator.star.wayland.WaylandCompositor.GameListener() {
             @Override public void onGameSurface(String window, String gpuName) {
                 padFeedWaylandGame = window != null;   // the pad frame feed follows the same surface
+                if (window == null) waylandWineApi = null;
                 if (window == null) {
                     frameRatingWindowId = -1;
                     fpsCounter.reset();
@@ -11101,6 +11169,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (!ysFps) fpsCounter.tick();
                 android.os.Handler h = waylandHudSampler;
                 if (h != null && waylandHudSampleQueued.compareAndSet(false, true)) h.post(waylandHudSample);
+            }
+            @Override public void onGameApi(String api) {
+                waylandWineApi = (api == null || api.isEmpty()) ? null : api;
             }
             @Override public void onGameProgram(int pid, String program) {
                 // X11 arms the launch-time CPU affinity from window events (onMapWindow / _NET_WM_PID);

@@ -115,6 +115,21 @@ struct banner_desktop_v1_interface {
 	void (*set_zorder)(struct wl_client *client,
 			   struct wl_resource *resource,
 			   struct wl_array *hwnds);
+	/**
+	 * name the graphics API presenting into a surface
+	 *
+	 * A short token for the graphics API whose frames the surface
+	 * shows, sent when a program creates its swapchain: "dxvk-d3d9",
+	 * "dxvk-d3d11", "dxvk" (an older DXVK that does not say which),
+	 * "vkd3d" (D3D12), "wined3d" or "vulkan". An empty string clears
+	 * it. Lets the host's performance overlay name the API without
+	 * guessing.
+	 * @since 2
+	 */
+	void (*set_api)(struct wl_client *client,
+			struct wl_resource *resource,
+			struct wl_resource *surface,
+			const char *api);
 };
 
 
@@ -134,6 +149,10 @@ struct banner_desktop_v1_interface {
  * @ingroup iface_banner_desktop_v1
  */
 #define BANNER_DESKTOP_V1_SET_ZORDER_SINCE_VERSION 1
+/**
+ * @ingroup iface_banner_desktop_v1
+ */
+#define BANNER_DESKTOP_V1_SET_API_SINCE_VERSION 2
 
 #ifdef  __cplusplus
 }

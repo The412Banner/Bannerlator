@@ -10424,6 +10424,8 @@ private fun MacInstallBar(fraction: Float) {
     ) {
         val track = Modifier.width(44.dp).height(4.dp).clip(RoundedCornerShape(2.dp))
         when {
+            fraction >= 2f -> LinearProgressIndicator(progress = { fraction - 2f }, modifier = track,
+                color = Color(0xFFB9A8FF), trackColor = Color.White.copy(alpha = 0.25f))
             fraction >= 0f -> LinearProgressIndicator(progress = { fraction }, modifier = track,
                 color = Color(0xFF3EE6FF), trackColor = Color.White.copy(alpha = 0.25f))
             fraction == -1f -> LinearProgressIndicator(modifier = track, color = Color(0xFF3EE6FF), trackColor = Color.White.copy(alpha = 0.25f))
@@ -10432,6 +10434,7 @@ private fun MacInstallBar(fraction: Float) {
         Spacer(Modifier.width(4.dp))
         Text(
             when {
+                fraction >= 2f -> "Check ${((fraction - 2f) * 100).toInt()}%"
                 fraction >= 0f -> "${(fraction * 100).toInt()}%"
                 fraction == -1f -> "…"
                 else -> "Paused"

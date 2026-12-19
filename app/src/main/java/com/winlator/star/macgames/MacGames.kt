@@ -69,14 +69,17 @@ object MacGames {
         if (isMacEntry(shortcut)) shortcut!!.getExtra(EXTRA_INSTALLING).takeIf { it.isNotBlank() } else null
 
     /**
-     * Where the install into [path] stands, for its card's bar: 0..1 while unpacking, -1 while it starts or checks the
-     * image, -2 paused or stopped (its journal is kept: Play continues it), null when nothing installs there.
+     * Where the install into [path] stands, for its card's bar: 0..1 while unpacking, 2..3 while the image is checked,
+     * -1 while it starts, -2 paused or stopped (its journal is kept: Play continues it), null when nothing installs there.
      */
     @JvmStatic
     fun installFraction(ctx: Context, path: String): Float? {
         val job = com.K1rAQu.Machlator.DmgInstallJob
         if (job.running && job.dest?.absolutePath == path) {
-            return if (job.phase != com.K1rAQu.Machlator.DmgInstaller.PHASE_VERIFY && job.total > 0) job.done.toFloat() / job.total else -1f
+            if (job.total <= 0) return -1f
+            val f = (job.done.toFloat() / job.total).coerceIn(0f, 1f)
+            // While the image is checked: 2..3 (the card says "Check"), while it unpacks: 0..1.
+            return if (job.phase == com.K1rAQu.Machlator.DmgInstaller.PHASE_VERIFY) 2f + f else f
         }
         val pending = runCatching { job.installer(ctx.applicationContext).pending() }.getOrNull()
         return if (pending?.dest?.absolutePath == path) -2f else null
@@ -179,7 +182,8 @@ object MacGames {
                     "Installing ${shortcut.name} again from where it stopped"
                 } else "${shortcut.name} is waiting to install"
             }
-            f < 0f -> "${shortcut.name} is being checked before it installs"
+            f < 0f -> "${shortcut.name} is getting ready to install"
+            f >= 2f -> "${shortcut.name}: checking the disk image, ${((f - 2f) * 100).toInt()} %"
             else -> "${shortcut.name} is installing: ${(f * 100).toInt()} %"
         }
     }

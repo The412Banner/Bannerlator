@@ -66,6 +66,7 @@ internal fun LabMacGamePage(shortcut: Shortcut, onNavigate: (String) -> Unit, vm
             )
             if (install != null) Text(
                 when {
+                    install >= 2f -> L("Checking the disk image · %1\$s%%", ((install - 2f) * 100).toInt())
                     install >= 0f -> L("Installing · %1\$s%%", (install * 100).toInt())
                     install == -1f -> L("Installing")
                     else -> L("Install paused")

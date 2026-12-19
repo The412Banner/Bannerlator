@@ -13587,13 +13587,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 (com.winlator.star.renderer.vulkan.VulkanRenderer) renderer;
             // Experimental (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED): let the LSFG probe accept
             // a Vulkan 1.1/1.2 compositor driver via extensions. Must precede nativeInit like the
-            // driver info below. Only for a session that will run LSFG Native (per-game engine
-            // override included): the switch changes device creation, so a container whose
-            // engine is Off or Win-FG must get the same device as before.
+            // driver info below. Applied whenever the container switch is on, whatever engine the
+            // game starts with: the in-game menu can switch to LSFG Native later, and the device
+            // is created only once per session. A Vulkan 1.3+ driver is unaffected by the switch.
             vkRenderer.setLsfgVk11Compat(
                 com.winlator.star.FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED
-                    && container.isLsfgVk11Compat()
-                    && "lsfg-native".equals(resolvedFrameGenEngine()));
+                    && container.isLsfgVk11Compat());
             // Compositor (present-layer) Vulkan driver. "system"/empty => leave driverPath null so
             // nativeInit falls back to the system libvulkan (the safe default). An installed Turnip =>
             // point the compositor at it. Vulkan-renderer only (SurfaceFlinger/OpenGL composite through

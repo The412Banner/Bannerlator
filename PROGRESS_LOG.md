@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-19 — LSFG Native Vulkan 1.1 compat at every game start MERGED main (--no-ff, backup refs/backup/20261219/main-before-lsfg-vk11-ingame-switch = ab6116d8)
+- **Why merged:** user 15:44 EST ("the test build we made for hot ice works, can we merge it without conflicts?"). Hot_Ice tested the CI 50410345702 build (431da181): "it works flawlessly now" (Discord #winlator-bannerlator-general, 15:38 EST).
+- **Merge:** code merged clean (fix = XServerDisplayActivity.java + values/strings.xml; main's extra commits since 0078e6c2 = Storage page + mali-report docs, other files); only PROGRESS_LOG.md conflicted (both entries kept). Combined tree not built before the merge: main's push build is the check.
+- **Open:** translations of the changed hint; second report (Turnip LSFG slowdown) still open.
+
 ## 2026-12-18 — Files & tools › Storage page MERGED main e1ab9369 (FF, backup refs/backup/20261218/main-before-storage-page = 0078e6c2)
 - **Merged by user word** ("merge to main") 23:0x EST. Tree == installed Odin build e1ab9369 (CI 50436928913 green x4, sha 75aa3bdb).
 - **Device test (Odin):** c6a7d579 opened by the user (By game page, Jedi actions), no Bannerlator crash, saved check = my measure (67.52 GB in app = Android's 67, 550 GB game folders, 21.24 GB leftover Jedi download). e1ab9369 installed 22:31 EST, no crash; its new parts (orphan shader caches, unused-FEX code caches, one "Unused components" row, By game button names) NOT seen yet (no Check again run since). No action button (Clear/Delete/Uninstall/Move/Free) tested.
@@ -11,6 +16,17 @@
 - **Built:** core/AppStorage.kt (one walk of the app data folder sorted into parts: Xbox/internal Steam games, each container's FEX code caches, per-game shader caches, programs, Windows files, temp, Wine layers + components + GPU drivers with in-use check against every .container and shortcut file, base system, Steam client, NPU pack, caches, APK; Android's own total via StorageStatsManager; game folders = Winlator/Games on every volume + Steam library folders + store install places, incl. steamapps/downloading leftovers; blocks on disk, links never followed, hard links once; last result in files/storage_scan.json). ui/simple/LabStoragePage.kt (Overview bar + legend + per-volume bars, Free up space checklist, In the app, Game folders, By game; actions Open in File manager / Clear / Delete / Uninstall (store + Xbox own code) / Move (MoveGameStorage)). Tools entry "Storage", Home Storage tile opens it. 83 new English texts (translations after the device test).
 - **Safety:** clears/deletes refused while a Wine process runs; FileUtils.delete never follows links; Free up space ticks only leftovers, unused versions and temp files.
 - **Not built (v1):** uninstalling Windows programs inside a container, moving non-Steam game folders.
+
+## 2026-12-18 — LSFG Native Vulkan 1.1 compat applied at every game start (fix/lsfg-vk11-ingame-switch 431da181, CI 50410345702 running, NOT device-tested)
+- **Why:** BannerHub report (Hot_Ice, #winlator-bannerlator-general msg 1583618800098607105): with "LSFG on Vulkan 1.1 drivers (compat)" ON and frame gen Off in the container, turning LSFG on from the side menu is blocked on the System (Vulkan 1.1) driver ("set Renderer Driver to a Turnip driver"). Worked before the in-game engine switch (76f0994b, 3.2.2). User: "build off main and post the link to him".
+- **Cause (code):** XServerDisplayActivity handed the compat flag to the renderer only when the LAUNCH engine was lsfg-native; the Vulkan device is created once per session, so a game started with frame gen Off got a device without spirv_1_4 / vulkan_memory_model and the later in-game pick failed the probe.
+- **Built (431da181, off main 0078e6c2 = 3.4.1):** flag applied whenever the container switch is on (FeatureFlags gate kept). On Vulkan 1.3+ (Turnip) the flag changes nothing (lsfg_probe.cpp takes the extension path only below 1.3); a refused feature chain still falls back to the pre-LSFG device. English hint text updated (translations not updated).
+- **CI run:** 50410345702 (workflow_dispatch "CI Build (artifacts only)", headSha 431da181 checked) — GREEN x4 (standard/pubg/ludashi/antutu); skipped steps = cache hits / main-only saves; signed with the Bannerlator key. Artifacts expire 2026-12-25.
+- **Posted (18:39 EST, user word):** BannerBot embed reply to Hot_Ice in #winlator-bannerlator-general (msg 1583629786364907581, ping, link = run page, standard suggested).
+- **Device test:** none. Odin/FIT have no imported Lossless.dll; our devices run Vulkan 1.3+ drivers, so the 1.1 path can only be proven by the reporter.
+- **Second report (open):** "any Turnip driver tanks generated AND real FPS since the in-game switch update" — no cause found in code (renderer changes since 3.2.1 = upscale pass timing + NIS only; setFrameGenEngine early-returns on the same engine). Needs an A/B with Lossless.dll; blocked until the user imports Lossless.dll on the Odin.
+- **Open-Next:** post the artifact link to Hot_Ice via BannerBot (user word given), his result, merge = user word.
+- **Resume:** worktree /root/src/Bannerlator-wt/lsfg-vk11 (sparse), branch pushed.
 
 ## 2026-12-17 — 3.4.1 controller hot-fix release (release/3.4.1, cut saved BEFORE the release build)
 - **Why:** user: "can you run a 3.4.1 release for me, same as 3.4.0? ... it's just a controller hot fix release". Stable cut, plain tag 3.4.1, Latest, like 3.4.0.

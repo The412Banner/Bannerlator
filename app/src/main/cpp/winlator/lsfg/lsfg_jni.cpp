@@ -33,6 +33,11 @@ Java_com_winlator_star_core_LsfgNative_nativeDllVariant(JNIEnv* env, jclass, jst
     return (jint)lsfg::dllVariant(toStdString(env, dllPath), preferFp16 == JNI_TRUE);
 }
 
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_winlator_star_core_LsfgNative_nativeChainFingerprint(JNIEnv* env, jclass, jstring dllPath) {
+    return (jlong)lsfg::chainFingerprint(toStdString(env, dllPath));
+}
+
 extern "C" JNIEXPORT jint JNICALL
 Java_com_winlator_star_core_LsfgNative_nativeBuildCache(JNIEnv* env, jclass, jstring dllPath,
                                                         jstring cachePath, jboolean preferFp16) {

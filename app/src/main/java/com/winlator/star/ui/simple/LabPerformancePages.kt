@@ -260,6 +260,7 @@ internal fun LabLosslessPage(onBack: () -> Unit) {
     var storeCopy by remember { mutableStateOf<File?>(null) }
     var refused by remember { mutableStateOf<Int?>(null) }
     var version by remember { mutableStateOf<String?>(null) }
+    var keptOver by remember { mutableStateOf<String?>(null) }
     fun statusText(): String {
         if (!ready()) {
             val why = refused
@@ -273,7 +274,11 @@ internal fun LabLosslessPage(onBack: () -> Unit) {
             else -> L("Imported")
         }
         val line = listOfNotNull(from, version, "$mb MB").joinToString(" · ")
-        return if (refused != null) line + "\n" + L("The newer Lossless Scaling can't be used yet; this copy stays.") else line
+        return when {
+            refused != null -> line + "\n" + L("The newer Lossless Scaling can't be used yet; this copy stays.")
+            keptOver != null -> line + "\n" + L("Kept over the store's %1\$s: same frame generation, and this copy has ready-made shaders.", keptOver)
+            else -> line
+        }
     }
     var status by remember { mutableStateOf(statusText()) }
     var shaders by remember { mutableStateOf("") }
@@ -295,10 +300,12 @@ internal fun LabLosslessPage(onBack: () -> Unit) {
             val found = store.findStoreDll(appCtx)
             val why = store.refusedStatus(appCtx)
             val ver = store.version(appCtx)
+            val kept = store.keptOverVersion(appCtx)
             perfMain.post {
                 storeCopy = found
                 refused = why
                 version = ver
+                keptOver = kept
                 shaders = when (st) {
                     null -> ""
                     com.winlator.star.core.LsfgNative.STATUS_OK ->
@@ -332,6 +339,8 @@ internal fun LabLosslessPage(onBack: () -> Unit) {
             when (r) {
                 com.winlator.star.core.LosslessStore.Result.TAKEN, com.winlator.star.core.LosslessStore.Result.UNCHANGED ->
                     toast(context, L("Lossless.dll set from the Steam store install."))
+                com.winlator.star.core.LosslessStore.Result.KEPT_BETTER ->
+                    toast(context, L("Kept over the store's %1\$s: same frame generation, and this copy has ready-made shaders.", keptOver ?: "?"))
                 com.winlator.star.core.LosslessStore.Result.NOT_FOUND, com.winlator.star.core.LosslessStore.Result.KEPT_MANUAL ->
                     toast(context, L("No Steam-store Lossless Scaling found: download it from the store or import it manually."))
                 com.winlator.star.core.LosslessStore.Result.REFUSED ->

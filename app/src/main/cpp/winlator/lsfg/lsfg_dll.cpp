@@ -492,6 +492,26 @@ Variant dllVariant(const std::string& dllPath, bool preferFp16) {
     return v;
 }
 
+uint64_t chainFingerprint(const std::string& dllPath) {
+    if (dllPath.empty()) return 0;
+
+    PeImage img;
+    if (!img.open(dllPath)) return 0;
+
+    ResourceTable table;
+    if (parseResources(img, table) != DllStatus::Ok || !hasBaseChain(table)) return 0;
+
+    // Each base module's id, size and bytes, in shaderIds() order: two DLLs with the same value run the
+    // same frame generation, whatever else they carry (precompiled variants, other models).
+    uint64_t hash = 1469598103934665603ULL;
+    for (uint32_t id : shaderIds()) {
+        const uint64_t parts[3] = { id, table.size[id], fnv1a64(table.data[id], table.size[id]) };
+        hash ^= fnv1a64(reinterpret_cast<const uint8_t*>(parts), sizeof(parts));
+        hash *= 1099511628211ULL;
+    }
+    return hash ? hash : 1;
+}
+
 DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, bool preferFp16) {
     if (dllPath.empty() || cachePath.empty()) return DllStatus::NotInstalled;
 

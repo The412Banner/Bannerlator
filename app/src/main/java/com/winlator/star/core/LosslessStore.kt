@@ -28,8 +28,10 @@ object LosslessStore {
     private const val PREF_REFUSED_WHY = "lsfg_store_refused_status"
     private const val PREF_VERSION = "lsfg_dll_version"  // "size|mtime|version" of the app's copy
     private const val PREF_REMOVED = "lsfg_store_removed" // the store copy in place when the user removed the app's copy
+    private const val PREF_KEPT = "lsfg_store_kept"       // path|size|mtime|version of a store copy passed over for the one in use
 
-    enum class Result { NOT_FOUND, UNCHANGED, KEPT_MANUAL, TAKEN, REFUSED, FAILED }
+    /** KEPT_BETTER: the store copy runs the same frame generation but lacks the precompiled shaders the copy in use has. */
+    enum class Result { NOT_FOUND, UNCHANGED, KEPT_MANUAL, KEPT_BETTER, TAKEN, REFUSED, FAILED }
 
     private val lock = Any()
 
@@ -104,6 +106,20 @@ object LosslessStore {
                 Log.i(TAG, "store copy $src is the one in use")
                 return Result.UNCHANGED
             }
+            // Lossless Scaling 3.2.x carries its own precompiled SPIR-V of the chain; 3.3 dropped it and keeps the same
+            // DXBC chain (checked 12-19: all 25 modules byte-identical 3.2.2 vs 3.3), so taking 3.3 over 3.2.x would only
+            // move the user from the precompiled shaders to translated ones. Keep the copy in use while the frame
+            // generation is the same; a store copy with different shaders, or one with precompiled shaders, is taken.
+            if (have && LsfgNative.hasPrecompiled(dll) && !LsfgNative.hasPrecompiled(src)) {
+                val inUse = LsfgNative.chainFingerprint(dll)
+                if (inUse != 0L && inUse == LsfgNative.chainFingerprint(src)) {
+                    val v = readFileVersion(src) ?: "?"
+                    prefs.edit().putString(PREF_STAMP, stamp).putString(PREF_KEPT, "$stamp|$v").remove(PREF_REFUSED).apply()
+                    if (version(app) == null) rememberVersion(app)
+                    Log.i(TAG, "store copy $src ($v) has the same frame generation without precompiled shaders; the copy in use (${version(app) ?: "?"}) stays")
+                    return Result.KEPT_BETTER
+                }
+            }
             dll.parentFile?.mkdirs()
             val staged = File(dll.parentFile, "$DLL_NAME.new")
             src.inputStream().use { input -> staged.outputStream().use { input.copyTo(it) } }
@@ -125,7 +141,8 @@ object LosslessStore {
                 Log.e(TAG, "could not move the checked copy into place")
                 return Result.FAILED
             }
-            prefs.edit().putString(PREF_STAMP, stamp).putString(PREF_SOURCE, "store").remove(PREF_REFUSED).remove(PREF_REMOVED).apply()
+            prefs.edit().putString(PREF_STAMP, stamp).putString(PREF_SOURCE, "store")
+                .remove(PREF_REFUSED).remove(PREF_REMOVED).remove(PREF_KEPT).apply()
             rememberVersion(app)
             Log.i(TAG, "took $src (${src.length()} bytes, version ${version(app) ?: "?"}), shaders built in " +
                 (System.currentTimeMillis() - started) + " ms")
@@ -144,16 +161,24 @@ object LosslessStore {
         return if (stampOf(src) == refused) prefs.getInt(PREF_REFUSED_WHY, -1) else null
     }
 
+    /** The version of a newer store copy passed over for the one in use (same frame generation), or null. */
+    fun keptOverVersion(ctx: Context): String? {
+        val kept = PreferenceManager.getDefaultSharedPreferences(ctx).getString(PREF_KEPT, null) ?: return null
+        val src = findStoreDll(ctx) ?: return null
+        val stamp = stampOf(src)
+        return if (kept.startsWith("$stamp|")) kept.substring(stamp.length + 1) else null
+    }
+
     /** A hand-picked DLL was just copied in. */
     fun markManual(ctx: Context) {
-        PreferenceManager.getDefaultSharedPreferences(ctx).edit().putString(PREF_SOURCE, "manual").remove(PREF_STAMP).apply()
+        PreferenceManager.getDefaultSharedPreferences(ctx).edit().putString(PREF_SOURCE, "manual").remove(PREF_STAMP).remove(PREF_KEPT).apply()
     }
 
     /** The user removed the app's copy and its cache: the store copy there now is not taken back by itself. */
     fun forget(ctx: Context) {
         val removed = findStoreDll(ctx)?.let { stampOf(it) }
         val edit = PreferenceManager.getDefaultSharedPreferences(ctx).edit()
-            .remove(PREF_SOURCE).remove(PREF_STAMP).remove(PREF_VERSION)
+            .remove(PREF_SOURCE).remove(PREF_STAMP).remove(PREF_VERSION).remove(PREF_KEPT)
         if (removed != null) edit.putString(PREF_REMOVED, removed) else edit.remove(PREF_REMOVED)
         edit.apply()
     }

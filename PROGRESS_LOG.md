@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-19 — HUD: graphics API named by our Wine (feat/hud-wine-api-tag bdfbb845, CI 50542299281 green, Wayland device-proven)
+- **Why:** user wants the HUD API label always right and live, from the source instead of guessing (follow-up to the 3.4.1 log fix).
+- **Built:** Wine staging/proton_11.19.1-DroidDeck/hud-api-tag 627e2bd4 (CI 50541932123 green): win32u names the API per Vulkan instance from VkApplicationInfo (DXVK 2.4+ ClientApiIsD3D9 bit, "vkd3d", "Damavand", else Vulkan) and tells the display once per swapchain: X11 _BANNER_GFX_API on the client window, Wayland banner_desktop_v1 v2 set_api. This branch: compositor v2 + set_api (logged "draws with X (named by Wine)"), onGameApi bridge, HUD resolver P1b right after the app self-report; protocol code regenerated (wayland-scanner 1.24.0, old XML reproduced byte for byte).
+- **Device test (Odin 3, 16:59-17:16 EST):** test APK + the 3 changed Wine unix files swapped into the installed 19.1 layer (backed up). HZD Wayland: log "HorizonZeroDawn.exe draws with vkd3d (named by Wine)", HUD "D3D12 · VKD3D", clean exit. DiRT Wayland: "showdown_avx.exe draws with dxvk-d3d11 (named by Wine)". X11 (DiRT with displayBackend=x11): black screen at 0 fps with the test Wine AND the original Wine = existing X11-mode problem, X11 tag not proven. Originals restored, shortcut restored, 0 crash.
+- **Open:** HUD log line to prove which resolver set the label; X11 proof with a game that works in X11; phase 2 = OpenGL + WineD3D (needs care so WineD3D is not called OpenGL); D3D10 shows D3D11; merge/release = user word.
+
 ## 2026-12-19 — LSFG Native auto Lossless.dll pickup + keep rule + flow scale fix MERGED main (--no-ff, backup refs/backup/20261219/main-before-lsfg-auto-pickup = 0163fc36)
 - **Why merged:** user 16:0x EST: "can we merge what we have so far then continue working on it on a new side branch, built off latest main".
 - **Tested build:** 95fcc140 (CI 50537125880 green x4) installed on the Odin 15:53 EST; device-proven: store 3.3 Lossless.dll taken by itself (beb6ff77 code), keep rule (3.2.2 kept over 3.3), Insane 2 LSFG Native x2/x4 on both DLLs (flow 1.00, no crash). The 0.80 flow default itself not seen in a launch (Insane 2 has 1.0 saved).

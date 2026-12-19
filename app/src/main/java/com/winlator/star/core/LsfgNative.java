@@ -44,6 +44,7 @@ public final class LsfgNative {
     private static native int nativeValidateDll(String dllPath);
     private static native int nativeDllVariant(String dllPath, boolean preferFp16);
     private static native int nativeBuildCache(String dllPath, String cachePath, boolean preferFp16);
+    private static native long nativeChainFingerprint(String dllPath);
     private static native boolean nativeCacheMatchesSource(String cachePath, String dllPath);
     private static native int nativeCacheVariant(String cachePath);
     private static native String nativeStatusName(int status);
@@ -66,6 +67,24 @@ public final class LsfgNative {
     public static int validate(File dll) {
         if (dll == null || !dll.isFile()) return STATUS_NOT_INSTALLED;
         return nativeValidateDll(dll.getAbsolutePath());
+    }
+
+    /** Which shaders a DLL would give the cache: a precompiled SPIR-V set, or the DXBC chain to translate. */
+    public static int dllVariant(File dll) {
+        if (dll == null || !dll.isFile()) return VARIANT_NONE;
+        return nativeDllVariant(dll.getAbsolutePath(), /*preferFp16=*/false);
+    }
+
+    /** True for a DLL that carries Lossless Scaling's own precompiled SPIR-V (3.2.x did, 3.3 does not). */
+    public static boolean hasPrecompiled(File dll) {
+        int v = dllVariant(dll);
+        return v == VARIANT_SPIRV_FP16 || v == VARIANT_SPIRV_FP32;
+    }
+
+    /** Fingerprint of the base frame-generation chain; 0 when unusable. Equal values = the same frame generation. */
+    public static long chainFingerprint(File dll) {
+        if (dll == null || !dll.isFile()) return 0L;
+        return nativeChainFingerprint(dll.getAbsolutePath());
     }
 
     public static String statusName(int status) { return nativeStatusName(status); }
@@ -114,6 +133,18 @@ public final class LsfgNative {
     }
 
     /**
+     * Build the shader cache of {@code dll} into {@code cache}, wherever they are. A DLL is only usable when this
+     * succeeds, so {@link LosslessStore} builds a new copy's cache beside the one in use before swapping either.
+     * Slow on a first build; off the main thread.
+     */
+    public static int buildCacheInto(File dll, File cache) {
+        if (dll == null || !dll.isFile()) return STATUS_NOT_INSTALLED;
+        int status = nativeBuildCache(dll.getAbsolutePath(), cache.getAbsolutePath(), /*preferFp16=*/false);
+        if (status != STATUS_OK) Log.e(TAG, "shader cache build for " + dll + " failed: " + statusName(status));
+        return status;
+    }
+
+    /**
      * A user-facing explanation for a failed {@link #ensureCache}, in the terms
      * a player can act on rather than the terms the parser failed in.
      */
@@ -122,7 +153,7 @@ public final class LsfgNative {
             case STATUS_OK:
                 return "Ready";
             case STATUS_NOT_INSTALLED:
-                return "Import your own Lossless.dll in Settings first";
+                return "Download Lossless Scaling in the Steam store, or import Lossless.dll in Settings";
             case STATUS_UNREADABLE_FILE:
                 return "Lossless.dll could not be read";
             case STATUS_NOT_PORTABLE_EXECUTABLE:

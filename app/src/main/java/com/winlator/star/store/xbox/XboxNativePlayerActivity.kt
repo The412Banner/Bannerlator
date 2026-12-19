@@ -416,6 +416,7 @@ class XboxNativePlayerActivity : ComponentActivity() {
     /** LSFG needs the Lossless.dll imported in Settings and its shader cache built; otherwise Win-FG. */
     private fun effectiveFrameGen(): String {
         if (!XboxNativeVideo.isLsfg(settings.frameGen)) return settings.frameGen
+        try { com.winlator.star.core.LosslessStore.sync(applicationContext) } catch (_: Throwable) {}
         val status = com.winlator.star.core.LsfgNative.ensureCache(applicationContext, false)
         if (status == com.winlator.star.core.LsfgNative.STATUS_OK) return settings.frameGen
         log("LSFG unavailable (${com.winlator.star.core.LsfgNative.explain(status)}), using Win-FG")

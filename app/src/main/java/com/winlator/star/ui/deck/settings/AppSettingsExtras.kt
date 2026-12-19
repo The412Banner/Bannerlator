@@ -334,26 +334,30 @@ internal class AppSettingsExtras(
 
     // LSFG Native translates the DLL's shader chain to SPIR-V once and caches it; doing it here, right after the import, puts the
     // wait where the user just acted (and gives it a status line) instead of the first game launch.
-    private fun buildLsfgShaderCache() {
-        if (!lsfgReady()) { lsfgShaderStatus = ""; return }
+    // First takes a new or updated Lossless Scaling from the in-app Steam store (core.LosslessStore, checked first).
+    private fun buildLsfgShaderCache(force: Boolean = false, done: ((com.winlator.star.core.LosslessStore.Result) -> Unit)? = null) {
         if (!lsfgShaderBuilding.compareAndSet(false, true)) return
         val appCtx = context.applicationContext
-        lsfgShaderStatus = L("Preparing shaders for LSFG Native (one time, can take a minute)")
+        if (lsfgReady() || force) lsfgShaderStatus = L("Preparing shaders for LSFG Native (one time, can take a minute)")
         Thread({
             val started = System.currentTimeMillis()
-            val status = try {
+            val r = try { com.winlator.star.core.LosslessStore.sync(appCtx, force) } catch (e: Throwable) { com.winlator.star.core.LosslessStore.Result.FAILED }
+            val status = if (!lsfgReady()) null else try {
                 com.winlator.star.core.LsfgNative.ensureCache(appCtx, false)
             } catch (e: Throwable) { -1 }
             val took = (System.currentTimeMillis() - started) / 1000
             val text = when (status) {
+                null -> ""
                 com.winlator.star.core.LsfgNative.STATUS_OK ->
                     if (took >= 2) L("Shaders ready for LSFG Native") + " (" + took + " s)" else L("Shaders ready for LSFG Native")
                 -1 -> L("Shader preparation failed; it is retried when a game launches")
-                else -> com.winlator.star.core.LsfgNative.explain(status)
+                else -> com.winlator.star.core.LsfgNative.explain(status ?: -1)
             }
             onUi {
                 lsfgShaderStatus = text
+                lsfgStatus = lsfgStatusText()
                 lsfgShaderBuilding.set(false)
+                done?.invoke(r)
             }
         }, "lsfg-native-cache").start()
     }
@@ -364,7 +368,7 @@ internal class AppSettingsExtras(
             context.contentResolver.openInputStream(uri)?.use { input ->
                 lsfgDllFile.outputStream().use { output -> input.copyTo(output) }
             }
-            prefs.edit().putString("lsfg_dll_source", "manual").apply()
+            com.winlator.star.core.LosslessStore.markManual(context)
             lsfgStatus = lsfgStatusText()
             buildLsfgShaderCache()
         } catch (e: Exception) {
@@ -372,39 +376,25 @@ internal class AppSettingsExtras(
         }
     }
 
-    // A Lossless.dll from a Steam-store install (Lossless Scaling, appId 993090, lands under imagefs/steam_games/<name>). The newest
-    // by lastModified wins, so a re-download of an updated Lossless Scaling is picked up.
-    private fun findStoreLosslessDll(): File? {
-        val root = File(context.filesDir, "imagefs/steam_games")
-        if (!root.isDirectory) return null
-        return root.walkTopDown().maxDepth(6)
-            .filter { it.isFile && it.name.equals("Lossless.dll", ignoreCase = true) && it.length() > 0 }
-            .maxByOrNull { it.lastModified() }
-    }
-
+    // Detect: the store copy wherever the store installed it (core.LosslessStore), taken even over a hand-picked one, checked first.
     private fun detectLosslessDll() {
-        val src = findStoreLosslessDll()
-        if (src == null) {
-            toast(L("No Steam-store Lossless Scaling found: download it from the store or import it manually."), long = true)
-            return
-        }
-        try {
-            lsfgDllFile.parentFile?.mkdirs()
-            src.inputStream().use { input -> lsfgDllFile.outputStream().use { output -> input.copyTo(output) } }
-            prefs.edit().putString("lsfg_dll_source", "store").apply()
-            lsfgStatus = lsfgStatusText()
-            buildLsfgShaderCache()
-            toast(L("Lossless.dll set from the Steam store install."))
-        } catch (e: Exception) {
-            lsfgStatus = L("Detect failed") + ": " + e.message
-            toast(L("Detect failed") + ": " + e.message, long = true)
+        buildLsfgShaderCache(force = true) { r ->
+            when (r) {
+                com.winlator.star.core.LosslessStore.Result.TAKEN, com.winlator.star.core.LosslessStore.Result.UNCHANGED ->
+                    toast(L("Lossless.dll set from the Steam store install."))
+                com.winlator.star.core.LosslessStore.Result.REFUSED ->
+                    toast(L("This Lossless Scaling can't be used") + ": " +
+                        com.winlator.star.core.LsfgNative.explain(com.winlator.star.core.LosslessStore.refusedStatus(context) ?: -1), long = true)
+                com.winlator.star.core.LosslessStore.Result.FAILED -> toast(L("Detect failed"), long = true)
+                else -> toast(L("No Steam-store Lossless Scaling found: download it from the store or import it manually."), long = true)
+            }
         }
     }
 
     private fun removeLosslessDll() {
         lsfgDllFile.delete()
         com.winlator.star.core.LsfgNative.cacheFile(context).delete()
-        prefs.edit().remove("lsfg_dll_source").apply()
+        com.winlator.star.core.LosslessStore.forget(context)
         lsfgStatus = lsfgStatusText()
         lsfgShaderStatus = ""
     }

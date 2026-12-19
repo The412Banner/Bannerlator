@@ -779,9 +779,12 @@ public class Container {
     }
 
     public float getFrameGenFlowScale() {
-        // Engine-dependent UNSET default: lsfg-vk defaults to 0.80, bionic-fg stays at 0.60. An explicit
-        // frameGenFlowScale extra (whatever the engine) is always honored — only the fallback differs.
-        float dflt = getFrameGenEngine().equals("lsfg") ? LSFG_DEFAULT_FLOW_SCALE : FRAMEGEN_DEFAULT_FLOW_SCALE;
+        // Engine-dependent UNSET default: the LSFG chain (LSFG Native, and lsfg-vk before it) defaults to 0.80,
+        // win-fg stays at 0.60. An explicit frameGenFlowScale extra (whatever the engine) is always honored — only
+        // the fallback differs. getFrameGenEngine() reports a stored "lsfg" as "lsfg-native" since lsfg-vk was
+        // retired (2ec0187a6), so the old equals("lsfg") test never matched and LSFG Native ran at 0.60.
+        String engine = getFrameGenEngine();
+        float dflt = (engine.equals("lsfg-native") || engine.equals("lsfg")) ? LSFG_DEFAULT_FLOW_SCALE : FRAMEGEN_DEFAULT_FLOW_SCALE;
         if (!hasExtra("frameGenFlowScale")) return dflt;
         try {
             float f = Float.parseFloat(getExtra("frameGenFlowScale"));

@@ -101,6 +101,11 @@ DllStatus validateDll(const std::string& dllPath);
 // Which producer would be used for this DLL.
 Variant dllVariant(const std::string& dllPath, bool preferFp16);
 
+// A fingerprint of the base chain (the 25 DXBC modules), 0 when the DLL is unusable. The same value means
+// the same frame generation, so a newer Lossless Scaling that only drops the precompiled variants (3.3 did)
+// can be told apart from one that changes the shaders.
+uint64_t chainFingerprint(const std::string& dllPath);
+
 // Parse the DLL, produce all 25 SPIR-V modules, and write them to cachePath
 // (via temp file + rename, so a failed build cannot leave a half-written
 // cache behind). Records which producer ran in the cache header.

@@ -4271,14 +4271,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
      * once it has actually succeeded.
      */
     private void prepareLsfgNative() {
-        if (!com.winlator.star.core.LsfgNative.isDllAvailable(this)) {
-            Log.w("XServerDisplayActivity",
-                "LSFG Native selected but no Lossless.dll imported (Settings) - leaving frame gen off");
-            lsfgNativeStatus = com.winlator.star.core.LsfgNative.STATUS_NOT_INSTALLED;
-            XServerDrawerState.INSTANCE.setFrameGenMultiplier(0);
-            refreshNativeFgAvailability(true, 0);
-            return;
-        }
         // Every launch starts with frame generation OFF; the user arms it from the
         // in-game drawer. isLsfgAutoEnable is an lsfg-vk-era setting and is not
         // honoured for the native engine - an auto-armed launch is exactly the
@@ -4290,8 +4282,19 @@ public class XServerDisplayActivity extends AppCompatActivity {
         lsfgCacheBuilding = true;
 
         new Thread(() -> {
-            final int status = com.winlator.star.core.LsfgNative.ensureCache(
-                XServerDisplayActivity.this, /*preferFp16=*/false);
+            // A new or updated Lossless Scaling from the in-app Steam store is taken here (checked first; the
+            // copy in use stays when the new one can't be used). Quick when nothing changed.
+            try {
+                com.winlator.star.core.LosslessStore.INSTANCE.sync(XServerDisplayActivity.this, false);
+            } catch (Throwable t) {
+                Log.w("XServerDisplayActivity", "Lossless.dll store check failed", t);
+            }
+            final boolean haveDll = com.winlator.star.core.LsfgNative.isDllAvailable(XServerDisplayActivity.this);
+            if (!haveDll) Log.w("XServerDisplayActivity",
+                "LSFG Native selected but no Lossless.dll (Settings or the Steam store) - leaving frame gen off");
+            final int status = haveDll
+                ? com.winlator.star.core.LsfgNative.ensureCache(XServerDisplayActivity.this, /*preferFp16=*/false)
+                : com.winlator.star.core.LsfgNative.STATUS_NOT_INSTALLED;
             runOnUiThread(() -> {
                 // Another engine was picked in game while this built; it owns the renderer now.
                 if (seq != fgEngineSwitchSeq) return;
@@ -18111,9 +18114,15 @@ return true;
         }
     }
 
-    // Frame-gen flow scale: the game's own (layer clamp 0.2-1.0), else the container's.
+    // Frame-gen flow scale: the game's own (layer clamp 0.2-1.0), else the container's. With neither set, the
+    // default follows the engine this game runs (LSFG Native 0.80, win-fg 0.60), not the container's engine: a game
+    // can pick LSFG Native while its container says "off", and used to get win-fg's 0.60.
     private float resolvedFrameGenFlowScale() {
-        float fallback = container.getFrameGenFlowScale();
+        float fallback = container.hasExtra("frameGenFlowScale")
+            ? container.getFrameGenFlowScale()
+            : "lsfg-native".equals(resolvedFrameGenEngine())
+                ? com.winlator.star.container.Container.LSFG_DEFAULT_FLOW_SCALE
+                : com.winlator.star.container.Container.FRAMEGEN_DEFAULT_FLOW_SCALE;
         String v = fgGameValue("frameGenFlowScale");
         if (v.isEmpty()) return fallback;
         try {

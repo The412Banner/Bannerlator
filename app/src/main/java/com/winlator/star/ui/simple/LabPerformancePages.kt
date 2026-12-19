@@ -252,77 +252,108 @@ private const val LSFG_ABOUT =
 internal fun LabLosslessPage(onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = remember { PreferenceManager.getDefaultSharedPreferences(context) }
-    val dll = remember { File(context.filesDir, "lsfg-vk/Lossless.dll") }
+    val store = com.winlator.star.core.LosslessStore
+    val dll = remember { store.appDll(context) }
     val building = remember { AtomicBoolean(false) }
     fun ready() = dll.isFile && dll.length() > 0
+    // Read off the main thread (store record, DLL version); null until the first check has run.
+    var storeCopy by remember { mutableStateOf<File?>(null) }
+    var refused by remember { mutableStateOf<Int?>(null) }
+    var version by remember { mutableStateOf<String?>(null) }
+    var keptOver by remember { mutableStateOf<String?>(null) }
     fun statusText(): String {
-        if (!ready()) return L("Not set: LSFG Native stays off")
+        if (!ready()) {
+            val why = refused
+            return if (why != null) L("This Lossless Scaling can't be used") + ": " + com.winlator.star.core.LsfgNative.explain(why)
+            else L("Not set: LSFG Native stays off")
+        }
         val mb = dll.length() / (1024 * 1024)
-        return when (prefs.getString("lsfg_dll_source", null)) {
-            "store" -> L("Imported from the Steam store (Lossless Scaling)") + " · " + mb + " MB"
-            "manual" -> L("Imported manually") + " · " + mb + " MB"
-            else -> L("Imported") + " · " + mb + " MB"
+        val from = when (prefs.getString(store.PREF_SOURCE, null)) {
+            "store" -> L("Imported from the Steam store (Lossless Scaling)")
+            "manual" -> L("Imported manually")
+            else -> L("Imported")
+        }
+        val line = listOfNotNull(from, version, "$mb MB").joinToString(" · ")
+        return when {
+            refused != null -> line + "\n" + L("The newer Lossless Scaling can't be used yet; this copy stays.")
+            keptOver != null -> line + "\n" + L("Kept over the store's %1\$s: same frame generation, and this copy has ready-made shaders.", keptOver)
+            else -> line
         }
     }
     var status by remember { mutableStateOf(statusText()) }
     var shaders by remember { mutableStateOf("") }
     var about by remember { mutableStateOf(false) }
-    // LSFG Native translates the DLL's shader chain once and caches it; doing it here puts the wait where the user acted.
-    fun buildCache() {
-        if (!ready()) { shaders = ""; return }
-        if (!building.compareAndSet(false, true)) return
+    var busy by remember { mutableStateOf(false) }
+    // Runs [store.sync] (force = Detect) off the main thread, then re-reads everything the page shows.
+    val again = remember { AtomicBoolean(false) }
+    fun refresh(force: Boolean, done: ((com.winlator.star.core.LosslessStore.Result) -> Unit)? = null) {
+        if (!building.compareAndSet(false, true)) { again.set(true); return }
         val appCtx = context.applicationContext
-        shaders = L("Preparing shaders for LSFG Native (one time, can take a minute)")
+        busy = true
+        if (force) shaders = L("Preparing shaders for LSFG Native (one time, can take a minute)")
         Thread({
             val started = System.currentTimeMillis()
-            val st = try { com.winlator.star.core.LsfgNative.ensureCache(appCtx, false) } catch (e: Throwable) { -1 }
+            val r = try { store.sync(appCtx, force) } catch (e: Throwable) { com.winlator.star.core.LosslessStore.Result.FAILED }
+            val st = if (dll.isFile) (try { com.winlator.star.core.LsfgNative.ensureCache(appCtx, false) } catch (e: Throwable) { -1 }) else null
+            if (dll.isFile && store.version(appCtx) == null) store.rememberVersion(appCtx)
             val took = (System.currentTimeMillis() - started) / 1000
-            val text = when (st) {
-                com.winlator.star.core.LsfgNative.STATUS_OK ->
-                    if (took >= 2) L("Shaders ready for LSFG Native") + " (" + took + " s)" else L("Shaders ready for LSFG Native")
-                -1 -> L("Shader preparation failed; it is retried when a game launches")
-                else -> com.winlator.star.core.LsfgNative.explain(st)
+            val found = store.findStoreDll(appCtx)
+            val why = store.refusedStatus(appCtx)
+            val ver = store.version(appCtx)
+            val kept = store.keptOverVersion(appCtx)
+            perfMain.post {
+                storeCopy = found
+                refused = why
+                version = ver
+                keptOver = kept
+                shaders = when (st) {
+                    null -> ""
+                    com.winlator.star.core.LsfgNative.STATUS_OK ->
+                        if (took >= 2) L("Shaders ready for LSFG Native") + " (" + took + " s)" else L("Shaders ready for LSFG Native")
+                    -1 -> L("Shader preparation failed; it is retried when a game launches")
+                    else -> com.winlator.star.core.LsfgNative.explain(st ?: -1)
+                }
+                status = statusText()
+                busy = false
+                building.set(false)
+                done?.invoke(r)
+                if (again.getAndSet(false)) refresh(force = false)
             }
-            perfMain.post { shaders = text; building.set(false) }
         }, "lsfg-native-cache").start()
     }
     fun importDll(uri: Uri) {
         try {
             dll.parentFile?.mkdirs()
             context.contentResolver.openInputStream(uri)?.use { input -> dll.outputStream().use { output -> input.copyTo(output) } }
-            prefs.edit().putString("lsfg_dll_source", "manual").apply()
+            store.markManual(context)
+            version = null
             status = statusText()
-            buildCache()
+            refresh(force = false)
         } catch (e: Exception) {
             status = L("Import failed") + ": " + e.message
         }
     }
-    // A Lossless.dll from a Steam-store install (Lossless Scaling lands under imagefs/steam_games/<name>); the newest wins.
+    // Detect: the store copy wherever the store installed it, taken even over a hand-picked one, checked first.
     fun detect() {
-        val root = File(context.filesDir, "imagefs/steam_games")
-        val src = if (!root.isDirectory) null else root.walkTopDown().maxDepth(6)
-            .filter { it.isFile && it.name.equals("Lossless.dll", ignoreCase = true) && it.length() > 0 }
-            .maxByOrNull { it.lastModified() }
-        if (src == null) {
-            toast(context, L("No Steam-store Lossless Scaling found: download it from the store or import it manually."))
-            return
-        }
-        try {
-            dll.parentFile?.mkdirs()
-            src.inputStream().use { input -> dll.outputStream().use { output -> input.copyTo(output) } }
-            prefs.edit().putString("lsfg_dll_source", "store").apply()
-            status = statusText()
-            buildCache()
-            toast(context, L("Lossless.dll set from the Steam store install."))
-        } catch (e: Exception) {
-            status = L("Detect failed") + ": " + e.message
-            toast(context, L("Detect failed") + ": " + e.message)
+        refresh(force = true) { r ->
+            when (r) {
+                com.winlator.star.core.LosslessStore.Result.TAKEN, com.winlator.star.core.LosslessStore.Result.UNCHANGED ->
+                    toast(context, L("Lossless.dll set from the Steam store install."))
+                com.winlator.star.core.LosslessStore.Result.KEPT_BETTER ->
+                    toast(context, L("Kept over the store's %1\$s: same frame generation, and this copy has ready-made shaders.", keptOver ?: "?"))
+                com.winlator.star.core.LosslessStore.Result.NOT_FOUND, com.winlator.star.core.LosslessStore.Result.KEPT_MANUAL ->
+                    toast(context, L("No Steam-store Lossless Scaling found: download it from the store or import it manually."))
+                com.winlator.star.core.LosslessStore.Result.REFUSED ->
+                    toast(context, L("This Lossless Scaling can't be used") + ": " + com.winlator.star.core.LsfgNative.explain(refused ?: -1))
+                com.winlator.star.core.LosslessStore.Result.FAILED -> toast(context, L("Detect failed"))
+            }
         }
     }
     fun remove() {
         dll.delete()
         com.winlator.star.core.LsfgNative.cacheFile(context).delete()
-        prefs.edit().remove("lsfg_dll_source").apply()
+        store.forget(context)
+        version = null
         status = statusText()
         shaders = ""
     }
@@ -330,13 +361,18 @@ internal fun LabLosslessPage(onBack: () -> Unit) {
         if (r.resultCode == Activity.RESULT_OK) InAppFilePicker.pickedUri(r.data)?.let { importDll(it) }
     }
     val system = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { importDll(it) } }
-    // As Classic on opening Settings: a DLL imported earlier gets its cache built now (nothing to do when it is up to date).
-    LaunchedEffect(Unit) { buildCache() }
+    // On opening and on coming back (from the store or the file picker): a new or updated store copy is taken (checked
+    // first), and the cache of the copy in use is built when missing.
+    OnResume { refresh(force = false) }
     val entries = buildList {
         add(MenuEntry("status", L("Lossless.dll"), subtitle = status + if (shaders.isNotEmpty()) "\n" + shaders else "", icon = Icons.Filled.Info,
             onA = { about = true }))
+        if (!ready() && storeCopy == null && !busy) {
+            add(MenuEntry("get", L("Get Lossless Scaling"), L("Opens it in the in-app Steam store."),
+                icon = Icons.Filled.Download, onA = { store.openStorePage(context) }))
+        }
         add(MenuEntry("detect", L("Detect from the Steam store"), L("Download Lossless Scaling in the in-app Steam store first."),
-            icon = Icons.Filled.Download, onA = { detect() }))
+            icon = Icons.Filled.Download, onA = { if (!busy) detect() }))
         add(MenuEntry("import", L("Import Lossless.dll"), L("Pick a Lossless.dll yourself."), icon = Icons.Filled.FileDownload,
             actions = listOf(
                 MenuAction(L("Browse files"), { inApp.launch(InAppFilePicker.buildIntent(context, InAppFilePicker.DLL, L("Select Lossless.dll"))) }),

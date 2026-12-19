@@ -18115,9 +18115,15 @@ return true;
         }
     }
 
-    // Frame-gen flow scale: the game's own (layer clamp 0.2-1.0), else the container's.
+    // Frame-gen flow scale: the game's own (layer clamp 0.2-1.0), else the container's. With neither set, the
+    // default follows the engine this game runs (LSFG Native 0.80, win-fg 0.60), not the container's engine: a game
+    // can pick LSFG Native while its container says "off", and used to get win-fg's 0.60.
     private float resolvedFrameGenFlowScale() {
-        float fallback = container.getFrameGenFlowScale();
+        float fallback = container.hasExtra("frameGenFlowScale")
+            ? container.getFrameGenFlowScale()
+            : "lsfg-native".equals(resolvedFrameGenEngine())
+                ? com.winlator.star.container.Container.LSFG_DEFAULT_FLOW_SCALE
+                : com.winlator.star.container.Container.FRAMEGEN_DEFAULT_FLOW_SCALE;
         String v = fgGameValue("frameGenFlowScale");
         if (v.isEmpty()) return fallback;
         try {

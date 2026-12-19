@@ -1424,6 +1424,22 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // The token behind the last P1b answer, for the HUD's "graphics API ... (from Wine: token)" log line.
     private volatile String lastWineApiToken;
 
+    /** Writes "HH:mm:ss graphics API <label> (from <source>)" to hud_api.txt in this game's log folder
+     *  (or the private hudapi folder when the DXVK/VKD3D logs are off), once per label change, so a user
+     *  or a log share shows which check named the API. Some devices drop app lines from logcat. */
+    private void noteHudApi(String api, String source) {
+        String line = new java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(new java.util.Date())
+                + " graphics API " + api + " (from " + source + ")";
+        Log.w("BannerlatorHUD", line);
+        try {
+            File dir = wrapperLogDir != null ? wrapperLogDir : hudApiLogDir();
+            if (dir == null) return;
+            try (java.io.FileWriter w = new java.io.FileWriter(new File(dir, "hud_api.txt"), true)) {
+                w.write(line + "\n");
+            }
+        } catch (Exception ignore) {}
+    }
+
     /** The HUD label for the API our Wine named for the HUD's window, or null when it named none. */
     private String resolveApiFromWineTag(String wrapper) {
         String token = waylandMode ? waylandWineApi : x11WineApiToken();
@@ -1810,7 +1826,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 } else if (api == null) api = detectActiveDxApi(fallback);          // P4
                 if (api != null && !api.equals(lastApi)) {
                     lastApi = api;
-                    Log.w("BannerlatorHUD", "graphics API " + api + " (from " + source + ")");
+                    noteHudApi(api, source);
                     // Classic FrameRating renderer line = "<host renderer> | <api>". Skip the prefix
                     // when the api string already IS the host renderer, so a native-Vulkan game on the
                     // Vulkan compositor reads "Vulkan", not "Vulkan | Vulkan". D3D and Zink/OpenGL keep

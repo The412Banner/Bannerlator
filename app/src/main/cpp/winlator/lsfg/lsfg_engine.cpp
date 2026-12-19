@@ -114,7 +114,8 @@ bool Engine::init(VkDevice device, VkPhysicalDevice physicalDevice, const std::s
         shaders_.reset();
         return false;
     }
-    LSFG_LOGI("frame generation shaders ready");
+    LSFG_LOGI("frame generation shaders ready (quality chain %s)",
+              shaders_->HasQuality() ? "present" : "not in the cache");
     return true;
 }
 
@@ -126,6 +127,17 @@ void Engine::configure(uint32_t multiplier, uint32_t targetRate, float flowScale
     config.refresh_rate = refreshRate;
     pacer_.SetConfig(config);
     flowScale_ = std::clamp(flowScale, kFlowScaleMin, kFlowScaleMax);
+}
+
+void Engine::setQuality(bool quality) {
+    if (quality == quality_) return;
+    quality_ = quality;
+    if (quality && shaders_ && !shaders_->HasQuality())
+        LSFG_LOGW("quality mode asked for, but the shader cache has no quality chain; using performance");
+}
+
+bool Engine::wantQuality() const {
+    return quality_ && !qualityFailed_ && shaders_ && shaders_->HasQuality();
 }
 
 void Engine::setRefreshRate(float refreshRate) {
@@ -156,7 +168,8 @@ bool Engine::needsRebuild(uint32_t width, uint32_t height, VkFormat format) cons
     return !chain_
         || builtExtent_.width != width || builtExtent_.height != height
         || builtFormat_ != format
-        || builtFlowScale_ != effectiveFlowScale(width);
+        || builtFlowScale_ != effectiveFlowScale(width)
+        || builtQuality_ != wantQuality();
 }
 
 bool Engine::prepare(uint32_t width, uint32_t height, VkFormat format) {
@@ -165,10 +178,19 @@ bool Engine::prepare(uint32_t width, uint32_t height, VkFormat format) {
     if (!needsRebuild(width, height, format)) return chain_ && chain_->Valid();
 
     const float scale = effectiveFlowScale(width);
+    bool quality = wantQuality();
 
     chain_.reset();
-    chain_ = std::make_unique<LsfgChain>(device_, *shaders_, VkExtent2D{width, height}, format,
-                                         scale);
+    chain_ = MakeLsfgChain(device_, *shaders_, VkExtent2D{width, height}, format, scale, quality);
+    if (quality && !chain_->Valid()) {
+        // The quality chain holds about twice the intermediate images; where it does not build,
+        // generate with the performance chain rather than not at all.
+        LSFG_LOGW("quality chain build failed at %ux%u; using performance", width, height);
+        qualityFailed_ = true;
+        quality = false;
+        chain_.reset();
+        chain_ = MakeLsfgChain(device_, *shaders_, VkExtent2D{width, height}, format, scale, false);
+    }
     if (!chain_->Valid()) {
         // A device that cannot build the chain reports unsupported once and
         // stops trying, rather than thrashing allocations every frame.
@@ -181,6 +203,7 @@ bool Engine::prepare(uint32_t width, uint32_t height, VkFormat format) {
     builtExtent_    = VkExtent2D{width, height};
     builtFormat_    = format;
     builtFlowScale_ = scale;
+    builtQuality_   = quality;
     frameCount_ = 0;
     lastCopiedCount_ = 0;
     haveCopied_ = false;
@@ -191,7 +214,8 @@ bool Engine::prepare(uint32_t width, uint32_t height, VkFormat format) {
     generating_ = false;
     pacer_.Reset();
     governor_.reset();
-    LSFG_LOGI("chain built at %ux%u, flow %ux%u scale %.2f (preset %.2f, guest %ux%u)",
+    LSFG_LOGI("%s chain built at %ux%u, flow %ux%u scale %.2f (preset %.2f, guest %ux%u)",
+              quality ? "quality" : "performance",
               width, height, (unsigned)(width * scale), (unsigned)(height * scale),
               (double)scale, (double)flowScale_,
               peakGuestExtent_.width, peakGuestExtent_.height);

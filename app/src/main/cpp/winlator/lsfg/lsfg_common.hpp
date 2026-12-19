@@ -41,6 +41,16 @@ constexpr std::array<uint32_t, 5> LSFG_GAMMA_SHADERS{280, 282, 283, 284, 285};
 constexpr std::array<uint32_t, 10> LSFG_DELTA_SHADERS{280, 286, 287, 288, 289,
                                                      281, 294, 295, 296, 297};
 
+// The quality chain (lsfg-vk v3.1, Lossless Scaling with performance mode off). Mipmaps (255) and
+// generate (256) are shared with the performance chain above (lsfg-vk v3.1p).
+constexpr std::array<uint32_t, 4> LSFG_QUALITY_ALPHA_SHADERS{267, 268, 269, 270};
+constexpr std::array<uint32_t, 5> LSFG_QUALITY_BETA_SHADERS{275, 276, 277, 278, 279};
+constexpr std::array<uint32_t, 5> LSFG_QUALITY_GAMMA_SHADERS{257, 259, 260, 261, 262};
+constexpr std::array<uint32_t, 10> LSFG_QUALITY_DELTA_SHADERS{257, 263, 264, 265, 266,
+                                                             258, 271, 272, 273, 274};
+
+constexpr uint32_t LSFG_DESCRIPTORS_PER_TYPE = 4096;
+
 [[nodiscard]] constexpr size_t LsfgGenerationSlot(size_t generation_count, size_t generation) {
     return (generation_count - 1) * generation_count / 2 + generation;
 }
@@ -163,6 +173,8 @@ private:
 
 using LsfgImagePair = std::array<LsfgImage, 2>;
 using LsfgImageHistory = std::array<LsfgImagePair, LSFG_HISTORY_SLOTS>;
+using LsfgImageQuad = std::array<LsfgImage, 4>;
+using LsfgImageQuadHistory = std::array<LsfgImageQuad, LSFG_HISTORY_SLOTS>;
 
 class LsfgResources {
 public:
@@ -316,7 +328,9 @@ private:
     uint32_t descriptor_count{};
 };
 
-[[nodiscard]] VkDescriptorPool CreateLsfgDescriptorPool(const Device& device, uint32_t max_sets);
+[[nodiscard]] VkDescriptorPool CreateLsfgDescriptorPool(
+    const Device& device, uint32_t max_sets,
+    uint32_t descriptors_per_type = LSFG_DESCRIPTORS_PER_TYPE);
 
 [[nodiscard]] std::vector<VkDescriptorSet> AllocateLsfgDescriptorSets(
     const Device& device, VkDescriptorPool pool, VkDescriptorSetLayout layout, uint32_t count);

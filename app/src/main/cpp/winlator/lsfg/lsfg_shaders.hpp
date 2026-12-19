@@ -34,6 +34,11 @@ public:
         return valid;
     }
 
+    // The quality chain's modules are there too (optional; the performance chain is not).
+    [[nodiscard]] bool HasQuality() const {
+        return has_quality;
+    }
+
     [[nodiscard]] VkShaderModule Get(uint32_t shader_id) const;
 
 private:
@@ -42,6 +47,7 @@ private:
     VkDevice device{VK_NULL_HANDLE};
     std::map<uint32_t, VkShaderModule> modules;
     bool valid{};
+    bool has_quality{};
 };
 
 }

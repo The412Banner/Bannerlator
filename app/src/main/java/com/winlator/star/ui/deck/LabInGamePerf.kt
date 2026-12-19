@@ -69,6 +69,7 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
     val frameGenEnabled by state.frameGenEnabled.collectAsState()
     val initFgMult by state.frameGenMultiplier.collectAsState()
     val initFgFlow by state.frameGenFlowScale.collectAsState()
+    val initFgLsfgQuality by state.frameGenLsfgQuality.collectAsState()
     val initFgModel by state.frameGenModel.collectAsState()
     val initFgPreset by state.frameGenPerfPreset.collectAsState()
     val engine by state.frameGenEngine.collectAsState()
@@ -118,11 +119,13 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
         if (frameGenEnabled) {
             var fgMult by remember(initFgMult) { mutableIntStateOf(initFgMult) }
             var fgFlow by remember(initFgFlow) { mutableFloatStateOf(initFgFlow) }
+            var fgLsfgQuality by remember(initFgLsfgQuality) { mutableStateOf(initFgLsfgQuality) }
             var fgModel by remember(initFgModel) { mutableIntStateOf(initFgModel) }
             var fgPreset by remember(initFgPreset) { mutableIntStateOf(initFgPreset) }
             fun applyFg() {
                 state.setFrameGenMultiplier(fgMult)
                 state.setFrameGenFlowScale(fgFlow)
+                state.setFrameGenLsfgQuality(fgLsfgQuality)
                 state.setFrameGenModel(fgModel)
                 state.setFrameGenPerfPreset(fgPreset)
                 state.onBionicFgConfigChange?.run()
@@ -193,6 +196,19 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
                     hint = L("Higher flow scale = smoother motion estimate, more GPU cost."),
                     scopes = listOf(SaveScope.CONTAINER),
                 )
+            }
+
+            if (engine == "lsfg-native" && fgMult > 0 && !waylandFgBlocked) {
+                IgDivider()
+                IgRow(L("Mode"), scopes = listOf(SaveScope.CONTAINER), wideControl = true) {
+                    IgSegmented(
+                        listOf(false to L("Performance"), true to L("Quality")),
+                        fgLsfgQuality,
+                    ) { q ->
+                        fgLsfgQuality = q
+                        applyFg()
+                    }
+                }
             }
 
             if (engine == "lsfg-native" && com.winlator.star.FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED && !waylandFgBlocked) {

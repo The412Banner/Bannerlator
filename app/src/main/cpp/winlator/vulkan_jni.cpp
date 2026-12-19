@@ -420,6 +420,13 @@ Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeSetFrameGenTuning(
     if (r) r->setFrameGenTuning((float)flowScale, (float)refreshHz, (int32_t)captureHeight);
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeSetLsfgQuality(
+        JNIEnv*, jobject, jlong handle, jboolean quality) {
+    auto* r = reinterpret_cast<VulkanRendererContext*>(handle);
+    if (r) r->setLsfgQuality(quality == JNI_TRUE);
+}
+
 // Which native engine generates (0 = LSFG, 1 = win-fg) and win-fg's own knobs.
 extern "C" JNIEXPORT void JNICALL
 Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeSetFrameGenEngine(

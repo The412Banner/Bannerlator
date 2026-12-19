@@ -54,7 +54,8 @@ public:
     Engine& operator=(const Engine&) = delete;
 
     // Build the shader modules from a cache produced by lsfg_dll::buildCache.
-    // Returns false if the cache does not yield all 25 modules. `spirvTarget`
+    // Returns false if the cache does not yield the 25 performance modules (the
+    // quality chain's 23 are optional, see setQuality). `spirvTarget`
     // is the highest SPIR-V version the device accepts (lsfg_probe.h); the
     // cached 1.6 modules are lowered to it when it is below that.
     bool init(VkDevice device, VkPhysicalDevice physicalDevice, const std::string& cachePath,
@@ -64,6 +65,10 @@ public:
     bool unavailable() const { return unavailable_; }
 
     void configure(uint32_t multiplier, uint32_t targetRate, float flowScale, float refreshRate);
+    // Run the quality chain instead of the performance chain (the default). Takes effect at the
+    // next prepare(), which rebuilds the chain. Falls back to performance when the cache has no
+    // quality chain or it cannot be built on this device.
+    void setQuality(bool quality);
     void setRefreshRate(float refreshRate);
     void setGuestExtent(uint32_t width, uint32_t height);
 
@@ -100,6 +105,7 @@ public:
 
 private:
     float effectiveFlowScale(uint32_t width) const;
+    bool  wantQuality() const;
 
     // A generated frame is a blend of the last two REAL frames, so the input
     // ring - which is two images deep - only holds usable history when the
@@ -129,6 +135,9 @@ private:
     VkFormat   builtFormat_{VK_FORMAT_UNDEFINED};
     float      builtFlowScale_{};
     float      flowScale_{1.0f};
+    bool       quality_{false};
+    bool       builtQuality_{false};
+    bool       qualityFailed_{false};   // the quality chain did not build here; not retried
 
     float    presentedRate_{};
 

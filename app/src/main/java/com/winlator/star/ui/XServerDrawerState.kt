@@ -220,6 +220,10 @@ object XServerDrawerState {
     private val _frameGenFlowScale = MutableStateFlow(0.6f)
     val frameGenFlowScale: StateFlow<Float> = _frameGenFlowScale
 
+    // LSFG Native: true = the quality chain, false = the performance chain (default).
+    private val _frameGenLsfgQuality = MutableStateFlow(false)
+    val frameGenLsfgQuality: StateFlow<Boolean> = _frameGenLsfgQuality
+
     // bionic-fg interpolation model (0-3). Switchable live: the layer rebuilds its framegen
     // context on a model change (layer.cpp needsContextRebuild), same as a multiplier change.
     private val _frameGenModel = MutableStateFlow(0)
@@ -692,6 +696,7 @@ object XServerDrawerState {
     fun setFrameGenEnabled(v: Boolean)     { _frameGenEnabled.value = v }
     fun setFrameGenMultiplier(v: Int)      { _frameGenMultiplier.value = v }
     fun setFrameGenFlowScale(v: Float)     { _frameGenFlowScale.value = v }
+    fun setFrameGenLsfgQuality(v: Boolean) { _frameGenLsfgQuality.value = v }
     fun setFrameGenModel(v: Int)           { _frameGenModel.value = v.coerceIn(0, 4) }
     fun setFrameGenPerfPreset(v: Int)      { _frameGenPerfPreset.value = v.coerceIn(0, 2) }
     fun setFrameGenEngine(v: String)       { _frameGenEngine.value = v }
@@ -841,6 +846,7 @@ object XServerDrawerState {
         _frameGenEnabled.value = false
         _frameGenMultiplier.value = 2
         _frameGenFlowScale.value = 0.6f
+        _frameGenLsfgQuality.value = false
         _frameGenModel.value = 0
         _frameGenPerfPreset.value = 1
         _frameGenEngine.value = "off"

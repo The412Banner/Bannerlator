@@ -218,7 +218,7 @@ int fge_unavailable(void) {
 }
 
 void fge_configure(uint32_t multiplier, float flow_scale, float refresh_hz, int model,
-                   int perf_preset) {
+                   int perf_preset, int lsfg_quality) {
     if (multiplier < 2) multiplier = 2;
     if (g_kind == 2) {
         // WFG paces itself against the display rate; the multiplier caps how many frames it may
@@ -229,7 +229,10 @@ void fge_configure(uint32_t multiplier, float flow_scale, float refresh_hz, int 
         return;
     }
     if (g_kind == 1 && g_winfg) g_winfg->configure(multiplier, model, perf_preset, flow_scale);
-    else if (g_lsfg) g_lsfg->configure(multiplier, 0, flow_scale, refresh_hz);
+    else if (g_lsfg) {
+        g_lsfg->configure(multiplier, 0, flow_scale, refresh_hz);
+        g_lsfg->setQuality(lsfg_quality != 0);
+    }
 }
 
 int fge_prepare(uint32_t w, uint32_t h, VkFormat fmt) {

@@ -504,6 +504,9 @@ public final class WaylandCompositor {
     /** Flow scale (0.25-1.0) and the panel's real refresh rate (the pacer never generates above it). */
     public static native void nativeSetFrameGenTuning(float flowScale, float refreshHz);
 
+    /** LSFG Native: the quality chain instead of the performance chain (the default). */
+    public static native void nativeSetLsfgQuality(boolean quality);
+
     /** Win-FG Native only: interpolation model (3/4) and performance preset (0..2). */
     public static native void nativeSetWinFgTuning(int model, int perfPreset);
 

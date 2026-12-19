@@ -26,12 +26,15 @@ constexpr uint32_t DESCRIPTOR_SETS_PER_SLOT = 112;
 
 }
 
-LsfgChain::LsfgChain(const Device& device, const LsfgShaders& shaders, VkExtent2D extent,
-                     VkFormat format, float flow_scale)
+template <typename Stages>
+LsfgChainT<Stages>::LsfgChainT(const Device& device, const LsfgShaders& shaders, VkExtent2D extent,
+                               VkFormat format, float flow_scale)
     : resources{device, flow_scale}, owner{device.Handle()} {
     descriptor_pool = CreateLsfgDescriptorPool(
-        device, FIXED_DESCRIPTOR_SETS +
-                    DESCRIPTOR_SETS_PER_SLOT * static_cast<uint32_t>(LSFG_GENERATION_SLOTS));
+        device,
+        FIXED_DESCRIPTOR_SETS +
+            DESCRIPTOR_SETS_PER_SLOT * static_cast<uint32_t>(LSFG_GENERATION_SLOTS),
+        Stages::DESCRIPTORS_PER_TYPE);
     if (descriptor_pool == VK_NULL_HANDLE) return;
 
     for (auto& image : frames) {
@@ -42,22 +45,22 @@ LsfgChain::LsfgChain(const Device& device, const LsfgShaders& shaders, VkExtent2
     mipmaps = LsfgMipmaps(device, shaders, resources, descriptor_pool, frames, flow_scale);
     if (!mipmaps.Valid()) return;
 
-    alpha_passes = LsfgAlphaPasses(device, shaders);
+    alpha_passes = AlphaPasses(device, shaders);
     if (!alpha_passes.Valid()) return;
 
     for (size_t i = 0; i < LSFG_MIP_LEVELS; ++i) {
-        alpha[i] = LsfgAlpha(device, alpha_passes, resources, descriptor_pool, mipmaps.Output(i));
+        alpha[i] = Alpha(device, alpha_passes, resources, descriptor_pool, mipmaps.Output(i));
         if (!alpha[i].Valid()) return;
     }
 
-    beta = LsfgBeta(device, shaders, resources, descriptor_pool, alpha[0].Outputs());
+    beta = Beta(device, shaders, resources, descriptor_pool, alpha[0].Outputs());
     if (!beta.Valid()) return;
 
     for (size_t i = 0; i < LSFG_MIP_LEVELS; ++i) {
         const size_t level = LSFG_MIP_LEVELS - 1 - i;
-        gamma[i] = LsfgGamma(device, shaders, resources, descriptor_pool, alpha[level].Outputs(),
-                             beta.Output(std::min(level, LSFG_BETA_OUTPUTS - 1)),
-                             i == 0 ? nullptr : &gamma[i - 1].Output());
+        gamma[i] = Gamma(device, shaders, resources, descriptor_pool, alpha[level].Outputs(),
+                         beta.Output(std::min(level, LSFG_BETA_OUTPUTS - 1)),
+                         i == 0 ? nullptr : &gamma[i - 1].Output());
         if (!gamma[i].Valid()) return;
 
         if (!HasDelta(i)) {
@@ -66,11 +69,11 @@ LsfgChain::LsfgChain(const Device& device, const LsfgShaders& shaders, VkExtent2
 
         const size_t index = i - LSFG_FIRST_DELTA_LEVEL;
         const bool first = i == LSFG_FIRST_DELTA_LEVEL;
-        delta[index] = LsfgDelta(device, shaders, resources, descriptor_pool,
-                                 alpha[level].Outputs(), beta.Output(level),
-                                 first ? nullptr : &gamma[i - 1].Output(),
-                                 first ? nullptr : &delta[index - 1].Output1(),
-                                 first ? nullptr : &delta[index - 1].Output2());
+        delta[index] = Delta(device, shaders, resources, descriptor_pool,
+                             alpha[level].Outputs(), beta.Output(level),
+                             first ? nullptr : &gamma[i - 1].Output(),
+                             first ? nullptr : &delta[index - 1].Output1(),
+                             first ? nullptr : &delta[index - 1].Output2());
         if (!delta[index].Valid()) return;
     }
 
@@ -83,14 +86,16 @@ LsfgChain::LsfgChain(const Device& device, const LsfgShaders& shaders, VkExtent2
     valid = true;
 }
 
-LsfgChain::~LsfgChain() {
+template <typename Stages>
+LsfgChainT<Stages>::~LsfgChainT() {
     if (descriptor_pool != VK_NULL_HANDLE) {
         vkd.DestroyDescriptorPool(owner, descriptor_pool, nullptr);
         descriptor_pool = VK_NULL_HANDLE;
     }
 }
 
-void LsfgChain::DispatchShared(VkCommandBuffer cmdbuf, uint64_t frame_count) {
+template <typename Stages>
+void LsfgChainT<Stages>::DispatchShared(VkCommandBuffer cmdbuf, uint64_t frame_count) {
     resources.PrepareDummies(cmdbuf);
 
     mipmaps.Dispatch(cmdbuf, frame_count);
@@ -111,9 +116,10 @@ void LsfgChain::DispatchShared(VkCommandBuffer cmdbuf, uint64_t frame_count) {
     beta.Dispatch(cmdbuf, frame_count);
 }
 
-void LsfgChain::DispatchGeneration(VkCommandBuffer cmdbuf, uint64_t frame_count,
-                                   size_t generation_count, size_t generation, uint32_t target,
-                                   VkImage image, VkExtent2D extent) {
+template <typename Stages>
+void LsfgChainT<Stages>::DispatchGeneration(VkCommandBuffer cmdbuf, uint64_t frame_count,
+                                            size_t generation_count, size_t generation,
+                                            uint32_t target, VkImage image, VkExtent2D extent) {
     const size_t slot = LsfgGenerationSlot(generation_count, generation);
     constexpr size_t PAIRED_STEPS =
         LSFG_GAMMA_STAGES > LSFG_DELTA_STAGES ? LSFG_GAMMA_STAGES : LSFG_DELTA_STAGES;
@@ -124,7 +130,7 @@ void LsfgChain::DispatchGeneration(VkCommandBuffer cmdbuf, uint64_t frame_count,
             continue;
         }
 
-        LsfgDelta& paired = delta[i - LSFG_FIRST_DELTA_LEVEL];
+        Delta& paired = delta[i - LSFG_FIRST_DELTA_LEVEL];
         for (size_t step = 0; step < PAIRED_STEPS; ++step) {
             LsfgBarriers barriers(cmdbuf);
             if (step < LSFG_GAMMA_STAGES) {
@@ -144,6 +150,20 @@ void LsfgChain::DispatchGeneration(VkCommandBuffer cmdbuf, uint64_t frame_count,
         }
     }
     generate.Dispatch(cmdbuf, frame_count, slot, target, image, extent);
+}
+
+template class LsfgChainT<LsfgPerformanceStages>;
+template class LsfgChainT<LsfgQualityStages>;
+
+std::unique_ptr<LsfgChain> MakeLsfgChain(const Device& device, const LsfgShaders& shaders,
+                                         VkExtent2D extent, VkFormat format, float flow_scale,
+                                         bool quality) {
+    if (quality) {
+        return std::make_unique<LsfgChainT<LsfgQualityStages>>(device, shaders, extent, format,
+                                                               flow_scale);
+    }
+    return std::make_unique<LsfgChainT<LsfgPerformanceStages>>(device, shaders, extent, format,
+                                                               flow_scale);
 }
 
 }

@@ -65,7 +65,7 @@ constexpr uint32_t kMaxResourceId = 512u;
 constexpr size_t   kMaxSpirvWords = 16u * 1024u * 1024u;
 
 constexpr uint32_t kCacheMagic   = 0x4C534642u;  // "BFSL" little-endian
-constexpr uint32_t kCacheVersion = 1u;
+constexpr uint32_t kCacheVersion = 2u;     // 2: may carry the quality chain
 
 struct CacheHeader {
     uint32_t magic;
@@ -432,14 +432,31 @@ const std::vector<uint32_t>& shaderIds() {
     return ids;
 }
 
+const std::vector<uint32_t>& qualityShaderIds() {
+    static const std::vector<uint32_t> ids = [] {
+        std::vector<uint32_t> v;
+        v.reserve(kQualityShaderCount);
+        for (uint32_t id = kQualityChainFirst; id <= kQualityChainLast; id++) v.push_back(id);
+        return v;
+    }();
+    return ids;
+}
+
 const std::vector<uint32_t>* ModuleSet::find(uint32_t id) const {
     for (const Module& m : modules) if (m.id == id) return &m.words;
     return nullptr;
 }
 
 bool ModuleSet::complete() const {
-    if (modules.size() != kShaderCount) return false;
+    if (modules.size() != kShaderCount && modules.size() != kShaderCount + kQualityShaderCount)
+        return false;
     for (uint32_t id : shaderIds()) if (!find(id)) return false;
+    return true;
+}
+
+bool ModuleSet::hasQuality() const {
+    if (modules.size() != kShaderCount + kQualityShaderCount) return false;
+    for (uint32_t id : qualityShaderIds()) if (!find(id)) return false;
     return true;
 }
 
@@ -547,6 +564,28 @@ DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, b
         set.modules.push_back(std::move(m));
     }
 
+    // The quality chain, from the same producer as the performance chain above, so one cache never
+    // mixes translated and precompiled modules. All of it or none of it.
+    std::vector<Module> quality;
+    quality.reserve(kQualityShaderCount);
+    for (uint32_t id : qualityShaderIds()) {
+        const uint32_t resourceId = id + offset;
+        Module m;
+        m.id = id;
+        const bool ok = resourceId < kMaxResourceId
+            && (translate
+                ? translateDxbc(table.data[resourceId], table.size[resourceId], m.words)
+                : adoptSpirv(table.data[resourceId], table.size[resourceId], m.words));
+        if (!ok || m.words.empty()) {
+            LSFG_LOGI("quality shader %u (%s) not usable; caching the performance chain only",
+                      id, translate ? "dxbc" : "spirv");
+            quality.clear();
+            break;
+        }
+        quality.push_back(std::move(m));
+    }
+    for (Module& m : quality) set.modules.push_back(std::move(m));
+
     CacheHeader header{};
     header.magic       = kCacheMagic;
     header.version     = kCacheVersion;
@@ -562,8 +601,9 @@ DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, b
 
     size_t totalWords = 0;
     for (const Module& m : set.modules) totalWords += m.words.size();
-    LSFG_LOGI("cached %zu LSFG modules, %zu SPIR-V words (%s)",
-              set.modules.size(), totalWords, variantName(set.variant));
+    LSFG_LOGI("cached %zu LSFG modules, %zu SPIR-V words (%s, quality chain %s)",
+              set.modules.size(), totalWords, variantName(set.variant),
+              set.hasQuality() ? "included" : "not included");
     return DllStatus::Ok;
 }
 
@@ -602,7 +642,9 @@ DllStatus loadModules(const std::string& cachePath, ModuleSet& outSet) {
 
     CacheHeader header{};
     if (fread(&header, sizeof(header), 1, f) != 1 || header.magic != kCacheMagic ||
-        header.version != kCacheVersion || header.moduleCount != kShaderCount) {
+        header.version != kCacheVersion ||
+        (header.moduleCount != kShaderCount &&
+         header.moduleCount != kShaderCount + kQualityShaderCount)) {
         fclose(f);
         return DllStatus::CacheUnusable;
     }

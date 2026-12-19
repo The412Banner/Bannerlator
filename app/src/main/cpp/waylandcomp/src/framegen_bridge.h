@@ -43,6 +43,8 @@ void vkp_framegen_set_armed(int armed, int multiplier);
 void vkp_framegen_set_lsfg_cache_path(const char *path);
 /* Flow scale 0.25..1.0 and the panel's real refresh rate (the pacer never generates above it). */
 void vkp_framegen_set_tuning(float flow_scale, float refresh_hz);
+/* LSFG Native: 1 = the quality chain, 0 = the performance chain (default). */
+void vkp_framegen_set_lsfg_quality(int quality);
 /* Win-FG Native: interpolation model (3/4) and performance preset (0..2). */
 void vkp_framegen_set_winfg_tuning(int model, int perf_preset);
 /* Same codes as VulkanRenderer.getFrameGenProblem(): -1 not known yet (device not up), 0 fine,

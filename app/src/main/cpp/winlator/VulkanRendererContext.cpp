@@ -1374,6 +1374,12 @@ void VulkanRendererContext::setFrameGenTuning(float flowScale, float refreshHz,
     fgConfigDirty_.store(true, std::memory_order_relaxed);
 }
 
+void VulkanRendererContext::setLsfgQuality(bool quality) {
+    if (fgLsfgQuality_.exchange(quality, std::memory_order_relaxed) == quality) return;
+    RLOG("lsfg-native: %s chain selected", quality ? "quality" : "performance");
+    fgConfigDirty_.store(true, std::memory_order_relaxed);
+}
+
 void VulkanRendererContext::compositeExtentFor(uint32_t& w, uint32_t& h) const {
     w = swapchainExt.width; h = swapchainExt.height;
     const int32_t sel = fgCaptureHeight_.load(std::memory_order_relaxed);
@@ -2919,6 +2925,7 @@ ok=true;}catch(...){}
                     (uint32_t)std::max(fgMultiplier_.load(std::memory_order_relaxed), 2), 0,
                     fgFlowScale_.load(std::memory_order_relaxed),
                     fgRefreshHz_.load(std::memory_order_relaxed));
+                lsfgEngine_->setQuality(fgLsfgQuality_.load(std::memory_order_relaxed));
             }
             // Tell the engine how large the GUEST actually renders BEFORE asking
             // it to build anything. The flow pyramid's resolution is derived from

@@ -137,6 +137,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
     private native void nativeSetLsfgCachePath(long handle, String path);
     private native void nativeSetFrameGenTuning(long handle, float flowScale, float refreshHz,
                                                 int captureHeight);
+    private native void nativeSetLsfgQuality(long handle, boolean quality);
     private native float[] nativeFrameGenStats(long handle);
     private native void nativeSetFrameGenEngine(long handle, int kind);
     private native void nativeSetWinFgTuning(long handle, int model, int perfPreset);
@@ -191,6 +192,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
                     nativeSetSwapRB(nativeHandle, pendingSwapRB);
                     if (pendingLsfgCachePath != null)
                         nativeSetLsfgCachePath(nativeHandle, pendingLsfgCachePath);
+                    nativeSetLsfgQuality(nativeHandle, pendingLsfgQuality);
                     nativeSetFrameGenEngine(nativeHandle, pendingFgEngine);
                     nativeSetWinFgTuning(nativeHandle, pendingFgModel, pendingFgPerfPreset);
                     nativeSetFrameGenTuning(nativeHandle, pendingFgFlowScale, pendingFgRefreshHz,
@@ -988,6 +990,14 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
         }
     }
 
+    /** LSFG Native: the quality chain instead of the performance chain (the default). */
+    public void setLsfgQuality(boolean quality) {
+        pendingLsfgQuality = quality;
+        synchronized (lock) {
+            if (nativeHandle != 0) nativeSetLsfgQuality(nativeHandle, quality);
+        }
+    }
+
     /** Which native engine generates: {@link #FG_ENGINE_LSFG} or {@link #FG_ENGINE_WINFG}. */
     public void setFrameGenEngine(int kind) {
         pendingFgEngine = kind;
@@ -1104,6 +1114,7 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
     private float   pendingFgRefreshHz    = 0.0f;
     private int     pendingFgCaptureHeight= 0;      // experimental capture resolution (0 = panel)
     private String  pendingLsfgCachePath  = null;
+    private boolean pendingLsfgQuality    = false;
     private int     pendingFgEngine       = FG_ENGINE_LSFG;
     private int     pendingFgModel        = 4;
     private int     pendingFgPerfPreset   = 1;

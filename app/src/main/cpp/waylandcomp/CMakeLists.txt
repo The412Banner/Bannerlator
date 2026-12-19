@@ -67,9 +67,13 @@ if (TARGET dxbc AND EXISTS ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_engine.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_shaders.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_mipmaps.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_alpha.cpp
+            ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_alpha_quality.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_beta.cpp
+            ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_beta_quality.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_gamma.cpp
+            ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_gamma_quality.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_delta.cpp
+            ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_delta_quality.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_generate.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_chain.cpp
             ${BANNER_FRAMEGEN_LSFG_DIR}/lsfg_pacer.cpp

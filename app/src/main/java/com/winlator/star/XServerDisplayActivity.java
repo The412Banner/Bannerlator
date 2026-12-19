@@ -2545,6 +2545,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (!resolvedFrameGenEngine().equals("lsfg-native")) {
                     changed |= saveFgValue("frameGenModel", String.valueOf(wModel));
                     changed |= saveFgValue("frameGenPerfPreset", String.valueOf(wPreset));
+                } else {
+                    changed |= saveFgValue("frameGenLsfgQuality", s.getFrameGenLsfgQuality().getValue() ? "1" : "0");
                 }
                 commitFgValues(changed);
                 // The limiter guard and the exact-fit slack still have to see the >=2 crossing.
@@ -2568,6 +2570,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (!lsfgArmDeferred()) applyLsfgNative(mult, flow);
                 boolean changed = fgOn && saveFgValue("frameGenMultiplier", String.valueOf(mult));
                 changed |= saveFgValue("frameGenFlowScale", String.valueOf(flow));
+                changed |= saveFgValue("frameGenLsfgQuality", s.getFrameGenLsfgQuality().getValue() ? "1" : "0");
                 if (com.winlator.star.FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED) {
                     // The experimental knob rides the same live path and persists with it.
                     String cap = s.getFgCaptureResolution().getValue();
@@ -3151,6 +3154,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 ? resolvedFrameGenMultiplier() : 0;
         XServerDrawerState.INSTANCE.setFrameGenMultiplier(lsfgSeedMult);
         XServerDrawerState.INSTANCE.setFrameGenFlowScale(resolvedFrameGenFlowScale());
+        XServerDrawerState.INSTANCE.setFrameGenLsfgQuality(resolvedFrameGenLsfgQuality());
         XServerDrawerState.INSTANCE.setFrameGenModel(resolvedFrameGenModel());
         XServerDrawerState.INSTANCE.setFrameGenPerfPreset(resolvedFrameGenPerfPreset());
         XServerDrawerState.INSTANCE.setFrameGenEngine(fgEngine);
@@ -4352,13 +4356,16 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 "applyLsfgNative(" + multiplier + ") ignored - no Vulkan renderer");
             return;
         }
+        final boolean quality = XServerDrawerState.INSTANCE.getFrameGenLsfgQuality().getValue();
         Log.i("XServerDisplayActivity", "applyLsfgNative: multiplier=" + multiplier
-            + " flow=" + flowScale + " refresh=" + currentDisplayRefreshHz()
+            + " flow=" + flowScale + " mode=" + (quality ? "quality" : "performance")
+            + " refresh=" + currentDisplayRefreshHz()
             + " capture=" + XServerDrawerState.INSTANCE.getFgCaptureResolution().getValue());
         // LSFG is the renderer's default engine; selected here too for an in-game switch from another one.
         vkr.setFrameGenEngine(com.winlator.star.renderer.vulkan.VulkanRenderer.FG_ENGINE_LSFG);
         vkr.setLsfgCachePath(
             com.winlator.star.core.LsfgNative.cacheFile(this).getAbsolutePath());
+        vkr.setLsfgQuality(quality);
         pushNativeFgTuning(vkr, flowScale);
         vkr.setFrameGenArmed(multiplier >= 2, multiplier);
         // Present mode has to follow the armed state: fifo while multiplying,
@@ -4684,8 +4691,10 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private void applyWaylandFrameGen(int multiplier, float flowScale, int model, int perfPreset) {
         final boolean lsfg = "lsfg-native".equals(resolvedFrameGenEngine());
         final boolean wfg = "wfg".equals(resolvedFrameGenEngine());
+        final boolean lsfgQuality = lsfg && XServerDrawerState.INSTANCE.getFrameGenLsfgQuality().getValue();
         Log.i("XServerDisplayActivity", "applyWaylandFrameGen: engine=" + (lsfg ? "lsfg-native" : wfg ? "wfg-native" : "winfg-native")
             + " multiplier=" + multiplier + " flow=" + flowScale
+            + (lsfg ? " mode=" + (lsfgQuality ? "quality" : "performance") : "")
             + (lsfg || wfg ? "" : " model=" + model + " preset=" + WINFG_PERF_PRESET + " (pinned; requested " + perfPreset + ")")
             + " refresh=" + currentDisplayRefreshHz());
         com.winlator.star.wayland.WaylandCompositor.nativeSetFrameGenEngine(lsfg
@@ -4695,6 +4704,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (lsfg) {
             com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgCachePath(
                 com.winlator.star.core.LsfgNative.cacheFile(this).getAbsolutePath());
+            com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgQuality(lsfgQuality);
         } else if (wfg) {
             // The preset picks WFG's flow resolution (applyWfgNative).
             com.winlator.star.wayland.WaylandCompositor.nativeSetWinFgTuning(4, WFG_PERF_PRESET);
@@ -18073,6 +18083,7 @@ return true;
         fgSaved.put("frameGenEngine", resolvedFrameGenEngine());
         fgSaved.put("frameGenMultiplier", String.valueOf(resolvedFrameGenMultiplier()));
         fgSaved.put("frameGenFlowScale", String.valueOf(resolvedFrameGenFlowScale()));
+        fgSaved.put("frameGenLsfgQuality", resolvedFrameGenLsfgQuality() ? "1" : "0");
         fgSaved.put("frameGenModel", String.valueOf(resolvedFrameGenModel()));
         fgSaved.put("frameGenPerfPreset", String.valueOf(resolvedFrameGenPerfPreset()));
         fgSaved.put("lsfgPerformanceMode", resolvedLsfgPerformanceMode() ? "1" : "0");
@@ -18132,6 +18143,13 @@ return true;
         catch (NumberFormatException e) {
             return fallback;
         }
+    }
+
+    // LSFG Native chain: the game's own, else the container's; "1" = quality, anything else performance.
+    private boolean resolvedFrameGenLsfgQuality() {
+        String v = fgGameValue("frameGenLsfgQuality");
+        if (v.isEmpty()) v = container.getExtra("frameGenLsfgQuality", "").trim();
+        return "1".equals(v);
     }
 
     private boolean resolvedLsfgPerformanceMode() {

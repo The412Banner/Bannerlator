@@ -36,6 +36,13 @@ Java_com_winlator_star_wayland_WaylandCompositor_nativeSetFrameGenTuning(JNIEnv 
 }
 
 JNIEXPORT void JNICALL
+Java_com_winlator_star_wayland_WaylandCompositor_nativeSetLsfgQuality(JNIEnv *env, jclass clazz,
+                                                                      jboolean quality) {
+    (void)env; (void)clazz;
+    vkp_framegen_set_lsfg_quality(quality ? 1 : 0);
+}
+
+JNIEXPORT void JNICALL
 Java_com_winlator_star_wayland_WaylandCompositor_nativeSetWinFgTuning(JNIEnv *env, jclass clazz,
                                                                       jint model, jint perfPreset) {
     (void)env; (void)clazz;

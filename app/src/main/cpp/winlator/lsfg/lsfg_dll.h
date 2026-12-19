@@ -15,7 +15,11 @@
 //
 // Resource layout, measured against real installs:
 //   * The base chain lives at RCDATA ids 255, 256 and 280-302 (25 modules),
-//     and is DXBC. It has always been DXBC.
+//     and is DXBC. It has always been DXBC. It is the performance chain
+//     (Lossless Scaling's performance mode, lsfg-vk v3.1p).
+//   * The quality chain (performance mode off, lsfg-vk v3.1) shares 255 and
+//     256 and adds ids 257-279 (23 modules), also DXBC. It is optional: a DLL
+//     without it still gives the performance chain.
 //   * Lossless Scaling MAY additionally carry precompiled SPIR-V copies at
 //     base+49 (native fp16) and base+98 (native fp32). No build currently
 //     downloadable from Steam carries them — public buildId 19655272 was
@@ -68,6 +72,11 @@ constexpr uint32_t kShaderChainFirst= 280u;
 constexpr uint32_t kShaderChainLast = 302u;
 constexpr uint32_t kShaderCount     = 25u;
 
+// The quality chain's own ids; it uses mipmaps and generate from the list above.
+constexpr uint32_t kQualityChainFirst  = 257u;
+constexpr uint32_t kQualityChainLast   = 279u;
+constexpr uint32_t kQualityShaderCount = 23u;
+
 // Upstream spelling for the two ids the ported chain files refer to by name.
 // Kept so those files stay byte-close to their upstream form; these alias the
 // constants above rather than being a second source of truth.
@@ -84,11 +93,15 @@ struct ModuleSet {
     Variant             variant = Variant::None;
 
     const std::vector<uint32_t>* find(uint32_t id) const;
-    bool complete() const;
+    bool complete() const;      // the 25 performance modules
+    bool hasQuality() const;    // and the 23 quality modules
 };
 
 // The canonical shader-id list, in dispatch-independent order.
 const std::vector<uint32_t>& shaderIds();
+
+// The quality chain's own ids (kQualityChainFirst..kQualityChainLast).
+const std::vector<uint32_t>& qualityShaderIds();
 
 const char* statusName(DllStatus s);
 const char* variantName(Variant v);
@@ -101,14 +114,17 @@ DllStatus validateDll(const std::string& dllPath);
 // Which producer would be used for this DLL.
 Variant dllVariant(const std::string& dllPath, bool preferFp16);
 
-// A fingerprint of the base chain (the 25 DXBC modules), 0 when the DLL is unusable. The same value means
+// A fingerprint of the base chain (the 25 DXBC modules of the performance chain; the quality
+// modules are not part of it), 0 when the DLL is unusable. The same value means
 // the same frame generation, so a newer Lossless Scaling that only drops the precompiled variants (3.3 did)
 // can be told apart from one that changes the shaders.
 uint64_t chainFingerprint(const std::string& dllPath);
 
 // Parse the DLL, produce all 25 SPIR-V modules, and write them to cachePath
 // (via temp file + rename, so a failed build cannot leave a half-written
-// cache behind). Records which producer ran in the cache header.
+// cache behind). Records which producer ran in the cache header. The 23
+// quality modules are added, from the same producer, when all of them can be
+// made; otherwise the cache holds the performance chain only.
 DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, bool preferFp16);
 
 // Is the cache current for this DLL? Compares source size + content hash.

@@ -164,9 +164,13 @@ add_library(vulkan_renderer SHARED
         winlator/lsfg/lsfg_shaders.cpp
         winlator/lsfg/lsfg_mipmaps.cpp
         winlator/lsfg/lsfg_alpha.cpp
+        winlator/lsfg/lsfg_alpha_quality.cpp
         winlator/lsfg/lsfg_beta.cpp
+        winlator/lsfg/lsfg_beta_quality.cpp
         winlator/lsfg/lsfg_gamma.cpp
+        winlator/lsfg/lsfg_gamma_quality.cpp
         winlator/lsfg/lsfg_delta.cpp
+        winlator/lsfg/lsfg_delta_quality.cpp
         winlator/lsfg/lsfg_generate.cpp
         winlator/lsfg/lsfg_chain.cpp
         winlator/lsfg/lsfg_pacer.cpp

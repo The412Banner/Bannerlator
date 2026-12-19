@@ -21,6 +21,7 @@ static _Atomic int   g_armed;
 static _Atomic int   g_mult = 2;
 static _Atomic int   g_model = 3;
 static _Atomic int   g_preset = 2;
+static _Atomic int   g_lsfg_quality;
 static _Atomic int   g_cfg_dirty = 1;
 static float g_flow = 0.8f, g_refresh_hz;          /* under g_lock */
 static char *g_cache_path;                          /* under g_lock */
@@ -124,6 +125,11 @@ void vkp_framegen_set_tuning(float flow_scale, float refresh_hz) {
     g_refresh_hz = refresh_hz > 1.0f ? refresh_hz : 0.0f;
     pthread_mutex_unlock(&g_lock);
     atomic_store(&g_cfg_dirty, 1);
+}
+
+void vkp_framegen_set_lsfg_quality(int quality) {
+    if (atomic_exchange(&g_lsfg_quality, quality ? 1 : 0) != (quality ? 1 : 0))
+        atomic_store(&g_cfg_dirty, 1);
 }
 
 void vkp_framegen_set_winfg_tuning(int model, int perf_preset) {
@@ -331,8 +337,9 @@ static void log_arm_transition(int armed, int kind, int mult) {
         g_logged_mult = mult;
         float flow, hz;
         pthread_mutex_lock(&g_lock); flow = g_flow; hz = g_refresh_hz; pthread_mutex_unlock(&g_lock);
-        FGLOG("%s x%d armed (flow scale %.2f, panel %.0f Hz): real frames are presented one slot late "
-              "with the interpolated frames ahead of them", fge_engine_name(kind), mult, (double)flow, (double)hz);
+        FGLOG("%s x%d armed (flow scale %.2f, panel %.0f Hz%s): real frames are presented one slot late "
+              "with the interpolated frames ahead of them", fge_engine_name(kind), mult, (double)flow, (double)hz,
+              kind == VKP_FG_ENGINE_LSFG && atomic_load(&g_lsfg_quality) ? ", quality chain" : "");
     } else {
         FGLOG("frame generation off (%llu frames generated this session)", (unsigned long long)g_total_generated);
         g_generating_logged = 0;
@@ -353,7 +360,8 @@ int vkp_framegen_run(VkCommandBuffer cmd, VkImage scene, VkImageView scene_view,
     if (atomic_exchange(&g_cfg_dirty, 0)) {
         float flow, hz;
         pthread_mutex_lock(&g_lock); flow = g_flow; hz = g_refresh_hz; pthread_mutex_unlock(&g_lock);
-        fge_configure((uint32_t)mult, flow, hz, atomic_load(&g_model), atomic_load(&g_preset));
+        fge_configure((uint32_t)mult, flow, hz, atomic_load(&g_model), atomic_load(&g_preset),
+                      atomic_load(&g_lsfg_quality));
     }
     if (!fge_prepare((uint32_t)w, (uint32_t)h, fmt)) {
         if (fmt != VK_FORMAT_R8G8B8A8_UNORM && fge_unavailable()) {

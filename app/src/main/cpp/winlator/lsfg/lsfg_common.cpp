@@ -19,8 +19,6 @@ namespace lsfg {
 
 namespace {
 
-constexpr uint32_t DESCRIPTORS_PER_TYPE = 4096;
-
 struct LsfgConstants {
     std::array<uint32_t, 2> input_offset;
     uint32_t first_iter;
@@ -555,7 +553,8 @@ void LsfgPass::BindSet(VkCommandBuffer cmdbuf, VkDescriptorSet set) const {
                             nullptr);
 }
 
-VkDescriptorPool CreateLsfgDescriptorPool(const Device& device, uint32_t max_sets) {
+VkDescriptorPool CreateLsfgDescriptorPool(const Device& device, uint32_t max_sets,
+                                          uint32_t descriptors_per_type) {
     const VkDescriptorType types[] = {
         VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
         VK_DESCRIPTOR_TYPE_SAMPLER,
@@ -567,7 +566,7 @@ VkDescriptorPool CreateLsfgDescriptorPool(const Device& device, uint32_t max_set
     for (const VkDescriptorType type : types) {
         VkDescriptorPoolSize size{};
         size.type = type;
-        size.descriptorCount = DESCRIPTORS_PER_TYPE;
+        size.descriptorCount = descriptors_per_type;
         sizes.push_back(size);
     }
 

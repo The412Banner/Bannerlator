@@ -330,6 +330,9 @@ public:
     // carries the per-game override and render scale; otherwise a pixel height.
     static constexpr int32_t kFgCaptureGame = -1;
     void setFrameGenTuning(float flowScale, float refreshHz, int32_t captureHeight = 0);
+    // LSFG only: run the quality chain instead of the performance chain. A change
+    // rebuilds the chain on the next armed frame.
+    void setLsfgQuality(bool quality);
     // Which native engine generates: 0 = LSFG (needs the cache built from the
     // user's Lossless.dll), 1 = win-fg (our own chain, embedded, needs nothing).
     // Switching drops the other engine so only one ever holds GPU resources.
@@ -525,6 +528,7 @@ private:
     // it is published through atomics and applied to the engine at the top of
     // the frame-gen block. The UI thread never touches the engine itself.
     std::atomic<float> fgFlowScale_{1.0f};
+    std::atomic<bool>  fgLsfgQuality_{false};
     std::atomic<float> fgRefreshHz_{0.0f};
     std::atomic<bool>  fgConfigDirty_{true};
     // Experimental (see setFrameGenTuning): capture height of the composite

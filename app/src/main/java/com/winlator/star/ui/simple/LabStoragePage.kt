@@ -307,9 +307,9 @@ internal fun LabStoragePage(onNavigate: (String) -> Unit, onBack: () -> Unit) {
         MenuEntry(
             key = "game:" + main.key,
             title = main.gameTitle ?: main.title,
-            subtitle = parts.joinToString(" · ") { p -> partName(p) + " " + storageSize(p.bytes) },
+            subtitle = parts.joinToString(" · ") { p -> partWhere(p) + " " + storageSize(p.bytes) },
             trailing = storageSize(parts.sumOf { it.bytes }),
-            actions = parts.flatMap { p -> p.ops.mapNotNull { opAction(p, it, partName(p)) } } +
+            actions = parts.flatMap { p -> p.ops.mapNotNull { opAction(p, it, partName(p) + " " + storageSize(p.bytes) + if (p.notUsed) " · " + L("not used") else "") } } +
                 listOfNotNull(main.dir?.let { d -> MenuAction(L("Open in File manager"), { onNavigate(LabToolRoutes.filesAt(File(d))) }) }),
         )
     }
@@ -374,9 +374,15 @@ private var pendingMoveId: Int? = null
 private fun partName(p: AppStorage.Item): String = when {
     p.key.startsWith("dl:") -> L("Leftover download")
     p.key.contains(":shader:") -> L("Shader cache")
-    p.key.startsWith("xbox:") || p.key.startsWith("steamint:") -> L("In the app")
-    p.key.startsWith("folder:") -> p.group.substringBefore(" · ")
+    p.key.startsWith("xbox:") || p.key.startsWith("steamint:") || p.key.startsWith("folder:") -> L("Game files")
     else -> p.title
+}
+
+/** Where a game's files are, for the By game line ("Game files · SD card 118 GB"). */
+private fun partWhere(p: AppStorage.Item): String = when {
+    p.key.startsWith("xbox:") || p.key.startsWith("steamint:") -> L("Game files") + " · " + L("in the app")
+    p.key.startsWith("folder:") -> L("Game files") + " · " + p.group.substringBefore(" · ")
+    else -> partName(p)
 }
 
 @OptIn(ExperimentalLayoutApi::class)

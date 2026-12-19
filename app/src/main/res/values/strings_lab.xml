@@ -1392,6 +1392,7 @@
     <string name="lab_5f91f1cf">Power-user performance — read first</string>
     <string name="lab_5f92559b">Lossless.dll for frame generation</string>
     <string name="lab_5fb99a9a">Lazy descriptors (ZINK_DESCRIPTORS)</string>
+    <string name="lab_5fc3a140">No game uses it</string>
     <string name="lab_5fc6161a">Style &amp; size</string>
     <string name="lab_600a8c60">Manual: %1$s °C</string>
     <string name="lab_60145759">DXVK 1.x can\'t run VKD3D: pick a 2.x build, or set VKD3D to None.</string>
@@ -1893,6 +1894,7 @@
     <string name="lab_8118d245">not connected (saved pin)</string>
     <string name="lab_8124b894">Auto-download from Steam Cloud on launch</string>
     <string name="lab_81297e77">What each game printed while it ran</string>
+    <string name="lab_812f8512">Game files</string>
     <string name="lab_81468dd2">Couldn\'t sample — try again</string>
     <string name="lab_816ce026">Download</string>
     <string name="lab_81b2936d">Vibration mode</string>
@@ -2243,6 +2245,7 @@
     <string name="lab_98aa06ba">Large</string>
     <string name="lab_98c4e496">Wine and Box64 / FEX output while logging is on.</string>
     <string name="lab_98d5cd85">License</string>
+    <string name="lab_98e0f87d">in the app</string>
     <string name="lab_98e6945f">Unbound buttons go SILENT in-game (they no longer act as native Xbox).</string>
     <string name="lab_98f8c0d4">All existing containers</string>
     <string name="lab_99082159">Notification sound</string>
@@ -3117,6 +3120,7 @@
     <string name="lab_d492096d">Run setup again</string>
     <string name="lab_d49be3e8">Storage and folders</string>
     <string name="lab_d4a2bcc4">Install our small app on the Google TV once, then cast from this same list.</string>
+    <string name="lab_d4cc8d3b">not used</string>
     <string name="lab_d4d60815">Steadier frame pacing and a cooler device.</string>
     <string name="lab_d4ddb425">1 game needs syncing</string>
     <string name="lab_d4e70b40">Looking for trailers…</string>

@@ -375,11 +375,12 @@ object AppStorage {
             val group = name
             val running = WineRunning.now()
             fun part(key: String, title: String, sub: String, kind: Kind = Kind.CONTAINERS, rebuilds: Boolean = false, keep: Boolean = false,
-                     inUse: Boolean = false, ops: List<Op> = emptyList(), suggest: Boolean = false, suggestOn: Boolean = false, game: String? = null) {
+                     inUse: Boolean = false, ops: List<Op> = emptyList(), suggest: Boolean = false, suggestOn: Boolean = false, game: String? = null,
+                     notUsed: Boolean = false) {
                 val bk = b[key] ?: return
                 if (bk.bytes <= 0) return
                 out += Item(key, title, sub, bk.bytes, group, kind, bk.paths.firstOrNull()?.let { if (bk.paths.size == 1) it else null },
-                    inUse = inUse, rebuilds = rebuilds, keep = keep, ops = if (running) emptyList() else ops,
+                    inUse = inUse, notUsed = notUsed, rebuilds = rebuilds, keep = keep, ops = if (running) emptyList() else ops,
                     suggest = suggest && !running, suggestOn = suggestOn, game = game?.let(::norm), gameTitle = game)
             }
             // FEX code caches, one per FEX version.
@@ -392,9 +393,14 @@ object AppStorage {
             part("$k:fex:other", L("FEX code cache · other"), "", rebuilds = true, ops = listOf(Op.Clear(b["$k:fex:other"]?.paths.orEmpty())))
             // Shader caches, one per game.
             b.map.keys.filter { it.startsWith("$k:shader:") }.sortedByDescending { b[it]!!.bytes }.forEach { sk ->
-                val title = shaderGameName(sk.removePrefix("$k:shader:"))
-                part(sk, L("Shader cache · %1\$s", title), lastUsed(b[sk]!!.paths.firstOrNull()), rebuilds = true,
-                    ops = listOf(Op.Clear(b[sk]!!.paths)), game = title)
+                val folder = sk.removePrefix("$k:shader:")
+                val title = shaderGameName(folder)
+                // A game's cache folder is named after its shortcut's exe path: one no shortcut makes any more (the game
+                // moved, the shortcut was removed) is never read again.
+                val orphan = refs.shaderKeys.isNotEmpty() && folder !in refs.shaderKeys
+                part(sk, L("Shader cache · %1\$s", title),
+                    if (orphan) L("No game uses it") else lastUsed(b[sk]!!.paths.firstOrNull()), rebuilds = !orphan,
+                    ops = listOf(Op.Clear(b[sk]!!.paths)), suggest = orphan, suggestOn = orphan, game = title, notUsed = orphan)
             }
             part("$k:shadershared", L("Shared shader cache"), L("All games"), rebuilds = true, ops = listOf(Op.Clear(b["$k:shadershared"]?.paths.orEmpty())))
             // Programs installed in the container (EA app, Vortex, games installed into Drive C).
@@ -661,7 +667,7 @@ object AppStorage {
      * What containers and game shortcuts name: their settings files as text. A version is in use when its folder name
      * appears there as a whole word (so "3.2-0" does not match "13.2-0x").
      */
-    private class References(private val text: String) {
+    private class References(private val text: String, val shaderKeys: Set<String>) {
         fun contains(token: String): Boolean {
             if (token.isBlank()) return true
             var i = text.indexOf(token)
@@ -687,9 +693,11 @@ object AppStorage {
                 File(app.filesDir, "imagefs/home").listFiles().orEmpty().forEach { home ->
                     runCatching { sb.append(File(home, ".container").readText()).append('\n') }
                 }
+                val keys = HashSet<String>()
                 runCatching {
                     for (s in com.winlator.star.container.ContainerManager(app).loadShortcuts()) {
                         runCatching { sb.append(s.file.readText()).append('\n') }
+                        runCatching { keys += com.winlator.star.XServerDisplayActivity.gameCacheKey(s) }
                     }
                 }
                 // The defaults new containers and games take.
@@ -697,7 +705,7 @@ object AppStorage {
                     val prefs = androidx.preference.PreferenceManager.getDefaultSharedPreferences(app)
                     for ((k, v) in prefs.all) if (v is String) sb.append(k).append('=').append(v).append('\n')
                 }
-                return References(sb.toString())
+                return References(sb.toString(), keys)
             }
         }
     }

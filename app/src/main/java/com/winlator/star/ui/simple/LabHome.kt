@@ -358,7 +358,7 @@ internal fun LabHome(
 
         @Composable
         fun StorageTile(m: Modifier) {
-            LabDashTile(m, onClick = { onNavigate(SimpleRoutes.TOOLS) }) {
+            LabDashTile(m, onClick = { onNavigate(LabStorageRoutes.PAGE) }) {
                 LabTileLabel(L("Storage"))
                 val f = if (dev != null && dev.diskTotalGb > 0) dev.diskUsedGb / dev.diskTotalGb else 0f
                 // With an SD card or a USB drive in: a bar for each volume. Internal only: the ring.

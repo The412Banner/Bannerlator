@@ -21,6 +21,7 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -191,6 +192,7 @@ internal fun SimpleToolsPage(onNavigate: (String) -> Unit, onBack: () -> Unit, o
                 icon = Icons.Filled.Build,
                 entries = listOf(
                     MenuEntry("files", L("File manager"), L("Internal storage, SD card and every container's drives"), icon = Icons.Filled.FolderOpen, onA = { onNavigate(SimpleRoutes.FILES) }),
+                    MenuEntry("storage", L("Storage"), L("What the app uses on this device"), icon = Icons.Filled.Storage, onA = { onNavigate(LabStorageRoutes.PAGE) }),
                     MenuEntry("saves", L("Save Manager"), L("Back up, restore and sync game saves"), icon = Icons.Filled.Save, onA = { onNavigate(SimpleRoutes.SAVES) }),
                     MenuEntry("winsaves", L("Winlator saves"), L("Save slots kept with a container"), icon = Icons.Filled.Inventory2, onA = { onNavigate(LabToolRoutes.WINLATOR_SAVES) }),
                     MenuEntry("logs", L("Game logs"), L("What each game printed while it ran"), icon = Icons.Filled.Description, onA = { onNavigate(SimpleRoutes.LOGS) }),
@@ -241,6 +243,7 @@ internal fun NavGraphBuilder.simpleRoutes(
     }
     composable(SimpleRoutes.TOOLS) { SimpleToolsPage(onNavigate = open, onBack = back, onMyAccount = onMyAccount, onAbout = onAbout) }
     composable(SimpleRoutes.FILES) { LabFileManagerPage(onBack = back) }
+    composable(LabStorageRoutes.PAGE) { LabStoragePage(onNavigate = open, onBack = back) }
     composable(SimpleRoutes.SAVES) { SaveManagerScreen(onBack = back, lab = AppThemeState.simpleLook) }
     composable(SimpleRoutes.LOGS) { LabLogManagerPage(onOpen = open, onBack = back) }
     composable(SimpleRoutes.CONTAINERS) { SimpleContainersPage(onNavigate = open, onBack = back) }

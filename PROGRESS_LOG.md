@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-19 — HUD Wine API tag round 2: OpenGL + WineD3D + X11 (feat/hud-wine-api-tag 2f114b5e, CI 50547601763 green, device-proven)
+- **Built:** Wine 2de5457f (OpenGL named at a window drawable's first frame; WineD3D tells win32u its device's D3D level through a new private NtUserCallHwndParam code, so WineD3D windows read "wined3d-ddraw/-d3d8/-d3d9/-d3d11" instead of opengl), app 2f114b5e (labels OpenGL, DDraw/D3D8/D3D9/D3D11 · WineD3D; source line Log.w BannerlatorHUD).
+- **Device test (Odin 3, 17:39-17:48 EST, 5 layer files + prefix wined3d swapped, all restored after):** Wayland logs "named by Wine": skyfly opengl, D3D9 test dxvk-d3d9 (DXVK 2.4.1 says D3D9), the same D3D9 test with dxwrapper=wined3d wined3d-d3d9; HUD showed OpenGL / D3D9 · DXVK / D3D9 · WineD3D. X11: D3D9 test (picture, 60 fps, D3D9 · DXVK) and skyfly (picture, 60 fps, "OpenGL" where the old check says "Zink") = X11 tag read proven.
+- **Found:** this Odin never shows the app's log lines (Log.w and Log.d) in logcat -> the source line goes to a file next.
+- **DiRT X11 black screen (separate, not this change):** X11 mode works for the tests above. DiRT X11 stops right after its 1280x720 fullscreen swapchain and the process ends within 45 s with no error lines (a Wayland run carries on from the same point); same with the original Wine. Cause open; next = a Wine debug-channel run.
+- **Open:** file-based source line, DiRT X11 cause, D3D10 still reads D3D11, merge/release = user word.
+
 ## 2026-12-19 — HUD: graphics API named by our Wine (feat/hud-wine-api-tag bdfbb845, CI 50542299281 green, Wayland device-proven)
 - **Why:** user wants the HUD API label always right and live, from the source instead of guessing (follow-up to the 3.4.1 log fix).
 - **Built:** Wine staging/proton_11.19.1-DroidDeck/hud-api-tag 627e2bd4 (CI 50541932123 green): win32u names the API per Vulkan instance from VkApplicationInfo (DXVK 2.4+ ClientApiIsD3D9 bit, "vkd3d", "Damavand", else Vulkan) and tells the display once per swapchain: X11 _BANNER_GFX_API on the client window, Wayland banner_desktop_v1 v2 set_api. This branch: compositor v2 + set_api (logged "draws with X (named by Wine)"), onGameApi bridge, HUD resolver P1b right after the app self-report; protocol code regenerated (wayland-scanner 1.24.0, old XML reproduced byte for byte).

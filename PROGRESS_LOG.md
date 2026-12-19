@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-19 — HUD: which-check note in hud_api.txt (900397d4, CI 50555019069 green, device-proven)
+- **Why:** this Odin drops app lines from logcat, so the round-2 log line never showed.
+- **Built:** the line "HH:mm:ss graphics API <label> (from <source>)" also goes to hud_api.txt in the game's log folder (private hudapi folder when the DXVK/VKD3D logs are off), once per label change.
+- **Device test (Odin 3, 18:52-18:55 EST, round-2 Wine files swapped, restored after):** D3D9 test on WineD3D: "OpenGL (from the loaded modules)" then 2 s later "D3D9 · WineD3D (from Wine: wined3d-d3d9)". OpenGL test in X11: "OpenGL (from Wine: opengl)". HZD (Wayland): "D3D12 · VKD3D (from the DXVK/VKD3D logs)", Wine named vkd3d 2 s later (same label, no second line). 0 crash; shortcuts removed.
+- **Open:** maybe also note a source change; DiRT X11 black screen; merge/release = user word.
+
 ## 2026-12-19 — HUD Wine API tag round 2: OpenGL + WineD3D + X11 (feat/hud-wine-api-tag 2f114b5e, CI 50547601763 green, device-proven)
 - **Built:** Wine 2de5457f (OpenGL named at a window drawable's first frame; WineD3D tells win32u its device's D3D level through a new private NtUserCallHwndParam code, so WineD3D windows read "wined3d-ddraw/-d3d8/-d3d9/-d3d11" instead of opengl), app 2f114b5e (labels OpenGL, DDraw/D3D8/D3D9/D3D11 · WineD3D; source line Log.w BannerlatorHUD).
 - **Device test (Odin 3, 17:39-17:48 EST, 5 layer files + prefix wined3d swapped, all restored after):** Wayland logs "named by Wine": skyfly opengl, D3D9 test dxvk-d3d9 (DXVK 2.4.1 says D3D9), the same D3D9 test with dxwrapper=wined3d wined3d-d3d9; HUD showed OpenGL / D3D9 · DXVK / D3D9 · WineD3D. X11: D3D9 test (picture, 60 fps, D3D9 · DXVK) and skyfly (picture, 60 fps, "OpenGL" where the old check says "Zink") = X11 tag read proven.

@@ -1861,6 +1861,7 @@
     <string name="lab_7e4e6f72">Move to…</string>
     <string name="lab_7e66586e">BAT °C</string>
     <string name="lab_7e6d7e33">Library cards</string>
+    <string name="lab_7e96444b">Unused components</string>
     <string name="lab_7e9c00ea">Auto (match FPS)</string>
     <string name="lab_7e9eede5">Profile %1$s</string>
     <string name="lab_7ea63c00">Add versions from the Contents screen\'s sources</string>
@@ -2716,6 +2717,7 @@
     <string name="lab_b9a00729">WINE_SLEEP0_THROTTLE_SKIP</string>
     <string name="lab_b9bd5bad">On: frames are going straight to the display layer.</string>
     <string name="lab_b9d1ea21">Choose \"%1$s\"</string>
+    <string name="lab_b9f470dd">No container or game uses this FEX</string>
     <string name="lab_ba0f9cb6">FEX cache</string>
     <string name="lab_ba2d124b">Auto-switch on connect</string>
     <string name="lab_ba3b6032">WineD3D renderer</string>
@@ -3510,6 +3512,7 @@
     <string name="lab_ef041fbb">Engine</string>
     <string name="lab_ef155847"> — %1$s stable</string>
     <string name="lab_ef217ee7">Retry</string>
+    <string name="lab_ef2ec3d4">%1$s versions no container or game uses</string>
     <string name="lab_ef6df3d9">VEGAS version installed</string>
     <string name="lab_ef6ef19e">Could not load the list.</string>
     <string name="lab_ef7102fa">Sign in to manage your shared configs.</string>

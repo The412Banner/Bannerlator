@@ -278,22 +278,28 @@ internal fun LabStoragePage(onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val inside = res?.inside.orEmpty()
     val folders = res?.folders.orEmpty()
 
-    // Free up space: what is safe to remove, ticked; what fills again by itself, offered unticked.
-    val suggestions = (inside + folders).filter { it.suggest && it.ops.isNotEmpty() }.sortedByDescending { it.bytes }
+    // Free up space: what is safe to remove, ticked; what fills again by itself, offered unticked. The small unused
+    // component versions are one row.
+    val candidates = (inside + folders).filter { it.suggest && it.ops.isNotEmpty() }
+    val smallUnused = candidates.filter { it.kind == AppStorage.Kind.COMPONENTS && it.notUsed }
+    val suggestions = (candidates.filterNot { it in smallUnused }.map { Sug(it.key, it.title,
+        listOfNotNull(it.group.takeIf { g -> g.isNotBlank() }, subtitle(it).ifBlank { null }).joinToString(" · "), listOf(it), it.suggestOn) } +
+        listOfNotNull(smallUnused.takeIf { it.isNotEmpty() }?.let { list ->
+            Sug("components", L("Unused components"), L("%1\$s versions no container or game uses", list.size), list, true)
+        })).sortedByDescending { it.bytes }
     val ticked = remember { mutableStateMapOf<String, Boolean>() }
-    val picked = suggestions.filter { ticked[it.key] ?: it.suggestOn }
+    val picked = suggestions.filter { ticked[it.key] ?: it.on }
     val pickedBytes = picked.sumOf { it.bytes }
     val freeEntries = suggestions.map { s ->
         MenuEntry(
-            key = "free:" + s.key, title = s.title,
-            subtitle = listOfNotNull(s.group.takeIf { it.isNotBlank() }, subtitle(s).ifBlank { null }).joinToString(" · "),
-            trailing = storageSize(s.bytes), toggle = ticked[s.key] ?: s.suggestOn,
-            onA = { ticked[s.key] = !(ticked[s.key] ?: s.suggestOn) },
+            key = "free:" + s.key, title = s.title, subtitle = s.sub.ifBlank { null },
+            trailing = storageSize(s.bytes), toggle = ticked[s.key] ?: s.on,
+            onA = { ticked[s.key] = !(ticked[s.key] ?: s.on) },
         )
     }
     val freeAction = if (picked.isNotEmpty()) MenuAction(
         L("Free %1\$s", storageSize(pickedBytes)),
-        { runOps(L("Freeing up space…"), picked.map { it to it.ops.first() }) },
+        { runOps(L("Freeing up space…"), picked.flatMap { s -> s.items.map { it to it.ops.first() } }) },
         danger = true,
         confirm = picked.joinToString("\n") { "• " + it.title + " (" + storageSize(it.bytes) + ")" },
     ) else null
@@ -366,6 +372,11 @@ internal fun LabStoragePage(onNavigate: (String) -> Unit, onBack: () -> Unit) {
         }, onDismiss = { movePlan = null })
     }
     moveProgress?.let { p -> MoveProgressDialog(gameName = moveName, progress = p, onCancel = { moveCancel = true }) }
+}
+
+/** One row of Free up space: one item, or several small ones together. */
+private class Sug(val key: String, val title: String, val sub: String, val items: List<AppStorage.Item>, val on: Boolean) {
+    val bytes: Long get() = items.sumOf { it.bytes }
 }
 
 /** The id of the game a move was started for, while the place is being picked. */

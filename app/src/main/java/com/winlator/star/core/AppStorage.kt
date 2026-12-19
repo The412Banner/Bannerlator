@@ -387,8 +387,10 @@ object AppStorage {
             b.map.keys.filter { it.startsWith("$k:fex:") && it != "$k:fex:other" }.sortedByDescending { b[it]!!.bytes }.forEach { fk ->
                 val v = fk.removePrefix("$k:fex:")
                 val used = refs.fexInUse(v)
-                part(fk, L("FEX code cache · %1\$s", v.replace('_', '+').removeSuffix("-0")), lastUsed(b[fk]!!.paths.firstOrNull()),
-                    rebuilds = true, inUse = used, ops = listOf(Op.Clear(b[fk]!!.paths)))
+                // The cache of a FEX no container or game picks any more is never read (it builds again if that FEX comes back).
+                part(fk, L("FEX code cache · %1\$s", v.replace('_', '+').removeSuffix("-0")),
+                    if (used) lastUsed(b[fk]!!.paths.firstOrNull()) else L("No container or game uses this FEX"),
+                    rebuilds = used, inUse = used, notUsed = !used, ops = listOf(Op.Clear(b[fk]!!.paths)), suggest = !used, suggestOn = !used)
             }
             part("$k:fex:other", L("FEX code cache · other"), "", rebuilds = true, ops = listOf(Op.Clear(b["$k:fex:other"]?.paths.orEmpty())))
             // Shader caches, one per game.

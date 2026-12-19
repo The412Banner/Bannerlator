@@ -119,11 +119,13 @@ struct banner_desktop_v1_interface {
 	 * name the graphics API presenting into a surface
 	 *
 	 * A short token for the graphics API whose frames the surface
-	 * shows, sent when a program creates its swapchain: "dxvk-d3d9",
-	 * "dxvk-d3d11", "dxvk" (an older DXVK that does not say which),
-	 * "vkd3d" (D3D12), "wined3d" or "vulkan". An empty string clears
-	 * it. Lets the host's performance overlay name the API without
-	 * guessing.
+	 * shows, sent when a program creates its swapchain or presents its
+	 * first OpenGL frame: "dxvk-d3d9", "dxvk-d3d11", "dxvk" (an older
+	 * DXVK that does not say which), "vkd3d" (D3D12), "vulkan",
+	 * "opengl", and for WineD3D "wined3d-ddraw", "wined3d-d3d8",
+	 * "wined3d-d3d9", "wined3d-d3d11" or "wined3d" (level unknown). An
+	 * empty string clears it. Lets the host's performance overlay name
+	 * the API without guessing.
 	 * @since 2
 	 */
 	void (*set_api)(struct wl_client *client,

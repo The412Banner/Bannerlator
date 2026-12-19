@@ -1417,14 +1417,18 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // itself say about themselves - and tell the display once per swapchain: on X11 a _BANNER_GFX_API
     // property on the window the swapchain presents into, on Wayland banner_desktop_v1.set_api for that
     // surface (the compositor passes the HUD window's one up as onGameApi). Tokens: "dxvk-d3d9",
-    // "dxvk-d3d11", "dxvk" (DXVK before 2.4, which does not say which), "vkd3d", "wined3d", "vulkan".
+    // "dxvk-d3d11", "dxvk" (DXVK before 2.4, which does not say which), "vkd3d", "vulkan", "opengl"
+    // (first presented OpenGL frame), and WineD3D's "wined3d-ddraw/-d3d8/-d3d9/-d3d11" or "wined3d".
     // Older and community Wine layers never send one, and then the log/module resolvers below stand.
     private volatile String waylandWineApi;
+    // The token behind the last P1b answer, for the HUD's "graphics API ... (from Wine: token)" log line.
+    private volatile String lastWineApiToken;
 
     /** The HUD label for the API our Wine named for the HUD's window, or null when it named none. */
     private String resolveApiFromWineTag(String wrapper) {
         String token = waylandMode ? waylandWineApi : x11WineApiToken();
         if (token == null || token.isEmpty()) return null;
+        lastWineApiToken = token;
         final String SEP = " · ";
         String dxvk = "VEGAS".equals(wrapper) ? wrapper : "DXVK";
         switch (token) {
@@ -1444,10 +1448,20 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (logs != null && logs.startsWith("D3D") && !logs.startsWith("D3D12")) return logs;
                 return dxvk;
             }
-            case "wined3d":
+            case "wined3d":                 // WineD3D's Vulkan renderer, D3D level not told
                 return "WineD3D";
+            case "wined3d-ddraw":           // DirectDraw / D3D7 and older on WineD3D
+                return "DDraw" + SEP + "WineD3D";
+            case "wined3d-d3d8":
+                return "D3D8" + SEP + "WineD3D";
+            case "wined3d-d3d9":
+                return "D3D9" + SEP + "WineD3D";
+            case "wined3d-d3d11":           // D3D10 and D3D11 on WineD3D
+                return "D3D11" + SEP + "WineD3D";
             case "vulkan":
                 return "Vulkan";
+            case "opengl":
+                return "OpenGL";
             default:
                 return null;
         }
@@ -1777,9 +1791,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     continue;
                 }
                 String api = readAppDeclaredApi();                                  // P1
-                if (api == null) api = resolveApiFromWineTag(fallback);             // P1b
-                if (api == null) api = resolveApiFromEngineLogTopLevel(fallback);   // P2
-                if (api == null) api = resolveApiFromWrapperLogs(fallback);         // P3
+                String source = "the app's own report";
+                if (api == null) { api = resolveApiFromWineTag(fallback); source = "Wine: " + lastWineApiToken; }   // P1b
+                if (api == null) { api = resolveApiFromEngineLogTopLevel(fallback); source = "the engine log"; }    // P2
+                if (api == null) { api = resolveApiFromWrapperLogs(fallback); source = "the DXVK/VKD3D logs"; }    // P3
+                if (api == null) source = "the loaded modules";
                 if (api == null && waylandMode) {
                     // P4 on Wayland: the game's OWN process says whether it is native Vulkan or
                     // native OpenGL. detectActiveDxApi's native branch can't answer it here — it ORs
@@ -1794,6 +1810,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 } else if (api == null) api = detectActiveDxApi(fallback);          // P4
                 if (api != null && !api.equals(lastApi)) {
                     lastApi = api;
+                    Log.w("BannerlatorHUD", "graphics API " + api + " (from " + source + ")");
                     // Classic FrameRating renderer line = "<host renderer> | <api>". Skip the prefix
                     // when the api string already IS the host renderer, so a native-Vulkan game on the
                     // Vulkan compositor reads "Vulkan", not "Vulkan | Vulkan". D3D and Zink/OpenGL keep

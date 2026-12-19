@@ -1054,6 +1054,11 @@ object SteamDepotDownloader {
                 SteamAppManifest.recordInstall(ctx, appId, installDir,
                     if (finalInstall > 0L) finalInstall else iTotal, null)
                 repo.emit("DownloadComplete:$appId")
+                // Lossless Scaling installed or updated: LSFG Native takes its new Lossless.dll now (checked first).
+                if (appId == com.winlator.star.core.LosslessStore.APP_ID) Thread({
+                    try { com.winlator.star.core.LosslessStore.sync(ctx) }
+                    catch (t: Throwable) { Log.w(TAG, "Lossless.dll store check failed", t) }
+                }, "lossless-store-sync").start()
                 // Terminal success → INSTALLED. The registry persists INSTALLED rows to the
                 // durable library, so this game survives process death in the Library section.
                 DownloadRegistry.update(dmKey) {

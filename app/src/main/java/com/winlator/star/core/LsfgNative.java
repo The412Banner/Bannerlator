@@ -114,6 +114,18 @@ public final class LsfgNative {
     }
 
     /**
+     * Build the shader cache of {@code dll} into {@code cache}, wherever they are. A DLL is only usable when this
+     * succeeds, so {@link LosslessStore} builds a new copy's cache beside the one in use before swapping either.
+     * Slow on a first build; off the main thread.
+     */
+    public static int buildCacheInto(File dll, File cache) {
+        if (dll == null || !dll.isFile()) return STATUS_NOT_INSTALLED;
+        int status = nativeBuildCache(dll.getAbsolutePath(), cache.getAbsolutePath(), /*preferFp16=*/false);
+        if (status != STATUS_OK) Log.e(TAG, "shader cache build for " + dll + " failed: " + statusName(status));
+        return status;
+    }
+
+    /**
      * A user-facing explanation for a failed {@link #ensureCache}, in the terms
      * a player can act on rather than the terms the parser failed in.
      */
@@ -122,7 +134,7 @@ public final class LsfgNative {
             case STATUS_OK:
                 return "Ready";
             case STATUS_NOT_INSTALLED:
-                return "Import your own Lossless.dll in Settings first";
+                return "Download Lossless Scaling in the Steam store, or import Lossless.dll in Settings";
             case STATUS_UNREADABLE_FILE:
                 return "Lossless.dll could not be read";
             case STATUS_NOT_PORTABLE_EXECUTABLE:

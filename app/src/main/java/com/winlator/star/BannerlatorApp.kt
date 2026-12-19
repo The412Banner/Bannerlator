@@ -72,6 +72,13 @@ class BannerlatorApp : Application() {
             }
         }.start()
 
+        // Lossless Scaling from the in-app Steam store, new or updated since the last start: its Lossless.dll is taken
+        // for LSFG Native (checked first; core.LosslessStore). Off the main thread; never blocks start.
+        Thread {
+            try { com.winlator.star.core.LosslessStore.sync(this) }
+            catch (t: Throwable) { Log.w("BannerlatorApp", "Lossless.dll store check failed", t) }
+        }.start()
+
         // Reclaim stale update installers from the external cache. On a fresh cold start there is
         // never a legitimate in-flight download, so clearing here is safe; it also recovers space
         // left by pre-prune builds (their update never cleaned up) and sweeps OS-killed partials.

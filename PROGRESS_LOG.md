@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-18 — Mac games PARKED by user (feat/mac-games a97884f7, pushed, not merged)
+- **State:** branch a97884f7 = remote (checked 21:1x EST). Device-proven on Odin: MAC pill, live install bar, Install to Phone/SD + use-up switch, install notification, Lab Mac game page, our launch screen over the Mac game, The Long Dark menus ~120 fps, Steam offline (-998 fixed), Rewired SteamInput stubs, Direct controller (pad mode GAMEPAD). Not device-tested: a97884f7 card "Check N%" (built, CI 50422972280, never installed).
+- **SD speed finding (proven 21:05 EST):** use-up installs unpack back to front; exFAT blanks each file up to the first write, so the card writes every big file twice (16 MB at the end of a new 1 GB file: 48-298 s vs 1-2 s at the start). Cyberpunk unpack ~15 MB/s, card ~21-31 MB/s writes. Plan (not built): front-to-back per file in use-up mode (room >= file), check while unpacking (user pick, open), fewer sync points.
+- **Odin left:** BL test build 6cb8ed92 installed (18:44 EST); user deleted the Cyberpunk game + image; partial Games/Cyberpunk2077 folder on SD + stale install journal in app data still there (cleanup = user word).
+- **Open when resumed:** SD speed fixes, BL in-game side menu over Mac games, Steam sign-in mode, Lab translations, pause/cancel on the card, merge = user word.
+
 ## 2026-12-18 — Mac games in Bannerlator's own screens (feat/mac-games, building, NOT device-tested)
 - **Why:** user: the first build only handed Mac games to Machlator's screens; "I wanted to support and run Mac games using our current UI, components and launch methods". Go for steps 1-4 + "Mac label just like Steam, Epic, GOG" + "install progress should be a small live loading bar in the game art in the library".
 - **Synced** with main 0078e6c2 (3.4.1) first: merge f25aee32, backup refs/backup/20261218/feat-mac-games-before-main-sync = 6fb8caac; only PROGRESS_LOG conflicted.

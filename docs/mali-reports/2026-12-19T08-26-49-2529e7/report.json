@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-19T08-26-49-2529e7",
+  "created": "2026-12-19T08:26:49.526Z",
+  "ip_hash": "zYeMO1Bo6S",
+  "fields": {
+    "reporter_name": "Safi",
+    "device_model": "VIVO",
+    "soc": "",
+    "gpu": "Mali-G710",
+    "android": "Android 8.1.0",
+    "ram": "4GB",
+    "app_version": "3.1.7",
+    "install_source": "GitHub release",
+    "game_name": "GTA5",
+    "steam_appid": "",
+    "store": "",
+    "exe": "",
+    "symptom": "Graphical glitches (corruption, flicker, missing textures)",
+    "when": "",
+    "graphics_driver": "",
+    "dx_wrapper": "VKD3D",
+    "dxvk": "",
+    "proton": "",
+    "box64": "",
+    "resolution": "",
+    "framegen": "",
+    "repro": "",
+    "tried": ""
+  },
+  "logs": []
+}

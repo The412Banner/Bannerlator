@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-19T08-26-49-2529e7",
+    "created": "2026-12-19T08:26:49.526Z",
+    "reporter": "Safi",
+    "device": "VIVO",
+    "gpu": "Mali-G710",
+    "game": "GTA5",
+    "symptom": "Graphical glitches (corruption, flicker, missing textures)",
+    "logs": 0
+  },
+  {
     "id": "2026-12-10T12-21-38-b0479a",
     "created": "2026-12-10T12:21:38.046Z",
     "reporter": "",

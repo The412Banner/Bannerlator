@@ -67,6 +67,19 @@ public final class WaylandAdapterSettings {
     public static final String ENV_KGSL_SHIM = "BANNER_KGSL_POLL_FIX";
     public static final String ENV_NO_SUBGROUPS = "BANNER_WRAPPER_NO_SUBGROUPS";
 
+    private static Boolean cachedAdreno8xx;
+
+    /** This device's GPU is an Adreno 8xx (kernel / platform names via GpuInfo, no Vulkan probe). Cached. */
+    public static synchronized boolean isAdreno8xx() {
+        if (cachedAdreno8xx == null) {
+            boolean v;
+            try { v = com.winlator.star.deviceinfo.GpuInfo.Companion.detect().getModel() >= 800; }
+            catch (Throwable t) { v = false; }
+            cachedAdreno8xx = v;
+        }
+        return cachedAdreno8xx;
+    }
+
     public static String profileLabel(String profile) {
         switch (normalizeProfile(profile)) {
             case PROFILE_SMOOTH: return "Smooth";
@@ -82,7 +95,7 @@ public final class WaylandAdapterSettings {
             case PROFILE_SMOOTH: return "Even frame pacing: vsync (fifo), frames copied in the background, no zero-copy.";
             case PROFILE_FAST: return "Lowest latency: mailbox, zero-copy with compressed buffers, client render fences.";
             case PROFILE_COMPAT: return "Safest: vsync, every shortcut off, plain buffers, timing shim on. For games that flicker or hang.";
-            default: return "Picks from the adapter report of your driver; with no report it changes nothing.";
+            default: return "Picks from the adapter report of your driver; Adreno 8xx: zero-copy on.";
         }
     }
 
@@ -95,7 +108,7 @@ public final class WaylandAdapterSettings {
     // ── Resolution ───────────────────────────────────────────────────────────────────────────────
 
     /** Where a resolved switch came from (for the summary and the launch log). */
-    public enum Source { ENV, SHORTCUT, CONTAINER, PROFILE, PROBE, NONE }
+    public enum Source { ENV, SHORTCUT, CONTAINER, PROFILE, PROBE, GPU, NONE }
 
     /** The resolved decisions. null = Default: nothing injected, the compositor keeps its built-in default. */
     public static final class Effective {
@@ -169,6 +182,15 @@ public final class WaylandAdapterSettings {
      */
     public static Effective resolve(String containerCfg, String shortcutCfg, EnvVars userEnv,
                                     WaylandDriverProbe.Report probe) {
+        return resolve(containerCfg, shortcutCfg, userEnv, probe, false);
+    }
+
+    /** As above; {@code adreno8xx} = this device's GPU is an Adreno 8xx, where Auto turns zero-copy on
+     *  whatever the probe says (these chips ship kernels with the dma-buf sync-file ioctls, so the
+     *  compositor has a fence even when the driver exports none). The shortcut/container key and the
+     *  user's env still win. */
+    public static Effective resolve(String containerCfg, String shortcutCfg, EnvVars userEnv,
+                                    WaylandDriverProbe.Report probe, boolean adreno8xx) {
         Map<String, String> c = parse(containerCfg);
         Map<String, String> s = shortcutCfg != null ? parse(shortcutCfg) : new HashMap<>();
         Effective e = new Effective();
@@ -202,9 +224,11 @@ public final class WaylandAdapterSettings {
                     async = true;
                 }
         }
+        boolean zcByGpu = PROFILE_AUTO.equals(e.profile) && adreno8xx && !Boolean.TRUE.equals(zc);
+        if (zcByGpu) zc = true;
         if (present != null) e.sources.put(KEY_PRESENT, profSrc);
         if (async != null) e.sources.put(KEY_ASYNC_COPY, profSrc);
-        if (zc != null) e.sources.put(KEY_ZERO_COPY, profSrc);
+        if (zc != null) e.sources.put(KEY_ZERO_COPY, zcByGpu ? Source.GPU : profSrc);
         if (cf != null) e.sources.put(KEY_CLIENT_FENCE, profSrc);
         if (ubwc != null) e.sources.put(KEY_UBWC, profSrc);
         if (mods != null) e.sources.put(KEY_MODIFIERS, profSrc);

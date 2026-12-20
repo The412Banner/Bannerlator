@@ -3398,8 +3398,9 @@ internal fun WaylandDriverSettingsDialog(
     // What the launch will apply for this draft (the dialog's one-line summary).
     val draft = withGraphicsDriverKeys(initialConfig, adapter)
     val effective = remember(draft, containerConfig, probe) {
-        if (perGame) com.winlator.star.core.WaylandAdapterSettings.resolve(containerConfig, draft, null, probe)
-        else com.winlator.star.core.WaylandAdapterSettings.resolve(draft, null, null, probe)
+        val a8xx = com.winlator.star.core.WaylandAdapterSettings.isAdreno8xx()
+        if (perGame) com.winlator.star.core.WaylandAdapterSettings.resolve(containerConfig, draft, null, probe, a8xx)
+        else com.winlator.star.core.WaylandAdapterSettings.resolve(draft, null, null, probe, a8xx)
     }
     val containerProfile = remember(containerConfig) {
         containerConfig?.let { c ->

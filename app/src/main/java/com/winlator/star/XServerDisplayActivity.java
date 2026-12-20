@@ -9650,7 +9650,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             com.winlator.star.core.WaylandDriverProbe.Report probe =
                     com.winlator.star.core.WaylandDriverProbe.cached(this, driverId);
             waylandAdapterEffective = com.winlator.star.core.WaylandAdapterSettings.resolve(
-                    containerCfg, shortcutCfg, effectiveUserEnv(), probe);
+                    containerCfg, shortcutCfg, effectiveUserEnv(), probe,
+                    com.winlator.star.core.WaylandAdapterSettings.isAdreno8xx());
         } catch (Exception e) {
             Log.e("XServerDisplayActivity", "wayland: adapter settings resolve failed; using defaults", e);
             waylandAdapterEffective = com.winlator.star.core.WaylandAdapterSettings.resolve(null, null, null, null);

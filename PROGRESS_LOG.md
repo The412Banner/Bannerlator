@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — yserver r3 + typing/shared memory (feat/yserver-r3, in progress, NOT built, NOT device-tested)
+- **Why:** user 12-20: bring yserver up to date with upstream and add what GameHub 7.0.1's yserver has that ours lacks, our own way.
+- **yserver side** (spike repo feat/r3-upstream e30e257, CI 50683451856 green): upstream 0159053d + rebased patches + SysV MIT-SHM through
+  this app's SysV server + an XIM input method fed by the compositor's text input (soft keyboard). Binary sha 943a1bfe, not released.
+- **App side:** d91962bf sets XMODIFIERS=@im=yserver for the guest in yserver mode (container/game value wins). ci/yserver.json still r2-pre1
+  (bump after an r3 release = user word).
+- **Device test (Odin):** binary staged in files/yserver/yserver + test shortcut "yserver r3 test" (Notepad, BANNER_YSERVER=1, XMODIFIERS,
+  RUST_LOG debug); launch held 16:4x EST (Termux not in front, user away). Undo: delete both.
+
 ## 2026-12-20 — HUD graphics tag layer MERGED main (fast-forward 7da2c5c3 -> ddea1f64, backup refs/backup/20261220/main-before-hud-graphics-tag = 7da2c5c3)
 - **Why merged:** user 02:1x EST: "merge" (after the per-Wine run on the Odin 3).
 - **Tested build:** 07923c87 (CI 50567656667 green x4) for the per-Wine run, then ddea1f64 (CI 50593302217 green x4; only adds the DirectX modules to the layer's log line) installed on the Odin 3 02:01 EST. Merged tree == ddea1f64 tree (d219af59), no merge commit.

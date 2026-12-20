@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-19 — HUD: note a new source for the same label + DiRT X11 crash hunt (238f02a0, CI 50558518979 green, device-proven)
+- Why: in round 3 Horizon only showed the log check line; Wine named vkd3d 2 s later with the same label, so no line was written.
+- Built: 238f02a0 (hud_api.txt also gets a line when the source changes but the label stays). CI 50558518979 green x4.
+- Device test (Odin 3, pubg 238f02a0 installed, base.apk sha 1c7d1bc0 == staged; round-2 Wine files swapped in, restored after): Horizon hud_api.txt '19:35:21 D3D12 · VKD3D (from the DXVK/VKD3D logs)' then '19:35:25 D3D12 · VKD3D (from Wine: vkd3d)'; at game close '19:37:35 ... (from the DXVK/VKD3D logs)' (Wine tag cleared with the game surface). 0 crash/FATAL.
+- DiRT Showdown X11 black screen (original Wine 19.1 v20, WINEDEBUG +seh,+process,+loaddll): showdown_avx.exe dies with c0000005 in a game thread right after it names itself: a 32-bit call through win32u.dll returns to a bad address (eip 0 / 0x250; edx = win32u.dll+0xd088 in every run). Same with Direct DInput off (BANNERIN_DINPUT=0) and with Wine's own builtin dinput8 (our DLL not loaded) -> not our controller DLLs. X11 only, Wayland runs fine. Root cause open.
+- Open/Next: DiRT X11 = compare a Wayland run with the same debug channels, or try other X11 settings; merge of this branch + the Wine branch = user word.
+- Resume: Odin BL = 238f02a0 test build, Wine layer files = originals (sha-checked), DiRT shortcut = original (96b4bc19). Logs in /sdcard/Download/hudtag-test/runs/.
+
 ## 2026-12-19 — HUD: which-check note in hud_api.txt (900397d4, CI 50555019069 green, device-proven)
 - **Why:** this Odin drops app lines from logcat, so the round-2 log line never showed.
 - **Built:** the line "HH:mm:ss graphics API <label> (from <source>)" also goes to hud_api.txt in the game's log folder (private hudapi folder when the DXVK/VKD3D logs are off), once per label change.

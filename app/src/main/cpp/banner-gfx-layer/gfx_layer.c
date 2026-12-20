@@ -237,12 +237,24 @@ static unsigned loaded_modules(void) {
     return found;
 }
 
-/* The name for a swapchain: the instance's, made more exact from the loaded modules where needed. */
-static void refine(const char *base, char *token, size_t n) {
+/* "wined3d ddraw ..." for the log line: the modules refine() looked at. */
+static void module_list(unsigned m, char *out, size_t n) {
+    out[0] = 0;
+    static const char *names[] = { "wined3d", "ddraw", "d3d8", "d3d9", "d3d10", "d3d11" };
+    for (int i = 0; i < 6; i++)
+        if (m & (1u << i)) snprintf(out + strlen(out), n - strlen(out), "%s%s", out[0] ? " " : "", names[i]);
+    if (!out[0]) snprintf(out, n, "none");
+}
+
+/* The name for a swapchain: the instance's, made more exact from the loaded modules where needed.
+ * *mods gets the modules seen, or ~0u when none were looked at. */
+static void refine(const char *base, char *token, size_t n, unsigned *mods) {
     copy_str(token, n, base);
+    *mods = ~0u;
     int wined3d = !strcmp(base, "wined3d"), gl = !strcmp(base, "opengl"), d9 = !strcmp(base, "dxvk-d3d9");
     if (!wined3d && !gl && !d9) return;
     unsigned m = loaded_modules();
+    *mods = m;
     if (d9) {
         /* DXVK's D3D8 draws through its D3D9 part */
         if (m & M_D3D8) copy_str(token, n, "dxvk-d3d8");
@@ -643,8 +655,14 @@ static VKAPI_ATTR VkResult VKAPI_CALL gfx_CreateSwapchainKHR(VkDevice device, co
     pthread_mutex_unlock(&g_lock);
     if (!kind || same) return r;
 
-    char token[24];
-    refine(base, token, sizeof(token));
+    char token[24], seen[64] = "";
+    unsigned mods;
+    refine(base, token, sizeof(token), &mods);
+    if (mods != ~0u) {
+        char list[48];
+        module_list(mods, list, sizeof(list));
+        snprintf(seen, sizeof(seen), ", modules: %s", list);
+    }
     pthread_mutex_lock(&g_tag_lock);
     int ok = kind == KIND_XLIB ? tag_xlib(conn, (unsigned long)window, token)
            : kind == KIND_XCB ? tag_xcb(conn, (uint32_t)window, token)
@@ -658,11 +676,11 @@ static VKAPI_ATTR VkResult VKAPI_CALL gfx_CreateSwapchainKHR(VkDevice device, co
     }
     pthread_mutex_unlock(&g_lock);
     if (kind == KIND_WAYLAND)
-        fprintf(stderr, "BannerlatorGFX: %s (engine \"%s\" %u.%u) on a Wayland surface%s\n", token, engine,
-                (engine_version >> 22) & 0x7f, (engine_version >> 12) & 0x3ff, ok ? "" : ": not sent");
+        fprintf(stderr, "BannerlatorGFX: %s (engine \"%s\" %u.%u%s) on a Wayland surface%s\n", token, engine,
+                (engine_version >> 22) & 0x7f, (engine_version >> 12) & 0x3ff, seen, ok ? "" : ": not sent");
     else
-        fprintf(stderr, "BannerlatorGFX: %s (engine \"%s\" %u.%u) on X11 window 0x%llx%s\n", token, engine,
-                (engine_version >> 22) & 0x7f, (engine_version >> 12) & 0x3ff, (unsigned long long)window,
+        fprintf(stderr, "BannerlatorGFX: %s (engine \"%s\" %u.%u%s) on X11 window 0x%llx%s\n", token, engine,
+                (engine_version >> 22) & 0x7f, (engine_version >> 12) & 0x3ff, seen, (unsigned long long)window,
                 ok ? "" : ": not sent");
     return r;
 }

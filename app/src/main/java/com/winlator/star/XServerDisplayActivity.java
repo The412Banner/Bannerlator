@@ -12720,9 +12720,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // Set environment variables
         envVars.put("LC_ALL", lc_all);
         envVars.put("WINEPREFIX", imageFs.wineprefix);
-        // yserver's input method (its XIM server, fed by the soft keyboard's text input): Xlib opens
-        // it only when XMODIFIERS names it. The container's or game's own XMODIFIERS wins.
-        if (yserverHosted && !envVars.has("XMODIFIERS")) envVars.put("XMODIFIERS", "@im=yserver");
 
         boolean enableWineDebug = preferences.getBoolean("enable_wine_debug", false);
         String wineDebugChannels = preferences.getString("wine_debug_channels", SettingsFragment.DEFAULT_WINE_DEBUG_CHANNELS);

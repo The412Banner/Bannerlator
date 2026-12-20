@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Wayland zero-copy on by default on Adreno 8xx MERGED main (fast-forward 637cb105 -> ca199712, backup refs/backup/20261220/main-before-wayland-zero-copy-8xx = 637cb105)
+- **Why merged:** user 12-20 ~17:1x EST: "merge to main" (after the Insane 2 device test).
+- **Tested build:** bf570207 (CI 50677866743 green x4), installed on the Odin 3. Merged code == bf570207 (only PROGRESS_LOG.md differs), no merge commit.
+- **Not released.**
+
 ## 2026-12-20 — Wayland: zero-copy on by default on Adreno 8xx (feat/wayland-zero-copy-8xx bf570207, CI 50677866743 running)
 - **Why:** user 12-20 ~15:3x EST: "for wayland, can we make zero copy on by default from now on for all 8xx chips?". Before: Auto turned zero-copy on only when a cached driver probe said the driver exports sync_fd fences; no probe (e.g. a hand-imported DD-Turnip) = off. Odin Cyberpunk 12-09: zero-copy off = 200-340 late frames/10 s, on = 0.
 - **Built:** WaylandAdapterSettings.isAdreno8xx() (GpuInfo.detect(): kernel gpu_model, then platform name; no Vulkan probe; cached) + resolve(..., adreno8xx): Auto profile + Adreno 8xx = zero-copy on, source GPU (launch log ZeroCopy=gpu). Shortcut/container key, user env, and the Smooth/Compat/Fast profiles still win. Launch (XServerDisplayActivity.waylandAdapterEffective) and the Wayland settings dialog preview both pass it. Auto help line now says "Adreno 8xx: zero-copy on".

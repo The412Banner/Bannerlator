@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Wayland: zero-copy on by default on Adreno 8xx (feat/wayland-zero-copy-8xx bf570207, CI 50677866743 running)
+- **Why:** user 12-20 ~15:3x EST: "for wayland, can we make zero copy on by default from now on for all 8xx chips?". Before: Auto turned zero-copy on only when a cached driver probe said the driver exports sync_fd fences; no probe (e.g. a hand-imported DD-Turnip) = off. Odin Cyberpunk 12-09: zero-copy off = 200-340 late frames/10 s, on = 0.
+- **Built:** WaylandAdapterSettings.isAdreno8xx() (GpuInfo.detect(): kernel gpu_model, then platform name; no Vulkan probe; cached) + resolve(..., adreno8xx): Auto profile + Adreno 8xx = zero-copy on, source GPU (launch log ZeroCopy=gpu). Shortcut/container key, user env, and the Smooth/Compat/Fast profiles still win. Launch (XServerDisplayActivity.waylandAdapterEffective) and the Wayland settings dialog preview both pass it. Auto help line now says "Adreno 8xx: zero-copy on".
+- **Why safe on 8xx:** with no driver fence the compositor takes the fence from the dma-buf sync-file ioctls (Linux 6.0+); 8xx devices ship 6.6+ kernels (Odin 6.6.87). Missing ioctls were only seen on Adreno 7c+ Gen 3 / A6xx.
+- **Not done yet:** device test (Odin 3: Wayland game launch with a container on Auto, launch log ZeroCopy=gpu, compositor "zero-copy: on at launch", frames presented without a copy, 0 FATAL). Merge = user word.
+- **Resume:** worktree /root/src/bl-zc8xx; when CI is green, stage pubg APK in /sdcard/Download/Bannerlator-zc8xx-<sha8>.apk (hash host + device), ask before install.
+
 ## 2026-12-20 — HUD graphics tag layer MERGED main (fast-forward 7da2c5c3 -> ddea1f64, backup refs/backup/20261220/main-before-hud-graphics-tag = 7da2c5c3)
 - **Why merged:** user 02:1x EST: "merge" (after the per-Wine run on the Odin 3).
 - **Tested build:** 07923c87 (CI 50567656667 green x4) for the per-Wine run, then ddea1f64 (CI 50593302217 green x4; only adds the DirectX modules to the layer's log line) installed on the Odin 3 02:01 EST. Merged tree == ddea1f64 tree (d219af59), no merge commit.

@@ -1,0 +1,44 @@
+{
+  "id": "2026-12-20T13-24-13-b68128",
+  "created": "2026-12-20T13:24:13.133Z",
+  "ip_hash": "LH/SQ/30vQ",
+  "fields": {
+    "reporter_name": "Guilherme",
+    "device_model": "Samsung A16 5G",
+    "soc": "Exynos 1330",
+    "gpu": "Mali-G68 MP2",
+    "android": "Android 17 / One UI 9.0",
+    "ram": "8 GB",
+    "app_version": "3.4.1",
+    "install_source": "In-app updater",
+    "game_name": "Mega Man Zero/ZX Legacy Collection",
+    "steam_appid": "999020",
+    "store": "Steam",
+    "exe": "MMZZX.exe",
+    "symptom": "Crashes / closes to home",
+    "when": "Never launches at all",
+    "graphics_driver": "System / FristOne RR v 4.0.1",
+    "dx_wrapper": "DXVK",
+    "dxvk": "2.7.1-gplasync-arm64ec-0",
+    "proton": "DroidDeck-Proton 19.1 v20",
+    "box64": "Compatibility / Compatibility",
+    "resolution": "640x480",
+    "framegen": "No",
+    "repro": "1. Open Game",
+    "tried": "Switched to System, changed resolution, turned off bcn to astc, changed proton version(to proton 11.0-2), changed bcn to none/automatic. \n\nThe only thing that made the game run was change to wined3d.\n\nI don't know if it's going to help but I also got that problem on GameNative, it only happens when bcn = none."
+  },
+  "logs": [
+    {
+      "name": "goldberg_diag.txt"
+    },
+    {
+      "name": "Screenshot_20261220_100425_Bannerlator_Bionic.jpg"
+    },
+    {
+      "name": "steam_dxgi.log"
+    },
+    {
+      "name": "MZZXLC_d3d9.log"
+    }
+  ]
+}

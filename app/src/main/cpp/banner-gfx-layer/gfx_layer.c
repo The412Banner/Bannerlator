@@ -25,6 +25,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
+#include <unistd.h>
 
 #define EXPORT __attribute__((visibility("default")))
 
@@ -160,27 +161,78 @@ static void name_api(const VkApplicationInfo *ai, char *token, size_t n) {
     }
 }
 
-/* Which of the given Windows modules the process has mapped (/proc/self/maps, by file name). */
+/* Which of the given Windows modules the process has loaded. Wine maps PE images without their file
+ * names in /proc/self/maps, so every readable mapping is checked for a PE header at its start and the
+ * module named by its export directory; reads go through /proc/self/mem, so a mapping that cannot be
+ * read just fails the read. Runs only when a swapchain needs it (see refine). */
 enum { M_WINED3D = 1, M_DDRAW = 2, M_D3D8 = 4, M_D3D9 = 8, M_D3D10 = 16, M_D3D11 = 32 };
+static const struct { const char *name; unsigned bit; } g_mods[] = {
+    { "wined3d.dll", M_WINED3D }, { "ddraw.dll", M_DDRAW }, { "d3d8.dll", M_D3D8 },
+    { "d3d9.dll", M_D3D9 }, { "d3d10.dll", M_D3D10 }, { "d3d10_1.dll", M_D3D10 },
+    { "d3d10core.dll", M_D3D10 }, { "d3d11.dll", M_D3D11 },
+};
+static unsigned module_bit(const char *name) {
+    for (size_t i = 0; i < sizeof(g_mods) / sizeof(g_mods[0]); i++)
+        if (!strcasecmp(name, g_mods[i].name)) return g_mods[i].bit;
+    return 0;
+}
+static int mem_read(int fd, uint64_t addr, void *buf, size_t n) {
+    return pread64(fd, buf, n, (off64_t)addr) == (ssize_t)n;
+}
+/* The export name of a PE image mapped at base, or "" when there is none. */
+static void pe_export_name(int fd, uint64_t base, uint64_t size, char *out, size_t n) {
+    out[0] = 0;
+    unsigned char dos[64];
+    if (size < 0x400 || !mem_read(fd, base, dos, sizeof(dos)) || dos[0] != 'M' || dos[1] != 'Z') return;
+    uint32_t lfanew;
+    memcpy(&lfanew, dos + 0x3c, 4);
+    if (lfanew < 64 || lfanew > 0x1000) return;
+    unsigned char nt[4 + 20 + 2];
+    if (!mem_read(fd, base + lfanew, nt, sizeof(nt)) || memcmp(nt, "PE\0\0", 4)) return;
+    uint16_t magic;
+    memcpy(&magic, nt + 24, 2);
+    uint64_t dirs = base + lfanew + 24 + (magic == 0x20b ? 112 : magic == 0x10b ? 96 : 0);
+    if (dirs == base + lfanew + 24) return;
+    uint32_t exp[2];
+    if (!mem_read(fd, dirs, exp, sizeof(exp)) || !exp[0] || exp[0] > 0x10000000) return;
+    uint32_t name_rva;
+    if (!mem_read(fd, base + exp[0] + 12, &name_rva, 4) || !name_rva || name_rva > 0x10000000) return;
+    char name[40];
+    if (!mem_read(fd, base + name_rva, name, sizeof(name) - 1)) return;
+    name[sizeof(name) - 1] = 0;
+    snprintf(out, n, "%s", name);
+}
 static unsigned loaded_modules(void) {
-    static const struct { const char *name; unsigned bit; } mods[] = {
-        { "wined3d.dll", M_WINED3D }, { "ddraw.dll", M_DDRAW }, { "d3d8.dll", M_D3D8 },
-        { "d3d9.dll", M_D3D9 }, { "d3d10.dll", M_D3D10 }, { "d3d10_1.dll", M_D3D10 },
-        { "d3d10core.dll", M_D3D10 }, { "d3d11.dll", M_D3D11 },
-    };
     unsigned found = 0;
     FILE *f = fopen("/proc/self/maps", "re");
     if (!f) return 0;
+    FILE *mem = fopen("/proc/self/mem", "re");
+    int fd = mem ? fileno(mem) : -1;
     char line[1024];
     while (fgets(line, sizeof(line), f)) {
+        unsigned long long start, end;
+        char perms[8];
+        int path_at = 0;
+        if (sscanf(line, "%llx-%llx %7s %*s %*s %*s %n", &start, &end, perms, &path_at) != 3 || perms[0] != 'r')
+            continue;
         char *nl = strchr(line, '\n');
         if (nl) *nl = 0;
-        char *base = strrchr(line, '/');
-        if (!base) continue;
-        base++;
-        for (size_t i = 0; i < sizeof(mods) / sizeof(mods[0]); i++)
-            if (!strcasecmp(base, mods[i].name)) found |= mods[i].bit;
+        const char *path = path_at > 0 ? line + path_at : "";
+        if (path[0] == '/') {
+            /* a module mapped from its file by name (other Wine builds); files are not read */
+            const char *base = strrchr(path, '/');
+            found |= module_bit(base + 1);
+            continue;
+        }
+        /* only anonymous memory can hold a PE image Wine copied in (not [stack], [vdso], ...) */
+        if (path[0] && strncmp(path, "[anon:", 6)) continue;
+        if (fd >= 0) {
+            char name[40];
+            pe_export_name(fd, start, end - start, name, sizeof(name));
+            if (name[0]) found |= module_bit(name);
+        }
     }
+    if (mem) fclose(mem);
     fclose(f);
     return found;
 }

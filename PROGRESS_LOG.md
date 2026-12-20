@@ -1,5 +1,18 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — HUD graphics tag layer MERGED main (fast-forward 7da2c5c3 -> ddea1f64, backup refs/backup/20261220/main-before-hud-graphics-tag = 7da2c5c3)
+- **Why merged:** user 02:1x EST: "merge" (after the per-Wine run on the Odin 3).
+- **Tested build:** 07923c87 (CI 50567656667 green x4) for the per-Wine run, then ddea1f64 (CI 50593302217 green x4; only adds the DirectX modules to the layer's log line) installed on the Odin 3 02:01 EST. Merged tree == ddea1f64 tree (d219af59), no merge commit.
+- **Per-Wine run (Odin 3, 12-19 21:09 -> 12-20 01:49 EST; one fresh container per layer from contents.json, AIO Graphics Test vk/gl/dx12/dx11/dx10/dx9/dx8/dx7, container removed after; container 1 untouched):**
+  - All 10 v20 layers 8/8: arm64ec (Wayland) DroidDeck-Proton 11.0-19.1, GE-Proton 10.0-34, GE-Proton 11.0-14, Proton 10.0-4, 11.0-2, 11.0-3; x86_64 (X11) DroidDeck-Proton 11.0-14.1, GE-Proton 11.0-14, Proton 11.0-2, 11.0-3.
+  - Older layers 8/8: Proton 11.0-1 (v15), GE-Proton 11.0-3/-5/-7/-7.1 arm64ec (v14), GE-Proton 11.0-7/-7.1 + both CachyOS x86_64 (v14).
+  - 7/8: GE-Proton 11.0-6 + CachyOS 20261005 arm64ec: the DirectDraw test once showed "WineD3D" instead of "DDraw · WineD3D" (a GE 11.0-6 re-run got it right; CachyOS re-run on ddea1f64 named vk..dx8 right, dx7 skipped by the stop). User: not worried about these two.
+  - Never start on this device (also with the tag layer off where checked = not this change): CachyOS 20260703 arm64ec, Nightlies proton-10.0 + proton-9.0 arm64ec, proton-9.0 x86_64, wine-10-x86_64-ref.
+  - Not run (user stopped): wine-8.20 .. wine-9.22 refs (16).
+  - Layer off: the HUD falls back to the old log check (19.1 D3D11 test showed "D3D11 · DXVK (from the DXVK/VKD3D logs)").
+- **Not covered:** arm64ec layers in X11 mode as a batch (X11 hand checks: D3D9 DXVK + OpenGL on 19.1); DiRT Showdown X11 black screen = existing, same with the original Wine, cause open.
+- **Not released.** Wine helper branch staging/proton_11.19.1-DroidDeck/hud-api-tag not merged (app-only path chosen).
+
 ## 2026-12-19 — HUD: graphics tag Vulkan layer in the app, any Wine (feat/hud-wine-api-tag 07923c87, CI 50567656667, layer device-tested)
 - Why: the user wants the API label exact and live for everything run in Bannerlator, with one change and no Wine releases. The Wine helper only covers our own Wine builds.
 - Built: app/src/main/cpp/banner-gfx-layer/gfx_layer.c, an implicit Vulkan layer (only create/destroy calls hooked, nothing per frame). It reads VkApplicationInfo (DXVK + bit0 D3D9 from 2.4, vkd3d, Damavand = WineD3D Vulkan, "mesa zink" = OpenGL, else Vulkan) and at swapchain creation puts the token on the window: X11 _BANNER_GFX_API (Xlib or XCB via dlsym), Wayland banner_desktop_v1.set_api (own registry on a private queue, libwayland-client via dlsym). WineD3D and its D3D part come from the PE export names of the loaded images (Wine maps them anonymously, so they are read through /proc/self/mem); DXVK D3D8 = D3D9 part + d3d8.dll. App: CMake target, ImageFsInstaller.installGfxTagLayer (nativeLibraryDir -> imagefs usr/lib + manifest, on with BANNER_GFX_LAYER=1, set for every launch before the user env merge, BANNER_GFX_LAYER=0 turns it off). hud_api.txt says "from the graphics tag: <token>".

@@ -1,5 +1,24 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Soft keyboard text + auto keyboard for yserver sessions (feat/phone-keyboard-typing, built, NOT device-tested as an app)
+- **Why:** user 12-20 after the GameHub 7.0.1 yserver study: type any text (capitals, symbols, accents, other scripts,
+  emoji) with the phone keyboard in yserver sessions, and have the keyboard come up by itself in a text box. yserver's own
+  XIM input method was built and dropped: in Wine's virtual desktop the X focus stays on the desktop window, so Wine
+  never makes an input context for program windows (spike PROGRESS_LOG 18:0x). GameHub does it from inside Wine too
+  (its guest launcher.exe posts WM_CHAR per character).
+- **Built:** e1ae0ab0. winhandler.exe: TYPE_TEXT (17) types a character on its key of the foreground layout (Shift at
+  most) with SendInput, else Unicode input; editing keys in the same stream; worker 14/6 ms per key. TEXT_WATCH (19) /
+  TEXT_FOCUS (18): GetGUIThreadInfo caret poll 150 ms, gone after 4 polls. WaylandTextInput guest mode (yserver only):
+  text box cursor = caret -> keyboard shows/hides as in Wayland mode; user-opened keyboard = text mode; Wayland mode
+  unchanged; XMB typer keeps the compositor path (acceptsText = compositor only). winhandler version 4-text-input.
+- **CI:** build-artifacts 50695111253 (running), winhandler.yml 50695104286 GREEN (old vs new under Wine: same, the one
+  failing check fails the same in the old build).
+- **Device pre-test (Odin 3):** typetest.exe (same typing code) in a yserver Notepad session: "Hello, World!
+  Ab1@#$%^&*()_+ éñü 你好" + Enter + "2nd line" typed correctly, caret seen before and after; emoji = empty box (font).
+- **Open:** install (ask), real phone-keyboard test by the user, auto popup in login boxes, X11 (Java) mode not covered.
+- **Resume:** worktree /root/src/Bannerlator-wt/keyboard-typing (sparse + cpp/winlator, bannerin/xinput, waylandcomp);
+  local Windows compiler ~/.cache/llvm-mingw-bylaws-20250920-aarch64; test exe /root/work/gh-yserver/typetest.
+
 ## 2026-12-20 — Wayland zero-copy on by default on Adreno 8xx MERGED main (fast-forward 637cb105 -> ca199712, backup refs/backup/20261220/main-before-wayland-zero-copy-8xx = 637cb105)
 - **Why merged:** user 12-20 ~17:1x EST: "merge to main" (after the Insane 2 device test).
 - **Tested build:** bf570207 (CI 50677866743 green x4), installed on the Odin 3. Merged code == bf570207 (only PROGRESS_LOG.md differs), no merge commit.

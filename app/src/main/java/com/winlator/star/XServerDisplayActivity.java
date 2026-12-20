@@ -12721,13 +12721,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         envVars.put("LC_ALL", lc_all);
         envVars.put("WINEPREFIX", imageFs.wineprefix);
         // yserver's input method (its XIM server, fed by the soft keyboard's text input): Xlib opens
-        // it only when XMODIFIERS names it. The container's or game's own values win (merged later).
-        // Xlib's built-in locale folder is upstream Winlator's (/data/data/com.winlator/...): without
-        // XLOCALEDIR pointing at the image's own copy Wine opened no input method (seen 2026-12-20).
-        if (yserverHosted) {
-            if (!envVars.has("XMODIFIERS")) envVars.put("XMODIFIERS", "@im=yserver");
-            if (!envVars.has("XLOCALEDIR")) envVars.put("XLOCALEDIR", new File(imageFs.getShareDir(), "X11/locale").getPath());
-        }
+        // it only when XMODIFIERS names it. The container's or game's own XMODIFIERS wins.
+        if (yserverHosted && !envVars.has("XMODIFIERS")) envVars.put("XMODIFIERS", "@im=yserver");
 
         boolean enableWineDebug = preferences.getBoolean("enable_wine_debug", false);
         String wineDebugChannels = preferences.getString("wine_debug_channels", SettingsFragment.DEFAULT_WINE_DEBUG_CHANNELS);

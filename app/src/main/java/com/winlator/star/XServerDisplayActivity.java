@@ -9540,7 +9540,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // Version 3: built from source (app/src/main/cpp/winlator/winhandler.c, written from that binary: same
     // requests, packets, arguments and lifetime, SW_SHOW kept) by _build.yml; winhandler.yml runs the
     // same Wine session against the old binary and this build and compares them.
-    private static final String BUNDLED_WINHANDLER_VERSION = "3-source-built";
+    // Version 4: types the soft keyboard's text (TYPE_TEXT) and reports a text box's cursor (TEXT_WATCH /
+    // TEXT_FOCUS), for yserver sessions.
+    private static final String BUNDLED_WINHANDLER_VERSION = "4-text-input";
 
     // Stage the APK-bundled wfm.exe (the in-container file manager) into this container's
     // drive_c\windows, overwriting whatever the imagefs shipped. Previously wfm.exe lived only in the
@@ -11610,6 +11612,26 @@ public class XServerDisplayActivity extends AppCompatActivity {
         waylandClipboard = new com.winlator.star.wayland.WaylandClipboardSync(this);
         waylandClipboard.start();
         waylandTextInput = new com.winlator.star.wayland.WaylandTextInput(this, waylandInputView);
+        if (yserverHosted) {
+            // yserver: the X server's programs have no compositor text input. winhandler.exe types
+            // the keyboard's text into the focused window and says when a text box has the cursor.
+            waylandTextInput.setGuestText(new com.winlator.star.wayland.WaylandTextInput.GuestText() {
+                @Override public void type(String text) {
+                    WinHandler h = winHandler;
+                    if (h != null) h.typeText(text);
+                }
+                @Override public void watch(boolean on) {
+                    WinHandler h = winHandler;
+                    if (h != null) h.setTextWatch(on);
+                }
+            });
+            if (winHandler != null) {
+                winHandler.setTextFocusListener((active, x, y, w, h) -> {
+                    com.winlator.star.wayland.WaylandTextInput t = waylandTextInput;
+                    if (t != null) t.onGuestTextFocus(active, x, y, w, h);
+                });
+            }
+        }
         waylandTextInput.start();
     }
 

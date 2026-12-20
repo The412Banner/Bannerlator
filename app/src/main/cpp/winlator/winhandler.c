@@ -10,6 +10,8 @@
  * until 2026-12 (app/src/main/assets/winhandler.exe md5 f64864e1, its bring-to-front ShowWindow changed
  * from SW_RESTORE to SW_SHOW in d672c29c), written from that binary: same requests, packet layout,
  * argument handling and lifetime. Built by build-winhandler.sh (.github/workflows/_build.yml).
+ * Added since: typing the soft keyboard's text (RC_TYPE_TEXT) and telling the app when a text box has
+ * the focus (RC_TEXT_WATCH / RC_TEXT_FOCUS).
  */
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
@@ -37,6 +39,9 @@ enum {
   RC_KEYBOARD_EVENT = 11,
   RC_BRING_TO_FRONT = 12,
   RC_CURSOR_POS_FEEDBACK = 13,
+  RC_TYPE_TEXT = 17,  /* [1] count, [2] that many UTF-16LE units (at most 30) */
+  RC_TEXT_FOCUS = 18, /* to the app: [1] 1 = a text cursor is shown, [2] x, [6] y, [10] w, [14] h (screen pixels) */
+  RC_TEXT_WATCH = 19, /* [1] 1 = send RC_TEXT_FOCUS when it changes, 0 = stop */
 };
 
 static SOCKET server_sock = INVALID_SOCKET;
@@ -170,6 +175,186 @@ static void bring_to_front(const char *name, int64_t hwnd) {
   }
 }
 
+/* ---- Typing the soft keyboard's text (RC_TYPE_TEXT) -------------------------------------------------
+ * The app sends finished text (capitals, symbols and other scripts already chosen by the keyboard). A
+ * character that has a key on the foreground window's keyboard layout (with Shift at most) is typed on
+ * that key, as a keyboard would type it, so a game that reads keys sees it too; any other character is
+ * Unicode input (VK_PACKET, which reaches the window as WM_CHAR). The keyboard's editing keys come in
+ * the same stream (stream_key), so they keep their order with the text.
+ * A worker types one character at a time with short pauses a game that polls its keys can see. */
+#define TYPE_QUEUE 4096
+#define TYPE_HOLD_MS 14
+#define TYPE_GAP_MS 6
+static WCHAR type_queue[TYPE_QUEUE];
+static int type_head, type_tail;
+static CRITICAL_SECTION type_lock;
+static HANDLE type_event;
+
+static void key_input(INPUT *in, WORD vk, WORD scan, DWORD flags) {
+  memset(in, 0, sizeof *in);
+  in->type = INPUT_KEYBOARD;
+  in->ki.wVk = vk;
+  in->ki.wScan = scan;
+  in->ki.dwFlags = flags;
+}
+
+/* The keys typed in the text stream: control characters, and the editing keys at the code points of
+ * the Unicode private use area macOS gives them (NSUpArrowFunctionKey and on). */
+static WORD stream_key(WCHAR c, DWORD *flags) {
+  *flags = 0;
+  switch (c) {
+  case '\n':
+  case '\r': return VK_RETURN;
+  case '\t': return VK_TAB;
+  case 0x08: return VK_BACK;
+  case 0x1b: return VK_ESCAPE;
+  }
+  *flags = KEYEVENTF_EXTENDEDKEY;
+  switch (c) {
+  case 0x7f: return VK_DELETE;
+  case 0xf700: return VK_UP;
+  case 0xf701: return VK_DOWN;
+  case 0xf702: return VK_LEFT;
+  case 0xf703: return VK_RIGHT;
+  case 0xf729: return VK_HOME;
+  case 0xf72b: return VK_END;
+  case 0xf72c: return VK_PRIOR;
+  case 0xf72d: return VK_NEXT;
+  }
+  *flags = 0;
+  return 0;
+}
+
+static void type_char(WCHAR c) {
+  HWND fg = GetForegroundWindow();
+  HKL layout = GetKeyboardLayout(fg ? GetWindowThreadProcessId(fg, NULL) : 0);
+  DWORD ext = 0;
+  WORD key = stream_key(c, &ext);
+  SHORT vks = -1;
+  if (key)
+    vks = (SHORT)key;
+  else if (c >= 0x20 && c < 0x7f)
+    vks = VkKeyScanExW(c, layout);
+  INPUT in[2];
+  if (vks != -1 && (vks & 0x0600) == 0) { /* on a key, at most with Shift (no Ctrl/Alt) */
+    WORD vk = LOBYTE(vks);
+    BOOL shift = (HIBYTE(vks) & 1) != 0;
+    if (vk >= 'A' && vk <= 'Z' && (GetKeyState(VK_CAPITAL) & 1)) shift = !shift;
+    WORD scan = (WORD)MapVirtualKeyExW(vk, MAPVK_VK_TO_VSC, layout);
+    WORD shift_scan = (WORD)MapVirtualKeyExW(VK_LSHIFT, MAPVK_VK_TO_VSC, layout);
+    if (shift) {
+      key_input(&in[0], VK_LSHIFT, shift_scan, 0);
+      SendInput(1, in, sizeof(INPUT));
+    }
+    key_input(&in[0], vk, scan, ext);
+    SendInput(1, in, sizeof(INPUT));
+    Sleep(TYPE_HOLD_MS);
+    key_input(&in[0], vk, scan, ext | KEYEVENTF_KEYUP);
+    SendInput(1, in, sizeof(INPUT));
+    if (shift) {
+      key_input(&in[0], VK_LSHIFT, shift_scan, KEYEVENTF_KEYUP);
+      SendInput(1, in, sizeof(INPUT));
+    }
+  } else {
+    key_input(&in[0], 0, c, KEYEVENTF_UNICODE);
+    key_input(&in[1], 0, c, KEYEVENTF_UNICODE | KEYEVENTF_KEYUP);
+    SendInput(2, in, sizeof(INPUT));
+  }
+  Sleep(TYPE_GAP_MS);
+}
+
+static DWORD WINAPI type_thread(LPVOID arg) {
+  (void)arg;
+  for (;;) {
+    WaitForSingleObject(type_event, INFINITE);
+    for (;;) {
+      WCHAR c;
+      EnterCriticalSection(&type_lock);
+      if (type_head == type_tail) {
+        LeaveCriticalSection(&type_lock);
+        break;
+      }
+      c = type_queue[type_head];
+      type_head = (type_head + 1) % TYPE_QUEUE;
+      LeaveCriticalSection(&type_lock);
+      type_char(c);
+    }
+  }
+  return 0;
+}
+
+static void queue_text(const unsigned char *p, int n) {
+  EnterCriticalSection(&type_lock);
+  for (int i = 0; i < n; i++) {
+    int next = (type_tail + 1) % TYPE_QUEUE;
+    if (next == type_head) break; /* full: the rest is dropped */
+    type_queue[type_tail] = (WCHAR)rd16(p + 2 * i);
+    type_tail = next;
+  }
+  LeaveCriticalSection(&type_lock);
+  SetEvent(type_event);
+}
+
+/* ---- Whether a text box has the focus (RC_TEXT_WATCH / RC_TEXT_FOCUS) --------------------------------
+ * While the app asks, the foreground thread's text cursor (GetGUIThreadInfo) is checked a few times a
+ * second, and the app is told when one appears, moves or goes: its sign that the keyboard is wanted.
+ * A cursor counts as gone only after it stayed away for a moment, so a focus change inside a window
+ * does not hide and show the keyboard. */
+#define WATCH_MS 150
+#define WATCH_GONE_POLLS 4
+static volatile LONG text_watch;
+
+static DWORD WINAPI text_watch_thread(LPVOID arg) {
+  (void)arg;
+  int told = -1, gone = 0;
+  RECT told_rect = {0};
+  struct sockaddr_in app = {0};
+  app.sin_family = AF_INET;
+  app.sin_port = htons(CLIENT_PORT);
+  app.sin_addr.s_addr = inet_addr("127.0.0.1");
+  for (;;) {
+    Sleep(WATCH_MS);
+    if (!text_watch) {
+      told = -1;
+      gone = 0;
+      continue;
+    }
+    int active = 0;
+    RECT r = {0};
+    HWND fg = GetForegroundWindow();
+    DWORD tid = fg ? GetWindowThreadProcessId(fg, NULL) : 0;
+    GUITHREADINFO gi = {.cbSize = sizeof gi};
+    if (tid && GetGUIThreadInfo(tid, &gi) && gi.hwndCaret) {
+      POINT a = {gi.rcCaret.left, gi.rcCaret.top}, b = {gi.rcCaret.right, gi.rcCaret.bottom};
+      ClientToScreen(gi.hwndCaret, &a);
+      ClientToScreen(gi.hwndCaret, &b);
+      r.left = a.x;
+      r.top = a.y;
+      r.right = b.x > a.x ? b.x : a.x + 1;
+      r.bottom = b.y > a.y ? b.y : a.y + 1;
+      active = 1;
+    }
+    if (active) {
+      gone = 0;
+    } else if (told == 1 && ++gone < WATCH_GONE_POLLS) {
+      continue;
+    }
+    if (active == told && (!active || memcmp(&r, &told_rect, sizeof r) == 0)) continue;
+    if (server_sock == INVALID_SOCKET) continue;
+    unsigned char pkt[PACKET_SIZE] = {0};
+    pkt[0] = RC_TEXT_FOCUS;
+    pkt[1] = (unsigned char)active;
+    wr32(pkt + 2, (uint32_t)r.left);
+    wr32(pkt + 6, (uint32_t)r.top);
+    wr32(pkt + 10, (uint32_t)(r.right - r.left));
+    wr32(pkt + 14, (uint32_t)(r.bottom - r.top));
+    send_packet(pkt, &app, sizeof app);
+    told = active;
+    told_rect = r;
+  }
+  return 0;
+}
+
 static void handle_request(const unsigned char *req, const struct sockaddr_in *from, int from_len) {
   switch (req[0]) {
   case RC_EXIT:
@@ -242,6 +427,15 @@ static void handle_request(const unsigned char *req, const struct sockaddr_in *f
   }
   case RC_KEYBOARD_EVENT: /* [1] virtual key, [2] flags */
     keybd_event(req[1], 0, (DWORD)rd32(req + 2), 0);
+    break;
+  case RC_TYPE_TEXT: { /* [1] count, [2] UTF-16LE units */
+    int n = req[1];
+    if (n > (PACKET_SIZE - 2) / 2) n = (PACKET_SIZE - 2) / 2;
+    queue_text(req + 2, n);
+    break;
+  }
+  case RC_TEXT_WATCH: /* [1] on */
+    InterlockedExchange(&text_watch, req[1] ? 1 : 0);
     break;
   case RC_BRING_TO_FRONT: { /* [1] name length, [5] name, then the window handle (0 = find by name) */
     int name_len = rd32(req + 1);
@@ -408,6 +602,10 @@ int main(int argc, char **argv) {
     }
   }
 
+  InitializeCriticalSection(&type_lock);
+  type_event = CreateEventW(NULL, FALSE, FALSE, NULL);
+  CreateThread(NULL, 0, type_thread, NULL, 0, NULL);
+  CreateThread(NULL, 0, text_watch_thread, NULL, 0, NULL);
   CreateThread(NULL, 0, server_thread, NULL, 0, NULL);
 
   SHELLEXECUTEINFOA sei = {0};

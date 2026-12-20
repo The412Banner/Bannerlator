@@ -732,6 +732,52 @@ public class WinHandler {
         });
     }
 
+    /** The guest's focused window shows a text cursor, or no longer does (TEXT_FOCUS). */
+    public interface TextFocusListener {
+        void onTextFocus(boolean active, int x, int y, int w, int h);
+    }
+
+    private volatile TextFocusListener textFocusListener;
+    private volatile boolean textWatch;
+
+    public void setTextFocusListener(TextFocusListener listener) { textFocusListener = listener; }
+
+    /** Types text into the guest's focused window (TYPE_TEXT), editing keys included, in order. Sent
+     *  once winhandler.exe is up; split between packets on character boundaries. */
+    public void typeText(String text) {
+        if (text == null || text.isEmpty()) return;
+        int n = Math.min(text.length(), 2000);
+        for (int i = 0; i < n; ) {
+            int end = Math.min(n, i + 30);
+            if (end < n && Character.isHighSurrogate(text.charAt(end - 1))) end--;
+            final String part = text.substring(i, end);
+            addAction(() -> {
+                sendData.rewind();
+                sendData.put(RequestCodes.TYPE_TEXT);
+                sendData.put((byte) part.length());
+                for (int k = 0; k < part.length(); k++) sendData.putChar(part.charAt(k));
+                sendPacket(CLIENT_PORT);
+            });
+            i = end;
+        }
+    }
+
+    /** Asks winhandler.exe for TEXT_FOCUS reports (again after it restarts). */
+    public void setTextWatch(boolean on) {
+        textWatch = on;
+        sendTextWatch();
+    }
+
+    private void sendTextWatch() {
+        final boolean on = textWatch;
+        addAction(() -> {
+            sendData.rewind();
+            sendData.put(RequestCodes.TEXT_WATCH);
+            sendData.put((byte) (on ? 1 : 0));
+            sendPacket(CLIENT_PORT);
+        });
+    }
+
     public void bringToFront(final String processName) {
         bringToFront(processName, 0);
     }
@@ -1242,6 +1288,7 @@ public class WinHandler {
             case RequestCodes.INIT: {
                 initReceived = true;
                 Log.d("WinHandlerTM", "INIT received from guest");
+                if (textWatch) sendTextWatch();
 
                 preferences = PreferenceManager.getDefaultSharedPreferences(activity.getBaseContext());
 
@@ -1275,6 +1322,16 @@ public class WinHandler {
                 if (owner != null) owner.onGetProcessInfo(index, numProcesses, processInfo);
                 for (OnGetProcessInfoListener extra : extraProcessInfoListeners)
                     extra.onGetProcessInfo(index, numProcesses, processInfo);
+                break;
+            }
+            case RequestCodes.TEXT_FOCUS: {
+                if (receivePacket.getLength() < 18) break;
+                boolean active = receiveData.get() != 0;
+                int x = receiveData.getInt(), y = receiveData.getInt();
+                int w = receiveData.getInt(), h = receiveData.getInt();
+                TextFocusListener l = textFocusListener;
+                Log.d("WinHandlerTM", "text cursor " + (active ? "at " + x + "," + y + " " + w + "x" + h : "gone"));
+                if (l != null) l.onTextFocus(active, x, y, w, h);
                 break;
             }
             case RequestCodes.GET_GAMEPAD: {

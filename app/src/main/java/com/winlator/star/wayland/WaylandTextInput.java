@@ -29,6 +29,12 @@ import android.view.inputmethod.InputMethodManager;
  * window), and only when no hardware keyboard is attached. It is hidden again when text input
  * is disabled — unless the user opened the keyboard with the app's own toggle, which stays in
  * charge until toggled again.
+ *
+ * Guest text (yserver sessions): no compositor text input there, the X server's programs never
+ * enable one. {@link GuestText} types instead (winhandler.exe in the guest), and the guest says
+ * when its focused window shows a text cursor ({@link #onGuestTextFocus}), which counts as a
+ * caret: the keyboard comes up by itself as above. A keyboard the user opened is in text mode
+ * too, so what is typed into a box the guest does not report still arrives as text.
  */
 public final class WaylandTextInput implements WaylandCompositor.TextInputListener {
     private static final String TAG = "WaylandTextInput";
@@ -59,6 +65,8 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile boolean textActive;   // a program accepts IME text
     private volatile boolean caretKnown;   // it reported a caret rectangle
+    private volatile GuestText guestText; // types into the guest when the compositor has no text input
+    private volatile boolean guestCaret;  // the guest's focused window shows a text cursor
     private boolean autoShown;         // we opened the keyboard ourselves
     private boolean userForced;        // the app's keyboard toggle opened it
     private View focusBefore;          // who had focus before we took it for the IME
@@ -77,21 +85,87 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
     /** IME text mode: only once a program has both enabled text input AND placed a caret. Without
      *  the caret (winewayland enables for every focused window) the keyboard stays in key mode, so
      *  a game gets key events, not IME strings. */
-    boolean textMode() { return textActive && caretKnown; }
+    boolean textMode() { return compositorTextMode() || guestTextMode(); }
+
+    private boolean compositorTextMode() { return textActive && caretKnown; }
+
+    /** Text goes to the guest by {@link #guestText}: its focused window shows a text cursor, or the
+     *  user opened the keyboard. */
+    private boolean guestTextMode() {
+        return guestText != null && !compositorTextMode() && (guestCaret || userForced);
+    }
+
+    /** Types into the guest some way other than the compositor's text input. Called on the UI
+     *  thread; returns at once. */
+    public interface GuestText {
+        /** Finished text (capitals, symbols and other scripts as the keyboard chose them) with
+         *  the editing keys in it, in order: {@link #KEY_BACKSPACE} and the others. */
+        void type(String text);
+
+        /** Starts (or stops) the guest's reports of a text cursor. */
+        void watch(boolean on);
+
+        // The editing keys in the text: control characters, and the private-use code points macOS
+        // gives the arrows and page keys (what winhandler.exe reads them as).
+        char KEY_BACKSPACE = 0x08, KEY_TAB = '\t', KEY_ENTER = '\n', KEY_ESCAPE = 0x1b, KEY_DELETE = 0x7f,
+                KEY_UP = 0xf700, KEY_DOWN = 0xf701, KEY_LEFT = 0xf702, KEY_RIGHT = 0xf703, KEY_HOME = 0xf729,
+                KEY_END = 0xf72b, KEY_PAGE_UP = 0xf72c, KEY_PAGE_DOWN = 0xf72d;
+    }
+
+    /** The editing key an Android key code is in the guest's text, or 0. */
+    static char guestKey(int keyCode) {
+        switch (keyCode) {
+            case KeyEvent.KEYCODE_DEL: return GuestText.KEY_BACKSPACE;
+            case KeyEvent.KEYCODE_FORWARD_DEL: return GuestText.KEY_DELETE;
+            case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER: return GuestText.KEY_ENTER;
+            case KeyEvent.KEYCODE_TAB: return GuestText.KEY_TAB;
+            case KeyEvent.KEYCODE_ESCAPE: return GuestText.KEY_ESCAPE;
+            case KeyEvent.KEYCODE_DPAD_UP: return GuestText.KEY_UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return GuestText.KEY_DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return GuestText.KEY_LEFT;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return GuestText.KEY_RIGHT;
+            case KeyEvent.KEYCODE_MOVE_HOME: return GuestText.KEY_HOME;
+            case KeyEvent.KEYCODE_MOVE_END: return GuestText.KEY_END;
+            case KeyEvent.KEYCODE_PAGE_UP: return GuestText.KEY_PAGE_UP;
+            case KeyEvent.KEYCODE_PAGE_DOWN: return GuestText.KEY_PAGE_DOWN;
+            default: return 0;
+        }
+    }
+
+    private static String repeat(char c, int n) {
+        StringBuilder sb = new StringBuilder(Math.max(0, n));
+        for (int i = 0; i < n; i++) sb.append(c);
+        return sb.toString();
+    }
+
+    /** Sessions whose programs get typed text from the guest itself (yserver): set before
+     *  {@link #start}. */
+    public void setGuestText(GuestText sink) { guestText = sink; }
 
     /** Read-only view of {@link #textMode()} for the XMB keyboard's Wayland typer, which asks from its own thread: text goes to the program as text while it accepts it. */
-    public boolean acceptsText() { return textMode(); }
+    public boolean acceptsText() { return compositorTextMode(); }
 
-    public void start() { WaylandCompositor.setTextInputListener(this); }
+    public void start() {
+        WaylandCompositor.setTextInputListener(this);
+        GuestText g = guestText;
+        if (g != null) g.watch(true);
+    }
 
-    public void stop() { WaylandCompositor.setTextInputListener(null); }
+    public void stop() {
+        WaylandCompositor.setTextInputListener(null);
+        GuestText g = guestText;
+        if (g != null) g.watch(false);
+    }
 
     /** The user pressed the app's keyboard toggle: mirror its state and stop auto-hiding. */
     public void onUserToggledKeyboard() {
+        boolean wasTextMode = textMode();
         userForced = !userForced;
         autoShown = false;
         if (userForced && textMode() && !view.hasFocus()) takeFocus();
         else if (!userForced && !autoShown) giveFocusBack();
+        if (textMode() != wasTextMode && imm != null) imm.restartInput(view);
     }
 
     private boolean hardwareKeyboardPresent() {
@@ -121,25 +195,40 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
             boolean wasTextMode = textMode();
             textActive = enabled;
             caretKnown = enabled && w > 0 && h > 0;
-            if (textMode() && !wasTextMode) {
-                if (!autoShown && !userForced && !hardwareKeyboardPresent()) {
-                    takeFocus();
-                    if (imm != null && imm.showSoftInput(view, 0)) autoShown = true;
-                    Log.i(TAG, "keyboard shown for " + program);
-                } else if (userForced) {
-                    takeFocus();                       /* the user's keyboard switches to text mode */
-                }
-                if (imm != null) imm.restartInput(view);
-            } else if (!textMode() && wasTextMode) {
-                if (autoShown) {
-                    if (imm != null) imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
-                    autoShown = false;
-                    Log.i(TAG, "keyboard hidden");
-                }
-                giveFocusBack();                       /* back to key mode for whoever had focus */
-                if (imm != null) imm.restartInput(view);
-            }
+            textModeChanged(wasTextMode, program);
         });
+    }
+
+    /** The guest's focused window shows a text cursor ({@code active}), or no longer does. From
+     *  any thread. */
+    public void onGuestTextFocus(boolean active, int x, int y, int w, int h) {
+        main.post(() -> {
+            if (guestText == null) return;
+            boolean wasTextMode = textMode();
+            guestCaret = active;
+            textModeChanged(wasTextMode, "the guest");
+        });
+    }
+
+    private void textModeChanged(boolean wasTextMode, String program) {
+        if (textMode() && !wasTextMode) {
+            if (!autoShown && !userForced && !hardwareKeyboardPresent()) {
+                takeFocus();
+                if (imm != null && imm.showSoftInput(view, 0)) autoShown = true;
+                Log.i(TAG, "keyboard shown for " + program);
+            } else if (userForced) {
+                takeFocus();                       /* the user's keyboard switches to text mode */
+            }
+            if (imm != null) imm.restartInput(view);
+        } else if (!textMode() && wasTextMode) {
+            if (autoShown) {
+                if (imm != null) imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+                autoShown = false;
+                Log.i(TAG, "keyboard hidden");
+            }
+            giveFocusBack();                       /* back to key mode for whoever had focus */
+            if (imm != null) imm.restartInput(view);
+        }
     }
 
     /** What the IME types goes to the guest as text; keys it sends go the wl_keyboard way. */
@@ -148,17 +237,27 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
 
         GuestInputConnection(View target) { super(target, true); }
 
+        /** The guest types this connection's text (no compositor text input). */
+        private GuestText guest() { return guestTextMode() ? guestText : null; }
+
         @Override
         public boolean commitText(CharSequence text, int newCursorPosition) {
             composing = null;
-            WaylandCompositor.textInputCommit(text == null ? "" : text.toString());
+            String t = text == null ? "" : text.toString();
+            GuestText g = guest();
+            if (g != null) {
+                if (!t.isEmpty()) g.type(t);
+            } else {
+                WaylandCompositor.textInputCommit(t);
+            }
             return true;
         }
 
         @Override
         public boolean setComposingText(CharSequence text, int newCursorPosition) {
             composing = text == null ? "" : text.toString();
-            WaylandCompositor.textInputPreedit(composing, -1);
+            // The guest has no preedit: the word is typed when the keyboard finishes it.
+            if (guest() == null) WaylandCompositor.textInputPreedit(composing, -1);
             return true;
         }
 
@@ -167,8 +266,14 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
 
         @Override
         public boolean finishComposingText() {
-            if (composing != null && !composing.isEmpty()) WaylandCompositor.textInputCommit(composing);
-            else if (composing != null) WaylandCompositor.textInputPreedit("", 0);
+            GuestText g = guest();
+            if (g != null) {
+                if (composing != null && !composing.isEmpty()) g.type(composing);
+            } else if (composing != null && !composing.isEmpty()) {
+                WaylandCompositor.textInputCommit(composing);
+            } else if (composing != null) {
+                WaylandCompositor.textInputPreedit("", 0);
+            }
             composing = null;
             return true;
         }
@@ -176,7 +281,14 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
         @Override
         public boolean deleteSurroundingText(int beforeLength, int afterLength) {
             composing = null;
-            WaylandCompositor.textInputDelete(beforeLength, afterLength);
+            GuestText g = guest();
+            if (g != null) {
+                String keys = repeat(GuestText.KEY_BACKSPACE, Math.min(beforeLength, 64))
+                        + repeat(GuestText.KEY_DELETE, Math.min(afterLength, 64));
+                if (!keys.isEmpty()) g.type(keys);
+            } else {
+                WaylandCompositor.textInputDelete(beforeLength, afterLength);
+            }
             return true;
         }
 
@@ -187,11 +299,23 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
 
         @Override
         public boolean sendKeyEvent(KeyEvent event) {
+            // The keyboard's editing keys go with the text, in order; anything else as a key.
+            GuestText g = guest();
+            char key = g != null ? guestKey(event.getKeyCode()) : 0;
+            if (key != 0) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) g.type(String.valueOf(key));
+                return true;
+            }
             return activity.dispatchKeyEvent(event);
         }
 
         @Override
         public boolean performEditorAction(int actionCode) {
+            GuestText g = guest();
+            if (g != null) {
+                g.type(String.valueOf(GuestText.KEY_ENTER));
+                return true;
+            }
             long t = System.currentTimeMillis();
             activity.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER, 0));
             activity.dispatchKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER, 0));

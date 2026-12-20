@@ -24,4 +24,13 @@ abstract class RequestCodes {
      *  flags u32 LE, pid u32 LE, build u8; 21 bytes with the code. Sent when a control-block change
      *  (Direct / forward / hidden) has been applied in a process. */
     public static final byte XINPUT_STATUS = 16;
+    /** The soft keyboard's text for the focused window: count u8, then that many UTF-16LE units (at
+     *  most 30). winhandler.exe types a character on its key when the layout has one (Shift at most),
+     *  else as Unicode input; editing keys come in the text (WaylandTextInput.GuestText). */
+    public static final byte TYPE_TEXT = 17;
+    /** From winhandler.exe: the focused window shows a text cursor (u8 1) or not (0), then its
+     *  rectangle x, y, w, h (i32 LE, guest screen pixels). Sent when it changes while watched. */
+    public static final byte TEXT_FOCUS = 18;
+    /** Start (u8 1) or stop (0) the TEXT_FOCUS reports. */
+    public static final byte TEXT_WATCH = 19;
 }

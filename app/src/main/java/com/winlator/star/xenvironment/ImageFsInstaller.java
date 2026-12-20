@@ -54,6 +54,61 @@ public abstract class ImageFsInstaller {
         }
     }
 
+    /** Env var that turns the graphics tag layer on (set for every launch, GuestProgramLauncherComponent). */
+    public static final String GFX_TAG_LAYER_ENV = "BANNER_GFX_LAYER";
+    private static final String GFX_TAG_LAYER_LIB = "libbanner_gfx_layer.so";
+    private static final String GFX_TAG_LAYER_MANIFEST =
+            "{\n"
+            + "    \"file_format_version\": \"1.2.0\",\n"
+            + "    \"layer\": {\n"
+            + "        \"name\": \"VK_LAYER_BANNER_gfx_tag\",\n"
+            + "        \"type\": \"GLOBAL\",\n"
+            + "        \"library_path\": \"../../../lib/" + GFX_TAG_LAYER_LIB + "\",\n"
+            + "        \"api_version\": \"1.3.0\",\n"
+            + "        \"implementation_version\": \"1\",\n"
+            + "        \"description\": \"Bannerlator HUD: names the graphics API a game draws with\",\n"
+            + "        \"library_arch\": \"64\",\n"
+            + "        \"functions\": {\n"
+            + "            \"vkNegotiateLoaderLayerInterfaceVersion\": \"banner_gfx_NegotiateLoaderLayerInterfaceVersion\"\n"
+            + "        },\n"
+            + "        \"enable_environment\": { \"" + GFX_TAG_LAYER_ENV + "\": \"1\" },\n"
+            + "        \"disable_environment\": { \"BANNER_GFX_LAYER_DISABLE\": \"1\" }\n"
+            + "    }\n"
+            + "}\n";
+
+    // Stages the graphics tag layer (app/src/main/cpp/banner-gfx-layer, built with the app, so it sits
+    // in nativeLibraryDir): an implicit Vulkan layer in the game's process that names the graphics API
+    // it draws with on the window it presents to (_BANNER_GFX_API on X11, banner_desktop_v1.set_api on
+    // Wayland) for the HUD, with any Wine layer. Copied next to the other layers in usr/lib; the stamp
+    // is the source file's size and time, so an app update with a new build replaces it.
+    public static void installGfxTagLayer(Context context, ImageFs imageFs) {
+        try {
+            File src = new File(context.getApplicationInfo().nativeLibraryDir, GFX_TAG_LAYER_LIB);
+            if (!src.isFile()) return;
+            File dst = new File(imageFs.getLibDir(), GFX_TAG_LAYER_LIB);
+            File stamp = new File(imageFs.getLibDir(), ".banner-gfx-layer-stamp");
+            String want = src.length() + ":" + src.lastModified();
+            if (!stampMatches(stamp, want) || !dst.isFile() || dst.length() != src.length()) {
+                // temp file + rename, so a game starting meanwhile never loads a half-written layer
+                File tmp = new File(dst.getParentFile(), GFX_TAG_LAYER_LIB + ".staging");
+                if (!FileUtils.copy(src, tmp) || !tmp.renameTo(dst)) {
+                    tmp.delete();
+                    Log.e("ImageFsInstaller", "Failed to stage the graphics tag layer");
+                    return;
+                }
+                FileUtils.writeString(stamp, want);
+                Log.i("ImageFsInstaller", "Staged the graphics tag layer (" + src.length() + " bytes)");
+            }
+            File manifestDir = new File(imageFs.getRootDir(), "usr/share/vulkan/implicit_layer.d");
+            manifestDir.mkdirs();
+            File manifest = new File(manifestDir, "VkLayer_banner_gfx.json");
+            if (!manifest.isFile() || !GFX_TAG_LAYER_MANIFEST.equals(FileUtils.readString(manifest)))
+                FileUtils.writeString(manifest, GFX_TAG_LAYER_MANIFEST);
+        } catch (Exception e) {
+            Log.e("ImageFsInstaller", "Failed to stage the graphics tag layer", e);
+        }
+    }
+
     // Stages the bundled win-fg Vulkan layer (.so + implicit-layer manifest) into imagefs so frame
     // generation works without manually copying the .so after every (re)install. Idempotent via the
     // version stamp above. The manifest's library_path is ../../../lib/libwin_fg.so, so it must sit
@@ -110,6 +165,7 @@ public abstract class ImageFsInstaller {
     // version stamp), so the steady-state cost is a few stats. Call off the main thread.
     public static void stageBundledComponents(Context context, ImageFs imageFs) {
         disableLibjpegShadowOnXiaomi(imageFs);
+        installGfxTagLayer(context, imageFs);
         installWinFgLayer(context, imageFs);
         installLsfgVkLayer(context, imageFs);
         installFFmpeg8(context, imageFs);

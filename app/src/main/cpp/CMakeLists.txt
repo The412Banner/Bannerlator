@@ -21,6 +21,9 @@ add_subdirectory(thirdparty/dxbc)
 # bl-steam-host: the app's genuine Steam session host (launchMode=AppSteam) — a standalone
 # arm64 executable packaged as libblsteamhost.so (exec'd from nativeLibraryDir, crash-isolated).
 add_subdirectory(bl-steam-host)
+# banner-gfx-layer: the graphics tag Vulkan layer for the HUD (libbanner_gfx_layer.so, staged into
+# imagefs at launch by ImageFsInstaller.installGfxTagLayer).
+add_subdirectory(banner-gfx-layer)
 # lsfg-vk is built separately by build-lsfg.yml (standalone cmake)
 # and its .so is copied to jniLibs. AGP's cmake integration enables
 # clang-tidy which fails on NDK cross-compile of the lsfg-vk headers.

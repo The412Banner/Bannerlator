@@ -1411,17 +1411,18 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // Reset to -1 when the HUD unbinds.
     private volatile int glZinkHealedWindowId = -1;
 
-    // ---- P1b: the graphics API as our Wine names it ----------------------------------------------
-    // Our Wine layers (from the DroidDeck-Proton 11.0-19.1 hud-api-tag build on) work out which API a
-    // program draws with when it creates its Vulkan swapchain - from what DXVK / vkd3d / the program
-    // itself say about themselves - and tell the display once per swapchain: on X11 a _BANNER_GFX_API
-    // property on the window the swapchain presents into, on Wayland banner_desktop_v1.set_api for that
-    // surface (the compositor passes the HUD window's one up as onGameApi). Tokens: "dxvk-d3d9",
-    // "dxvk-d3d11", "dxvk" (DXVK before 2.4, which does not say which), "vkd3d", "vulkan", "opengl"
-    // (first presented OpenGL frame), and WineD3D's "wined3d-ddraw/-d3d8/-d3d9/-d3d11" or "wined3d".
-    // Older and community Wine layers never send one, and then the log/module resolvers below stand.
+    // ---- P1b: the graphics API as the game's graphics tag names it --------------------------------
+    // The app's graphics tag layer (app/src/main/cpp/banner-gfx-layer, an implicit Vulkan layer in the
+    // game's process, any Wine layer) works out which API a program draws with when it creates its
+    // swapchain - from what DXVK / vkd3d / WineD3D / Mesa's OpenGL / the program itself say about
+    // themselves - and tells the display once per swapchain: on X11 a _BANNER_GFX_API property on the
+    // window the swapchain presents into, on Wayland banner_desktop_v1.set_api for that surface (the
+    // compositor passes the HUD window's one up as onGameApi). Our Wine's hud-api-tag build can send the
+    // same. Tokens: "dxvk-d3d8", "dxvk-d3d9", "dxvk-d3d11", "dxvk" (DXVK before 2.4, which does not say
+    // which), "vkd3d", "vulkan", "opengl", and WineD3D's "wined3d-ddraw/-d3d8/-d3d9/-d3d11" or "wined3d".
+    // With no tag (layer off, a driver path without it) the log/module resolvers below stand.
     private volatile String waylandWineApi;
-    // The token behind the last P1b answer, for the HUD's "graphics API ... (from Wine: token)" log line.
+    // The token behind the last P1b answer, for the HUD's "graphics API ... (from the graphics tag: token)" line.
     private volatile String lastWineApiToken;
 
     /** Writes "HH:mm:ss graphics API <label> (from <source>)" to hud_api.txt in this game's log folder
@@ -1440,7 +1441,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         } catch (Exception ignore) {}
     }
 
-    /** The HUD label for the API our Wine named for the HUD's window, or null when it named none. */
+    /** The HUD label for the API the graphics tag named for the HUD's window, or null when none did. */
     private String resolveApiFromWineTag(String wrapper) {
         String token = waylandMode ? waylandWineApi : x11WineApiToken();
         if (token == null || token.isEmpty()) return null;
@@ -1453,6 +1454,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
             case "dxvk-d3d11":
                 // DXVK draws D3D10 through its D3D11 part too; its logs cannot tell the two apart either.
                 return "D3D11" + SEP + dxvk;
+            case "dxvk-d3d8":               // the layer saw DXVK's D3D9 part with d3d8.dll loaded
+                return "D3D8" + SEP + dxvk;
             case "dxvk-d3d9": {
                 // DXVK's D3D8 draws through its D3D9 part: the wrapper logs show the D3D8 program.
                 String logs = resolveApiFromWrapperLogs(wrapper);
@@ -1809,7 +1812,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 }
                 String api = readAppDeclaredApi();                                  // P1
                 String source = "the app's own report";
-                if (api == null) { api = resolveApiFromWineTag(fallback); source = "Wine: " + lastWineApiToken; }   // P1b
+                if (api == null) { api = resolveApiFromWineTag(fallback); source = "the graphics tag: " + lastWineApiToken; }   // P1b
                 if (api == null) { api = resolveApiFromEngineLogTopLevel(fallback); source = "the engine log"; }    // P2
                 if (api == null) { api = resolveApiFromWrapperLogs(fallback); source = "the DXVK/VKD3D logs"; }    // P3
                 if (api == null) source = "the loaded modules";

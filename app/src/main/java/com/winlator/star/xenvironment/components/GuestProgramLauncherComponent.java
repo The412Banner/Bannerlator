@@ -576,6 +576,9 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         envVars.put("FONTCONFIG_PATH", rootDir.getPath() + "/usr/etc/fonts");
         envVars.put("VK_LAYER_PATH", rootDir.getPath() + "/usr/share/vulkan/implicit_layer.d" + ":" + rootDir.getPath() + "/usr/share/vulkan/explicit_layer.d");
         envVars.put("WRAPPER_LAYER_PATH", rootDir.getPath() + "/usr/lib");
+        // The graphics tag layer (ImageFsInstaller.installGfxTagLayer) tells the HUD which graphics API
+        // the game draws with; BANNER_GFX_LAYER=0 in a game's or container's env vars turns it off.
+        envVars.put(com.winlator.star.xenvironment.ImageFsInstaller.GFX_TAG_LAYER_ENV, "1");
         envVars.put("WRAPPER_CACHE_PATH", rootDir.getPath() + "/usr/var/cache");
         envVars.put("WINE_NO_DUPLICATE_EXPLORER", "1");
         envVars.put("PREFIX", rootDir.getPath() + "/usr");

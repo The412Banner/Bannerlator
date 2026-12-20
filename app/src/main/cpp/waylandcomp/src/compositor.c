@@ -299,7 +299,7 @@ struct surface {
     int sub_x, sub_y, sub_pending_x, sub_pending_y, sub_pending;
     int sub_sync;                           /* wl_subsurface mode: its frames reach the screen with the parent's commit */
     int hud_frame;                          /* a GPU frame arrived in this window since the HUD last counted one */
-    char gfx_api[16];                       /* graphics API presenting into it, from our Wine (banner_desktop_v1.set_api) */
+    char gfx_api[16];                       /* graphics API presenting into it, from its graphics tag (banner_desktop_v1.set_api) */
     int below_parent;
     int fullscreen;                         /* xdg_toplevel.set_fullscreen: no client decorations */
 
@@ -2223,8 +2223,8 @@ static void desktop_set_zorder(struct wl_client *c, struct wl_resource *r, struc
     apply_zorder();
     schedule_render();
 }
-/* Version 2: our Wine names the graphics API presenting into a surface when the program creates its
- * swapchain ("dxvk-d3d11", "vkd3d", "vulkan", ...). Kept on the surface and on the window it counts as
+/* Version 2: the app's graphics tag layer (or our Wine) names the graphics API presenting into a surface
+ * when the program creates its swapchain ("dxvk-d3d11", "vkd3d", "vulkan", ...). Kept on the surface and on the window it counts as
  * for the HUD, and passed to the app when that is the HUD's window, so the HUD needs no guessing. */
 static void desktop_set_api(struct wl_client *c, struct wl_resource *r, struct wl_resource *surface,
                             const char *api) {
@@ -2236,7 +2236,7 @@ static void desktop_set_api(struct wl_client *c, struct wl_resource *r, struct w
     if (w != s) snprintf(w->gfx_api, sizeof(w->gfx_api), "%s", s->gfx_api);
     char name[160];
     describe(s, name, sizeof(name));
-    banner_log("vulkan", "%s draws with %s (named by Wine)", name, s->gfx_api[0] ? s->gfx_api : "nothing");
+    banner_log("vulkan", "%s draws with %s (graphics tag)", name, s->gfx_api[0] ? s->gfx_api : "nothing");
     if (g_hud_surface && (g_hud_surface == s || g_hud_surface == w)) banner_on_game_api(s->gfx_api);
 }
 static const struct banner_desktop_v1_interface desktop_impl = {

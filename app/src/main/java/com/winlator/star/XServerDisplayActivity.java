@@ -1765,6 +1765,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         stopDxApiDetection();
         dxApiThread = new Thread(() -> {
             String lastApi = null;
+            String lastSource = null;
             while (!Thread.currentThread().isInterrupted()) {
                 // HUD off -> don't do the /proc/maps API scan or push a label; idle-sleep and re-check.
                 // Keeps the thread alive so the label resumes when "Show HUD" is turned back on, and
@@ -1824,6 +1825,12 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         if (dx != null && dx.startsWith("D3D")) api = dx;
                     }
                 } else if (api == null) api = detectActiveDxApi(fallback);          // P4
+                // The note also records a new source for the same label (Wine confirming what a log
+                // check already showed), so hud_api.txt says who stands behind the label now.
+                if (api != null && !source.equals(lastSource)) {
+                    if (api.equals(lastApi)) noteHudApi(api, source);
+                    lastSource = source;
+                }
                 if (api != null && !api.equals(lastApi)) {
                     lastApi = api;
                     noteHudApi(api, source);

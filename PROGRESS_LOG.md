@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-19 — HUD: graphics tag Vulkan layer in the app, any Wine (feat/hud-wine-api-tag 07923c87, CI 50567656667, layer device-tested)
+- Why: the user wants the API label exact and live for everything run in Bannerlator, with one change and no Wine releases. The Wine helper only covers our own Wine builds.
+- Built: app/src/main/cpp/banner-gfx-layer/gfx_layer.c, an implicit Vulkan layer (only create/destroy calls hooked, nothing per frame). It reads VkApplicationInfo (DXVK + bit0 D3D9 from 2.4, vkd3d, Damavand = WineD3D Vulkan, "mesa zink" = OpenGL, else Vulkan) and at swapchain creation puts the token on the window: X11 _BANNER_GFX_API (Xlib or XCB via dlsym), Wayland banner_desktop_v1.set_api (own registry on a private queue, libwayland-client via dlsym). WineD3D and its D3D part come from the PE export names of the loaded images (Wine maps them anonymously, so they are read through /proc/self/mem); DXVK D3D8 = D3D9 part + d3d8.dll. App: CMake target, ImageFsInstaller.installGfxTagLayer (nativeLibraryDir -> imagefs usr/lib + manifest, on with BANNER_GFX_LAYER=1, set for every launch before the user env merge, BANNER_GFX_LAYER=0 turns it off). hud_api.txt says "from the graphics tag: <token>".
+- Device test before the app build (Odin 3, app 238f02a0, layer copied in by hand, ORIGINAL 19.1 Wine): Horizon Zero Dawn Wayland vkd3d -> D3D12 · VKD3D; DiRT Showdown Wayland dxvk-d3d11 -> D3D11 · DXVK; D3D9 DXVK X11 dxvk-d3d9 -> D3D9 · DXVK; skyfly X11 + Wayland opengl -> OpenGL; D3D9 WineD3D Wayland wined3d-d3d9 -> D3D9 · WineD3D (after the PE-header fix; before it, opengl). Test copy removed after.
+- Engine names checked in source: Mesa zink_instance.py "mesa zink"; DXVK dxvk_instance.cpp "DXVK" + flags.raw() (D7VK same).
+- Open/Next: test the APK build (staging + all cases), then a second Wine version (only 19.1 is on the Odin), merge = user word.
+
 ## 2026-12-19 — HUD: note a new source for the same label + DiRT X11 crash hunt (238f02a0, CI 50558518979 green, device-proven)
 - Why: in round 3 Horizon only showed the log check line; Wine named vkd3d 2 s later with the same label, so no line was written.
 - Built: 238f02a0 (hud_api.txt also gets a line when the source changes but the label stays). CI 50558518979 green x4.

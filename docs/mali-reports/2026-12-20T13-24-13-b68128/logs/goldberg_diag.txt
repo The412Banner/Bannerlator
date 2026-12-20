@@ -1,0 +1,44 @@
+== Bannerlator Goldberg launch report (2026-12-18 17:16:42) ==
+app: 3.4.1 (code 114)
+device: samsung SM-A166M / Android SDK 37
+shortcut: Mega Man Zero_ZX Legacy Collection (/data/user/0/com.winlator.banner/files/imagefs/home/xuser-2/.wine/drive_c/users/xuser/Desktop/Mega Man Zero_ZX Legacy Collection.desktop)
+shortcut exe (Windows path): Z:\steam_games\Mega Man Zero_ZX Legacy Collection\MZZXLC.exe
+shortcut exe (host): /data/user/0/com.winlator.banner/files/imagefs/steam_games/Mega Man Zero_ZX Legacy Collection/MZZXLC.exe exists=true
+launchMode=Goldberg remembered=1 steamAppId=999020 execArgs=''
+container: id=2 name=DroidDeck-Proton wine=Proton-11.0-19.1-arm64ec-20 arm64ec=true emulator=fexcore dxwrapper=dxvk+vkd3d graphicsDriver=wrapper-gamenative
+display backend: X11 renderer=vulkan
+guest command: wine explorer /desktop=shell,640x480 winhandler.exe /dir Z:\\steam_games\\Mega\ Man\ Zero_ZX\ Legacy\ Collection "MZZXLC.exe"
+launch resolution: (tier needs no loader)
+env WINEDLLOVERRIDES=xinput1_1,xinput1_2,xinput1_3,xinput1_4,xinput9_1_0,xinputuap=n,b;dinput,dinput8=n,b
+env WINEDEBUG=-all
+env SteamGameId=<unset>
+env SteamAppId=<unset>
+env WINEESYNC=0
+env WINENTSYNC=<unset>
+steam app: appId=999020 goldbergTier=REGULAR
+--- last apply ---
+applied at 2026-12-18 17:16:21
+apply start: appId=999020 mode=REGULAR game='Mega Man Zero_ZX Legacy Collection' installDir=/data/user/0/com.winlator.banner/files/imagefs/steam_games/Mega Man Zero_ZX Legacy Collection exe=/data/user/0/com.winlator.banner/files/imagefs/steam_games/Mega Man Zero_ZX Legacy Collection/MZZXLC.exe
+steam_api dlls found: 1 [/steam_api64.dll (X64)]
+backup: /data/user/0/com.winlator.banner/files/imagefs/steam_games/Mega Man Zero_ZX Legacy Collection/steam_api64.dll.bak (288032 bytes)
+steam_interfaces.txt: 7 entries for steam_api64.dll
+schema: 37 achievements written to 1 dir(s)
+component: /data/user/0/com.winlator.banner/files/imagefs/opt/goldberg version=3
+regular: /data/user/0/com.winlator.banner/files/imagefs/steam_games/Mega Man Zero_ZX Legacy Collection/steam_api64.dll <- /data/user/0/com.winlator.banner/files/imagefs/opt/goldberg/regular/x64/steam_api64.dll (11235240 bytes, X64)
+apply result: ok=true — Regular Goldberg applied to "Mega Man Zero_ZX Legacy Collection". Launch it — if it still won't start, try Experimental.
+--- install on disk now ---
+installDir=/data/user/0/com.winlator.banner/files/imagefs/steam_games/Mega Man Zero_ZX Legacy Collection exists=true
+component: installed=true version=3 dir=/data/user/0/com.winlator.banner/files/imagefs/opt/goldberg
+  regular: regular/x64/steam_api64.dll(11235240), regular/x86/steam_api.dll(8998824)
+  experimental: experimental/x64/steam_api64.dll(22583720), experimental/x64/steamclient64.dll(111016), experimental/x86/steam_api.dll(19801512), experimental/x86/steamclient.dll(92584)
+  steamclient_experimental: steamclient_experimental/ColdClientLoader.ini(2554), steamclient_experimental/steamclient_loader_x64.exe(357800), steamclient_experimental/steamclient_loader_x86.exe(296872), steamclient_experimental/steamclient64.dll(22406056), steamclient_experimental/steamclient.dll(19649960), steamclient_experimental/GameOverlayRenderer64.dll(1947048), steamclient_experimental/GameOverlayRenderer.dll(1928616)
+  component regular/x64/steam_api64.dll md5=71a3cb3e3a5babd4f9c424e8454b4ada
+  component regular/x86/steam_api.dll md5=3a8bfe7eb4880c59fb66b7ca2532682f
+steam_api dlls in the install: 1
+  /steam_api64.dll arch=X64 size=11235240 md5=71a3cb3e3a5babd4f9c424e8454b4ada bak=8fe4f5f3feefc50f25c5a1cd8485ba98 -> SWAPPED (differs from .bak)
+  steam_settings in /: achievements.json, steam_appid.txt, steam_interfaces.txt
+    steam_appid.txt: 999020
+    steam_interfaces.txt: SteamClient017, SteamClient018, SteamGameServer012, SteamUser020, SteamUtils009, SteamController007, SteamInput001
+ColdClientLoader.ini: none
+--- launch log ---
+[2026-12-18 17:17:57] guest process exited: status=137 winStarted=true

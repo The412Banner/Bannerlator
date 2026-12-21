@@ -1462,6 +1462,10 @@
     <string name="frame_generation_lsfg_model_auto">Auto</string>
     <string name="frame_generation_lsfg_model_4" translatable="false">LSFG 4</string>
     <string name="frame_generation_lsfg_model_3_1" translatable="false">LSFG 3.1</string>
+    <string name="frame_generation_lsfg4_motion_detail">Motion detail</string>
+    <string name="frame_generation_lsfg4_motion_detail_low">Low</string>
+    <string name="frame_generation_lsfg4_motion_detail_medium">Medium</string>
+    <string name="frame_generation_lsfg4_motion_detail_high">High</string>
     <string name="fg_experimental_header">Experimental (LSFG Native)</string>
     <string name="fg_capture_resolution">Capture resolution</string>
     <string name="fg_capture_resolution_hint">Height the frame-generation chain runs at; the width follows your screen\'s aspect. Lower = much cheaper on the GPU, softer image. Panel = full screen resolution (default). Game = the height the game really renders at (per-game screen size and render scale included). Never below a quarter of the screen. Post effects, upscalers and render scale keep working at the chosen size.</string>

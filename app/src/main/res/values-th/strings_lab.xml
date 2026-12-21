@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">การสร้างเฟรม: LSFG Native</string>
     <string name="lab_51294f91">%1$s ติดตั้งอยู่แล้ว</string>
     <string name="lab_51372bed">ผู้ใช้ไม่ระบุชื่อ</string>
+    <string name="lab_51374b6b">สูง</string>
     <string name="lab_513ecfb1">เพื่อนและแชท</string>
     <string name="lab_51732071">นำเข้าโปรไฟล์แล้ว</string>
     <string name="lab_518f15a5">ไฟล์เซฟเกมที่ส่งออกไว้ก่อนหน้า</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">ไฟล์ที่ใช้อยู่</string>
     <string name="lab_aa9bd991">นำเข้า %1$s แล้ว</string>
     <string name="lab_aac2b52c">ติดตั้ง Wine หรือ Proton ก่อน (คอมโพเนนต์)</string>
+    <string name="lab_aac53e41">ต่ำ</string>
     <string name="lab_aadb73f3">สว่าง</string>
     <string name="lab_aaf410b8">ยังไม่ได้ลงชื่อเข้าใช้</string>
     <string name="lab_ab00bfda">เกม Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">สิ่งที่การตั้งค่านี้กำหนด</string>
     <string name="lab_da8f40f6">เวอร์ชัน เครดิต ความช่วยเหลือ และลิงก์ชุมชน</string>
     <string name="lab_dabfb514">ดาวน์โหลดบิลด์ VEGAS</string>
+    <string name="lab_dad851b5">รายละเอียดการเคลื่อนไหว</string>
     <string name="lab_dafa5be4">ล็อกคล็อก GPU ไว้สูงสุด</string>
     <string name="lab_db123791">รวมรีโพสิทอรีชุมชน</string>
     <string name="lab_db221602">คัดลอกเกมไปไดรฟ์ C</string>

@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Framegeneratie: LSFG Native</string>
     <string name="lab_51294f91">%1$s is al geïnstalleerd</string>
     <string name="lab_51372bed">Anonieme gebruiker</string>
+    <string name="lab_51374b6b">Hoog</string>
     <string name="lab_513ecfb1">Vrienden en chat</string>
     <string name="lab_51732071">Profiel geïmporteerd</string>
     <string name="lab_518f15a5">Een eerder geëxporteerd savegame-archief</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Actief bestand</string>
     <string name="lab_aa9bd991">%1$s geïmporteerd</string>
     <string name="lab_aac2b52c">Installeer eerst een Wine- of Proton-versie (Componenten).</string>
+    <string name="lab_aac53e41">Laag</string>
     <string name="lab_aadb73f3">Licht</string>
     <string name="lab_aaf410b8">Niet aangemeld</string>
     <string name="lab_ab00bfda">Steam-games</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Wat deze configuratie instelt</string>
     <string name="lab_da8f40f6">Versie, credits, help en communitylinks.</string>
     <string name="lab_dabfb514">VEGAS-builds downloaden</string>
+    <string name="lab_dad851b5">Bewegingsdetail</string>
     <string name="lab_dafa5be4">GPU op maximale kloksnelheid vastzetten</string>
     <string name="lab_db123791">Community-repo\'s meenemen</string>
     <string name="lab_db221602">Game naar station C kopiëren</string>

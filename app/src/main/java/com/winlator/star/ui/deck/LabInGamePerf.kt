@@ -76,6 +76,7 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
     val initLsfgPerf by state.lsfgPerformanceMode.collectAsState()
     val lsfgModel by state.lsfgModel.collectAsState()
     val lsfgModelSupported by state.lsfgModelSupported.collectAsState()
+    val lsfg4MotionDetail by state.lsfg4MotionDetail.collectAsState()
     val winFgNative by state.winFgNative.collectAsState()
     val nativeFgLocks by state.nativeFgLocks.collectAsState()
     val fpsCap by state.fpsLimit.collectAsState()
@@ -206,6 +207,20 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
                         lsfgModel,
                     ) { m ->
                         state.setLsfgModel(m)
+                        applyFg()
+                    }
+                }
+            }
+
+            // LSFG 4 motion detail (refined motion levels): same gate as the model row, not for LSFG 3.1.
+            if (engine == "lsfg-native" && lsfgModelSupported && lsfgModel != "3.1" && !waylandFgBlocked) {
+                IgDivider()
+                IgRow(L("Motion detail"), scopes = listOf(igGameScope()), wideControl = true) {
+                    IgSegmented(
+                        listOf("1" to L("Low"), "2" to L("Medium"), "3" to L("High")),
+                        lsfg4MotionDetail,
+                    ) { d ->
+                        state.setLsfg4MotionDetail(d)
                         applyFg()
                     }
                 }

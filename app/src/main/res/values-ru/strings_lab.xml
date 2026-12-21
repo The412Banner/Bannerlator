@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Генерация кадров: LSFG Native</string>
     <string name="lab_51294f91">%1$s уже установлен</string>
     <string name="lab_51372bed">Анонимный пользователь</string>
+    <string name="lab_51374b6b">Высокий</string>
     <string name="lab_513ecfb1">Друзья и чат</string>
     <string name="lab_51732071">Профиль импортирован</string>
     <string name="lab_518f15a5">Ранее экспортированный архив сохранений</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Рабочий файл</string>
     <string name="lab_aa9bd991">Импортировано: %1$s</string>
     <string name="lab_aac2b52c">Сначала установите версию Wine или Proton (Компоненты).</string>
+    <string name="lab_aac53e41">Низкий</string>
     <string name="lab_aadb73f3">Светлый</string>
     <string name="lab_aaf410b8">Вход не выполнен</string>
     <string name="lab_ab00bfda">Игры Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Что задаёт эта конфигурация</string>
     <string name="lab_da8f40f6">Версия, авторы, справка и ссылки на сообщество.</string>
     <string name="lab_dabfb514">Скачать сборки VEGAS</string>
+    <string name="lab_dad851b5">Детализация движения</string>
     <string name="lab_dafa5be4">Зафиксировать GPU на макс. частоте</string>
     <string name="lab_db123791">Включить репозитории сообщества</string>
     <string name="lab_db221602">Копировать игру на диск C</string>

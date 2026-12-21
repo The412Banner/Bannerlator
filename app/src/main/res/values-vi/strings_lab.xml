@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Tạo khung hình: LSFG Native</string>
     <string name="lab_51294f91">%1$s đã được cài đặt</string>
     <string name="lab_51372bed">Người dùng ẩn danh</string>
+    <string name="lab_51374b6b">Cao</string>
     <string name="lab_513ecfb1">Bạn bè và trò chuyện</string>
     <string name="lab_51732071">Đã nhập hồ sơ</string>
     <string name="lab_518f15a5">Tệp nén bản lưu đã xuất trước đó</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Tệp đang dùng</string>
     <string name="lab_aa9bd991">Đã nhập %1$s</string>
     <string name="lab_aac2b52c">Hãy cài một phiên bản Wine hoặc Proton trước (Thành phần).</string>
+    <string name="lab_aac53e41">Thấp</string>
     <string name="lab_aadb73f3">Sáng</string>
     <string name="lab_aaf410b8">Chưa đăng nhập</string>
     <string name="lab_ab00bfda">Game Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Cấu hình này đặt những gì</string>
     <string name="lab_da8f40f6">Phiên bản, ghi công, trợ giúp và liên kết cộng đồng.</string>
     <string name="lab_dabfb514">Tải bản build VEGAS</string>
+    <string name="lab_dad851b5">Chi tiết chuyển động</string>
     <string name="lab_dafa5be4">Khóa xung GPU ở mức tối đa</string>
     <string name="lab_db123791">Gồm cả kho cộng đồng</string>
     <string name="lab_db221602">Sao chép game sang ổ C</string>

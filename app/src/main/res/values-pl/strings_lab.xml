@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Generowanie klatek: LSFG Native</string>
     <string name="lab_51294f91">%1$s jest już zainstalowany</string>
     <string name="lab_51372bed">Anonimowy użytkownik</string>
+    <string name="lab_51374b6b">Wysokie</string>
     <string name="lab_513ecfb1">Znajomi i czat</string>
     <string name="lab_51732071">Zaimportowano profil</string>
     <string name="lab_518f15a5">Wcześniej wyeksportowane archiwum zapisów</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Aktywny plik</string>
     <string name="lab_aa9bd991">Zaimportowano %1$s</string>
     <string name="lab_aac2b52c">Najpierw zainstaluj wersję Wine lub Proton (Komponenty).</string>
+    <string name="lab_aac53e41">Niskie</string>
     <string name="lab_aadb73f3">Jasna</string>
     <string name="lab_aaf410b8">Nie zalogowano</string>
     <string name="lab_ab00bfda">Gry Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Co ustawia ta konfiguracja</string>
     <string name="lab_da8f40f6">Wersja, autorzy, pomoc i linki społeczności.</string>
     <string name="lab_dabfb514">Pobierz kompilacje VEGAS</string>
+    <string name="lab_dad851b5">Szczegółowość ruchu</string>
     <string name="lab_dafa5be4">Zablokuj taktowanie GPU na maksimum</string>
     <string name="lab_db123791">Uwzględnij repozytoria społeczności</string>
     <string name="lab_db221602">Skopiuj grę na dysk C</string>

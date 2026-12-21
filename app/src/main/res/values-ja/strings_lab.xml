@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">フレーム生成: LSFG Native</string>
     <string name="lab_51294f91">%1$s はすでにインストールされています</string>
     <string name="lab_51372bed">匿名ユーザー</string>
+    <string name="lab_51374b6b">高</string>
     <string name="lab_513ecfb1">フレンドとチャット</string>
     <string name="lab_51732071">プロファイルをインポートしました</string>
     <string name="lab_518f15a5">以前にエクスポートしたセーブデータのアーカイブ</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">使用中のファイル</string>
     <string name="lab_aa9bd991">%1$sをインポートしました</string>
     <string name="lab_aac2b52c">先にWineまたはProtonをインストールしてください（コンポーネント）。</string>
+    <string name="lab_aac53e41">低</string>
     <string name="lab_aadb73f3">ライト</string>
     <string name="lab_aaf410b8">サインインしていません</string>
     <string name="lab_ab00bfda">Steam ゲーム</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">この設定で変わる項目</string>
     <string name="lab_da8f40f6">バージョン、クレジット、ヘルプ、コミュニティのリンク。</string>
     <string name="lab_dabfb514">VEGAS ビルドをダウンロード</string>
+    <string name="lab_dad851b5">モーション詳細度</string>
     <string name="lab_dafa5be4">GPU を最大クロックに固定</string>
     <string name="lab_db123791">コミュニティのリポジトリを含める</string>
     <string name="lab_db221602">ゲームを C ドライブにコピー</string>

@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">توليد الإطارات: LSFG Native</string>
     <string name="lab_51294f91">%1$s مثبّت بالفعل</string>
     <string name="lab_51372bed">مستخدم مجهول</string>
+    <string name="lab_51374b6b">مرتفع</string>
     <string name="lab_513ecfb1">الأصدقاء والدردشة</string>
     <string name="lab_51732071">تم استيراد ملف التعريف</string>
     <string name="lab_518f15a5">أرشيف حفظ صُدِّر سابقًا</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">الملف المباشر</string>
     <string name="lab_aa9bd991">تم استيراد %1$s</string>
     <string name="lab_aac2b52c">ثبّت إصدار Wine أو Proton أولًا (المكوّنات).</string>
+    <string name="lab_aac53e41">منخفض</string>
     <string name="lab_aadb73f3">فاتحة</string>
     <string name="lab_aaf410b8">لم يتم تسجيل الدخول</string>
     <string name="lab_ab00bfda">ألعاب Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">ما تضبطه هذه الإعدادات</string>
     <string name="lab_da8f40f6">الإصدار والشكر والمساعدة وروابط المجتمع.</string>
     <string name="lab_dabfb514">تنزيل إصدارات VEGAS</string>
+    <string name="lab_dad851b5">تفاصيل الحركة</string>
     <string name="lab_dafa5be4">تثبيت تردد GPU على الحد الأقصى</string>
     <string name="lab_db123791">تضمين مستودعات المجتمع</string>
     <string name="lab_db221602">نسخ اللعبة إلى محرك الأقراص C</string>

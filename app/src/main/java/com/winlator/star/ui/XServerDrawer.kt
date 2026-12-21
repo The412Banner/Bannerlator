@@ -1970,6 +1970,7 @@ internal fun FrameGenSection(state: XServerDrawerState) {
     val initLsfgPerf by state.lsfgPerformanceMode.collectAsState()
     val lsfgModel by state.lsfgModel.collectAsState()
     val lsfgModelSupported by state.lsfgModelSupported.collectAsState()
+    val lsfg4MotionDetail by state.lsfg4MotionDetail.collectAsState()
     val winFgNative by state.winFgNative.collectAsState()
     // For the fit advice under the multiplier buttons.
     val nativeFgLocks by state.nativeFgLocks.collectAsState()
@@ -2182,6 +2183,22 @@ internal fun FrameGenSection(state: XServerDrawerState) {
             }
         }
 
+        // LSFG 4 motion detail (refined motion levels Low / Medium / High): same gate as the model row, hidden
+        // when the model is LSFG 3.1. Live: applyWaylandFrameGen pushes it with the model.
+        if (engine == "lsfg-native" && lsfgModelSupported && lsfgModel != "3.1" && !waylandFgBlocked) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Motion detail",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
+            FgChoiceButtons(listOf("1" to "Low", "2" to "Medium", "3" to "High"), lsfg4MotionDetail) { d ->
+                state.setLsfg4MotionDetail(d)
+                applyFg()
+            }
+        }
+
         // LSFG Native experimental capture resolution (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED). Live: the
         // activity's lsfg-native branch of onBionicFgConfigChange reads it from the state,
         // persists it and pushes it to the renderer with the multiplier/flow.
@@ -2378,9 +2395,14 @@ private fun FgOverLimitWarning(
 // LSFG Native model buttons; stored values "auto" / "4" / "3.1" (same look as FgModelButtons).
 @Composable
 private fun FgLsfgModelButtons(selected: String, onSelect: (String) -> Unit) {
+    FgChoiceButtons(listOf("auto" to "Auto", "4" to "LSFG 4", "3.1" to "LSFG 3.1"), selected, onSelect)
+}
+
+// Segmented row of (stored value, label) choices; selected = filled accent (same look as FgModelButtons).
+@Composable
+private fun FgChoiceButtons(options: List<Pair<String, String>>, selected: String, onSelect: (String) -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     val accentDim = LocalAccentDim.current
-    val options = listOf("auto" to "Auto", "4" to "LSFG 4", "3.1" to "LSFG 3.1")
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp)

@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Képkocka-generálás: LSFG Native</string>
     <string name="lab_51294f91">%1$s már telepítve van</string>
     <string name="lab_51372bed">Névtelen felhasználó</string>
+    <string name="lab_51374b6b">Magas</string>
     <string name="lab_513ecfb1">Barátok és csevegés</string>
     <string name="lab_51732071">Profil importálva</string>
     <string name="lab_518f15a5">Korábban exportált mentésarchívum</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Élő fájl</string>
     <string name="lab_aa9bd991">%1$s importálva</string>
     <string name="lab_aac2b52c">Előbb telepíts egy Wine vagy Proton verziót (Összetevők).</string>
+    <string name="lab_aac53e41">Alacsony</string>
     <string name="lab_aadb73f3">Világos</string>
     <string name="lab_aaf410b8">Nincs bejelentkezve</string>
     <string name="lab_ab00bfda">Steam-játékok</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Mit állít be ez a konfiguráció</string>
     <string name="lab_da8f40f6">Verzió, készítők, súgó és közösségi linkek.</string>
     <string name="lab_dabfb514">VEGAS buildek letöltése</string>
+    <string name="lab_dad851b5">Mozgás részletessége</string>
     <string name="lab_dafa5be4">GPU rögzítése max. órajelen</string>
     <string name="lab_db123791">Közösségi tárolók is</string>
     <string name="lab_db221602">Játék másolása a C meghajtóra</string>

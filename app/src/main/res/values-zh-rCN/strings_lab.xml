@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">帧生成：LSFG Native</string>
     <string name="lab_51294f91">%1$s 已安装</string>
     <string name="lab_51372bed">匿名用户</string>
+    <string name="lab_51374b6b">高</string>
     <string name="lab_513ecfb1">好友与聊天</string>
     <string name="lab_51732071">已导入配置文件</string>
     <string name="lab_518f15a5">之前导出的存档压缩包</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">当前文件</string>
     <string name="lab_aa9bd991">已导入 %1$s</string>
     <string name="lab_aac2b52c">请先安装 Wine 或 Proton 版本（组件）。</string>
+    <string name="lab_aac53e41">低</string>
     <string name="lab_aadb73f3">浅色</string>
     <string name="lab_aaf410b8">未登录</string>
     <string name="lab_ab00bfda">Steam 游戏</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">此配置设置的内容</string>
     <string name="lab_da8f40f6">版本、致谢、帮助和社区链接。</string>
     <string name="lab_dabfb514">下载 VEGAS 版本</string>
+    <string name="lab_dad851b5">运动细节</string>
     <string name="lab_dafa5be4">将 GPU 锁定为最高频率</string>
     <string name="lab_db123791">包括社区仓库</string>
     <string name="lab_db221602">将游戏复制到 C 盘</string>

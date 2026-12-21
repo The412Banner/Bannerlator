@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">프레임 생성: LSFG Native</string>
     <string name="lab_51294f91">%1$s은(는) 이미 설치되어 있습니다</string>
     <string name="lab_51372bed">익명 사용자</string>
+    <string name="lab_51374b6b">높음</string>
     <string name="lab_513ecfb1">친구 및 채팅</string>
     <string name="lab_51732071">프로필 가져옴</string>
     <string name="lab_518f15a5">이전에 내보낸 세이브 아카이브</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">사용 중인 파일</string>
     <string name="lab_aa9bd991">%1$s 가져옴</string>
     <string name="lab_aac2b52c">먼저 Wine 또는 Proton 버전을 설치하세요 (구성 요소).</string>
+    <string name="lab_aac53e41">낮음</string>
     <string name="lab_aadb73f3">라이트</string>
     <string name="lab_aaf410b8">로그인 안 됨</string>
     <string name="lab_ab00bfda">Steam 게임</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">이 구성이 설정하는 항목</string>
     <string name="lab_da8f40f6">버전, 크레딧, 도움말, 커뮤니티 링크.</string>
     <string name="lab_dabfb514">VEGAS 빌드 다운로드</string>
+    <string name="lab_dad851b5">모션 디테일</string>
     <string name="lab_dafa5be4">GPU 최대 클럭 고정</string>
     <string name="lab_db123791">커뮤니티 리포지토리 포함</string>
     <string name="lab_db221602">게임을 C 드라이브에 복사</string>

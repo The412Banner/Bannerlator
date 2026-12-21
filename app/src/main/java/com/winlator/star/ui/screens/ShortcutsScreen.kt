@@ -5968,6 +5968,11 @@ internal fun ShortcutSettingsDialogScreen(
         mutableStateOf(Container.normalizeLsfgModel(
             shortcut.getExtra("lsfgModel", "").ifEmpty { shortcut.container.lsfgModel }))
     }
+    // LSFG 4 motion detail ("1" / "2" / "3") — per-game override; saved only when it differs from the container's.
+    var lsfg4MotionDetail by remember {
+        mutableStateOf(Container.normalizeLsfg4MotionDetail(
+            shortcut.getExtra("lsfg4MotionDetail", "").ifEmpty { shortcut.container.lsfg4MotionDetail }))
+    }
 
     // FPS limiter — per-game override.
     var fpsLimiterEnabled by remember {
@@ -6476,6 +6481,7 @@ internal fun ShortcutSettingsDialogScreen(
             putExtra("unlockGameRefreshRate", unlockGameRefreshRate.ifEmpty { null })
             putExtra("frameGenEngine", frameGenEngine)
             putExtra("lsfgModel", lsfgModel.takeIf { it != shortcut.container.lsfgModel })
+            putExtra("lsfg4MotionDetail", lsfg4MotionDetail.takeIf { it != shortcut.container.lsfg4MotionDetail })
             putExtra("fpsLimiterEnabled", if (fpsLimiterEnabled) "1" else "0")
             // Override-when-different: write the per-game key only when it differs from the global
             // default; otherwise null clears the extra so the game re-inherits (hasExtra=false).
@@ -6699,6 +6705,7 @@ internal fun ShortcutSettingsDialogScreen(
                 }
                 add("frameGen")
                 if (frameGenEngine == "lsfg-native") add("lsfgModel")
+                if (frameGenEngine == "lsfg-native" && lsfgModel != Container.LSFG_MODEL_3_1) add("lsfg4MotionDetail")
                 add("fpsLimiter"); add("audio")
                 if (!isLinuxEntry) {
                     add("emulator")
@@ -7992,6 +7999,23 @@ internal fun ShortcutSettingsDialogScreen(
                                     options = lsfgModelLabels,
                                     selected = lsfgModelLabels[lsfgModels.indexOf(lsfgModel).coerceAtLeast(0)],
                                     onSelect = { lsfgModel = lsfgModels[lsfgModelLabels.indexOf(it).coerceAtLeast(0)] },
+                                    enabled = fgVulkan,
+                                )
+                            }
+                            // LSFG 4 motion detail (Low / Medium / High): not for LSFG 3.1.
+                            if (frameGenEngine == "lsfg-native" && lsfgModel != Container.LSFG_MODEL_3_1) {
+                                val motionDetails = listOf("1", "2", "3")
+                                val motionDetailLabels = listOf(
+                                    stringResource(R.string.frame_generation_lsfg4_motion_detail_low),
+                                    stringResource(R.string.frame_generation_lsfg4_motion_detail_medium),
+                                    stringResource(R.string.frame_generation_lsfg4_motion_detail_high)
+                                )
+                                DpDrop(
+                                    dp, "lsfg4MotionDetail",
+                                    label = stringResource(R.string.frame_generation_lsfg4_motion_detail),
+                                    options = motionDetailLabels,
+                                    selected = motionDetailLabels[motionDetails.indexOf(lsfg4MotionDetail).coerceAtLeast(0)],
+                                    onSelect = { lsfg4MotionDetail = motionDetails[motionDetailLabels.indexOf(it).coerceAtLeast(0)] },
                                     enabled = fgVulkan,
                                 )
                             }

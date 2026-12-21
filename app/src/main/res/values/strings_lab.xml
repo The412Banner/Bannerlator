@@ -1195,6 +1195,7 @@
     <string name="lab_51248e19">Frame generation: LSFG Native</string>
     <string name="lab_51294f91">%1$s is already installed</string>
     <string name="lab_51372bed">Anonymous user</string>
+    <string name="lab_51374b6b">High</string>
     <string name="lab_513ecfb1">Friends &amp; chat</string>
     <string name="lab_51732071">Profile imported</string>
     <string name="lab_518f15a5">A save archive exported before</string>
@@ -2514,6 +2515,7 @@
     <string name="lab_aa90e2dd">Live file</string>
     <string name="lab_aa9bd991">Imported %1$s</string>
     <string name="lab_aac2b52c">Install a Wine or Proton version first (Components).</string>
+    <string name="lab_aac53e41">Low</string>
     <string name="lab_aadb73f3">Light</string>
     <string name="lab_aaf410b8">Not signed in</string>
     <string name="lab_ab00bfda">Steam games</string>
@@ -3225,6 +3227,7 @@
     <string name="lab_da784343">What this config sets</string>
     <string name="lab_da8f40f6">Version, credits, help and community links.</string>
     <string name="lab_dabfb514">Download VEGAS builds</string>
+    <string name="lab_dad851b5">Motion detail</string>
     <string name="lab_dafa5be4">Lock GPU to max clock</string>
     <string name="lab_db123791">Include community repos</string>
     <string name="lab_db221602">Copy the game to drive C</string>

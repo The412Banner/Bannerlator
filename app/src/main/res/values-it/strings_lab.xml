@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Generazione di frame: LSFG nativo</string>
     <string name="lab_51294f91">%1$s è già installato</string>
     <string name="lab_51372bed">Utente anonimo</string>
+    <string name="lab_51374b6b">Alta</string>
     <string name="lab_513ecfb1">Amici e chat</string>
     <string name="lab_51732071">Profilo importato</string>
     <string name="lab_518f15a5">Un archivio di salvataggi esportato in precedenza</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">File attivo</string>
     <string name="lab_aa9bd991">Importato %1$s</string>
     <string name="lab_aac2b52c">Installa prima una versione di Wine o Proton (Componenti).</string>
+    <string name="lab_aac53e41">Bassa</string>
     <string name="lab_aadb73f3">Chiara</string>
     <string name="lab_aaf410b8">Accesso non effettuato</string>
     <string name="lab_ab00bfda">Giochi Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Cosa imposta questa configurazione</string>
     <string name="lab_da8f40f6">Versione, riconoscimenti, aiuto e link della community.</string>
     <string name="lab_dabfb514">Scarica build VEGAS</string>
+    <string name="lab_dad851b5">Dettaglio del movimento</string>
     <string name="lab_dafa5be4">Blocca la GPU alla frequenza massima</string>
     <string name="lab_db123791">Includi i repository della community</string>
     <string name="lab_db221602">Copia il gioco nell\'unità C</string>

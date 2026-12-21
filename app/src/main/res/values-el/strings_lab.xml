@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Δημιουργία καρέ: LSFG Native</string>
     <string name="lab_51294f91">Το %1$s είναι ήδη εγκατεστημένο</string>
     <string name="lab_51372bed">Ανώνυμος χρήστης</string>
+    <string name="lab_51374b6b">Υψηλό</string>
     <string name="lab_513ecfb1">Φίλοι και συνομιλία</string>
     <string name="lab_51732071">Το προφίλ εισήχθη</string>
     <string name="lab_518f15a5">Ένα αρχείο αποθηκεύσεων που εξήχθη παλαιότερα</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Ενεργό αρχείο</string>
     <string name="lab_aa9bd991">Έγινε εισαγωγή %1$s</string>
     <string name="lab_aac2b52c">Εγκαταστήστε πρώτα μια έκδοση Wine ή Proton (Στοιχεία).</string>
+    <string name="lab_aac53e41">Χαμηλό</string>
     <string name="lab_aadb73f3">Ανοιχτό</string>
     <string name="lab_aaf410b8">Δεν έχετε συνδεθεί</string>
     <string name="lab_ab00bfda">Παιχνίδια Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Τι ορίζουν αυτές οι ρυθμίσεις</string>
     <string name="lab_da8f40f6">Έκδοση, συντελεστές, βοήθεια και σύνδεσμοι κοινότητας.</string>
     <string name="lab_dabfb514">Λήψη εκδόσεων VEGAS</string>
+    <string name="lab_dad851b5">Λεπτομέρεια κίνησης</string>
     <string name="lab_dafa5be4">Κλείδωμα GPU στη μέγιστη συχνότητα</string>
     <string name="lab_db123791">Συμπερίληψη αποθετηρίων κοινότητας</string>
     <string name="lab_db221602">Αντιγραφή παιχνιδιού στη μονάδα C</string>

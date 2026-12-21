@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Генериране на кадри: LSFG Native</string>
     <string name="lab_51294f91">%1$s вече е инсталиран</string>
     <string name="lab_51372bed">Анонимен потребител</string>
+    <string name="lab_51374b6b">Висок</string>
     <string name="lab_513ecfb1">Приятели и чат</string>
     <string name="lab_51732071">Профилът е импортиран</string>
     <string name="lab_518f15a5">Архив със записи, експортиран преди</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Активен файл</string>
     <string name="lab_aa9bd991">Импортирано: %1$s</string>
     <string name="lab_aac2b52c">Първо инсталирайте версия на Wine или Proton (Компоненти).</string>
+    <string name="lab_aac53e41">Нисък</string>
     <string name="lab_aadb73f3">Светла</string>
     <string name="lab_aaf410b8">Не сте влезли</string>
     <string name="lab_ab00bfda">Игри от Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Какво задава тази конфигурация</string>
     <string name="lab_da8f40f6">Версия, автори, помощ и връзки към общността.</string>
     <string name="lab_dabfb514">Изтегли компилации на VEGAS</string>
+    <string name="lab_dad851b5">Детайл на движението</string>
     <string name="lab_dafa5be4">Заключи GPU на максимална честота</string>
     <string name="lab_db123791">Включи хранилищата на общността</string>
     <string name="lab_db221602">Копирай играта на диск C</string>

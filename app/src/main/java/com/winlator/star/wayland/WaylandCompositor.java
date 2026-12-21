@@ -523,9 +523,10 @@ public final class WaylandCompositor {
     public static final int LSFG_MODEL_AUTO = 0, LSFG_MODEL_3_1 = 1, LSFG_MODEL_4 = 2;
 
     /** LSFG Native only: which model runs ({@link #LSFG_MODEL_AUTO}, {@link #LSFG_MODEL_3_1},
-     *  {@link #LSFG_MODEL_4}). The Rust compositor switches live (the chain is rebuilt); the Classic
-     *  compositor always runs LSFG 3.1 and ignores it. */
-    public static native void nativeSetLsfgModel(int model);
+     *  {@link #LSFG_MODEL_4}) and LSFG 4's motion detail = refined motion levels 1..3 (0 = the
+     *  default, 3, as MAKO runs it). The Rust compositor switches live (the chain is rebuilt); the
+     *  Classic compositor always runs LSFG 3.1 and ignores both. */
+    public static native void nativeSetLsfgModel(int model, int motionDetail);
 
     /** Same codes as {@code VulkanRenderer.getFrameGenProblem()}: -1 not known yet (the compositor's
      *  device is not up), 0 fine, 1 the driver lacks what the selected engine needs
@@ -535,9 +536,10 @@ public final class WaylandCompositor {
 
     /** Same shape as {@code VulkanRenderer.getFrameGenStats()}: {generations trusted, generations
      *  planned, real fps, presented fps (generated frames included), thermal (-1 = none),
-     *  GPU ms per generated frame (-1 = unknown)}. The Rust compositor adds two: [6] the LSFG model
-     *  that runs (0 = none yet, 31 = LSFG 3.1, 40 = LSFG 4) and [7] 1 when LSFG 4 runs in half
-     *  precision. The Classic compositor returns the first six (its LSFG Native is always 3.1). */
+     *  GPU ms (-1 = unknown)}. On the Rust compositor [5] is frame generation's GPU time per real
+     *  frame (p50 of the last 10 s, from timestamps), and it adds two: [6] the LSFG model that runs
+     *  (0 = none yet, 31 = LSFG 3.1, 40 = LSFG 4) and [7] 1 when that model runs in half precision.
+     *  The Classic compositor returns the first six (its LSFG Native is always 3.1). */
     public static native float[] nativeFrameGenStats();
 
     /** Relative pointer motion by dx,dy scene pixels (the Relative Mouse / captured-mouse path):

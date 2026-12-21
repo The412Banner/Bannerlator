@@ -295,6 +295,8 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
     var lsfgPerformanceMode by mutableStateOf(true)
     // LSFG Native model (per-container): "auto" | "4" | "3.1". Only the Rust Wayland compositor runs it.
     var lsfgModel by mutableStateOf(Container.LSFG_MODEL_AUTO)
+    // LSFG 4 motion detail (per-container): "1" Low | "2" Medium | "3" High (default).
+    var lsfg4MotionDetail by mutableStateOf(Container.LSFG4_MOTION_DETAIL_DEFAULT)
     // lsfg-vk auto-enable at launch (per-container): start frame gen live at the saved multiplier
     // from launch instead of off. Only meaningful when frameGenEngine == "lsfg". Default ON (matches
     // GameNative; see loadContainerData) — initial value mirrors that.
@@ -744,6 +746,7 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
         frameGenModel      = if (seed?.frameGenModel == 4) 4 else Container.FRAMEGEN_DEFAULT_MODEL
         lsfgPerformanceMode = seed?.isLsfgPerformanceMode != false   // default ON for new/unset containers
         lsfgModel           = seed?.lsfgModel ?: Container.LSFG_MODEL_AUTO
+        lsfg4MotionDetail   = seed?.lsfg4MotionDetail ?: Container.LSFG4_MOTION_DETAIL_DEFAULT
         lsfgAutoEnable      = seed?.isLsfgAutoEnable != false   // default ON for new/unset containers (GameNative parity)
         seedFgCaptureSelection(seed?.fgCaptureResolution)
         lsfgVk11Compat      = seed?.isLsfgVk11Compat == true
@@ -1424,6 +1427,7 @@ class ContainerDetailViewModel(app: Application) : AndroidViewModel(app) {
         c.setFrameGenModel(frameGenModel)
         c.setLsfgPerformanceMode(lsfgPerformanceMode)
         c.setLsfgModel(lsfgModel)
+        c.setLsfg4MotionDetail(lsfg4MotionDetail)
         c.setLsfgAutoEnable(lsfgAutoEnable)
         if (com.winlator.star.FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED) {
             c.setFgCaptureResolution(resolvedFgCaptureResolution())

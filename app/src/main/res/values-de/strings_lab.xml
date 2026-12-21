@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Frame-Generierung: LSFG Native</string>
     <string name="lab_51294f91">%1$s ist bereits installiert</string>
     <string name="lab_51372bed">Anonymer Benutzer</string>
+    <string name="lab_51374b6b">Hoch</string>
     <string name="lab_513ecfb1">Freunde &amp; Chat</string>
     <string name="lab_51732071">Profil importiert</string>
     <string name="lab_518f15a5">Ein zuvor exportiertes Spielstand-Archiv</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Aktive Datei</string>
     <string name="lab_aa9bd991">%1$s importiert</string>
     <string name="lab_aac2b52c">Installiere zuerst eine Wine- oder Proton-Version (Komponenten).</string>
+    <string name="lab_aac53e41">Niedrig</string>
     <string name="lab_aadb73f3">Hell</string>
     <string name="lab_aaf410b8">Nicht angemeldet</string>
     <string name="lab_ab00bfda">Steam-Spiele</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Was diese Konfiguration festlegt</string>
     <string name="lab_da8f40f6">Version, Danksagungen, Hilfe und Community-Links.</string>
     <string name="lab_dabfb514">VEGAS-Builds herunterladen</string>
+    <string name="lab_dad851b5">Bewegungsdetail</string>
     <string name="lab_dafa5be4">GPU-Takt auf Maximum fixieren</string>
     <string name="lab_db123791">Community-Repos einbeziehen</string>
     <string name="lab_db221602">Spiel auf Laufwerk C kopieren</string>

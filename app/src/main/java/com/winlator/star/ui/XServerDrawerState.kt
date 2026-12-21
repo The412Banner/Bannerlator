@@ -298,6 +298,10 @@ object XServerDrawerState {
     val lsfgModel: StateFlow<String> = _lsfgModel
     private val _lsfgModelSupported = MutableStateFlow(false)
     val lsfgModelSupported: StateFlow<Boolean> = _lsfgModelSupported
+    // LSFG 4 motion detail (refined motion levels): "1" Low | "2" Medium | "3" High (default). Same
+    // gate as lsfgModel; seeded from the game/container, switched live.
+    private val _lsfg4MotionDetail = MutableStateFlow("3")
+    val lsfg4MotionDetail: StateFlow<String> = _lsfg4MotionDetail
 
     // LSFG Native experimental capture resolution (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED): "panel" / "game" /
     // a bare height. Seeded from the container, tuned live.
@@ -707,6 +711,7 @@ object XServerDrawerState {
     fun setLsfgPerformanceMode(v: Boolean) { _lsfgPerformanceMode.value = v }
     fun setLsfgModel(v: String)            { _lsfgModel.value = if (v == "4" || v == "3.1") v else "auto" }
     fun setLsfgModelSupported(v: Boolean)  { _lsfgModelSupported.value = v }
+    fun setLsfg4MotionDetail(v: String)    { _lsfg4MotionDetail.value = if (v == "1" || v == "2") v else "3" }
     fun setFgCaptureResolution(v: String)  { _fgCaptureResolution.value = v.ifEmpty { "panel" } }
     fun setFgPanelHeight(v: Int)           { _fgPanelHeight.value = v }
     fun setFpsLimiterEnabled(v: Boolean)   { _fpsLimiterEnabled.value = v }
@@ -863,6 +868,7 @@ object XServerDrawerState {
         _lsfgPerformanceMode.value = false
         _lsfgModel.value = "auto"
         _lsfgModelSupported.value = false
+        _lsfg4MotionDetail.value = "3"
         _fgCaptureResolution.value = "panel"
         _fgPanelHeight.value = 0
         _fpsLimiterEnabled.value = false

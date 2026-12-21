@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">फ़्रेम जनरेशन: LSFG Native</string>
     <string name="lab_51294f91">%1$s पहले से इंस्टॉल है</string>
     <string name="lab_51372bed">अनाम यूज़र</string>
+    <string name="lab_51374b6b">उच्च</string>
     <string name="lab_513ecfb1">दोस्त और चैट</string>
     <string name="lab_51732071">प्रोफ़ाइल इंपोर्ट हुई</string>
     <string name="lab_518f15a5">पहले एक्सपोर्ट किया गया सेव आर्काइव</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">लाइव फ़ाइल</string>
     <string name="lab_aa9bd991">%1$s इंपोर्ट हुआ</string>
     <string name="lab_aac2b52c">पहले Wine या Proton का कोई संस्करण इंस्टॉल करें (कॉम्पोनेंट)।</string>
+    <string name="lab_aac53e41">निम्न</string>
     <string name="lab_aadb73f3">हल्का</string>
     <string name="lab_aaf410b8">साइन इन नहीं है</string>
     <string name="lab_ab00bfda">Steam गेम</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">यह कॉन्फ़िग क्या सेट करता है</string>
     <string name="lab_da8f40f6">संस्करण, क्रेडिट, मदद और कम्युनिटी लिंक।</string>
     <string name="lab_dabfb514">VEGAS बिल्ड डाउनलोड करें</string>
+    <string name="lab_dad851b5">गति विवरण</string>
     <string name="lab_dafa5be4">GPU को अधिकतम क्लॉक पर लॉक करें</string>
     <string name="lab_db123791">कम्युनिटी रिपो शामिल करें</string>
     <string name="lab_db221602">गेम को ड्राइव C पर कॉपी करें</string>

@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Generare de cadre: LSFG Native</string>
     <string name="lab_51294f91">%1$s este deja instalat</string>
     <string name="lab_51372bed">Utilizator anonim</string>
+    <string name="lab_51374b6b">Ridicat</string>
     <string name="lab_513ecfb1">Prieteni și chat</string>
     <string name="lab_51732071">Profil importat</string>
     <string name="lab_518f15a5">O arhivă de salvări exportată anterior</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Fișier activ</string>
     <string name="lab_aa9bd991">Importat %1$s</string>
     <string name="lab_aac2b52c">Instalează mai întâi o versiune Wine sau Proton (Componente).</string>
+    <string name="lab_aac53e41">Scăzut</string>
     <string name="lab_aadb73f3">Luminoasă</string>
     <string name="lab_aaf410b8">Neconectat</string>
     <string name="lab_ab00bfda">Jocuri Steam</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Ce setează această configurație</string>
     <string name="lab_da8f40f6">Versiune, credite, ajutor și linkuri comunitate.</string>
     <string name="lab_dabfb514">Descarcă versiuni VEGAS</string>
+    <string name="lab_dad851b5">Detaliu de mișcare</string>
     <string name="lab_dafa5be4">Blochează GPU la frecvența maximă</string>
     <string name="lab_db123791">Include depozitele comunitare</string>
     <string name="lab_db221602">Copiază jocul pe unitatea C</string>

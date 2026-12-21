@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Ruutugenerointi: LSFG Native</string>
     <string name="lab_51294f91">%1$s on jo asennettu</string>
     <string name="lab_51372bed">Anonyymi käyttäjä</string>
+    <string name="lab_51374b6b">Korkea</string>
     <string name="lab_513ecfb1">Kaverit ja chat</string>
     <string name="lab_51732071">Profiili tuotu</string>
     <string name="lab_518f15a5">Aiemmin viety tallennusarkisto</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Käytössä oleva tiedosto</string>
     <string name="lab_aa9bd991">Tuotiin %1$s</string>
     <string name="lab_aac2b52c">Asenna ensin Wine- tai Proton-versio (Komponentit).</string>
+    <string name="lab_aac53e41">Matala</string>
     <string name="lab_aadb73f3">Vaalea</string>
     <string name="lab_aaf410b8">Ei kirjautunut</string>
     <string name="lab_ab00bfda">Steam-pelit</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Mitä nämä asetukset asettavat</string>
     <string name="lab_da8f40f6">Versio, kiitokset, ohje ja yhteisön linkit.</string>
     <string name="lab_dabfb514">Lataa VEGAS-koontiversioita</string>
+    <string name="lab_dad851b5">Liikkeen tarkkuus</string>
     <string name="lab_dafa5be4">Lukitse GPU maksimikellotaajuuteen</string>
     <string name="lab_db123791">Sisällytä yhteisön repositoriot</string>
     <string name="lab_db221602">Kopioi peli asemalle C</string>

@@ -124,6 +124,7 @@ object ShortcutExporter {
         put(effective, "fpsCounterConfig", orDefault(shortcut, "fpsCounterConfig", container?.getFPSCounterConfig()))
         put(effective, "frameGenModel", orDefault(shortcut, "frameGenModel", container?.getFrameGenModel()?.toString()))
         put(effective, "lsfgModel", orDefault(shortcut, "lsfgModel", container?.getLsfgModel()))
+        put(effective, "lsfg4MotionDetail", orDefault(shortcut, "lsfg4MotionDetail", container?.getLsfg4MotionDetail()))
         put(effective, "vibrationMode", orDefault(shortcut, "vibrationMode", container?.getVibrationMode()?.toString()))
         put(effective, "vibrationIntensity", orDefault(shortcut, "vibrationIntensity", container?.getVibrationIntensity()?.toString()))
         // Rumble motors: the game's override, else the container's OWN choice. A container that never

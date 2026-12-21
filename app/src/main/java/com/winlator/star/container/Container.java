@@ -875,6 +875,25 @@ public class Container {
         putExtra("lsfgModel", normalizeLsfgModel(model));
     }
 
+    // LSFG 4 motion detail (refined motion levels): "1" Low, "2" Medium, "3" High (default, as MAKO runs it).
+    // Rust Wayland compositor only; LSFG 3.1 ignores it.
+    public static final String LSFG4_MOTION_DETAIL_DEFAULT = "3";
+
+    /** Any stored value other than "1" / "2" / "3" reads as "3". */
+    public static String normalizeLsfg4MotionDetail(String v) {
+        if (v == null) return LSFG4_MOTION_DETAIL_DEFAULT;
+        String t = v.trim();
+        return (t.equals("1") || t.equals("2") || t.equals("3")) ? t : LSFG4_MOTION_DETAIL_DEFAULT;
+    }
+
+    public String getLsfg4MotionDetail() {
+        return normalizeLsfg4MotionDetail(getExtra("lsfg4MotionDetail", LSFG4_MOTION_DETAIL_DEFAULT));
+    }
+
+    public void setLsfg4MotionDetail(String detail) {
+        putExtra("lsfg4MotionDetail", normalizeLsfg4MotionDetail(detail));
+    }
+
     // lsfg-vk "auto-enable at launch": when ON, the container starts frame generation LIVE at its saved
     // multiplier from the first frame (GameNative-style) instead of the safe global default (layer loaded
     // but frame gen OFF, opt-in per session from the FG drawer). Per-container, default ON to match

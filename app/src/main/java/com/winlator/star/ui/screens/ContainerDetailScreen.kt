@@ -1834,6 +1834,21 @@ private fun TopLevelFields(
                 selectedOption = lsfgModelLabels[lsfgModels.indexOf(Container.normalizeLsfgModel(viewModel.lsfgModel)).coerceAtLeast(0)],
                 onSelect = { viewModel.lsfgModel = lsfgModels[lsfgModelLabels.indexOf(it).coerceAtLeast(0)] }
             )
+            // LSFG 4 motion detail: Low / Medium / High (not for LSFG 3.1).
+            if (Container.normalizeLsfgModel(viewModel.lsfgModel) != Container.LSFG_MODEL_3_1) {
+                val motionDetails = listOf("1", "2", "3")
+                val motionDetailLabels = listOf(
+                    stringResource(R.string.frame_generation_lsfg4_motion_detail_low),
+                    stringResource(R.string.frame_generation_lsfg4_motion_detail_medium),
+                    stringResource(R.string.frame_generation_lsfg4_motion_detail_high)
+                )
+                LabeledDropdown(
+                    label = stringResource(R.string.frame_generation_lsfg4_motion_detail),
+                    options = motionDetailLabels,
+                    selectedOption = motionDetailLabels[motionDetails.indexOf(Container.normalizeLsfg4MotionDetail(viewModel.lsfg4MotionDetail)).coerceAtLeast(0)],
+                    onSelect = { viewModel.lsfg4MotionDetail = motionDetails[motionDetailLabels.indexOf(it).coerceAtLeast(0)] }
+                )
+            }
             // Experimental LSFG Native capture resolution, shown while
             // FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED is on. (The Vulkan 1.1 compat switch
             // lives below, outside this engine check: it also serves per-game overrides.)

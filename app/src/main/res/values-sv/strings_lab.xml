@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Bildgenerering: LSFG Native</string>
     <string name="lab_51294f91">%1$s är redan installerad</string>
     <string name="lab_51372bed">Anonym användare</string>
+    <string name="lab_51374b6b">Hög</string>
     <string name="lab_513ecfb1">Vänner och chatt</string>
     <string name="lab_51732071">Profil importerad</string>
     <string name="lab_518f15a5">Ett sparfilsarkiv som exporterats tidigare</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Aktiv fil</string>
     <string name="lab_aa9bd991">Importerade %1$s</string>
     <string name="lab_aac2b52c">Installera en Wine- eller Proton-version först (Komponenter).</string>
+    <string name="lab_aac53e41">Låg</string>
     <string name="lab_aadb73f3">Ljus</string>
     <string name="lab_aaf410b8">Inte inloggad</string>
     <string name="lab_ab00bfda">Steam-spel</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Vad den här konfigurationen ställer in</string>
     <string name="lab_da8f40f6">Version, tack, hjälp och communitylänkar.</string>
     <string name="lab_dabfb514">Ladda ned VEGAS-byggen</string>
+    <string name="lab_dad851b5">Rörelsedetalj</string>
     <string name="lab_dafa5be4">Lås GPU:n på maxfrekvens</string>
     <string name="lab_db123791">Inkludera communityförråd</string>
     <string name="lab_db221602">Kopiera spelet till enhet C</string>

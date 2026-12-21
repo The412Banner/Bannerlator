@@ -73,8 +73,9 @@ object ConfigExporter {
         // In-game refresh cap (both keys; unlock resolved to 1/0, cap 0 = no ceiling).
         "maxGameRefreshRate", "unlockGameRefreshRate",
         // #168 custom startup service set (only consumed when startupSelection = Custom); frame-gen
-        // interpolation model; LSFG Native model; dual-motor vibration; sticky per-game upscaler override.
-        "startupServices", "frameGenModel", "lsfgModel", "vibrationMode", "vibrationIntensity", "scalingMode",
+        // interpolation model; LSFG Native model + LSFG 4 motion detail; dual-motor vibration; sticky per-game
+        // upscaler override.
+        "startupServices", "frameGenModel", "lsfgModel", "lsfg4MotionDetail", "vibrationMode", "vibrationIntensity", "scalingMode",
         // Rumble motors ("0" Both / "1" Single), next to the other vibration keys.
         "rumbleMotors",
         // Drawer graphics quick-settings (#382): the sharpness/CAS/HDR sliders + SGSR/deband toggles

@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Generování snímků: LSFG Native</string>
     <string name="lab_51294f91">%1$s je už nainstalován</string>
     <string name="lab_51372bed">Anonymní uživatel</string>
+    <string name="lab_51374b6b">Vysoká</string>
     <string name="lab_513ecfb1">Přátelé a chat</string>
     <string name="lab_51732071">Profil importován</string>
     <string name="lab_518f15a5">Dříve exportovaný archiv uložených her</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Živý soubor</string>
     <string name="lab_aa9bd991">Importováno %1$s</string>
     <string name="lab_aac2b52c">Nejprve nainstalujte verzi Wine nebo Proton (Komponenty).</string>
+    <string name="lab_aac53e41">Nízká</string>
     <string name="lab_aadb73f3">Světlá</string>
     <string name="lab_aaf410b8">Nepřihlášeno</string>
     <string name="lab_ab00bfda">Hry ze Steamu</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Co tato konfigurace nastavuje</string>
     <string name="lab_da8f40f6">Verze, autoři, nápověda a odkazy na komunitu.</string>
     <string name="lab_dabfb514">Stáhnout sestavení VEGAS</string>
+    <string name="lab_dad851b5">Detail pohybu</string>
     <string name="lab_dafa5be4">Zamknout GPU na maximální takt</string>
     <string name="lab_db123791">Zahrnout komunitní repozitáře</string>
     <string name="lab_db221602">Zkopírovat hru na jednotku C</string>

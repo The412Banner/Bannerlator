@@ -2657,6 +2657,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     changed |= saveFgValue("frameGenPerfPreset", String.valueOf(wPreset));
                 } else {
                     changed |= saveFgValue("lsfgModel", s.getLsfgModel().getValue());
+                    changed |= saveFgValue("lsfg4MotionDetail", s.getLsfg4MotionDetail().getValue());
                 }
                 commitFgValues(changed);
                 // The limiter guard and the exact-fit slack still have to see the >=2 crossing.
@@ -3263,6 +3264,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // apply (applyFpsLimit) runs after this seed and re-evaluates lsfgGovernsFps(), so the cap steps
         // aside automatically for mult>=2. The persisted container multiplier is left untouched.
         // LSFG Native never auto-arms at launch (see prepareLsfgNative); lsfg-vk keeps its opt-in.
+        // The one exception is the test switch BANNER_WLRS_FG_AUTOSTART (resolveFgAutostart, below).
         int lsfgSeedMult = (fgEngine.equals("lsfg") && container.isLsfgAutoEnable() && resolvedFrameGenMultiplier() >= 2)
                 ? resolvedFrameGenMultiplier() : 0;
         XServerDrawerState.INSTANCE.setFrameGenMultiplier(lsfgSeedMult);
@@ -3275,11 +3277,19 @@ public class XServerDisplayActivity extends AppCompatActivity {
         XServerDrawerState.INSTANCE.setLsfgPerformanceMode(resolvedLsfgPerformanceMode());
         // LSFG model (Auto / 4 / 3.1): only the Rust Wayland compositor runs it, so the drawer row shows there only.
         XServerDrawerState.INSTANCE.setLsfgModel(resolvedLsfgModel());
+        XServerDrawerState.INSTANCE.setLsfg4MotionDetail(resolvedLsfg4MotionDetail());
         XServerDrawerState.INSTANCE.setLsfgModelSupported(waylandMode && com.winlator.star.core.WaylandEngine.isRust());
         // LSFG Native experimental capture resolution (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED;
         // with the flag off the seed is always panel, whatever the container stored).
         XServerDrawerState.INSTANCE.setFgCaptureResolution(
             com.winlator.star.FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED ? resolvedFgCaptureResolution() : Container.FG_CAPTURE_PANEL);
+        // Test switch BANNER_WLRS_FG_AUTOSTART=2..4: the menu starts at that level, so the normal launch arm
+        // takes it (prepareLsfgNative once its cache is ready; armFgAutostartAtLaunch for Win-FG Native / WFG).
+        fgAutostartMult = resolveFgAutostart();
+        if (fgAutostartMult >= 2) {
+            XServerDrawerState.INSTANCE.setFrameGenEnabled(true);
+            XServerDrawerState.INSTANCE.setFrameGenMultiplier(fgAutostartMult);
+        }
         seedFgSaved();
         // The panel height in landscape, so the drawer's capture chips can leave out heights the
         // renderer would clamp anyway (it never runs the chain below a quarter of the panel or
@@ -4395,8 +4405,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         // honoured for the native engine - an auto-armed launch is exactly the
         // state that surprised the tester and cannot be reasoned about from a log.
         // Once the cache is ready the engine arms at the menu's level and flow: 0 at
-        // launch (the seed), or what an in-game engine switch carried over or the
-        // user picked while the cache was building (lsfgArmDeferred).
+        // launch (the seed; the BANNER_WLRS_FG_AUTOSTART test switch seeds its level), or
+        // what an in-game engine switch carried over or the user picked while the cache
+        // was building (lsfgArmDeferred).
         final int seq = fgEngineSwitchSeq;
         lsfgCacheBuilding = true;
 
@@ -4502,6 +4513,59 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private void prepareWfgNative() {
         applyWfgNative(0, resolvedFrameGenFlowScale());
         refreshNativeFgAvailability(true, NATIVE_FG_CHECK_TRIES);
+    }
+
+    // Test switch: BANNER_WLRS_FG_AUTOSTART=<2..4> in the container's or the game's environment variables
+    // arms the session's native frame generation at that multiplier at launch, with the game's/container's
+    // own engine, LSFG model, motion detail and flow scale. Session only (see seedFgSaved). 0 = not set.
+    private static final String FG_AUTOSTART_ENV = "BANNER_WLRS_FG_AUTOSTART";
+    private int fgAutostartMult = 0;
+
+    /** The BANNER_WLRS_FG_AUTOSTART level for this launch (2..4), else 0. Call once, after the drawer
+     *  seed has the engine and winFgNativeSession. */
+    private int resolveFgAutostart() {
+        EnvVars env = effectiveUserEnv();
+        if (env == null || !env.has(FG_AUTOSTART_ENV)) return 0;
+        String raw = env.get(FG_AUTOSTART_ENV);
+        String v = raw != null ? raw.trim() : "";
+        int n;
+        try {
+            n = Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            n = -1;
+        }
+        if (n < 2 || n > 4) {
+            Log.w("XServerDisplayActivity", FG_AUTOSTART_ENV + "=" + v + ": ignored (2, 3 or 4)");
+            return 0;
+        }
+        final String engine = resolvedFrameGenEngine();
+        final boolean vulkan = waylandMode || "vulkan".equalsIgnoreCase(resolvedRenderer());
+        // A gamescope (Linux) session has no launch arm (setupXEnvironment returns before it).
+        if (gamescopeMode || !vulkan || !nativeFrameGenEngine()) {
+            Log.w("XServerDisplayActivity", FG_AUTOSTART_ENV + "=" + n + ": ignored (engine " + engine
+                + " is not a native frame generator in this session" + (gamescopeMode ? ", Linux session" : "") + ")");
+            return 0;
+        }
+        final boolean lsfg = "lsfg-native".equals(engine);
+        final String model = lsfg ? resolvedLsfgModel() + ", detail " + resolvedLsfg4MotionDetail()
+            : "wfg".equals(engine) ? "-" : String.valueOf(resolvedFrameGenModel());
+        Log.i("XServerDisplayActivity", FG_AUTOSTART_ENV + "=" + n + ": frame generation armed at launch (engine "
+            + engine + ", model " + model + ", flow " + resolvedFrameGenFlowScale() + ")");
+        return n;
+    }
+
+    /**
+     * After the launch arm (setupXEnvironment): Win-FG Native and WFG were armed Off by their prepare step,
+     * so arm them at the menu's level now, on the UI thread, through the menu's own handler
+     * (onBionicFgConfigChange: arm, limiter lock, readout, limiter re-evaluation). LSFG Native needs nothing
+     * here: prepareLsfgNative arms at the menu's level once its shader cache is ready.
+     */
+    private void armFgAutostartAtLaunch() {
+        if (fgAutostartMult < 2 || "lsfg-native".equals(resolvedFrameGenEngine()) || !nativeFrameGenEngine()) return;
+        runOnUiThread(() -> {
+            Runnable arm = XServerDrawerState.INSTANCE.onBionicFgConfigChange;
+            if (arm != null) arm.run();
+        });
     }
 
     // ── In-game engine switch (Off / LSFG Native / Win-FG Native / WFG) ──
@@ -4805,9 +4869,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
         final boolean wfg = "wfg".equals(resolvedFrameGenEngine());
         // LSFG model from the drawer (seeded from the game/container at launch, changed live there).
         final String lsfgModel = XServerDrawerState.INSTANCE.getLsfgModel().getValue();
+        // LSFG 4 motion detail (refined motion levels 1..3), same source and live path as the model.
+        final int motionDetail = lsfg4MotionDetailCode(XServerDrawerState.INSTANCE.getLsfg4MotionDetail().getValue());
         Log.i("XServerDisplayActivity", "applyWaylandFrameGen: engine=" + (lsfg ? "lsfg-native" : wfg ? "wfg-native" : "winfg-native")
             + " multiplier=" + multiplier + " flow=" + flowScale
-            + (lsfg ? " model=" + lsfgModel : "")
+            + (lsfg ? " model=" + lsfgModel + " detail=" + motionDetail : "")
             + (lsfg || wfg ? "" : " model=" + model + " preset=" + WINFG_PERF_PRESET + " (pinned; requested " + perfPreset + ")")
             + " refresh=" + currentDisplayRefreshHz());
         com.winlator.star.wayland.WaylandCompositor.nativeSetFrameGenEngine(lsfg
@@ -4818,7 +4884,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
             com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgCachePath(
                 com.winlator.star.core.LsfgNative.cacheFile(this).getAbsolutePath());
             // Rust compositor: switches live (rebuilds the chain). Classic: ignored, always LSFG 3.1.
-            com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgModel(lsfgModelCode(lsfgModel));
+            com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgModel(lsfgModelCode(lsfgModel), motionDetail);
         } else if (wfg) {
             // The preset picks WFG's flow resolution (applyWfgNative).
             com.winlator.star.wayland.WaylandCompositor.nativeSetWinFgTuning(4, WFG_PERF_PRESET);
@@ -13094,6 +13160,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         + ") requested but host renderer is " + resolvedRenderer()
                         + " — skipping FG layer (Vulkan required).");
             }
+            // BANNER_WLRS_FG_AUTOSTART: Win-FG Native / WFG arm at the test level now (LSFG Native arms
+            // when its cache is ready).
+            if (fgRendererVulkan) armFgAutostartAtLaunch();
             // The launch engine is set up; from here the in-game menu may switch it.
             publishFgEngineChoices();
 
@@ -18268,12 +18337,16 @@ return true;
     private void seedFgSaved() {
         fgSaved.clear();
         fgSaved.put("frameGenEngine", resolvedFrameGenEngine());
-        fgSaved.put("frameGenMultiplier", String.valueOf(resolvedFrameGenMultiplier()));
+        // A BANNER_WLRS_FG_AUTOSTART level counts as already saved, so it stays session-only: the stored
+        // multiplier is written only when the user picks another level in the menu.
+        fgSaved.put("frameGenMultiplier", String.valueOf(
+            fgAutostartMult >= 2 ? fgAutostartMult : resolvedFrameGenMultiplier()));
         fgSaved.put("frameGenFlowScale", String.valueOf(resolvedFrameGenFlowScale()));
         fgSaved.put("frameGenModel", String.valueOf(resolvedFrameGenModel()));
         fgSaved.put("frameGenPerfPreset", String.valueOf(resolvedFrameGenPerfPreset()));
         fgSaved.put("lsfgPerformanceMode", resolvedLsfgPerformanceMode() ? "1" : "0");
         fgSaved.put("lsfgModel", resolvedLsfgModel());
+        fgSaved.put("lsfg4MotionDetail", resolvedLsfg4MotionDetail());
         fgSaved.put("fgCaptureResolution", resolvedFgCaptureResolution());
     }
 
@@ -18341,6 +18414,17 @@ return true;
     private String resolvedLsfgModel() {
         String v = fgGameValue("lsfgModel");
         return v.isEmpty() ? container.getLsfgModel() : Container.normalizeLsfgModel(v);
+    }
+
+    // LSFG 4 motion detail ("1" / "2" / "3"): the game's own, else the container's.
+    private String resolvedLsfg4MotionDetail() {
+        String v = fgGameValue("lsfg4MotionDetail");
+        return v.isEmpty() ? container.getLsfg4MotionDetail() : Container.normalizeLsfg4MotionDetail(v);
+    }
+
+    /** Drawer value "1".."3" -> the refined motion level nativeSetLsfgModel takes (anything else = 3). */
+    private static int lsfg4MotionDetailCode(String detail) {
+        return Integer.parseInt(Container.normalizeLsfg4MotionDetail(detail));
     }
 
     /** Drawer value -> WaylandCompositor.LSFG_MODEL_*. */

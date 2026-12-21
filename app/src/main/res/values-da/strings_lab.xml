@@ -1167,6 +1167,7 @@
     <string name="lab_51248e19">Billedgenerering: LSFG Native</string>
     <string name="lab_51294f91">%1$s er allerede installeret</string>
     <string name="lab_51372bed">Anonym bruger</string>
+    <string name="lab_51374b6b">Høj</string>
     <string name="lab_513ecfb1">Venner og chat</string>
     <string name="lab_51732071">Profil importeret</string>
     <string name="lab_518f15a5">Et gemmearkiv, der er eksporteret tidligere</string>
@@ -2443,6 +2444,7 @@
     <string name="lab_aa90e2dd">Aktiv fil</string>
     <string name="lab_aa9bd991">Importerede %1$s</string>
     <string name="lab_aac2b52c">Installer først en Wine- eller Proton-version (Komponenter).</string>
+    <string name="lab_aac53e41">Lav</string>
     <string name="lab_aadb73f3">Lys</string>
     <string name="lab_aaf410b8">Ikke logget ind</string>
     <string name="lab_ab00bfda">Steam-spil</string>
@@ -3135,6 +3137,7 @@
     <string name="lab_da784343">Hvad denne konfiguration indstiller</string>
     <string name="lab_da8f40f6">Version, tak, hjælp og community-links.</string>
     <string name="lab_dabfb514">Download VEGAS-builds</string>
+    <string name="lab_dad851b5">Bevægelsesdetaljer</string>
     <string name="lab_dafa5be4">Lås GPU\'en på maksimal clockfrekvens</string>
     <string name="lab_db123791">Medtag fællesskabets repositories</string>
     <string name="lab_db221602">Kopiér spillet til drev C</string>

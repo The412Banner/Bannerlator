@@ -124,8 +124,6 @@ pub fn send_release(comp: &mut Comp, chain: u32, index: u32, fence: Option<Owned
     }
 }
 
-pub fn note_discard(_comp: &mut Comp, _sid: Sid, _key: BufKey) {}
-
 fn ahb_to_drm(f: u32) -> u32 {
     match f {
         bwl_common::ahb::FORMAT_R8G8B8A8_UNORM => dmabuf::DRM_ABGR8888,
@@ -187,7 +185,7 @@ fn latch(comp: &mut Comp, chain: u32, q: Queued) {
     let target = comp.bp.chains.get(&chain).and_then(|c| Some((c.sid?, c.images.get(q.image as usize).copied()?)));
     let Some((sid, key)) = target.filter(|(s, _)| comp.surfaces.contains_key(s)) else {
         // Nothing to show it on any more: it goes back at once, with its own fence.
-        discard_queued(comp, chain, q);
+        discard_queued(comp, chain, q, false);
         return;
     };
     let (counted, qcolor) = (q.counted, q.color.clone());
@@ -226,9 +224,20 @@ fn fence_ready(f: &Option<OwnedFd>) -> bool {
 
 /// A present that will never be shown: "presented" as discarded, and its image released with its own
 /// acquire fence (the client's rendering into it may still be running; the fence covers it).
-fn discard_queued(comp: &mut Comp, chain: u32, q: Queued) {
+/// `replaced` = a newer present of a live surface took its place: the image goes back on the FPS
+/// limiter's cadence, exactly like a replaced, never-shown wl_buffer in Classic (so a mailbox game is
+/// throttled before it renders, not after); otherwise (no surface any more) at once.
+fn discard_queued(comp: &mut Comp, chain: u32, q: Queued, replaced: bool) {
     send_presented(comp, chain, q.id, bwl_common::time::now_ns() as i64, FLAG_DISCARDED);
-    send_release(comp, chain, q.image, q.fence);
+    let sid = comp.bp.chains.get(&chain).and_then(|c| c.sid).filter(|s| comp.surfaces.contains_key(s));
+    match sid {
+        Some(sid) if replaced => {
+            comp.perf.unshown += 1;
+            let now = bwl_common::time::now_ns() as i64;
+            surface::release_buffer(comp, sid, Owner::Present { chain, index: q.image }, now, q.fence);
+        }
+        _ => send_release(comp, chain, q.image, q.fence),
+    }
 }
 
 /// Mailbox / immediate: the newest present wins; with latch-when-ready it waits for its fence first.
@@ -237,7 +246,7 @@ fn present_mailbox(comp: &mut Comp, chain: u32, q: Queued) {
     if ready {
         if let Some(w) = comp.bp.chains.get_mut(&chain).and_then(|c| c.waiting.take()) {
             unwatch(comp, chain, &w);
-            discard_queued(comp, chain, w);
+            discard_queued(comp, chain, w, true);
         }
         latch(comp, chain, q);
         return;
@@ -247,7 +256,7 @@ fn present_mailbox(comp: &mut Comp, chain: u32, q: Queued) {
     let prev = comp.bp.chains.get_mut(&chain).and_then(|c| c.waiting.take());
     if let Some(p) = prev {
         unwatch(comp, chain, &p);
-        discard_queued(comp, chain, p);
+        discard_queued(comp, chain, p, true);
     }
     if let Some(c) = comp.bp.chains.get_mut(&chain) {
         c.waiting = Some(q);
@@ -310,10 +319,10 @@ pub fn surface_gone(comp: &mut Comp, sid: Sid) {
         // left waiting for releases while it rebuilds.
         if let Some(w) = waiting {
             unwatch(comp, k, &w);
-            discard_queued(comp, k, w);
+            discard_queued(comp, k, w, false);
         }
         for q in fifo {
-            discard_queued(comp, k, q);
+            discard_queued(comp, k, q, false);
         }
     }
 }
@@ -410,7 +419,7 @@ impl Dispatch<BannerPresentSwapchainV1, u32> for Comp {
                 let color = comp.bp.chains.get(&chain).and_then(|c| c.color.clone());
                 let mut q = Queued { image, id, fence: Some(acquire_fence), desired_ns, counted: false, color };
                 let Some(sid) = target else {
-                    discard_queued(comp, chain, q);
+                    discard_queued(comp, chain, q, false);
                     return;
                 };
                 // The HUD's game frames: every present of its window is one, shown or not (Classic counts
@@ -436,7 +445,7 @@ impl Dispatch<BannerPresentSwapchainV1, u32> for Comp {
                         }
                         // Released with their own acquire fences: the client may still be rendering into them.
                         for old in dropped {
-                            discard_queued(comp, chain, old);
+                            discard_queued(comp, chain, old, true);
                         }
                     }
                 } else {
@@ -459,6 +468,9 @@ impl Dispatch<BannerPresentSwapchainV1, u32> for Comp {
             unwatch(comp, *key, &w);
         }
         let Some(c) = comp.bp.chains.remove(key) else { return };
+        // Releases still queued on the limiter's cadence have no swapchain to go to.
+        let chain = *key;
+        surface::forget_pending_releases(comp, |o| matches!(o, Owner::Present { chain: ch, .. } if *ch == chain));
         if let Some(sid) = c.sid {
             if let Some(s) = comp.surfaces.get_mut(&sid) {
                 if s.present_chain == Some(*key) {

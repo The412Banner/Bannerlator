@@ -22,6 +22,9 @@ use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_ba
 struct St {
     globals: Vec<(u32, String, u32)>,
     log: Vec<String>,
+    /// banner_present events with their arrival time: (image, has_fence, when), (present id, flags, when).
+    bp_released: Vec<(u32, u32, Instant)>,
+    bp_presented: Vec<(u32, u32, Instant)>,
 }
 
 impl St {
@@ -175,6 +178,7 @@ impl Dispatch<banner_present_swapchain_v1::BannerPresentSwapchainV1, ()> for St 
             banner_present_swapchain_v1::Event::Release { image, has_fence, release_fence } => {
                 drop(release_fence);
                 st.log.push(format!("bp.release {image} {has_fence}"));
+                st.bp_released.push((image, has_fence, Instant::now()));
             }
             banner_present_swapchain_v1::Event::Presented { present_id_lo, flags, refresh_ns, .. } => {
                 let f = match flags {
@@ -182,6 +186,7 @@ impl Dispatch<banner_present_swapchain_v1::BannerPresentSwapchainV1, ()> for St 
                     WEnum::Unknown(v) => v,
                 };
                 st.log.push(format!("bp.presented {present_id_lo} {f} {refresh_ns}"));
+                st.bp_presented.push((present_id_lo, f, Instant::now()));
             }
             banner_present_swapchain_v1::Event::Vsync { interval_ns, .. } => st.log.push(format!("bp.vsync {interval_ns}")),
             banner_present_swapchain_v1::Event::Retired { .. } => st.log.push("bp.retired".into()),
@@ -280,12 +285,14 @@ fn compositor_end_to_end() {
                        ("xdg_wm_base", 6), ("zwp_linux_dmabuf_v1", 5), ("wl_seat", 9), ("banner_desktop_v1", 2), ("wp_presentation", 2),
                        ("zwp_pointer_constraints_v1", 1), ("zwp_relative_pointer_manager_v1", 1), ("xdg_toplevel_icon_manager_v1", 1),
                        ("banner_present_manager_v1", 1), ("wp_fifo_manager_v1", 1), ("wp_commit_timing_manager_v1", 1),
-                       ("wp_cursor_shape_manager_v1", 1), ("zxdg_output_manager_v1", 3), ("wp_fractional_scale_manager_v1", 1),
+                       ("zxdg_output_manager_v1", 3), ("wp_fractional_scale_manager_v1", 1),
                        ("wp_single_pixel_buffer_manager_v1", 1), ("wp_alpha_modifier_v1", 1), ("wp_content_type_manager_v1", 1),
                        ("wp_pointer_warp_v1", 1), ("wl_fixes", 1)] {
         assert_eq!(st.version(iface), Some(v), "global {iface}");
     }
     assert_eq!(st.version("banner_ahb_v1"), None, "no display layer on the host: banner_ahb_v1 must not be advertised");
+    assert_eq!(st.version("wp_cursor_shape_manager_v1"), None,
+               "cursor-shape is off by default (BANNER_WLRS_CURSOR_SHAPE=1): Wine sends cursor images, as with Classic");
 
     let comp: wl_compositor::WlCompositor = reg.bind(st.name("wl_compositor"), 6, &qh, ());
     let shm: wl_shm::WlShm = reg.bind(st.name("wl_shm"), 1, &qh, ());
@@ -450,6 +457,94 @@ fn compositor_end_to_end() {
     sc3.destroy();
     q.roundtrip(&mut st).expect("roundtrip");
 
+    // ---- FPS limit on banner_present: every release goes out on the limiter's cadence, fence kept
+    bannerwayland_rs::cfg::FPS_LIMIT.store(30, std::sync::atomic::Ordering::Relaxed);
+    let s4 = comp.create_surface(&qh, ());
+    let xs4 = wm.get_xdg_surface(&s4, &qh, ());
+    let _tl4 = xs4.get_toplevel(&qh, 4u32);
+    s4.commit();
+    let sc4 = bpm.get_swapchain(&s4, &qh, ());
+    for _ in 0..3 {
+        let sock = ahb_socket();
+        sc4.add_image(sock.as_fd(), 320, 200, 1, 0, 0x300);
+    }
+    q.roundtrip(&mut st).expect("roundtrip");
+    // Mailbox presents whose acquire fences have not signalled: each newer one replaces the waiting one,
+    // which is discarded. The discarded images come back WITH their fences, one per limiter interval
+    // (33 ms at 30 fps), not all at once.
+    let rel0 = st.bp_released.len();
+    let mut unsignalled = Vec::new();
+    for (img, id) in [(0u32, 40u32), (1, 41), (2, 42)] {
+        let mut p = [0i32; 2];
+        // SAFETY: a pipe nobody writes: a fence that never signals.
+        unsafe { assert_eq!(libc::pipe2(p.as_mut_ptr(), libc::O_CLOEXEC), 0) };
+        // SAFETY: both ends are ours.
+        let (r, w) = unsafe { (OwnedFd::from_raw_fd(p[0]), OwnedFd::from_raw_fd(p[1])) };
+        sc4.present(img, 0, id, r.as_fd(), 0, 0, banner_present_swapchain_v1::Mode::Mailbox);
+        unsignalled.push((r, w));
+    }
+    assert!(pump(&conn, &mut q, &mut st, 2000, |s| s.bp_released.len() >= rel0 + 2), "{:?}", st.log);
+    let rel = st.bp_released[rel0..].to_vec();
+    assert_eq!((rel[0].0, rel[0].1, rel[1].0, rel[1].1), (0, 1, 1, 1), "discarded images 0 and 1 come back with their fences: {rel:?}");
+    let gap = rel[1].2.duration_since(rel[0].2);
+    assert!(gap >= Duration::from_millis(25), "the second discard waits for the next limiter slot (33 ms), got {gap:?}");
+    assert!(st.has("bp.presented 40 4 ") && st.has("bp.presented 41 4 "), "{:?}", st.log);
+    sc4.destroy();
+    drop(unsignalled);
+    q.roundtrip(&mut st).expect("roundtrip");
+
+    // FIFO on a 120 Hz panel (fake vsyncs every 8.3 ms) with a 30 cap: the game gets one image back per
+    // interval, so about 30 presents a second reach the screen - not 120.
+    let s5 = comp.create_surface(&qh, ());
+    let xs5 = wm.get_xdg_surface(&s5, &qh, ());
+    let _tl5 = xs5.get_toplevel(&qh, 5u32);
+    s5.commit();
+    let sc5 = bpm.get_swapchain(&s5, &qh, ());
+    for _ in 0..3 {
+        let sock = ahb_socket();
+        sc5.add_image(sock.as_fd(), 320, 200, 1, 0, 0x300);
+    }
+    q.roundtrip(&mut st).expect("roundtrip");
+    let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let ticker = {
+        let stop = stop.clone();
+        std::thread::spawn(move || {
+            while !stop.load(std::sync::atomic::Ordering::Relaxed) {
+                vsync();
+                std::thread::sleep(Duration::from_nanos(8_333_333));
+            }
+        })
+    };
+    let (rel5, pres5) = (st.bp_released.len(), st.bp_presented.len());
+    let mut next_id = 100u32;
+    let mut free: Vec<u32> = vec![0, 1, 2];
+    let mut seen = rel5;
+    let t0 = Instant::now();
+    while t0.elapsed() < Duration::from_millis(1600) {
+        for img in free.drain(..) {
+            let f = ready_fence();
+            sc5.present(img, 0, next_id, f.as_fd(), 0, 0, banner_present_swapchain_v1::Mode::Fifo);
+            next_id += 1;
+        }
+        pump(&conn, &mut q, &mut st, 20, |s| s.bp_released.len() > seen);
+        for r in &st.bp_released[seen..] {
+            free.push(r.0);
+        }
+        seen = st.bp_released.len();
+    }
+    stop.store(true, std::sync::atomic::Ordering::Relaxed);
+    let _ = ticker.join();
+    bannerwayland_rs::cfg::FPS_LIMIT.store(0, std::sync::atomic::Ordering::Relaxed);
+    // The last second, after the start-up burst of the first three images.
+    let from = t0 + Duration::from_millis(500);
+    let to = t0 + Duration::from_millis(1500);
+    let shown = st.bp_presented[pres5..].iter().filter(|p| p.1 & 4 == 0 && p.2 >= from && p.2 < to).count();
+    let released = st.bp_released[rel5..].iter().filter(|r| r.2 >= from && r.2 < to).count();
+    assert!((24..=36).contains(&shown), "30 fps cap on 120 Hz FIFO: {shown} presents shown in 1 s");
+    assert!((24..=36).contains(&released), "30 fps cap: {released} images back in 1 s");
+    sc5.destroy();
+    q.roundtrip(&mut st).expect("roundtrip");
+
     // ---- a client that hits a protocol error is cut off; the server and other clients carry on
     {
         let bad = UnixStream::connect(dir.join("wayland-0")).expect("connect");
@@ -480,5 +575,5 @@ fn compositor_end_to_end() {
     assert!(text.contains("display   Wayland compositor listening on "));
     assert!(text.contains("program   connected over Wayland: "));
     assert!(text.contains("window    opened \"test window\""));
-    let _ = (tl, xs, xs2, xs3, vp);
+    let _ = (tl, xs, xs2, xs3, xs4, xs5, vp);
 }

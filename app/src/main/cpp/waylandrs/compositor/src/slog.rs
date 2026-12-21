@@ -59,8 +59,18 @@ pub fn format_line(h: i32, m: i32, s: i32, ms: i64, area: &str, msg: &str) -> St
 
 /// banner_log(): session file + logcat.
 pub fn log(area: &str, msg: &str) {
+    log_prio(bwl_common::log::INFO, area, msg)
+}
+
+/// A Classic `LOGE` line (banner_log("error", ...)): the session log under `error` (users share that
+/// log) and logcat at ERROR priority (devices that keep only error-level logcat still have it).
+pub fn error(msg: &str) {
+    log_prio(bwl_common::log::ERROR, "error", msg)
+}
+
+fn log_prio(prio: i32, area: &str, msg: &str) {
     let msg = truncate(msg, MSG_MAX);
-    logcat(bwl_common::log::INFO, &format!("[{area}] {msg}"));
+    logcat(prio, &format!("[{area}] {msg}"));
     let (sec, nsec) = wall_now();
     let tm = local_tm(sec);
     let line = format_line(tm.tm_hour, tm.tm_min, tm.tm_sec, nsec / 1_000_000, area, msg);

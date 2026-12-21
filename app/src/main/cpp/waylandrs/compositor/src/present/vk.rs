@@ -149,13 +149,13 @@ impl Presenter {
 
     fn dev_init_inner(&mut self) -> Option<Dev> {
         let Some((handle, library)) = open_driver() else {
-            slog::logcat_e("present: vk_loader_open failed");
+            slog::error("present: vk_loader_open failed");
             return None;
         };
         // SAFETY: dlsym on the driver handle we opened.
         let gipa = unsafe { libc::dlsym(handle, c"vkGetInstanceProcAddr".as_ptr()) };
         if gipa.is_null() {
-            slog::logcat_e("present: vk_loader_open failed");
+            slog::error("present: vk_loader_open failed");
             return None;
         }
         // SAFETY: vkGetInstanceProcAddr has this signature (Vulkan spec).
@@ -183,14 +183,14 @@ impl Presenter {
         let instance = match unsafe { entry.create_instance(&ici, None) } {
             Ok(i) => i,
             Err(_) => {
-                slog::logcat_e("present: vkCreateInstance failed");
+                slog::error("present: vkCreateInstance failed");
                 return None;
             }
         };
         // SAFETY: valid instance.
         let pds = unsafe { instance.enumerate_physical_devices() }.unwrap_or_default();
         if pds.is_empty() {
-            slog::logcat_e("present: no physical devices");
+            slog::error("present: no physical devices");
             return None;
         }
         let mut pick = None;
@@ -203,7 +203,7 @@ impl Presenter {
             }
         }
         let Some((pd, qfam)) = pick else {
-            slog::logcat_e("present: no graphics queue");
+            slog::error("present: no graphics queue");
             return None;
         };
         // SAFETY: valid physical device.
@@ -232,7 +232,7 @@ impl Presenter {
         for n in [ash::khr::external_memory_fd::NAME, ash::ext::external_memory_dma_buf::NAME, ash::ext::image_drm_format_modifier::NAME, ash::khr::image_format_list::NAME] {
             let ok = have(n, &mut exts);
             if !ok {
-                slog::logcat_e(&format!("present: driver MISSING {} (dmabuf import will fail)", n.to_string_lossy()));
+                slog::error(&format!("present: driver MISSING {} (dmabuf import will fail)", n.to_string_lossy()));
                 if n != ash::khr::image_format_list::NAME {
                     dm = false;
                 }
@@ -311,7 +311,7 @@ impl Presenter {
         }
         let _ = &mut chain;
         let Some(device) = device else {
-            slog::logcat_e("present: vkCreateDevice failed");
+            slog::error("present: vkCreateDevice failed");
             return None;
         };
         if !priority_refused {
@@ -352,7 +352,7 @@ impl Presenter {
         let pool = match unsafe { device.create_command_pool(&pci, None) } {
             Ok(p) => p,
             Err(_) => {
-                slog::logcat_e("present: frame ring objects failed");
+                slog::error("present: frame ring objects failed");
                 return None;
             }
         };
@@ -394,7 +394,7 @@ impl Presenter {
             slog!("framegen", "order: frame generation runs at game size first, the screen effects / upscaler on every frame after it (BANNER_WLRS_FG_FIRST)");
         }
         if !self.ring_init() {
-            slog::logcat_e("present: frame ring objects failed");
+            slog::error("present: frame ring objects failed");
         }
         self.init_black_image();
 

@@ -244,6 +244,7 @@ impl Comp {
         }
         self.last_vsync_ns = now;
         self.last_vsync = v;
+        self.present.note_vsync(v, self.refresh_ns);
         self.stats.tick(now, v);
         surface::retire_frames(self, false);
         if self.present.apply_window_request() {
@@ -586,7 +587,6 @@ pub fn run(test_ready: Option<std::sync::mpsc::Sender<()>>) -> i32 {
                 Tmr::AutoActivate => seat::on_auto_activate_timer(&mut comp),
                 Tmr::Clip(id) => clipboard::on_timer(&mut comp, id),
                 Tmr::Timing => timing::on_timer(&mut comp),
-                Tmr::SoftVsync => {}
             }
         }
         comp.drain_present_events();

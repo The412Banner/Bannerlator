@@ -262,16 +262,16 @@ pub fn cursor_set(comp: &mut Comp, surface: Option<&WlSurface>, hx: i32, hy: i32
     }
 }
 
-/// wp_cursor_shape_v1: a named shape. The app draws what we publish, so a built-in arrow stands in for
-/// every shape (a hidden cursor stays hidden only through set_cursor(NULL)).
+/// wp_cursor_shape_v1 (BANNER_WLRS_CURSOR_SHAPE=1): a named shape. The app draws what we publish, so a
+/// built-in image stands in for the shape (a hidden cursor stays hidden only through set_cursor(NULL)).
 pub fn cursor_set_shape(comp: &mut Comp, shape: u32) {
-    let (px, w, h) = super::compat::arrow_image(shape);
+    let img = super::compat::shape_image(shape);
     if let Ok(mut c) = CURSOR.lock() {
-        c.px = px;
-        c.w = w;
-        c.h = h;
-        c.hx = 0;
-        c.hy = 0;
+        c.px = img.px;
+        c.w = img.w;
+        c.h = img.h;
+        c.hx = img.hx;
+        c.hy = img.hy;
         c.hidden = false;
         c.serial += 1;
     }

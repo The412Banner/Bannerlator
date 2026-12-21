@@ -85,8 +85,6 @@ pub fn commit_allowed(comp: &mut Comp, sid: Sid) -> bool {
     false
 }
 
-pub fn committed(_comp: &mut Comp, _sid: Sid) {}
-
 fn apply_ready(comp: &mut Comp) {
     let next = next_present_ns(comp);
     let half = (comp.refresh_ns.max(1) / 2) as u64;

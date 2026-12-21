@@ -183,6 +183,9 @@ pub struct Ring {
     md_nodesc_said: u32,
     /// VK_GOOGLE_display_timing: present id -> (ring seq) of copy-path presents waiting for their time.
     pub(crate) timing_pending: Vec<(u32, u64)>,
+    /// The last present set a desired present time: the window keeps it for later presents until a
+    /// times struct resets it, so the next present must carry one (0 = as soon as possible).
+    desired_set: bool,
 }
 
 impl Ring {
@@ -277,6 +280,17 @@ fn align_name(a: i32) -> &'static str {
         1 => "top",
         2 => "bottom",
         _ => "center",
+    }
+}
+
+/// ROTATE_90/180/270 -> 90/180/270, any other known transform 0, unknown -1 (Classic VP:2231-2239).
+pub(crate) fn rotation_degrees(t: Option<vk::SurfaceTransformFlagsKHR>) -> i32 {
+    match t {
+        Some(t) if t == vk::SurfaceTransformFlagsKHR::ROTATE_90 => 90,
+        Some(t) if t == vk::SurfaceTransformFlagsKHR::ROTATE_180 => 180,
+        Some(t) if t == vk::SurfaceTransformFlagsKHR::ROTATE_270 => 270,
+        Some(_) => 0,
+        None => -1,
     }
 }
 
@@ -579,7 +593,9 @@ impl Presenter {
         let surface = match unsafe { d.android_surface.create_android_surface(&sci, None) } {
             Ok(s) => s,
             Err(_) => {
-                slog::logcat_e("present: create android surface failed");
+                if !self.swap_fail_logged {
+                    slog::error("present: create android surface failed");
+                }
                 return None;
             }
         };
@@ -590,7 +606,9 @@ impl Presenter {
         // SAFETY: valid physical device / surface.
         let supported = unsafe { d.surface_i.get_physical_device_surface_support(d.pd, d.qfam, surface) }.unwrap_or(false);
         if !supported {
-            slog::logcat_e("present: queue can't present to the window");
+            if !self.swap_fail_logged {
+                slog::error("present: queue can't present to the window");
+            }
             cleanup(d);
             return None;
         }
@@ -599,13 +617,22 @@ impl Presenter {
             cleanup(d);
             return None;
         };
+        // Remembered for the layer path (Classic VP:796-801): currentTransform is the rotation the
+        // presentation engine, SurfaceFlinger and the DPU apply to everything we put on this display, so
+        // anything but IDENTITY means every display layer is a rotated layer (layer_overlay_affordable).
+        self.surface_transform.set(Some(caps.current_transform));
         // SAFETY: as above.
-        let fmts = unsafe { d.surface_i.get_physical_device_surface_formats(d.pd, surface) }.unwrap_or_default();
-        if fmts.is_empty() {
-            slog::logcat_e("present: the surface lists no formats");
-            cleanup(d);
-            return None;
-        }
+        let fmts = match unsafe { d.surface_i.get_physical_device_surface_formats(d.pd, surface) } {
+            Ok(f) if !f.is_empty() => f,
+            r => {
+                // Classic SWLOGE: said once until a swapchain is up again (the retry runs every 0.5 s).
+                if !self.swap_fail_logged {
+                    slog::error(if r.is_err() { "present: vkGetPhysicalDeviceSurfaceFormatsKHR failed" } else { "present: the surface lists no formats" });
+                }
+                cleanup(d);
+                return None;
+            }
+        };
         let sdr_choice = fmts[0];
         let mut chosen = fmts[0];
         let (want_hdr, said) = (self.ring.hdr_want, self.ring.formats_said);
@@ -665,7 +692,9 @@ impl Presenter {
         let chain = match created {
             Ok(c) => c,
             Err(e) => {
-                slog::logcat_e(&format!("present: vkCreateSwapchainKHR failed ({})", e.as_raw()));
+                if !self.swap_fail_logged {
+                    slog::error(&format!("present: vkCreateSwapchainKHR failed ({})", e.as_raw()));
+                }
                 cleanup(d);
                 return None;
             }
@@ -703,14 +732,10 @@ impl Presenter {
         }
     }
 
+    /// vkp_surface_rotation_degrees(): the display's rotation from the last swapchain build (kept after a
+    /// teardown, as Classic), -1 before the first one.
     pub fn surface_rotation_degrees(&self) -> i32 {
-        match self.swap.as_ref().map(|s| s.transform) {
-            Some(t) if t == vk::SurfaceTransformFlagsKHR::ROTATE_90 => 90,
-            Some(t) if t == vk::SurfaceTransformFlagsKHR::ROTATE_180 => 180,
-            Some(t) if t == vk::SurfaceTransformFlagsKHR::ROTATE_270 => 270,
-            Some(_) => 0,
-            None => -1,
-        }
+        rotation_degrees(self.surface_transform.get())
     }
 
     pub fn output_size(&self) -> (i32, i32) {
@@ -905,7 +930,7 @@ impl Presenter {
             if kind == K_SCENE {
                 slog!("error", "effects: scene image {}x{}: {}", w, h, why);
             } else {
-                slog::logcat_e(&format!("color: {what} image {w}x{h}: {why}"));
+                slog::error(&format!("color: {what} image {w}x{h}: {why}"));
             }
         };
         let d = self.dev()?;
@@ -1095,11 +1120,11 @@ impl Presenter {
                     }
                 }
                 Err(e @ (vk::Result::TIMEOUT | vk::Result::NOT_READY)) => {
-                    slog!("error", "present: acquire {} failed ({} {})", 0, result_name(e), e.as_raw());
+                    slog!("error", "present: acquire {} failed ({} {})", k, result_name(e), e.as_raw());
                     return None;
                 }
                 Err(e) => {
-                    slog!("error", "present: acquire {} failed ({} {})", 0, result_name(e), e.as_raw());
+                    slog!("error", "present: acquire {} failed ({} {})", k, result_name(e), e.as_raw());
                     self.destroy_swapchain();
                     return None;
                 }
@@ -1262,6 +1287,8 @@ impl Presenter {
         // consecutive vblanks: that is the pacing, no sleeps). FG-first: these are the engine's frames at
         // game size, and each present runs the effects chain on its own frame.
         let mut srcs: Vec<(vk::Image, vk::ImageLayout, i32, i32)> = Vec::new();
+        // The frame-generation timeline's on-screen time for each present (empty = Classic FIFO order).
+        let mut when: Vec<u64> = Vec::new();
         if fx_on || fg_on || hdr_draws.is_some() {
             let target = PassTarget { kind: scene_kind, fmt: scene_fmt, hdr: hdr_draws.map(|h| (h, mode)), effects: !fg_first };
             if let Some((res, rw, rh, layout, hdr_done)) = self.record_pass(&dev, cmd, i, draws, scene_w, scene_h, mw, mh, qfam, target) {
@@ -1281,9 +1308,11 @@ impl Presenter {
                                                  vk::DependencyFlags::empty(), &[], &[], &[b]);
                     }
                     res_layout = vk::ImageLayout::GENERAL;
-                    for (g, gw, gh) in self.fg_run(cmd, res, rw, rh, scene_fmt, fg_first) {
+                    let (gen, targets) = self.fg_run(cmd, res, rw, rh, scene_fmt, fg_first);
+                    for (g, gw, gh) in gen {
                         srcs.push((g, vk::ImageLayout::GENERAL, gw, gh));
                     }
+                    when = targets;
                 }
                 srcs.push((res, res_layout, rw, rh));
                 let (s0, l0, w0, h0) = if fg_first { let s = srcs[0]; self.fx_on_output(cmd, s.0, scene_fmt, s.2, s.3, mw, mh) } else { srcs[0] };
@@ -1333,7 +1362,9 @@ impl Presenter {
         let mut pr: Result<bool, vk::Result> = Ok(false);
         let mut img_k = img_idx;
         // VK_GOOGLE_display_timing: the real frame's present carries an id (the ring seq it gets) so its
-        // actual on-screen time can be read back.
+        // actual on-screen time can be read back. With the frame-generation timeline every present also
+        // carries its desired present time (generated frames with id 0, which nobody reads back).
+        let pace_period = self.refresh_ns;
         let timed_seq = self.ring.seq + 1;
         let present_id = (timed_seq as u32).max(1);
         let mut timed = false;
@@ -1377,7 +1408,7 @@ impl Presenter {
                 if e == vk::Result::ERROR_DEVICE_LOST {
                     self.device_lost("submit");
                 } else {
-                    slog::logcat_e(&format!("present: submit {}/{} failed ({})", k + 1, presents, e.as_raw()));
+                    slog::error(&format!("present: submit {}/{} failed ({})", k + 1, presents, e.as_raw()));
                     self.destroy_swapchain();
                 }
                 return none;
@@ -1385,18 +1416,25 @@ impl Presenter {
             if last {
                 fence_submitted = true;
             }
+            let desired = super::fg::desired_present_time(when.get(k).copied().unwrap_or(0), pace_period);
+            let with_times = timing.is_some() && (last || desired != 0 || self.ring.desired_set);
+            if with_times {
+                self.ring.desired_set = desired != 0;
+                if last {
+                    timed = true;
+                }
+            }
             let t0 = bwl_common::time::now_ns() as i64;
             pr = {
                 let Some(d) = self.dev() else { return none };
                 let swaps = [chain];
                 let idxs = [img_k];
                 let waits = [rnd];
-                let times = [vk::PresentTimeGOOGLE { present_id, desired_present_time: 0 }];
+                let times = [vk::PresentTimeGOOGLE { present_id: if last { present_id } else { 0 }, desired_present_time: desired }];
                 let mut pt = vk::PresentTimesInfoGOOGLE::default().times(&times);
                 let mut pi = vk::PresentInfoKHR::default().wait_semaphores(&waits).swapchains(&swaps).image_indices(&idxs);
-                if last && timing.is_some() {
+                if with_times {
                     pi = pi.push_next(&mut pt);
-                    timed = true;
                 }
                 // SAFETY: presenting our acquired image.
                 unsafe { d.swapchain.queue_present(queue, &pi) }
@@ -1632,7 +1670,7 @@ impl Presenter {
             dev.cmd_blit_image(cmd, res, layout, dimg.0, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[blit], filter);
         }
         let ids: Vec<ImgId> = draws.iter().map(|d| d.img).collect();
-        self.finish_copy(i, &dev, queue, qfam, cmd, dimg.0, wait, &ids)
+        self.finish_copy(i, &dev, queue, qfam, cmd, dimg.0, wait, &ids, true)
     }
 
     fn copy_into(&mut self, dst: ImgId, wait: Option<OwnedFd>, rec: impl FnOnce(&mut Presenter, &ash::Device, vk::CommandBuffer, u32) -> Option<Vec<ImgId>>) -> Result<Option<OwnedFd>, ()> {
@@ -1656,11 +1694,15 @@ impl Presenter {
             return Err(());
         };
         let Some(dimg) = self.img(dst).map(|x| x.image) else { return Err(()) };
-        self.finish_copy(i, &dev, queue, qfam, cmd, dimg, wait, &ids)
+        self.finish_copy(i, &dev, queue, qfam, cmd, dimg, wait, &ids, false)
     }
 
+    /// `pass` = the effects / HDR pass (layer_pass), else the plain blit (layer_blit): only the log texts
+    /// differ (Classic VP:2333/2338 vs VP:2530/2535).
     #[allow(clippy::too_many_arguments)]
-    fn finish_copy(&mut self, i: usize, dev: &ash::Device, queue: vk::Queue, qfam: u32, cmd: vk::CommandBuffer, dimg: vk::Image, wait: Option<OwnedFd>, ids: &[ImgId]) -> Result<Option<OwnedFd>, ()> {
+    fn finish_copy(&mut self, i: usize, dev: &ash::Device, queue: vk::Queue, qfam: u32, cmd: vk::CommandBuffer, dimg: vk::Image, wait: Option<OwnedFd>, ids: &[ImgId],
+                   pass: bool) -> Result<Option<OwnedFd>, ()> {
+        let (lost_at, what) = if pass { ("layer pass", "effects pass") } else { ("layer blit", "blit") };
         let rel = barrier(dimg, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::ImageLayout::GENERAL, vk::AccessFlags::TRANSFER_WRITE, vk::AccessFlags::empty(), qfam, vk::QUEUE_FAMILY_FOREIGN_EXT);
         // SAFETY: recording into an open command buffer, then ending it.
         unsafe {
@@ -1689,9 +1731,9 @@ impl Presenter {
         };
         if let Err(e) = r {
             if e == vk::Result::ERROR_DEVICE_LOST {
-                self.device_lost("layer blit");
+                self.device_lost(lost_at);
             } else {
-                slog!("error", "layer: blit submit failed ({})", e.as_raw());
+                slog!("error", "layer: {} submit failed ({})", what, e.as_raw());
             }
             return Err(());
         }
@@ -1703,9 +1745,9 @@ impl Presenter {
             self.frame_submitted(i, w.is_ok(), false);
             if let Err(e) = w {
                 if e == vk::Result::ERROR_DEVICE_LOST {
-                    self.device_lost("layer blit");
+                    self.device_lost(lost_at);
                 } else {
-                    slog!("error", "layer: blit fence wait -> {}", result_name(e));
+                    slog!("error", "layer: {} fence wait -> {}", what, result_name(e));
                 }
                 return Err(());
             }

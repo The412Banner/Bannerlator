@@ -43,6 +43,10 @@ pub fn available() -> bool {
             slog!("layer", "unavailable: libnativewindow.so has no AHardwareBuffer_getNativeHandle");
             return false;
         }
+        if let Err(why) = dlopen_libandroid() {
+            slog!("layer", "unavailable: dlopen(libandroid.so): {}", why);
+            return false;
+        }
         let all = ndk::sc_create_from_window().is_some() && ndk::sc_release().is_some() && ndk::tx_create().is_some()
             && ndk::tx_delete().is_some() && ndk::tx_apply().is_some() && ndk::tx_set_buffer().is_some() && ndk::tx_set_z_order().is_some()
             && ndk::tx_set_visibility().is_some() && ndk::tx_set_geometry().is_some() && ndk::tx_set_transparency().is_some()
@@ -52,6 +56,36 @@ pub fn available() -> bool {
         }
         all
     })
+}
+
+/// libandroid.so loads (Classic sc_layer load_api: NOLOAD first, then a real dlopen); Err = dlerror().
+fn dlopen_libandroid() -> Result<(), String> {
+    let name = c"libandroid.so";
+    // SAFETY: plain libdl calls with a NUL-terminated name; the handle is never closed (process lifetime).
+    unsafe {
+        let mut h = libc::dlopen(name.as_ptr(), libc::RTLD_NOW | libc::RTLD_NOLOAD);
+        if h.is_null() {
+            h = libc::dlopen(name.as_ptr(), libc::RTLD_NOW);
+        }
+        if !h.is_null() {
+            return Ok(());
+        }
+        let e = libc::dlerror();
+        Err(if e.is_null() { "unknown error".to_string() } else { std::ffi::CStr::from_ptr(e).to_string_lossy().into_owned() })
+    }
+}
+
+/// The gralloc handle's fd and int counts for the pool log lines (-1, -1 when unreadable).
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn handle_counts(ahb: &bwl_common::ahb::Ahb) -> (i32, i32) {
+    let Some(gnh) = ndk::get_native_handle() else { return (-1, -1) };
+    // SAFETY: valid AHB; the handle lives as long as the buffer.
+    let nh = unsafe { gnh(ahb.as_ptr()) };
+    if nh.is_null() {
+        return (-1, -1);
+    }
+    // SAFETY: native_handle header fields.
+    unsafe { ((*nh).num_fds, (*nh).num_ints) }
 }
 
 pub fn can_tag_hdr() -> bool {
@@ -713,8 +747,6 @@ impl Presenter {
         release
     }
 
-    pub fn tx_complete(&mut self, _seq: u64, _present: Option<OwnedFd>, _latch: i64) {}
-
     /// A watched present fence signalled: its time is the frame's real on-screen time.
     pub fn present_fence_ready(&mut self, seq: u64) {
         if let Some(pos) = self.layers.fence_pending.iter().position(|e| e.0 == seq) {
@@ -876,19 +908,26 @@ impl Presenter {
                 };
                 let got = ahb.describe();
                 let layout = native_handle_layout(&ahb);
+                let (nfds, nints) = handle_counts(&ahb);
                 let modifier = layout.map(|l| l.1).unwrap_or(if tier == 0 { MOD_QCOM_COMPRESSED } else { MOD_LINEAR });
-                let img = if self.gralloc_import() {
+                let qualcomm = self.gralloc_import();
+                let img = if qualcomm {
                     self.import_ahb_as(&ahb, w, h, true)
                 } else if layout.is_none() && tier < 2 {
-                    slog!("layer", "{}: gralloc handle layout unknown: using linear pool buffers", label);
+                    slog!("layer", "{}: gralloc handle layout unknown ({} fds, {} ints): using linear pool buffers", label, nfds, nints);
                     self.layers.l[li].tier = 2;
                     continue;
                 } else {
                     self.import_ahb_as(&ahb, w, h, true)
                 };
                 let Some(img) = img else {
-                    slog!("layer", "{}: import of a {} {}x{} pool buffer (stride {} px) into the compositor's Turnip failed", label,
-                          if modifier == MOD_QCOM_COMPRESSED { "UBWC" } else { "linear" }, w, h, got.stride);
+                    if qualcomm {
+                        // Qualcomm's own driver reads the layout from gralloc itself (Classic SC:431).
+                        slog!("layer", "{}: import of a {}x{} gralloc pool buffer ({}) into the compositor's driver failed", label, w, h, tiers[tier as usize]);
+                    } else {
+                        slog!("layer", "{}: import of a {} {}x{} pool buffer (stride {} px) into the compositor's Turnip failed", label,
+                              if modifier == MOD_QCOM_COMPRESSED { "UBWC" } else { "linear" }, w, h, got.stride);
+                    }
                     if next(self, "pool buffer import failed") {
                         continue;
                     }
@@ -899,9 +938,10 @@ impl Presenter {
                 let key = (w, h, fmt, l.tier, modifier);
                 if l.logged_layout != Some(key) {
                     l.logged_layout = Some(key);
-                    slog!("layer", "{}: pool buffers {}x{}{}: {} ({}), stride {} px, up to {} buffers", l.label(), w, h,
+                    slog!("layer", "{}: pool buffers {}x{}{}: {} ({}), stride {} px, up to {} buffers (gralloc handle {} fds / {} ints)", l.label(), w, h,
                           if fmt == bwl_common::ahb::FORMAT_R10G10B10A2_UNORM { " 10-bit RGBA1010102" } else { "" },
-                          if modifier == MOD_QCOM_COMPRESSED { "UBWC (QCOM_COMPRESSED)" } else { "linear" }, tiers[l.tier as usize], got.stride, l.pool_n);
+                          if modifier == MOD_QCOM_COMPRESSED { "UBWC (QCOM_COMPRESSED)" } else { "linear" }, tiers[l.tier as usize], got.stride, l.pool_n,
+                          nfds, nints);
                 }
                 return true;
             }
@@ -1260,5 +1300,27 @@ mod tests {
         assert_eq!(super::sniff_modifier(1, 2, data.as_ptr()), Some(super::MOD_LINEAR));
         let data = [7, 1234, 0];
         assert_eq!(super::sniff_modifier(1, 2, data.as_ptr()), None);
+    }
+
+    /// The overlay gate after the screen swapchain is gone (teardown, FG toggle, HDR switch): the panel's
+    /// rotation is the one from the last swapchain build, as Classic kept it, not "unknown".
+    #[test]
+    fn overlay_gate_keeps_the_rotation_without_a_swapchain() {
+        use ash::vk::SurfaceTransformFlagsKHR as T;
+        let rect = |l, t, r, b| crate::ndk::ARect { left: l, top: t, right: r, bottom: b };
+        let mut p = super::Presenter::new();
+        assert_eq!(p.surface_rotation_degrees(), -1, "before the first swapchain");
+        p.surface_transform.set(Some(T::ROTATE_90));
+        assert!(p.swap.is_none());
+        assert_eq!(p.surface_rotation_degrees(), 90);
+        p.layers.game_geo = Some((rect(0, 0, 1280, 720), rect(0, 0, 1920, 1080)));
+        assert!(!p.layer_overlay_affordable(), "rotated + scaled game layer: no second layer");
+        p.layers.game_geo = Some((rect(0, 0, 1920, 1080), rect(0, 0, 1920, 1080)));
+        assert!(p.layer_overlay_affordable(), "rotated but not scaled: a second layer is fine");
+        p.surface_transform.set(Some(T::IDENTITY));
+        p.layers.game_geo = Some((rect(0, 0, 1280, 720), rect(0, 0, 1920, 1080)));
+        assert!(p.layer_overlay_affordable(), "upright panel: scaling alone is fine");
+        assert_eq!(crate::present::copy::rotation_degrees(Some(T::ROTATE_270)), 270);
+        assert_eq!(crate::present::copy::rotation_degrees(Some(T::HORIZONTAL_MIRROR)), 0);
     }
 }

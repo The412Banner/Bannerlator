@@ -230,6 +230,9 @@ pub struct PendingRelease {
     pub surface: Option<Sid>,
     pub at_ns: i64,
     pub since_ns: i64,
+    /// banner_present: the fence the release event carries (the display's release fence, or the
+    /// acquire fence of a present that was never shown). Kept until the release goes out.
+    pub fence: Option<OwnedFd>,
 }
 
 pub struct FrameWork {
@@ -432,47 +435,84 @@ pub fn on_release_timer(comp: &mut Comp) {
         }
     }
     for pr in due {
-        if let Some(s) = pr.surface.and_then(|sid| comp.surfaces.get_mut(&sid)) {
-            if s.releases_pending > 0 {
-                s.releases_pending -= 1;
-            }
-        }
-        send_owner_release(comp, &pr.owner, None);
+        pending_release_done(comp, pr.surface);
+        send_owner_release(comp, &pr.owner, pr.fence);
         perf_note_release(comp, pr.since_ns);
     }
     comp.flush();
     arm_release_timer(comp);
 }
 
-/// The FPS limit's release interval. With BANNER_WLRS_CAP_PERIODS the interval is a whole number of
-/// measured refresh periods when the limit divides the panel rate within 3 % (a "60" cap on a 60.1 Hz
-/// panel paces to the panel, not to a clock that drifts against it).
-fn limit_interval(comp: &Comp, limit: i32) -> i64 {
+/// A queued release left the list (sent, or its buffer went away): it stops counting (Classic
+/// pending_release_free).
+fn pending_release_done(comp: &mut Comp, sid: Option<Sid>) {
+    if let Some(s) = sid.and_then(|sid| comp.surfaces.get_mut(&sid)) {
+        if s.releases_pending > 0 {
+            s.releases_pending -= 1;
+        }
+    }
+}
+
+/// Drop the queued releases `gone` matches (their buffer or swapchain image went away).
+pub fn forget_pending_releases(comp: &mut Comp, gone: impl Fn(&Owner) -> bool) {
+    let mut i = 0;
+    while i < comp.bufs.pending_releases.len() {
+        if gone(&comp.bufs.pending_releases[i].owner) {
+            let pr = comp.bufs.pending_releases.remove(i);
+            pending_release_done(comp, pr.surface);
+        } else {
+            i += 1;
+        }
+    }
+    arm_release_timer(comp);
+}
+
+/// The FPS limit's release interval (Classic: 1e9 / limit). With BANNER_WLRS_CAP_PERIODS the interval is a
+/// whole number of measured refresh periods when the limit is within 3 % of one (a "60" cap on a 120 Hz
+/// panel paces to exactly 2 refreshes, not to a clock that drifts against the panel).
+pub fn limit_interval_ns(limit: i32, period_ns: i64, cap_periods: bool) -> i64 {
+    if limit <= 0 {
+        return 0;
+    }
     let wall = 1_000_000_000i64 / limit as i64;
-    if !cfg::switches().cap_periods {
+    if !cap_periods || period_ns <= 0 {
         return wall;
     }
-    let period = comp.refresh_ns;
-    if period <= 0 {
-        return wall;
-    }
-    let n = ((wall as f64) / (period as f64)).round().max(1.0);
-    let snapped = (n * period as f64) as i64;
+    let n = ((wall as f64) / (period_ns as f64)).round().max(1.0);
+    let snapped = (n * period_ns as f64) as i64;
     if ((snapped - wall).abs() as f64) <= wall as f64 * 0.03 { snapped } else { wall }
 }
 
-/// Give a replaced buffer back: now, or on the limiter's cadence (Classic release_buffer).
-pub fn release_buffer(comp: &mut Comp, sid: Sid, owner: Owner, since_ns: i64) {
+/// The next slot of a surface's release cadence (Classic release_buffer): one slot per interval after
+/// the last one, brought to `now` when it lies in the past (no catch-up burst), and never more than
+/// (pending + 1) intervals ahead.
+pub fn cadence_slot(next_release_ns: i64, releases_pending: i32, now: i64, interval: i64) -> i64 {
+    let mut at = next_release_ns + interval;
+    let latest = now + interval * (releases_pending as i64 + 1);
+    if at < now {
+        at = now;
+    }
+    if at > latest {
+        at = latest;
+    }
+    at
+}
+
+/// Give a replaced buffer back: now, or on the limiter's cadence (Classic release_buffer). This is how
+/// the FPS limit throttles a game: it gets one buffer back per interval however fast it presents, for
+/// wl_buffers, banner_ahb_v1 gralloc buffers and banner_present_v1 images alike. A banner_present
+/// release keeps its fence (`fence`) while it waits.
+pub fn release_buffer(comp: &mut Comp, sid: Sid, owner: Owner, since_ns: i64, fence: Option<OwnedFd>) {
     let limit = cfg::FPS_LIMIT.load(Relaxed);
     let Some(client) = comp.surfaces.get(&sid).map(|s| s.client.clone()) else {
-        send_owner_release(comp, &owner, None);
+        send_owner_release(comp, &owner, fence);
         perf_note_release(comp, since_ns);
         return;
     };
     let paced = limit <= 0 && comp.clients.get(&client).map(|c| c.refresh_paced).unwrap_or(false);
-    let interval = if limit > 0 { limit_interval(comp, limit) } else if paced { comp.refresh_ns } else { 0 };
+    let interval = if limit > 0 { limit_interval_ns(limit, comp.refresh_ns, cfg::switches().cap_periods) } else if paced { comp.refresh_ns } else { 0 };
     if interval <= 0 {
-        send_owner_release(comp, &owner, None);
+        send_owner_release(comp, &owner, fence);
         perf_note_release(comp, since_ns);
         return;
     }
@@ -481,25 +521,18 @@ pub fn release_buffer(comp: &mut Comp, sid: Sid, owner: Owner, since_ns: i64) {
     }
     let now = bwl_common::time::now_ns() as i64;
     let Some(s) = comp.surfaces.get_mut(&sid) else { return };
-    let mut at = s.next_release_ns + interval;
-    let latest = now + interval * (s.releases_pending as i64 + 1);
-    if at < now {
-        at = now;
-    }
-    if at > latest {
-        at = latest;
-    }
+    let at = cadence_slot(s.next_release_ns, s.releases_pending, now, interval);
     s.next_release_ns = at;
     s.releases_pending += 1;
-    comp.bufs.pending_releases.push(PendingRelease { owner, surface: Some(sid), at_ns: at, since_ns });
+    comp.bufs.pending_releases.push(PendingRelease { owner, surface: Some(sid), at_ns: at, since_ns, fence });
     arm_release_timer(comp);
 }
 
-pub fn banner_release_buffer(comp: &mut Comp, sid: Option<Sid>, owner: Owner, paced: bool, since_ns: i64) {
+pub fn banner_release_buffer(comp: &mut Comp, sid: Option<Sid>, owner: Owner, paced: bool, since_ns: i64, fence: Option<OwnedFd>) {
     match (paced, sid) {
-        (true, Some(s)) => release_buffer(comp, s, owner, since_ns),
+        (true, Some(s)) => release_buffer(comp, s, owner, since_ns, fence),
         _ => {
-            send_owner_release(comp, &owner, None);
+            send_owner_release(comp, &owner, fence);
             perf_note_release(comp, since_ns);
         }
     }
@@ -562,7 +595,7 @@ fn deferred_release_send(comp: &mut Comp, key: BufKey) {
     };
     if let Some(o) = owner {
         match sid {
-            Some(s) if comp.surfaces.contains_key(&s) => release_buffer(comp, s, o, since),
+            Some(s) if comp.surfaces.contains_key(&s) => release_buffer(comp, s, o, since, None),
             _ => {
                 send_owner_release(comp, &o, None);
                 perf_note_release(comp, since);
@@ -581,9 +614,6 @@ pub fn drop_dmabuf(comp: &mut Comp, sid: Sid, paced: bool) {
     if let Some(owner) = res.map(Owner::Wl).or_else(|| key.and_then(|k| present_owner(comp, k))) {
         if paced && !shown {
             comp.perf.unshown += 1;
-            if let Some(k) = key {
-                super::bpresent::note_discard(comp, sid, k);
-            }
         }
         let deferred = key.map(|k| ahb::defer_release(comp, k, &owner, sid, paced)).unwrap_or(false);
         if !deferred {
@@ -591,7 +621,7 @@ pub fn drop_dmabuf(comp: &mut Comp, sid: Sid, paced: bool) {
             if let (true, Some(k)) = (reading, key) {
                 defer_release(comp, k, owner, if paced { Some(sid) } else { None });
             } else if paced {
-                release_buffer(comp, sid, owner, bwl_common::time::now_ns() as i64);
+                release_buffer(comp, sid, owner, bwl_common::time::now_ns() as i64, None);
             } else {
                 send_owner_release(comp, &owner, None);
             }
@@ -1021,7 +1051,6 @@ pub fn apply_commit(comp: &mut Comp, sid: Sid) {
     } else if role == Role::Popup && has_popup {
         super::xdg::popup_commit(comp, sid);
     }
-    super::timing::committed(comp, sid);
     comp.schedule_render();
     super::scene::commit_latch(comp, sid);
 }
@@ -1114,7 +1143,7 @@ impl Dispatch<WlBuffer, BufData> for Comp {
                 s.dmabuf_res = None;
             }
         }
-        comp.bufs.pending_releases.retain(|p| !matches!(&p.owner, Owner::Wl(b) if b == r));
+        forget_pending_releases(comp, |o| matches!(o, Owner::Wl(b) if b == r));
         super::timing::buffer_gone(comp, r);
         if let BufData::Dmabuf(key) = data {
             if let Some(b) = comp.bufs.dmabufs.get_mut(key) {
@@ -1442,5 +1471,131 @@ mod tests {
         region_add(&mut r, 90, 40, 50, 50);
         assert!(!r.exact);
         assert_eq!((r.x, r.y, r.w, r.h), (0, 0, 140, 90));
+    }
+
+    const P120: i64 = 8_333_333;
+
+    #[test]
+    fn limit_interval_whole_periods() {
+        // 60 on 120 Hz = exactly 2 measured refreshes; 61 (the app's slack under native FG) snaps too.
+        assert_eq!(limit_interval_ns(60, P120, true), 2 * P120);
+        assert_eq!(limit_interval_ns(61, P120, true), 2 * P120);
+        assert_eq!(limit_interval_ns(30, P120, true), 4 * P120);
+        // Classic arithmetic without CAP_PERIODS, and when the limit is no whole number of refreshes.
+        assert_eq!(limit_interval_ns(60, P120, false), 16_666_666);
+        assert_eq!(limit_interval_ns(45, P120, true), 22_222_222);
+        assert_eq!(limit_interval_ns(0, P120, true), 0);
+    }
+
+    #[test]
+    fn cadence_slot_bounds() {
+        let (i, now) = (2 * P120, 10_000_000_000i64);
+        assert_eq!(cadence_slot(0, 0, now, i), now, "a slot in the past is brought to now (no catch-up burst)");
+        assert_eq!(cadence_slot(now, 0, now, i), now + i, "next slot one interval later");
+        assert_eq!(cadence_slot(now + 10 * i, 0, now, i), now + i, "never more than (pending + 1) intervals ahead");
+        assert_eq!(cadence_slot(now + 10 * i, 2, now, i), now + 3 * i);
+    }
+
+    /// One second of a game on a 120 Hz panel, driven by fake vsyncs, with the compositor's own release
+    /// rules: zero-copy display layer (the shown image comes back when the next one is latched, 1 ms
+    /// after the vsync, with the display's fence), FIFO (one present latched per vsync) or mailbox
+    /// (newest wins, replaced unshown images go back too), and the limiter's cadence on every release.
+    /// Returns (presents shown, frames the game rendered) in the second second.
+    fn simulate(limit: i32, images: usize, render_ns: i64, mailbox: bool) -> (u32, u32) {
+        let interval = limit_interval_ns(limit, P120, true);
+        let step = 50_000i64;
+        // The surface's cadence (next_release_ns, releases_pending) and its queued releases (at, image).
+        struct Cad {
+            next: i64,
+            pending: i32,
+            queued: Vec<(i64, usize)>,
+        }
+        let mut cad = Cad { next: 0, pending: 0, queued: Vec::new() };
+        let mut sf_release: Vec<(i64, usize)> = Vec::new();
+        let mut free: Vec<usize> = (0..images).collect();
+        let mut rendering: Option<(i64, usize)> = None;
+        let mut fifo: std::collections::VecDeque<usize> = Default::default();
+        let mut latest: Option<usize> = None; // mailbox: the newest present not yet on screen
+        let mut on_screen: Option<usize> = None;
+        let (mut shown, mut rendered) = (0u32, 0u32);
+        let mut vsync = 0i64;
+        let window = |t: i64| t >= 1_000_000_000 && t < 2_000_000_000;
+        let release = |img: usize, now: i64, free: &mut Vec<usize>, cad: &mut Cad| {
+            if interval <= 0 {
+                free.push(img);
+                return;
+            }
+            let at = cadence_slot(cad.next, cad.pending, now, interval);
+            cad.next = at;
+            cad.pending += 1;
+            cad.queued.push((at, img));
+        };
+        let mut t = 0i64;
+        while t < 2_000_000_000 {
+            if t >= vsync {
+                vsync += P120;
+                let next = if mailbox { latest.take() } else { fifo.pop_front() };
+                if let Some(img) = next {
+                    if window(t) {
+                        shown += 1;
+                    }
+                    if let Some(old) = on_screen.replace(img) {
+                        sf_release.push((t + 1_000_000, old));
+                    }
+                }
+            }
+            let due: Vec<usize> = sf_release.iter().filter(|e| e.0 <= t).map(|e| e.1).collect();
+            sf_release.retain(|e| e.0 > t);
+            for img in due {
+                release(img, t, &mut free, &mut cad);
+            }
+            let back: Vec<usize> = cad.queued.iter().filter(|e| e.0 <= t + 300_000).map(|e| e.1).collect();
+            cad.queued.retain(|e| e.0 > t + 300_000);
+            for img in back {
+                cad.pending -= 1;
+                free.push(img);
+            }
+            if let Some((done, img)) = rendering {
+                if t >= done {
+                    rendering = None;
+                    if window(t) {
+                        rendered += 1;
+                    }
+                    if mailbox {
+                        if let Some(old) = latest.replace(img) {
+                            release(old, t, &mut free, &mut cad);
+                        }
+                    } else {
+                        fifo.push_back(img);
+                    }
+                }
+            }
+            if rendering.is_none() && !free.is_empty() {
+                rendering = Some((t + render_ns, free.remove(0)));
+            }
+            t += step;
+        }
+        (shown, rendered)
+    }
+
+    #[test]
+    fn fps_limit_paces_zero_copy_presents_on_whole_refreshes() {
+        // A 60 cap on a 120 Hz panel: 60 presents a second reach the screen, and the game renders only
+        // those (throttled by the releases, nothing rendered and then dropped).
+        for images in [2usize, 3, 4] {
+            for render_ms in [1i64, 3, 6] {
+                let (shown, rendered) = simulate(60, images, render_ms * 1_000_000, false);
+                assert!((59..=61).contains(&shown), "FIFO, {images} images, {render_ms} ms: {shown} shown");
+                assert!(rendered <= shown + 1, "FIFO, {images} images, {render_ms} ms: rendered {rendered}, shown {shown}");
+                let (shown, rendered) = simulate(60, images, render_ms * 1_000_000, true);
+                assert!((59..=61).contains(&shown), "mailbox, {images} images, {render_ms} ms: {shown} shown");
+                assert!(rendered <= 61, "mailbox, {images} images, {render_ms} ms: the game renders {rendered} frames, not more than the cap");
+            }
+        }
+        let (shown, _) = simulate(30, 3, 3_000_000, false);
+        assert!((29..=31).contains(&shown), "30 cap: {shown}");
+        // Without a limit the same game runs at the panel rate.
+        let (shown, _) = simulate(0, 3, 3_000_000, false);
+        assert!(shown >= 118, "no limit: {shown}");
     }
 }

@@ -292,7 +292,8 @@ pub fn layer_released(comp: &mut Comp, token: u64, fence: Option<OwnedFd>) {
     rec.on_layer = false;
     if let Some(f) = fence {
         if is_present {
-            // banner_present: the release event carries the fence; nobody waits.
+            // banner_present: the release event carries the fence; nobody waits. It still goes out on the
+            // FPS limiter's cadence (with its fence), as every other released buffer does.
             send_deferred_release(comp, key, Some(f));
             maybe_free(comp, key);
             return;
@@ -337,13 +338,10 @@ fn send_deferred_release(comp: &mut Comp, key: BufKey, fence: Option<OwnedFd>) {
     rec.release_pending = false;
     let (sid, paced, since) = (rec.surface.take(), rec.release_paced, rec.deferred_ns);
     let Some(owner) = owner else { return };
-    match (&owner, fence) {
-        (Owner::Present { .. }, Some(f)) => {
-            surface::send_owner_release(comp, &owner, Some(f));
-            surface::perf_note_release(comp, since);
-        }
-        _ => surface::banner_release_buffer(comp, sid.filter(|s| comp.surfaces.contains_key(s)), owner, paced, since),
-    }
+    // Only a banner_present release carries the display's fence in its event; a wl_buffer's fence was
+    // imported into the dma-buf or waited for above.
+    let fence = if matches!(owner, Owner::Present { .. }) { fence } else { None };
+    surface::banner_release_buffer(comp, sid.filter(|s| comp.surfaces.contains_key(s)), owner, paced, since, fence);
 }
 
 fn maybe_free(comp: &mut Comp, key: BufKey) {

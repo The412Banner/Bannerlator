@@ -33,8 +33,6 @@ pub enum Tmr {
     Clip(u64),
     /// wp_commit_timing / wp_fifo barriers re-checked at a target time.
     Timing,
-    /// Synthetic vsync when no vsync source ticks (host tests, older Android).
-    SoftVsync,
 }
 
 pub struct Reactor {

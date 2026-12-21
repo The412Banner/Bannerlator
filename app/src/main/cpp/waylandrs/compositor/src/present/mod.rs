@@ -133,6 +133,15 @@ pub struct Presenter {
     pub(crate) suboptimal_logged: bool,
     pub(crate) plain_frame: bool,
     pub(crate) test_fake_output: bool,
+    /// The display's rotation of everything we present (the screen surface's currentTransform), from
+    /// the last swapchain build; None before the first one. Kept across teardowns (Classic
+    /// g_surface_transform): the layer path's overlay gate needs it while no swapchain exists.
+    /// A Cell: it is noted while the swapchain build borrows the device.
+    pub(crate) surface_transform: std::cell::Cell<Option<ash::vk::SurfaceTransformFlagsKHR>>,
+    /// The last vsync tick (Choreographer frame timeline) and the measured refresh period: the frame
+    /// generation timeline (fg.rs).
+    pub(crate) vsync: crate::host::Vsync,
+    pub(crate) refresh_ns: i64,
 }
 
 // SAFETY: the raw window pointer is only touched on the compositor thread that owns the Presenter.
@@ -167,6 +176,9 @@ impl Presenter {
             suboptimal_logged: false,
             plain_frame: false,
             test_fake_output: std::env::var_os("BWL_TEST_FAKE_OUTPUT").is_some(),
+            surface_transform: std::cell::Cell::new(None),
+            vsync: crate::host::Vsync::default(),
+            refresh_ns: 0,
         }
     }
 

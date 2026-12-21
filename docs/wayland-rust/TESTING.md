@@ -78,6 +78,60 @@ On the device check, in this order:
 5. Drawer readout starts with `LSFG 4 ·`; switching the model in-game rebuilds the chain (one short hitch).
 6. Logcat for FATAL; Classic Wayland and X11 LSFG Native still run 3.1 from the new cache.
 
+### LSFG tuning switches (round 2, branch feat/lsfg4-native)
+
+First device test (Odin, DiRT, 60 cap, 2x, flow 0.80, Panel 1920x1080): LSFG 4 ran correctly but too heavy
+(103-105 shown, game 56/s, 336-360 late per 10 s, GPU 89-91 %); LSFG 3.1 with the same settings 119.3 shown.
+The 18-19 ms "scene CPU p99" is time inside vkQueuePresentKHR, not recording: the perf line's `present`
+column was 6.09 ms p50 per present (2 presents per shown real frame = ~12 ms per scene; render_scene p50
+9.86 ms over all scenes) with LSFG 4 against 2.08 ms with 3.1, so present blocks for longer the more GPU
+work the frame carries. Frame generation's own recording is ~0.003 ms per frame (release build, prepass
+replayed). The new GPU time line gives the GPU side.
+
+All switches go in the game's (or container's) environment variables; they are read when the session's
+engine starts (relaunch to change), except the LSFG model / Motion detail settings, which switch live.
+The cache is version 3 now: the first launch rebuilds it once.
+
+| Switch | What it does |
+|---|---|
+| `BANNER_WLRS_FG_AUTOSTART=2` (3, 4) | arms frame generation at launch at that multiplier, no menu needed; the game's own engine, model, motion detail and flow (session only, not saved) |
+| `BANNER_WLRS_FG_FLOW=0.5` (0.25..1.0) | flow scale for the engines instead of the game's setting (logged) |
+| `BANNER_LSFG_MODEL=4` / `3.1` / `auto` | which LSFG model runs |
+| `BANNER_LSFG4_FP16=0` | LSFG 4 in full precision |
+| `BANNER_LSFG31_FP16=1` | LSFG 3.1 in half precision (23 of 25 shaders; default off) |
+| `BANNER_LSFG4_BARRIERS=global` | LSFG 4 with one full memory barrier per batch (the first round's way) instead of the precise ones |
+| `BANNER_LSFG4_REFINED=1` (2, 3) | LSFG 4 motion detail = refined motion levels (default 3; = the Motion detail setting) |
+| `BANNER_LSFG4_SECONDARY=0` | LSFG 4 prepass recorded every frame instead of replayed |
+| `BANNER_LSFG4_FP16_ONLY=402,405,…` | half precision only on these LSFG 4 stages (bisecting a bad stage) |
+| `BANNER_WLRS_FG_GPU_TIMES=0` / `BANNER_WLRS_FG_GPU_WINDOW=5` | GPU timestamps off / summary window in seconds (default 10) |
+
+Read per run, session log area framegen: `GPU time last 10 s (N frames measured): LSFG 4 (half precision,
+motion detail 3, precise barriers, flow 0.80, 1920x1080) on N real frames with 1.00 generated each: p50 X / p99 Y
+ms per real frame (per real frame part …, generated frames …); … | frame command buffer … | frame generation CPU
+recording …`, plus the usual `stats` / `perf` lines (shown fps, late, present ms). The drawer readout shows
+the same p50 as "x.x ms/frame GPU".
+
+A/B env lines (always with `BANNER_WLRS_FG_AUTOSTART=2` or `=3` and LSFG Native as the game's engine; one
+line per run):
+```
+BANNER_LSFG_MODEL=3.1                                   # 3.1 reference
+BANNER_LSFG_MODEL=3.1 BANNER_LSFG31_FP16=1              # 3.1 half precision
+BANNER_LSFG_MODEL=4 BANNER_WLRS_FG_FLOW=0.8             # LSFG 4 as tested
+BANNER_LSFG_MODEL=4 BANNER_WLRS_FG_FLOW=0.65
+BANNER_LSFG_MODEL=4 BANNER_WLRS_FG_FLOW=0.5
+BANNER_LSFG_MODEL=4 BANNER_LSFG4_FP16=0                 # LSFG 4 full precision
+BANNER_LSFG_MODEL=4 BANNER_LSFG4_BARRIERS=global        # old barriers
+BANNER_LSFG_MODEL=4 BANNER_LSFG4_REFINED=2
+BANNER_LSFG_MODEL=4 BANNER_LSFG4_REFINED=1
+BANNER_LSFG_MODEL=4 BANNER_LSFG4_SECONDARY=0            # recorded every frame
+```
+Capture 720p vs Panel stays the Capture resolution setting.
+
+Offline (lavapipe, validation + sync validation, `framegen/tests/lsfg_host_vulkan.rs`): every line above
+interpolates the test square correctly with 0 validation errors (2x/3x/4x, motion detail 1/2/3, RGBA8 and
+RGBA16F for 3.1 half precision). Precise barriers remove little: at 1920x1080 flow 0.8, 131 batches per
+frame, 1 needs no barrier and 3 only an execution dependency, the rest still need their memory barrier.
+
 ## Known gaps (not built yet)
 - Compositor/protocol: damage rectangles, SUBOPTIMAL returns, HDR fail/retry, plain dma-buf / wl_shm fallback for
   the Rust adapter.
@@ -90,4 +144,6 @@ On the device check, in this order:
 COMMIT_LATCH, BACK_PRESSURE, GPU_FENCES, PRESENT_TIME, LATCH_READY, FIFO, CAP_PERIODS, OCCLUSION, ADPF, REUSE_TX,
 STATS, DMABUF_V5, XDG_V6, COMPAT, FG_FIRST, FG_TIMELINE, CURSOR_SHAPE) set per game/container env (=0 turns a default
 off). Adapter: the Classic `WRAPPER_*` / `BANNER_*` env (see docs/wayland-rust/adapter-nonadreno-progress.md) plus
-`BANNER_VKRS_*`. LSFG 4: `BANNER_LSFG_MODEL`, `BANNER_LSFG4_FP16`, `BANNER_LSFG4_FP16_ONLY`, `BANNER_LSFG4_SECONDARY`.
+`BANNER_VKRS_*`. LSFG: `BANNER_LSFG_MODEL`, `BANNER_LSFG4_FP16`, `BANNER_LSFG4_FP16_ONLY`, `BANNER_LSFG4_SECONDARY`,
+`BANNER_LSFG4_BARRIERS`, `BANNER_LSFG4_REFINED`, `BANNER_LSFG31_FP16`; frame generation tests: `BANNER_WLRS_FG_AUTOSTART`,
+`BANNER_WLRS_FG_FLOW`, `BANNER_WLRS_FG_GPU_TIMES`, `BANNER_WLRS_FG_GPU_WINDOW`.

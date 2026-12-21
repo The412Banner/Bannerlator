@@ -9542,8 +9542,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // same Wine session against the old binary and this build and compares them.
     // Version 4: types the soft keyboard's text (TYPE_TEXT) and reports a text box's cursor (TEXT_WATCH /
     // TEXT_FOCUS), for yserver sessions. Version 5: TEXT_TAP (a tap on the text box brings back a closed
-    // keyboard) and the TEXT_FOCUS flags.
-    private static final String BUNDLED_WINHANDLER_VERSION = "5-text-tap";
+    // keyboard) and the TEXT_FOCUS flags. Version 6: a window whose game switched typing on (our Wine's
+    // __wine_ime_input_active property) counts as a text box.
+    private static final String BUNDLED_WINHANDLER_VERSION = "6-ime-prop";
 
     // Stage the APK-bundled wfm.exe (the in-container file manager) into this container's
     // drive_c\windows, overwriting whatever the imagefs shipped. Previously wfm.exe lived only in the

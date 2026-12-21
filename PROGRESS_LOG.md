@@ -1,5 +1,17 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Keyboard for games that draw their own text boxes (feat/game-text-box-keyboard, CI pending)
+- Why: user (Absolver, Wayland mode): no keyboard on the name box. Watched with WINEDEBUG=+imm: Absolver (UE4) gives
+  its window an input context only while the name box is selected (3/3). User: "make it work for as many games as
+  possible", "start with our v20 droiddeck proton".
+- Wine (proton-wine staging/proton_11.19.1-DroidDeck/ime-typing aecb83a9, CI 50713211867 green): win32u tells the
+  driver when the focused window's input context goes on/off (new pSetIMEInputActive) and marks the top-level
+  window (__wine_ime_input_active 2/1); winewayland enables text input with the window as cursor rectangle on, disables
+  off -> Bannerlator's existing Wayland rule shows/hides the keyboard (no app change for Wayland mode).
+- App (this branch): winhandler.exe counts a window with the property at 2 as a text box (yserver sessions), version
+  6-ime-prop.
+- Device test: waits; the Odin is held by another session tonight.
+
 ## 2026-12-20 — Phone keyboard typing MERGED to main (user "merge", 20:4x EST)
 - Fast-forward of feat/phone-keyboard-typing (tested build 97fed396 + log commits only), backup
   refs/backup/20261220/main-before-phone-keyboard-typing = bac80cb5. CI on the code: build-artifacts 50703284807 green x4,

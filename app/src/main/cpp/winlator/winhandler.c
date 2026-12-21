@@ -302,7 +302,8 @@ static void queue_text(const unsigned char *p, int n) {
  * second, and the app is told when one appears, moves or goes: its sign that the keyboard is wanted.
  * A cursor counts as gone only after it stayed away for a moment, so a focus change inside a window
  * does not hide and show the keyboard. It also says when a tap (RC_TEXT_TAP) lands on the box with the
- * cursor and when the cursor moves to another box: the app opens a keyboard the user had closed. */
+ * cursor and when the cursor moves to another box: the app opens a keyboard the user had closed. A window
+ * whose program switched typing on (ime_input_active_prop) counts as a text box without a cursor. */
 #define WATCH_MS 150
 #define WATCH_GONE_POLLS 4
 #define TAP_SETTLE_MS 100 /* the click reaches the program before the check */
@@ -310,6 +311,10 @@ static void queue_text(const unsigned char *p, int n) {
 #define TEXT_OTHER_BOX 2  /* RC_TEXT_FOCUS [18]: the text cursor moved to another box */
 static volatile LONG text_watch;
 static volatile LONG tap_time; /* GetTickCount of the last RC_TEXT_TAP, 0 = none */
+/* Our Wine (win32u) sets this on a top-level window when its program switches typing on (2) or off (1):
+ * games that draw their own text boxes (Unreal, Unity, SDL) give the window an input context only while
+ * one is selected, and show no text cursor. */
+static const WCHAR ime_input_active_prop[] = L"__wine_ime_input_active";
 
 /* Whether the mouse pointer (where the tap clicked) is on the window with the text cursor. */
 static BOOL pointer_on_box(HWND caret_window) {
@@ -353,6 +358,12 @@ static DWORD WINAPI text_watch_thread(LPVOID arg) {
       r.bottom = b.y > a.y ? b.y : a.y + 1;
       active = 1;
       window = gi.hwndCaret;
+    } else if (fg) {
+      HWND root = GetAncestor(fg, GA_ROOT);
+      if (root && GetPropW(root, ime_input_active_prop) == (HANDLE)2 && GetWindowRect(root, &r)) {
+        active = 1; /* the whole window stands for the text box */
+        window = root;
+      }
     }
     unsigned char flags = 0;
     LONG tap = tap_time;

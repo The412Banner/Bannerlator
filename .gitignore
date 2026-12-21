@@ -66,3 +66,5 @@ art*/
 # NeuralScale core pack (bridge DLLs + data) made by app/src/main/cpp/neuralscale/build-core-pack.sh in _build.yml, never committed.
 /app/src/main/assets/neuralscale/neuralscale-core.tzst
 __pycache__/
+# liblsfg4fp16.so (LSFG 4 half-precision converter): built by _build.yml from tools/lsfg4-fp16, never committed.
+/app/src/main/jniLibs/arm64-v8a/liblsfg4fp16.so

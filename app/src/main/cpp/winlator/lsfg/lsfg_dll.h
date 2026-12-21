@@ -68,6 +68,27 @@ constexpr uint32_t kShaderChainFirst= 280u;
 constexpr uint32_t kShaderChainLast = 302u;
 constexpr uint32_t kShaderCount     = 25u;
 
+// LSFG 4 (Lossless Scaling 3.3 and newer): 32 more DXBC compute shaders at RCDATA 401-432. They
+// are translated like the 3.1 chain and, when liblsfg4fp16.so is present, also converted to half
+// precision (fp16/lsfg4_fp16.h). Only the Rust Wayland compositor runs them; the C++ engines read
+// the 3.1 chain from the same cache and skip these. The half-precision copies are stored under
+// id kLsfg4Fp16IdBase + id, and only for the stages that took half arithmetic.
+constexpr uint32_t kLsfg4First      = 401u;
+constexpr uint32_t kLsfg4Last       = 432u;
+constexpr uint32_t kLsfg4Count      = 32u;
+constexpr uint32_t kLsfg4Fp16IdBase = 0x10000u;
+
+// What the cache holds of LSFG 4 (cache header extension, version 2).
+enum class Lsfg4State : uint32_t {
+    Absent = 0,            // the DLL has none of the LSFG 4 shaders (older than 3.3)
+    Ready = 1,             // all 32 translated (and validated when liblsfg4fp16.so was there)
+    Incomplete = 2,        // the DLL has some of 401-432 but not all
+    TranslationFailed = 3, // a shader failed DXBC->SPIR-V
+    Invalid = 4            // a translated shader failed SPIR-V validation
+};
+
+const char* lsfg4StateName(Lsfg4State s);
+
 // Upstream spelling for the two ids the ported chain files refer to by name.
 // Kept so those files stay byte-close to their upstream form; these alias the
 // constants above rather than being a second source of truth.
@@ -101,21 +122,25 @@ DllStatus validateDll(const std::string& dllPath);
 // Which producer would be used for this DLL.
 Variant dllVariant(const std::string& dllPath, bool preferFp16);
 
-// A fingerprint of the base chain (the 25 DXBC modules), 0 when the DLL is unusable. The same value means
-// the same frame generation, so a newer Lossless Scaling that only drops the precompiled variants (3.3 did)
-// can be told apart from one that changes the shaders.
+// A fingerprint of the frame generation a DLL runs: the 25 DXBC modules of the 3.1 chain, plus the 32
+// LSFG 4 modules when the DLL has all of them; 0 when the DLL is unusable. The same value means the same
+// frame generation, so a newer Lossless Scaling that only drops the precompiled variants can be told apart
+// from one that changes the shaders or adds LSFG 4 (3.3 did both: dropped the variants, added LSFG 4).
 uint64_t chainFingerprint(const std::string& dllPath);
 
-// Parse the DLL, produce all 25 SPIR-V modules, and write them to cachePath
-// (via temp file + rename, so a failed build cannot leave a half-written
-// cache behind). Records which producer ran in the cache header.
+// Parse the DLL, produce all 25 SPIR-V modules of the 3.1 chain and, when the
+// DLL has them, the LSFG 4 modules, and write them to cachePath (via temp file
+// + rename, so a failed build cannot leave a half-written cache behind).
+// Records which producer ran in the cache header. LSFG 4 is optional: a
+// failure there leaves it out of the cache and never fails the build.
 DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, bool preferFp16);
 
 // Is the cache current for this DLL? Compares source size + content hash.
 DllStatus cacheMatchesSource(const std::string& cachePath, const std::string& dllPath,
                              bool& outMatches);
 
-// Load a previously built cache.
+// Load a previously built cache (version 1 or 2). Only the 25 modules of the
+// 3.1 chain are returned; LSFG 4 modules are skipped.
 DllStatus loadModules(const std::string& cachePath, ModuleSet& outSet);
 
 // Which producer built an existing cache, without loading the modules.

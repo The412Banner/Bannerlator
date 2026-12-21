@@ -107,9 +107,9 @@ object LosslessStore {
                 return Result.UNCHANGED
             }
             // Lossless Scaling 3.2.x carries its own precompiled SPIR-V of the chain; 3.3 dropped it and keeps the same
-            // DXBC chain (checked 12-19: all 25 modules byte-identical 3.2.2 vs 3.3), so taking 3.3 over 3.2.x would only
-            // move the user from the precompiled shaders to translated ones. Keep the copy in use while the frame
-            // generation is the same; a store copy with different shaders, or one with precompiled shaders, is taken.
+            // DXBC chain (checked 12-19: all 25 modules byte-identical 3.2.2 vs 3.3). Keep the copy in use while the frame
+            // generation is the same; a store copy with different shaders, or one with precompiled shaders, is taken. The
+            // fingerprint includes the LSFG 4 shaders when a DLL has them, so 3.3 (which adds LSFG 4) is taken over 3.2.x.
             if (have && LsfgNative.hasPrecompiled(dll) && !LsfgNative.hasPrecompiled(src)) {
                 val inUse = LsfgNative.chainFingerprint(dll)
                 if (inUse != 0L && inUse == LsfgNative.chainFingerprint(src)) {

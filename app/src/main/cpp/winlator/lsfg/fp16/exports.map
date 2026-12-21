@@ -1,0 +1,10 @@
+{
+  global:
+    lsfg4_fp16_abi;
+    lsfg4_fp16_version;
+    lsfg4_fp16_convert;
+    lsfg4_fp16_validate;
+    lsfg4_fp16_free;
+  local:
+    *;
+};

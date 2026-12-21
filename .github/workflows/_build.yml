@@ -602,6 +602,41 @@ jobs:
       if: steps.cache-lsfg.outputs.cache-hit != 'true'
       run: ./build-lsfg-android.sh
 
+    # liblsfg4fp16.so: SPIRV-Tools half-precision conversion of the LSFG 4 shaders, loaded by the app's
+    # shader-cache builder (winlator/lsfg/lsfg_dll.cpp, dlopen). Built apart from the Gradle CMake because
+    # SPIRV-Tools is large: SPIRV-Tools + SPIRV-Headers at the commits pinned in tools/lsfg4-fp16/pins.env,
+    # cached on the converter's sources, the pins and the NDK.
+    - name: Cache the LSFG 4 half-precision converter
+      id: cache-lsfg4fp16
+      uses: actions/cache@v4
+      with:
+        path: app/src/main/jniLibs/arm64-v8a/liblsfg4fp16.so
+        key: lsfg4fp16-ndk26.1.10909125-${{ hashFiles('tools/lsfg4-fp16/build.sh', 'tools/lsfg4-fp16/pins.env', 'app/src/main/cpp/winlator/lsfg/fp16/**') }}
+
+    - name: Build the LSFG 4 half-precision converter (only if not cached)
+      if: steps.cache-lsfg4fp16.outputs.cache-hit != 'true'
+      run: WORK="$RUNNER_TEMP/lsfg4-fp16" tools/lsfg4-fp16/build.sh android app/src/main/jniLibs/arm64-v8a/liblsfg4fp16.so
+
+    - name: Check liblsfg4fp16.so (exports and dependencies)
+      run: |
+        set -euo pipefail
+        SO=app/src/main/jniLibs/arm64-v8a/liblsfg4fp16.so
+        NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+        test -s "$SO"
+        EXP=$("$NDK_BIN/llvm-nm" -D --defined-only "$SO" | awk '{print $NF}' | sort | tr '\n' ' ')
+        echo "exports: $EXP"
+        test "$EXP" = "lsfg4_fp16_abi lsfg4_fp16_convert lsfg4_fp16_free lsfg4_fp16_validate lsfg4_fp16_version " \
+          || { echo "::error::liblsfg4fp16.so exports more or less than its C interface"; exit 1; }
+        NEED=$("$NDK_BIN/llvm-readelf" -d "$SO" | sed -n 's/.*NEEDED.*\[\(.*\)\]/\1/p')
+        echo "NEEDED: $(echo $NEED)"
+        for n in $NEED; do
+          case "$n" in
+            libc.so|libdl.so|libm.so|liblog.so) ;;
+            *) echo "::error::liblsfg4fp16.so needs $n"; exit 1 ;;
+          esac
+        done
+        ls -l "$SO"
+
     # --- bl-steam-client: the native Rust Steam CM engine (libblsteam.so) --------------------
     # Cross-compiled with cargo for aarch64-linux-android and dropped into jniLibs so it ships in
     # every flavor exactly like the other prebuilt .so files. rustup/cargo are preinstalled on the

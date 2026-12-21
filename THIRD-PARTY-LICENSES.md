@@ -62,6 +62,8 @@ SOFTWARE.
 | [WinNative](https://github.com/WinNative-Emu/WinNative) — `wn-steam-client` Rust crate + `wnsteam` Kotlin facades | **WinNative-Emu** contributors | **GPL-3.0-or-later** ✔ | The native Steam CM engine `libblsteam.so` (`app/src/main/cpp/bl-steam-client/`, crate `bl-steam-client`) and the `com.winlator.star.store.blsteam` facades are a rebranded derivative of WinNative's `wnsteam` engine (upstream `a2020b7`). Provenance + the GPL §5 statement of changes: `app/src/main/cpp/bl-steam-client/NOTICE.md` |
 | [gbe_fork](https://github.com/Detanup01/gbe_fork) / [Goldberg Steam Emu](https://mr_goldberg.gitlab.io/goldberg_emulator/) | **Detanup01** / **Mr_Goldberg** | **LGPL-3.0** ✔ | The **Goldberg auto-patch** (Regular / Experimental / ColdClient tiers) for offline/emulated play |
 | [Pluvia](https://github.com/oxters168/Pluvia) | **oxters168** | **GPL-3.0** ✔ | Referenced (alongside GameNative) for Steam login/session patterns |
+| [MAKO](https://github.com/eugeniosegala/MAKO) | **Eugenio Segala** and contributors | **GPL-3.0-or-later** ✔ | **LSFG Native, LSFG 4 model**: the LSFG 4 compute graph (`engine/mako-backend/src/shaderchains/lsfg40.{hpp,cpp}`, commit `118f9a7`: images, extents, wiring, dispatch sizes, batches, constants) ported to Rust in `app/src/main/cpp/waylandrs/framegen/src/lsfg/chain4.rs`, and its half-precision conversion (`extraction/spirv_fp16.cpp`) in `app/src/main/cpp/winlator/lsfg/fp16/lsfg4_fp16.cpp` |
+| [LSFG4-Android](https://github.com/snoozeGG/LSFG4-Android) (fork of [FrankBarretta/LSFG-Android](https://github.com/FrankBarretta/LSFG-Android)) | **snoozeGG** (LSFG 4 port); **FrankBarretta** (LSFG-Android) | **GPL-3.0-or-later** ✔ (the `LSFG-Android-Application` tree) | **LSFG Native, LSFG 4 model**: the Android port of MAKO's graph on the DXVK translator (`lsfg4/graph.cpp` shader table and densely numbered bindings, commit `e8129d8`), the SPIR-V 1.5 setting and the fp16 conversion wiring at import (`android_shader_loader.cpp`, `lsfg4/fp16.cpp`); the SPIRV-Tools / SPIRV-Headers commits are the ones it pins |
 
 ---
 
@@ -84,6 +86,7 @@ SOFTWARE.
 | DXVK `dxbc` compiler (vendored subset, `app/src/main/cpp/thirdparty/dxbc`) | doitsujin | Zlib *(per upstream)* | DXBC → SPIR-V translation of the user's own Lossless Scaling shaders for **LSFG Native** — nothing proprietary is bundled |
 | Eden emulator — native LSFG present path (PR #4263, camillelavey) | Eden Team | GPL-3.0 *(per upstream)* | **LSFG Native**: PE-resource shader map, ALPHA/BETA/GAMMA/DELTA chain decomposition and pacer, ported into the compositor (WinNative's implementation used as design reference, no code) |
 | [OpenXR-SDK](https://github.com/KhronosGroup/OpenXR-SDK) | Khronos | Apache-2.0 *(per upstream)* | XR support |
+| [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools) `33e0256` + [SPIRV-Headers](https://github.com/KhronosGroup/SPIRV-Headers) `2a611a9` (`liblsfg4fp16.so`, built by CI from `tools/lsfg4-fp16`) | The Khronos Group | **Apache-2.0** / Khronos MIT-style ✔ | Half-precision conversion and validation of the LSFG 4 shaders while the app builds the LSFG Native shader cache (`NOTICE_SPIRV_TOOLS.txt`) |
 | [SDL3](https://github.com/libsdl-org/SDL) 3.4.16 (official Android release AAR, unmodified, `vendor/maven/org/libsdl/android/SDL3`) | **Sam Lantinga** and SDL contributors | **Zlib** ✔ | Optional **Steam Controller** support: SDL's HIDAPI Steam drivers read the 2015 / 2026 Steam Controller over Bluetooth LE or USB (only those drivers are enabled) |
 | [Sora](https://github.com/sora-xor/sora-font) and [Nunito Sans](https://github.com/Fonthausen/NunitoSans) static fonts (`app/src/main/res/font/sora_*.ttf`, `nunito_sans_*.ttf`, from Google Fonts) | The Sora Project Authors (© 2019); The Nunito Sans Project Authors (© 2016) | **SIL Open Font License 1.1** ✔ | Headings and body text of the **Deck** interface style |
 
@@ -122,7 +125,7 @@ Ported from [BFE (Banners File Explorer)](https://github.com/The412Banner/BFE), 
 | NVIDIA **Image Scaling (NIS)** | NVIDIA | MIT *(per upstream)* |
 | Qualcomm **Snapdragon GSR (SGSR)** | Qualcomm | BSD-3-Clause *(per upstream)* |
 
-**Lossless Scaling note:** `lsfg-vk` is a Vulkan-layer *reimplementation* of Lossless Scaling's frame generation. **No proprietary Lossless Scaling shaders are bundled.** Users supply their own `Lossless.dll` (from [Lossless Scaling](https://store.steampowered.com/app/993090/) by THS) via the in-app picker.
+**Lossless Scaling note:** `lsfg-vk` is a Vulkan-layer *reimplementation* of Lossless Scaling's frame generation. **No proprietary Lossless Scaling shaders are bundled.** Users supply their own `Lossless.dll` (from [Lossless Scaling](https://store.steampowered.com/app/993090/) by THS) via the in-app picker. The same holds for the LSFG 4 model (MAKO / LSFG4-Android port): its 32 shaders are read from the user's own Lossless.dll (Lossless Scaling 3.3 or newer) on the device and never bundled.
 
 ---
 

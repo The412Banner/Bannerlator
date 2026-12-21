@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["proto", "common", "compositor", "adapter"]
+members = ["proto", "common", "compositor", "adapter", "fx", "framegen"]
 
 [workspace.package]
 version = "0.1.0"

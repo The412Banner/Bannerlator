@@ -1,0 +1,10 @@
+[package]
+name = "bwl_fx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+bwl_common = { workspace = true }
+ash = { workspace = true }
+libc = { workspace = true }

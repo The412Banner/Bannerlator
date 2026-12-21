@@ -32,7 +32,8 @@ public final class WaylandEngine {
     /** LSFG Native test switches the Rust compositor also reads from the app process environment. Unlike
      *  BANNER_WLRS_*, these are cleared when this session's env does not set them, so a previous game's
      *  value does not carry over. */
-    private static final String[] RUST_LSFG_SWITCHES = { "BANNER_LSFG_MODEL", "BANNER_LSFG4_FP16" };
+    private static final String[] RUST_LSFG_SWITCHES = {
+        "BANNER_LSFG_MODEL", "BANNER_LSFG4_FP16", "BANNER_LSFG4_FP16_ONLY", "BANNER_LSFG4_SECONDARY" };
 
     /** The Rust compositor's own switches (BANNER_WLRS_*, plus {@link #RUST_LSFG_SWITCHES}) are read from
      *  the app process environment: copy the ones the user typed for this game/container there before the

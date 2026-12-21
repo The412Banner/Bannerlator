@@ -52,6 +52,32 @@ Highest value first. Use the "(Rust)" shortcuts or any game (Rust is the default
 11. **Other devices**: Red Magic 12 Pro (A850), Pocket FIT / Elite, Retroid Duo (A722).
 12. Copy-path presentation times via `VK_GOOGLE_display_timing` (only if the driver lists it).
 
+## LSFG 4 in LSFG Native (branch feat/lsfg4-native, not device-tested yet)
+
+Needs Lossless Scaling 3.3 or newer: its Lossless.dll carries the 32 LSFG 4 shaders (RCDATA 401-432). After the
+update the app rebuilds the shader cache by itself (cache version 2). Setting: **LSFG model** (Auto / LSFG 4 /
+LSFG 3.1) beside the other LSFG Native options and in the in-game menu (Rust compositor only); Auto = LSFG 4 when
+the cache has it. Test env: `BANNER_LSFG_MODEL=auto|4|3.1`, `BANNER_LSFG4_FP16=0` (full precision),
+`BANNER_LSFG4_FP16_ONLY=405,406,…` (half precision on these stages only), `BANNER_LSFG4_SECONDARY=0` (prepass
+recorded every frame instead of replayed).
+
+Proven offline only: cache build from the 3.3 DLL (32/32 translated + valid, 28 in half precision); the whole
+engine through its public API on lavapipe with sync validation (`framegen/tests/lsfg_host_vulkan.rs`): correct
+interpolated positions at 2x/3x/4x, RGBA8 and RGBA16F, live switch 4 <-> 3.1, 0 validation errors. Half-precision
+stage 431 crashes lavapipe (its half `exp2`), so run it on the device first.
+
+On the device check, in this order:
+1. Logcat `LsfgDll` after the cache build: `cached 25 LSFG 3.1 modules (dxbc-translated) and LSFG 4 ready (32 full,
+   28 half precision)` and the conversion time (`liblsfg4fp16.so` must load: `half precision by SPIRV-Tools …`).
+2. Session log (area framegen): `LSFG 4: 32 pipelines made in … ms, half precision on 28 of 32 stages` and
+   `LSFG Native runs LSFG 4 (half precision) at WxH … prepass recorded once and replayed`; no `LSFG 4 cannot run`.
+3. Picture: no garbage, no black frames, moving objects solid (compare LSFG 3.1 in the same scene). If wrong,
+   retry with `BANNER_LSFG4_FP16=0`; if that is right, bisect with `BANNER_LSFG4_FP16_ONLY` (start with all but 431).
+4. Pacing as LSFG 3.1 was proven (60/2x = 120, 30/4x = 120, 0 late) and the GPU time per real frame at 2x flow 0.5
+   and 0.8 (LSFG4-Android: ~24 ms on an S25 at 2x flow 0.5 with half precision).
+5. Drawer readout starts with `LSFG 4 ·`; switching the model in-game rebuilds the chain (one short hitch).
+6. Logcat for FATAL; Classic Wayland and X11 LSFG Native still run 3.1 from the new cache.
+
 ## Known gaps (not built yet)
 - Compositor/protocol: damage rectangles, SUBOPTIMAL returns, HDR fail/retry, plain dma-buf / wl_shm fallback for
   the Rust adapter.
@@ -64,4 +90,4 @@ Highest value first. Use the "(Rust)" shortcuts or any game (Rust is the default
 COMMIT_LATCH, BACK_PRESSURE, GPU_FENCES, PRESENT_TIME, LATCH_READY, FIFO, CAP_PERIODS, OCCLUSION, ADPF, REUSE_TX,
 STATS, DMABUF_V5, XDG_V6, COMPAT, FG_FIRST, FG_TIMELINE, CURSOR_SHAPE) set per game/container env (=0 turns a default
 off). Adapter: the Classic `WRAPPER_*` / `BANNER_*` env (see docs/wayland-rust/adapter-nonadreno-progress.md) plus
-`BANNER_VKRS_*`.
+`BANNER_VKRS_*`. LSFG 4: `BANNER_LSFG_MODEL`, `BANNER_LSFG4_FP16`, `BANNER_LSFG4_FP16_ONLY`, `BANNER_LSFG4_SECONDARY`.

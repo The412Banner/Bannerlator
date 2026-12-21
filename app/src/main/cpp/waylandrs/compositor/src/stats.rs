@@ -17,6 +17,7 @@ use crate::slog;
 pub struct Stats {
     intervals: Vec<i64>,
     last_present: i64,
+    last_presents: u32,
     lags: Vec<i64>,
     latches: Vec<i64>,
     scene_cpu: Vec<i64>,
@@ -36,7 +37,7 @@ pub struct Stats {
     present_commit: HashMap<u64, i64>,
 }
 
-fn pct(v: &mut [i64], p: f64) -> f64 {
+pub(crate) fn pct(v: &mut [i64], p: f64) -> f64 {
     if v.is_empty() {
         return 0.0;
     }
@@ -61,18 +62,22 @@ impl Stats {
     }
     /// A scene was presented; `new_frame` = it put a new image on screen that is not zero-copy (a
     /// copy-path present or a new layer copy). Zero-copy buffers report themselves (zero_copy_frame).
-    pub fn scene_presented(&mut self, t: i64, new_frame: bool) {
+    /// `presents` = swapchain presents of the scene (frame generation: its generated frames + the real
+    /// one, shown on as many refreshes): the next scene is late only when it comes more than half a
+    /// refresh after those.
+    pub fn scene_presented(&mut self, t: i64, new_frame: bool, presents: u32) {
         if new_frame {
             self.pending = Some((false, false));
         }
         if self.last_present > 0 {
             let d = t - self.last_present;
             self.intervals.push(d);
-            if self.refresh > 0 && d > self.refresh * 3 / 2 {
+            if self.refresh > 0 && d > self.refresh * self.last_presents.max(1) as i64 + self.refresh / 2 {
                 self.late += 1;
             }
         }
         self.last_present = t;
+        self.last_presents = presents.max(1);
     }
     pub fn scene_cpu(&mut self, ns: i64) {
         self.scene_cpu.push(ns);
@@ -163,13 +168,31 @@ mod tests {
         s.zero_copy_frame();
         s.commit_latched();
         s.tick(1_000_000, v);
-        s.scene_presented(2_000_000, true);
+        s.scene_presented(2_000_000, true, 1);
         s.tick(9_000_000, v);
         // a refresh with nothing new
-        s.scene_presented(10_000_000, false);
+        s.scene_presented(10_000_000, false, 1);
         s.tick(17_000_000, v);
         assert_eq!((s.frames, s.zero_copy, s.commit_latched), (2, 1, 1));
         assert!(s.zero_copy <= s.frames && s.commit_latched <= s.frames);
+    }
+
+    #[test]
+    fn frame_generation_scenes_are_late_only_after_their_presents() {
+        let mut s = super::Stats::default();
+        let v = crate::host::Vsync::default();
+        let p = 8_333_333;
+        s.tick(1, v);
+        s.tick(1 + p, v);
+        // x2: a scene every two refreshes is on time, three refreshes later is late.
+        s.scene_presented(10 * p, true, 2);
+        s.scene_presented(12 * p, true, 2);
+        assert_eq!(s.late, 0);
+        s.scene_presented(15 * p, true, 1);
+        assert_eq!(s.late, 1);
+        // a single present: late after one and a half refreshes, as before.
+        s.scene_presented(17 * p, true, 1);
+        assert_eq!(s.late, 2);
     }
 
     #[test]

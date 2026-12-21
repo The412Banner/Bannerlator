@@ -78,6 +78,8 @@ pub struct Perf {
     pub refresh_paced: u32,
     pub layer_in_flight_max: i32,
     pub late_frames: u32,
+    /// Scenes that showed the same picture as the last frame-generation source and presented nothing.
+    pub fg_held: u32,
 }
 
 /// Present-interval histogram (0.25 ms buckets up to 128 ms), Classic's perf line.
@@ -168,6 +170,11 @@ pub struct Comp {
     pub timing: timing::TimingState,
     pub scene_state: scene::SceneState,
     pub stats: crate::stats::Stats,
+    /// Bumped whenever pixels can change without the draw list changing: a buffer latched on a surface, a
+    /// colour description applied, an effect setting, the screen window, HDR output, the zero-copy mode.
+    /// Part of the frame-generation scene key (present::fg::FgSourceGate).
+    pub content_serial: u64,
+    pub fg_gate: crate::present::fg::FgSourceGate,
     gone: Arc<Mutex<Vec<ClientId>>>,
 }
 
@@ -207,6 +214,11 @@ impl Comp {
             _ if s.role == Role::Desktop => format!("the desktop ({prog})"),
             _ => format!("window {:#x} ({prog})", s.hwnd),
         }
+    }
+
+    /// New pixels somewhere that the draw list alone does not show (see `content_serial`).
+    pub fn note_content(&mut self) {
+        self.content_serial = self.content_serial.wrapping_add(1);
     }
 
     pub fn schedule_render(&mut self) {
@@ -249,9 +261,11 @@ impl Comp {
         surface::retire_frames(self, false);
         if self.present.apply_window_request() {
             self.dirty = true;
+            self.note_content();
         }
         if self.present.fx_sync() {
             self.dirty = true;
+            self.note_content();
         }
         bpresent::on_vsync(self, &v);
         timing::on_vsync(self, &v);
@@ -295,6 +309,7 @@ impl Comp {
             Msg::ZeroCopy { on, live } => ahb::set_mode(self, on, live),
             Msg::HdrOutput(on) => {
                 color::set_output(on);
+                self.note_content();
                 self.schedule_render();
             }
             Msg::LayerDone { seq, layer, prev_slot, prev_token, retire_sc, release_fence, present_fence, latch_ns, zero_copy } => {
@@ -333,6 +348,11 @@ impl Comp {
         let drops = self.present.layer_drops_take();
         let (zc, ze, zn, zi) = ahb::fence_stats_take(self);
         let zf_ign = if zi > 0 { format!(", ignored {zi}") } else { String::new() };
+        let fg_held = if self.perf.fg_held > 0 {
+            format!(" | {} scenes held (the same picture: frame generation's presents already queued)", self.perf.fg_held)
+        } else {
+            String::new()
+        };
         let ms = |sum: i64, n: u32| if n > 0 { sum as f64 / 1e6 / n as f64 } else { 0.0 };
         let p = &self.perf;
         if p.scenes > 0 || vp.presents > 0 || p.releases > 0 || drops > 0 {
@@ -342,7 +362,7 @@ present {:.2}/{:.2} ms ({}) | fence wait {:.2}/{:.2} ms ({}, {} GPU release wait
 release {:.2}/{:.2} ms ({}, {} held) | {} pool drops | \
 {} replaced unshown, {} refresh-paced | layer in flight max {} | \
 present interval p99 {:.2} ms, max {:.2} ms | slot wait {:.2}/{:.2} ms ({}) | \
-{} late frames, {} in flight | copy path {} | zero-copy fences: client {}, exported {}, none {}{}",
+{} late frames, {} in flight | copy path {} | zero-copy fences: client {}, exported {}, none {}{}{}",
                 p.ticks, p.scenes, self.stat_frames, p.copy_scenes, zero_copy, layer_frames,
                 ms(p.scene_ns, p.scenes), p.scene_max_ns as f64 / 1e6, vp.base_kept, vp.base_presents,
                 ms(vp.acquire_ns, vp.acquires), vp.acquire_max_ns as f64 / 1e6,
@@ -353,10 +373,11 @@ present interval p99 {:.2} ms, max {:.2} ms | slot wait {:.2}/{:.2} ms ({}) | \
                 self.pi.p99_ms(), self.pi.max_ns as f64 / 1e6,
                 ms(vp.slot_wait_ns, vp.slot_waits), vp.slot_wait_max_ns as f64 / 1e6, vp.slot_waits,
                 p.late_frames, self.bufs.frames_in_flight.len(),
-                if self.present.async_copy() { "async" } else { "sync" }, zc, ze, zn, zf_ign);
+                if self.present.async_copy() { "async" } else { "sync" }, zc, ze, zn, zf_ign, fg_held);
             self.pi.reset();
             self.perf = Perf::default();
         }
+        self.present.fg_debug_window();
         self.stat_frames = 0;
         self.stat_dmabuf = 0;
         self.stat_shm = 0;
@@ -489,6 +510,8 @@ pub fn run(test_ready: Option<std::sync::mpsc::Sender<()>>) -> i32 {
         timing: timing::TimingState::default(),
         scene_state: scene::SceneState::default(),
         stats: crate::stats::Stats::default(),
+        content_serial: 0,
+        fg_gate: crate::present::fg::FgSourceGate::default(),
         gone: gone.clone(),
     };
 

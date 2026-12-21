@@ -197,6 +197,7 @@ fn latch(comp: &mut Comp, chain: u32, q: Queued) {
         f.discard(comp);
     }
     color::present_color(comp, sid, qcolor);
+    comp.note_content();
     surface::take_dmabuf(comp, sid, key, None);
     surface::hud_latched(comp, sid, counted);
     if let Some(s) = comp.surfaces.get_mut(&sid) {

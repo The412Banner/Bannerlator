@@ -8,7 +8,8 @@ use super::surface::{self, Sid};
 use super::{ahb, color, xdg, Comp, INPUT_SPACE_H, INPUT_SPACE_W};
 use crate::cfg;
 use crate::color_types::{BannerColor, HdrPath};
-use crate::present::{Draw, HdrFrame};
+use crate::present::fg::fg_scene_key;
+use crate::present::{Draw, HdrFrame, RenderResult};
 use crate::reactor::Tmr;
 use crate::slog;
 
@@ -419,6 +420,29 @@ pub fn commit_latch(comp: &mut Comp, sid: Sid) {
     }
 }
 
+/// The copy path. With frame generation, a scene showing the same picture as the last one frame
+/// generation took (no new buffer, same draws: a commit without a buffer) presents nothing and returns
+/// None: the interpolated and real frames queued for the coming refreshes are the picture
+/// (present::fg::FgSourceGate). `*gated` = frame generation decided about this scene.
+#[allow(clippy::too_many_arguments)]
+fn render_copy(comp: &mut Comp, framegen: bool, gated: &mut bool, route: i32, w: i32, h: i32, dl: &[Draw], hf: Option<&HdrFrame>) -> Option<RenderResult> {
+    if !framegen {
+        return Some(comp.present.render(w, h, dl, hf));
+    }
+    *gated = true;
+    let key = fg_scene_key(comp.content_serial, w, h, route, dl);
+    if !comp.fg_gate.admit(key) {
+        return None;
+    }
+    let r = comp.present.render(w, h, dl, hf);
+    if r.presented {
+        comp.fg_gate.taken(key);
+    } else {
+        comp.fg_gate.reset();
+    }
+    Some(r)
+}
+
 pub fn render_scene(comp: &mut Comp) {
     let t_scene = bwl_common::time::now_ns() as i64;
     let mut copy = false;
@@ -467,6 +491,9 @@ pub fn render_scene(comp: &mut Comp) {
     occlusion_skip(comp, &mut dl);
 
     let mut rendered = false;
+    let mut held = false;
+    let mut gated = false;
+    let mut presents = 1u32;
     let mut fx_on = comp.present.fx_active();
     let mut framegen = comp.present.fg_active();
     let (mut hdr_route, hs) = hdr_plan(comp, &dl, w, h, fx_on, framegen);
@@ -499,8 +526,15 @@ pub fn render_scene(comp: &mut Comp) {
     }
     if hdr_route == 2 {
         comp.present.layer_hide();
-        let r = comp.present.render(w, h, &dl, Some(&hs.hf));
+        let r = match render_copy(comp, framegen, &mut gated, 2, w, h, &dl, Some(&hs.hf)) {
+            Some(r) => r,
+            None => {
+                held = true;
+                RenderResult { presented: false, hdr_how: 0, presents: 0 }
+            }
+        };
         rendered = r.presented;
+        presents = r.presents.max(1);
         copy = true;
         if rendered && r.hdr_how == 1 {
             color::frame_shown(hs.color.as_deref(), HdrPath::Swapchain, 0);
@@ -510,6 +544,7 @@ pub fn render_scene(comp: &mut Comp) {
             hdr_copy = Some("the HDR composition pass is unavailable on this driver");
         }
     }
+    let route = hdr_route;
     if hdr_route == 0 || hdr_route == 3 {
         let mut li = if comp.zero_copy && !framegen { layer_candidate(comp, &dl, w, h) } else { None };
         let mut over = li.map(|i| dl.len() - 1 - i).unwrap_or(0);
@@ -604,7 +639,13 @@ pub fn render_scene(comp: &mut Comp) {
             }
         } else {
             comp.present.layer_hide();
-            rendered = comp.present.render(w, h, &dl, None).presented;
+            match render_copy(comp, framegen, &mut gated, route, w, h, &dl, None) {
+                Some(r) => {
+                    rendered = r.presented;
+                    presents = r.presents.max(1);
+                }
+                None => held = true,
+            }
             copy = true;
             hdr_copy = Some(if ov_blocks { "a window is above it and this display cannot compose a second layer in hardware" }
                 else if fx_blocks { "a window is above it and screen effects need the whole scene" }
@@ -613,14 +654,28 @@ pub fn render_scene(comp: &mut Comp) {
                 else { "it is not the one fullscreen window (only that one gets its own display layer)" });
         }
     }
+    if !gated {
+        comp.fg_gate.reset();
+    }
     if let (Some(reason), true, true) = (hdr_copy, rendered, color::hdr_open()) {
         hdr_count_copied(comp, &dl, reason);
     }
-    if rendered {
+    if held {
+        // Nothing new to show: frame generation's presents of the last game frame are on their way. The
+        // scene still counts as drawn for the clients that asked for a frame callback.
+        comp.perf.fg_held += 1;
+        comp.present.fg_debug_held();
+        let order = comp.surf_order.clone();
+        for sid in order {
+            let frames = comp.surfaces.get_mut(&sid).map(|s| std::mem::take(&mut s.frames)).unwrap_or_default();
+            surface::fire_frames(frames);
+        }
+        surface::retire_frames(comp, false);
+    } else if rendered {
         let t = bwl_common::time::now_ns() as i64;
         comp.stat_frames += 1;
         comp.pi.note(t);
-        comp.stats.scene_presented(t, copy || comp.present.layer_frames_peek() != layer_frames_before);
+        comp.stats.scene_presented(t, copy || comp.present.layer_frames_peek() != layer_frames_before, presents);
         // Copy-path frames and layer copies are both ring frames: what they read stays held until the
         // newest of them retires (in-order queue).
         let seq = comp.present.last_frame_seq();

@@ -22,9 +22,11 @@ pub struct Shaders {
 
 impl Shaders {
     /// Load the cache and create every 3.1 module; `spirv_target` lowers modules above it (never
-    /// on a 1.3+ device). None on any failure (logged as Classic logs it). The returned set keeps
-    /// the LSFG 4 words (its 3.1 modules are moved out).
-    pub fn new(ctx: &Ctx, cache_path: &str, spirv_target: u32) -> Option<(Shaders, cache::ModuleSet)> {
+    /// on a 1.3+ device). `half`: use the cache's half-precision copy of a module where it has one
+    /// (BANNER_LSFG31_FP16=1 on a device with shaderFloat16). None on any failure (logged as
+    /// Classic logs it). The returned set keeps the LSFG 4 words (its 3.1 modules are moved out);
+    /// the count is how many modules run half precision.
+    pub fn new(ctx: &Ctx, cache_path: &str, spirv_target: u32, half: bool) -> Option<(Shaders, cache::ModuleSet, u32)> {
         let mut set = match cache::load(cache_path) {
             Ok(s) => s,
             Err(st) => {
@@ -32,9 +34,19 @@ impl Shaders {
                 return None;
             }
         };
+        let mut used = 0u32;
+        if half {
+            for h in std::mem::take(&mut set.v31_fp16) {
+                if let Some(m) = set.modules.iter_mut().find(|m| m.id == h.id) {
+                    m.words = h.words;
+                    used += 1;
+                }
+            }
+        }
         let sh = Self::from_set(ctx, &mut set, spirv_target)?;
         set.modules.clear();
-        Some((sh, set))
+        set.v31_fp16.clear();
+        Some((sh, set, used))
     }
 
     fn from_set(ctx: &Ctx, set: &mut cache::ModuleSet, spirv_target: u32) -> Option<Shaders> {

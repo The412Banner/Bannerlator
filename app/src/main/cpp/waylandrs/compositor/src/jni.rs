@@ -702,8 +702,8 @@ pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeSe
     crate::hooks::fg_set_winfg_tuning(model, preset);
 }
 #[no_mangle]
-pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeSetLsfgModel(_e: *mut JNIEnv, _c: jclass, model: jint) {
-    crate::hooks::fg_set_lsfg_model(model);
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeSetLsfgModel(_e: *mut JNIEnv, _c: jclass, model: jint, detail: jint) {
+    crate::hooks::fg_set_lsfg_model(model, detail);
 }
 #[no_mangle]
 pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeFrameGenProblem(_e: *mut JNIEnv, _c: jclass) -> jint {
@@ -826,7 +826,7 @@ pub fn table() -> Vec<(&'static str, &'static str, *mut c_void)> {
         nativeSetLsfgCachePath: "(Ljava/lang/String;)V",
         nativeSetFrameGenTuning: "(FF)V",
         nativeSetWinFgTuning: "(II)V",
-        nativeSetLsfgModel: "(I)V",
+        nativeSetLsfgModel: "(II)V",
         nativeFrameGenProblem: "()I",
         nativeFrameGenCapsReason: "()Ljava/lang/String;",
         nativeFrameGenStats: "()[F",

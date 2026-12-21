@@ -12,6 +12,7 @@
 //!   LSFG_TEST_FORMAT    rgba8 (default) | rgba16f (the compositor's FP16 HDR frames)
 //!   LSFG_TEST_SWITCH    1 = switch to the other model (4 <-> 3.1) halfway, live, as the in-game
 //!                       menu does
+//!   LSFG_TEST_REFINED   LSFG 4 motion detail (refined levels) 1..3, default 3
 //!   BANNER_LSFG4_FP16 / BANNER_LSFG4_SECONDARY are read by the engine as on the device.
 //! Run: VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json LSFG_TEST_CACHE=... \
 //!      cargo test -p bwl_framegen --test lsfg_host_vulkan -- --nocapture
@@ -108,6 +109,7 @@ fn lsfg_runs_on_a_host_driver() {
     let validate = env_or("LSFG_TEST_VALIDATE", "0") == "1";
     let hdr = env_or("LSFG_TEST_FORMAT", "rgba8") == "rgba16f";
     let switch = env_or("LSFG_TEST_SWITCH", "0") == "1";
+    let refined: i32 = env_or("LSFG_TEST_REFINED", "3").parse().unwrap_or(3);
     let other = if model == controls::LSFG_MODEL_3_1 { controls::LSFG_MODEL_4 } else { controls::LSFG_MODEL_3_1 };
     let mut final_model = model;
     let format = if hdr { vk::Format::R16G16B16A16_SFLOAT } else { vk::Format::R8G8B8A8_UNORM };
@@ -160,7 +162,7 @@ fn lsfg_runs_on_a_host_driver() {
         controls::set_engine(bwl_framegen::ENGINE_LSFG);
         controls::set_lsfg_cache_path(Some(&cache));
         controls::set_tuning(0.8, 60.0);
-        controls::set_lsfg_model(model);
+        controls::set_lsfg_model(model, refined);
         controls::set_armed(true, mult);
         assert!(fg.format_ok(format), "the engine takes {format:?} here");
 
@@ -223,7 +225,7 @@ fn lsfg_runs_on_a_host_driver() {
         for f in 0..frames {
             if switch && f == frames / 2 {
                 eprintln!("switching the model live");
-                controls::set_lsfg_model(other);
+                controls::set_lsfg_model(other, refined);
                 final_model = other;
             }
             let px = scene(w, h, f * 6);
@@ -234,6 +236,7 @@ fn lsfg_runs_on_a_host_driver() {
                 std::ptr::copy_nonoverlapping(px.as_ptr(), upload_ptr, px.len());
             }
             device.begin_command_buffer(cmd, &vk::CommandBufferBeginInfo::default()).expect("begin");
+            fg.scene_begin(cmd);
             let to_dst = vk::ImageMemoryBarrier::default()
                 .image(input)
                 .subresource_range(range)
@@ -260,6 +263,7 @@ fn lsfg_runs_on_a_host_driver() {
             }
             let host = vk::MemoryBarrier::default().src_access_mask(vk::AccessFlags::TRANSFER_WRITE).dst_access_mask(vk::AccessFlags::HOST_READ);
             device.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::HOST, vk::DependencyFlags::empty(), &[host], &[], &[]);
+            fg.scene_end(cmd);
             device.end_command_buffer(cmd).expect("end");
             let started = std::time::Instant::now();
             let cmds = [cmd];

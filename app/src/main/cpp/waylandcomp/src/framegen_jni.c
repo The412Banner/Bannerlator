@@ -42,12 +42,13 @@ Java_com_winlator_star_wayland_WaylandCompositor_nativeSetWinFgTuning(JNIEnv *en
     vkp_framegen_set_winfg_tuning((int)model, (int)perfPreset);
 }
 
-/* LSFG model (Auto / 3.1 / 4) is a Rust compositor setting; the Classic LSFG Native engine only
- * runs LSFG 3.1, so the value is not used here. The symbol exists because both engines bind the
- * same WaylandCompositor native table. */
+/* LSFG model (Auto / 3.1 / 4) and LSFG 4 motion detail are Rust compositor settings; the Classic
+ * LSFG Native engine only runs LSFG 3.1, so the values are not used here. The symbol exists because
+ * both engines bind the same WaylandCompositor native table. */
 JNIEXPORT void JNICALL
-Java_com_winlator_star_wayland_WaylandCompositor_nativeSetLsfgModel(JNIEnv *env, jclass clazz, jint model) {
-    (void)env; (void)clazz; (void)model;
+Java_com_winlator_star_wayland_WaylandCompositor_nativeSetLsfgModel(JNIEnv *env, jclass clazz, jint model,
+                                                                    jint motionDetail) {
+    (void)env; (void)clazz; (void)model; (void)motionDetail;
 }
 
 JNIEXPORT jint JNICALL

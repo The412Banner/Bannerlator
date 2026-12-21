@@ -15,13 +15,15 @@
 //! version 2 only: u32 lsfg4State | u32 lsfg4Fp32 | u32 lsfg4Fp16 | u32 fp16Abi
 //! moduleCount x { u32 id | u32 wordCount (1..=16M) | wordCount x u32 SPIR-V }
 //! ```
-//! Version 1 holds the 25 modules of the 3.1 chain. Version 2 (the app writes it since LSFG 4)
-//! adds the LSFG 4 modules when the DLL has them: ids 401-432 at full precision and, for the
-//! stages `liblsfg4fp16.so` converted, a half-precision copy at [`LSFG4_FP16_ID_BASE`] + id.
+//! Version 1 holds the 25 modules of the 3.1 chain. Version 2 adds the LSFG 4 modules when the
+//! DLL has them: ids 401-432 at full precision and, for the stages `liblsfg4fp16.so` converted, a
+//! half-precision copy at [`LSFG4_FP16_ID_BASE`] + id. Version 3 (the app writes it now) also
+//! carries half-precision copies of the 3.1 chain at [`LSFG31_FP16_ID_BASE`] + id.
 
 pub const CACHE_MAGIC: u32 = 0x4C53_4642;
 pub const CACHE_VERSION_V1: u32 = 1;
-pub const CACHE_VERSION: u32 = 2;
+pub const CACHE_VERSION_V2: u32 = 2;
+pub const CACHE_VERSION: u32 = 3;
 pub const HEADER_SIZE: usize = 32;
 pub const EXT_SIZE: usize = 16;
 const MAX_SPIRV_WORDS: u32 = 16 * 1024 * 1024;
@@ -41,6 +43,7 @@ pub const LSFG4_FIRST: u32 = 401;
 pub const LSFG4_LAST: u32 = 432;
 pub const LSFG4_COUNT: usize = 32;
 pub const LSFG4_FP16_ID_BASE: u32 = 0x10000;
+pub const LSFG31_FP16_ID_BASE: u32 = 0x20000;
 
 /// `lsfg::Lsfg4State`: what the cache holds of LSFG 4.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -134,6 +137,8 @@ pub struct ModuleSet {
     /// Half-precision LSFG 4 modules, by their plain id (401-432); only the converted stages.
     pub lsfg4_fp16: Vec<Module>,
     pub lsfg4_state: Lsfg4State,
+    /// Half-precision 3.1 modules, by their plain id (only the converted ones).
+    pub v31_fp16: Vec<Module>,
     /// `liblsfg4fp16.so` ABI the cache was built with; 0 = the library was not there (no half
     /// precision, no SPIR-V validation at build time).
     pub fp16_abi: u32,
@@ -171,7 +176,7 @@ pub fn parse(bytes: &[u8]) -> Result<ModuleSet, DllStatus> {
     let count = u32_at(bytes, 24).ok_or(DllStatus::CacheUnusable)?;
     let variant = u32_at(bytes, 28).ok_or(DllStatus::CacheUnusable)?;
     let v1 = version == CACHE_VERSION_V1 && count as usize == SHADER_COUNT;
-    let v2 = version == CACHE_VERSION && count as usize >= SHADER_COUNT;
+    let v2 = (version == CACHE_VERSION || version == CACHE_VERSION_V2) && count as usize >= SHADER_COUNT;
     if magic != CACHE_MAGIC || !(v1 || v2) {
         return Err(DllStatus::CacheUnusable);
     }
@@ -181,6 +186,7 @@ pub fn parse(bytes: &[u8]) -> Result<ModuleSet, DllStatus> {
         lsfg4: Vec::new(),
         lsfg4_fp16: Vec::new(),
         lsfg4_state: Lsfg4State::Absent,
+        v31_fp16: Vec::new(),
         fp16_abi: 0,
     };
     let mut off = HEADER_SIZE;
@@ -205,6 +211,8 @@ pub fn parse(bytes: &[u8]) -> Result<ModuleSet, DllStatus> {
             set.modules.push(Module { id, words: words() });
         } else if (LSFG4_FIRST..=LSFG4_LAST).contains(&id) {
             set.lsfg4.push(Module { id, words: words() });
+        } else if id > LSFG31_FP16_ID_BASE && base.contains(&(id - LSFG31_FP16_ID_BASE)) {
+            set.v31_fp16.push(Module { id: id - LSFG31_FP16_ID_BASE, words: words() });
         } else if id > LSFG4_FP16_ID_BASE && (LSFG4_FIRST..=LSFG4_LAST).contains(&(id - LSFG4_FP16_ID_BASE)) {
             set.lsfg4_fp16.push(Module { id: id - LSFG4_FP16_ID_BASE, words: words() });
         }
@@ -223,6 +231,8 @@ pub fn parse(bytes: &[u8]) -> Result<ModuleSet, DllStatus> {
     set.lsfg4.sort_by_key(|m| m.id);
     set.lsfg4_fp16.sort_by_key(|m| m.id);
     set.lsfg4_fp16.dedup_by_key(|m| m.id);
+    set.v31_fp16.sort_by_key(|m| m.id);
+    set.v31_fp16.dedup_by_key(|m| m.id);
     Ok(set)
 }
 
@@ -361,7 +371,7 @@ pub(crate) mod tests {
     /// A version 2 cache as `lsfg::buildCache` writes it now: header, CacheExt, the 3.1 modules,
     /// LSFG 4 full precision, then the half-precision copies at LSFG4_FP16_ID_BASE + id.
     pub fn build_cache_v2(set: &ModuleSet, state: u32, abi: u32) -> Vec<u8> {
-        let count = set.modules.len() + set.lsfg4.len() + set.lsfg4_fp16.len();
+        let count = set.modules.len() + set.lsfg4.len() + set.lsfg4_fp16.len() + set.v31_fp16.len();
         let mut b = Vec::new();
         b.extend(CACHE_MAGIC.to_le_bytes());
         b.extend(CACHE_VERSION.to_le_bytes());
@@ -382,6 +392,9 @@ pub(crate) mod tests {
         for m in &set.lsfg4_fp16 {
             push_module(&mut b, LSFG4_FP16_ID_BASE + m.id, &m.words);
         }
+        for m in &set.v31_fp16 {
+            push_module(&mut b, LSFG31_FP16_ID_BASE + m.id, &m.words);
+        }
         b
     }
 
@@ -396,6 +409,7 @@ pub(crate) mod tests {
             lsfg4: Vec::new(),
             lsfg4_fp16: Vec::new(),
             lsfg4_state: Lsfg4State::Absent,
+            v31_fp16: Vec::new(),
             fp16_abi: 0,
         }
     }
@@ -406,6 +420,7 @@ pub(crate) mod tests {
         s.lsfg4_fp16 = (LSFG4_FIRST..=LSFG4_LAST).filter(|id| ![401, 403, 404, 432].contains(id)).map(fake_module).collect();
         s.lsfg4_state = Lsfg4State::Ready;
         s.fp16_abi = 1;
+        s.v31_fp16 = shader_ids().into_iter().filter(|id| *id != SHADER_MIPMAPS && *id != SHADER_GENERATE).map(fake_module).collect();
         s
     }
 
@@ -425,6 +440,7 @@ pub(crate) mod tests {
         assert_eq!(got, set);
         assert!(got.lsfg4_complete());
         assert_eq!(got.lsfg4_fp16.len(), 28);
+        assert_eq!(got.v31_fp16.len(), 23);
         assert_eq!(got.lsfg4_state, Lsfg4State::Ready);
         // Without LSFG 4 (a DLL older than 3.3): still a good 3.1 cache.
         let mut old = fake_set();
@@ -439,6 +455,10 @@ pub(crate) mod tests {
         let got = parse(&build_cache_v2(&partial, 1, 1)).expect("v2 partial");
         assert!(got.lsfg4.is_empty() && got.lsfg4_fp16.is_empty());
         assert_eq!(got.lsfg4_state, Lsfg4State::Incomplete);
+        // A version 2 cache (no 3.1 half precision written yet) parses the same way.
+        let mut v2 = build_cache_v2(&set, 1, 1);
+        v2[4] = 2;
+        assert!(parse(&v2).is_ok());
         // The C++ order of a v1 cache still parses (3.1 only).
         let got = parse(&build_cache(&fake_set(), 3, None)).expect("v1");
         assert!(got.lsfg4.is_empty());

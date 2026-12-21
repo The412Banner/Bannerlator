@@ -106,6 +106,13 @@ pub(crate) struct Engine {
     want_model: i32,
     /// `BANNER_LSFG4_FP16` allows half precision (read when the engine configures).
     fp16_env: bool,
+    /// LSFG 4 refined levels ("motion detail", 1..3) and barrier mode, read when configured.
+    refined: u32,
+    precise_barriers: bool,
+    built_refined: u32,
+    built_precise: bool,
+    /// LSFG 3.1 runs its half-precision shaders (`BANNER_LSFG31_FP16=1`).
+    v31_fp16: bool,
     built_model: Model,
     model_said: Option<String>,
     chain: Option<Built>,
@@ -204,10 +211,25 @@ impl Engine {
         if cache_path.is_empty() {
             return None;
         }
-        let Some((sh, set)) = shaders::Shaders::new(&ctx, cache_path, spirv_target) else {
+        let want_half31 = std::env::var("BANNER_LSFG31_FP16").is_ok_and(|v| v.trim() == "1");
+        let half31 = want_half31 && ctx.lsfg4.float16;
+        let Some((sh, set, half31_used)) = shaders::Shaders::new(&ctx, cache_path, spirv_target, half31) else {
             lcat!(WARN, TAG, "shader cache at {} did not yield all modules", cache_path);
             return None;
         };
+        let v31_fp16 = half31_used > 0;
+        if want_half31 {
+            fglog!(
+                "LSFG 3.1: BANNER_LSFG31_FP16=1: {}",
+                if v31_fp16 {
+                    format!("{half31_used} of 25 shaders run half precision (255 and 256 stay full)")
+                } else if !ctx.lsfg4.float16 {
+                    "the driver has no shaderFloat16; full precision".to_owned()
+                } else {
+                    "the shader cache has no half-precision 3.1 shaders; full precision".to_owned()
+                }
+            );
+        }
         let lsfg4_state = set.lsfg4_state;
         let lsfg4_fp16_in_cache = set.lsfg4_fp16.len();
         let lsfg4_fp16_abi = set.fp16_abi;
@@ -232,6 +254,11 @@ impl Engine {
             lsfg4_failed: None,
             want_model: controls::LSFG_MODEL_AUTO,
             fp16_env: controls::fp16_allowed(),
+            refined: controls::lsfg4_refined(),
+            precise_barriers: precise_barriers_on(),
+            built_refined: 0,
+            built_precise: true,
+            v31_fp16: v31_fp16,
             built_model: Model::V31,
             model_said: None,
             chain: None,
@@ -268,6 +295,8 @@ impl Engine {
         self.pacer.config.refresh_rate = refresh;
         self.flow_scale = flow_scale.clamp(FLOW_SCALE_MIN, FLOW_SCALE_MAX);
         self.fp16_env = controls::fp16_allowed();
+        self.refined = controls::lsfg4_refined();
+        self.precise_barriers = precise_barriers_on();
         if model != self.want_model {
             self.want_model = model;
             self.model_said = None;
@@ -416,6 +445,7 @@ impl Engine {
             || self.built_format != fmt
             || self.built_flow_scale != self.effective_flow_scale(w)
             || self.built_model != model
+            || (model == Model::V4 && (self.built_refined != self.refined || self.built_precise != self.precise_barriers))
             || (model == Model::V4 && self.pipes4.is_some() && self.pipes4_fp16 != self.lsfg4_fp16().0)
     }
 
@@ -451,7 +481,8 @@ impl Engine {
         if model == Model::V4 {
             if self.ensure_pipes4() {
                 if let Some(p) = self.pipes4.as_ref() {
-                    built = chain4::Chain4::new(self.ctx.clone(), p, extent, fmt, scale, secondary_on()).map(Built::V4);
+                    let opts = chain4::Opts { flow_scale: scale, refined: self.refined, secondary: secondary_on(), precise_barriers: self.precise_barriers };
+                    built = chain4::Chain4::new(self.ctx.clone(), p, extent, fmt, opts).map(Built::V4);
                 }
                 if built.is_none() {
                     self.lsfg4_failed = Some(format!("its chain could not be built at {w}x{h}"));
@@ -478,14 +509,17 @@ impl Engine {
         let detail = match &c {
             Built::V4(c4) => {
                 let g = c4.graph();
+                let (bars, global) = c4.barrier_counts();
                 format!(
-                    "motion {}x{}, {} pyramid levels ({} refined), {} dispatches per real frame ({} for history only), prepass {}",
+                    "motion {}x{}, {} pyramid levels ({} refined = motion detail), {} dispatches per real frame ({} for history only), {} barriers per real frame ({}), prepass {}",
                     g.flow.width,
                     g.flow.height,
                     g.levels,
                     g.refined,
                     g.prepass[0].len(),
                     g.history[0],
+                    bars,
+                    if self.precise_barriers { format!("precise, {global} full") } else { "full, BANNER_LSFG4_BARRIERS=global".to_owned() },
                     if c4.replayed() { "recorded once and replayed" } else { "recorded every frame" }
                 )
             }
@@ -493,17 +527,18 @@ impl Engine {
         };
         self.chain = Some(c);
         self.built_model = model;
-        let fp16 = model == Model::V4 && self.pipes4.as_ref().is_some_and(|p| p.half > 0);
+        self.built_refined = self.refined;
+        self.built_precise = self.precise_barriers;
+        let fp16 = match model {
+            Model::V4 => self.pipes4.as_ref().is_some_and(|p| p.half > 0),
+            Model::V31 => self.v31_fp16,
+        };
         controls::publish_running_model(model.code(), fp16);
         fglog!(
             "LSFG Native runs {} ({}) at {}x{}, flow {}x{} (scale {:.2}), {}",
             model.name(),
-            if model == Model::V4 {
-                if fp16 {
-                    "half precision"
-                } else {
-                    "full precision"
-                }
+            if fp16 {
+                "half precision"
             } else {
                 "full precision"
             },
@@ -695,6 +730,19 @@ impl Engine {
         }
     }
 
+    /// What runs: "LSFG 4 (half precision, motion detail 3)" / "LSFG 3.1".
+    pub fn label(&self) -> String {
+        match &self.chain {
+            Some(Built::V4(c)) => format!(
+                "LSFG 4 ({} precision, motion detail {})",
+                if self.pipes4.as_ref().is_some_and(|p| p.half > 0) { "half" } else { "full" },
+                c.graph().refined
+            ),
+            Some(Built::V31(_)) => if self.v31_fp16 { "LSFG 3.1 (half precision)".to_owned() } else { "LSFG 3.1".to_owned() },
+            None => "LSFG Native".to_owned(),
+        }
+    }
+
     pub fn forget_targets(&mut self) {
         match self.chain.as_mut() {
             Some(Built::V31(c)) => c.forget_targets(),
@@ -707,6 +755,12 @@ impl Engine {
 /// `BANNER_LSFG4_SECONDARY=0`: record LSFG 4's prepass into every frame instead of replaying it.
 fn secondary_on() -> bool {
     std::env::var("BANNER_LSFG4_SECONDARY").map_or(true, |v| v.trim() != "0")
+}
+
+/// `BANNER_LSFG4_BARRIERS=global`: one full memory barrier per batch (the first round's way)
+/// instead of the precise per-batch barriers.
+fn precise_barriers_on() -> bool {
+    std::env::var("BANNER_LSFG4_BARRIERS").map_or(true, |v| v.trim() != "global")
 }
 
 impl Drop for Engine {

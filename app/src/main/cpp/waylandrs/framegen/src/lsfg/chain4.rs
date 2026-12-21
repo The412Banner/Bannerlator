@@ -189,6 +189,7 @@ pub fn constants_bytes(hdr: bool, inv_scale: f32, timestamp: f32) -> [u8; CONSTA
 // ---- geometry (lsfg40.cpp:30-84, graph.cpp:49-79) --------------------------------------------
 
 pub const MAX_LEVELS: u32 = 10;
+/// MAKO's refined motion levels (lsfg40.cpp:34 defaultRefinedLevels), the most this graph runs.
 pub const REFINED_LEVELS: u32 = 3;
 
 pub const fn ceil_div(value: u32, divisor: u32) -> u32 {
@@ -310,11 +311,14 @@ fn join(mut a: Vec<Ref>, b: Vec<Ref>) -> Vec<Ref> {
 
 impl Graph {
     /// MAKO Lsfg40Graph::Lsfg40Graph (lsfg40.cpp:86-384) / LSFG4-Android Graph::Graph
-    /// (graph.cpp:113-332), UI detection on (lsfg40.cpp:93-94).
-    pub fn new(source: vk::Extent2D, flow_scale: f32) -> Graph {
+    /// (graph.cpp:113-332), UI detection on (lsfg40.cpp:93-94). `refined`: refined motion levels
+    /// ("motion detail", 1..3). MAKO always asks for 3 and gets min(3, levels); fewer only drops
+    /// the 411-415 refinement of the coarser of those levels, which then read the zero stand-in
+    /// exactly like every level from 3 down does with the default.
+    pub fn new(source: vk::Extent2D, flow_scale: f32, refined: u32) -> Graph {
         let flow = flow_extent(source, flow_scale);
         let l_count = pyramid_levels(flow);
-        let r_count = REFINED_LEVELS.min(l_count);
+        let r_count = refined.clamp(1, REFINED_LEVELS).min(l_count);
         let rgba8 = Fmt::Fixed(vk::Format::R8G8B8A8_UNORM);
         let rg16f = Fmt::Fixed(vk::Format::R16G16_SFLOAT);
         let r16f = Fmt::Fixed(vk::Format::R16_SFLOAT);
@@ -552,6 +556,79 @@ impl Graph {
     }
 }
 
+// ---- barriers ------------------------------------------------------------------------------
+
+/// What runs before a batch of independent passes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Bar {
+    /// Nothing the batch touches was used since the last barrier.
+    None,
+    /// Only write-after-read hazards: an execution dependency, no cache work.
+    Exec,
+    /// Images written earlier that the batch reads (`true`) or writes again (`false`).
+    Images(Vec<(usize, bool)>),
+}
+
+/// Precise barriers for the prepass of parity `p`: one entry per pass (meaningful at batch
+/// starts), and the images 404 reads that are still unflushed at the end of the full prepass. Starts
+/// after a full memory barrier (the prepass opens with one: the previous frame touched everything),
+/// tracks which graph images were written / read since they were last covered, and asks only for
+/// the dependencies the next batch needs, as the 3.1 chain's per-image barriers do. The input copy
+/// carries its own transfer -> compute barrier and is not tracked.
+pub fn plan_barriers(g: &Graph, p: usize) -> (Vec<Bar>, Vec<usize>) {
+    use std::collections::BTreeSet;
+    let passes = &g.prepass[p];
+    let mut plan = vec![Bar::None; passes.len()];
+    let mut written: BTreeSet<usize> = BTreeSet::new();
+    let mut read: BTreeSet<usize> = BTreeSet::new();
+    let img = |r: &Ref| if let Ref::Img(i) = r { Some(*i) } else { None };
+    let mut i = 0;
+    while i < passes.len() {
+        let n = (passes[i].batch.max(1) as usize).min(passes.len() - i);
+        let batch = &passes[i..i + n];
+        let mut raw: BTreeSet<usize> = BTreeSet::new();
+        let mut waw: BTreeSet<usize> = BTreeSet::new();
+        let mut war = false;
+        for x in batch {
+            for r in x.sampled.iter().filter_map(img) {
+                if written.contains(&r) {
+                    raw.insert(r);
+                }
+            }
+            for w in x.storage.iter().filter_map(img) {
+                if written.contains(&w) {
+                    waw.insert(w);
+                } else if read.contains(&w) {
+                    war = true;
+                }
+            }
+        }
+        // A write the batch reads and writes again only needs the read side flushed.
+        waw.retain(|w| !raw.contains(w));
+        if i > 0 {
+            if !raw.is_empty() || !waw.is_empty() {
+                let mut list: Vec<(usize, bool)> = raw.iter().map(|r| (*r, true)).collect();
+                list.extend(waw.iter().map(|w| (*w, false)));
+                for (x, _) in &list {
+                    written.remove(x);
+                }
+                read.clear();
+                plan[i] = Bar::Images(list);
+            } else if war {
+                read.clear();
+                plan[i] = Bar::Exec;
+            }
+        }
+        for x in batch {
+            read.extend(x.sampled.iter().filter_map(img));
+            written.extend(x.storage.iter().filter_map(img));
+        }
+        i += n;
+    }
+    let out: Vec<usize> = g.output[p].sampled.iter().filter_map(img).filter(|r| written.contains(r)).collect();
+    (plan, out)
+}
+
 // ---- pipelines -----------------------------------------------------------------------------
 
 /// SPIR-V of the 32 stages: full precision, and half precision where the cache has it.
@@ -648,6 +725,26 @@ struct Target {
     view: vk::ImageView,
 }
 
+/// How a chain is built: the user's flow scale and motion detail, and the recording switches.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Opts {
+    pub flow_scale: f32,
+    /// Refined motion levels 1..3 (MAKO default 3).
+    pub refined: u32,
+    /// Record the prepass once into secondary command buffers (else every frame).
+    pub secondary: bool,
+    /// Per-batch barriers from [`plan_barriers`] (else one full memory barrier per batch).
+    pub precise_barriers: bool,
+}
+
+/// A batch's barrier with its image barriers made at build time (no per-frame allocation).
+enum BuiltBar {
+    None,
+    Exec,
+    Global,
+    Images(Vec<vk::ImageMemoryBarrier<'static>>),
+}
+
 /// Recorded prepass replays: [parity][0 = full, 1 = history only].
 struct Recorded {
     pool: vk::CommandPool,
@@ -673,6 +770,41 @@ pub struct Chain4 {
     initialized: bool,
     output_barrier: bool,
     last_pipeline: vk::Pipeline,
+    /// [parity][pass]: what runs before the batch starting at that pass.
+    bars: [Vec<BuiltBar>; 2],
+    /// [parity]: before the first 404 of a frame.
+    out_bars: [BuiltBar; 2],
+    precise: bool,
+}
+
+fn barrier_exec(dev: &ash::Device, cmd: vk::CommandBuffer) {
+    // SAFETY: `cmd` is recording.
+    unsafe {
+        dev.cmd_pipeline_barrier(
+            cmd,
+            vk::PipelineStageFlags::COMPUTE_SHADER,
+            vk::PipelineStageFlags::COMPUTE_SHADER,
+            vk::DependencyFlags::empty(),
+            &[],
+            &[],
+            &[],
+        )
+    };
+}
+
+fn barrier_images(dev: &ash::Device, cmd: vk::CommandBuffer, list: &[vk::ImageMemoryBarrier<'static>]) {
+    // SAFETY: `cmd` is recording; every image is the chain's and lives in GENERAL.
+    unsafe {
+        dev.cmd_pipeline_barrier(
+            cmd,
+            vk::PipelineStageFlags::COMPUTE_SHADER,
+            vk::PipelineStageFlags::COMPUTE_SHADER,
+            vk::DependencyFlags::empty(),
+            &[],
+            &[],
+            list,
+        )
+    };
 }
 
 fn barrier_all(dev: &ash::Device, cmd: vk::CommandBuffer) {
@@ -698,8 +830,8 @@ fn barrier_all(dev: &ash::Device, cmd: vk::CommandBuffer) {
 impl Chain4 {
     /// Build every image, descriptor set and recorded prepass for `source` at `flow_scale`;
     /// `format` is the input's. None when any object could not be made.
-    pub fn new(ctx: Ctx, pipes: &Pipelines, source: vk::Extent2D, format: vk::Format, flow_scale: f32, secondary: bool) -> Option<Chain4> {
-        let graph = Graph::new(source, flow_scale);
+    pub fn new(ctx: Ctx, pipes: &Pipelines, source: vk::Extent2D, format: vk::Format, opts: Opts) -> Option<Chain4> {
+        let graph = Graph::new(source, opts.flow_scale, opts.refined);
         if !graph.wiring_ok() {
             return None;
         }
@@ -707,7 +839,7 @@ impl Chain4 {
             ctx,
             graph,
             arena: Arena::default(),
-            res: Resources::new(flow_scale),
+            res: Resources::new(opts.flow_scale),
             pool: vk::DescriptorPool::null(),
             imgs: Vec::new(),
             inputs: [0; 2],
@@ -720,8 +852,11 @@ impl Chain4 {
             initialized: false,
             output_barrier: false,
             last_pipeline: vk::Pipeline::null(),
+            bars: [Vec::new(), Vec::new()],
+            out_bars: [BuiltBar::Global, BuiltBar::Global],
+            precise: opts.precise_barriers,
         };
-        c.build(pipes, format, flow_scale, secondary)?;
+        c.build(pipes, format, opts.flow_scale, opts.secondary)?;
         Some(c)
     }
 
@@ -815,11 +950,76 @@ impl Chain4 {
             }
         }
 
+        self.build_barriers();
         if secondary {
             // A failure here only costs the replay: the prepass is then recorded every frame.
             self.recorded = self.record_secondaries(pipes);
         }
         Some(())
+    }
+
+    fn image_bar(&self, i: usize, read_next: bool) -> Option<vk::ImageMemoryBarrier<'static>> {
+        let img = self.imgs.get(i).and_then(|id| self.arena.get(*id))?.image;
+        let dst = if read_next { vk::AccessFlags::SHADER_READ } else { vk::AccessFlags::SHADER_WRITE };
+        Some(image_barrier(img, vk::AccessFlags::SHADER_WRITE, dst, vk::ImageLayout::GENERAL, vk::ImageLayout::GENERAL))
+    }
+
+    /// The barrier before every batch: precise ([`plan_barriers`]) or one full memory barrier.
+    /// Either way the prepass opens with a full one.
+    fn build_barriers(&mut self) {
+        for p in 0..2 {
+            let n = self.graph.prepass[p].len();
+            if !self.precise {
+                self.bars[p] = (0..n).map(|_| BuiltBar::Global).collect();
+                self.out_bars[p] = BuiltBar::Global;
+                continue;
+            }
+            let (plan, out) = plan_barriers(&self.graph, p);
+            let mut bars = Vec::with_capacity(n);
+            for (k, b) in plan.iter().enumerate() {
+                bars.push(match b {
+                    _ if k == 0 => BuiltBar::Global,
+                    Bar::None => BuiltBar::None,
+                    Bar::Exec => BuiltBar::Exec,
+                    Bar::Images(list) => BuiltBar::Images(list.iter().filter_map(|(i, r)| self.image_bar(*i, *r)).collect()),
+                });
+            }
+            self.bars[p] = bars;
+            self.out_bars[p] = if out.is_empty() {
+                BuiltBar::None
+            } else {
+                BuiltBar::Images(out.iter().filter_map(|i| self.image_bar(*i, true)).collect())
+            };
+        }
+    }
+
+    /// Barrier commands per frame (full prepass) and how many are full memory barriers.
+    pub fn barrier_counts(&self) -> (usize, usize) {
+        let mut cmds = 0;
+        let mut global = 0;
+        let mut i = 0;
+        let passes = &self.graph.prepass[0];
+        while i < passes.len() {
+            match self.bars[0].get(i) {
+                Some(BuiltBar::None) => {}
+                Some(BuiltBar::Global) => {
+                    cmds += 1;
+                    global += 1;
+                }
+                Some(_) => cmds += 1,
+                None => {}
+            }
+            i += passes[i].batch.max(1) as usize;
+        }
+        match self.out_bars[0] {
+            BuiltBar::None => {}
+            BuiltBar::Global => {
+                cmds += 1;
+                global += 1;
+            }
+            _ => cmds += 1,
+        }
+        (cmds, global)
     }
 
     fn record_secondaries(&mut self, pipes: &Pipelines) -> Option<Recorded> {
@@ -867,12 +1067,17 @@ impl Chain4 {
         pass.bind_set(dev, cmd, set);
     }
 
-    /// The first `len` passes of parity `p`, one barrier before each batch.
+    /// The first `len` passes of parity `p`, with each batch's barrier.
     fn record_passes(&mut self, dev: &ash::Device, cmd: vk::CommandBuffer, pipes: &Pipelines, p: usize, len: usize) {
         let mut i = 0;
         while i < len {
             let n = (self.graph.prepass[p][i].batch.max(1) as usize).min(len - i);
-            barrier_all(dev, cmd);
+            match self.bars[p].get(i) {
+                Some(BuiltBar::None) => {}
+                Some(BuiltBar::Exec) => barrier_exec(dev, cmd),
+                Some(BuiltBar::Images(list)) => barrier_images(dev, cmd, list),
+                Some(BuiltBar::Global) | None => barrier_all(dev, cmd),
+            }
             for k in i..i + n {
                 let (stage, (gx, gy)) = {
                     let s = &self.graph.prepass[p][k];
@@ -980,7 +1185,12 @@ impl Chain4 {
         let Some(set) = self.set_target(p, slot, target, view) else { return };
         let Some(pass) = pipes.pass(404) else { return };
         if self.output_barrier {
-            barrier_all(&dev, cmd);
+            match &self.out_bars[p] {
+                BuiltBar::None => {}
+                BuiltBar::Exec => barrier_exec(&dev, cmd),
+                BuiltBar::Images(list) => barrier_images(&dev, cmd, list),
+                BuiltBar::Global => barrier_all(&dev, cmd),
+            }
             self.output_barrier = false;
         }
         self.bind(&dev, cmd, pass, set);
@@ -1101,7 +1311,7 @@ mod tests {
     #[test]
     fn graph_counts_and_wiring() {
         for (src, scale) in [(e(1920, 1080), 0.8), (e(1280, 720), 0.5), (e(2560, 1440), 1.0), (e(800, 600), 0.25), (e(64, 48), 0.25)] {
-            let g = Graph::new(src, scale);
+            let g = Graph::new(src, scale, REFINED_LEVELS);
             let l = g.levels as usize;
             let r = g.refined as usize;
             assert!(g.wiring_ok(), "{src:?} {scale}");
@@ -1140,7 +1350,7 @@ mod tests {
 
     #[test]
     fn independent_batches_share_no_written_image() {
-        let g = Graph::new(e(1920, 1080), 0.8);
+        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS);
         for p in 0..2 {
             let mut i = 0;
             while i < g.prepass[p].len() {
@@ -1207,9 +1417,100 @@ mod tests {
         eprintln!("{}: 32 full, {} half precision, bindings match", path, set.lsfg4_fp16.len());
     }
 
+    /// Every hazard inside a frame's prepass is covered: a read or second write of an image has an
+    /// image barrier naming it after its last write, a write after a read has some barrier after
+    /// that read; and 404 reads nothing left unflushed.
+    #[test]
+    fn precise_barriers_cover_every_hazard() {
+        for refined in 1..=REFINED_LEVELS {
+            for (src, scale) in [(e(1920, 1080), 0.8), (e(1280, 720), 0.5), (e(256, 144), 0.8), (e(64, 48), 0.25)] {
+                let g = Graph::new(src, scale, refined);
+                for p in 0..2 {
+                    let (plan, out) = plan_barriers(&g, p);
+                    let passes = &g.prepass[p];
+                    let mut starts = Vec::new();
+                    let mut i = 0;
+                    while i < passes.len() {
+                        starts.push(i);
+                        i += passes[i].batch.max(1) as usize;
+                    }
+                    let batch_of = |k: usize| starts.iter().rposition(|s| *s <= k).unwrap_or(0);
+                    let names = |b: usize, x: usize| matches!(&plan[starts[b]], Bar::Images(l) if l.iter().any(|(i, _)| *i == x));
+                    let any = |b: usize| plan[starts[b]] != Bar::None;
+                    let img = |r: &Ref| if let Ref::Img(i) = r { Some(*i) } else { None };
+                    let mut last_w: std::collections::HashMap<usize, usize> = Default::default();
+                    let mut last_r: std::collections::HashMap<usize, usize> = Default::default();
+                    for (b, s0) in starts.iter().enumerate() {
+                        let n = passes[*s0].batch.max(1) as usize;
+                        for x in &passes[*s0..*s0 + n] {
+                            for r in x.sampled.iter().filter_map(img) {
+                                if let Some(a) = last_w.get(&r) {
+                                    assert!((a + 1..=b).any(|c| names(c, r)), "read of {r} in batch {b} after write in {a} (refined {refined}, {src:?})");
+                                }
+                            }
+                            for w in x.storage.iter().filter_map(img) {
+                                if let Some(a) = last_w.get(&w) {
+                                    assert!((a + 1..=b).any(|c| names(c, w)), "rewrite of {w} in batch {b}");
+                                }
+                                if let Some(a) = last_r.get(&w) {
+                                    assert!((a + 1..=b).any(any), "write of {w} in batch {b} after read in {a}");
+                                }
+                            }
+                        }
+                        for x in &passes[*s0..*s0 + n] {
+                            for r in x.sampled.iter().filter_map(img) {
+                                last_r.insert(r, b);
+                            }
+                            for w in x.storage.iter().filter_map(img) {
+                                last_w.insert(w, b);
+                            }
+                        }
+                    }
+                    let _ = batch_of;
+                    for r in g.output[p].sampled.iter().filter_map(img) {
+                        if let Some(a) = last_w.get(&r) {
+                            assert!(out.contains(&r) || (a + 1..starts.len()).any(|c| names(c, r)), "404 reads {r} unflushed");
+                        }
+                    }
+                }
+            }
+        }
+        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS);
+        let (plan, _) = plan_barriers(&g, 0);
+        let mut i = 0;
+        let (mut batches, mut none, mut exec) = (0, 0, 0);
+        while i < g.prepass[0].len() {
+            batches += 1;
+            match plan[i] {
+                Bar::None => none += 1,
+                Bar::Exec => exec += 1,
+                Bar::Images(_) => {}
+            }
+            i += g.prepass[0][i].batch.max(1) as usize;
+        }
+        eprintln!("1920x1080 at 0.8: {batches} batches, {none} without a barrier, {exec} execution-only");
+    }
+
+    #[test]
+    fn fewer_refined_levels_drop_only_refinement() {
+        let full = Graph::new(e(1920, 1080), 0.8, 3);
+        for r in 1..3u32 {
+            let g = Graph::new(e(1920, 1080), 0.8, r);
+            assert!(g.wiring_ok());
+            assert_eq!(g.refined, r);
+            assert_eq!(g.levels, full.levels);
+            // 12 dispatches (411-415 + 432, both directions) per refined level fewer.
+            assert_eq!(full.prepass[0].len() - g.prepass[0].len(), 12 * (3 - r) as usize);
+            assert_eq!(g.images.len(), full.images.len() - 2 * (3 - r) as usize);
+            assert_eq!(g.history, full.history);
+        }
+        assert_eq!(Graph::new(e(1920, 1080), 0.8, 7).refined, 3);
+        assert_eq!(Graph::new(e(1920, 1080), 0.8, 0).refined, 1);
+    }
+
     #[test]
     fn descriptor_counts_cover_every_set() {
-        let g = Graph::new(e(1920, 1080), 0.8);
+        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS);
         let out = (2 * GENERATION_SLOTS * MAX_TARGETS) as u32;
         let (sets, n) = g.descriptor_counts(out);
         assert_eq!(sets as usize, g.prepass[0].len() + g.prepass[1].len() + out as usize);

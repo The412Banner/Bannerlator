@@ -20,6 +20,7 @@ static PRESET: AtomicI32 = AtomicI32::new(2);
 static CFG_DIRTY: AtomicBool = AtomicBool::new(true);
 static CACHE_GEN: AtomicI32 = AtomicI32::new(0);
 static LSFG_MODEL: AtomicI32 = AtomicI32::new(LSFG_MODEL_AUTO);
+static LSFG4_REFINED: AtomicI32 = AtomicI32::new(LSFG4_REFINED_DEFAULT);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Tuning {
@@ -49,11 +50,15 @@ static STAT_GENERATED: AtomicU32 = AtomicU32::new(0);
 /// LSFG model that runs (0 none, 31 LSFG 3.1, 40 LSFG 4) and whether LSFG 4 runs in half precision.
 static RUNNING_MODEL: AtomicU32 = AtomicU32::new(0);
 static RUNNING_FP16: AtomicBool = AtomicBool::new(false);
+/// Frame generation GPU ms per real frame, p50 of the last 10 s (f32 bits; -1 = not measured).
+static GPU_MS: AtomicU32 = AtomicU32::new(0xbf80_0000);
 
 /// `nativeSetLsfgModel` values (Java `WaylandCompositor.LSFG_MODEL_*`).
 pub const LSFG_MODEL_AUTO: i32 = 0;
 pub const LSFG_MODEL_3_1: i32 = 1;
 pub const LSFG_MODEL_4: i32 = 2;
+/// LSFG 4 "motion detail": refined motion levels (MAKO lsfg40.cpp:34 defaultRefinedLevels = 3).
+pub const LSFG4_REFINED_DEFAULT: i32 = 3;
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     // panic = "abort" in this workspace, so a poisoned lock cannot be observed; recover anyway.
@@ -98,6 +103,13 @@ pub(crate) fn sanitize_model(model: i32) -> i32 {
 }
 pub(crate) fn clamp_preset(p: i32) -> i32 {
     p.clamp(0, 2)
+}
+pub(crate) fn sanitize_refined(d: i32) -> i32 {
+    if (1..=3).contains(&d) {
+        d
+    } else {
+        LSFG4_REFINED_DEFAULT
+    }
 }
 pub(crate) fn sanitize_lsfg_model(m: i32) -> i32 {
     match m {
@@ -184,11 +196,15 @@ pub fn set_winfg_tuning(model: i32, perf_preset: i32) {
 }
 
 /// `nativeSetLsfgModel`: LSFG Native model, [`LSFG_MODEL_AUTO`] (LSFG 4 when the cache has it,
-/// else 3.1), [`LSFG_MODEL_3_1`] or [`LSFG_MODEL_4`] (others → auto). A change rebuilds the chain
-/// on the next frame (device idle wait).
-pub fn set_lsfg_model(model: i32) {
+/// else 3.1), [`LSFG_MODEL_3_1`] or [`LSFG_MODEL_4`] (others → auto), and LSFG 4's motion detail
+/// (refined levels 1..3; anything else → 3). A change rebuilds the chain on the next frame (device
+/// idle wait).
+pub fn set_lsfg_model(model: i32, motion_detail: i32) {
     let m = sanitize_lsfg_model(model);
-    if LSFG_MODEL.swap(m, Ordering::SeqCst) != m {
+    let d = sanitize_refined(motion_detail);
+    let a = LSFG_MODEL.swap(m, Ordering::SeqCst) != m;
+    let b = LSFG4_REFINED.swap(d, Ordering::SeqCst) != d;
+    if a || b {
         CFG_DIRTY.store(true, Ordering::SeqCst);
     }
 }
@@ -225,7 +241,8 @@ pub fn caps_reason() -> String {
 }
 
 /// `nativeFrameGenStats`: {generations trusted, generations planned, real (source) fps,
-/// presented fps incl. generated frames, thermal (-1 none), ms per generated frame (-1),
+/// presented fps incl. generated frames, thermal (-1 none), frame generation GPU ms per real frame
+/// (p50 of the last 10 s, -1 = not measured),
 /// LSFG model that runs (0 none, 31 = 3.1, 40 = 4), 1 when LSFG 4 runs in half precision}.
 /// The governor is off on this path, so trusted = planned; thermal and GPU ms are never
 /// measured here (Classic returns the same -1s and only the first six).
@@ -237,7 +254,7 @@ pub fn stats() -> [f32; 8] {
         f32::from_bits(SOURCE_RATE.load(Ordering::SeqCst)),
         f32::from_bits(PRESENTED_RATE.load(Ordering::SeqCst)),
         -1.0,
-        -1.0,
+        f32::from_bits(GPU_MS.load(Ordering::SeqCst)),
         RUNNING_MODEL.load(Ordering::SeqCst) as f32,
         if RUNNING_FP16.load(Ordering::SeqCst) { 1.0 } else { 0.0 },
     ]
@@ -271,6 +288,11 @@ pub(crate) fn lsfg_model() -> i32 {
 }
 pub(crate) fn lsfg_model_from_env() -> bool {
     env_model().is_some()
+}
+/// LSFG 4 refined levels: `BANNER_LSFG4_REFINED` = 1|2|3 when set, else the app's motion detail.
+pub(crate) fn lsfg4_refined() -> u32 {
+    let env = std::env::var("BANNER_LSFG4_REFINED").ok().and_then(|v| v.trim().parse::<i32>().ok()).filter(|d| (1..=3).contains(d));
+    env.unwrap_or_else(|| LSFG4_REFINED.load(Ordering::SeqCst)) as u32
 }
 pub(crate) fn take_cfg_dirty() -> bool {
     CFG_DIRTY.swap(false, Ordering::SeqCst)
@@ -319,6 +341,9 @@ pub(crate) fn publish_rates(source: f32, presented: f32) {
 pub(crate) fn publish_running_model(model: u32, fp16: bool) {
     RUNNING_MODEL.store(model, Ordering::SeqCst);
     RUNNING_FP16.store(fp16, Ordering::SeqCst);
+}
+pub(crate) fn publish_gpu_ms(ms: f32) {
+    GPU_MS.store(ms.to_bits(), Ordering::SeqCst);
 }
 pub(crate) fn add_generated(n: u32) {
     STAT_GENERATED.fetch_add(n, Ordering::SeqCst);
@@ -399,14 +424,24 @@ mod tests {
         assert_eq!(stats(), [2.0, 2.0, 40.0, 120.0, -1.0, -1.0, 40.0, 1.0]);
         publish_running_model(0, false);
         let _ = take_cfg_dirty();
-        set_lsfg_model(LSFG_MODEL_4);
+        set_lsfg_model(LSFG_MODEL_4, 3);
         assert!(take_cfg_dirty(), "a model change marks the config dirty");
-        set_lsfg_model(LSFG_MODEL_4);
+        set_lsfg_model(LSFG_MODEL_4, 3);
         assert!(!take_cfg_dirty());
+        set_lsfg_model(LSFG_MODEL_4, 1);
+        assert!(take_cfg_dirty(), "a motion detail change marks the config dirty");
+        if std::env::var("BANNER_LSFG4_REFINED").is_err() {
+            assert_eq!(lsfg4_refined(), 1);
+        }
+        set_lsfg_model(LSFG_MODEL_4, 9);
+        if std::env::var("BANNER_LSFG4_REFINED").is_err() {
+            assert_eq!(lsfg4_refined(), 3, "out of range = the default");
+        }
+        let _ = take_cfg_dirty();
         if !lsfg_model_from_env() {
             assert_eq!(lsfg_model(), LSFG_MODEL_4);
         }
-        set_lsfg_model(LSFG_MODEL_AUTO);
+        set_lsfg_model(LSFG_MODEL_AUTO, 3);
         add_generated(5);
         add_generated(3);
         assert_eq!(stats_take(), 8);

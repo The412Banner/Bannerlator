@@ -77,6 +77,9 @@ constexpr uint32_t kLsfg4First      = 401u;
 constexpr uint32_t kLsfg4Last       = 432u;
 constexpr uint32_t kLsfg4Count      = 32u;
 constexpr uint32_t kLsfg4Fp16IdBase = 0x10000u;
+// Half-precision copies of the 3.1 chain (all but 255 and 256), for the Rust engine's
+// BANNER_LSFG31_FP16=1; the C++ engines skip them.
+constexpr uint32_t kLsfg31Fp16IdBase = 0x20000u;
 
 // What the cache holds of LSFG 4 (cache header extension, version 2).
 enum class Lsfg4State : uint32_t {
@@ -139,8 +142,8 @@ DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, b
 DllStatus cacheMatchesSource(const std::string& cachePath, const std::string& dllPath,
                              bool& outMatches);
 
-// Load a previously built cache (version 1 or 2). Only the 25 modules of the
-// 3.1 chain are returned; LSFG 4 modules are skipped.
+// Load a previously built cache (version 1, 2 or 3). Only the 25 modules of the
+// 3.1 chain are returned; LSFG 4 and half-precision modules are skipped.
 DllStatus loadModules(const std::string& cachePath, ModuleSet& outSet);
 
 // Which producer built an existing cache, without loading the modules.

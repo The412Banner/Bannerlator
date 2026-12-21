@@ -31,6 +31,7 @@ SPECS = [
     (431, 2, 2, 0, 1, False), (432, 4, 4, 0, 2, True),
 ]
 FP16_BASE = 0x10000
+FP31_BASE = 0x20000
 CAPS = {1: "Shader", 9: "Float16", 10: "Float64", 11: "Int64", 22: "Int16", 39: "Int8",
         49: "StorageImageExtendedFormats", 50: "ImageQuery", 51: "DerivativeControl",
         55: "StorageImageReadWithoutFormat", 56: "StorageImageWriteWithoutFormat",
@@ -45,7 +46,7 @@ def read_cache(path):
     assert magic == 0x4C534642, "not an LSFG cache"
     off = 32
     ext = None
-    if version == 2:
+    if version >= 2:
         ext = struct.unpack_from("<IIII", b, off)
         off += 16
     mods = {}
@@ -136,6 +137,31 @@ def main():
                 bad += 1
             print(line)
         print("%s: %d of 32 modules" % (precision, found))
+    # Half-precision copies of the 3.1 chain (cache version 3): same bindings as the full-precision
+    # module, valid SPIR-V.
+    found = 0
+    for base_id in [255, 256] + list(range(280, 303)):
+        hid = FP31_BASE + base_id
+        if hid not in mods:
+            continue
+        found += 1
+        got, caps = reflect(mods[hid])
+        want, _ = reflect(mods[base_id])
+        ok = got == want
+        line = "fp16-3.1 %d: %d words (full %d), spirv %x, bindings %s, caps %s" % (
+            base_id, len(mods[hid]), len(mods[base_id]), mods[hid][1], "same as full" if ok else "DIFFER %s vs %s" % (got, want), ",".join(caps))
+        if val:
+            with tempfile.NamedTemporaryFile(suffix=".spv", delete=False) as f:
+                f.write(struct.pack("<%dI" % len(mods[hid]), *mods[hid]))
+            r = subprocess.run([val, "--target-env", "vulkan1.2", f.name], capture_output=True, text=True)
+            os.unlink(f.name)
+            line += ", spirv-val %s" % ("ok" if r.returncode == 0 else "FAIL: " + (r.stdout + r.stderr).strip().splitlines()[0])
+            if r.returncode != 0:
+                bad += 1
+        if not ok:
+            bad += 1
+        print(line)
+    print("fp16-3.1: %d of 25 modules" % found)
     print("problems: %d" % bad)
     return 1 if bad else 0
 

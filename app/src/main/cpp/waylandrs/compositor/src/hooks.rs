@@ -25,7 +25,7 @@ mod fg {
     pub fn set_cache_path(p: Option<&str>) { bwl_framegen::controls::set_lsfg_cache_path(p) }
     pub fn set_tuning(f: f32, hz: f32) { bwl_framegen::controls::set_tuning(f, hz) }
     pub fn set_winfg_tuning(m: i32, p: i32) { bwl_framegen::controls::set_winfg_tuning(m, p) }
-    pub fn set_lsfg_model(m: i32) { bwl_framegen::controls::set_lsfg_model(m) }
+    pub fn set_lsfg_model(m: i32, d: i32) { bwl_framegen::controls::set_lsfg_model(m, d) }
     pub fn problem() -> i32 { bwl_framegen::controls::problem() }
     pub fn caps_reason() -> String { bwl_framegen::controls::caps_reason().to_string() }
     pub fn stats() -> [f32; 8] { bwl_framegen::controls::stats() }
@@ -47,7 +47,7 @@ mod fg {
     pub fn set_cache_path(_p: Option<&str>) {}
     pub fn set_tuning(_f: f32, _hz: f32) {}
     pub fn set_winfg_tuning(_m: i32, _p: i32) {}
-    pub fn set_lsfg_model(_m: i32) {}
+    pub fn set_lsfg_model(_m: i32, _d: i32) {}
     pub fn problem() -> i32 { if crate::cfg::DISPLAY_UP.load(Relaxed) { 1 } else { -1 } }
     pub fn caps_reason() -> String { "frame-generation engines not built into this compositor".into() }
     pub fn stats() -> [f32; 8] { [0.0, 0.0, 0.0, 0.0, -1.0, -1.0, 0.0, 0.0] }
@@ -59,7 +59,7 @@ pub fn fg_set_armed(a: bool, m: i32) { fg::set_armed(a, m) }
 pub fn fg_set_cache_path(p: Option<&str>) { fg::set_cache_path(p) }
 pub fn fg_set_tuning(f: f32, hz: f32) { fg::set_tuning(f, hz) }
 pub fn fg_set_winfg_tuning(m: i32, p: i32) { fg::set_winfg_tuning(m, p) }
-pub fn fg_set_lsfg_model(m: i32) { fg::set_lsfg_model(m) }
+pub fn fg_set_lsfg_model(m: i32, d: i32) { fg::set_lsfg_model(m, d) }
 pub fn fg_problem() -> i32 { fg::problem() }
 pub fn fg_caps_reason() -> String { fg::caps_reason() }
 pub fn fg_stats() -> [f32; 8] { fg::stats() }

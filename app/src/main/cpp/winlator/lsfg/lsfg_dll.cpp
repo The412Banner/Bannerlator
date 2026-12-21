@@ -70,9 +70,12 @@ constexpr uint32_t kMaxResourceId = 512u;
 constexpr size_t   kMaxSpirvWords = 16u * 1024u * 1024u;
 
 constexpr uint32_t kCacheMagic   = 0x4C534642u;  // "BFSL" little-endian
-// 2: the header is followed by CacheExt and the module list may carry LSFG 4
-// (ids 401-432 and kLsfg4Fp16IdBase + id). 1: the 25 modules of the 3.1 chain only.
-constexpr uint32_t kCacheVersion   = 2u;
+// 3: as 2, and the list may also carry half-precision copies of the 3.1 chain
+// (kLsfg31Fp16IdBase + id). 2: the header is followed by CacheExt and the module
+// list may carry LSFG 4 (ids 401-432 and kLsfg4Fp16IdBase + id). 1: the 25
+// modules of the 3.1 chain only.
+constexpr uint32_t kCacheVersion   = 3u;
+constexpr uint32_t kCacheVersionV2 = 2u;
 constexpr uint32_t kCacheVersionV1 = 1u;
 
 struct CacheHeader {
@@ -433,7 +436,7 @@ bool readCacheHeader(const std::string& cachePath, CacheHeader& out) {
     const bool ok = fread(&out, sizeof(out), 1, f) == 1;
     fclose(f);
     return ok && out.magic == kCacheMagic
-        && (out.version == kCacheVersion || out.version == kCacheVersionV1);
+        && (out.version == kCacheVersion || out.version == kCacheVersionV2 || out.version == kCacheVersionV1);
 }
 
 // ---- LSFG 4 ---------------------------------------------------------------
@@ -507,6 +510,33 @@ const char* fp16StatusName(int status) {
     return "unknown";
 }
 
+// Half precision of every module in `inputs` that `keep` does not exclude, spread over up to 8
+// cores (half precision takes seconds of CPU time). Empty where a module was not converted;
+// `status` says why.
+std::vector<std::vector<uint32_t>> convertHalf(const Fp16Lib& lib, const std::vector<std::vector<uint32_t>>& inputs,
+                                               const std::vector<bool>& keep, std::vector<int>& status) {
+    std::vector<std::vector<uint32_t>> half(inputs.size());
+    status.assign(inputs.size(), LSFG4_FP16_OK);
+    std::atomic<size_t> next{0};
+    const auto work = [&] {
+        for (size_t i = next++; i < inputs.size(); i = next++) {
+            if (keep[i]) continue;
+            uint32_t* out = nullptr;
+            size_t outCount = 0;
+            status[i] = lib.convert(inputs[i].data(), inputs[i].size(), &out, &outCount);
+            if (status[i] == LSFG4_FP16_OK && out && outCount >= 5) half[i].assign(out, out + outCount);
+            if (out) lib.release(out);
+        }
+    };
+    unsigned threads = std::thread::hardware_concurrency();
+    threads = std::max(1u, std::min(threads, 8u));
+    std::vector<std::thread> pool;
+    for (unsigned i = 1; i < threads; i++) pool.emplace_back(work);
+    work();
+    for (auto& th : pool) th.join();
+    return half;
+}
+
 Lsfg4Result buildLsfg4(const ResourceTable& t) {
     Lsfg4Result r;
     const uint32_t present = lsfg4Present(t);
@@ -550,28 +580,15 @@ Lsfg4Result buildLsfg4(const ResourceTable& t) {
     }
     r.fp16Abi = (uint32_t)lib.abi;
 
-    // Half precision takes seconds of CPU time, so spread it over a few cores (as LSFG4-Android).
-    std::vector<std::vector<uint32_t>> half(r.fp32.size());
-    std::vector<int> status(r.fp32.size(), LSFG4_FP16_OK);
-    std::atomic<size_t> next{0};
-    const auto work = [&] {
-        for (size_t i = next++; i < r.fp32.size(); i = next++) {
-            const Module& m = r.fp32[i];
-            if (lsfg4KeepsFp32(m.id)) continue;
-            uint32_t* out = nullptr;
-            size_t outCount = 0;
-            status[i] = lib.convert(m.words.data(), m.words.size(), &out, &outCount);
-            if (status[i] == LSFG4_FP16_OK && out && outCount >= 5) half[i].assign(out, out + outCount);
-            if (out) lib.release(out);
-        }
-    };
     const auto halfStarted = std::chrono::steady_clock::now();
-    unsigned threads = std::thread::hardware_concurrency();
-    threads = std::max(1u, std::min(threads, 6u));
-    std::vector<std::thread> pool;
-    for (unsigned i = 1; i < threads; i++) pool.emplace_back(work);
-    work();
-    for (auto& th : pool) th.join();
+    std::vector<std::vector<uint32_t>> inputs;
+    std::vector<bool> keep;
+    for (const Module& m : r.fp32) {
+        inputs.push_back(m.words);
+        keep.push_back(lsfg4KeepsFp32(m.id));
+    }
+    std::vector<int> status;
+    std::vector<std::vector<uint32_t>> half = convertHalf(lib, inputs, keep, status);
 
     uint32_t failed = 0;
     for (size_t i = 0; i < r.fp32.size(); i++) {
@@ -592,6 +609,48 @@ Lsfg4Result buildLsfg4(const ResourceTable& t) {
                   std::chrono::steady_clock::now() - halfStarted).count(),
               3u + failed, failed);
     return r;
+}
+
+// Half-precision copies of the 3.1 chain (ids kLsfg31Fp16IdBase + id) for the Rust engine's
+// BANNER_LSFG31_FP16=1. As MAKO converts 3.1 (lsfg_shader_set.cpp:118-135): image preparation
+// (255, mipmaps) and colour reconstruction (256, generate) stay full precision. A copy above
+// SPIR-V 1.5 is set to 1.5 for the converter (Vulkan 1.2 rules, as for LSFG 4).
+std::vector<Module> buildLsfg31Half(const ModuleSet& set) {
+    std::vector<Module> out;
+    const Fp16Lib& lib = fp16Lib();
+    if (lib.abi == 0) return out;
+    const auto started = std::chrono::steady_clock::now();
+    std::vector<std::vector<uint32_t>> inputs;
+    std::vector<bool> keep;
+    std::vector<uint32_t> ids;
+    for (const Module& m : set.modules) {
+        std::vector<uint32_t> w = m.words;
+        if (w.size() >= 5 && w[1] > kLsfg4SpirvVersion) w[1] = kLsfg4SpirvVersion;
+        inputs.push_back(std::move(w));
+        keep.push_back(m.id == kShaderMipmaps || m.id == kShaderGenerate);
+        ids.push_back(m.id);
+    }
+    std::vector<int> status;
+    std::vector<std::vector<uint32_t>> half = convertHalf(lib, inputs, keep, status);
+    uint32_t failed = 0;
+    for (size_t i = 0; i < half.size(); i++) {
+        if (keep[i]) continue;
+        if (half[i].empty()) {
+            failed++;
+            LSFG_LOGI("LSFG 3.1: shader %u stays full precision (%s)", ids[i], fp16StatusName(status[i]));
+            continue;
+        }
+        Module h;
+        h.id = kLsfg31Fp16IdBase + ids[i];
+        h.words = std::move(half[i]);
+        out.push_back(std::move(h));
+    }
+    LSFG_LOGI("LSFG 3.1: %zu of %zu shaders converted to half precision in %lld ms (255/256 kept full by design, %u not convertible)",
+              out.size(), set.modules.size() - 2,
+              (long long)std::chrono::duration_cast<std::chrono::milliseconds>(
+                  std::chrono::steady_clock::now() - started).count(),
+              failed);
+    return out;
 }
 
 } // namespace
@@ -740,6 +799,7 @@ DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, b
         set.modules.push_back(std::move(m));
     }
 
+    std::vector<Module> half31 = buildLsfg31Half(set);
     Lsfg4Result lsfg4 = buildLsfg4(table);
     CacheExt ext{};
     ext.lsfg4State = (uint32_t)lsfg4.state;
@@ -749,6 +809,8 @@ DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, b
     const size_t baseModules = set.modules.size();
     for (Module& m : lsfg4.fp32) set.modules.push_back(std::move(m));
     for (Module& m : lsfg4.fp16) set.modules.push_back(std::move(m));
+    const size_t half31Count = half31.size();
+    for (Module& m : half31) set.modules.push_back(std::move(m));
 
     CacheHeader header{};
     header.magic       = kCacheMagic;
@@ -765,8 +827,8 @@ DllStatus buildCache(const std::string& dllPath, const std::string& cachePath, b
 
     size_t totalWords = 0;
     for (const Module& m : set.modules) totalWords += m.words.size();
-    LSFG_LOGI("cached %zu LSFG 3.1 modules (%s) and LSFG 4 %s (%u full, %u half precision), %zu SPIR-V words",
-              baseModules, variantName(set.variant), lsfg4StateName(lsfg4.state),
+    LSFG_LOGI("cached %zu LSFG 3.1 modules (%s, %zu half precision) and LSFG 4 %s (%u full, %u half precision), %zu SPIR-V words",
+              baseModules, variantName(set.variant), half31Count, lsfg4StateName(lsfg4.state),
               ext.lsfg4Fp32, ext.lsfg4Fp16, totalWords);
     return DllStatus::Ok;
 }
@@ -810,7 +872,8 @@ DllStatus loadModules(const std::string& cachePath, ModuleSet& outSet) {
     CacheExt ext{};
     const bool v1 = fread(&header, sizeof(header), 1, f) == 1 && header.magic == kCacheMagic
                  && header.version == kCacheVersionV1 && header.moduleCount == kShaderCount;
-    const bool v2 = !v1 && header.magic == kCacheMagic && header.version == kCacheVersion
+    const bool v2 = !v1 && header.magic == kCacheMagic
+                 && (header.version == kCacheVersion || header.version == kCacheVersionV2)
                  && header.moduleCount >= kShaderCount && fread(&ext, sizeof(ext), 1, f) == 1;
     if (!v1 && !v2) {
         fclose(f);

@@ -1279,6 +1279,9 @@ impl Presenter {
                 return none;
             }
         }
+        if fg_on {
+            self.fg_scene_begin(cmd);
+        }
         let mut drawn = 0;
         let mut pass_done = false;
         let mut hdr_how = 0;
@@ -1354,6 +1357,9 @@ impl Presenter {
                              vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
             // SAFETY: recording into an open command buffer.
             unsafe { dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::BOTTOM_OF_PIPE, vk::DependencyFlags::empty(), &[], &[], &[b2]) };
+        }
+        if fg_on {
+            self.fg_scene_end(cmd);
         }
         // SAFETY: ending our command buffer.
         if unsafe { dev.end_command_buffer(cmd) }.is_err() {

@@ -67,6 +67,26 @@ impl Presenter {
         let _ = generated;
     }
 
+    /// GPU timestamps around the frame's first command buffer while frame generation runs (the
+    /// framegen "GPU time" 10 s line): at its start, and before it ends.
+    pub(crate) fn fg_scene_begin(&mut self, cmd: vk::CommandBuffer) {
+        #[cfg(feature = "framegen")]
+        if let Some(f) = self.fg_mut() {
+            f.scene_begin(cmd);
+        }
+        #[cfg(not(feature = "framegen"))]
+        let _ = cmd;
+    }
+
+    pub(crate) fn fg_scene_end(&mut self, cmd: vk::CommandBuffer) {
+        #[cfg(feature = "framegen")]
+        if let Some(f) = self.fg_mut() {
+            f.scene_end(cmd);
+        }
+        #[cfg(not(feature = "framegen"))]
+        let _ = cmd;
+    }
+
     /// The last vsync tick and the measured refresh period (server on_vsync, every tick).
     pub fn note_vsync(&mut self, v: crate::host::Vsync, refresh_ns: i64) {
         self.vsync = v;

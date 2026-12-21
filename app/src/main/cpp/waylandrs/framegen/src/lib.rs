@@ -32,7 +32,7 @@
 //! | `nativeSetLsfgCachePath(String)` (null ok)   | [`controls::set_lsfg_cache_path`]`(Option<&str>)` |
 //! | `nativeSetFrameGenTuning(float, float)`      | [`controls::set_tuning`]`(flow_scale, refresh_hz)` |
 //! | `nativeSetWinFgTuning(int, int)`             | [`controls::set_winfg_tuning`]`(model, preset)` |
-//! | `nativeSetLsfgModel(int)`                    | [`controls::set_lsfg_model`]`(model)` (0 auto, 1 LSFG 3.1, 2 LSFG 4) |
+//! | `nativeSetLsfgModel(int, int)`               | [`controls::set_lsfg_model`]`(model, motion detail)` (0 auto, 1 LSFG 3.1, 2 LSFG 4; LSFG 4 refined levels 1..3, 0 = 3) |
 //! | `nativeFrameGenProblem()` → int              | [`controls::problem`]`()` (-1 / 0 / 1 / 2)   |
 //! | `nativeFrameGenCapsReason()` → String        | [`controls::caps_reason`]`()` ("" never; a reason string) |
 //! | `nativeFrameGenStats()` → float[8]           | [`controls::stats`]`()` (Classic's six + running LSFG model, LSFG 4 half precision) |
@@ -144,6 +144,7 @@ pub mod controls;
 
 mod bridge;
 mod engine;
+mod gputime;
 mod log;
 mod lsfg;
 mod pacing;

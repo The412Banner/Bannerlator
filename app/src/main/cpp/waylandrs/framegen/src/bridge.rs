@@ -9,6 +9,7 @@ use ash::vk;
 
 use crate::controls;
 use crate::engine::{DeviceRefs, Host};
+use crate::gputime::GpuTimer;
 use crate::log::fglog;
 use crate::pacing::{period_from_hz, PresentTarget, QueueGuard, RateMeter, TimelinePacer, VsyncTimeline};
 use crate::ring::Ring;
@@ -163,6 +164,7 @@ pub struct FrameGen {
     rates: RateMeter,
     guard: QueueGuard,
     timeline: TimelinePacer,
+    timer: Option<GpuTimer>,
 }
 
 impl Default for FrameGen {
@@ -201,6 +203,7 @@ impl FrameGen {
             rates: RateMeter::default(),
             guard: QueueGuard::default(),
             timeline: TimelinePacer::default(),
+            timer: None,
         }
     }
 
@@ -235,6 +238,7 @@ impl FrameGen {
         self.mem = unsafe { instance.get_physical_device_memory_properties(pd) };
         let dev = Arc::new(device.clone());
         self.dev = Some(dev.clone());
+        self.timer = GpuTimer::new(instance, pd, dev.clone(), queue_family);
         self.host.device_ready(
             DeviceRefs { gipa, instance: instance.clone(), pd, dev, queue_family, mem: self.mem },
             features_enabled,
@@ -411,6 +415,7 @@ impl FrameGen {
     /// At most two frames that called `run` may be in flight on the GPU (one queue): the
     /// engines' per-frame descriptor sets and host-visible uniforms rotate over three slots.
     pub fn run(&mut self, cmd: vk::CommandBuffer, input: &RunInput, timeline: Option<&VsyncTimeline<'_>>) -> RunOutput {
+        let t_run = bwl_common::time::now_ns() as i64;
         let kind = controls::kind();
         let armed = controls::armed();
         let mult = controls::mult();
@@ -497,21 +502,26 @@ impl FrameGen {
         // The input was just written (blits, effects); make that visible to the engine's copy
         // (TRANSFER) and shaders (COMPUTE). Fresh ring images get their one UNDEFINED → GENERAL
         // transition here; the others need read → compute-write.
-        let mut bars = Vec::with_capacity(1 + n_gen as usize);
-        bars.push(image_barrier(
+        let mut bars = [vk::ImageMemoryBarrier::default(); MAX_GENERATIONS as usize + 1];
+        let mut nb = 0;
+        bars[nb] = image_barrier(
             input.image,
             vk::AccessFlags::MEMORY_WRITE,
             vk::AccessFlags::TRANSFER_READ | vk::AccessFlags::SHADER_READ,
             vk::ImageLayout::GENERAL,
             vk::ImageLayout::GENERAL,
-        ));
+        );
+        nb += 1;
         for r in self.ring.imgs.iter_mut().take(n_gen as usize) {
             let (src, old) = if r.fresh {
                 (vk::AccessFlags::empty(), vk::ImageLayout::UNDEFINED)
             } else {
                 (vk::AccessFlags::TRANSFER_READ, vk::ImageLayout::GENERAL)
             };
-            bars.push(image_barrier(r.img, src, vk::AccessFlags::SHADER_WRITE | vk::AccessFlags::SHADER_READ, old, vk::ImageLayout::GENERAL));
+            if nb < bars.len() {
+                bars[nb] = image_barrier(r.img, src, vk::AccessFlags::SHADER_WRITE | vk::AccessFlags::SHADER_READ, old, vk::ImageLayout::GENERAL);
+                nb += 1;
+            }
             r.fresh = false;
         }
         // SAFETY: `cmd` is the caller's command buffer in the recording state; every image is live.
@@ -523,14 +533,20 @@ impl FrameGen {
                 vk::DependencyFlags::empty(),
                 &[],
                 &[],
-                &bars,
+                &bars[..nb],
             )
         };
+        if let Some(t) = self.timer.as_mut() {
+            t.fg_begin(cmd);
+        }
 
         // Frame N in; the shared passes (the whole flow pyramid) run only when generating, or when the
         // engine planned frames the pacer left out (LSFG keeps its history: the next frame generates
         // instead of re-priming, so one left-out frame does not cost two).
         self.host.process(cmd, input.image, w, h, n_gen, wanted > 0);
+        if let Some(t) = self.timer.as_mut() {
+            t.fg_first_done(cmd);
+        }
         for g in 0..n_gen as usize {
             let Some(r) = self.ring.imgs.get(g).copied() else { break };
             self.host.generate(cmd, g as u32, n_gen, r.img, r.view, w, h);
@@ -547,13 +563,14 @@ impl FrameGen {
                     vk::AccessFlags::SHADER_READ,
                 ),
             };
-            let post: Vec<_> = out.images[..n_gen as usize]
-                .iter()
-                .map(|img| image_barrier(*img, vk::AccessFlags::SHADER_WRITE, dst_access, vk::ImageLayout::GENERAL, vk::ImageLayout::GENERAL))
-                .collect();
+            let mut post = [vk::ImageMemoryBarrier::default(); MAX_GENERATIONS as usize];
+            let np = (n_gen as usize).min(post.len());
+            for (b, img) in post.iter_mut().zip(out.images.iter()).take(np) {
+                *b = image_barrier(*img, vk::AccessFlags::SHADER_WRITE, dst_access, vk::ImageLayout::GENERAL, vk::ImageLayout::GENERAL);
+            }
             // SAFETY: as above.
             unsafe {
-                dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::COMPUTE_SHADER, dst_stage, vk::DependencyFlags::empty(), &[], &[], &post)
+                dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::COMPUTE_SHADER, dst_stage, vk::DependencyFlags::empty(), &[], &[], &post[..np])
             };
             if !self.generating_logged {
                 self.generating_logged = true;
@@ -570,7 +587,26 @@ impl FrameGen {
             }
         }
         out.generated = n_gen;
+        if let Some(t) = self.timer.as_mut() {
+            t.fg_done(cmd, n_gen, bwl_common::time::now_ns() as i64 - t_run);
+        }
         out
+    }
+
+    /// GPU timestamp at the start of the frame's first command buffer (call before anything is
+    /// recorded into it, while frame generation is active). Pairs with [`FrameGen::scene_end`]; the
+    /// 10 s "GPU time" session line reports both and frame generation's own share.
+    pub fn scene_begin(&mut self, cmd: vk::CommandBuffer) {
+        if let Some(t) = self.timer.as_mut() {
+            t.scene_begin(cmd);
+        }
+    }
+
+    /// GPU timestamp at the end of the frame's first command buffer (after its blit).
+    pub fn scene_end(&mut self, cmd: vk::CommandBuffer) {
+        if let Some(t) = self.timer.as_mut() {
+            t.scene_end(cmd);
+        }
     }
 
     /// After the presents of one source frame (Classic `vkp_framegen_presented`): how many
@@ -585,6 +621,15 @@ impl FrameGen {
         }
         if self.rates.presented(generated, now) {
             controls::publish_rates(self.rates.source_rate, self.rates.presented_rate);
+        }
+        if self.timer.is_some() {
+            let what = self.host.label();
+            if let Some(t) = self.timer.as_mut() {
+                if let Some(line) = t.frame_done(&what) {
+                    fglog!("{}", line);
+                    controls::publish_gpu_ms(t.fg_p50());
+                }
+            }
         }
     }
 
@@ -601,6 +646,11 @@ impl Drop for FrameGen {
             self.ring.destroy(&dev);
         }
         self.host.stop();
+        if let Some(dev) = self.dev.clone() {
+            // SAFETY: valid device; idle before the query pool is freed.
+            let _ = unsafe { dev.device_wait_idle() };
+        }
+        self.timer = None;
     }
 }
 

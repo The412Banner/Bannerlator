@@ -265,6 +265,16 @@ impl Host {
         }
     }
 
+    /// What runs, for the GPU time line: "LSFG 4 (half precision)", "LSFG 3.1", "Win-FG Native"...
+    pub fn label(&self) -> String {
+        match &self.running {
+            Some(Running::Lsfg(e)) => e.label(),
+            Some(Running::WinFg(_)) => crate::engine_name(ENGINE_WINFG).to_owned(),
+            Some(Running::Wfg(_)) => crate::engine_name(ENGINE_WFG).to_owned(),
+            None => "frame generation".to_owned(),
+        }
+    }
+
     pub fn build_info(&self) -> &str {
         &self.build
     }

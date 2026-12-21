@@ -1,5 +1,27 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG 4 before the screen effects by default, when cheaper (feat/fg-before-effects off main 6d1d14e6, NOT device-tested)
+
+- Why: with an upscaler on, LSFG ran on the enlarged 1920x1080 picture. Measured with BANNER_WLRS_FG_FIRST=1 (results below).
+- Built: the order is chosen per frame. LSFG 4 goes first when the pixels it saves outweigh repeating the effects on every shown frame (`fg_before_effects`, unit-tested); same size, many effects at 4x, HDR output, LSFG 3.1, Win-FG and WFG keep effects first (not measured). `BANNER_WLRS_FG_FIRST=0/1` = never / always. Log line `order:`.
+- Fixed on the way: in this order the effects chain kept views of generated-frame images after they were rebuilt (2x to 3x during play); they are now dropped. Found by reading, never seen on a device.
+- The "independent passes together" change is NOT in this branch (no gain, see feat/lsfg4-fewer-waits).
+- Next: user watches motion with an upscaler on; switch 2x/3x/4x and effects during play; measure LSFG 3.1, WFG and Win-FG with the switch; then merge on the user's go.
+
+## 2026-12-21 — LSFG 4 before the screen effects: measured, clear gain (BANNER_WLRS_FG_FIRST=1, still off by default)
+
+- Test: DiRT Showdown benchmark, 1280x720 to 1920x1080, 60 fps cap x2, LSFG 4 High, flow 0.60, build d66286f4, 6 runs (results wlrs-test/fgf1; GPU clock 1100 MHz throughout).
+
+| Effects | Order | LSFG ms per real frame p50 / p99 | GPU busy | Late per 10 s |
+|---|---|---|---|---|
+| SGSR 75 % | effects first (today) | 5.36 / 6.06, 5.35 / 6.05 | 75.7 %, 78.6 % | 37-222 |
+| SGSR 75 % | frame generation first | 3.12 / 3.25, 3.12 / 3.26 | 64.9 %, 66.2 % | 25-108 |
+| SGSR + HDR look | effects first (today) | 5.36 / 6.13 | 80.7 % | 141-154 |
+| SGSR + HDR look | frame generation first | 3.12 / 3.24 | 69.3 % | 42-96 |
+
+- Same fps on screen (~119) and same game fps. No errors or crash lines. One still per run looked normal; motion quality NOT checked by eye yet.
+- Untested: NeuralScale upscaler, WFG / Win-FG, 3x and 4x, heavy effect stacks (CRT/NTSC + others), real HDR output, switching effects during play.
+
 ## 2026-12-21 — LSFG 4 merged into main (Rust Wayland LSFG Native), with the frame-waiting fix v2 (from feat/lsfg4-native db6d0a50)
 
 - Why: user go after the DiRT test ("felt better and gave proper fps").

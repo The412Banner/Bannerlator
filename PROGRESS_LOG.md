@@ -1,5 +1,19 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Phone keyboard: tap on the text box brings back a closed keyboard (feat/phone-keyboard-typing, CI running)
+- Why: user test on the Odin (e1ae0ab0 installed 18:58 EST): the keyboard popped up by itself and typing worked
+  ("Dave @#_&&-+()/?!"), but tapping outside Notepad and back in did not bring the keyboard back.
+- Cause: a tap on the Wine desktop does not take the foreground from Notepad, so the text cursor never goes away and
+  the guest reports no change; a keyboard the user had closed stayed closed (repro with input taps 19:04 EST: keyboard
+  stays up when not closed).
+- Fix e2ecf33c: after a tap (touchpad and touchscreen modes) the app sends TEXT_TAP (20); winhandler.exe checks 100 ms
+  later whether the pointer is on the window with the text cursor, and TEXT_FOCUS gets flags ([18] 1 = tapped the box,
+  2 = cursor moved to another box). Either reopens the keyboard unless it is up or a hardware keyboard is attached.
+  winhandler version 5-text-tap.
+- Also measured: Notepad typing test key by key OK (Backspace/arrows/Home/End/Delete/Tab/Enter); fast runs 22/22 OK; one
+  earlier slip (18:45 EST, a Backspace and a letter lost) not reproduced, cause unknown.
+- CI: winhandler 50698876763, build-artifacts 50698910982 (headSha e2ecf33c). Device test: next (install = ask).
+
 ## 2026-12-20 — Soft keyboard text + auto keyboard for yserver sessions (feat/phone-keyboard-typing, built, NOT device-tested as an app)
 - **Why:** user 12-20 after the GameHub 7.0.1 yserver study: type any text (capitals, symbols, accents, other scripts,
   emoji) with the phone keyboard in yserver sessions, and have the keyboard come up by itself in a text box. yserver's own

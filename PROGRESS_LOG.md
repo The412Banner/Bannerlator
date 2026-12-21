@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG flicker fix (Rust) + charging sign on the right MERGED to main (~08:1x EST)
+- Flicker cause (Rust compositor): repeat scenes (commits with no new picture, ~1161 scenes vs 600 game frames per 10 s)
+  were fed to frame generation as new game frames -> self-blend, queue overflow, pacer dropped the real in-betweens,
+  LSFG lost its history (first run: 530 generated frames left out per 10 s). Fix fix/rust-fg-cadence 9a08a21e: repeat
+  scenes present nothing while FG is on; pacer limits from the first reachable slot scaled by the multiplier; LSFG keeps
+  history on a left-out frame; BANNER_WLRS_FG_DEBUG=1 per-present log; fg_sim host test (old 0/472, new 472/472).
+- Charging sign at the right end of the Full/Pill header (Mega: before the elapsed time): fix/hud-charging-right 251813bf.
+- Test build testbuild/fg-hud-right 4d2da49c (CI 50804353586 green x4) installed on the Odin (pubg 9777f0d3). DEVICE-PROVEN:
+  user DiRT Showdown LSFG Native 60/2x -> 120 on screen, 30/2x 60, 30/3x 90, 30/4x 120; only 46 generated frames left out
+  in the whole run; video: no luma flashes, motion in order; charging label right-aligned (user screenshot).
+- Merged: --no-ff both onto main e99c9fa9 -> 6c770486 (tree == tested 4d2da49c), backup
+  refs/backup/20261221/main-before-fg-cadence-hud-right = e99c9fa9. Not released.
+- Open: ~8-10 % of FG presents land one refresh late ("late" 89-116 per 10 s at 2x, up to 240 at 3x/30) -> tiny hitch;
+  look with BANNER_WLRS_FG_DEBUG=1 (user word).
+
 ## 2026-12-21 — Fusion HUD charging sign MERGED to main (feat/hud-charging 4d06f846, ~07:4x EST)
 - User: the HUD showed 35 W while charging (the battery watts are |V*I|, so on a charger they are the charge rate).
   Built: FusionHudView.kt powerSpans(): on a charger (CHARGING or FULL) "⚡ Charging" (U+26A1 + U+FE0E, green) instead

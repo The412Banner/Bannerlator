@@ -1,5 +1,16 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG 4: independent passes together, device result: no gain (feat/lsfg4-fewer-waits, NOT merged)
+
+- Why: 117 one-after-another batches per real frame at 720p, longest true chain 63; expected ~20 % less GPU time from fewer waits (an estimate, never measured before this run).
+- Built d66286f4, CI 50902487417 green x4, installed on the Odin 3 Portal (hash equal to the artifact).
+- Device test (user, DiRT Showdown, 1280x720, effects off, flow 0.60, motion detail 3, log wayland-2026-12-21_16-42-25):
+  - 60 fps x2: 3.34 ms per real frame (p99 4.1-4.2) against 3.25 (p99 4.06) with the old order in the 16:07 run. No gain, about 3 % slower. Separate runs, not a same-session A/B. Late frames 41-151 per 10 s, same range as before (73-142).
+  - 40 fps x3: 3.60 ms per real frame, so ~145 ms per second of LSFG work against ~200 at 60 x2 (-28 %). GPU busy ~51 % against ~71 %. 120 fps held, late frames 18-30 per 10 s.
+  - Power fell from ~17 W to ~10 W about 15 s after the switch to 40 x3, at the moment the CPU clock dropped from 4204/2918 to ~2841 MHz: not all of that is LSFG.
+  - No crash lines, no smeared single frames at 60 x2.
+- Conclusion: the waits are not the cost, the shader work is. Recommendation: do not merge; keep the branch until the user decides.
+
 ## 2026-12-21 — LSFG 4 merged into main (Rust Wayland LSFG Native), with the frame-waiting fix v2 (from feat/lsfg4-native db6d0a50)
 
 - Why: user go after the DiRT test ("felt better and gave proper fps").

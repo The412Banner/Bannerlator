@@ -33,7 +33,7 @@ Highest value first. Use the "(Rust)" shortcuts or any game (Rust is the default
 `BANNER_WAYLAND_ENGINE=classic`. Check `/sdcard/Download/Bannerlator/<game>/wayland/wayland-*.log` and logcat for FATAL.
 
 1. **Frame generation, rest** — LSFG Native and WFG done in DiRT; still: Win-FG Native, other games (D3D12/vkd3d,
-   D3D9), frame generation together with an upscaler, and LSFG 4 before the effects (default since 12-21; other engines still after them, `BANNER_WLRS_FG_FIRST=1` tries them).
+   D3D9), frame generation together with an upscaler, and LSFG 4 / 3.1 before the effects (default since 12-21; Win-FG and WFG still after them, `BANNER_WLRS_FG_FIRST=1` tries them).
 2. **HDR** — HDR output on: zero-copy HDR, route 1 (whole-scene HDR on the layer), route 2 (HDR10 copy swapchain),
    Rust adapter `set_color` metadata (10-bit formats are only offered while the display allows HDR).
 3. **Upscalers / screen effects / scaling modes** (NIS, FSR, SGSR, CAS, deband, letterbox/stretch/integer).
@@ -96,7 +96,7 @@ The cache is version 3 now: the first launch rebuilds it once.
 |---|---|
 | `BANNER_WLRS_FG_AUTOSTART=2` (3, 4) | arms frame generation at launch at that multiplier, no menu needed; the game's own engine, model, motion detail and flow (session only, not saved) |
 | `BANNER_WLRS_FG_FLOW=0.5` (0.25..1.0) | flow scale for the engines instead of the game's setting (logged) |
-| `BANNER_WLRS_FG_FIRST=0` / `1` | with screen effects on: frame generation always after / always before them. Unset = LSFG 4 before them when that costs less, everything else after (log line `order:`) |
+| `BANNER_WLRS_FG_FIRST=0` / `1` | with screen effects on: frame generation always after / always before them. Unset = LSFG 4 and 3.1 before them when that costs less, everything else after (log line `order:`) |
 | `BANNER_LSFG_MODEL=4` / `3.1` / `auto` | which LSFG model runs |
 | `BANNER_LSFG4_FP16=0` | LSFG 4 in full precision |
 | `BANNER_LSFG31_FP16=1` | LSFG 3.1 in half precision (23 of 25 shaders; default off) |

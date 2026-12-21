@@ -1,5 +1,22 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG 3.1 before the effects too, and every frame of a GPU-bound mailbox game on screen (feat/fg-before-effects, NOT device-tested)
+
+- Device test of 17ea448c (Odin, DiRT Showdown benchmark, 1280x720 to 1920x1080, SGSR, flow 0.60, one run each, charging, 0 crashes): LSFG 4 takes the new order by itself.
+
+| Engine | Order | GPU ms per real frame p50 | GPU busy |
+|---|---|---|---|
+| LSFG 4, 60x2 / 40x3 / 30x4 | first (auto) | 3.17 / 3.41 / 3.66 | 63.8 / 47.1 / 35.4 % |
+| LSFG 3.1, 60x2 | effects first / first | 1.68 / 0.95 | 56.8 / 53.2 % |
+| LSFG 3.1, 30x4 | effects first / first | 3.71 / 2.18 | 33.5 / 30.9 % |
+| Win-FG, 60x2 | effects first / first | - | 57.9 / 54.1 % |
+| WFG, 30x4 | effects first / first | - | 43.3 / 39.2 % (late frames ~17 / ~38 per 10 s) |
+
+- Built: LSFG 3.1 uses the same per-frame choice with its own measured cost (`LSFG31_COST`). Win-FG and WFG keep effects first.
+- Built: the starvation guard (server/bpresent.rs) stays on for a second after it last found replaced frames. Before, a game presenting about once per refresh got only every other frame on screen (AIO NPU upscaler test: 1163 presents, 579 shown per 10 s).
+- Open: one WFG 2x run in the OLD order (same path as main) froze at the game's start: 3 game frames, then black, CPU idle, no crash lines. Cause unknown; reruns in wlrs-test/fgf4.
+- Next: build, AI upscaler rerun (GPU + NPU), DiRT rerun, switching 2x/3x/4x and effects during play, user looks at motion, merge on the user's go.
+
 ## 2026-12-21 — LSFG 4 before the screen effects by default, when cheaper (feat/fg-before-effects off main 6d1d14e6, NOT device-tested)
 
 - Why: with an upscaler on, LSFG ran on the enlarged 1920x1080 picture. Measured with BANNER_WLRS_FG_FIRST=1 (results below).

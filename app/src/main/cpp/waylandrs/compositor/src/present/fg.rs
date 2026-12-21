@@ -25,17 +25,24 @@ impl Presenter {
         }
     }
 
-    /// The order for this frame (frame generation and effects both on): `None` switch = LSFG 4 goes
-    /// first when that costs less; other engines and HDR output keep effects first (not measured).
+    /// The order for this frame (frame generation and effects both on): `None` switch = LSFG goes
+    /// first when that costs less; Win-FG, WFG and HDR output keep effects first.
     pub(crate) fn fg_goes_first(&mut self, scene: (i32, i32), out: (i32, i32), hdr: bool) -> bool {
         if let Some(v) = crate::cfg::switches().fg_first {
             return v;
         }
         #[cfg(feature = "framegen")]
         if !hdr {
-            if let (Some(g), Some(fx)) = (bwl_framegen::controls::lsfg4_generations(), self.fx.as_ref()) {
+            use bwl_framegen::controls::{running, Running};
+            let (engine, g) = running();
+            let cost = match engine {
+                Running::Lsfg4 => LSFG4_COST,
+                Running::Lsfg31 => LSFG31_COST,
+                Running::WinFg | Running::Wfg => return false,
+            };
+            if let Some(fx) = self.fx.as_ref() {
                 let plan = bwl_fx::plan_chain(fx.effects.settings(), scene.0, scene.1, out.0, out.1);
-                return plan.runs && fg_before_effects(g, scene, (plan.width, plan.height), plan.passes);
+                return plan.runs && fg_before_effects(cost, g, scene, (plan.width, plan.height), plan.passes);
             }
         }
         let _ = (scene, out, hdr);
@@ -187,14 +194,20 @@ impl Presenter {
     }
 }
 
-/// LSFG 4 before the screen effects (at game size, the effects then run on every shown frame) instead
-/// of after them (at output size)? True when the pixels LSFG saves outweigh the repeated effect passes.
-/// Weights = GPU time per pixel relative to one effect pass, Adreno 830, DiRT 1280x720 -> 1920x1080,
-/// 12-21: effect pass 0.18 ms/Mpix, LSFG 4 1.67 ms/Mpix per real frame + 0.28 per generated frame.
-pub(crate) fn fg_before_effects(generations: u32, scene: (i32, i32), out: (i32, i32), passes: i32) -> bool {
+/// GPU time per pixel relative to one effect pass: per real frame, per generated frame. Adreno 830,
+/// DiRT 1280x720 -> 1920x1080, 12-21: effect pass 0.18 ms/Mpix, LSFG 4 1.67 + 0.28, LSFG 3.1 0.28 + 0.34.
+#[cfg_attr(not(feature = "framegen"), allow(dead_code))]
+const LSFG4_COST: (f64, f64) = (9.0, 1.5);
+#[cfg_attr(not(feature = "framegen"), allow(dead_code))]
+const LSFG31_COST: (f64, f64) = (1.55, 1.9);
+
+/// Frame generation before the screen effects (at game size, the effects then run on every shown frame)
+/// instead of after them (at output size)? True when the pixels it saves outweigh the repeated passes.
+#[cfg_attr(not(feature = "framegen"), allow(dead_code))]
+pub(crate) fn fg_before_effects(cost: (f64, f64), generations: u32, scene: (i32, i32), out: (i32, i32), passes: i32) -> bool {
     let px = |(w, h): (i32, i32)| f64::from(w.max(0)) * f64::from(h.max(0));
     let g = f64::from(generations);
-    let saved = (px(out) - px(scene)) * (9.0 + 1.5 * g);
+    let saved = (px(out) - px(scene)) * (cost.0 + cost.1 * g);
     generations > 0 && saved > px(out) * f64::from(passes.max(0)) * g
 }
 
@@ -484,8 +497,10 @@ mod tests {
     const P: i64 = 8_333_333;
 
     #[test]
-    fn lsfg4_goes_before_the_effects_when_cheaper() {
-        use super::fg_before_effects as first;
+    fn lsfg_goes_before_the_effects_when_cheaper() {
+        use super::{LSFG31_COST, LSFG4_COST};
+        let first = |g, scene, out, passes| super::fg_before_effects(LSFG4_COST, g, scene, out, passes);
+        let first31 = |g, scene, out, passes| super::fg_before_effects(LSFG31_COST, g, scene, out, passes);
         let (hd, fhd) = ((1280, 720), (1920, 1080));
         for g in 1..=3 {
             assert!(first(g, hd, fhd, 1), "upscaler only, x{}", g + 1);
@@ -496,6 +511,10 @@ mod tests {
         assert!(!first(3, hd, fhd, 4), "many effects on 3 generated frames cost more than LSFG saves");
         assert!(!first(1, (1800, 1012), fhd, 2), "small size gap");
         assert!(!first(0, hd, fhd, 1), "nothing generated");
+        for g in 1..=3 {
+            assert!(first31(g, hd, fhd, 1), "3.1, upscaler only, x{}", g + 1);
+        }
+        assert!(!first31(1, hd, fhd, 2), "3.1 is light: a second effect pass costs more than it saves");
     }
 
     #[test]

@@ -63,6 +63,8 @@ pub struct Chain {
     last_latch_ns: i64,
     /// Waiting mailbox presents replaced by a newer one before their fence signalled, since the last latch.
     replaced_unready: u32,
+    /// When the starvation guard last found replaced presents (0 = never): it stays on for STARVED_HOLD_NS.
+    starved_ns: i64,
     /// The starvation guard has latched an unsignalled mailbox present at least once (logged once).
     starved_logged: bool,
 }
@@ -289,6 +291,15 @@ pub fn on_acquire(comp: &mut Comp, key: BufKey) {
     }
 }
 
+/// How long the starvation guard stays on after a waiting present was last replaced unready.
+const STARVED_HOLD_NS: i64 = 1_000_000_000;
+
+/// Put the unready waiting mailbox present up at this refresh? `replaced` = unready presents replaced
+/// since the last latch, the ages in ns: since the last latch, since replaced presents were last seen.
+fn starving(replaced: u32, since_latch: i64, since_starved: i64, interval: i64) -> bool {
+    since_latch > interval / 2 && (replaced > 0 || since_starved < STARVED_HOLD_NS)
+}
+
 /// Each refresh: FIFO latches the next ready present; pacing clients get the coming vsync.
 pub fn on_vsync(comp: &mut Comp, v: &Vsync) {
     if comp.bp.chains.is_empty() {
@@ -320,10 +331,15 @@ pub fn on_vsync(comp: &mut Comp, v: &Vsync) {
         // before its fence signals, so nothing would ever be shown. When unready frames were replaced and
         // nothing was latched since the previous vsync, the newest waiting frame goes up unsignalled (so a
         // starved game still gets a new frame every refresh); the GPU-side acquire wait covers its
-        // rendering. Slower games (nothing replaced) keep latch-when-ready.
+        // rendering. It stays on for a second after the last replaced frame: at about one present per
+        // refresh a latch leaves nothing replaced at the next refresh, and only every other frame would
+        // go up. Slower games (nothing replaced) keep latch-when-ready.
         let starved = comp.bp.chains.get_mut(&k).and_then(|c| {
-            if c.mode == MODE_FIFO || c.waiting.is_none() || c.replaced_unready == 0 || now - c.last_latch_ns <= interval / 2 {
+            if c.mode == MODE_FIFO || c.waiting.is_none() || !starving(c.replaced_unready, now - c.last_latch_ns, now - c.starved_ns, interval) {
                 return None;
+            }
+            if c.replaced_unready > 0 {
+                c.starved_ns = now;
             }
             let first = !c.starved_logged;
             c.starved_logged = true;
@@ -391,7 +407,7 @@ impl Dispatch<BannerPresentManagerV1, ()> for Comp {
                 }
             }
             comp.bp.chains.insert(key, Chain { res, sid, images: Vec::new(), pace: false, mode: MODE_FIFO, fifo: VecDeque::new(), waiting: None, logged: false,
-                                               color: None, configured: None, last_latch_ns: 0, replaced_unready: 0, starved_logged: false });
+                                               color: None, configured: None, last_latch_ns: 0, replaced_unready: 0, starved_ns: 0, starved_logged: false });
         }
     }
     fn destroyed(comp: &mut Comp, _c: ClientId, r: &BannerPresentManagerV1, _: &()) {
@@ -555,5 +571,22 @@ pub mod test_ahb {
     }
     fn unreachable_ahb() -> ! {
         std::process::abort()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{starving, STARVED_HOLD_NS};
+
+    const P: i64 = 8_333_333;
+
+    #[test]
+    fn starvation_guard_holds_for_a_second() {
+        let never = i64::MAX;
+        assert!(!starving(0, 10 * P, never, P), "a slow game: wait for its fence");
+        assert!(starving(1, P, never, P), "a frame was replaced unready and nothing went up");
+        assert!(!starving(3, P / 4, 0, P), "a frame went up since the last refresh");
+        assert!(starving(0, P, P, P), "the refresh after a guard latch, about one present per refresh");
+        assert!(!starving(0, P, STARVED_HOLD_NS, P), "not starved for a second: latch when ready again");
     }
 }

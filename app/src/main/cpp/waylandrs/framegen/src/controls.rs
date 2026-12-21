@@ -262,11 +262,24 @@ pub fn stats() -> [f32; 8] {
     ]
 }
 
-/// `Some(generated frames per real frame)` when the selected engine runs LSFG 4 (or will, before its
-/// first frame); None for LSFG 3.1, Win-FG and WFG.
-pub fn lsfg4_generations() -> Option<u32> {
-    let v4 = kind() == ENGINE_LSFG && lsfg_model() != LSFG_MODEL_3_1 && !LSFG4_REFUSED.load(Ordering::SeqCst);
-    v4.then(|| (mult() - 1).max(0) as u32)
+/// The chain that runs, or will before its first frame (what one frame costs depends on it).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Running {
+    Lsfg4,
+    Lsfg31,
+    WinFg,
+    Wfg,
+}
+
+/// The selected engine's chain and its generated frames per real frame.
+pub fn running() -> (Running, u32) {
+    let e = match kind() {
+        ENGINE_WINFG => Running::WinFg,
+        ENGINE_WFG => Running::Wfg,
+        _ if lsfg_model() == LSFG_MODEL_3_1 || LSFG4_REFUSED.load(Ordering::SeqCst) => Running::Lsfg31,
+        _ => Running::Lsfg4,
+    };
+    (e, (mult() - 1).max(0) as u32)
 }
 
 /// Generated frames presented since the last call (the 10 s stats line).
@@ -440,18 +453,18 @@ mod tests {
         if std::env::var("BANNER_LSFG_MODEL").is_err() {
             set_engine(ENGINE_LSFG);
             set_lsfg_model(LSFG_MODEL_AUTO, 3);
-            assert_eq!(lsfg4_generations(), Some((mult() - 1) as u32), "expected before the first frame");
+            assert_eq!(running(), (Running::Lsfg4, (mult() - 1) as u32), "expected before the first frame");
             publish_running_model(31, false);
-            assert_eq!(lsfg4_generations(), None, "Auto fell back to 3.1");
+            assert_eq!(running().0, Running::Lsfg31, "Auto fell back to 3.1");
             publish_running_model(40, true);
-            assert!(lsfg4_generations().is_some());
+            assert_eq!(running().0, Running::Lsfg4);
             set_lsfg_model(LSFG_MODEL_3_1, 3);
-            assert_eq!(lsfg4_generations(), None);
+            assert_eq!(running().0, Running::Lsfg31);
             publish_running_model(31, false);
             set_lsfg_model(LSFG_MODEL_AUTO, 3);
-            assert!(lsfg4_generations().is_some(), "3.1 by choice is not a refusal");
+            assert_eq!(running().0, Running::Lsfg4, "3.1 by choice is not a refusal");
             set_engine(ENGINE_WFG);
-            assert_eq!(lsfg4_generations(), None);
+            assert_eq!(running().0, Running::Wfg);
             set_engine(ENGINE_LSFG);
         }
         publish_running_model(0, false);

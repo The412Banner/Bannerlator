@@ -11,8 +11,9 @@
 //! - frame generation: settings -> `bwl_framegen::controls` (feature `framegen`, on by default); the
 //!   engine runs on the copy path in present/fg.rs + copy.rs `render` (Classic render_impl step 12-16):
 //!   generated frames first, the real frame last, one FIFO present each. With effects on
-//!   too, LSFG 4 runs at game size and the effects chain (upscaler) on every output frame after it when
-//!   that costs less (present/fg.rs `fg_before_effects`); BANNER_WLRS_FG_FIRST=1 / 0 = always / never.
+//!   too, LSFG (4 and 3.1) runs at game size and the effects chain (upscaler) on every output frame
+//!   after it when that costs less (present/fg.rs `fg_before_effects`); BANNER_WLRS_FG_FIRST=1 / 0 =
+//!   always / never.
 
 pub fn blit_filter_without_fx() -> ash::vk::Filter {
     ash::vk::Filter::LINEAR

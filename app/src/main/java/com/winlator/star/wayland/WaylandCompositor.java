@@ -518,6 +518,15 @@ public final class WaylandCompositor {
     /** Win-FG Native only: interpolation model (3/4) and performance preset (0..2). */
     public static native void nativeSetWinFgTuning(int model, int perfPreset);
 
+    /** LSFG Native model ({@link #nativeSetLsfgModel}): Auto runs LSFG 4 when the shader cache has all 32
+     *  LSFG 4 shaders (Lossless Scaling 3.3+), else LSFG 3.1. */
+    public static final int LSFG_MODEL_AUTO = 0, LSFG_MODEL_3_1 = 1, LSFG_MODEL_4 = 2;
+
+    /** LSFG Native only: which model runs ({@link #LSFG_MODEL_AUTO}, {@link #LSFG_MODEL_3_1},
+     *  {@link #LSFG_MODEL_4}). The Rust compositor switches live (the chain is rebuilt); the Classic
+     *  compositor always runs LSFG 3.1 and ignores it. */
+    public static native void nativeSetLsfgModel(int model);
+
     /** Same codes as {@code VulkanRenderer.getFrameGenProblem()}: -1 not known yet (the compositor's
      *  device is not up), 0 fine, 1 the driver lacks what the selected engine needs
      *  ({@link #nativeFrameGenCapsReason()} says what), 2 the engine failed to start. */
@@ -526,7 +535,9 @@ public final class WaylandCompositor {
 
     /** Same shape as {@code VulkanRenderer.getFrameGenStats()}: {generations trusted, generations
      *  planned, real fps, presented fps (generated frames included), thermal (-1 = none),
-     *  GPU ms per generated frame (-1 = unknown)}. */
+     *  GPU ms per generated frame (-1 = unknown)}. The Rust compositor adds two: [6] the LSFG model
+     *  that runs (0 = none yet, 31 = LSFG 3.1, 40 = LSFG 4) and [7] 1 when LSFG 4 runs in half
+     *  precision. The Classic compositor returns the first six (its LSFG Native is always 3.1). */
     public static native float[] nativeFrameGenStats();
 
     /** Relative pointer motion by dx,dy scene pixels (the Relative Mouse / captured-mouse path):

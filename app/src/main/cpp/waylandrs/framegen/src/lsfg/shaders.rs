@@ -21,9 +21,10 @@ pub struct Shaders {
 }
 
 impl Shaders {
-    /// Load the cache and create every module; `spirv_target` lowers modules above it (never
-    /// on a 1.3+ device). None on any failure (logged as Classic logs it).
-    pub fn new(ctx: &Ctx, cache_path: &str, spirv_target: u32) -> Option<Shaders> {
+    /// Load the cache and create every 3.1 module; `spirv_target` lowers modules above it (never
+    /// on a 1.3+ device). None on any failure (logged as Classic logs it). The returned set keeps
+    /// the LSFG 4 words (its 3.1 modules are moved out).
+    pub fn new(ctx: &Ctx, cache_path: &str, spirv_target: u32) -> Option<(Shaders, cache::ModuleSet)> {
         let mut set = match cache::load(cache_path) {
             Ok(s) => s,
             Err(st) => {
@@ -31,6 +32,12 @@ impl Shaders {
                 return None;
             }
         };
+        let sh = Self::from_set(ctx, &mut set, spirv_target)?;
+        set.modules.clear();
+        Some((sh, set))
+    }
+
+    fn from_set(ctx: &Ctx, set: &mut cache::ModuleSet, spirv_target: u32) -> Option<Shaders> {
         let mut lowered = 0u32;
         for m in &mut set.modules {
             let declared = m.words.get(1).copied().unwrap_or(0);

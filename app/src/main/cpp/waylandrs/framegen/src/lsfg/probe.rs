@@ -9,6 +9,10 @@
 //! * vulkanMemoryModel, shaderStorageImageWriteWithoutFormat and
 //!   shaderStorageImageExtendedFormats must be ENABLED at device creation;
 //! * `generate` writes a storage image, so the ring format is probed separately.
+//!
+//! LSFG 4 needs the same, plus format-less storage writes on its internal formats (MAKO
+//! lsfg40.cpp:118-122) and, for its half-precision shaders (OpCapability Float16), shaderFloat16
+//! enabled at device creation.
 
 use ash::vk;
 
@@ -28,6 +32,8 @@ pub struct FeatureSupport {
     pub has_float_controls: bool,
     pub has_memory_model_ext: bool,
     pub spirv_target: u32,
+    /// shaderFloat16 (Vulkan 1.2 features): the half-precision LSFG 4 shaders need it enabled.
+    pub shader_float16: bool,
 }
 
 impl FeatureSupport {
@@ -51,6 +57,10 @@ pub struct Caps {
     pub linear_blit_on_swapchain_format: bool,
     pub probed_format: vk::Format,
     pub reason: String,
+    /// LSFG 4: first internal format without format-less storage writes (None = all have them).
+    pub lsfg4_missing_format: Option<vk::Format>,
+    /// LSFG 4 on HDR frames: RGBA16F has format-less storage writes.
+    pub lsfg4_rgba16f: bool,
 }
 
 impl Default for Caps {
@@ -62,6 +72,8 @@ impl Default for Caps {
             linear_blit_on_swapchain_format: false,
             probed_format: vk::Format::UNDEFINED,
             reason: "not probed".to_owned(),
+            lsfg4_missing_format: None,
+            lsfg4_rgba16f: false,
         }
     }
 }
@@ -117,20 +129,21 @@ pub fn query_features(
 
     let mut v12 = vk::PhysicalDeviceVulkan12Features::default();
     let mut mm = vk::PhysicalDeviceVulkanMemoryModelFeatures::default();
-    let (vmm, vmm_ds, f) = if below12 {
+    let (vmm, vmm_ds, f16, f) = if below12 {
         let mut f2 = vk::PhysicalDeviceFeatures2::default().push_next(&mut mm);
         // SAFETY: Features2 resolved (checked above); the chain lives on this stack frame.
         unsafe { instance.get_physical_device_features2(pd, &mut f2) };
         let f = f2.features;
-        (mm.vulkan_memory_model, mm.vulkan_memory_model_device_scope, f)
+        (mm.vulkan_memory_model, mm.vulkan_memory_model_device_scope, vk::FALSE, f)
     } else {
         let mut f2 = vk::PhysicalDeviceFeatures2::default().push_next(&mut v12);
         // SAFETY: as above.
         unsafe { instance.get_physical_device_features2(pd, &mut f2) };
         let f = f2.features;
-        (v12.vulkan_memory_model, v12.vulkan_memory_model_device_scope, f)
+        (v12.vulkan_memory_model, v12.vulkan_memory_model_device_scope, v12.shader_float16, f)
     };
     fs.queried = true;
+    fs.shader_float16 = f16 == vk::TRUE;
     fs.vulkan_memory_model = vmm == vk::TRUE;
     fs.vulkan_memory_model_device_scope = vmm_ds == vk::TRUE;
     fs.storage_image_write_without_format = f.shader_storage_image_write_without_format == vk::TRUE;
@@ -159,6 +172,26 @@ pub fn probe_storage_format(instance: &ash::Instance, pd: vk::PhysicalDevice, fm
         | vk::FormatFeatureFlags::BLIT_SRC
         | vk::FormatFeatureFlags::BLIT_DST;
     format_features(instance, pd, fmt).contains(need)
+}
+
+/// LSFG 4's internal formats: every stage writes them as storage images without a declared
+/// format (MAKO lsfg40.cpp:117-122). The input format (RGBA8, or RGBA16F on HDR frames) is
+/// checked per chain.
+pub const LSFG4_INTERNAL_FORMATS: [vk::Format; 4] =
+    [vk::Format::R8G8B8A8_UNORM, vk::Format::R16G16_SFLOAT, vk::Format::R16_SFLOAT, vk::Format::R8_UNORM];
+
+/// SAMPLED_IMAGE and STORAGE_WRITE_WITHOUT_FORMAT with optimal tiling (VkFormatProperties3, core
+/// in Vulkan 1.3; the instance is 1.3 on this path).
+pub fn storage_write_without_format(instance: &ash::Instance, pd: vk::PhysicalDevice, fmt: vk::Format) -> bool {
+    if pd == vk::PhysicalDevice::null() || fmt == vk::Format::UNDEFINED {
+        return false;
+    }
+    let mut p3 = vk::FormatProperties3::default();
+    let mut p2 = vk::FormatProperties2::default().push_next(&mut p3);
+    // SAFETY: valid instance and physical device; the chain lives on this stack frame.
+    unsafe { instance.get_physical_device_format_properties2(pd, fmt, &mut p2) };
+    let need = vk::FormatFeatureFlags2::SAMPLED_IMAGE | vk::FormatFeatureFlags2::STORAGE_WRITE_WITHOUT_FORMAT;
+    p3.optimal_tiling_features.contains(need)
 }
 
 /// Fill `caps.reason` with the first gate that failed, or "supported (…)".
@@ -238,6 +271,8 @@ mod tests {
             linear_blit_on_swapchain_format: true,
             probed_format: vk::Format::R8G8B8A8_UNORM,
             reason: String::new(),
+            lsfg4_missing_format: None,
+            lsfg4_rgba16f: true,
         }
     }
 

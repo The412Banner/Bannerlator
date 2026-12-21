@@ -49,9 +49,9 @@ impl Host {
         Host { caps: Caps::default(), ready: false, refs: None, running: None, wfg_cap: 1, build: String::new() }
     }
 
-    /// `fge_probe`: what the LSFG chain needs; `Some(vulkanMemoryModelDeviceScope)` when the
-    /// device gates pass (the caller then builds the feature chain), None otherwise.
-    pub fn probe(&mut self, entry: &ash::Entry, instance: &ash::Instance, pd: vk::PhysicalDevice, ring_fmt: vk::Format) -> Option<bool> {
+    /// `fge_probe`: what the LSFG chain needs; `Some((vulkanMemoryModelDeviceScope, shaderFloat16))`
+    /// when the device gates pass (the caller then builds the feature chain), None otherwise.
+    pub fn probe(&mut self, entry: &ash::Entry, instance: &ash::Instance, pd: vk::PhysicalDevice, ring_fmt: vk::Format) -> Option<(bool, bool)> {
         // SAFETY: valid instance; the name is NUL-terminated.
         let f2 = unsafe { entry.get_instance_proc_addr(instance.handle(), c"vkGetPhysicalDeviceFeatures2".as_ptr()) }.is_some();
         // SAFETY: valid instance and physical device.
@@ -67,7 +67,19 @@ impl Host {
             lcat!(INFO, ELOG_TAG, "framegen: device gates for the LSFG chain fail: {}", self.caps.reason);
             return None;
         }
-        Some(self.caps.features.vulkan_memory_model_device_scope)
+        self.caps.lsfg4_missing_format =
+            probe::LSFG4_INTERNAL_FORMATS.iter().copied().find(|f| !probe::storage_write_without_format(instance, pd, *f));
+        self.caps.lsfg4_rgba16f = probe::storage_write_without_format(instance, pd, vk::Format::R16G16B16A16_SFLOAT);
+        Some((self.caps.features.vulkan_memory_model_device_scope, self.caps.features.shader_float16))
+    }
+
+    /// What LSFG 4 can use on the created device.
+    fn lsfg4_caps(&self) -> lsfg::Lsfg4Caps {
+        lsfg::Lsfg4Caps {
+            float16: self.caps.features_enabled && self.caps.features.shader_float16,
+            missing_format: self.caps.lsfg4_missing_format,
+            rgba16f: self.caps.lsfg4_rgba16f,
+        }
     }
 
     /// `fge_device_ready`.
@@ -142,7 +154,7 @@ impl Host {
             _ => {
                 let Some(path) = cache_path.filter(|p| !p.is_empty()) else { return false };
                 let target = self.caps.features.spirv_target;
-                let ctx = lsfg::Ctx { dev: r.dev.clone(), mem: r.mem };
+                let ctx = lsfg::Ctx { dev: r.dev.clone(), mem: r.mem, lsfg4: self.lsfg4_caps(), queue_family: r.queue_family };
                 match lsfg::Engine::init(ctx, path, target) {
                     Some(e) => {
                         self.running = Some(Running::Lsfg(e));
@@ -191,7 +203,7 @@ impl Host {
                 e.configure(side, 0, if refresh_hz > 1.0 { refresh_hz } else { 60.0 });
             }
             Some(Running::WinFg(e)) => e.configure(m, model, preset, flow),
-            Some(Running::Lsfg(e)) => e.configure(m, 0, flow, refresh_hz),
+            Some(Running::Lsfg(e)) => e.configure(m, 0, flow, refresh_hz, crate::controls::lsfg_model()),
             None => {}
         }
     }

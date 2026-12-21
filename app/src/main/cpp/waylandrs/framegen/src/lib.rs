@@ -32,9 +32,10 @@
 //! | `nativeSetLsfgCachePath(String)` (null ok)   | [`controls::set_lsfg_cache_path`]`(Option<&str>)` |
 //! | `nativeSetFrameGenTuning(float, float)`      | [`controls::set_tuning`]`(flow_scale, refresh_hz)` |
 //! | `nativeSetWinFgTuning(int, int)`             | [`controls::set_winfg_tuning`]`(model, preset)` |
+//! | `nativeSetLsfgModel(int)`                    | [`controls::set_lsfg_model`]`(model)` (0 auto, 1 LSFG 3.1, 2 LSFG 4) |
 //! | `nativeFrameGenProblem()` → int              | [`controls::problem`]`()` (-1 / 0 / 1 / 2)   |
 //! | `nativeFrameGenCapsReason()` → String        | [`controls::caps_reason`]`()` ("" never; a reason string) |
-//! | `nativeFrameGenStats()` → float[6]           | [`controls::stats`]`()`                      |
+//! | `nativeFrameGenStats()` → float[8]           | [`controls::stats`]`()` (Classic's six + running LSFG model, LSFG 4 half precision) |
 //!
 //! The 10 s `stats` session line appends `" | %u generated frames"` with
 //! [`controls::stats_take`]`()` (Classic `compositor.c:4419-4429`).
@@ -130,6 +131,12 @@
 //!   (PancakeTAS). No Lossless Scaling shader is bundled: the SPIR-V comes from the cache the
 //!   app builds from the user's own `Lossless.dll` (`LsfgNative.ensureCache`, DXVK's dxbc
 //!   translator, Zlib) and is loaded byte for byte.
+//! * LSFG Native, LSFG 4 model (`lsfg/chain4.rs`): the compute graph of MAKO by Eugenio Segala
+//!   and contributors (GPL-3.0-or-later, `lsfg40.{hpp,cpp}` at 118f9a7) as snoozeGG's
+//!   LSFG4-Android ports it to the DXVK translator (GPL-3.0-or-later, e8129d8), on the frame
+//!   generation core of FrankBarretta's LSFG-Android and PancakeTAS's lsfg-vk. Its 32 shaders
+//!   come from the same cache (Lossless Scaling 3.3+), half precision converted at import by
+//!   `liblsfg4fp16.so` (SPIRV-Tools, Apache-2.0).
 //!
 //! This crate is GPL-3.0-or-later as a whole.
 

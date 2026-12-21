@@ -702,6 +702,10 @@ pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeSe
     crate::hooks::fg_set_winfg_tuning(model, preset);
 }
 #[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeSetLsfgModel(_e: *mut JNIEnv, _c: jclass, model: jint) {
+    crate::hooks::fg_set_lsfg_model(model);
+}
+#[no_mangle]
 pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeFrameGenProblem(_e: *mut JNIEnv, _c: jclass) -> jint {
     crate::hooks::fg_problem()
 }
@@ -712,14 +716,15 @@ pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeFr
 #[no_mangle]
 pub extern "system" fn Java_com_winlator_star_wayland_WaylandCompositor_nativeFrameGenStats(env: *mut JNIEnv, _c: jclass) -> jfloatArray {
     let st = crate::hooks::fg_stats();
+    let n = st.len() as jint;
     // SAFETY: valid env.
-    let arr = unsafe { jcall!(env, NewFloatArray, 6) }.unwrap_or(std::ptr::null_mut());
+    let arr = unsafe { jcall!(env, NewFloatArray, n) }.unwrap_or(std::ptr::null_mut());
     if arr.is_null() {
         clear_exception(env);
         return arr;
     }
-    // SAFETY: 6 floats into the new array.
-    unsafe { jcall!(env, SetFloatArrayRegion, arr, 0, 6, st.as_ptr()) };
+    // SAFETY: `n` floats into the new array of `n`.
+    unsafe { jcall!(env, SetFloatArrayRegion, arr, 0, n, st.as_ptr()) };
     arr
 }
 
@@ -821,6 +826,7 @@ pub fn table() -> Vec<(&'static str, &'static str, *mut c_void)> {
         nativeSetLsfgCachePath: "(Ljava/lang/String;)V",
         nativeSetFrameGenTuning: "(FF)V",
         nativeSetWinFgTuning: "(II)V",
+        nativeSetLsfgModel: "(I)V",
         nativeFrameGenProblem: "()I",
         nativeFrameGenCapsReason: "()Ljava/lang/String;",
         nativeFrameGenStats: "()[F",
@@ -832,12 +838,12 @@ pub fn table() -> Vec<(&'static str, &'static str, *mut c_void)> {
 #[cfg(test)]
 mod tests {
     #[test]
-    fn table_has_all_67_unique_natives() {
+    fn table_has_all_68_unique_natives() {
         let t = super::table();
-        assert_eq!(t.len(), 67);
+        assert_eq!(t.len(), 68);
         let mut names: Vec<&str> = t.iter().map(|e| e.0).collect();
         names.sort();
         names.dedup();
-        assert_eq!(names.len(), 67);
+        assert_eq!(names.len(), 68);
     }
 }

@@ -19,6 +19,7 @@ static MODEL: AtomicI32 = AtomicI32::new(3);
 static PRESET: AtomicI32 = AtomicI32::new(2);
 static CFG_DIRTY: AtomicBool = AtomicBool::new(true);
 static CACHE_GEN: AtomicI32 = AtomicI32::new(0);
+static LSFG_MODEL: AtomicI32 = AtomicI32::new(LSFG_MODEL_AUTO);
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Tuning {
@@ -45,6 +46,14 @@ static PLANNED: AtomicU32 = AtomicU32::new(0);
 static SOURCE_RATE: AtomicU32 = AtomicU32::new(0); // f32 bits
 static PRESENTED_RATE: AtomicU32 = AtomicU32::new(0); // f32 bits
 static STAT_GENERATED: AtomicU32 = AtomicU32::new(0);
+/// LSFG model that runs (0 none, 31 LSFG 3.1, 40 LSFG 4) and whether LSFG 4 runs in half precision.
+static RUNNING_MODEL: AtomicU32 = AtomicU32::new(0);
+static RUNNING_FP16: AtomicBool = AtomicBool::new(false);
+
+/// `nativeSetLsfgModel` values (Java `WaylandCompositor.LSFG_MODEL_*`).
+pub const LSFG_MODEL_AUTO: i32 = 0;
+pub const LSFG_MODEL_3_1: i32 = 1;
+pub const LSFG_MODEL_4: i32 = 2;
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     // panic = "abort" in this workspace, so a poisoned lock cannot be observed; recover anyway.
@@ -89,6 +98,43 @@ pub(crate) fn sanitize_model(model: i32) -> i32 {
 }
 pub(crate) fn clamp_preset(p: i32) -> i32 {
     p.clamp(0, 2)
+}
+pub(crate) fn sanitize_lsfg_model(m: i32) -> i32 {
+    match m {
+        LSFG_MODEL_3_1 | LSFG_MODEL_4 => m,
+        _ => LSFG_MODEL_AUTO,
+    }
+}
+/// `BANNER_LSFG_MODEL` = auto | 4 | 3.1 (tests): wins over the app's setting while set.
+pub(crate) fn parse_model_env(v: &str) -> Option<i32> {
+    match v.trim().to_ascii_lowercase().as_str() {
+        "auto" => Some(LSFG_MODEL_AUTO),
+        "4" | "4.0" | "lsfg4" => Some(LSFG_MODEL_4),
+        "3.1" | "3" | "31" | "lsfg3.1" => Some(LSFG_MODEL_3_1),
+        _ => None,
+    }
+}
+// Read when the engine configures, not once per process: the app process outlives a game and
+// `WaylandEngine.exportRustSwitches` sets or clears these per session.
+fn env_model() -> Option<i32> {
+    std::env::var("BANNER_LSFG_MODEL").ok().and_then(|v| parse_model_env(&v))
+}
+/// `BANNER_LSFG4_FP16=0`: LSFG 4 runs its fp32 shaders even where half precision is available.
+pub(crate) fn fp16_allowed() -> bool {
+    std::env::var("BANNER_LSFG4_FP16").map_or(true, |v| v.trim() != "0")
+}
+/// `BANNER_LSFG4_FP16_ONLY=405,406,…` (tests): only these LSFG 4 stages run half precision.
+/// None = every stage the cache converted.
+pub(crate) fn fp16_only() -> Option<Vec<u32>> {
+    let v = std::env::var("BANNER_LSFG4_FP16_ONLY").ok()?;
+    Some(v.split(',').filter_map(|t| t.trim().parse().ok()).collect())
+}
+pub(crate) fn model_name(m: i32) -> &'static str {
+    match m {
+        LSFG_MODEL_3_1 => "3.1",
+        LSFG_MODEL_4 => "4",
+        _ => "auto",
+    }
 }
 
 /// `nativeSetFrameGenEngine`: 0 LSFG Native, 1 Win-FG Native, 2 WFG Native (others → 0).
@@ -137,6 +183,16 @@ pub fn set_winfg_tuning(model: i32, perf_preset: i32) {
     CFG_DIRTY.store(true, Ordering::SeqCst);
 }
 
+/// `nativeSetLsfgModel`: LSFG Native model, [`LSFG_MODEL_AUTO`] (LSFG 4 when the cache has it,
+/// else 3.1), [`LSFG_MODEL_3_1`] or [`LSFG_MODEL_4`] (others → auto). A change rebuilds the chain
+/// on the next frame (device idle wait).
+pub fn set_lsfg_model(model: i32) {
+    let m = sanitize_lsfg_model(model);
+    if LSFG_MODEL.swap(m, Ordering::SeqCst) != m {
+        CFG_DIRTY.store(true, Ordering::SeqCst);
+    }
+}
+
 /// `nativeFrameGenProblem` (same codes as `VulkanRenderer.getFrameGenProblem()`): -1 not known
 /// yet (device not up), 0 fine, 1 the driver lacks what the selected engine needs
 /// ([`caps_reason`] says what), 2 the engine failed to start or to build its chain.
@@ -169,10 +225,11 @@ pub fn caps_reason() -> String {
 }
 
 /// `nativeFrameGenStats`: {generations trusted, generations planned, real (source) fps,
-/// presented fps incl. generated frames, thermal (-1 none), ms per generated frame (-1)}.
+/// presented fps incl. generated frames, thermal (-1 none), ms per generated frame (-1),
+/// LSFG model that runs (0 none, 31 = 3.1, 40 = 4), 1 when LSFG 4 runs in half precision}.
 /// The governor is off on this path, so trusted = planned; thermal and GPU ms are never
-/// measured here (Classic returns the same -1s).
-pub fn stats() -> [f32; 6] {
+/// measured here (Classic returns the same -1s and only the first six).
+pub fn stats() -> [f32; 8] {
     let planned = PLANNED.load(Ordering::SeqCst) as f32;
     [
         planned,
@@ -181,6 +238,8 @@ pub fn stats() -> [f32; 6] {
         f32::from_bits(PRESENTED_RATE.load(Ordering::SeqCst)),
         -1.0,
         -1.0,
+        RUNNING_MODEL.load(Ordering::SeqCst) as f32,
+        if RUNNING_FP16.load(Ordering::SeqCst) { 1.0 } else { 0.0 },
     ]
 }
 
@@ -205,6 +264,13 @@ pub(crate) fn model() -> i32 {
 }
 pub(crate) fn preset() -> i32 {
     PRESET.load(Ordering::SeqCst)
+}
+/// The LSFG model to run: `BANNER_LSFG_MODEL` when set, else the app's choice.
+pub(crate) fn lsfg_model() -> i32 {
+    env_model().unwrap_or_else(|| LSFG_MODEL.load(Ordering::SeqCst))
+}
+pub(crate) fn lsfg_model_from_env() -> bool {
+    env_model().is_some()
 }
 pub(crate) fn take_cfg_dirty() -> bool {
     CFG_DIRTY.swap(false, Ordering::SeqCst)
@@ -249,6 +315,11 @@ pub(crate) fn publish_rates(source: f32, presented: f32) {
     SOURCE_RATE.store(source.to_bits(), Ordering::SeqCst);
     PRESENTED_RATE.store(presented.to_bits(), Ordering::SeqCst);
 }
+/// `model`: 0 none, 31 LSFG 3.1, 40 LSFG 4.
+pub(crate) fn publish_running_model(model: u32, fp16: bool) {
+    RUNNING_MODEL.store(model, Ordering::SeqCst);
+    RUNNING_FP16.store(fp16, Ordering::SeqCst);
+}
 pub(crate) fn add_generated(n: u32) {
     STAT_GENERATED.fetch_add(n, Ordering::SeqCst);
 }
@@ -278,6 +349,13 @@ mod tests {
         assert_eq!(sanitize_model(0), 4);
         assert_eq!(clamp_preset(-3), 0);
         assert_eq!(clamp_preset(5), 2);
+        assert_eq!(sanitize_lsfg_model(9), LSFG_MODEL_AUTO);
+        assert_eq!(sanitize_lsfg_model(LSFG_MODEL_4), LSFG_MODEL_4);
+        assert_eq!(parse_model_env("Auto"), Some(LSFG_MODEL_AUTO));
+        assert_eq!(parse_model_env("4"), Some(LSFG_MODEL_4));
+        assert_eq!(parse_model_env(" 3.1 "), Some(LSFG_MODEL_3_1));
+        assert_eq!(parse_model_env("5"), None);
+        assert_eq!(model_name(LSFG_MODEL_4), "4");
     }
 
     // The statics are process-wide; everything that touches them lives in this one test.
@@ -317,7 +395,18 @@ mod tests {
 
         publish_planned(2);
         publish_rates(40.0, 120.0);
-        assert_eq!(stats(), [2.0, 2.0, 40.0, 120.0, -1.0, -1.0]);
+        publish_running_model(40, true);
+        assert_eq!(stats(), [2.0, 2.0, 40.0, 120.0, -1.0, -1.0, 40.0, 1.0]);
+        publish_running_model(0, false);
+        let _ = take_cfg_dirty();
+        set_lsfg_model(LSFG_MODEL_4);
+        assert!(take_cfg_dirty(), "a model change marks the config dirty");
+        set_lsfg_model(LSFG_MODEL_4);
+        assert!(!take_cfg_dirty());
+        if !lsfg_model_from_env() {
+            assert_eq!(lsfg_model(), LSFG_MODEL_4);
+        }
+        set_lsfg_model(LSFG_MODEL_AUTO);
         add_generated(5);
         add_generated(3);
         assert_eq!(stats_take(), 8);

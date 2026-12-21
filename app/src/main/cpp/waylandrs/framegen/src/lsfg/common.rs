@@ -67,11 +67,25 @@ pub fn constants_bytes(first_iter: bool, first_iter_s: bool, flow_scale: f32, ts
     b
 }
 
+/// What the device offers LSFG 4 beyond the 3.1 gates (probed before vkCreateDevice).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Lsfg4Caps {
+    /// shaderFloat16 enabled at device creation (the half-precision shaders need it).
+    pub float16: bool,
+    /// The first internal format without format-less storage writes, None when all have them.
+    pub missing_format: Option<vk::Format>,
+    /// RGBA16F (the HDR frames) has format-less storage writes.
+    pub rgba16f: bool,
+}
+
 /// The device plus what `lsfg::Device` cached (memory properties).
 #[derive(Clone)]
 pub struct Ctx {
     pub dev: Arc<ash::Device>,
     pub mem: vk::PhysicalDeviceMemoryProperties,
+    pub lsfg4: Lsfg4Caps,
+    /// Queue family of the device's queue (LSFG 4 records its prepass into secondary command buffers).
+    pub queue_family: u32,
 }
 
 pub type ImgId = usize;
@@ -289,6 +303,23 @@ impl Resources {
         let s = unsafe { ctx.dev.create_sampler(&ci, None) }.unwrap_or(vk::Sampler::null());
         self.samplers.insert(key, s);
         s
+    }
+
+    /// A uniform buffer holding `bytes`, made once per `key` (keys with bit 63 set are free for
+    /// callers; the 3.1 constants below never set it). Null when it cannot be made.
+    pub fn raw_buffer(&mut self, ctx: &Ctx, key: u64, bytes: &[u8]) -> vk::Buffer {
+        let key = key | (1u64 << 63);
+        if let Some(b) = self.buffers.get(&key) {
+            return b.buffer;
+        }
+        let Some(b) = Buffer::new(ctx, bytes.len() as u64) else {
+            return vk::Buffer::null();
+        };
+        // SAFETY: `b.mapped` maps the whole buffer of `bytes.len()` just created; nothing else uses it.
+        unsafe { write_mapped(b.mapped.0, bytes) };
+        let handle = b.buffer;
+        self.buffers.insert(key, b);
+        handle
     }
 
     /// Constant buffer for (timestamp, first_iter, first_iter_s); null when it cannot be made.
@@ -536,6 +567,11 @@ pub struct Pass {
 impl Pass {
     /// `bindings`: (count, type) runs, numbered 0..n in order.
     pub fn new(ctx: &Ctx, shaders: &Shaders, shader_id: u32, bindings: &[(u32, vk::DescriptorType)]) -> Option<Pass> {
+        Self::with_module(ctx, shaders.get(shader_id)?, bindings)
+    }
+
+    /// The same from a shader module the caller owns (it may be destroyed once this returns).
+    pub fn with_module(ctx: &Ctx, module: vk::ShaderModule, bindings: &[(u32, vk::DescriptorType)]) -> Option<Pass> {
         let dev = &ctx.dev;
         let mut lb = Vec::new();
         for (count, ty) in bindings {
@@ -557,7 +593,6 @@ impl Pass {
                     dev.create_descriptor_set_layout(&vk::DescriptorSetLayoutCreateInfo::default().bindings(&lb), None).ok()?;
                 let layouts = [p.set_layout];
                 p.layout = dev.create_pipeline_layout(&vk::PipelineLayoutCreateInfo::default().set_layouts(&layouts), None).ok()?;
-                let module = shaders.get(shader_id)?;
                 let stage = vk::PipelineShaderStageCreateInfo::default()
                     .stage(vk::ShaderStageFlags::COMPUTE)
                     .module(module)
@@ -599,6 +634,9 @@ impl Pass {
     pub fn bind_pipeline(&self, dev: &ash::Device, cmd: vk::CommandBuffer) {
         // SAFETY: `cmd` is recording and the pipeline is live.
         unsafe { dev.cmd_bind_pipeline(cmd, vk::PipelineBindPoint::COMPUTE, self.pipeline) };
+    }
+    pub fn pipeline(&self) -> vk::Pipeline {
+        self.pipeline
     }
     pub fn bind_set(&self, dev: &ash::Device, cmd: vk::CommandBuffer, set: vk::DescriptorSet) {
         // SAFETY: `cmd` is recording; `set` was allocated against this pass's layout.

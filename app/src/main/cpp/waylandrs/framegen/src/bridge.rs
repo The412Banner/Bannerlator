@@ -22,8 +22,9 @@ const MAX_REFUSED: usize = 4;
 /// The `VkDeviceCreateInfo.pNext` chain LSFG needs: `VkPhysicalDeviceFeatures2`
 /// {shaderStorageImageWriteWithoutFormat, shaderStorageImageExtendedFormats} →
 /// `VkPhysicalDeviceVulkan12Features` {vulkanMemoryModel, vulkanMemoryModelDeviceScope if
-/// offered} ("same chain VulkanRendererContext::createLogicalDevice hangs on its device"). No
-/// extensions. Keep it alive until vkCreateDevice returns; `pEnabledFeatures` must stay null.
+/// offered, shaderFloat16 if offered (LSFG 4's half-precision shaders)} ("same chain
+/// VulkanRendererContext::createLogicalDevice hangs on its device"). No extensions. Keep it
+/// alive until vkCreateDevice returns; `pEnabledFeatures` must stay null.
 pub struct DeviceFeatureChain {
     inner: Box<FeatureChainInner>,
 }
@@ -34,13 +35,14 @@ struct FeatureChainInner {
 }
 
 impl DeviceFeatureChain {
-    fn new(device_scope: bool) -> Self {
+    fn new(device_scope: bool, float16: bool) -> Self {
         let mut inner = Box::new(FeatureChainInner {
             f2: vk::PhysicalDeviceFeatures2::default(),
             v12: vk::PhysicalDeviceVulkan12Features::default(),
         });
         inner.v12.vulkan_memory_model = vk::TRUE;
         inner.v12.vulkan_memory_model_device_scope = if device_scope { vk::TRUE } else { vk::FALSE };
+        inner.v12.shader_float16 = if float16 { vk::TRUE } else { vk::FALSE };
         inner.f2.features.shader_storage_image_write_without_format = vk::TRUE;
         inner.f2.features.shader_storage_image_extended_formats = vk::TRUE;
         // The box never moves, so the link stays valid for the chain's lifetime.
@@ -208,9 +210,9 @@ impl FrameGen {
     /// need on `pd` (instance API 1.3). `Some(chain)` when the device can run the LSFG chain;
     /// None: create the device without a chain (Win-FG / WFG need no feature).
     pub fn device_features(&mut self, entry: &ash::Entry, instance: &ash::Instance, pd: vk::PhysicalDevice) -> Option<DeviceFeatureChain> {
-        let scope = self.host.probe(entry, instance, pd, RING_FORMAT);
+        let gates = self.host.probe(entry, instance, pd, RING_FORMAT);
         controls::publish_reason(&self.host.caps.reason);
-        scope.map(DeviceFeatureChain::new)
+        gates.map(|(scope, float16)| DeviceFeatureChain::new(scope, float16))
     }
 
     /// After vkCreateDevice (Classic `vkp_framegen_device_ready`). `features_enabled` = the
@@ -608,7 +610,7 @@ mod tests {
 
     #[test]
     fn feature_chain_links_v12() {
-        let mut c = DeviceFeatureChain::new(true);
+        let mut c = DeviceFeatureChain::new(true, true);
         let head = c.p_next() as *const vk::PhysicalDeviceFeatures2;
         // SAFETY: `head` points into the boxed chain, alive for this scope.
         let f2 = unsafe { &*head };
@@ -621,8 +623,10 @@ mod tests {
         assert_eq!(v12.s_type, vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_2_FEATURES);
         assert_eq!(v12.vulkan_memory_model, vk::TRUE);
         assert_eq!(v12.vulkan_memory_model_device_scope, vk::TRUE);
+        assert_eq!(v12.shader_float16, vk::TRUE);
         assert!(v12.p_next.is_null());
-        assert_eq!(DeviceFeatureChain::new(false).vulkan12().vulkan_memory_model_device_scope, vk::FALSE);
+        assert_eq!(DeviceFeatureChain::new(false, false).vulkan12().vulkan_memory_model_device_scope, vk::FALSE);
+        assert_eq!(DeviceFeatureChain::new(false, false).vulkan12().shader_float16, vk::FALSE);
     }
 
     #[test]

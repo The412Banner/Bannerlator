@@ -713,6 +713,23 @@ class FusionHudView(
         }
         return l.ifEmpty { null }
     }
+    /** "⚡ Charging" for the header line of Full / Pill / Mega, where it sits at the line's right end
+     *  (then those pass watts = false to [headerSpans]). null when not on a charger or power is hidden. */
+    private fun headerCharge(s: HudMetrics.Snapshot, px: Float): List<Span>? =
+        if (s.battery.charging) powerSpans(s, px, colValue) else null
+    /** Pushes the run [spans], placed from glyph [first] at draft x [x] before [fitNeon] (which made room
+     *  for it there and moved it by [shift]), right so it ends at [edge]. Never moves it left of its draft
+     *  place. Returns its final left x. */
+    private fun pushRight(first: Int, spans: List<Span>, x: Float, shift: Float, edge: Float): Float {
+        val from = x + shift
+        val dx = edge - runWidth(spans) - from
+        if (dx <= 0f) return from
+        for (i in first until first + spans.size) {
+            val g = glyphs[i]
+            glyphs[i] = Glyph(g.x + dx, g.baseline, g.text, g.color, g.sizePx)
+        }
+        return from + dx
+    }
     private fun pctSpans(v: Int?, col: Int, px: Float): List<Span> = listOf(Span("${v ?: "—"}%", col, px))
     private fun mhzSpans(v: Int?, px: Float): List<Span> =
         if (v == null || v <= 0) listOf(Span("—", colDim, px))
@@ -908,9 +925,21 @@ class FusionHudView(
         val d = NeonDraft()
         var y = padY
         var right = padX + sp(150f)
-        headerSpans(s, px)?.let { hd ->
-            val end = placeRun(padX, y - asc, hd); right = max(right, end)
-            d.underlines += NSeg(padX, y + lh + sp(2f), end, y + lh + sp(2f))
+        // On a charger "⚡ Charging" goes to the header line's right end: drafted after the GPU name here
+        // (so the fit below makes room), pushed to the right edge once the width is known.
+        val charge = headerCharge(s, px)
+        val header = headerSpans(s, px, watts = charge == null)
+        var chargeAt = -1; var chargeX = 0f; var headBase = 0f; var headUnderY = 0f
+        if (header != null || charge != null) {
+            headBase = y - asc; headUnderY = y + lh + sp(2f)
+            var end = header?.let { placeRun(padX, headBase, it) } ?: padX
+            if (charge == null) d.underlines += NSeg(padX, headUnderY, end, headUnderY)
+            else {
+                chargeX = if (header != null) end + sp(12f) else padX
+                chargeAt = glyphs.size
+                end = placeRun(chargeX, headBase, charge)
+            }
+            right = max(right, end)
             y += lh + sp(4f) + rowGap
         }
         val rows = ArrayList<GridRow>(gpuCpuRows(s, px, unitPx))
@@ -956,6 +985,11 @@ class FusionHudView(
         val chamfer = neonChamfer(h)
         val (shift, w) = fitNeon(d, right + padX, h, chamfer)
         val x0 = padX + shift
+        if (chargeAt >= 0 && charge != null) {
+            val cx = pushRight(chargeAt, charge, chargeX, shift,
+                rightEdge(w, h, chamfer, headBase - capH(px) - sp(2f), headBase + sp(3f), padX))
+            d.underlines += NSeg(x0, headUnderY, cx + runWidth(charge), headUnderY)
+        }
         for (dy in fullDivs) d.dividers += NSeg(x0, dy, w - padX, dy)
         if (gTop >= 0f) {
             d.graph = RectF(x0, gTop, w - padX, gTop + gh)
@@ -1067,9 +1101,10 @@ class FusionHudView(
     }
 
     // ---- Pill -------------------------------------------------------------------------------------
-    // Left: API caption, big FPS, clock with an icon. Right, past a divider: GPU name · watts over a
-    // thin line, then GPU / CPU / BAT as aligned columns (name, %, ·, temperature), then display
-    // server · frame time, the optional HDR line and the upscaler's two lines.
+    // Left: API caption, big FPS, clock with an icon. Right, past a divider: GPU name · watts (on a
+    // charger: GPU name, "⚡ Charging" at the line's right end) over a thin line, then GPU / CPU / BAT
+    // as aligned columns (name, %, ·, temperature), then display server · frame time, the optional HDR
+    // line and the upscaler's two lines.
     // Row order (user, 2026-12-15): GPU name · watts / GPU % · GPU temp / CPU % · CPU temp /
     // battery % · battery temp / display server · frame time. RAM stays in the other sizes. GPU and
     // battery temperature show here unless switched off (showGpuTempPill / showBatteryTempPill).
@@ -1100,7 +1135,10 @@ class FusionHudView(
         val leftW = maxOf(if (hasApi) measure(apiStr, stkPx) else 0f, fpsW, if (showClockTime) clockW(stkPx) else 0f)
 
         // ---- right column ----
-        val header = headerSpans(s, stkPx, compact = true)
+        // On a charger "⚡ Charging" goes to the header line's right end (pushed there after the fit).
+        val charge = headerCharge(s, stkPx)
+        val header = headerSpans(s, stkPx, watts = charge == null, compact = true)
+        val hasHeader = header != null || charge != null
         val grid = ArrayList<PillCell>()
         if (showGPU || (showGpuTempPill && s.gpuTempC != null)) grid += PillCell(
             Span("GPU", colGpu, stkPx),
@@ -1138,11 +1176,13 @@ class FusionHudView(
         val xTemp = xDot + measure(dot, stkPx) + cellGap
         val gridW = when { hasTemp -> xTemp + tempW; hasVal -> xValR; else -> labelW }
         val statsW = max(gridW, tail.maxOfOrNull { runWidth(it) } ?: 0f)
-        val headerW = header?.let { runWidth(it) } ?: 0f
+        val nameW = header?.let { runWidth(it) } ?: 0f
+        // On a charger the line holds the GPU name, a gap and "⚡ Charging".
+        val headerW = if (charge == null) nameW else (if (header != null) nameW + sp(12f) else 0f) + runWidth(charge)
         // A GPU name much wider than the stats (a Wayland spoof such as "Radeon RX 6800/6800 XT /
         // 6900 XT spoof") would stretch the panel around empty space: it gets a line across the top.
-        val nameOnTop = header != null && headerW > statsW * 1.25f
-        val headerInColumn = header != null && !nameOnTop
+        val nameOnTop = hasHeader && headerW > statsW * 1.25f
+        val headerInColumn = hasHeader && !nameOnTop
         val rightW = if (headerInColumn) max(statsW, headerW) else statsW
         val rows = grid.size + tail.size + (if (headerInColumn) 1 else 0)
         var rightH = rows * stkH + (rows - 1).coerceAtLeast(0) * rowGap
@@ -1169,15 +1209,28 @@ class FusionHudView(
 
         // ---- place the right column ----
         var topUnderY = -1f
-        if (nameOnTop) header?.let {
-            placeRun(padX, padY - stkAsc, it)
+        var chargeAt = -1; var chargeX = 0f; var chargeBase = 0f; var chargeUnderY = -1f
+        if (nameOnTop) {
+            val base = padY - stkAsc
+            val end = header?.let { placeRun(padX, base, it) } ?: padX
+            if (charge != null) {
+                chargeX = if (header != null) end + sp(12f) else padX
+                chargeAt = glyphs.size; chargeBase = base
+                placeRun(chargeX, base, charge)
+            }
             topUnderY = padY + stkH + underGap * 0.5f
         }
         var ry = padY + topLineH + (innerH - rightH) / 2f
-        if (headerInColumn) header?.let {
-            placeRun(rightX, ry - stkAsc, it)
+        if (headerInColumn) {
+            val base = ry - stkAsc
+            val end = header?.let { placeRun(rightX, base, it) } ?: rightX
             val uy = ry + stkH + underGap * 0.5f
-            d.underlines += NSeg(rightX, uy, rightX + headerW, uy)
+            if (charge == null) d.underlines += NSeg(rightX, uy, rightX + headerW, uy)
+            else {
+                chargeX = if (header != null) end + sp(12f) else rightX
+                chargeAt = glyphs.size; chargeBase = base; chargeUnderY = uy
+                placeRun(chargeX, base, charge)
+            }
             ry += stkH + underGap + rowGap
         }
         for (cell in grid) {
@@ -1195,6 +1248,11 @@ class FusionHudView(
         d.stripes += StripeAt(false, STRIPE_LEFT)
         val (shift, wFit) = fitNeon(d, w, h, chamfer)
         if (topUnderY >= 0f) d.underlines += NSeg(padX + shift, topUnderY, wFit - padX, topUnderY)
+        if (chargeAt >= 0 && charge != null) {
+            val cx = pushRight(chargeAt, charge, chargeX, shift,
+                rightEdge(wFit, h, chamfer, chargeBase - capH(stkPx) - sp(2f), chargeBase + sp(3f), padX))
+            if (chargeUnderY >= 0f) d.underlines += NSeg(rightX + shift, chargeUnderY, cx + runWidth(charge), chargeUnderY)
+        }
         publishNeon(d, wFit, h, chamfer)
     }
 
@@ -1207,13 +1265,22 @@ class FusionHudView(
         val lh = lineH(px); val asc = ascent(px)
         val d = NeonDraft()
         var y = padY
-        val header = headerSpans(s, px)
+        // On a charger "⚡ Charging" goes to the header line's right end, before the elapsed time: drafted
+        // after the GPU name here (so the fit makes room), pushed right once the width is known.
+        val charge = headerCharge(s, px)
+        val header = headerSpans(s, px, watts = charge == null)
         val elapsed = if (showSession) listOf(Span("elapsed ", colDim, px * 0.85f), Span(elapsedString(), colValue, px * 0.85f)) else null
         var headerEnd = padX
         var underY = -1f
         val headerBase = y - asc
-        if (header != null || elapsed != null) {
+        var chargeAt = -1; var chargeX = 0f
+        if (header != null || charge != null || elapsed != null) {
             if (header != null) headerEnd = placeRun(padX, headerBase, header)
+            if (charge != null) {
+                chargeX = if (header != null) headerEnd + sp(12f) else padX
+                chargeAt = glyphs.size
+                headerEnd = placeRun(chargeX, headerBase, charge)
+            }
             underY = y + lh + sp(2f)
             y += lh + sp(4f) + rowGap
         }
@@ -1271,7 +1338,7 @@ class FusionHudView(
                 if (it.isNotEmpty()) { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += it }
             }
             // The watts head the panel with the GPU name; with no header line they stay here.
-            if (header == null) powerSpans(s, px, colValue)?.let { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += it }
+            if (header == null && charge == null) powerSpans(s, px, colValue)?.let { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += it }
             if (v.isNotEmpty()) rrows += HudRow(Span("BAT", colBat, px), v)
         }
         var ry = top; var rightR = rx
@@ -1317,10 +1384,18 @@ class FusionHudView(
         val (shift, w) = fitNeon(d, w0, h, chamfer)
         val x0 = padX + shift; val x1 = w - padX
         var underEnd = headerEnd + shift
+        var elapsedX = -1f
         elapsed?.let {
             val ex = x1 - runWidth(it)
             placeRun(ex, headerBase, it)
             underEnd = ex - sp(10f)
+            elapsedX = ex
+        }
+        if (chargeAt >= 0 && charge != null) {
+            val edge = if (elapsedX >= 0f) elapsedX - sp(20f)
+                else rightEdge(w, h, chamfer, headerBase - capH(px) - sp(2f), headerBase + sp(3f), padX)
+            val cx = pushRight(chargeAt, charge, chargeX, shift, edge)
+            if (elapsedX < 0f) underEnd = cx + runWidth(charge)
         }
         if (underY >= 0f && underEnd > x0) d.underlines += NSeg(x0, underY, underEnd, underY)
         d.dividers += NSeg(x0, bandDivY, x1, bandDivY)

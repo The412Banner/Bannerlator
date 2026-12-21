@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — Android 10 and older: API 30 libc functions via LD_PRELOAD (fix/android10-compat, CI running, NOT device-tested on Android 10)
+
+- Why: BannerHub user xxydbc (vivo, Snapdragon 710 / Adreno 616, Android 10) gets a black screen in Gensou no Idea: imagefs libxshmfence imports memfd_create@LIBC_R, so libGL/libEGL fail ("OpenGL support is disabled") on both Fast OpenGL routes. After his own memfd shim, Zink failed on the Qualcomm driver ("requires the nullDescriptor feature of KHR/EXT robustness2"; Mesa main zink_screen.c:3884 still requires it). Banners-AIO Turnip has the feature but imports 14 C11 thread functions @LIBC_R (its meta.json says minApi 28). User 12-21: build it on a branch, share a test link.
+- Scan (12-21): pristine imagefs base-assets-v1: 38 files need API 30 (memfd_create x34, _Unwind_Resume x9 in non-game libs, thrd_exit x2 gnutls/unistring, statx x1 libgio); x11_egl Fast GL libs (Mesa 26.3) need none; app jniLibs: only lib7zz.so (memfd_create + _Unwind_Resume, not on the game path).
+- Built: 2a4471b6 — app/src/main/cpp/winlator/android10_compat.c (memfd_create via syscall + unlinked-tempfile fallback; call_once, mtx_*, cnd_*, thrd_*, tss_*; statx filled from fstatat because the statx syscall is not in the Android 10 app seccomp allowlist; memfd_create is allowed on 8.1/9/10, checked in AOSP bionic) + CMake target + GuestProgramLauncherComponent.applyAndroid10Compat: below API 30 copy into imagefs + append to LD_PRELOAD after the env merge (a container LD_PRELOAD keeps it); BANNER_ANDROID10_COMPAT=1 forces on, =0 off; session-log line "Bannerlator android 10 compat: ...".
+- Checked on the Odin 3 (Android 15, Termux clang, API 26 target): direct function test 13/13 pass; Banners-AIO 20261216-r2 Turnip with the library preloaded: HMI open + vkCreateInstance + enumerate (Turnip Adreno 830) + destroy OK; instrumented copy proved Turnip's mtx_lock@LIBC_R binds to the preloaded definition.
+- CI: build-artifacts 50879241876 (headSha 2a4471b6) running.
+- Open: Android 10 device test = xxydbc; Wayland mode still loads the container driver inside the app process (no preload there) -> X11 only; lib7zz.so untouched.
+
 ## 2026-12-21 — AIO Graphics Test 2.3.2 baked into the container pattern (feat/bake-aio-2.3.2, MERGED to main)
 
 - Why: AIO 2.3.2 (released 12-21, tag 642d051e) fixes the Direct3D 8 test on DXVK 2.7.1+ / 3.x (windowed devices passed a full-screen present interval, which DXVK 3.x rejects like Windows). User: merge, release, and bake into Bannerlator.

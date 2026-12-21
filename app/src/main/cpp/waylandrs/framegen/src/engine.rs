@@ -223,11 +223,13 @@ impl Host {
         }
     }
 
-    pub fn process(&mut self, cmd: vk::CommandBuffer, source: vk::Image, w: u32, h: u32, gens: u32) {
+    /// `keep_history` = the engine planned generated frames for this frame and pacing left them all
+    /// out: the frame still feeds the history (LSFG; Win-FG always does, WFG decides itself).
+    pub fn process(&mut self, cmd: vk::CommandBuffer, source: vk::Image, w: u32, h: u32, gens: u32, keep_history: bool) {
         match &mut self.running {
             Some(Running::Wfg(e)) => e.process(cmd, source, w, h, gens),
             Some(Running::WinFg(e)) => e.process(cmd, source, w, h),
-            Some(Running::Lsfg(e)) => e.process(cmd, source, w, h, gens),
+            Some(Running::Lsfg(e)) => e.process(cmd, source, w, h, gens, keep_history),
             None => {}
         }
     }

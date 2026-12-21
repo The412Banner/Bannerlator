@@ -173,9 +173,10 @@ impl RateMeter {
 const DISCONTINUITY_NS: u64 = 250_000_000;
 /// The scheduler walks at most this many slots past the first free one.
 const MAX_SLOT_WALK: usize = 64;
-/// Timeline mode: the last present of a source frame lands at most this many refreshes past
-/// the next one (Classic gets the same bound from the swapchain size).
-const MAX_AHEAD_PERIODS: u64 = 4;
+/// Timeline mode: the real frame lands at most this many refreshes later than it would with
+/// nothing queued (the source frame's own presents on consecutive slots from the first reachable
+/// one). Classic gets a bound from the swapchain size (minImageCount + 1 + multiplier - 1).
+const MAX_BACKLOG_PERIODS: u64 = 2;
 
 /// Vsync-timeline scheduler (new). Spreads the presents of one source frame (generated first,
 /// real last) evenly over the source frame interval, snapped to real vsync slots, instead of
@@ -185,9 +186,11 @@ const MAX_AHEAD_PERIODS: u64 = 4;
 /// when the presents do not fit they go on consecutive slots and the queue-guard rule (more
 /// than two images queued beyond the next refresh → one generated frame left out) trims, as
 /// Classic does. Because nothing blocks a timeline-paced caller the way a full FIFO swapchain
-/// blocks Classic, the queue is also hard-bounded at [`MAX_AHEAD_PERIODS`].
+/// blocks Classic, the queue is also hard-bounded ([`MAX_BACKLOG_PERIODS`] behind the first
+/// slot reachable now, sized by the presents the engine planned, so x3/x4 keep room for all
+/// their presents whatever Choreographer's latency).
 #[derive(Debug, Default)]
-pub(crate) struct TimelinePacer {
+pub struct TimelinePacer {
     /// Expected on-screen time given to the last present (the previous real frame); 0 = none.
     last_target_ns: u64,
     last_source_ns: u64,
@@ -195,6 +198,9 @@ pub(crate) struct TimelinePacer {
     interval_ns: f64,
     trimmed: u64,
     log_calls: u32,
+    /// Generated frames the last `schedule` left out: by the queue rule, by the bound.
+    left_queue: u32,
+    left_bound: u32,
 }
 
 /// One candidate slot: a reported vsync or one extrapolated past the reported ones.
@@ -202,6 +208,23 @@ pub(crate) struct TimelinePacer {
 struct Slot {
     vsync_id: i64,
     expected: u64,
+}
+
+/// The first slot a present queued now can still make (deadline ahead), ignoring what is queued;
+/// past the reported slots the grid is extrapolated by `period`.
+fn first_reachable(tl: &VsyncTimeline<'_>, period: u64) -> u64 {
+    let now = tl.now_ns;
+    if let Some(s) = tl.slots.iter().find(|s| if s.deadline_ns > 0 { s.deadline_ns > now } else { s.expected_present_ns > now }) {
+        return s.expected_present_ns;
+    }
+    let mut b = match tl.slots.last() {
+        Some(s) => s.expected_present_ns.saturating_add(period),
+        None => now,
+    };
+    while b <= now {
+        b += period;
+    }
+    b
 }
 
 impl TimelinePacer {
@@ -215,6 +238,11 @@ impl TimelinePacer {
     #[cfg(test)]
     pub fn interval_ns(&self) -> f64 {
         self.interval_ns
+    }
+
+    /// Generated frames the last [`TimelinePacer::schedule`] left out: (queue rule, bound).
+    pub fn last_left_out(&self) -> (u32, u32) {
+        (self.left_queue, self.left_bound)
     }
 
     /// Slots this source frame may use: reachable (deadline ahead of now) and strictly after
@@ -259,6 +287,8 @@ impl TimelinePacer {
         for t in targets.iter_mut() {
             *t = PresentTarget::ASAP;
         }
+        self.left_queue = 0;
+        self.left_bound = 0;
         if targets.is_empty() {
             return (0, None);
         }
@@ -285,12 +315,20 @@ impl TimelinePacer {
             return (planned.min(targets.len().saturating_sub(1) as u32), None);
         }
 
-        // Backlog: how far beyond the next refresh the last given-out present lies.
+        // Backlog: how many refreshes past the first slot a present queued now can make the last
+        // given-out present lies (Classic: images queued beyond the next refresh). Measured from that
+        // slot, not from now: presents waiting for their own slot inside Choreographer's latency
+        // (two to three refreshes at 120 Hz, more on faster panels) are not a backlog.
         let p = period as i64;
-        let (now_i, last_i) = (now as i64, self.last_target_ns as i64);
-        let ahead = if last_i > now_i + p { (last_i - now_i - p) / p } else { 0 };
+        let earliest = first_reachable(tl, period);
+        let (first_i, last_i) = (earliest as i64, self.last_target_ns as i64);
+        let ahead = if last_i > first_i { (last_i - first_i + p / 4) / p } else { 0 };
         let cand = self.candidates(tl, period);
         let mut n = planned.min(targets.len().saturating_sub(1) as u32);
+        // The bound: the real frame of `n + 1` planned presents may land up to MAX_BACKLOG_PERIODS
+        // refreshes after its slot with nothing queued (consecutive slots from the first reachable
+        // one), half a refresh of tolerance for timeline jitter.
+        let limit = earliest.saturating_add((u64::from(n) + MAX_BACKLOG_PERIODS) * period + period / 2);
         let mut line = None;
         if n > 0 {
             // Classic rule: more than two images queued beyond the next refresh → one
@@ -298,16 +336,16 @@ impl TimelinePacer {
             if ahead > 2 {
                 n -= 1;
                 self.trimmed += 1;
+                self.left_queue = 1;
             }
             // A timeline-paced caller has no FIFO back-pressure (nothing blocks on acquire), so
             // the queue is bounded here instead, like a swapchain of minImageCount + 1 + extra
-            // images: the real frame never lands more than MAX_AHEAD_PERIODS past the next
-            // refresh.
-            let limit = now.saturating_add((MAX_AHEAD_PERIODS + 1) * period);
+            // images.
             let fit = cand.iter().take_while(|s| s.expected <= limit).count().max(1);
             if n as usize + 1 > fit {
                 let keep = (fit - 1) as u32;
                 self.trimmed += u64::from(n - keep);
+                self.left_bound = n - keep;
                 n = keep;
             }
             let call = self.log_calls;
@@ -318,7 +356,6 @@ impl TimelinePacer {
         }
 
         let presents = n as usize + 1;
-        let limit = now.saturating_add((MAX_AHEAD_PERIODS + 1) * period);
         let fit = cand.iter().take_while(|s| s.expected <= limit).count().max(presents);
         let first = cand[0].expected as f64;
         let spaced = self.last_target_ns > 0 && self.interval_ns > 0.0;
@@ -505,10 +542,33 @@ mod tests {
                 assert!(targets[k].desired_present_ns > prev_last, "slot reused or out of order");
                 prev_last = targets[k].desired_present_ns;
             }
-            assert!(prev_last <= t + 5 * P120, "real frame {} ns ahead", prev_last - t);
+            // Bound: at most MAX_BACKLOG_PERIODS behind the slot the real frame of the planned
+            // presents would get with nothing queued (first + 3 refreshes).
+            assert!(prev_last <= first + (3 + MAX_BACKLOG_PERIODS) * P120 + P120 / 2, "real frame {} ns ahead", prev_last - t);
             t += 2 * P120;
         }
         assert!(seen_trim);
+    }
+
+    #[test]
+    fn timeline_x4_keeps_all_presents_with_a_late_timeline() {
+        // 30 fps x4 on 120 Hz when Choreographer's preferred timeline is three refreshes out: the four
+        // presents sit on four consecutive slots from it and nothing is left out (the old bound,
+        // now + 5 refreshes, cut the fourth one).
+        let mut tp = TimelinePacer::default();
+        let mut targets = [PresentTarget::ASAP; 4];
+        let mut t = 4_000_000_000u64;
+        for i in 0..16 {
+            let first = (t / P120 + 3) * P120;
+            let slots = [VsyncSlot { vsync_id: i, expected_present_ns: first, deadline_ns: first - P120 }];
+            let tl = VsyncTimeline { now_ns: t, period_ns: P120, slots: &slots };
+            let (n, _) = tp.schedule(3, &tl, &mut targets);
+            assert_eq!((n, tp.last_left_out()), (3, (0, 0)), "source {i}");
+            for k in 1..4 {
+                assert_eq!(targets[k].desired_present_ns - targets[k - 1].desired_present_ns, P120);
+            }
+            t += 4 * P120;
+        }
     }
 
     #[test]

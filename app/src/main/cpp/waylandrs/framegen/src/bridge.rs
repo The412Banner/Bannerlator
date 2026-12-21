@@ -101,6 +101,14 @@ pub struct RunOutput {
     /// When each present should reach the screen: k < generated = generated frame k, k ==
     /// generated = the real frame. All `ASAP` unless a timeline was given.
     pub targets: [PresentTarget; MAX_GENERATIONS as usize + 1],
+    /// Source frame number (counts every frame that reached the engine this session; 0 = idle).
+    pub source: u64,
+    /// Generated frames the engine planned before pacing (0 while warming up or re-priming).
+    pub wanted: u32,
+    /// Of those, left out by the queue rule (more than two images ahead of the next refresh) and by
+    /// the bound on how far ahead the real frame may land.
+    pub left_out_queue: u32,
+    pub left_out_bound: u32,
 }
 
 impl RunOutput {
@@ -113,6 +121,10 @@ impl RunOutput {
             height: input.height,
             format: input.format,
             targets: [PresentTarget::ASAP; MAX_GENERATIONS as usize + 1],
+            source: 0,
+            wanted: 0,
+            left_out_queue: 0,
+            left_out_bound: 0,
         }
     }
 
@@ -456,16 +468,21 @@ impl FrameGen {
         self.source_frames += 1;
         let ring_n = self.ring.len();
         let mut n_gen = self.host.plan(ring_n, self.source_frames, self.rates.presented_rate).min(ring_n);
+        let wanted = n_gen;
+        out.source = self.source_frames;
+        out.wanted = wanted;
         let line = match timeline {
             Some(tl) => {
                 let (n, l) = self.timeline.schedule(n_gen, tl, &mut out.targets);
                 n_gen = n;
+                (out.left_out_queue, out.left_out_bound) = self.timeline.last_left_out();
                 l
             }
             None => {
                 let period = period_from_hz(controls::tuning().refresh_hz);
                 let (n, l) = self.guard.trim(n_gen, period, bwl_common::time::now_ns() as i64);
                 n_gen = n;
+                out.left_out_queue = wanted - n;
                 l
             }
         };
@@ -508,8 +525,10 @@ impl FrameGen {
             )
         };
 
-        // Frame N in; the shared passes (the whole flow pyramid) run only when generating.
-        self.host.process(cmd, input.image, w, h, n_gen);
+        // Frame N in; the shared passes (the whole flow pyramid) run only when generating, or when the
+        // engine planned frames the pacer left out (LSFG keeps its history: the next frame generates
+        // instead of re-priming, so one left-out frame does not cost two).
+        self.host.process(cmd, input.image, w, h, n_gen, wanted > 0);
         for g in 0..n_gen as usize {
             let Some(r) = self.ring.imgs.get(g).copied() else { break };
             self.host.generate(cmd, g as u32, n_gen, r.img, r.view, w, h);

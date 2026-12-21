@@ -1200,7 +1200,7 @@ impl Presenter {
     /// `hdr` = the scene has HDR draws (route 2): they are composed into one encoding, PQ into an HDR10
     /// swapchain where the surface offers one, else tone-mapped to SDR (Classic render_impl).
     pub fn render(&mut self, scene_w: i32, scene_h: i32, draws: &[Draw], hdr: Option<&HdrFrame>) -> RenderResult {
-        let none = RenderResult { presented: false, hdr_how: 0 };
+        let none = RenderResult { presented: false, hdr_how: 0, presents: 0 };
         self.apply_window_request();
         if self.test_fake_output {
             return self.fake_present(draws);
@@ -1289,6 +1289,11 @@ impl Presenter {
         let mut srcs: Vec<(vk::Image, vk::ImageLayout, i32, i32)> = Vec::new();
         // The frame-generation timeline's on-screen time for each present (empty = Classic FIFO order).
         let mut when: Vec<u64> = Vec::new();
+        let fg_debug = fg_on && cfg::switches().fg_debug;
+        if cfg::switches().fg_debug {
+            self.fg_dbg.armed(fg_on);
+        }
+        let mut fg_source = 0u64;
         if fx_on || fg_on || hdr_draws.is_some() {
             let target = PassTarget { kind: scene_kind, fmt: scene_fmt, hdr: hdr_draws.map(|h| (h, mode)), effects: !fg_first };
             if let Some((res, rw, rh, layout, hdr_done)) = self.record_pass(&dev, cmd, i, draws, scene_w, scene_h, mw, mh, qfam, target) {
@@ -1308,11 +1313,15 @@ impl Presenter {
                                                  vk::DependencyFlags::empty(), &[], &[], &[b]);
                     }
                     res_layout = vk::ImageLayout::GENERAL;
-                    let (gen, targets) = self.fg_run(cmd, res, rw, rh, scene_fmt, fg_first);
-                    for (g, gw, gh) in gen {
+                    let f = self.fg_run(cmd, res, rw, rh, scene_fmt, fg_first);
+                    for (g, gw, gh) in f.gen.iter().copied() {
                         srcs.push((g, vk::ImageLayout::GENERAL, gw, gh));
                     }
-                    when = targets;
+                    if fg_debug {
+                        self.fg_dbg.source(&f);
+                    }
+                    fg_source = f.source;
+                    when = f.when;
                 }
                 srcs.push((res, res_layout, rw, rh));
                 let (s0, l0, w0, h0) = if fg_first { let s = srcs[0]; self.fx_on_output(cmd, s.0, scene_fmt, s.2, s.3, mw, mh) } else { srcs[0] };
@@ -1416,21 +1425,26 @@ impl Presenter {
             if last {
                 fence_submitted = true;
             }
-            let desired = super::fg::desired_present_time(when.get(k).copied().unwrap_or(0), pace_period);
-            let with_times = timing.is_some() && (last || desired != 0 || self.ring.desired_set);
+            let target = when.get(k).copied().unwrap_or(0);
+            let desired = super::fg::desired_present_time(target, pace_period);
+            // BANNER_WLRS_FG_DEBUG: generated frames get their own present ids, so their on-screen times
+            // come back too.
+            let gen_id = if fg_debug && !last && timing.is_some() { self.fg_dbg.gen_id() } else { 0 };
+            let with_times = timing.is_some() && (last || desired != 0 || self.ring.desired_set || gen_id != 0);
             if with_times {
                 self.ring.desired_set = desired != 0;
                 if last {
                     timed = true;
                 }
             }
+            let id_k = if !with_times { 0 } else if last { present_id } else { gen_id };
             let t0 = bwl_common::time::now_ns() as i64;
             pr = {
                 let Some(d) = self.dev() else { return none };
                 let swaps = [chain];
                 let idxs = [img_k];
                 let waits = [rnd];
-                let times = [vk::PresentTimeGOOGLE { present_id: if last { present_id } else { 0 }, desired_present_time: desired }];
+                let times = [vk::PresentTimeGOOGLE { present_id: id_k, desired_present_time: desired }];
                 let mut pt = vk::PresentTimesInfoGOOGLE::default().times(&times);
                 let mut pi = vk::PresentInfoKHR::default().wait_semaphores(&waits).swapchains(&swaps).image_indices(&idxs);
                 if with_times {
@@ -1444,6 +1458,9 @@ impl Presenter {
             VkPerf::add(&mut self.perf.present_ns, &mut self.perf.present_max_ns, dt);
             if k + 1 < presents {
                 presented_gen += 1;
+            }
+            if fg_debug && pr.is_ok() {
+                self.fg_dbg.queued(id_k, last, k as u32, presents as u32 - 1, fg_source, target, desired, t0);
             }
             if pr.is_err() {
                 break;
@@ -1501,20 +1518,24 @@ impl Presenter {
         if drawn > 0 {
             super::signal_first_frame();
         }
-        RenderResult { presented: true, hdr_how }
+        RenderResult { presented: true, hdr_how, presents: presented_gen + 1 }
     }
 
     /// The copy path's frames that carried a VK_GOOGLE_display_timing id: their real on-screen times as far
     /// as the presentation engine reports them (into `copy_presented`, ring seq -> CLOCK_MONOTONIC ns).
     pub(crate) fn poll_present_timing(&mut self) {
-        if self.ring.timing_pending.is_empty() {
+        if self.ring.timing_pending.is_empty() && !self.fg_dbg.waiting() {
             return;
         }
         let Some(chain) = self.swap.as_ref().map(|s| s.chain) else { return };
         let Some(t) = self.dev().and_then(|d| d.display_timing.clone()) else { return };
         // SAFETY: our swapchain; the wrapper sizes the array.
         let Ok(past) = (unsafe { t.get_past_presentation_timing(chain) }) else { return };
+        let period = self.refresh_ns;
         for p in past {
+            if self.fg_dbg.waiting() {
+                self.fg_dbg.shown(p.present_id, p.actual_present_time as i64, period);
+            }
             if let Some(pos) = self.ring.timing_pending.iter().position(|(id, _)| *id == p.present_id) {
                 let (_, seq) = self.ring.timing_pending.remove(pos);
                 if p.actual_present_time > 0 {
@@ -1538,7 +1559,7 @@ impl Presenter {
         if !draws.is_empty() {
             super::signal_first_frame();
         }
-        RenderResult { presented: true, hdr_how: 0 }
+        RenderResult { presented: true, hdr_how: 0, presents: 1 }
     }
 
     /// Black under the layers, presented only when the base surface does not already show it.

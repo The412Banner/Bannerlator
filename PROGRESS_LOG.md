@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — AIO Graphics Test 2.4.0 baked into the container pattern (feat/bake-aio-2.4.0, MERGED to main)
+
+- Why: AIO 2.4.0 adds the NPU Upscaler Test, which needs amd_fidelityfx_dx12.dll next to the exe. User: "merge it to main".
+- Built: c75f7150 bake-aio.yml takes the DLL (with_ffx_standin, default on) + PATTERN_CONTENT_VERSION 11 -> 12; bake run 50888987862 -> 34222849 (3 exes swapped, DLL added, 220 entries +1 -0, all 4 match the release).
+- CI: build-artifacts 50889461887 green x4 (headSha 34222849); the pubg APK's template holds the 4 release files.
+- Backup: refs/backup/20261221/main-before-bake-aio-2.4.0 = 28d1dbd6. main fast-forwarded (code == 34222849).
+- Device test: NOT done (merged on the user's word before an install). Owed: existing container goes to patternVersion 12 and gets the 4 files; NPU Upscaler Test opened from the AIO menu. APK staged: Odin Download/Bannerlator-bake-aio-2.4.0-34222849-pubg.apk (sha256 d38d2ed4).
+- Not released.
+
 ## 2026-12-21 — Rust compositor: latch-ready starvation guard MERGED (fix/rust-latch-starvation d516817b)
 
 - Why: a D3D12 test with NeuralScale on (peer session, AIO NPU Upscaler Test) froze on the Rust engine: the adapter sent ~1630 presents per 10 s, the compositor discarded 1630 and showed 1. Classic worked; BANNER_WLRS_LATCH_READY=0 fixed it (1566 of 1573 shown) = mailbox + latch-ready starvation (each frame's GPU work outlasted the gap to the next present, so every waiting frame was replaced before its fence signalled).

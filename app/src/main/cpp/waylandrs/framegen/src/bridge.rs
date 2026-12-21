@@ -432,7 +432,14 @@ impl FrameGen {
 
         if controls::take_cfg_dirty() {
             let t = controls::tuning();
-            self.host.configure(mult as u32, t.flow, t.refresh_hz, controls::model(), controls::preset());
+            let flow = match controls::flow_env() {
+                Some(f) => {
+                    fglog!("flow scale {:.2} from BANNER_WLRS_FG_FLOW (the app's {:.2} is not used)", f, t.flow);
+                    f
+                }
+                None => t.flow,
+            };
+            self.host.configure(mult as u32, flow, t.refresh_hz, controls::model(), controls::preset());
         }
         if !self.host.prepare(w, h, fmt) {
             if fmt != RING_FORMAT && self.host.unavailable() {

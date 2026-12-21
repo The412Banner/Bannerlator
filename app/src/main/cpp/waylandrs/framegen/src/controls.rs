@@ -303,6 +303,11 @@ pub(crate) fn mark_cfg_dirty() {
 pub(crate) fn tuning() -> Tuning {
     *lock(&TUNING)
 }
+/// `BANNER_WLRS_FG_FLOW=<0.25..1.0>` (tests): the flow scale the engines use instead of the app's
+/// while set; read when the engine is configured.
+pub(crate) fn flow_env() -> Option<f32> {
+    std::env::var("BANNER_WLRS_FG_FLOW").ok().and_then(|v| v.trim().parse::<f32>().ok()).filter(|f| f.is_finite()).map(clamp_flow)
+}
 pub(crate) fn cache_path() -> Option<String> {
     lock(&CACHE_PATH).clone()
 }

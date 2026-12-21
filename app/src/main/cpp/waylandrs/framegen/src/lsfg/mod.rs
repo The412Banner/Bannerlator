@@ -734,11 +734,21 @@ impl Engine {
     pub fn label(&self) -> String {
         match &self.chain {
             Some(Built::V4(c)) => format!(
-                "LSFG 4 ({} precision, motion detail {})",
+                "LSFG 4 ({} precision, motion detail {}, {} barriers, flow {:.2}, {}x{})",
                 if self.pipes4.as_ref().is_some_and(|p| p.half > 0) { "half" } else { "full" },
-                c.graph().refined
+                c.graph().refined,
+                if self.built_precise { "precise" } else { "global" },
+                self.built_flow_scale,
+                self.built_extent.width,
+                self.built_extent.height
             ),
-            Some(Built::V31(_)) => if self.v31_fp16 { "LSFG 3.1 (half precision)".to_owned() } else { "LSFG 3.1".to_owned() },
+            Some(Built::V31(_)) => format!(
+                "LSFG 3.1 ({} precision, flow {:.2}, {}x{})",
+                if self.v31_fp16 { "half" } else { "full" },
+                self.built_flow_scale,
+                self.built_extent.width,
+                self.built_extent.height
+            ),
             None => "LSFG Native".to_owned(),
         }
     }

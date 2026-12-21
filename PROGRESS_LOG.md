@@ -1,6 +1,15 @@
 # Star-Compose — Progress Log
 
-## 2026-12-20 — Phone keyboard: reopen DEVICE-PROVEN (feat/phone-keyboard-typing 97fed396, NOT merged: user word)
+## 2026-12-20 — Phone keyboard typing MERGED to main (user "merge", 20:4x EST)
+- Fast-forward of feat/phone-keyboard-typing (tested build 97fed396 + log commits only), backup
+  refs/backup/20261220/main-before-phone-keyboard-typing = bac80cb5. CI on the code: build-artifacts 50703284807 green x4,
+  winhandler 50698876763 green (winhandler.c unchanged since). Not released.
+- Tested with the yserver r3 build staged by hand on the Odin; main still bundles yserver r2-pre1 (the typing is
+  winhandler.exe, not yserver; r2 not re-tested).
+- Also measured (Odin, DiRT Showdown benchmark, FPS limiter off): plain Wayland 191.6 avg / 119.2 min vs yserver
+  181.1 / 119.1 (3 runs each); the Java X server cannot run DiRT here (black screen, known since 12-19).
+
+## 2026-12-20 — Phone keyboard: reopen DEVICE-PROVEN (feat/phone-keyboard-typing 97fed396)
 - e2ecf33c + 7783ee55 did not reopen: the session log showed no tap at all. Touches reach the session through
   TouchpadView -> XServer.inject* -> the Wayland InputSink; the surface's own touch listener only runs for gamescope
   pass-through. 97fed396 hooks the sink's left-button release (touch tap, mouse click, button mapped to click).

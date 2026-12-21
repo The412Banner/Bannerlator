@@ -1,5 +1,16 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Phone keyboard: reopen DEVICE-PROVEN (feat/phone-keyboard-typing 97fed396, NOT merged: user word)
+- e2ecf33c + 7783ee55 did not reopen: the session log showed no tap at all. Touches reach the session through
+  TouchpadView -> XServer.inject* -> the Wayland InputSink; the surface's own touch listener only runs for gamescope
+  pass-through. 97fed396 hooks the sink's left-button release (touch tap, mouse click, button mapped to click).
+- 7783ee55 also: keyboard events in the session log (area "keyboard"; this Odin keeps only error lines in logcat),
+  a keyboard the user closed no longer counts as open, show is always asked on a box tap.
+- Device test Odin 20:00 EST (CI 50703284807 green x4, installed sha 09d1f800): close -> tap in box -> up again in
+  ~0.2 s, 3/3; tap outside stays closed; tap back in -> up; 0 FATAL.
+- Touch here is touchpad style: a tap clicks at the pointer, not under the finger.
+- Open: merge = user word; DiRT Showdown yserver vs Java X server races next (Download/dirt-yx).
+
 ## 2026-12-20 — Phone keyboard: tap on the text box brings back a closed keyboard (feat/phone-keyboard-typing, CI running)
 - Why: user test on the Odin (e1ae0ab0 installed 18:58 EST): the keyboard popped up by itself and typing worked
   ("Dave @#_&&-+()/?!"), but tapping outside Notepad and back in did not bring the keyboard back.

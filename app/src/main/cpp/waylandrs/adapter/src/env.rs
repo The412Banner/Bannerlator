@@ -59,7 +59,68 @@ pub struct Config {
     pub pace: bool,
     #[cfg_attr(not(target_os = "android"), allow(dead_code))]
     pub stderr: bool,
+    /// WRAPPER_EMULATE_BCN: None = unset (Classic default 3, auto), else atoi of the value.
+    pub emulate_bcn: Option<i64>,
+    /// WRAPPER_MARK_BCN=1: fill emulated BCn uploads with a colour per format instead of decoding.
+    pub mark_bcn: bool,
+    /// WRAPPER_NO_BCN_THREAD=1: decode on the recording thread only.
+    pub no_bcn_thread: bool,
+    /// WRAPPER_USE_BCN_CACHE=1: keep decoded textures in files under `bcn_cache_path`.
+    pub use_bcn_cache: bool,
+    pub bcn_cache_path: String,
+    /// WRAPPER_NO_PATCH_OPCONSTCOMP / WRAPPER_NO_REMOVE_CLIP_DISTANCE (ARM blob SPIR-V passes off).
+    pub no_patch_opconstcomp: bool,
+    pub no_remove_clip_distance: bool,
+    /// WRAPPER_SURFACE_FORMAT: Some(true) = rgba8 first, Some(false) = bgra8 first, None = per driver.
+    pub surface_rgba_first: Option<bool>,
+    /// MESA_VK_WSI_DEBUG=sw (Classic: wl_shm, no dma-buf, CPU wait per present).
+    pub wsi_sw: bool,
+    /// BANNER_MALI_* switches (off by default; NO_ACQUIRE_SIGNAL only together with NO_SUBMIT_WAITS).
+    pub mali_hide_exts: bool,
+    pub mali_no_submit_waits: bool,
+    pub mali_no_acquire_signal: bool,
+    /// BANNER_MALI_NO_ACQUIRE_SIGNAL was asked for without BANNER_MALI_NO_SUBMIT_WAITS (ignored).
+    pub mali_no_acquire_ignored: bool,
 }
+
+/// Classic `atoi`: optional sign, leading digits, anything after ignored; no digits = 0.
+pub fn atoi(s: &str) -> i64 {
+    let t = s.trim_start();
+    let (neg, rest) = match t.as_bytes().first() {
+        Some(b'-') => (true, &t[1..]),
+        Some(b'+') => (false, &t[1..]),
+        _ => (false, t),
+    };
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    let v = digits.parse::<i64>().unwrap_or(0);
+    if neg { -v } else { v }
+}
+
+/// `getenv(name) && atoi(getenv(name))`, the Classic test for its 0/1 switches.
+fn atoi_flag(name: &str) -> bool {
+    std::env::var(name).map(|v| atoi(&v) != 0).unwrap_or(false)
+}
+
+/// banner_mali.h: `v && v[0] == '1'`.
+fn first_is_one(name: &str) -> bool {
+    std::env::var(name).map(|v| v.as_bytes().first() == Some(&b'1')).unwrap_or(false)
+}
+
+/// MESA_VK_WSI_DEBUG tokens the adapter acts on: (forcesync, sw, linear).
+pub fn wsi_debug_tokens(s: &str) -> (bool, bool, bool) {
+    let mut t = (false, false, false);
+    for tok in s.split(',').map(|x| x.trim()) {
+        match tok {
+            "forcesync" => t.0 = true,
+            "sw" => t.1 = true,
+            "linear" => t.2 = true,
+            _ => {}
+        }
+    }
+    t
+}
+
+pub const DEFAULT_BCN_CACHE_PATH: &str = "/data/data/com.winlator.cmod/files/imagefs/usr/cache";
 
 fn var(name: &str) -> Option<String> {
     std::env::var(name).ok().map(|s| s.trim().to_string()).filter(|s| !s.is_empty())
@@ -113,6 +174,9 @@ pub fn parse_present_mode(s: &str) -> Option<PresentModeEnv> {
 fn load() -> Config {
     let present_mode_raw = var("MESA_VK_WSI_PRESENT_MODE");
     let wsi_debug = var("MESA_VK_WSI_DEBUG").unwrap_or_default();
+    let (forcesync, wsi_sw, wsi_linear) = wsi_debug_tokens(&wsi_debug);
+    let mali_no_submit_waits = first_is_one("BANNER_MALI_NO_SUBMIT_WAITS");
+    let want_no_acquire = first_is_one("BANNER_MALI_NO_ACQUIRE_SIGNAL");
     Config {
         vk_version: var("WRAPPER_VK_VERSION").and_then(|s| parse_version(&s)),
         device_name: var("WRAPPER_DEVICE_NAME"),
@@ -133,10 +197,11 @@ fn load() -> Config {
         safe_create_device: int("WRAPPER_SAFE_CREATE_DEVICE").unwrap_or(1) != 0,
         present_mode: present_mode_raw.as_deref().and_then(parse_present_mode),
         present_mode_raw,
-        force_sync: wsi_debug.split(',').any(|t| t.trim() == "forcesync"),
+        // `sw` waited on the CPU after every present in Classic (wsi_common.c), like forcesync.
+        force_sync: forcesync || wsi_sw,
         zero_copy_env: var("BANNER_WSI_AHB").and_then(|s| truthy(&s)),
         extra_images: int("BANNER_WSI_AHB_EXTRA_IMAGES").map(|v| v.clamp(0, 4) as u32).unwrap_or(2),
-        force_linear: flag("BANNER_WSI_AHB_LINEAR", false),
+        force_linear: flag("BANNER_WSI_AHB_LINEAR", false) || wsi_linear || wsi_sw,
         bgra: var("BANNER_WSI_AHB_BGRA").and_then(|s| truthy(&s)),
         no_modifiers: flag("BANNER_WSI_NO_MODIFIERS", false),
         ubwc: flag("BANNER_WAYLAND_UBWC", true),
@@ -152,6 +217,24 @@ fn load() -> Config {
         stats: flag("BANNER_VKRS_STATS", true),
         pace: flag("BANNER_VKRS_PACE", false),
         stderr: flag("BANNER_VKRS_STDERR", true),
+        emulate_bcn: std::env::var("WRAPPER_EMULATE_BCN").ok().map(|v| atoi(&v)),
+        mark_bcn: atoi_flag("WRAPPER_MARK_BCN"),
+        no_bcn_thread: atoi_flag("WRAPPER_NO_BCN_THREAD"),
+        use_bcn_cache: atoi_flag("WRAPPER_USE_BCN_CACHE"),
+        bcn_cache_path: std::env::var("WRAPPER_CACHE_PATH").ok().filter(|s| !s.is_empty())
+            .unwrap_or_else(|| DEFAULT_BCN_CACHE_PATH.to_string()),
+        no_patch_opconstcomp: atoi_flag("WRAPPER_NO_PATCH_OPCONSTCOMP"),
+        no_remove_clip_distance: atoi_flag("WRAPPER_NO_REMOVE_CLIP_DISTANCE"),
+        surface_rgba_first: match std::env::var("WRAPPER_SURFACE_FORMAT").ok().as_deref() {
+            Some("rgba8") => Some(true),
+            Some("bgra8") => Some(false),
+            _ => None,
+        },
+        wsi_sw,
+        mali_hide_exts: first_is_one("BANNER_MALI_HIDE_EXTS"),
+        mali_no_submit_waits,
+        mali_no_acquire_signal: want_no_acquire && mali_no_submit_waits,
+        mali_no_acquire_ignored: want_no_acquire && !mali_no_submit_waits,
     }
 }
 
@@ -182,5 +265,17 @@ mod tests {
         assert_eq!(parse_present_mode("relaxed"), Some(PresentModeEnv::Fifo));
         assert_eq!(parse_present_mode("Mailbox"), Some(PresentModeEnv::Mailbox));
         assert_eq!(parse_present_mode("foo"), None);
+    }
+
+    #[test]
+    fn classic_atoi_and_wsi_debug() {
+        assert_eq!(atoi("3"), 3);
+        assert_eq!(atoi(" 2abc"), 2);
+        assert_eq!(atoi("abc"), 0);
+        assert_eq!(atoi("-1"), -1);
+        assert_eq!(atoi(""), 0);
+        assert_eq!(wsi_debug_tokens("forcesync"), (true, false, false));
+        assert_eq!(wsi_debug_tokens("sw,linear"), (false, true, true));
+        assert_eq!(wsi_debug_tokens("buffer, nowlts"), (false, false, false));
     }
 }

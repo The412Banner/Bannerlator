@@ -191,9 +191,17 @@ pub unsafe extern "system" fn surface_capabilities2(
     vk::Result::SUCCESS
 }
 
-/// Zero-copy wanted for new swapchains: the compositor's wish unless BANNER_WSI_AHB=0.
+/// Zero-copy wanted for new swapchains: the compositor's wish unless BANNER_WSI_AHB=0 or
+/// MESA_VK_WSI_DEBUG=sw (Classic's wl_shm path: never a buffer on a display layer).
 fn zero_copy_wanted(c: Option<&Conn>) -> bool {
-    env::get().zero_copy_env != Some(false) && c.map(|c| c.info().zero_copy).unwrap_or(false)
+    let cfg = env::get();
+    cfg.zero_copy_env != Some(false) && !cfg.wsi_sw && c.map(|c| c.info().zero_copy).unwrap_or(false)
+}
+
+/// RGBA ahead of BGRA when zero-copy is off: Classic's force_bgra8_unorm_first was set for every driver
+/// but the Arm blob (wrapper_physical_device.c 323-338); WRAPPER_SURFACE_FORMAT=rgba8 / bgra8 overrides.
+pub fn rgba_first(arm_blob: bool) -> bool {
+    env::get().surface_rgba_first.unwrap_or(arm_blob)
 }
 
 pub fn hide_bgra(zero_copy: bool, engine: &str) -> bool {
@@ -208,8 +216,15 @@ pub fn hide_bgra(zero_copy: bool, engine: &str) -> bool {
 }
 
 /// Surface formats in the Classic order: colour spaces outer, gralloc-friendly RGBA first while
-/// zero-copy is on (BGRA last or hidden), BGRA first otherwise.
-pub fn format_list(zero_copy: bool, hide_bgra: bool, hdr: bool, colorspace_ext: bool, supported: impl Fn(vk::Format) -> bool) -> Vec<vk::SurfaceFormatKHR> {
+/// zero-copy is on (BGRA last or hidden), BGRA first otherwise (RGBA first with `rgba_first`).
+pub fn format_list(
+    zero_copy: bool,
+    hide_bgra: bool,
+    hdr: bool,
+    colorspace_ext: bool,
+    rgba_first: bool,
+    supported: impl Fn(vk::Format) -> bool,
+) -> Vec<vk::SurfaceFormatKHR> {
     let bgra = [vk::Format::B8G8R8A8_UNORM, vk::Format::B8G8R8A8_SRGB];
     let rgba = [vk::Format::R8G8B8A8_UNORM, vk::Format::R8G8B8A8_SRGB];
     let mut formats: Vec<vk::Format> = Vec::new();
@@ -218,6 +233,9 @@ pub fn format_list(zero_copy: bool, hide_bgra: bool, hdr: bool, colorspace_ext: 
         if !hide_bgra {
             formats.extend(bgra);
         }
+    } else if rgba_first {
+        formats.extend(rgba);
+        formats.extend(bgra);
     } else {
         formats.extend(bgra);
         formats.extend(rgba);
@@ -259,7 +277,7 @@ unsafe fn formats_for(pd: vk::PhysicalDevice, s: vk::SurfaceKHR) -> Option<Vec<v
         unsafe { fp(p.real, f, &mut props) };
         props.optimal_tiling_features.contains(vk::FormatFeatureFlags::COLOR_ATTACHMENT)
     };
-    let list = format_list(zc, hide_bgra(zc, &inst.app.engine_name), hdr, inst.swapchain_colorspace, supported);
+    let list = format_list(zc, hide_bgra(zc, &inst.app.engine_name), hdr, inst.swapchain_colorspace, rgba_first(p.is_arm_blob()), supported);
     once!(info, "surface: {} formats (zero-copy {zc}, hdr {hdr}, engine \"{}\", BGRA {})", list.len(), inst.app.engine_name,
         if hide_bgra(zc, &inst.app.engine_name) { "hidden" } else { "offered" });
     Some(list)
@@ -1066,6 +1084,15 @@ unsafe fn acquire(dev: &Device, sc: &Swapchain, timeout: u64, sem: vk::Semaphore
     };
     s.stats.acquire_wait_ns += now_ns().saturating_sub(t0);
     drop(s);
+    if cfg.mali_no_acquire_signal {
+        // BANNER_MALI_NO_ACQUIRE_SIGNAL (with NO_SUBMIT_WAITS): the app's semaphore / fence stay as they
+        // are and the release fence is not waited for (Classic skipped its dma-buf wait the same way).
+        once!(info, "wrapper-mali: acquire semaphore / fence left unsignalled (first acquire)");
+        drop(fd);
+        // SAFETY: app pointer.
+        unsafe { *out = idx as u32 };
+        return vk::Result::SUCCESS;
+    }
     // SAFETY: forwarded.
     let r = unsafe { import_acquire(dev, fd, sem, fence) };
     if r != vk::Result::SUCCESS {
@@ -1217,7 +1244,13 @@ pub unsafe extern "system" fn queue_present(qh: vk::Queue, info: *const vk::Pres
         }
         let chains = std::slice::from_raw_parts(pi.p_swapchains, n);
         let indices = std::slice::from_raw_parts(pi.p_image_indices, n);
-        let waits = if pi.p_wait_semaphores.is_null() { &[][..] } else { std::slice::from_raw_parts(pi.p_wait_semaphores, pi.wait_semaphore_count as usize) };
+        // BANNER_MALI_NO_SUBMIT_WAITS: Classic's present submit went through its own vkQueueSubmit and lost
+        // the waits too.
+        let waits = if pi.p_wait_semaphores.is_null() || env::get().mali_no_submit_waits {
+            &[][..]
+        } else {
+            std::slice::from_raw_parts(pi.p_wait_semaphores, pi.wait_semaphore_count as usize)
+        };
         let ids = util::find::<vk::PresentIdKHR>(pi.p_next)
             .filter(|p| !p.p_present_ids.is_null() && p.swapchain_count as usize == n)
             .map(|p| std::slice::from_raw_parts(p.p_present_ids, n));
@@ -1420,14 +1453,18 @@ mod tests {
 
     #[test]
     fn formats_order() {
-        let l = format_list(true, true, false, false, |_| true);
+        let l = format_list(true, true, false, false, false, |_| true);
         assert_eq!(l.len(), 2);
         assert_eq!(l[0].format, vk::Format::R8G8B8A8_UNORM);
-        let l = format_list(false, false, true, true, |f| f != vk::Format::A2B10G10R10_UNORM_PACK32);
+        let l = format_list(false, false, true, true, false, |f| f != vk::Format::A2B10G10R10_UNORM_PACK32);
         assert_eq!(l[0].format, vk::Format::B8G8R8A8_UNORM);
         assert_eq!(l.len(), 4 * 3);
         assert_eq!(l.last().map(|f| f.color_space), Some(vk::ColorSpaceKHR::HDR10_ST2084_EXT));
-        let l = format_list(false, false, true, false, |_| true);
+        // The Arm blob (or WRAPPER_SURFACE_FORMAT=rgba8): RGBA first without zero-copy too.
+        let l = format_list(false, false, false, false, true, |_| true);
+        assert_eq!(l[0].format, vk::Format::R8G8B8A8_UNORM);
+        assert_eq!(l[2].format, vk::Format::B8G8R8A8_UNORM);
+        let l = format_list(false, false, true, false, false, |_| true);
         assert!(l.iter().all(|f| f.color_space == vk::ColorSpaceKHR::SRGB_NONLINEAR));
     }
 

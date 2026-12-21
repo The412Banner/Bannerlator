@@ -68,6 +68,23 @@ pub fn sniff_ints(num_fds: usize, data: &[i32]) -> Option<u64> {
     Some(if flags & QTI_FLAG_UBWC != 0 { MOD_QCOM_COMPRESSED } else { MOD_LINEAR })
 }
 
+fn is_qti(a: &Ahb) -> bool {
+    let Some(f) = get_native_handle() else { return false };
+    // SAFETY: valid buffer.
+    unsafe {
+        let h = f(a.as_ptr());
+        if h.is_null() {
+            return false;
+        }
+        let nf = (*h).num_fds.max(0) as usize;
+        handle_data(h).get(nf).map(|v| *v as u32 == QTI_MAGIC).unwrap_or(false)
+    }
+}
+
+fn import_ahb_possible(dev: &Device) -> bool {
+    dev.en.ahb_import && dev.f.get_ahb_properties.is_some()
+}
+
 fn sniff(a: &Ahb) -> Option<u64> {
     let f = get_native_handle()?;
     // SAFETY: valid buffer.
@@ -411,7 +428,7 @@ fn desc(spec: &ImageSpec, ahb_fmt: u32, req: Req) -> AHardwareBufferDesc {
 /// # Safety
 /// `dev` must be a live device of ours.
 pub unsafe fn build(dev: &Device, spec: &ImageSpec, count: u32) -> Result<Built, String> {
-    let kind = import_kind(dev);
+    let mut kind = import_kind(dev);
     if kind == ImportKind::None {
         return Err("the driver can import neither dma-bufs with an explicit layout nor AHardwareBuffers".into());
     }
@@ -419,6 +436,16 @@ pub unsafe fn build(dev: &Device, spec: &ImageSpec, count: u32) -> Result<Built,
         return Err(format!("format {:?} has no AHardwareBuffer equivalent", spec.format));
     };
     let cfg = env::get();
+    // Only QTI's gralloc handle says how a buffer is laid out. On other GPUs (Mali, Xclipse, PowerVR) a
+    // dma-buf import could only take the CPU-linear buffer, so the AHardwareBuffer itself is imported when
+    // the driver can (its own gralloc layout, as Android's WSI does). Adreno keeps its path unchanged.
+    if kind == ImportKind::DmaBuf && !dev.phys().is_adreno() && cfg.import_path != ImportPath::DmaBuf && import_ahb_possible(dev) {
+        let qti = allocate(&desc(spec, ahb_fmt, Req::Plain)).map(|(a, _)| is_qti(&a)).unwrap_or(false);
+        if !qti {
+            crate::log::once!(info, "swapchain: gralloc is not QTI's: importing AHardwareBuffers instead of dma-bufs");
+            kind = ImportKind::Ahb;
+        }
+    }
     let storage = spec.usage.contains(vk::ImageUsageFlags::STORAGE);
     let mut why: Vec<String> = Vec::new();
     if cfg.force_linear {

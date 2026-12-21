@@ -46,6 +46,26 @@ fn_table!(DeviceFns {
     import_fence_fd: PFN_vkImportFenceFdKHR = [c"vkImportFenceFdKHR"];
     set_private_data: PFN_vkSetPrivateData = [c"vkSetPrivateData", c"vkSetPrivateDataEXT"];
     get_private_data: PFN_vkGetPrivateData = [c"vkGetPrivateData", c"vkGetPrivateDataEXT"];
+    queue_submit2: PFN_vkQueueSubmit2 = [c"vkQueueSubmit2", c"vkQueueSubmit2KHR"];
+    create_buffer: PFN_vkCreateBuffer = [c"vkCreateBuffer"];
+    destroy_buffer: PFN_vkDestroyBuffer = [c"vkDestroyBuffer"];
+    get_buffer_memory_requirements: PFN_vkGetBufferMemoryRequirements = [c"vkGetBufferMemoryRequirements"];
+    bind_buffer_memory: PFN_vkBindBufferMemory = [c"vkBindBufferMemory"];
+    bind_buffer_memory2: PFN_vkBindBufferMemory2 = [c"vkBindBufferMemory2", c"vkBindBufferMemory2KHR"];
+    create_image_view: PFN_vkCreateImageView = [c"vkCreateImageView"];
+    get_device_image_memory_requirements: PFN_vkGetDeviceImageMemoryRequirements =
+        [c"vkGetDeviceImageMemoryRequirements", c"vkGetDeviceImageMemoryRequirementsKHR"];
+    get_device_image_sparse_memory_requirements: PFN_vkGetDeviceImageSparseMemoryRequirements =
+        [c"vkGetDeviceImageSparseMemoryRequirements", c"vkGetDeviceImageSparseMemoryRequirementsKHR"];
+    allocate_command_buffers: PFN_vkAllocateCommandBuffers = [c"vkAllocateCommandBuffers"];
+    free_command_buffers: PFN_vkFreeCommandBuffers = [c"vkFreeCommandBuffers"];
+    destroy_command_pool: PFN_vkDestroyCommandPool = [c"vkDestroyCommandPool"];
+    reset_command_pool: PFN_vkResetCommandPool = [c"vkResetCommandPool"];
+    begin_command_buffer: PFN_vkBeginCommandBuffer = [c"vkBeginCommandBuffer"];
+    reset_command_buffer: PFN_vkResetCommandBuffer = [c"vkResetCommandBuffer"];
+    cmd_copy_buffer_to_image: PFN_vkCmdCopyBufferToImage = [c"vkCmdCopyBufferToImage"];
+    cmd_copy_buffer_to_image2: PFN_vkCmdCopyBufferToImage2 = [c"vkCmdCopyBufferToImage2", c"vkCmdCopyBufferToImage2KHR"];
+    create_shader_module: PFN_vkCreateShaderModule = [c"vkCreateShaderModule"];
 });
 
 /// What the app enabled that the adapter itself serves, and what the WSI may use.
@@ -76,6 +96,13 @@ pub struct Device {
     pub queues: Mutex<Vec<Box<Queue>>>,
     pub mem: crate::memory::DeviceMem,
     pub sem_pool: Mutex<Vec<vk::Semaphore>>,
+    /// BCn emulation state; None when this device emulates no BC format (no hooks handed out then).
+    pub bcn: Option<Box<crate::bcn::DevBcn>>,
+    /// vkCreateShaderModule goes through spirv.rs (Arm blob edits or WRAPPER_LOG_LEVEL=shader dumps).
+    pub spirv_hook: bool,
+    /// The game sees a higher apiVersion than the driver has (WRAPPER_VK_VERSION raise): promoted core
+    /// names the driver lacks resolve to their KHR / EXT functions, like the Classic adapter's dispatch.
+    pub raised: bool,
 }
 
 // SAFETY: driver handles are thread-safe per Vulkan rules; mutable state is behind Mutex.
@@ -175,8 +202,36 @@ fn drop_struct(s: vk::StructureType, p: &PhysicalDevice) -> bool {
         vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_1_FEATURES => p.api_version < vk::API_VERSION_1_1,
         vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_2_FEATURES => p.api_version < vk::API_VERSION_1_2,
         vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_3_FEATURES => p.api_version < vk::API_VERSION_1_3,
+        // Classic process_device_pnext_chain: Robustness2 features out when the driver lacks the extension
+        // (the Arm blob + DXVK fake advertises it).
+        vk::StructureType::PHYSICAL_DEVICE_ROBUSTNESS_2_FEATURES_EXT => {
+            !p.driver_exts.contains("VK_EXT_robustness2") && !p.driver_exts.contains("VK_KHR_robustness2")
+        }
         _ => false,
     }
+}
+
+/// The features the adapter reports as supported whatever the driver says (instance.rs FORCED), turned
+/// back off where the driver lacks them before vkCreateDevice (Classic DISABLE_FEATURE), so a game that
+/// enables them still gets a device. Returns how many were turned off.
+pub fn mask_forced(dst: &mut vk::PhysicalDeviceFeatures, base: &vk::PhysicalDeviceFeatures) -> u32 {
+    let mut n = 0;
+    let mut f = |d: &mut vk::Bool32, b: vk::Bool32| {
+        if *d != vk::FALSE && b == vk::FALSE {
+            *d = vk::FALSE;
+            n += 1;
+        }
+    };
+    f(&mut dst.texture_compression_bc, base.texture_compression_bc);
+    f(&mut dst.fill_mode_non_solid, base.fill_mode_non_solid);
+    f(&mut dst.shader_clip_distance, base.shader_clip_distance);
+    f(&mut dst.shader_cull_distance, base.shader_cull_distance);
+    f(&mut dst.multi_viewport, base.multi_viewport);
+    f(&mut dst.depth_clamp, base.depth_clamp);
+    f(&mut dst.depth_bias_clamp, base.depth_bias_clamp);
+    f(&mut dst.dual_src_blend, base.dual_src_blend);
+    f(&mut dst.multi_draw_indirect, base.multi_draw_indirect);
+    n
 }
 
 /// Mask every copied feature structure (and pEnabledFeatures) down to what the driver supports.
@@ -228,7 +283,22 @@ pub unsafe extern "system" fn create_device(
         let ci = &*ci;
         let app = util::names(ci.pp_enabled_extension_names, ci.enabled_extension_count);
         let has = |n: &str| app.iter().any(|a| a == n);
-        let fwd = forward_device_exts(&app, &p.driver_exts, p.placed);
+        let mut fwd = forward_device_exts(&app, &p.driver_exts, p.placed);
+        // A raised apiVersion: Vulkan12/13Features the driver cannot read go to it as per-extension structs.
+        let demoted = if crate::instance::shown_api_version(p.api_version) > p.api_version {
+            crate::promote::demote(p, ci.p_next)
+        } else {
+            crate::promote::Demoted::default()
+        };
+        for e in &demoted.exts {
+            if !fwd.contains(e) {
+                fwd.push(e.clone());
+            }
+        }
+        if !demoted.is_empty() {
+            info!("device: Vulkan 1.2/1.3 features handed to the {} driver through {} extensions",
+                util::version_str(p.api_version), demoted.exts.join(", "));
+        }
         let fwd_set: HashSet<String> = fwd.iter().cloned().collect();
         let en = Enabled {
             swapchain: has("VK_KHR_swapchain"),
@@ -253,33 +323,47 @@ pub unsafe extern "system" fn create_device(
 
         let mut rebuilt = chain::rebuild(ci.p_next, |s| drop_struct(s, p));
         let mut core: Option<vk::PhysicalDeviceFeatures> = ci.p_enabled_features.as_ref().copied();
+        let mut forced_off = core.as_mut().map(|c| mask_forced(c, &p.base_features)).unwrap_or(0);
+        for (node, _) in rebuilt.copied_features() {
+            if (*node).s_type == vk::StructureType::PHYSICAL_DEVICE_FEATURES_2 {
+                forced_off += mask_forced(&mut (*(node as *mut vk::PhysicalDeviceFeatures2)).features, &p.base_features);
+            }
+        }
+        if forced_off > 0 {
+            info!("device: {forced_off} reported-but-missing features (BC textures, clip/cull, ...) turned off for the driver");
+        }
         let mut dci = *ci;
         dci.enabled_extension_count = ptrs.len() as u32;
         dci.pp_enabled_extension_names = if ptrs.is_empty() { std::ptr::null() } else { ptrs.as_ptr() };
-        dci.p_next = rebuilt.head();
+        dci.p_next = demoted.link(rebuilt.head());
+        dci.p_enabled_features = core.as_ref().map(|c| c as *const _).unwrap_or(std::ptr::null());
         let mut real = vk::Device::null();
         let mut r = create(p.real, &dci, alloc, &mut real);
         if r != vk::Result::SUCCESS && env::get().safe_create_device {
             let cleared = mask_features(p, &rebuilt, &mut core);
             warning!("device: driver vkCreateDevice failed ({r:?}); retrying with {cleared} unsupported features cleared");
-            dci.p_next = rebuilt.head();
+            dci.p_next = demoted.link(rebuilt.head());
             dci.p_enabled_features = core.as_ref().map(|c| c as *const _).unwrap_or(std::ptr::null());
             r = create(p.real, &dci, alloc, &mut real);
             if r != vk::Result::SUCCESS {
                 rebuilt.keep_only(|s| chain::feature_size(s).is_some());
-                dci.p_next = rebuilt.head();
+                dci.p_next = demoted.link(rebuilt.head());
                 warning!("device: second try failed ({r:?}); last try with feature structures only");
                 r = create(p.real, &dci, alloc, &mut real);
             }
         }
         let dropped = rebuilt.dropped.len();
         drop(rebuilt);
+        drop(demoted);
         if r != vk::Result::SUCCESS {
             warning!("device: driver vkCreateDevice failed ({r:?})");
             return r;
         }
         let f = DeviceFns::load(|n| util::from_pfn(gdpa(real, n.as_ptr())));
         let table = SlotTable::new();
+        let bcn = (p.bcn_emulate != 0).then(|| Box::new(crate::bcn::DevBcn::new(p)));
+        let spirv_hook = crate::spirv::wanted(p.driver_id == vk::DriverId::ARM_PROPRIETARY) && f.create_shader_module.is_some();
+        let raised = crate::instance::shown_api_version(p.api_version) > p.api_version;
         let dev = Box::new(Device {
             disp: Dispatchable::new(vk::Handle::as_raw(real) as usize, &table),
             phys: p,
@@ -291,7 +375,22 @@ pub unsafe extern "system" fn create_device(
             queues: Mutex::new(Vec::new()),
             mem: crate::memory::DeviceMem::default(),
             sem_pool: Mutex::new(Vec::new()),
+            bcn,
+            spirv_hook,
+            raised,
         });
+        if dev.bcn.is_some() {
+            crate::bcn::device_created(&dev);
+            info!("device: BCn emulation on (mode {}, {} of 16 BC formats decoded on the CPU{})", p.bcn_mode,
+                p.bcn_emulate.count_ones(), if env::get().mark_bcn { ", WRAPPER_MARK_BCN colours" } else { "" });
+        }
+        if dev.spirv_hook {
+            info!("device: vkCreateShaderModule through the adapter (Arm driver SPIR-V edits / shader dumps)");
+        }
+        if dev.raised {
+            info!("device: apiVersion {} shown over the driver's {}: promoted commands fall back to their KHR/EXT names",
+                util::version_str(crate::instance::shown_api_version(p.api_version)), util::version_str(p.api_version));
+        }
         info!(
             "device: {} extensions to the driver, {dropped} adapter-owned structs kept from it; swapchain {} present_id {} present_wait {} maint1 {} hdr {}; \
              placed mapping {}; swapchain import {}",
@@ -316,6 +415,10 @@ pub unsafe extern "system" fn destroy_device(h: vk::Device, alloc: *const vk::Al
     // SAFETY: h is ours; all children were destroyed by the app.
     unsafe {
         let dev = Box::from_raw(vk::Handle::as_raw(h) as usize as *mut Device);
+        if dev.bcn.is_some() {
+            crate::bcn::device_destroyed(&dev);
+            crate::bcn::device_gone(&dev);
+        }
         if let (Ok(pool), Some(f)) = (dev.sem_pool.lock(), dev.f.destroy_semaphore) {
             for s in pool.iter() {
                 f(dev.real, *s, std::ptr::null());
@@ -431,7 +534,9 @@ enum Own {
 }
 
 fn own_device_command(dev: &Device, name: &[u8]) -> Own {
-    use crate::{memory as m, wsi as w};
+    use crate::{bcn as b, mali, memory as m, spirv, wsi as w};
+    let bcn = dev.bcn.is_some();
+    let cfg = env::get();
     let en = &dev.en;
     let gate = |on: bool, f: vk::PFN_vkVoidFunction| if on { Own::Fn(util::from_pfn(f)) } else { Own::Null };
     match name {
@@ -481,6 +586,70 @@ fn own_device_command(dev: &Device, name: &[u8]) -> Own {
         b"vkInvalidateMappedMemoryRanges" if en.placed_emulated => {
             Own::Fn(util::from_pfn(pfn!(m::invalidate_ranges as vk::PFN_vkInvalidateMappedMemoryRanges)))
         }
+        // BCn emulation: only on a device that emulates some BC format.
+        b"vkMapMemory2KHR" | b"vkMapMemory2" if bcn && (dev.f.map_memory2.is_some() || dev.f.map_memory.is_some()) => {
+            Own::Fn(util::from_pfn(pfn!(b::map_memory2 as vk::PFN_vkMapMemory2KHR)))
+        }
+        b"vkUnmapMemory2KHR" | b"vkUnmapMemory2" if bcn && dev.f.unmap_memory2.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::unmap_memory2 as vk::PFN_vkUnmapMemory2KHR)))
+        }
+        b"vkMapMemory" if bcn => Own::Fn(util::from_pfn(pfn!(b::map_memory as vk::PFN_vkMapMemory))),
+        b"vkUnmapMemory" if bcn => Own::Fn(util::from_pfn(pfn!(b::unmap_memory as vk::PFN_vkUnmapMemory))),
+        b"vkFreeMemory" if bcn => Own::Fn(util::from_pfn(pfn!(b::free_memory as vk::PFN_vkFreeMemory))),
+        b"vkCreateImage" if bcn => Own::Fn(util::from_pfn(pfn!(b::create_image as vk::PFN_vkCreateImage))),
+        b"vkDestroyImage" if bcn => Own::Fn(util::from_pfn(pfn!(b::destroy_image as vk::PFN_vkDestroyImage))),
+        b"vkCreateImageView" if bcn && dev.f.create_image_view.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::create_image_view as vk::PFN_vkCreateImageView)))
+        }
+        b"vkGetDeviceImageMemoryRequirements" | b"vkGetDeviceImageMemoryRequirementsKHR"
+            if bcn && dev.f.get_device_image_memory_requirements.is_some() =>
+        {
+            Own::Fn(util::from_pfn(pfn!(b::get_device_image_memory_requirements as vk::PFN_vkGetDeviceImageMemoryRequirements)))
+        }
+        b"vkGetDeviceImageSparseMemoryRequirements" | b"vkGetDeviceImageSparseMemoryRequirementsKHR"
+            if bcn && dev.f.get_device_image_sparse_memory_requirements.is_some() =>
+        {
+            Own::Fn(util::from_pfn(pfn!(b::get_device_image_sparse_memory_requirements as vk::PFN_vkGetDeviceImageSparseMemoryRequirements)))
+        }
+        b"vkCreateBuffer" if bcn && dev.f.create_buffer.is_some() => Own::Fn(util::from_pfn(pfn!(b::create_buffer as vk::PFN_vkCreateBuffer))),
+        b"vkDestroyBuffer" if bcn => Own::Fn(util::from_pfn(pfn!(b::destroy_buffer as vk::PFN_vkDestroyBuffer))),
+        b"vkBindBufferMemory" if bcn && dev.f.bind_buffer_memory.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::bind_buffer_memory as vk::PFN_vkBindBufferMemory)))
+        }
+        b"vkBindBufferMemory2" | b"vkBindBufferMemory2KHR" if bcn && dev.f.bind_buffer_memory2.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::bind_buffer_memory2 as vk::PFN_vkBindBufferMemory2)))
+        }
+        b"vkAllocateCommandBuffers" if bcn && dev.f.allocate_command_buffers.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::allocate_command_buffers as vk::PFN_vkAllocateCommandBuffers)))
+        }
+        b"vkFreeCommandBuffers" if bcn => Own::Fn(util::from_pfn(pfn!(b::free_command_buffers as vk::PFN_vkFreeCommandBuffers))),
+        b"vkDestroyCommandPool" if bcn => Own::Fn(util::from_pfn(pfn!(b::destroy_command_pool as vk::PFN_vkDestroyCommandPool))),
+        b"vkResetCommandPool" if bcn && dev.f.reset_command_pool.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::reset_command_pool as vk::PFN_vkResetCommandPool)))
+        }
+        b"vkBeginCommandBuffer" if bcn && dev.f.begin_command_buffer.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::begin_command_buffer as vk::PFN_vkBeginCommandBuffer)))
+        }
+        b"vkResetCommandBuffer" if bcn && dev.f.reset_command_buffer.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::reset_command_buffer as vk::PFN_vkResetCommandBuffer)))
+        }
+        b"vkCmdCopyBufferToImage" if bcn && dev.f.cmd_copy_buffer_to_image.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::cmd_copy_buffer_to_image as vk::PFN_vkCmdCopyBufferToImage)))
+        }
+        b"vkCmdCopyBufferToImage2" | b"vkCmdCopyBufferToImage2KHR" if bcn && dev.f.cmd_copy_buffer_to_image2.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(b::cmd_copy_buffer_to_image2 as vk::PFN_vkCmdCopyBufferToImage2)))
+        }
+        // Mali switch: no wait semaphores.
+        b"vkQueueSubmit" if cfg.mali_no_submit_waits && dev.f.queue_submit.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(mali::queue_submit as vk::PFN_vkQueueSubmit)))
+        }
+        b"vkQueueSubmit2" | b"vkQueueSubmit2KHR" if cfg.mali_no_submit_waits && dev.f.queue_submit2.is_some() => {
+            Own::Fn(util::from_pfn(pfn!(mali::queue_submit2 as vk::PFN_vkQueueSubmit2)))
+        }
+        // Arm blob SPIR-V edits / shader dumps.
+        b"vkCreateShaderModule" if dev.spirv_hook => {
+            Own::Fn(util::from_pfn(pfn!(spirv::create_shader_module as vk::PFN_vkCreateShaderModule)))
+        }
         _ => Own::Not,
     }
 }
@@ -501,19 +670,68 @@ pub unsafe extern "system" fn get_device_proc_addr(h: vk::Device, name: *const c
         }
         let gdpa = dev.gdpa;
         let real = dev.real;
-        match dispatch::classify(b) {
-            Level::CommandBuffer => gdpa(real, name.as_ptr()),
-            Level::Device | Level::Queue => {
-                util::to_pfn(dispatch::stub_for(&dev.table, name, || util::from_pfn(gdpa(real, name.as_ptr()))))
+        let raised = dev.raised;
+        let lookup = move || {
+            let f = util::from_pfn(gdpa(real, name.as_ptr()));
+            if f != 0 || !raised {
+                return f;
             }
+            promoted_alias(name, |n| util::from_pfn(gdpa(real, n.as_ptr())))
+        };
+        match dispatch::classify(b) {
+            Level::CommandBuffer => util::to_pfn(lookup()),
+            Level::Device | Level::Queue => util::to_pfn(dispatch::stub_for(&dev.table, name, lookup)),
             _ => None,
         }
     }
 }
 
+/// A core command the driver lacks, resolved through the extension it was promoted from (the core name
+/// plus KHR, EXT or AMD), as the Classic adapter's Mesa dispatch tables alias them.
+pub fn promoted_alias(name: &CStr, mut f: impl FnMut(&CStr) -> usize) -> usize {
+    let b = name.to_bytes();
+    if b.ends_with(b"KHR") || b.ends_with(b"EXT") || b.ends_with(b"AMD") {
+        return 0;
+    }
+    for suffix in [&b"KHR"[..], b"EXT", b"AMD"] {
+        let Ok(n) = CString::new([b, suffix].concat()) else { continue };
+        let p = f(&n);
+        if p != 0 {
+            crate::log::once!(info, "device: promoted commands resolved by extension name (first: {} -> {})",
+                name.to_string_lossy(), n.to_string_lossy());
+            return p;
+        }
+    }
+    0
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn promoted_names() {
+        let have = |n: &CStr| if n.to_bytes() == b"vkCmdBeginRenderingKHR" || n.to_bytes() == b"vkCmdSetCullModeEXT" { 7 } else { 0 };
+        assert_eq!(promoted_alias(c"vkCmdBeginRendering", have), 7);
+        assert_eq!(promoted_alias(c"vkCmdSetCullMode", have), 7);
+        assert_eq!(promoted_alias(c"vkCmdBeginRenderingKHR", have), 0, "no double suffix");
+        assert_eq!(promoted_alias(c"vkCmdDraw", have), 0);
+    }
+
+    #[test]
+    fn forced_features_masked_to_the_driver() {
+        let base = vk::PhysicalDeviceFeatures { depth_clamp: vk::TRUE, ..Default::default() };
+        let mut want = vk::PhysicalDeviceFeatures {
+            texture_compression_bc: vk::TRUE,
+            depth_clamp: vk::TRUE,
+            geometry_shader: vk::TRUE,
+            ..Default::default()
+        };
+        assert_eq!(mask_forced(&mut want, &base), 1);
+        assert_eq!(want.texture_compression_bc, vk::FALSE);
+        assert_eq!(want.depth_clamp, vk::TRUE);
+        assert_eq!(want.geometry_shader, vk::TRUE, "only the forced ones are touched");
+    }
 
     #[test]
     fn forwarding_dedups_and_strips_ours() {

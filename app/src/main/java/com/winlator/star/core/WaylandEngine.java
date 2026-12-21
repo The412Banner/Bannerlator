@@ -19,7 +19,7 @@ public final class WaylandEngine {
     private static boolean rustLoaded;
     private static volatile boolean rustActive;
 
-    /** The Rust adapter covers Adreno only (no BCn emulation / Mali switches yet): other GPUs stay Classic. */
+    /** True on an Adreno GPU (kgsl node or an Adreno model). Informational: the Rust pair runs on every GPU. */
     public static boolean supportedGpu() {
         try {
             return new java.io.File("/sys/class/kgsl/kgsl-3d0").exists()

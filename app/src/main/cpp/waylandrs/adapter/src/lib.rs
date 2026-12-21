@@ -10,11 +10,14 @@
 //! Behaviour replicated from the Classic adapter's lineage: xMeM's Android Vulkan wrapper, extended by
 //! Pipetto-crypto (mesa "wrapper-25"), Mesa's Vulkan runtime and Wayland WSI (MIT, Intel Corporation
 //! and Mesa contributors), and The412Banner's banner patches (KGSL poll fix, gralloc swapchains, System
-//! driver path, placed export). libadrenotools (BSD-2-Clause, Billy Laws) is called at run time. No code
-//! was copied from those projects; this crate is GPL-3.0-or-later.
+//! driver path, placed export, Mali switches from FristOneRR-Wrapperv1, MIT). libadrenotools
+//! (BSD-2-Clause, Billy Laws) is called at run time. No code was copied from those projects; this crate is
+//! GPL-3.0-or-later. Exception: the BCn block decoders (src/bcn/decode.rs, src/bcn/tables.rs) are a port of
+//! bcdec by Sergii "iOrange" Kudlai (MIT; licenses/bcdec-LICENSE.txt).
 
 #![allow(clippy::missing_safety_doc)]
 
+mod bcn;
 mod chain;
 mod device;
 mod dispatch;
@@ -24,9 +27,13 @@ mod gralloc;
 mod instance;
 mod kgsl;
 mod log;
+mod mali;
 mod memory;
+mod promote;
+mod spirv;
 mod util;
 mod wl;
+mod wlog;
 mod wsi;
 
 use ash::vk;

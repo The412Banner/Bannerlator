@@ -48,6 +48,11 @@ fn_table!(InstanceFns {
     get_memory_properties2: PFN_vkGetPhysicalDeviceMemoryProperties2 =
         [c"vkGetPhysicalDeviceMemoryProperties2", c"vkGetPhysicalDeviceMemoryProperties2KHR"];
     get_format_properties: PFN_vkGetPhysicalDeviceFormatProperties = [c"vkGetPhysicalDeviceFormatProperties"];
+    get_format_properties2: PFN_vkGetPhysicalDeviceFormatProperties2 =
+        [c"vkGetPhysicalDeviceFormatProperties2", c"vkGetPhysicalDeviceFormatProperties2KHR"];
+    get_image_format_properties: PFN_vkGetPhysicalDeviceImageFormatProperties = [c"vkGetPhysicalDeviceImageFormatProperties"];
+    get_image_format_properties2: PFN_vkGetPhysicalDeviceImageFormatProperties2 =
+        [c"vkGetPhysicalDeviceImageFormatProperties2", c"vkGetPhysicalDeviceImageFormatProperties2KHR"];
     enumerate_device_extensions: PFN_vkEnumerateDeviceExtensionProperties = [c"vkEnumerateDeviceExtensionProperties"];
     create_device: PFN_vkCreateDevice = [c"vkCreateDevice"];
     get_device_proc_addr: PFN_vkGetDeviceProcAddr = [c"vkGetDeviceProcAddr"];
@@ -112,6 +117,14 @@ pub struct PhysicalDevice {
     pub dma_heap: OnceLock<Option<OwnedFd>>,
     pub sem_sync_fd: (bool, bool),
     pub fence_sync_fd: (bool, bool),
+    /// The driver's own core features (before the forced ones).
+    pub base_features: vk::PhysicalDeviceFeatures,
+    pub limits: vk::PhysicalDeviceLimits,
+    /// BCn emulation: resolved WRAPPER_EMULATE_BCN mode and per-format masks (bcn.rs).
+    pub bcn_mode: i64,
+    pub bcn_native: u32,
+    pub bcn_advertise: u32,
+    pub bcn_emulate: u32,
 }
 
 // SAFETY: as Instance.
@@ -125,6 +138,13 @@ impl PhysicalDevice {
     }
     pub fn is_qualcomm_blob(&self) -> bool {
         self.driver_id == vk::DriverId::QUALCOMM_PROPRIETARY
+    }
+    pub fn is_arm_blob(&self) -> bool {
+        self.driver_id == vk::DriverId::ARM_PROPRIETARY
+    }
+    /// Any Adreno driver (Qualcomm's or Turnip): the GPU the Rust adapter was proven on.
+    pub fn is_adreno(&self) -> bool {
+        self.vendor_id == 0x5143 || self.driver_id == vk::DriverId::QUALCOMM_PROPRIETARY || self.driver_id == vk::DriverId::MESA_TURNIP
     }
     pub fn advertises(&self, name: &CStr) -> bool {
         self.advertised.iter().any(|e| util::cstr_array(&e.extension_name).as_bytes() == name.to_bytes())
@@ -221,6 +241,8 @@ pub const WSI_DEVICE_EXTS: &[&str] = &[
 
 pub struct ExtCtx<'a> {
     pub qualcomm_blob: bool,
+    pub arm_blob: bool,
+    pub mali_hide_exts: bool,
     pub dxvk: bool,
     pub dxvk_ge_2_7: bool,
     pub disable_placed: bool,
@@ -239,6 +261,19 @@ pub fn device_ext_list(driver: &[vk::ExtensionProperties], ctx: &ExtCtx) -> (Vec
             hide.insert("VK_KHR_line_rasterization");
         }
     }
+    // Classic wrapper_physical_device.c 274-286: the Arm blob's calibrated timestamps and extended dynamic
+    // state (1 and 2) are not offered (the KHR calibrated timestamps too: the same driver code).
+    if ctx.arm_blob {
+        hide.insert("VK_EXT_calibrated_timestamps");
+        hide.insert("VK_KHR_calibrated_timestamps");
+        hide.insert("VK_EXT_extended_dynamic_state");
+        hide.insert("VK_EXT_extended_dynamic_state2");
+    }
+    // BANNER_MALI_HIDE_EXTS (FristOneRR PanVK + DXVK 2.x): the dynamic rendering EXTENSION goes (1.3 core
+    // dynamic rendering stays); present_id / present_wait are left out below.
+    if ctx.mali_hide_exts {
+        hide.insert("VK_KHR_dynamic_rendering");
+    }
     let mut out: Vec<vk::ExtensionProperties> = driver
         .iter()
         .filter(|e| {
@@ -250,9 +285,11 @@ pub fn device_ext_list(driver: &[vk::ExtensionProperties], ctx: &ExtCtx) -> (Vec
     out.push(ext(vk::KHR_SWAPCHAIN_NAME, vk::KHR_SWAPCHAIN_SPEC_VERSION));
     out.push(ext(vk::KHR_SWAPCHAIN_MUTABLE_FORMAT_NAME, vk::KHR_SWAPCHAIN_MUTABLE_FORMAT_SPEC_VERSION));
     out.push(ext(vk::KHR_INCREMENTAL_PRESENT_NAME, vk::KHR_INCREMENTAL_PRESENT_SPEC_VERSION));
-    out.push(ext(vk::KHR_PRESENT_ID_NAME, vk::KHR_PRESENT_ID_SPEC_VERSION));
-    if !ctx.disable_present_wait {
-        out.push(ext(vk::KHR_PRESENT_WAIT_NAME, vk::KHR_PRESENT_WAIT_SPEC_VERSION));
+    if !ctx.mali_hide_exts {
+        out.push(ext(vk::KHR_PRESENT_ID_NAME, vk::KHR_PRESENT_ID_SPEC_VERSION));
+        if !ctx.disable_present_wait {
+            out.push(ext(vk::KHR_PRESENT_WAIT_NAME, vk::KHR_PRESENT_WAIT_SPEC_VERSION));
+        }
     }
     out.push(ext(vk::EXT_SWAPCHAIN_MAINTENANCE1_NAME, vk::EXT_SWAPCHAIN_MAINTENANCE1_SPEC_VERSION));
     out.push(ext(vk::EXT_HDR_METADATA_NAME, vk::EXT_HDR_METADATA_SPEC_VERSION));
@@ -275,6 +312,11 @@ pub fn device_ext_list(driver: &[vk::ExtensionProperties], ctx: &ExtCtx) -> (Vec
     };
     if ctx.qualcomm_blob && ctx.dxvk_ge_2_7 && !names.contains("VK_KHR_pipeline_library") {
         out.push(ext(vk::KHR_PIPELINE_LIBRARY_NAME, vk::KHR_PIPELINE_LIBRARY_SPEC_VERSION));
+    }
+    // Classic: the Arm blob + DXVK gets VK_EXT_robustness2 offered whether or not the driver has it (not
+    // forwarded to the driver then, and its feature struct is kept from it; device.rs).
+    if ctx.arm_blob && ctx.dxvk && !names.contains("VK_EXT_robustness2") {
+        out.push(ext(vk::EXT_ROBUSTNESS2_NAME, vk::EXT_ROBUSTNESS2_SPEC_VERSION));
     }
     dedup(&mut out);
     (out, placed)
@@ -410,6 +452,7 @@ pub unsafe extern "system" fn create_instance(
         if app_info.is_none() {
             dci.p_application_info = &fallback_info;
         }
+        crate::mali::log_switches();
         let mut real = vk::Instance::null();
         let r = (d.create_instance)(&dci, alloc, &mut real);
         if r != vk::Result::SUCCESS {
@@ -493,8 +536,11 @@ unsafe fn setup_physdev(inst: &Instance, real: vk::PhysicalDevice) -> Box<Physic
                 exts.truncate(n as usize);
             }
         }
+        let arm_blob = driver_id == vk::DriverId::ARM_PROPRIETARY;
         let ctx = ExtCtx {
             qualcomm_blob: driver_id == vk::DriverId::QUALCOMM_PROPRIETARY,
+            arm_blob,
+            mali_hide_exts: cfg.mali_hide_exts,
             dxvk: inst.app.engine_is("dxvk"),
             dxvk_ge_2_7: inst.app.engine_is("dxvk") && inst.app.engine_version >= vk::make_api_version(0, 2, 7, 0),
             disable_placed: cfg.disable_placed,
@@ -518,6 +564,24 @@ unsafe fn setup_physdev(inst: &Instance, real: vk::PhysicalDevice) -> Box<Physic
         if driver_id == vk::DriverId::MESA_TURNIP {
             crate::kgsl::apply();
         }
+        let mut base_features = vk::PhysicalDeviceFeatures::default();
+        if let Some(f) = inst.f.get_features {
+            f(real, &mut base_features);
+        }
+        let base_bc = base_features.texture_compression_bc != vk::FALSE;
+        let bcn_mode = crate::bcn::resolve_mode(cfg.emulate_bcn, driver_id, props.driver_version, base_bc);
+        let bcn_native = if bcn_mode >= 1 { crate::bcn::native_formats(inst.f.get_format_properties, real, base_bc) } else { 0 };
+        let (bcn_advertise, bcn_emulate) = crate::bcn::masks(bcn_mode, driver_id, bcn_native);
+        if bcn_mode != 0 || cfg.emulate_bcn.is_some_and(|m| m != 0) {
+            info!(
+                "physical device: BCn emulation mode {bcn_mode} (WRAPPER_EMULATE_BCN {}): {} BC formats native, {} advertised, {} decoded on the CPU",
+                cfg.emulate_bcn.map(|m| m.to_string()).unwrap_or_else(|| "unset = 3".into()),
+                bcn_native.count_ones(),
+                bcn_advertise.count_ones(),
+                bcn_emulate.count_ones()
+            );
+        }
+        log_vendor_hacks(&ctx, driver_id, props.driver_version, &inst.app);
         Box::new(PhysicalDevice {
             disp: Dispatchable::new(vk::Handle::as_raw(real) as usize, &inst.pd_table),
             instance: inst,
@@ -535,8 +599,59 @@ unsafe fn setup_physdev(inst: &Instance, real: vk::PhysicalDevice) -> Box<Physic
             dma_heap: OnceLock::new(),
             sem_sync_fd,
             fence_sync_fd,
+            base_features,
+            limits: props.limits,
+            bcn_mode,
+            bcn_native,
+            bcn_advertise,
+            bcn_emulate,
         })
     }
+}
+
+/// Classic's WRAPPER_LOG(info, ...) lines for the per-driver changes, plus one adapter log line.
+fn log_vendor_hacks(ctx: &ExtCtx, driver_id: vk::DriverId, driver_version: u32, app: &AppInfo) {
+    use crate::wlog::wlog;
+    let mut said = Vec::new();
+    if ctx.qualcomm_blob {
+        if ctx.dxvk {
+            wlog!(INFO, "Disabling VK_EXT_line_rasterization");
+            said.push("no line_rasterization");
+            if ctx.dxvk_ge_2_7 {
+                wlog!(INFO, "Faking VK_KHR_pipeline_library");
+                said.push("pipeline_library faked");
+            }
+        }
+        if clvk_global_priority_off(driver_id, driver_version, app) {
+            wlog!(INFO, "Disabling globalPriorityQueue feature");
+            said.push("globalPriorityQuery off (clvk)");
+        }
+        wlog!(INFO, "Disabling VK_KHR_shader_float_controls");
+        said.push("no shader_float_controls");
+    }
+    if ctx.arm_blob {
+        if ctx.dxvk {
+            wlog!(INFO, "Faking VK_EXT_robustness2");
+            wlog!(INFO, "Faking dualSrcBlend feature");
+            wlog!(INFO, "Faking multiDrawIndirect feature");
+            said.push("robustness2 / dualSrcBlend / multiDrawIndirect faked (DXVK)");
+        }
+        wlog!(INFO, "Disabling VK_EXT_calibrated_timestamps");
+        wlog!(INFO, "Disabling VK_EXT_extended_dynamic_state and VK_EXT_extended_dynamic_state2");
+        said.push("no calibrated_timestamps / extended_dynamic_state(2)");
+        said.push("SPIR-V edits");
+    }
+    if ctx.mali_hide_exts {
+        said.push("BANNER_MALI_HIDE_EXTS: no present_id / present_wait / dynamic_rendering extension");
+    }
+    if !said.is_empty() {
+        info!("physical device: driver workarounds: {}", said.join(", "));
+    }
+}
+
+/// Classic: Qualcomm blob newer than 512.744 running clvk -> globalPriorityQuery off.
+pub fn clvk_global_priority_off(driver_id: vk::DriverId, driver_version: u32, app: &AppInfo) -> bool {
+    driver_id == vk::DriverId::QUALCOMM_PROPRIETARY && driver_version > vk::make_api_version(0, 512, 744, 0) && app.app_name.contains("clvk")
 }
 
 unsafe fn external_semaphore(inst: &Instance, pd: vk::PhysicalDevice) -> (bool, bool) {
@@ -692,14 +807,16 @@ pub unsafe extern "system" fn enumerate_device_extension_properties(
     }
 }
 
-/// apiVersion the game sees: the driver's, or WRAPPER_VK_VERSION when that is not higher.
-fn shown_api_version(driver: u32) -> u32 {
+/// apiVersion the game sees: WRAPPER_VK_VERSION when set (higher or lower, as in Classic: the app sets
+/// 1.3 so old blobs reporting 1.0/1.1 pass DXVK 2.x's check), else the driver's.
+pub fn shown_api_version(driver: u32) -> u32 {
     match env::get().vk_version {
-        Some(v) if v <= driver => v,
         Some(v) => {
-            crate::log::once!(warning, "WRAPPER_VK_VERSION {} is above the driver's {}: keeping the driver's",
-                util::version_str(v), util::version_str(driver));
-            driver
+            if v > driver {
+                crate::log::once!(info, "WRAPPER_VK_VERSION {} raises the driver's {} (promoted commands by extension name)",
+                    util::version_str(v), util::version_str(driver));
+            }
+            v
         }
         None => driver,
     }
@@ -749,6 +866,18 @@ pub unsafe extern "system" fn get_physical_device_properties2(pd: vk::PhysicalDe
         let blob = p.is_qualcomm_blob();
         for s in util::chain_iter_mut(o.p_next) {
             match (*s).s_type {
+                // Classic: texel-buffer offset alignment 1. Not on Adreno, where the Rust adapter was proven
+                // with the driver's own values (a smaller alignment than the hardware's is a real lie).
+                vk::StructureType::PHYSICAL_DEVICE_TEXEL_BUFFER_ALIGNMENT_PROPERTIES if !p.is_adreno() => {
+                    let t = &mut *(s as *mut vk::PhysicalDeviceTexelBufferAlignmentProperties);
+                    t.storage_texel_buffer_offset_alignment_bytes = 1;
+                    t.uniform_texel_buffer_offset_alignment_bytes = 1;
+                }
+                vk::StructureType::PHYSICAL_DEVICE_VULKAN_1_3_PROPERTIES if !p.is_adreno() => {
+                    let t = &mut *(s as *mut vk::PhysicalDeviceVulkan13Properties);
+                    t.storage_texel_buffer_offset_alignment_bytes = 1;
+                    t.uniform_texel_buffer_offset_alignment_bytes = 1;
+                }
                 vk::StructureType::PHYSICAL_DEVICE_MAP_MEMORY_PLACED_PROPERTIES_EXT if p.placed == Placed::Emulated => {
                     let pp = &mut *(s as *mut vk::PhysicalDeviceMapMemoryPlacedPropertiesEXT);
                     pp.min_placed_memory_map_alignment = util::page_size() as u64;
@@ -798,6 +927,39 @@ pub unsafe extern "system" fn get_physical_device_properties2(pd: vk::PhysicalDe
     }
 }
 
+/// Core features the Classic adapter always reports (wrapper_physical_device.c 181-211), plus
+/// dualSrcBlend / multiDrawIndirect for the Arm blob + DXVK. Turned back off at vkCreateDevice where the
+/// driver lacks them (device.rs mask_forced).
+pub fn force_core_features(f: &mut vk::PhysicalDeviceFeatures, arm_dxvk: bool) {
+    f.multi_viewport = vk::TRUE;
+    f.depth_clamp = vk::TRUE;
+    f.depth_bias_clamp = vk::TRUE;
+    f.texture_compression_bc = vk::TRUE;
+    f.fill_mode_non_solid = vk::TRUE;
+    f.shader_clip_distance = vk::TRUE;
+    f.shader_cull_distance = vk::TRUE;
+    if arm_dxvk {
+        f.dual_src_blend = vk::TRUE;
+        f.multi_draw_indirect = vk::TRUE;
+    }
+}
+
+fn arm_dxvk(p: &PhysicalDevice) -> bool {
+    p.is_arm_blob() && p.instance().app.engine_is("dxvk")
+}
+
+pub unsafe extern "system" fn get_physical_device_features(pd: vk::PhysicalDevice, out: *mut vk::PhysicalDeviceFeatures) {
+    // SAFETY: pd is ours, out valid.
+    unsafe {
+        let Some(p) = physdev(pd) else { return };
+        let Some(f) = p.instance().f.get_features else { return };
+        f(p.real, out);
+        if let Some(o) = out.as_mut() {
+            force_core_features(o, arm_dxvk(p));
+        }
+    }
+}
+
 pub unsafe extern "system" fn get_physical_device_features2(pd: vk::PhysicalDevice, out: *mut vk::PhysicalDeviceFeatures2) {
     // SAFETY: pd is ours; out is a valid output chain.
     unsafe {
@@ -805,7 +967,11 @@ pub unsafe extern "system" fn get_physical_device_features2(pd: vk::PhysicalDevi
         let Some(f) = p.instance().f.get_features2 else { return };
         let Some(o) = out.as_mut() else { return };
         f(p.real, o);
+        force_core_features(&mut o.features, arm_dxvk(p));
         fix_features_chain(p, o.p_next);
+        if shown_api_version(p.api_version) > p.api_version {
+            crate::promote::fill(p, o.p_next);
+        }
     }
 }
 
@@ -820,11 +986,21 @@ pub unsafe fn fix_features_chain(p: &PhysicalDevice, next: *mut std::ffi::c_void
         for s in util::chain_iter_mut(next) {
             match (*s).s_type {
                 vk::StructureType::PHYSICAL_DEVICE_PRESENT_ID_FEATURES_KHR => {
-                    (*(s as *mut vk::PhysicalDevicePresentIdFeaturesKHR)).present_id = vk::TRUE;
+                    (*(s as *mut vk::PhysicalDevicePresentIdFeaturesKHR)).present_id =
+                        if cfg.mali_hide_exts { vk::FALSE } else { vk::TRUE };
                 }
                 vk::StructureType::PHYSICAL_DEVICE_PRESENT_WAIT_FEATURES_KHR => {
                     (*(s as *mut vk::PhysicalDevicePresentWaitFeaturesKHR)).present_wait =
-                        if cfg.disable_present_wait { vk::FALSE } else { vk::TRUE };
+                        if cfg.disable_present_wait || cfg.mali_hide_exts { vk::FALSE } else { vk::TRUE };
+                }
+                vk::StructureType::PHYSICAL_DEVICE_IMAGE_COMPRESSION_CONTROL_SWAPCHAIN_FEATURES_EXT => {
+                    (*(s as *mut vk::PhysicalDeviceImageCompressionControlSwapchainFeaturesEXT)).image_compression_control_swapchain =
+                        vk::FALSE;
+                }
+                vk::StructureType::PHYSICAL_DEVICE_GLOBAL_PRIORITY_QUERY_FEATURES_KHR
+                    if clvk_global_priority_off(p.driver_id, p.driver_version, &p.instance().app) =>
+                {
+                    (*(s as *mut vk::PhysicalDeviceGlobalPriorityQueryFeaturesKHR)).global_priority_query = vk::FALSE;
                 }
                 vk::StructureType::PHYSICAL_DEVICE_SWAPCHAIN_MAINTENANCE_1_FEATURES_EXT => {
                     (*(s as *mut vk::PhysicalDeviceSwapchainMaintenance1FeaturesEXT)).swapchain_maintenance1 = vk::TRUE;
@@ -917,6 +1093,17 @@ fn intercepted(name: &[u8]) -> usize {
         b"vkGetPhysicalDeviceFeatures2" | b"vkGetPhysicalDeviceFeatures2KHR" => {
             pfn!(get_physical_device_features2 as vk::PFN_vkGetPhysicalDeviceFeatures2)
         }
+        b"vkGetPhysicalDeviceFeatures" => pfn!(get_physical_device_features as vk::PFN_vkGetPhysicalDeviceFeatures),
+        b"vkGetPhysicalDeviceFormatProperties" => pfn!(crate::bcn::get_format_properties as vk::PFN_vkGetPhysicalDeviceFormatProperties),
+        b"vkGetPhysicalDeviceFormatProperties2" | b"vkGetPhysicalDeviceFormatProperties2KHR" => {
+            pfn!(crate::bcn::get_format_properties2 as vk::PFN_vkGetPhysicalDeviceFormatProperties2)
+        }
+        b"vkGetPhysicalDeviceImageFormatProperties" => {
+            pfn!(crate::bcn::get_image_format_properties as vk::PFN_vkGetPhysicalDeviceImageFormatProperties)
+        }
+        b"vkGetPhysicalDeviceImageFormatProperties2" | b"vkGetPhysicalDeviceImageFormatProperties2KHR" => {
+            pfn!(crate::bcn::get_image_format_properties2 as vk::PFN_vkGetPhysicalDeviceImageFormatProperties2)
+        }
         b"vkGetPhysicalDeviceMemoryProperties" => {
             pfn!(get_physical_device_memory_properties as vk::PFN_vkGetPhysicalDeviceMemoryProperties)
         }
@@ -989,8 +1176,15 @@ pub fn get_instance_proc_addr(inst: Option<&Instance>, name: &CStr) -> vk::PFN_v
         Level::PhysicalDevice => {
             let gipa = crate::driver::get()?.gipa;
             let real = inst.real;
+            let raise = env::get().vk_version.is_some();
             // SAFETY: driver GIPA with a valid driver instance.
-            util::to_pfn(dispatch::stub_for(&inst.pd_table, name, || unsafe { util::from_pfn(gipa(real, name.as_ptr())) }))
+            util::to_pfn(dispatch::stub_for(&inst.pd_table, name, || unsafe {
+                let f = util::from_pfn(gipa(real, name.as_ptr()));
+                if f != 0 || !raise {
+                    return f;
+                }
+                crate::device::promoted_alias(name, |n| util::from_pfn(gipa(real, n.as_ptr())))
+            }))
         }
         _ => None,
     }
@@ -1038,7 +1232,7 @@ mod tests {
             ext(c"VK_KHR_maintenance10", 1),
         ];
         let bl = vec!["VK_KHR_maintenance1".to_string()];
-        let ctx = ExtCtx { qualcomm_blob: false, dxvk: true, dxvk_ge_2_7: true, disable_placed: false, disable_present_wait: false, blacklist: &bl };
+        let ctx = ExtCtx { qualcomm_blob: false, arm_blob: false, mali_hide_exts: false, dxvk: true, dxvk_ge_2_7: true, disable_placed: false, disable_present_wait: false, blacklist: &bl };
         let (list, placed) = device_ext_list(&drv, &ctx);
         let n = names(&list);
         assert_eq!(placed, Placed::Emulated);
@@ -1060,7 +1254,7 @@ mod tests {
             ext(c"VK_EXT_line_rasterization", 1),
             ext(c"VK_EXT_map_memory_placed", 1),
         ];
-        let ctx = ExtCtx { qualcomm_blob: true, dxvk: true, dxvk_ge_2_7: true, disable_placed: false, disable_present_wait: true, blacklist: &[] };
+        let ctx = ExtCtx { qualcomm_blob: true, arm_blob: false, mali_hide_exts: false, dxvk: true, dxvk_ge_2_7: true, disable_placed: false, disable_present_wait: true, blacklist: &[] };
         let (list, placed) = device_ext_list(&drv, &ctx);
         let n = names(&list);
         assert_eq!(placed, Placed::Native);
@@ -1068,6 +1262,54 @@ mod tests {
         assert!(!n.contains(&"VK_EXT_line_rasterization".to_string()));
         assert!(n.contains(&"VK_KHR_pipeline_library".to_string()));
         assert!(!n.contains(&"VK_KHR_present_wait".to_string()));
+    }
+
+    #[test]
+    fn device_list_arm_blob_and_mali_switch() {
+        let drv = vec![
+            ext(c"VK_EXT_calibrated_timestamps", 2),
+            ext(c"VK_EXT_extended_dynamic_state", 1),
+            ext(c"VK_EXT_extended_dynamic_state2", 1),
+            ext(c"VK_KHR_dynamic_rendering", 1),
+            ext(c"VK_KHR_external_memory_fd", 1),
+            ext(c"VK_KHR_timeline_semaphore", 2),
+        ];
+        let ctx = ExtCtx { qualcomm_blob: false, arm_blob: true, mali_hide_exts: false, dxvk: true, dxvk_ge_2_7: true, disable_placed: false, disable_present_wait: false, blacklist: &[] };
+        let n = names(&device_ext_list(&drv, &ctx).0);
+        assert!(!n.contains(&"VK_EXT_calibrated_timestamps".to_string()));
+        assert!(!n.contains(&"VK_EXT_extended_dynamic_state".to_string()));
+        assert!(!n.contains(&"VK_EXT_extended_dynamic_state2".to_string()));
+        assert!(n.contains(&"VK_EXT_robustness2".to_string()), "faked for DXVK on the Arm blob");
+        assert!(n.contains(&"VK_KHR_dynamic_rendering".to_string()));
+        assert!(n.contains(&"VK_KHR_present_id".to_string()));
+        let ctx = ExtCtx { qualcomm_blob: false, arm_blob: false, mali_hide_exts: true, dxvk: true, dxvk_ge_2_7: true, disable_placed: false, disable_present_wait: false, blacklist: &[] };
+        let n = names(&device_ext_list(&drv, &ctx).0);
+        assert!(!n.contains(&"VK_KHR_dynamic_rendering".to_string()));
+        assert!(!n.contains(&"VK_KHR_present_id".to_string()));
+        assert!(!n.contains(&"VK_KHR_present_wait".to_string()));
+        assert!(n.contains(&"VK_EXT_calibrated_timestamps".to_string()), "PanVK is not the Arm blob");
+        assert!(!n.contains(&"VK_EXT_robustness2".to_string()));
+    }
+
+    #[test]
+    fn forced_core_features() {
+        let mut f = vk::PhysicalDeviceFeatures::default();
+        force_core_features(&mut f, false);
+        assert_eq!((f.texture_compression_bc, f.fill_mode_non_solid, f.shader_clip_distance, f.shader_cull_distance), (1, 1, 1, 1));
+        assert_eq!((f.multi_viewport, f.depth_clamp, f.depth_bias_clamp), (1, 1, 1));
+        assert_eq!((f.dual_src_blend, f.multi_draw_indirect), (0, 0));
+        force_core_features(&mut f, true);
+        assert_eq!((f.dual_src_blend, f.multi_draw_indirect), (1, 1));
+    }
+
+    #[test]
+    fn clvk_rule() {
+        let app = |n: &str| AppInfo { app_name: n.into(), engine_name: String::new(), engine_version: 0, api_version: 0 };
+        let qc = vk::DriverId::QUALCOMM_PROPRIETARY;
+        assert!(clvk_global_priority_off(qc, vk::make_api_version(0, 512, 762, 0), &app("clvk")));
+        assert!(!clvk_global_priority_off(qc, vk::make_api_version(0, 512, 744, 0), &app("clvk")));
+        assert!(!clvk_global_priority_off(qc, vk::make_api_version(0, 512, 762, 0), &app("game")));
+        assert!(!clvk_global_priority_off(vk::DriverId::MESA_TURNIP, vk::make_api_version(0, 512, 762, 0), &app("clvk")));
     }
 
     #[test]
@@ -1080,7 +1322,7 @@ mod tests {
 
     #[test]
     fn placed_off_without_fd_export() {
-        let ctx = ExtCtx { qualcomm_blob: false, dxvk: false, dxvk_ge_2_7: false, disable_placed: false, disable_present_wait: false, blacklist: &[] };
+        let ctx = ExtCtx { qualcomm_blob: false, arm_blob: false, mali_hide_exts: false, dxvk: false, dxvk_ge_2_7: false, disable_placed: false, disable_present_wait: false, blacklist: &[] };
         let (list, placed) = device_ext_list(&[], &ctx);
         assert_eq!(placed, Placed::Off);
         assert!(!names(&list).contains(&"VK_EXT_map_memory_placed".to_string()));

@@ -9664,10 +9664,6 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         + " session (Rust only when picked)");
                 return false;
             }
-            if (rust && !com.winlator.star.core.WaylandEngine.supportedGpu()) {
-                Log.w("XServerDisplayActivity", "wayland: Rust engine is Adreno-only for now; Classic on this GPU");
-                return false;
-            }
             if (rust) com.winlator.star.core.WaylandEngine.exportRustSwitches(userEnv);
             return rust;
         } catch (Exception e) {

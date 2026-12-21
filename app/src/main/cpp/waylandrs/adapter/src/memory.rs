@@ -320,6 +320,7 @@ pub unsafe extern "system" fn free_memory(h: vk::Device, mem: vk::DeviceMemory, 
         if mem == vk::DeviceMemory::null() {
             return;
         }
+        crate::bcn::note_unmap(dev, mem);
         let rec = dev.mem.recs.lock().ok().and_then(|mut m| m.remove(&vk::Handle::as_raw(mem)));
         if let Some((addr, len)) = rec.as_ref().and_then(|r| r.placed) {
             reserve(addr, len);
@@ -342,15 +343,15 @@ pub unsafe extern "system" fn map_memory2(h: vk::Device, info: *const vk::Memory
             None
         };
         let Some(pl) = placed.filter(|_| dev.en.placed_emulated) else {
-            if !dev.en.map_memory2_emulated {
-                if let Some(f) = dev.f.map_memory2 {
-                    return f(dev.real, info, out);
-                }
-            }
-            return match dev.f.map_memory {
-                Some(f) => f(dev.real, i.memory, i.offset, i.size, vk::MemoryMapFlags::empty(), out),
-                None => vk::Result::ERROR_MEMORY_MAP_FAILED,
+            let r = match (dev.en.map_memory2_emulated, dev.f.map_memory2, dev.f.map_memory) {
+                (false, Some(f), _) => f(dev.real, info, out),
+                (_, _, Some(f)) => f(dev.real, i.memory, i.offset, i.size, vk::MemoryMapFlags::empty(), out),
+                _ => vk::Result::ERROR_MEMORY_MAP_FAILED,
             };
+            if r == vk::Result::SUCCESS {
+                crate::bcn::note_map(dev, i.memory, i.offset, i.size, *out);
+            }
+            return r;
         };
         let Ok(mut recs) = dev.mem.recs.lock() else { return vk::Result::ERROR_MEMORY_MAP_FAILED };
         let Some(rec) = recs.get_mut(&vk::Handle::as_raw(i.memory)) else {
@@ -381,11 +382,14 @@ pub unsafe extern "system" fn map_memory2(h: vk::Device, info: *const vk::Memory
         }
         rec.placed = Some((p as usize, len as usize));
         *out = p;
+        drop(recs);
+        crate::bcn::note_map(dev, i.memory, i.offset, len, p);
         vk::Result::SUCCESS
     }
 }
 
 unsafe fn unmap_common(dev: &Device, mem: vk::DeviceMemory, flags: vk::MemoryUnmapFlagsKHR, info: *const vk::MemoryUnmapInfoKHR) -> vk::Result {
+    crate::bcn::note_unmap(dev, mem);
     let ours = dev.mem.recs.lock().ok().and_then(|mut m| m.get_mut(&vk::Handle::as_raw(mem)).and_then(|r| r.placed.take()));
     if let Some((addr, len)) = ours {
         if flags.contains(vk::MemoryUnmapFlagsKHR::RESERVE_EXT) {

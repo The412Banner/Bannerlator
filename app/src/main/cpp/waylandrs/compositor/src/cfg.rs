@@ -91,6 +91,7 @@ pub struct Switches {
     pub fg_timeline: bool,       // BANNER_WLRS_FG_TIMELINE: frame generation paced on Choreographer frame timelines
     pub cursor_shape: bool,      // BANNER_WLRS_CURSOR_SHAPE (default OFF): wp_cursor_shape_v1 (Wine then sends shapes, not cursor images)
     pub fg_debug: bool,          // BANNER_WLRS_FG_DEBUG (default OFF): per-present frame-generation pacing lines (present/fg.rs FgDebug)
+    pub copy_present_time: bool, // BANNER_WLRS_COPY_PRESENT_TIME (default OFF): copy-path feedback waits for the VK_GOOGLE_display_timing time
 }
 
 fn env_flag(name: &str, default: bool) -> bool {
@@ -133,6 +134,7 @@ pub fn switches() -> &'static Switches {
         fg_timeline: env_flag("BANNER_WLRS_FG_TIMELINE", true),
         cursor_shape: env_flag("BANNER_WLRS_CURSOR_SHAPE", false),
         fg_debug: env_flag("BANNER_WLRS_FG_DEBUG", false),
+        copy_present_time: env_flag("BANNER_WLRS_COPY_PRESENT_TIME", false),
     })
 }
 
@@ -147,6 +149,7 @@ pub fn switches_line() -> String {
         ("cap-periods", s.cap_periods), ("occlusion", s.occlusion), ("adpf", s.adpf), ("reuse-tx", s.reuse_tx),
         ("compat", s.compat_globals), ("stats", s.stats), ("dmabuf-v5", s.dmabuf_v5), ("xdg-v6", s.xdg_v6),
         ("fg-first", s.fg_first), ("fg-timeline", s.fg_timeline), ("cursor-shape", s.cursor_shape), ("fg-debug", s.fg_debug),
+        ("copy-present-time", s.copy_present_time),
     ] {
         if v { on.push(n) } else { off.push(n) }
     }

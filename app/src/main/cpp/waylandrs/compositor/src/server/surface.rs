@@ -1198,7 +1198,10 @@ pub fn frame_retired(comp: &mut Comp, seq: u64, in_flight_ns: i64) {
     let Some(pos) = comp.bufs.frames_in_flight.iter().position(|f| f.seq == seq) else { return };
     let fw = comp.bufs.frames_in_flight.remove(pos);
     let t = bwl_common::time::now_ns() as i64;
-    if comp.present.copy_frame_timed(seq) && !fw.feedback.is_empty() {
+    // Answered at retire by default: Android hands VK_GOOGLE_display_timing times back only after later
+    // presents, so a FIFO client waiting on this frame's feedback (DXVK present-wait) would only get the
+    // 250 ms fallback and run at ~11 fps in a window. BANNER_WLRS_COPY_PRESENT_TIME=1 keeps the wait.
+    if cfg::switches().copy_present_time && comp.present.copy_frame_timed(seq) && !fw.feedback.is_empty() {
         // The GPU is done; the screen time comes from the presentation engine (drain_presented).
         comp.bufs.copy_feedback.entry(seq).or_insert_with(|| (t, Vec::new())).1.extend(fw.feedback);
     } else {

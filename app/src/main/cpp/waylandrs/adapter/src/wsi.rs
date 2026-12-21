@@ -277,9 +277,11 @@ unsafe fn formats_for(pd: vk::PhysicalDevice, s: vk::SurfaceKHR) -> Option<Vec<v
         unsafe { fp(p.real, f, &mut props) };
         props.optimal_tiling_features.contains(vk::FormatFeatureFlags::COLOR_ATTACHMENT)
     };
-    let list = format_list(zc, hide_bgra(zc, &inst.app.engine_name), hdr, inst.swapchain_colorspace, rgba_first(p.is_arm_blob()), supported);
-    once!(info, "surface: {} formats (zero-copy {zc}, hdr {hdr}, engine \"{}\", BGRA {})", list.len(), inst.app.engine_name,
-        if hide_bgra(zc, &inst.app.engine_name) { "hidden" } else { "offered" });
+    // Colour spaces are listed whether or not the app enabled VK_EXT_swapchain_colorspace, as Classic does
+    // (current-adapter-map 4.3): DXVK under winevulkan never enables it, yet relies on HDR10 being listed.
+    let list = format_list(zc, hide_bgra(zc, &inst.app.engine_name), hdr, true, rgba_first(p.is_arm_blob()), supported);
+    once!(info, "surface: {} formats (zero-copy {zc}, hdr {hdr}, engine \"{}\", BGRA {}, app enabled VK_EXT_swapchain_colorspace {})", list.len(), inst.app.engine_name,
+        if hide_bgra(zc, &inst.app.engine_name) { "hidden" } else { "offered" }, inst.swapchain_colorspace);
     Some(list)
 }
 
@@ -1309,8 +1311,15 @@ fn present_one(sc: &Swapchain, image: u32, app_id: u64, mode: Option<vk::Present
         sc.sh.cond.notify_all();
         return vk::Result::SUCCESS;
     };
+    // MESA_VK_WSI_PRESENT_MODE (the container's present mode setting) wins over the app's per-present
+    // mode switches (VK_EXT_swapchain_maintenance1), as it wins at swapchain creation: DXVK asks for FIFO
+    // on every vsync present, which would otherwise undo a "mailbox" setting.
+    let forced = env::get().present_mode.is_some();
+    if forced && mode.is_some() {
+        once!(info, "present: MESA_VK_WSI_PRESENT_MODE is set: the app's per-present mode switches are ignored");
+    }
     let mode = match mode {
-        Some(m) if sc.modes.contains(&normalize_mode(m)) => {
+        Some(m) if !forced && sc.modes.contains(&normalize_mode(m)) => {
             let m = normalize_mode(m);
             sc.mode.store(m.as_raw(), std::sync::atomic::Ordering::Relaxed);
             m

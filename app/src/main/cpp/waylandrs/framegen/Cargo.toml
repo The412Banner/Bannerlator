@@ -3,8 +3,14 @@ name = "bwl_framegen"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+build = "build.rs"
 
 [dependencies]
 bwl_common = { workspace = true }
 ash = { workspace = true }
 libc = { workspace = true }
+
+[build-dependencies]
+# Only used on Android: compiles WinNative's WFG (vkr_dis.c, MIT, vendored unmodified under
+# ../../winlator/wfg) plus csrc/wfg_glue.c. Same version the compositor crate already pulls.
+cc = "1"

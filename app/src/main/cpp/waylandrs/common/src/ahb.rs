@@ -1,6 +1,7 @@
 //! AHardwareBuffer (gralloc) handles: allocation, description, references, and passing a buffer
 //! to another process over a Unix socket (how both banner_ahb_v1 and banner_present_v1 carry it).
 
+#[cfg_attr(not(target_os = "android"), allow(unused_imports))]
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 
 #[repr(C)]

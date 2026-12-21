@@ -22,6 +22,7 @@ yserver-hosted and gamescope sessions use Classic unless Rust is picked explicit
 | Frame generation LSFG Native (DiRT, after the cadence fix) | 60/2x = 120, 30/2x = 60, 30/3x = 90, 30/4x = 120 on screen; frame log: 0 late, 0 out of order, 8.31 ms spacing |
 | Frame generation WFG (DiRT) | no flicker, ~106-113 shown at 60 real |
 | Fusion HUD charging sign (right end of the header) | works (user screenshots) |
+| AIO Graphics Test 2.3.1, `--cube <api> --bench 15`, one run each (12-21 08:49 EST, unplugged) | avg / 1 % low fps: Vulkan 2281 / 526, OpenGL 5227 / 760, D3D12 5748 / 753, D3D11 3799 / 523, D3D10 4118 / 515, D3D9 4644 / 655, D3D8 3818 / 515, D3D7 5182 / 875; pictures correct, Rust compositor + Rust adapter (banner_present) on every run, 0 crashes. No Classic run on this device to compare yet |
 
 ## Still to test
 

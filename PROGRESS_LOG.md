@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — AIO Graphics Test per API on the Rust engine (Odin, ~08:49 EST, main 5faa41cc code)
+
+- Why: user asked for each API once on the new Rust engine.
+- How: device script /sdcard/Download/wlrs-test/aio.sh (container 1, AIO 2.3.1 64-bit, `--cube <api> --bench 15 --autoclose 5`, `BANNER_WAYLAND_ENGINE=rust`, temporary shortcut removed after). Odin unplugged 95 %, GPU 1100 MHz, battery 24-25 °C, thermal status 0. Installed build = testbuild 4d2da49c (main code).
+- Results (avg / 1 % low): Vulkan 2281 / 526 · OpenGL 5227 / 760 · D3D12 5748 / 753 · D3D11 3799 / 523 · D3D10 4118 / 515 · D3D9 4644 / 655 · D3D8 3818 / 515 · D3D7 5182 / 875.
+- Checks: session log says "natives bound to rust" and the AIO exe bound banner_present_v1 (Rust adapter) on every run; screenshots show the cube drawn; 0 crash lines in logcat.
+- Open: no Classic AIO run on the Odin to compare (one run per API, no repeats).
+
 ## 2026-12-21 — LSFG flicker fix (Rust) + charging sign on the right MERGED to main (~08:1x EST)
 - Flicker cause (Rust compositor): repeat scenes (commits with no new picture, ~1161 scenes vs 600 game frames per 10 s)
   were fed to frame generation as new game frames -> self-blend, queue overflow, pacer dropped the real in-betweens,

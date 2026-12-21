@@ -9652,8 +9652,15 @@ public class XServerDisplayActivity extends AppCompatActivity {
             String containerCfg = container.getGraphicsDriverConfig();
             String shortcutCfg = shortcut != null ? shortcut.getExtra("graphicsDriverConfig", "") : null;
             if (shortcutCfg != null && shortcutCfg.isEmpty()) shortcutCfg = null;
-            return com.winlator.star.core.WaylandAdapterSettings.resolve(containerCfg, shortcutCfg,
-                    effectiveUserEnv(), null).engineRust;
+            EnvVars userEnv = effectiveUserEnv();
+            boolean rust = com.winlator.star.core.WaylandAdapterSettings.resolve(containerCfg, shortcutCfg,
+                    userEnv, null).engineRust;
+            if (rust && !com.winlator.star.core.WaylandEngine.supportedGpu()) {
+                Log.w("XServerDisplayActivity", "wayland: Rust engine is Adreno-only for now; Classic on this GPU");
+                return false;
+            }
+            if (rust) com.winlator.star.core.WaylandEngine.exportRustSwitches(userEnv);
+            return rust;
         } catch (Exception e) {
             Log.e("XServerDisplayActivity", "wayland: engine resolve failed; Classic", e);
             return false;
@@ -15814,7 +15821,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // adapter loads the phone's own driver), Auto maps the device GPU to a bundled variant, imported: hands over
     // an imported Linux ICD (missing import → Auto, logged). No-op on X11; waylandMode is final by here.
     com.winlator.star.core.WaylandGameDriver.applyToLaunchEnv(this, envVars, container, shortcut, guestWayland(),
-            adrenoToolsDriverId, waylandMode && waylandEngineRust());
+            adrenoToolsDriverId, waylandMode && com.winlator.star.core.WaylandEngine.isRust());
     // The Task Manager's CONTAINER block was built before this ran (setupUI); now Auto's variant is known.
     if (waylandMode) XServerDialogState.INSTANCE.setTmContainerInfo(buildTmContainerInfo());
 

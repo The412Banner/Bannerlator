@@ -19,6 +19,34 @@ public final class WaylandEngine {
     private static boolean rustLoaded;
     private static volatile boolean rustActive;
 
+    /** The Rust adapter covers Adreno only (no BCn emulation / Mali switches yet): other GPUs stay Classic. */
+    public static boolean supportedGpu() {
+        try {
+            return new java.io.File("/sys/class/kgsl/kgsl-3d0").exists()
+                    || com.winlator.star.deviceinfo.GpuInfo.Companion.detect().getModel() > 0;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** The Rust compositor's own switches (BANNER_WLRS_*) are read from the app process environment:
+     *  copy the ones the user typed for this game/container there before the session starts. */
+    public static void exportRustSwitches(com.winlator.star.core.EnvVars userEnv) {
+        if (userEnv == null) return;
+        java.util.Iterator<String> it = userEnv.iterator();
+        while (it.hasNext()) {
+            String name = it.next();
+            if (name == null || !name.startsWith("BANNER_WLRS_")) continue;
+            String v = userEnv.get(name);
+            try {
+                android.system.Os.setenv(name, v != null ? v : "", true);
+                Log.i(TAG, "wayland: " + name + "=" + v + " for the Rust compositor");
+            } catch (Throwable t) {
+                Log.w(TAG, "could not set " + name, t);
+            }
+        }
+    }
+
     /** True while the Rust pair is selected for the current session. */
     public static boolean isRust() { return rustActive; }
 

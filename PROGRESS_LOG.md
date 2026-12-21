@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-21 — LSFG 3.1 before the effects too, and every frame of a GPU-bound mailbox game on screen (feat/fg-before-effects, NOT device-tested)
+## 2026-12-21 — LSFG 3.1 before the effects too, and every frame of a GPU-bound mailbox game on screen (feat/fg-before-effects 14c8742da, CI 50927071544 green, device-tested by scripts)
 
 - Device test of 17ea448c (Odin, DiRT Showdown benchmark, 1280x720 to 1920x1080, SGSR, flow 0.60, one run each, charging, 0 crashes): LSFG 4 takes the new order by itself.
 
@@ -15,7 +15,9 @@
 - Built: LSFG 3.1 uses the same per-frame choice with its own measured cost (`LSFG31_COST`). Win-FG and WFG keep effects first.
 - Built: the starvation guard (server/bpresent.rs) stays on for a second after it last found replaced frames. Before, a game presenting about once per refresh got only every other frame on screen (AIO NPU upscaler test: 1163 presents, 579 shown per 10 s).
 - Open: one WFG 2x run in the OLD order (same path as main) froze at the game's start: 3 game frames, then black, CPU idle, no crash lines. Cause unknown; reruns in wlrs-test/fgf4.
-- Next: build, AI upscaler rerun (GPU + NPU), DiRT rerun, switching 2x/3x/4x and effects during play, user looks at motion, merge on the user's go.
+- Device test of 14c8742da (Odin, 18:47-18:54 EST, one run each, 0 crash lines): AIO upscaler test, new game frames shown per 10 s: NPU 460 -> 926, GPU 612 -> 972 (test fps 116 and 160 as before; both runs had one short dip to ~60). DiRT 1280x720 to 1920x1080 SGSR: LSFG 4 60x2 3.16 ms / 67.2 % busy (upscaler off: 65.1 %), LSFG 3.1 60x2 0.95 ms / 54.2 %, 30x4 2.18 ms / 32.0 %, both now in the new order by themselves.
+- Start freeze: 2 of 5 WFG 2x starts in the old order, 0 of 12 in a restart loop (6 Rust + WFG, 6 Classic) and 0 in the other runs. At the freeze the game's main thread sat in a Wine wait without timeout, DXVK and our adapter idle. Not reproduced, cause open. Tool: wlrs-test/startloop.sh.
+- Next: switching 2x/3x/4x and effects during play, user looks at motion, merge on the user's go.
 
 ## 2026-12-21 — LSFG 4 before the screen effects by default, when cheaper (feat/fg-before-effects off main 6d1d14e6, NOT device-tested)
 

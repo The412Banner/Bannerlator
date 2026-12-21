@@ -2,7 +2,7 @@
 # Builds lsfg-hostcheck (main.cpp + the app's lsfg_dll.cpp / lsfg_dxbc.cpp + vendored DXVK dxbc) for
 # the build machine. Offline test only; not part of the app. VULKAN_INCLUDE: a directory with
 # vulkan/vulkan.h when the host has none (the NDK sysroot's include dir works).
-#   build.sh OUT_DIR
+#   build.sh OUT_DIR        (CXX / LIBS override the compiler and link libraries)
 set -euo pipefail
 OUT="${1:?usage: build.sh OUT_DIR}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -19,5 +19,5 @@ for f in "$DX"/src/dxbc/*.cpp "$DX"/src/spirv/*.cpp "$DX"/src/util/*.cpp "$CPP/w
     if [ ! -f "$o" ] || [ "$f" -nt "$o" ]; then "$CXX" "${FLAGS[@]}" -c "$f" -o "$o" & fi
 done
 wait
-"$CXX" -o "$OUT/lsfg-hostcheck" "${objs[@]}" -ldl -lpthread
+"$CXX" -o "$OUT/lsfg-hostcheck" "${objs[@]}" ${LIBS:--ldl -lpthread}
 ls -l "$OUT/lsfg-hostcheck"

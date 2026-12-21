@@ -29,8 +29,12 @@ abstract class RequestCodes {
      *  else as Unicode input; editing keys come in the text (WaylandTextInput.GuestText). */
     public static final byte TYPE_TEXT = 17;
     /** From winhandler.exe: the focused window shows a text cursor (u8 1) or not (0), then its
-     *  rectangle x, y, w, h (i32 LE, guest screen pixels). Sent when it changes while watched. */
+     *  rectangle x, y, w, h (i32 LE, guest screen pixels), then flags u8 (WinHandler.TEXT_TAPPED,
+     *  WinHandler.TEXT_OTHER_BOX). Sent when it changes while watched, and after a TEXT_TAP. */
     public static final byte TEXT_FOCUS = 18;
     /** Start (u8 1) or stop (0) the TEXT_FOCUS reports. */
     public static final byte TEXT_WATCH = 19;
+    /** The user tapped the screen: winhandler.exe says in TEXT_FOCUS whether it was on the box with
+     *  the text cursor. */
+    public static final byte TEXT_TAP = 20;
 }

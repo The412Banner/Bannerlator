@@ -11,7 +11,7 @@
  * from SW_RESTORE to SW_SHOW in d672c29c), written from that binary: same requests, packet layout,
  * argument handling and lifetime. Built by build-winhandler.sh (.github/workflows/_build.yml).
  * Added since: typing the soft keyboard's text (RC_TYPE_TEXT) and telling the app when a text box has
- * the focus (RC_TEXT_WATCH / RC_TEXT_FOCUS).
+ * the focus (RC_TEXT_WATCH / RC_TEXT_FOCUS / RC_TEXT_TAP).
  */
 #define WIN32_LEAN_AND_MEAN
 #include <winsock2.h>
@@ -40,8 +40,10 @@ enum {
   RC_BRING_TO_FRONT = 12,
   RC_CURSOR_POS_FEEDBACK = 13,
   RC_TYPE_TEXT = 17,  /* [1] count, [2] that many UTF-16LE units (at most 30) */
-  RC_TEXT_FOCUS = 18, /* to the app: [1] 1 = a text cursor is shown, [2] x, [6] y, [10] w, [14] h (screen pixels) */
+  RC_TEXT_FOCUS = 18, /* to the app: [1] 1 = a text cursor is shown, [2] x, [6] y, [10] w, [14] h (screen pixels),
+                       * [18] TEXT_TAPPED / TEXT_OTHER_BOX */
   RC_TEXT_WATCH = 19, /* [1] 1 = send RC_TEXT_FOCUS when it changes, 0 = stop */
+  RC_TEXT_TAP = 20,   /* the user tapped (clicked): say in RC_TEXT_FOCUS whether it was on the text cursor's box */
 };
 
 static SOCKET server_sock = INVALID_SOCKET;
@@ -295,19 +297,33 @@ static void queue_text(const unsigned char *p, int n) {
   SetEvent(type_event);
 }
 
-/* ---- Whether a text box has the focus (RC_TEXT_WATCH / RC_TEXT_FOCUS) --------------------------------
+/* ---- Whether a text box has the focus (RC_TEXT_WATCH / RC_TEXT_FOCUS / RC_TEXT_TAP) ---------------------
  * While the app asks, the foreground thread's text cursor (GetGUIThreadInfo) is checked a few times a
  * second, and the app is told when one appears, moves or goes: its sign that the keyboard is wanted.
  * A cursor counts as gone only after it stayed away for a moment, so a focus change inside a window
- * does not hide and show the keyboard. */
+ * does not hide and show the keyboard. It also says when a tap (RC_TEXT_TAP) lands on the box with the
+ * cursor and when the cursor moves to another box: the app opens a keyboard the user had closed. */
 #define WATCH_MS 150
 #define WATCH_GONE_POLLS 4
+#define TAP_SETTLE_MS 100 /* the click reaches the program before the check */
+#define TEXT_TAPPED 1     /* RC_TEXT_FOCUS [18]: the tap was on the box with the text cursor */
+#define TEXT_OTHER_BOX 2  /* RC_TEXT_FOCUS [18]: the text cursor moved to another box */
 static volatile LONG text_watch;
+static volatile LONG tap_time; /* GetTickCount of the last RC_TEXT_TAP, 0 = none */
+
+/* Whether the mouse pointer (where the tap clicked) is on the window with the text cursor. */
+static BOOL pointer_on_box(HWND caret_window) {
+  POINT pt;
+  if (!GetCursorPos(&pt)) return FALSE;
+  HWND w = WindowFromPoint(pt);
+  return w && (w == caret_window || IsChild(caret_window, w));
+}
 
 static DWORD WINAPI text_watch_thread(LPVOID arg) {
   (void)arg;
   int told = -1, gone = 0;
   RECT told_rect = {0};
+  HWND told_window = NULL;
   struct sockaddr_in app = {0};
   app.sin_family = AF_INET;
   app.sin_port = htons(CLIENT_PORT);
@@ -317,10 +333,13 @@ static DWORD WINAPI text_watch_thread(LPVOID arg) {
     if (!text_watch) {
       told = -1;
       gone = 0;
+      told_window = NULL;
+      InterlockedExchange(&tap_time, 0);
       continue;
     }
     int active = 0;
     RECT r = {0};
+    HWND window = NULL;
     HWND fg = GetForegroundWindow();
     DWORD tid = fg ? GetWindowThreadProcessId(fg, NULL) : 0;
     GUITHREADINFO gi = {.cbSize = sizeof gi};
@@ -333,13 +352,21 @@ static DWORD WINAPI text_watch_thread(LPVOID arg) {
       r.right = b.x > a.x ? b.x : a.x + 1;
       r.bottom = b.y > a.y ? b.y : a.y + 1;
       active = 1;
+      window = gi.hwndCaret;
     }
+    unsigned char flags = 0;
+    LONG tap = tap_time;
+    if (tap && GetTickCount() - (DWORD)tap >= TAP_SETTLE_MS) {
+      InterlockedCompareExchange(&tap_time, 0, tap);
+      if (active && pointer_on_box(window)) flags |= TEXT_TAPPED;
+    }
+    if (active && told == 1 && window != told_window) flags |= TEXT_OTHER_BOX;
     if (active) {
       gone = 0;
     } else if (told == 1 && ++gone < WATCH_GONE_POLLS) {
       continue;
     }
-    if (active == told && (!active || memcmp(&r, &told_rect, sizeof r) == 0)) continue;
+    if (!flags && active == told && (!active || memcmp(&r, &told_rect, sizeof r) == 0)) continue;
     if (server_sock == INVALID_SOCKET) continue;
     unsigned char pkt[PACKET_SIZE] = {0};
     pkt[0] = RC_TEXT_FOCUS;
@@ -348,9 +375,11 @@ static DWORD WINAPI text_watch_thread(LPVOID arg) {
     wr32(pkt + 6, (uint32_t)r.top);
     wr32(pkt + 10, (uint32_t)(r.right - r.left));
     wr32(pkt + 14, (uint32_t)(r.bottom - r.top));
+    pkt[18] = flags;
     send_packet(pkt, &app, sizeof app);
     told = active;
     told_rect = r;
+    told_window = window;
   }
   return 0;
 }
@@ -437,6 +466,11 @@ static void handle_request(const unsigned char *req, const struct sockaddr_in *f
   case RC_TEXT_WATCH: /* [1] on */
     InterlockedExchange(&text_watch, req[1] ? 1 : 0);
     break;
+  case RC_TEXT_TAP: { /* answered by the text-cursor check once the click has landed */
+    LONG now = (LONG)GetTickCount();
+    InterlockedExchange(&tap_time, now ? now : 1);
+    break;
+  }
   case RC_BRING_TO_FRONT: { /* [1] name length, [5] name, then the window handle (0 = find by name) */
     int name_len = rd32(req + 1);
     char *name = packet_string(req, 5, name_len);

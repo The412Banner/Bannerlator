@@ -3,6 +3,7 @@ package com.winlator.star.wayland;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.InputType;
@@ -10,6 +11,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.SurfaceView;
 import android.view.View;
+import android.view.WindowInsets;
 import android.view.inputmethod.BaseInputConnection;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
@@ -33,8 +35,10 @@ import android.view.inputmethod.InputMethodManager;
  * Guest text (yserver sessions): no compositor text input there, the X server's programs never
  * enable one. {@link GuestText} types instead (winhandler.exe in the guest), and the guest says
  * when its focused window shows a text cursor ({@link #onGuestTextFocus}), which counts as a
- * caret: the keyboard comes up by itself as above. A keyboard the user opened is in text mode
- * too, so what is typed into a box the guest does not report still arrives as text.
+ * caret: the keyboard comes up by itself as above. A keyboard the user closed comes back when
+ * they tap the box ({@link #onUserTap}) or the cursor moves to another box. A keyboard the user
+ * opened is in text mode too, so what is typed into a box the guest does not report still
+ * arrives as text.
  */
 public final class WaylandTextInput implements WaylandCompositor.TextInputListener {
     private static final String TAG = "WaylandTextInput";
@@ -104,6 +108,10 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
 
         /** Starts (or stops) the guest's reports of a text cursor. */
         void watch(boolean on);
+
+        /** The user tapped the screen: the guest says whether it was on its text box
+         *  ({@link #onGuestTextFocus} with {@code reopen}). */
+        void tapped();
 
         // The editing keys in the text: control characters, and the private-use code points macOS
         // gives the arrows and page keys (what winhandler.exe reads them as).
@@ -199,15 +207,37 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
         });
     }
 
-    /** The guest's focused window shows a text cursor ({@code active}), or no longer does. From
-     *  any thread. */
-    public void onGuestTextFocus(boolean active, int x, int y, int w, int h) {
+    /** The guest's focused window shows a text cursor ({@code active}), or no longer does; with
+     *  {@code reopen} the user tapped its box or the cursor moved to another box. From any thread. */
+    public void onGuestTextFocus(boolean active, int x, int y, int w, int h, boolean reopen) {
         main.post(() -> {
             if (guestText == null) return;
             boolean wasTextMode = textMode();
             guestCaret = active;
             textModeChanged(wasTextMode, "the guest");
+            if (reopen && active && wasTextMode && textMode()) reopenKeyboard();
         });
+    }
+
+    /** A tap on the session screen (a click in the guest). */
+    public void onUserTap() {
+        GuestText g = guestText;
+        if (g != null && guestCaret && !compositorTextMode()) g.tapped();
+    }
+
+    /** The user tapped the text box, or the text cursor moved to another one: the keyboard they
+     *  closed comes back, as a tablet's does. */
+    private void reopenKeyboard() {
+        if (hardwareKeyboardPresent() || keyboardShown()) return;
+        takeFocus();
+        if (imm != null && imm.showSoftInput(view, 0) && !userForced) autoShown = true;
+        Log.i(TAG, "keyboard shown again for the guest");
+    }
+
+    private boolean keyboardShown() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false; /* showing it again is harmless */
+        WindowInsets insets = view.getRootWindowInsets();
+        return insets != null && insets.isVisible(WindowInsets.Type.ime());
     }
 
     private void textModeChanged(boolean wasTextMode, String program) {

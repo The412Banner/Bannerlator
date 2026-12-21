@@ -732,9 +732,13 @@ public class WinHandler {
         });
     }
 
+    /** TEXT_FOCUS flags: the user's tap was on the box with the text cursor; the cursor moved to
+     *  another box. */
+    public static final int TEXT_TAPPED = 1, TEXT_OTHER_BOX = 2;
+
     /** The guest's focused window shows a text cursor, or no longer does (TEXT_FOCUS). */
     public interface TextFocusListener {
-        void onTextFocus(boolean active, int x, int y, int w, int h);
+        void onTextFocus(boolean active, int x, int y, int w, int h, int flags);
     }
 
     private volatile TextFocusListener textFocusListener;
@@ -766,6 +770,16 @@ public class WinHandler {
     public void setTextWatch(boolean on) {
         textWatch = on;
         sendTextWatch();
+    }
+
+    /** The user tapped the screen (TEXT_TAP): winhandler.exe answers whether it was on the text box. */
+    public void textTapped() {
+        if (!textWatch) return;
+        addAction(() -> {
+            sendData.rewind();
+            sendData.put(RequestCodes.TEXT_TAP);
+            sendPacket(CLIENT_PORT);
+        });
     }
 
     private void sendTextWatch() {
@@ -1329,9 +1343,11 @@ public class WinHandler {
                 boolean active = receiveData.get() != 0;
                 int x = receiveData.getInt(), y = receiveData.getInt();
                 int w = receiveData.getInt(), h = receiveData.getInt();
+                int flags = receivePacket.getLength() > 18 ? receiveData.get() & 0xff : 0;
                 TextFocusListener l = textFocusListener;
-                Log.d("WinHandlerTM", "text cursor " + (active ? "at " + x + "," + y + " " + w + "x" + h : "gone"));
-                if (l != null) l.onTextFocus(active, x, y, w, h);
+                Log.d("WinHandlerTM", "text cursor " + (active ? "at " + x + "," + y + " " + w + "x" + h : "gone")
+                        + ((flags & TEXT_TAPPED) != 0 ? ", tapped" : "") + ((flags & TEXT_OTHER_BOX) != 0 ? ", other box" : ""));
+                if (l != null) l.onTextFocus(active, x, y, w, h, flags);
                 break;
             }
             case RequestCodes.GET_GAMEPAD: {

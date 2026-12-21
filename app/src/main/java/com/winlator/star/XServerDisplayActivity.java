@@ -9541,8 +9541,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     // requests, packets, arguments and lifetime, SW_SHOW kept) by _build.yml; winhandler.yml runs the
     // same Wine session against the old binary and this build and compares them.
     // Version 4: types the soft keyboard's text (TYPE_TEXT) and reports a text box's cursor (TEXT_WATCH /
-    // TEXT_FOCUS), for yserver sessions.
-    private static final String BUNDLED_WINHANDLER_VERSION = "4-text-input";
+    // TEXT_FOCUS), for yserver sessions. Version 5: TEXT_TAP (a tap on the text box brings back a closed
+    // keyboard) and the TEXT_FOCUS flags.
+    private static final String BUNDLED_WINHANDLER_VERSION = "5-text-tap";
 
     // Stage the APK-bundled wfm.exe (the in-container file manager) into this container's
     // drive_c\windows, overwriting whatever the imagefs shipped. Previously wfm.exe lived only in the
@@ -11326,6 +11327,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         final float[] last = {0f, 0f};
         final float[] moved = {0f};
         final float SENS = 1.4f;
+        final float[] fingerDown = {0f, 0f}; // touchscreen mode: where and when (ms) the first finger
+        final long[] fingerDownAt = {0L};    // went down; -1 once a second finger joined (no tap)
         waylandSurfaceView.setOnTouchListener((v, ev) -> {
             int vw = v.getWidth(), vh = v.getHeight();
             if (vw <= 0 || vh <= 0) return true;
@@ -11343,8 +11346,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         // mid-touch) goes first, or every later touch lands on a stale sequence.
                         com.winlator.star.wayland.WaylandCompositor.sendTouch(
                                 com.winlator.star.wayland.WaylandCompositor.TOUCH_CANCEL, 0, 0, 0);
+                        fingerDown[0] = ev.getX(); fingerDown[1] = ev.getY();
+                        fingerDownAt[0] = ev.getEventTime();
                         // fall through
                     case android.view.MotionEvent.ACTION_POINTER_DOWN: {
+                        if (act == android.view.MotionEvent.ACTION_POINTER_DOWN) fingerDownAt[0] = -1L;
                         int i = ev.getActionIndex();
                         waylandSendFinger(com.winlator.star.wayland.WaylandCompositor.TOUCH_DOWN,
                                 ev.getPointerId(i), ev.getX(i), ev.getY(i), vw, vh);
@@ -11360,6 +11366,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         int i = ev.getActionIndex();
                         waylandSendFinger(com.winlator.star.wayland.WaylandCompositor.TOUCH_UP,
                                 ev.getPointerId(i), ev.getX(i), ev.getY(i), vw, vh);
+                        if (act == android.view.MotionEvent.ACTION_UP && fingerDownAt[0] >= 0
+                                && ev.getEventTime() - fingerDownAt[0] < 400
+                                && Math.abs(ev.getX() - fingerDown[0]) + Math.abs(ev.getY() - fingerDown[1]) < 24f
+                                && waylandTextInput != null)
+                            waylandTextInput.onUserTap();
                         break;
                     }
                     case android.view.MotionEvent.ACTION_CANCEL:
@@ -11401,6 +11412,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     if (moved[0] < 14f) { // a tap (not a drag) -> left click at the cursor
                         updateWaylandCursor(vw, vh, 0); // button press
                         updateWaylandCursor(vw, vh, 2); // button release
+                        if (ev.getActionMasked() == android.view.MotionEvent.ACTION_UP && waylandTextInput != null)
+                            waylandTextInput.onUserTap(); // on a text box: its closed keyboard comes back
                     }
                     break;
             }
@@ -11624,11 +11637,16 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     WinHandler h = winHandler;
                     if (h != null) h.setTextWatch(on);
                 }
+                @Override public void tapped() {
+                    WinHandler h = winHandler;
+                    if (h != null) h.textTapped();
+                }
             });
             if (winHandler != null) {
-                winHandler.setTextFocusListener((active, x, y, w, h) -> {
+                winHandler.setTextFocusListener((active, x, y, w, h, flags) -> {
                     com.winlator.star.wayland.WaylandTextInput t = waylandTextInput;
-                    if (t != null) t.onGuestTextFocus(active, x, y, w, h);
+                    if (t != null) t.onGuestTextFocus(active, x, y, w, h,
+                            (flags & (WinHandler.TEXT_TAPPED | WinHandler.TEXT_OTHER_BOX)) != 0);
                 });
             }
         }

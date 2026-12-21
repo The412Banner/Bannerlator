@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — AIO Graphics Test 2.3.2 baked into the container pattern (feat/bake-aio-2.3.2, MERGED to main)
+
+- Why: AIO 2.3.2 (released 12-21, tag 642d051e) fixes the Direct3D 8 test on DXVK 2.7.1+ / 3.x (windowed devices passed a full-screen present interval, which DXVK 3.x rejects like Windows). User: merge, release, and bake into Bannerlator.
+- Built: ec87b0ba PATTERN_CONTENT_VERSION 10 -> 11; bake-aio.yml run 50847809948 -> c5e6492a (the 3 exes in drive_c/AIO Graphics Test v2 swapped, sha-checked against the release, 219 entries +0 -0).
+- CI: build-artifacts 50848140981 green x4 (headSha c5e6492a); APK template exes == release (64-bit 3693e4c3, 32-bit c23dc6a0).
+- Device test (Odin, installed 12-21 ~12:03 EST, sha f5492dbf == build): first launch moved container 1 to pattern 11 and the 2.3.2 exes (CursorTest ec84fcfc); `--cube dx8` from C:\AIO Graphics Test v2 on DXVK nightly v3.2.1-11-g104cf5c7 = 4001 fps avg, cube drawn, 0 crashes; shortcuts and the container's DXVK choice untouched.
+- Not released.
+
 ## 2026-12-21 — Rust Wayland: HDR + windowed vsync fps + present-mode fixes (fix/rust-hdr-window-fps, device-proven, NOT merged)
 
 - Why: user tests showed (1) no HDR on Rust with the AIO HDR card (Classic: real HDR, panel switched), (2) "teens fps" in the AIO shell on Rust, (3) the container's "mailbox" present mode ignored.

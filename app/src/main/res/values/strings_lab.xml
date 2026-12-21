@@ -338,6 +338,7 @@
     <string name="lab_1733297c">Couldn\'t refresh the community index.</string>
     <string name="lab_17517c35">On for all</string>
     <string name="lab_1767b87a">Auto · </string>
+    <string name="lab_17721a67">The newer Lossless Scaling can\'t be used yet; this copy stays.</string>
     <string name="lab_1777bbf2">Manual</string>
     <string name="lab_177847bc">Nothing to copy</string>
     <string name="lab_177c74b1"> · on-screen controls</string>
@@ -963,6 +964,7 @@
     <string name="lab_40ebb7ee">XMB</string>
     <string name="lab_40ef4dfb">Allow XR / VR headsets</string>
     <string name="lab_40f3d0a0">Imported Linux runtime driver: %1$s</string>
+    <string name="lab_41002d9e">Rust</string>
     <string name="lab_41017c94">New container</string>
     <string name="lab_410fcc62">Pick a known variable or type your own: NAME, or NAME=VALUE.</string>
     <string name="lab_411205fb">Lets Android\'s file manager open the app\'s data. Takes effect after the app restarts.</string>
@@ -982,6 +984,7 @@
     <string name="lab_4274bd3f">Frame-gen training capture enabled</string>
     <string name="lab_42bbc821">Experimental: Epic\'s overlay in-game on Shift+F3. Needs the container to allow full services.</string>
     <string name="lab_42ca94f9">Primary controller</string>
+    <string name="lab_431007f0">Rust (default): the Rust compositor and adapter pair. Classic: the older C compositor and adapter.</string>
     <string name="lab_431c2ca3">VKD3D settings</string>
     <string name="lab_4323185a">Lossless.dll set from the Steam store install.</string>
     <string name="lab_43316731">Only C: (the Windows prefix) and Z: are there. Add a drive for a folder of games.</string>
@@ -1236,6 +1239,7 @@
     <string name="lab_545e8271">Only matters when a game renders below the session\'s resolution.</string>
     <string name="lab_5482057e">Player Slots</string>
     <string name="lab_548c6bc1">Turns off XInput so games see only the real mouse and keyboard.</string>
+    <string name="lab_5496f284">LSFG model</string>
     <string name="lab_54b6c441">Search these components</string>
     <string name="lab_54d36ea9">Changes to \"%1$s\"</string>
     <string name="lab_54ed9898">Signed in · 1 game</string>
@@ -1573,6 +1577,7 @@
     <string name="lab_6b433a31">Intensity</string>
     <string name="lab_6b68f752">Read-only until the first edit — changes create your own copy.</string>
     <string name="lab_6b6ac862">Google TV / Chromecast devices on your Wi-Fi. Nothing to install on the TV. Tap the “?” for how casting works and the trade-offs.</string>
+    <string name="lab_6b7abc69">Get Lossless Scaling</string>
     <string name="lab_6b7fbf69">Troubleshooting</string>
     <string name="lab_6b8727d7">Getting the details from Steam…</string>
     <string name="lab_6b8961ad">Adreno: pinned via /dev/kgsl-3d0 — works without root.</string>
@@ -2351,6 +2356,7 @@
     <string name="lab_9f89304e">Update</string>
     <string name="lab_9f96274e">Android driver</string>
     <string name="lab_9fd345af">Removing %1$s…</string>
+    <string name="lab_9fda7b27">Opens it in the in-app Steam store.</string>
     <string name="lab_9fea5158">Container settings</string>
     <string name="lab_9fec4d6c">Clearing…</string>
     <string name="lab_a000ab32">Recovery key copied.</string>
@@ -2685,6 +2691,7 @@
     <string name="lab_b71f7c14">Download FEXCore versions</string>
     <string name="lab_b7320213">Running programs</string>
     <string name="lab_b736f934">Your stores</string>
+    <string name="lab_b7380bba">This Lossless Scaling can\'t be used</string>
     <string name="lab_b73987a8">System default</string>
     <string name="lab_b739e60c">Rumble</string>
     <string name="lab_b762ca7d">Thermal auto-revert</string>
@@ -2962,6 +2969,7 @@
     <string name="lab_c94d19de">Auto-upload to Steam Cloud on exit</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Starting…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Downloads</string>
     <string name="lab_c99694b4">Connecting…</string>
     <string name="lab_c9a07f62"> · the on-screen controls</string>
@@ -2994,6 +3002,7 @@
     <string name="lab_cbab7f7a">Icons</string>
     <string name="lab_cbb98111">Right stick</string>
     <string name="lab_cbbea206">Here, next to %1$s</string>
+    <string name="lab_cbc7bd50">Wayland engine</string>
     <string name="lab_cbd41f1e">What\'s new</string>
     <string name="lab_cc03c446">File manager</string>
     <string name="lab_cc06d68f">Account \"%1$s\" created.</string>
@@ -3382,6 +3391,7 @@
     <string name="lab_e6241b0e">Threaded GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Add source</string>
     <string name="lab_e63051f2">Theme, accent colour, size and orientation.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">The game closes and Bannerlator saves and syncs as usual. Progress the game itself hasn\'t saved is lost.</string>
     <string name="lab_e6636b4a">No containers</string>
     <string name="lab_e68afa09">What the TV is told to run at.</string>
@@ -3635,6 +3645,7 @@
     <string name="lab_f667b7f4">Accent colour</string>
     <string name="lab_f67ff2fe">Yield Player 1 to pad</string>
     <string name="lab_f68f03c7">Sounds</string>
+    <string name="lab_f6904d7a">Kept over the store\'s %1$s: same frame generation, and this copy has ready-made shaders.</string>
     <string name="lab_f690a199">Your cover</string>
     <string name="lab_f6d83234">Turnip %1$s</string>
     <string name="lab_f6d98bf2">Clear the selection</string>

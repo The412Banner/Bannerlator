@@ -74,6 +74,8 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
     val engine by state.frameGenEngine.collectAsState()
     val layerActive by state.bionicFgActive.collectAsState()
     val initLsfgPerf by state.lsfgPerformanceMode.collectAsState()
+    val lsfgModel by state.lsfgModel.collectAsState()
+    val lsfgModelSupported by state.lsfgModelSupported.collectAsState()
     val winFgNative by state.winFgNative.collectAsState()
     val nativeFgLocks by state.nativeFgLocks.collectAsState()
     val fpsCap by state.fpsLimit.collectAsState()
@@ -193,6 +195,20 @@ internal fun LabFrameGenPanel(state: XServerDrawerState) {
                     hint = L("Higher flow scale = smoother motion estimate, more GPU cost."),
                     scopes = listOf(SaveScope.CONTAINER),
                 )
+            }
+
+            // LSFG Native model: the Rust Wayland compositor only (Classic Wayland and X11 always run LSFG 3.1).
+            if (engine == "lsfg-native" && lsfgModelSupported && !waylandFgBlocked) {
+                IgDivider()
+                IgRow(L("LSFG model"), scopes = listOf(igGameScope()), wideControl = true) {
+                    IgSegmented(
+                        listOf("auto" to L("Auto"), "4" to L("LSFG 4"), "3.1" to L("LSFG 3.1")),
+                        lsfgModel,
+                    ) { m ->
+                        state.setLsfgModel(m)
+                        applyFg()
+                    }
+                }
             }
 
             if (engine == "lsfg-native" && com.winlator.star.FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED && !waylandFgBlocked) {

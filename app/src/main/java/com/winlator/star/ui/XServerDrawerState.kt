@@ -291,6 +291,14 @@ object XServerDrawerState {
     private val _lsfgPerformanceMode = MutableStateFlow(false)
     val lsfgPerformanceMode: StateFlow<Boolean> = _lsfgPerformanceMode
 
+    // LSFG Native model: "auto" | "4" | "3.1". Only the Rust Wayland compositor runs it
+    // (lsfgModelSupported); Classic Wayland and X11 always run LSFG 3.1. Seeded from the game/container,
+    // switched live.
+    private val _lsfgModel = MutableStateFlow("auto")
+    val lsfgModel: StateFlow<String> = _lsfgModel
+    private val _lsfgModelSupported = MutableStateFlow(false)
+    val lsfgModelSupported: StateFlow<Boolean> = _lsfgModelSupported
+
     // LSFG Native experimental capture resolution (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED): "panel" / "game" /
     // a bare height. Seeded from the container, tuned live.
     private val _fgCaptureResolution = MutableStateFlow("panel")
@@ -697,6 +705,8 @@ object XServerDrawerState {
     fun setFrameGenEngine(v: String)       { _frameGenEngine.value = v }
     fun setFrameGenReadout(v: String)      { _frameGenReadout.value = v }
     fun setLsfgPerformanceMode(v: Boolean) { _lsfgPerformanceMode.value = v }
+    fun setLsfgModel(v: String)            { _lsfgModel.value = if (v == "4" || v == "3.1") v else "auto" }
+    fun setLsfgModelSupported(v: Boolean)  { _lsfgModelSupported.value = v }
     fun setFgCaptureResolution(v: String)  { _fgCaptureResolution.value = v.ifEmpty { "panel" } }
     fun setFgPanelHeight(v: Int)           { _fgPanelHeight.value = v }
     fun setFpsLimiterEnabled(v: Boolean)   { _fpsLimiterEnabled.value = v }
@@ -851,6 +861,8 @@ object XServerDrawerState {
         _winFgNative.value = false
         _rendererIsVulkan.value = false
         _lsfgPerformanceMode.value = false
+        _lsfgModel.value = "auto"
+        _lsfgModelSupported.value = false
         _fgCaptureResolution.value = "panel"
         _fgPanelHeight.value = 0
         _fpsLimiterEnabled.value = false

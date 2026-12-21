@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">सिर्फ़ तब मायने रखता है जब गेम सेशन के रिज़ॉल्यूशन से कम पर रेंडर करता है।</string>
     <string name="lab_5482057e">प्लेयर स्लॉट</string>
     <string name="lab_548c6bc1">XInput बंद करता है, ताकि गेम सिर्फ़ असली माउस और कीबोर्ड देखें।</string>
+    <string name="lab_5496f284">LSFG मॉडल</string>
     <string name="lab_54b6c441">इन कॉम्पोनेंट में सर्च करें</string>
     <string name="lab_54d36ea9">\"%1$s\" में बदलाव</string>
     <string name="lab_54ed9898">साइन इन है · 1 गेम</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">बाहर निकलने पर Steam Cloud पर ऑटो-अपलोड</string>
     <string name="lab_c961a1bf">%1$s (ऑटो)</string>
     <string name="lab_c96b1a45">शुरू हो रहा है…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">डाउनलोड</string>
     <string name="lab_c99694b4">कनेक्ट हो रहा है…</string>
     <string name="lab_c9a07f62"> · ऑन-स्क्रीन कंट्रोल</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">थ्रेडेड GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">सोर्स जोड़ें</string>
     <string name="lab_e63051f2">थीम, एक्सेंट रंग, आकार और ओरिएंटेशन।</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">गेम बंद होता है और Bannerlator हमेशा की तरह सेव और सिंक करता है। जो प्रोग्रेस गेम ने खुद सेव नहीं की, वह खो जाती है।</string>
     <string name="lab_e6636b4a">कोई कंटेनर नहीं</string>
     <string name="lab_e68afa09">TV को किस मोड पर चलने को कहा जाता है।</string>

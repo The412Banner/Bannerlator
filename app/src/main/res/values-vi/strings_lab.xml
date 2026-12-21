@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Chỉ có tác dụng khi game render thấp hơn độ phân giải của phiên.</string>
     <string name="lab_5482057e">Vị trí người chơi</string>
     <string name="lab_548c6bc1">Tắt XInput để game chỉ thấy chuột và bàn phím thật.</string>
+    <string name="lab_5496f284">Mô hình LSFG</string>
     <string name="lab_54b6c441">Tìm trong các thành phần này</string>
     <string name="lab_54d36ea9">Thay đổi cho \"%1$s\"</string>
     <string name="lab_54ed9898">Đã đăng nhập · 1 game</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Tự tải lên Steam Cloud khi thoát</string>
     <string name="lab_c961a1bf">%1$s (tự động)</string>
     <string name="lab_c96b1a45">Đang khởi động…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">TẢI XUỐNG</string>
     <string name="lab_c99694b4">Đang kết nối…</string>
     <string name="lab_c9a07f62"> · nút ảo</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL đa luồng (mesa_glthread)</string>
     <string name="lab_e6299d4d">Thêm nguồn</string>
     <string name="lab_e63051f2">Giao diện, màu nhấn, kích thước và hướng.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Game sẽ đóng và Bannerlator lưu, đồng bộ như thường lệ. Tiến trình game chưa tự lưu sẽ mất.</string>
     <string name="lab_e6636b4a">Không có container</string>
     <string name="lab_e68afa09">Chế độ mà TV được yêu cầu chạy.</string>

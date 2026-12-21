@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Merkitsee vain, kun peli renderöi istunnon resoluutiota pienemmällä.</string>
     <string name="lab_5482057e">Pelaajapaikat</string>
     <string name="lab_548c6bc1">Poistaa XInputin käytöstä, joten pelit näkevät vain oikean hiiren ja näppäimistön.</string>
+    <string name="lab_5496f284">LSFG-malli</string>
     <string name="lab_54b6c441">Hae näistä komponenteista</string>
     <string name="lab_54d36ea9">Muutokset: ”%1$s”</string>
     <string name="lab_54ed9898">Kirjautunut · 1 peli</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Lähetä automaattisesti Steam Cloudiin poistuttaessa</string>
     <string name="lab_c961a1bf">%1$s (automaattinen)</string>
     <string name="lab_c96b1a45">Käynnistetään…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Lataukset</string>
     <string name="lab_c99694b4">Yhdistetään…</string>
     <string name="lab_c9a07f62"> · näytön ohjaimet</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Säikeistetty GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Lisää lähde</string>
     <string name="lab_e63051f2">Teema, korostusväri, koko ja suunta.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Peli suljetaan, ja Bannerlator tallentaa ja synkronoi tavalliseen tapaan. Edistyminen, jota peli ei ole itse tallentanut, menetetään.</string>
     <string name="lab_e6636b4a">Ei kontteja</string>
     <string name="lab_e68afa09">Millä taajuudella televisiota pyydetään toimimaan.</string>

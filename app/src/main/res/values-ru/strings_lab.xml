@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Важно, только когда игра рендерится в разрешении ниже, чем у сеанса.</string>
     <string name="lab_5482057e">Слоты игроков</string>
     <string name="lab_548c6bc1">Отключает XInput, чтобы игры видели только настоящие мышь и клавиатуру.</string>
+    <string name="lab_5496f284">Модель LSFG</string>
     <string name="lab_54b6c441">Искать в этих компонентах</string>
     <string name="lab_54d36ea9">Изменения в «%1$s»</string>
     <string name="lab_54ed9898">Вход выполнен · 1 игра</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Автовыгрузка в Steam Cloud при выходе</string>
     <string name="lab_c961a1bf">%1$s (авто)</string>
     <string name="lab_c96b1a45">Запуск…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Загрузки</string>
     <string name="lab_c99694b4">Подключение…</string>
     <string name="lab_c9a07f62"> · экранное управление</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Многопоточный GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Добавить источник</string>
     <string name="lab_e63051f2">Тема, акцентный цвет, размер и ориентация.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Игра закроется, а Bannerlator сохранит и синхронизирует данные как обычно. Прогресс, который игра не сохранила сама, будет потерян.</string>
     <string name="lab_e6636b4a">Нет контейнеров</string>
     <string name="lab_e68afa09">Режим, который передаётся телевизору.</string>

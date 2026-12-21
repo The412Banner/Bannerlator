@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Csak akkor számít, ha egy játék a munkamenet felbontásánál kisebben renderel.</string>
     <string name="lab_5482057e">Játékoshelyek</string>
     <string name="lab_548c6bc1">Kikapcsolja az XInputot, így a játékok csak a valódi egeret és billentyűzetet látják.</string>
+    <string name="lab_5496f284">LSFG-modell</string>
     <string name="lab_54b6c441">Keresés ezekben az összetevőkben</string>
     <string name="lab_54d36ea9">„%1$s” módosításai</string>
     <string name="lab_54ed9898">Bejelentkezve · 1 játék</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Automatikus feltöltés a Steam Cloudba kilépéskor</string>
     <string name="lab_c961a1bf">%1$s (automatikus)</string>
     <string name="lab_c96b1a45">Indítás…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Letöltések</string>
     <string name="lab_c99694b4">Csatlakozás…</string>
     <string name="lab_c9a07f62"> · a képernyőn megjelenő vezérlők</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Szálkezelt GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Forrás hozzáadása</string>
     <string name="lab_e63051f2">Téma, kiemelőszín, méret és tájolás.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">A játék bezárul, a Bannerlator pedig a szokásos módon ment és szinkronizál. A játék által el nem mentett előrehaladás elvész.</string>
     <string name="lab_e6636b4a">Nincsenek konténerek</string>
     <string name="lab_e68afa09">A tévének megadott üzemmód.</string>

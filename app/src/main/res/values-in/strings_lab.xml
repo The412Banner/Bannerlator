@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Hanya berpengaruh saat game dirender di bawah resolusi sesi.</string>
     <string name="lab_5482057e">Slot Pemain</string>
     <string name="lab_548c6bc1">Menonaktifkan XInput agar game hanya melihat mouse dan keyboard asli.</string>
+    <string name="lab_5496f284">Model LSFG</string>
     <string name="lab_54b6c441">Cari komponen ini</string>
     <string name="lab_54d36ea9">Perubahan pada \"%1$s\"</string>
     <string name="lab_54ed9898">Sudah masuk · 1 game</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Unggah otomatis ke Steam Cloud saat keluar</string>
     <string name="lab_c961a1bf">%1$s (otomatis)</string>
     <string name="lab_c96b1a45">Memulai…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Unduhan</string>
     <string name="lab_c99694b4">Menghubungkan…</string>
     <string name="lab_c9a07f62"> · kontrol layar</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL berthread (mesa_glthread)</string>
     <string name="lab_e6299d4d">Tambah sumber</string>
     <string name="lab_e63051f2">Tema, warna aksen, ukuran, dan orientasi.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Game ditutup dan Bannerlator menyimpan serta menyinkronkan seperti biasa. Progres yang belum disimpan oleh game akan hilang.</string>
     <string name="lab_e6636b4a">Tidak ada container</string>
     <string name="lab_e68afa09">Mode yang diminta untuk dipakai TV.</string>

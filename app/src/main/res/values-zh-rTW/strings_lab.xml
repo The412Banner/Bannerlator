@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">僅在遊戲渲染解析度低於工作階段解析度時才有影響。</string>
     <string name="lab_5482057e">玩家欄位</string>
     <string name="lab_548c6bc1">關閉 XInput，讓遊戲只偵測到實際的滑鼠和鍵盤。</string>
+    <string name="lab_5496f284">LSFG 模型</string>
     <string name="lab_54b6c441">搜尋這些元件</string>
     <string name="lab_54d36ea9">「%1$s」的變更</string>
     <string name="lab_54ed9898">已登入 · 1 款遊戲</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">結束時自動上傳到 Steam 雲端</string>
     <string name="lab_c961a1bf">%1$s（自動）</string>
     <string name="lab_c96b1a45">正在啟動…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">下載</string>
     <string name="lab_c99694b4">正在連線…</string>
     <string name="lab_c9a07f62"> · 螢幕按鍵</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">多執行緒 GL（mesa_glthread）</string>
     <string name="lab_e6299d4d">新增來源</string>
     <string name="lab_e63051f2">佈景主題、強調色、大小和方向。</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">遊戲會關閉，Bannerlator 會照常儲存和同步。遊戲本身尚未儲存的進度將會遺失。</string>
     <string name="lab_e6636b4a">沒有容器</string>
     <string name="lab_e68afa09">要求電視使用的輸出模式。</string>

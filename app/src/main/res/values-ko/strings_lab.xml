@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">게임이 세션 해상도보다 낮게 렌더링할 때만 영향이 있습니다.</string>
     <string name="lab_5482057e">플레이어 슬롯</string>
     <string name="lab_548c6bc1">XInput을 꺼서 게임이 실제 마우스와 키보드만 인식하게 합니다.</string>
+    <string name="lab_5496f284">LSFG 모델</string>
     <string name="lab_54b6c441">이 구성 요소 검색</string>
     <string name="lab_54d36ea9">\"%1$s\" 변경 사항</string>
     <string name="lab_54ed9898">로그인됨 · 게임 1개</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">종료 시 Steam 클라우드에 자동 업로드</string>
     <string name="lab_c961a1bf">%1$s (자동)</string>
     <string name="lab_c96b1a45">시작 중…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">다운로드</string>
     <string name="lab_c99694b4">연결 중…</string>
     <string name="lab_c9a07f62"> · 온스크린 컨트롤</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">스레드 GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">소스 추가</string>
     <string name="lab_e63051f2">테마, 강조 색상, 크기, 방향.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">게임이 종료되고 Bannerlator는 평소처럼 저장과 동기화를 합니다. 게임 안에서 저장하지 않은 진행 상황은 사라집니다.</string>
     <string name="lab_e6636b4a">컨테이너 없음</string>
     <string name="lab_e68afa09">TV에 지정하는 동작 모드.</string>

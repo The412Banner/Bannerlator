@@ -1458,6 +1458,10 @@
     <string name="frame_generation_lsfg_hint">Uses your imported Lossless.dll (set it at the bottom of Settings). Tune the multiplier &amp; flow scale live from the in-game side menu.</string>
     <string name="frame_generation_lsfg_native_hint">Runs the Lossless Scaling shaders inside Bannerlator itself instead of inside the game, so the extra frames reach the screen directly. Needs your imported Lossless.dll, the Vulkan renderer, and a Renderer Driver with Vulkan 1.3 (on older Adreno GPUs, pick a Turnip driver under Renderer Driver). Smoother motion; adds about one frame of input delay, as all frame interpolation does.</string>
     <string name="frame_generation_lsfg_native_unsupported">LSFG Native is unavailable on this device: %1$s</string>
+    <string name="frame_generation_lsfg_model">LSFG model</string>
+    <string name="frame_generation_lsfg_model_auto">Auto</string>
+    <string name="frame_generation_lsfg_model_4" translatable="false">LSFG 4</string>
+    <string name="frame_generation_lsfg_model_3_1" translatable="false">LSFG 3.1</string>
     <string name="fg_experimental_header">Experimental (LSFG Native)</string>
     <string name="fg_capture_resolution">Capture resolution</string>
     <string name="fg_capture_resolution_hint">Height the frame-generation chain runs at; the width follows your screen\'s aspect. Lower = much cheaper on the GPU, softer image. Panel = full screen resolution (default). Game = the height the game really renders at (per-game screen size and render scale included). Never below a quarter of the screen. Post effects, upscalers and render scale keep working at the chosen size.</string>

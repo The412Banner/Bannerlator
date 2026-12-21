@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Contează doar când un joc randează sub rezoluția sesiunii.</string>
     <string name="lab_5482057e">Sloturi jucători</string>
     <string name="lab_548c6bc1">Dezactivează XInput, ca jocurile să vadă doar mouse-ul și tastatura reale.</string>
+    <string name="lab_5496f284">Model LSFG</string>
     <string name="lab_54b6c441">Caută în aceste componente</string>
     <string name="lab_54d36ea9">Modificări la „%1$s”</string>
     <string name="lab_54ed9898">Conectat · 1 joc</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Încarcă automat în Steam Cloud la ieșire</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Se pornește…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Descărcări</string>
     <string name="lab_c99694b4">Se conectează…</string>
     <string name="lab_c9a07f62"> · comenzile pe ecran</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL multithread (mesa_glthread)</string>
     <string name="lab_e6299d4d">Adaugă sursă</string>
     <string name="lab_e63051f2">Temă, culoare de accent, dimensiune și orientare.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Jocul se închide, iar Bannerlator salvează și sincronizează ca de obicei. Progresul pe care jocul nu l-a salvat se pierde.</string>
     <string name="lab_e6636b4a">Niciun container</string>
     <string name="lab_e68afa09">Modul de funcționare cerut televizorului.</string>

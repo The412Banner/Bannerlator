@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Spielt nur eine Rolle, wenn ein Spiel unter der Auflösung der Sitzung rendert.</string>
     <string name="lab_5482057e">Spieler-Slots</string>
     <string name="lab_548c6bc1">Schaltet XInput aus, sodass Spiele nur die echte Maus und Tastatur sehen.</string>
+    <string name="lab_5496f284">LSFG-Modell</string>
     <string name="lab_54b6c441">Diese Komponenten durchsuchen</string>
     <string name="lab_54d36ea9">Änderungen an „%1$s“</string>
     <string name="lab_54ed9898">Angemeldet · 1 Spiel</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Beim Beenden automatisch in die Steam Cloud hochladen</string>
     <string name="lab_c961a1bf">%1$s (Auto)</string>
     <string name="lab_c96b1a45">Wird gestartet…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Downloads</string>
     <string name="lab_c99694b4">Verbinde…</string>
     <string name="lab_c9a07f62"> · die Bildschirmsteuerung</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL in eigenem Thread (mesa_glthread)</string>
     <string name="lab_e6299d4d">Quelle hinzufügen</string>
     <string name="lab_e63051f2">Design, Akzentfarbe, Größe und Ausrichtung.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Das Spiel wird beendet, und Bannerlator speichert und synchronisiert wie gewohnt. Fortschritt, den das Spiel selbst nicht gespeichert hat, geht verloren.</string>
     <string name="lab_e6636b4a">Keine Container</string>
     <string name="lab_e68afa09">Der Modus, mit dem der TV laufen soll.</string>

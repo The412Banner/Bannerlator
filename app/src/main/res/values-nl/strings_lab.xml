@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Alleen van belang als een game onder de resolutie van de sessie rendert.</string>
     <string name="lab_5482057e">Spelersplaatsen</string>
     <string name="lab_548c6bc1">Zet XInput uit zodat games alleen de echte muis en het echte toetsenbord zien.</string>
+    <string name="lab_5496f284">LSFG-model</string>
     <string name="lab_54b6c441">Deze componenten doorzoeken</string>
     <string name="lab_54d36ea9">Wijzigingen in “%1$s”</string>
     <string name="lab_54ed9898">Aangemeld · 1 game</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Automatisch uploaden naar Steam Cloud bij afsluiten</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Starten…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Downloads</string>
     <string name="lab_c99694b4">Verbinden…</string>
     <string name="lab_c9a07f62"> · de schermbediening</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Threaded GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Bron toevoegen</string>
     <string name="lab_e63051f2">Thema, accentkleur, grootte en oriëntatie.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">De game sluit en Bannerlator slaat op en synchroniseert zoals gewoonlijk. Voortgang die de game zelf niet heeft opgeslagen, gaat verloren.</string>
     <string name="lab_e6636b4a">Geen containers</string>
     <string name="lab_e68afa09">Op welke modus de tv moet draaien.</string>

@@ -1968,6 +1968,8 @@ internal fun FrameGenSection(state: XServerDrawerState) {
     val engine by state.frameGenEngine.collectAsState()
     val layerActive by state.bionicFgActive.collectAsState()
     val initLsfgPerf by state.lsfgPerformanceMode.collectAsState()
+    val lsfgModel by state.lsfgModel.collectAsState()
+    val lsfgModelSupported by state.lsfgModelSupported.collectAsState()
     val winFgNative by state.winFgNative.collectAsState()
     // For the fit advice under the multiplier buttons.
     val nativeFgLocks by state.nativeFgLocks.collectAsState()
@@ -2164,6 +2166,22 @@ internal fun FrameGenSection(state: XServerDrawerState) {
             }
         }
 
+        // LSFG Native model (Auto / LSFG 4 / LSFG 3.1): the Rust Wayland compositor only; Classic Wayland and
+        // X11 always run LSFG 3.1. Live: onBionicFgConfigChange -> applyWaylandFrameGen reads it from the state.
+        if (engine == "lsfg-native" && lsfgModelSupported && !waylandFgBlocked) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "LSFG model",
+                color = MaterialTheme.colorScheme.onSurface,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
+            FgLsfgModelButtons(lsfgModel) { newModel ->
+                state.setLsfgModel(newModel)
+                applyFg()
+            }
+        }
+
         // LSFG Native experimental capture resolution (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED). Live: the
         // activity's lsfg-native branch of onBionicFgConfigChange reads it from the state,
         // persists it and pushes it to the renderer with the multiplier/flow.
@@ -2351,6 +2369,43 @@ private fun FgOverLimitWarning(
                     "or pick ${fitMult}×",
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     fontSize = 11.sp
+                )
+            }
+        }
+    }
+}
+
+// LSFG Native model buttons; stored values "auto" / "4" / "3.1" (same look as FgModelButtons).
+@Composable
+private fun FgLsfgModelButtons(selected: String, onSelect: (String) -> Unit) {
+    val accent = MaterialTheme.colorScheme.primary
+    val accentDim = LocalAccentDim.current
+    val options = listOf("auto" to "Auto", "4" to "LSFG 4", "3.1" to "LSFG 3.1")
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        options.forEach { (model, label) ->
+            val isSel = selected == model
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(if (isSel) accent else Color.Black)
+                    .border(
+                        width = 1.dp,
+                        color = if (isSel) accent else accentDim,
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .clickable { onSelect(model) }
+                    .padding(vertical = 9.dp)
+            ) {
+                Text(
+                    label,
+                    color = if (isSel) Color.Black else accent,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Medium
                 )
             }
         }

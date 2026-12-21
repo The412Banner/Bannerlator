@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Ma znaczenie tylko wtedy, gdy gra renderuje w rozdzielczości niższej niż sesja.</string>
     <string name="lab_5482057e">Miejsca graczy</string>
     <string name="lab_548c6bc1">Wyłącza XInput, aby gry widziały tylko prawdziwą mysz i klawiaturę.</string>
+    <string name="lab_5496f284">Model LSFG</string>
     <string name="lab_54b6c441">Szukaj w tych komponentach</string>
     <string name="lab_54d36ea9">Zmiany w „%1$s”</string>
     <string name="lab_54ed9898">Zalogowano · 1 gra</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Automatycznie wysyłaj do Steam Cloud przy wyjściu</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Uruchamianie…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Pobrane</string>
     <string name="lab_c99694b4">Łączenie…</string>
     <string name="lab_c9a07f62"> · sterowanie ekranowe</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Wielowątkowy GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Dodaj źródło</string>
     <string name="lab_e63051f2">Motyw, kolor akcentu, rozmiar i orientacja.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Gra zostanie zamknięta, a Bannerlator jak zwykle zapisze i zsynchronizuje dane. Postęp, którego gra sama nie zapisała, przepadnie.</string>
     <string name="lab_e6636b4a">Brak kontenerów</string>
     <string name="lab_e68afa09">Tryb, w jakim ma działać telewizor.</string>

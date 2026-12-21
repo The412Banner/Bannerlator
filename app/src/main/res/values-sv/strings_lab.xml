@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Spelar bara roll när ett spel renderar under sessionens upplösning.</string>
     <string name="lab_5482057e">Spelarplatser</string>
     <string name="lab_548c6bc1">Stänger av XInput så att spel bara ser den riktiga musen och tangentbordet.</string>
+    <string name="lab_5496f284">LSFG-modell</string>
     <string name="lab_54b6c441">Sök bland de här komponenterna</string>
     <string name="lab_54d36ea9">Ändringar i ”%1$s”</string>
     <string name="lab_54ed9898">Inloggad · 1 spel</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Ladda upp automatiskt till Steam Cloud vid avslut</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Startar…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Hämtningar</string>
     <string name="lab_c99694b4">Ansluter…</string>
     <string name="lab_c9a07f62"> · skärmkontrollerna</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Trådad GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Lägg till källa</string>
     <string name="lab_e63051f2">Tema, accentfärg, storlek och orientering.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Spelet stängs och Bannerlator sparar och synkar som vanligt. Framsteg som spelet självt inte har sparat går förlorade.</string>
     <string name="lab_e6636b4a">Inga containrar</string>
     <string name="lab_e68afa09">Vilket läge TV:n blir tillsagd att köra i.</string>

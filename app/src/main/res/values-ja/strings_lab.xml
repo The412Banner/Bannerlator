@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">ゲームがセッションの解像度より低く描画する場合のみ影響します。</string>
     <string name="lab_5482057e">プレイヤースロット</string>
     <string name="lab_548c6bc1">XInput をオフにし、ゲームから実際のマウスとキーボードだけが見えるようにします。</string>
+    <string name="lab_5496f284">LSFG モデル</string>
     <string name="lab_54b6c441">これらのコンポーネントを検索</string>
     <string name="lab_54d36ea9">「%1$s」への変更</string>
     <string name="lab_54ed9898">サインイン済み · 1本</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">終了時に Steam クラウドへ自動アップロード</string>
     <string name="lab_c961a1bf">%1$s（自動）</string>
     <string name="lab_c96b1a45">起動中…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">ダウンロード</string>
     <string name="lab_c99694b4">接続中…</string>
     <string name="lab_c9a07f62"> · オンスクリーンコントロール</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">スレッド化 GL（mesa_glthread）</string>
     <string name="lab_e6299d4d">ソースを追加</string>
     <string name="lab_e63051f2">テーマ、アクセントカラー、サイズ、向き。</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">ゲームが終了し、Bannerlator はいつもどおり保存と同期を行います。ゲーム内でセーブしていない進行状況は失われます。</string>
     <string name="lab_e6636b4a">コンテナなし</string>
     <string name="lab_e68afa09">テレビに指定する動作モード。</string>

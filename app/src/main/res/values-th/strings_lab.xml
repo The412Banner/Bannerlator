@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">มีผลเฉพาะเมื่อเกมเรนเดอร์ต่ำกว่าความละเอียดของเซสชัน</string>
     <string name="lab_5482057e">ช่องผู้เล่น</string>
     <string name="lab_548c6bc1">ปิด XInput เพื่อให้เกมเห็นแค่เมาส์และคีย์บอร์ดจริง</string>
+    <string name="lab_5496f284">โมเดล LSFG</string>
     <string name="lab_54b6c441">ค้นหาคอมโพเนนต์เหล่านี้</string>
     <string name="lab_54d36ea9">การเปลี่ยนแปลงใน \"%1$s\"</string>
     <string name="lab_54ed9898">ลงชื่อเข้าใช้แล้ว · 1 เกม</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">อัปโหลดไป Steam Cloud อัตโนมัติเมื่อออก</string>
     <string name="lab_c961a1bf">%1$s (อัตโนมัติ)</string>
     <string name="lab_c96b1a45">กำลังเริ่ม…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">ดาวน์โหลด</string>
     <string name="lab_c99694b4">กำลังเชื่อมต่อ…</string>
     <string name="lab_c9a07f62"> · ปุ่มควบคุมบนหน้าจอ</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL แบบหลายเธรด (mesa_glthread)</string>
     <string name="lab_e6299d4d">เพิ่มแหล่งที่มา</string>
     <string name="lab_e63051f2">ธีม สีเน้น ขนาด และการวางแนว</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">เกมจะปิด และ Bannerlator จะบันทึกและซิงค์ตามปกติ ความคืบหน้าที่เกมยังไม่ได้บันทึกจะหายไป</string>
     <string name="lab_e6636b4a">ไม่มีคอนเทนเนอร์</string>
     <string name="lab_e68afa09">โหมดที่สั่งให้ทีวีใช้</string>

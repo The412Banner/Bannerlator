@@ -29,18 +29,38 @@ public final class WaylandEngine {
         }
     }
 
-    /** The Rust compositor's own switches (BANNER_WLRS_*) are read from the app process environment:
-     *  copy the ones the user typed for this game/container there before the session starts. */
+    /** LSFG Native test switches the Rust compositor also reads from the app process environment. Unlike
+     *  BANNER_WLRS_*, these are cleared when this session's env does not set them, so a previous game's
+     *  value does not carry over. */
+    private static final String[] RUST_LSFG_SWITCHES = { "BANNER_LSFG_MODEL", "BANNER_LSFG4_FP16" };
+
+    /** The Rust compositor's own switches (BANNER_WLRS_*, plus {@link #RUST_LSFG_SWITCHES}) are read from
+     *  the app process environment: copy the ones the user typed for this game/container there before the
+     *  session starts. */
     public static void exportRustSwitches(com.winlator.star.core.EnvVars userEnv) {
-        if (userEnv == null) return;
-        java.util.Iterator<String> it = userEnv.iterator();
-        while (it.hasNext()) {
-            String name = it.next();
-            if (name == null || !name.startsWith("BANNER_WLRS_")) continue;
-            String v = userEnv.get(name);
+        if (userEnv != null) {
+            java.util.Iterator<String> it = userEnv.iterator();
+            while (it.hasNext()) {
+                String name = it.next();
+                if (name == null || !name.startsWith("BANNER_WLRS_")) continue;
+                String v = userEnv.get(name);
+                try {
+                    android.system.Os.setenv(name, v != null ? v : "", true);
+                    Log.i(TAG, "wayland: " + name + "=" + v + " for the Rust compositor");
+                } catch (Throwable t) {
+                    Log.w(TAG, "could not set " + name, t);
+                }
+            }
+        }
+        for (String name : RUST_LSFG_SWITCHES) {
             try {
-                android.system.Os.setenv(name, v != null ? v : "", true);
-                Log.i(TAG, "wayland: " + name + "=" + v + " for the Rust compositor");
+                if (userEnv != null && userEnv.has(name)) {
+                    String v = userEnv.get(name);
+                    android.system.Os.setenv(name, v != null ? v : "", true);
+                    Log.i(TAG, "wayland: " + name + "=" + v + " for the Rust compositor");
+                } else {
+                    android.system.Os.unsetenv(name);
+                }
             } catch (Throwable t) {
                 Log.w(TAG, "could not set " + name, t);
             }

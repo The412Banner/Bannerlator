@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Έχει σημασία μόνο όταν ένα παιχνίδι κάνει render κάτω από την ανάλυση της συνεδρίας.</string>
     <string name="lab_5482057e">Θέσεις παικτών</string>
     <string name="lab_548c6bc1">Απενεργοποιεί το XInput ώστε τα παιχνίδια να βλέπουν μόνο το πραγματικό ποντίκι και πληκτρολόγιο.</string>
+    <string name="lab_5496f284">Μοντέλο LSFG</string>
     <string name="lab_54b6c441">Αναζήτηση σε αυτά τα στοιχεία</string>
     <string name="lab_54d36ea9">Αλλαγές στο «%1$s»</string>
     <string name="lab_54ed9898">Συνδεδεμένος · 1 παιχνίδι</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Αυτόματη αποστολή στο Steam Cloud στην έξοδο</string>
     <string name="lab_c961a1bf">%1$s (αυτόματο)</string>
     <string name="lab_c96b1a45">Έναρξη…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Λήψεις</string>
     <string name="lab_c99694b4">Σύνδεση…</string>
     <string name="lab_c9a07f62"> · τα χειριστήρια στην οθόνη</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Πολυνηματικό GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Προσθήκη πηγής</string>
     <string name="lab_e63051f2">Θέμα, χρώμα έμφασης, μέγεθος και προσανατολισμός.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Το παιχνίδι κλείνει και το Bannerlator αποθηκεύει και συγχρονίζει ως συνήθως. Η πρόοδος που δεν έχει αποθηκεύσει το ίδιο το παιχνίδι χάνεται.</string>
     <string name="lab_e6636b4a">Δεν υπάρχουν κοντέινερ</string>
     <string name="lab_e68afa09">Η λειτουργία που ζητείται από την τηλεόραση.</string>

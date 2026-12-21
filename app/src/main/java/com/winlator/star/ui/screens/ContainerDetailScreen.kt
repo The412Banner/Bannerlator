@@ -1821,6 +1821,19 @@ private fun TopLevelFields(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 52.dp, top = 2.dp, bottom = 4.dp)
             )
+            // LSFG model: Auto / LSFG 4 / LSFG 3.1 (the Rust Wayland compositor; Classic Wayland and X11 run 3.1).
+            val lsfgModels = listOf(Container.LSFG_MODEL_AUTO, Container.LSFG_MODEL_4, Container.LSFG_MODEL_3_1)
+            val lsfgModelLabels = listOf(
+                stringResource(R.string.frame_generation_lsfg_model_auto),
+                stringResource(R.string.frame_generation_lsfg_model_4),
+                stringResource(R.string.frame_generation_lsfg_model_3_1)
+            )
+            LabeledDropdown(
+                label = stringResource(R.string.frame_generation_lsfg_model),
+                options = lsfgModelLabels,
+                selectedOption = lsfgModelLabels[lsfgModels.indexOf(Container.normalizeLsfgModel(viewModel.lsfgModel)).coerceAtLeast(0)],
+                onSelect = { viewModel.lsfgModel = lsfgModels[lsfgModelLabels.indexOf(it).coerceAtLeast(0)] }
+            )
             // Experimental LSFG Native capture resolution, shown while
             // FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED is on. (The Vulkan 1.1 compat switch
             // lives below, outside this engine check: it also serves per-game overrides.)

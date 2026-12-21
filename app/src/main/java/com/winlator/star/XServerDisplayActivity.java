@@ -2655,6 +2655,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                 if (!resolvedFrameGenEngine().equals("lsfg-native")) {
                     changed |= saveFgValue("frameGenModel", String.valueOf(wModel));
                     changed |= saveFgValue("frameGenPerfPreset", String.valueOf(wPreset));
+                } else {
+                    changed |= saveFgValue("lsfgModel", s.getLsfgModel().getValue());
                 }
                 commitFgValues(changed);
                 // The limiter guard and the exact-fit slack still have to see the >=2 crossing.
@@ -3271,6 +3273,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         winFgNativeSession = computeWinFgNativeSession();
         XServerDrawerState.INSTANCE.setWinFgNative(winFgNativeSession);
         XServerDrawerState.INSTANCE.setLsfgPerformanceMode(resolvedLsfgPerformanceMode());
+        // LSFG model (Auto / 4 / 3.1): only the Rust Wayland compositor runs it, so the drawer row shows there only.
+        XServerDrawerState.INSTANCE.setLsfgModel(resolvedLsfgModel());
+        XServerDrawerState.INSTANCE.setLsfgModelSupported(waylandMode && com.winlator.star.core.WaylandEngine.isRust());
         // LSFG Native experimental capture resolution (FeatureFlags.LSFG_NATIVE_EXPERIMENTS_ENABLED;
         // with the flag off the seed is always panel, whatever the container stored).
         XServerDrawerState.INSTANCE.setFgCaptureResolution(
@@ -4798,8 +4803,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
     private void applyWaylandFrameGen(int multiplier, float flowScale, int model, int perfPreset) {
         final boolean lsfg = "lsfg-native".equals(resolvedFrameGenEngine());
         final boolean wfg = "wfg".equals(resolvedFrameGenEngine());
+        // LSFG model from the drawer (seeded from the game/container at launch, changed live there).
+        final String lsfgModel = XServerDrawerState.INSTANCE.getLsfgModel().getValue();
         Log.i("XServerDisplayActivity", "applyWaylandFrameGen: engine=" + (lsfg ? "lsfg-native" : wfg ? "wfg-native" : "winfg-native")
             + " multiplier=" + multiplier + " flow=" + flowScale
+            + (lsfg ? " model=" + lsfgModel : "")
             + (lsfg || wfg ? "" : " model=" + model + " preset=" + WINFG_PERF_PRESET + " (pinned; requested " + perfPreset + ")")
             + " refresh=" + currentDisplayRefreshHz());
         com.winlator.star.wayland.WaylandCompositor.nativeSetFrameGenEngine(lsfg
@@ -4809,6 +4817,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (lsfg) {
             com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgCachePath(
                 com.winlator.star.core.LsfgNative.cacheFile(this).getAbsolutePath());
+            // Rust compositor: switches live (rebuilds the chain). Classic: ignored, always LSFG 3.1.
+            com.winlator.star.wayland.WaylandCompositor.nativeSetLsfgModel(lsfgModelCode(lsfgModel));
         } else if (wfg) {
             // The preset picks WFG's flow resolution (applyWfgNative).
             com.winlator.star.wayland.WaylandCompositor.nativeSetWinFgTuning(4, WFG_PERF_PRESET);
@@ -4880,6 +4890,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
                         // frame generation before generation silently stops.
                         if (st.length >= 6 && st[5] > 0f)
                             text += String.format(java.util.Locale.US, "  %.1f ms/frame GPU", st[5]);
+                    }
+                    // The Rust compositor says which LSFG model runs (st[6]: 31 = LSFG 3.1, 40 = LSFG 4).
+                    if ("lsfg-native".equals(resolvedFrameGenEngine()) && st.length >= 7 && st[6] > 0) {
+                        if (st[6] == 40f) text = "LSFG 4 · " + text;
+                        else if (st[6] == 31f) text = "LSFG 3.1 · " + text;
                     }
                     if (haveEngineRates) XServerDrawerState.INSTANCE.setFrameGenReadout(text);
                     // Also feed the in-game HUD. Its own counter ticks once per
@@ -18258,6 +18273,7 @@ return true;
         fgSaved.put("frameGenModel", String.valueOf(resolvedFrameGenModel()));
         fgSaved.put("frameGenPerfPreset", String.valueOf(resolvedFrameGenPerfPreset()));
         fgSaved.put("lsfgPerformanceMode", resolvedLsfgPerformanceMode() ? "1" : "0");
+        fgSaved.put("lsfgModel", resolvedLsfgModel());
         fgSaved.put("fgCaptureResolution", resolvedFgCaptureResolution());
     }
 
@@ -18319,6 +18335,19 @@ return true;
     private boolean resolvedLsfgPerformanceMode() {
         String v = fgGameValue("lsfgPerformanceMode");
         return v.isEmpty() ? container.isLsfgPerformanceMode() : v.equals("1");
+    }
+
+    // LSFG Native model ("auto" / "4" / "3.1"): the game's own, else the container's.
+    private String resolvedLsfgModel() {
+        String v = fgGameValue("lsfgModel");
+        return v.isEmpty() ? container.getLsfgModel() : Container.normalizeLsfgModel(v);
+    }
+
+    /** Drawer value -> WaylandCompositor.LSFG_MODEL_*. */
+    private static int lsfgModelCode(String model) {
+        if (Container.LSFG_MODEL_4.equals(model)) return com.winlator.star.wayland.WaylandCompositor.LSFG_MODEL_4;
+        if (Container.LSFG_MODEL_3_1.equals(model)) return com.winlator.star.wayland.WaylandCompositor.LSFG_MODEL_3_1;
+        return com.winlator.star.wayland.WaylandCompositor.LSFG_MODEL_AUTO;
     }
 
     private String resolvedFgCaptureResolution() {

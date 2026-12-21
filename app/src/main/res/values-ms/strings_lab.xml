@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Hanya penting apabila permainan dipaparkan di bawah resolusi sesi.</string>
     <string name="lab_5482057e">Slot Pemain</string>
     <string name="lab_548c6bc1">Mematikan XInput supaya permainan hanya melihat tetikus dan papan kekunci sebenar.</string>
+    <string name="lab_5496f284">Model LSFG</string>
     <string name="lab_54b6c441">Cari komponen ini</string>
     <string name="lab_54d36ea9">Perubahan pada \"%1$s\"</string>
     <string name="lab_54ed9898">Sudah log masuk · 1 permainan</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Muat naik automatik ke Steam Cloud semasa keluar</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Memulakan…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Muat turun</string>
     <string name="lab_c99694b4">Menyambung…</string>
     <string name="lab_c9a07f62"> · kawalan pada skrin</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL berbilang thread (mesa_glthread)</string>
     <string name="lab_e6299d4d">Tambah sumber</string>
     <string name="lab_e63051f2">Tema, warna aksen, saiz dan orientasi.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Permainan ditutup dan Bannerlator menyimpan serta menyegerakkan seperti biasa. Kemajuan yang belum disimpan oleh permainan itu sendiri akan hilang.</string>
     <string name="lab_e6636b4a">Tiada container</string>
     <string name="lab_e68afa09">Mod yang diminta untuk dijalankan oleh TV.</string>

@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">仅在游戏渲染分辨率低于会话分辨率时才有影响。</string>
     <string name="lab_5482057e">玩家槽位</string>
     <string name="lab_548c6bc1">关闭 XInput，让游戏只识别真实的鼠标和键盘。</string>
+    <string name="lab_5496f284">LSFG 模型</string>
     <string name="lab_54b6c441">搜索这些组件</string>
     <string name="lab_54d36ea9">对“%1$s”的更改</string>
     <string name="lab_54ed9898">已登录 · 1 个游戏</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">退出时自动上传到 Steam 云</string>
     <string name="lab_c961a1bf">%1$s（自动）</string>
     <string name="lab_c96b1a45">正在启动…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">下载</string>
     <string name="lab_c99694b4">正在连接…</string>
     <string name="lab_c9a07f62"> · 屏幕按键</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">多线程 GL（mesa_glthread）</string>
     <string name="lab_e6299d4d">添加来源</string>
     <string name="lab_e63051f2">主题、强调色、大小和方向。</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">游戏会关闭，Bannerlator 会照常保存和同步。游戏本身尚未保存的进度将会丢失。</string>
     <string name="lab_e6636b4a">没有容器</string>
     <string name="lab_e68afa09">要求电视使用的输出模式。</string>

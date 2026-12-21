@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">لا يهم إلا عندما تُعرض لعبة بدقة أقل من دقة الجلسة.</string>
     <string name="lab_5482057e">خانات اللاعبين</string>
     <string name="lab_548c6bc1">يوقف XInput كي لا ترى الألعاب سوى الفأرة ولوحة المفاتيح الحقيقيتين.</string>
+    <string name="lab_5496f284">نموذج LSFG</string>
     <string name="lab_54b6c441">البحث في هذه المكوّنات</string>
     <string name="lab_54d36ea9">التغييرات على \"%1$s\"</string>
     <string name="lab_54ed9898">تم تسجيل الدخول · لعبة واحدة</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">رفع تلقائي إلى Steam Cloud عند الخروج</string>
     <string name="lab_c961a1bf">%1$s (تلقائي)</string>
     <string name="lab_c96b1a45">جارٍ البدء…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">التنزيلات</string>
     <string name="lab_c99694b4">جارٍ الاتصال…</string>
     <string name="lab_c9a07f62"> · عناصر التحكم على الشاشة</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL متعدد الخيوط (mesa_glthread)</string>
     <string name="lab_e6299d4d">إضافة مصدر</string>
     <string name="lab_e63051f2">المظهر ولون التمييز والحجم والاتجاه.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">تُغلق اللعبة ويحفظ Bannerlator ويزامن كالمعتاد. يضيع التقدم الذي لم تحفظه اللعبة نفسها.</string>
     <string name="lab_e6636b4a">لا توجد حاويات</string>
     <string name="lab_e68afa09">ما يُطلب من التلفاز العمل به.</string>

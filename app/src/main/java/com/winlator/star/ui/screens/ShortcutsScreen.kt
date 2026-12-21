@@ -5963,6 +5963,11 @@ internal fun ShortcutSettingsDialogScreen(
             .let { if (it == "lsfg") "lsfg-native" else it })
     }
     val lsfgDllAvailable = remember { File(context.filesDir, "lsfg-vk/Lossless.dll").isFile }
+    // LSFG Native model (auto / 4 / 3.1) — per-game override; saved only when it differs from the container's.
+    var lsfgModel by remember {
+        mutableStateOf(Container.normalizeLsfgModel(
+            shortcut.getExtra("lsfgModel", "").ifEmpty { shortcut.container.lsfgModel }))
+    }
 
     // FPS limiter — per-game override.
     var fpsLimiterEnabled by remember {
@@ -6470,6 +6475,7 @@ internal fun ShortcutSettingsDialogScreen(
             putExtra("maxGameRefreshRate", maxGameRefreshRate.ifEmpty { null })
             putExtra("unlockGameRefreshRate", unlockGameRefreshRate.ifEmpty { null })
             putExtra("frameGenEngine", frameGenEngine)
+            putExtra("lsfgModel", lsfgModel.takeIf { it != shortcut.container.lsfgModel })
             putExtra("fpsLimiterEnabled", if (fpsLimiterEnabled) "1" else "0")
             // Override-when-different: write the per-game key only when it differs from the global
             // default; otherwise null clears the extra so the game re-inherits (hasExtra=false).
@@ -6691,7 +6697,9 @@ internal fun ShortcutSettingsDialogScreen(
                     add("renderScale")
                     if (panelRates.isNotEmpty()) add("refresh")
                 }
-                add("frameGen"); add("fpsLimiter"); add("audio")
+                add("frameGen")
+                if (frameGenEngine == "lsfg-native") add("lsfgModel")
+                add("fpsLimiter"); add("audio")
                 if (!isLinuxEntry) {
                     add("emulator")
                     if (isArm64EC && box64ECInstalled) add("emulator64")
@@ -7968,6 +7976,23 @@ internal fun ShortcutSettingsDialogScreen(
                                     text = stringResource(R.string.frame_generation_lsfg_needs_dll),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            // LSFG model (Auto / LSFG 4 / LSFG 3.1): the Rust Wayland compositor; Classic Wayland and X11 run 3.1.
+                            if (frameGenEngine == "lsfg-native") {
+                                val lsfgModels = listOf(Container.LSFG_MODEL_AUTO, Container.LSFG_MODEL_4, Container.LSFG_MODEL_3_1)
+                                val lsfgModelLabels = listOf(
+                                    stringResource(R.string.frame_generation_lsfg_model_auto),
+                                    stringResource(R.string.frame_generation_lsfg_model_4),
+                                    stringResource(R.string.frame_generation_lsfg_model_3_1)
+                                )
+                                DpDrop(
+                                    dp, "lsfgModel",
+                                    label = stringResource(R.string.frame_generation_lsfg_model),
+                                    options = lsfgModelLabels,
+                                    selected = lsfgModelLabels[lsfgModels.indexOf(lsfgModel).coerceAtLeast(0)],
+                                    onSelect = { lsfgModel = lsfgModels[lsfgModelLabels.indexOf(it).coerceAtLeast(0)] },
+                                    enabled = fgVulkan,
                                 )
                             }
                         }

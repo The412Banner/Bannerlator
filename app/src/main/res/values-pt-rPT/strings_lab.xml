@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Só importa quando um jogo renderiza abaixo da resolução da sessão.</string>
     <string name="lab_5482057e">Posições dos jogadores</string>
     <string name="lab_548c6bc1">Desativa o XInput para que os jogos vejam apenas o rato e o teclado reais.</string>
+    <string name="lab_5496f284">Modelo LSFG</string>
     <string name="lab_54b6c441">Pesquisar nestes componentes</string>
     <string name="lab_54d36ea9">Alterações a \"%1$s\"</string>
     <string name="lab_54ed9898">Sessão iniciada · 1 jogo</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Enviar para o Steam Cloud ao sair</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">A iniciar…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Transferências</string>
     <string name="lab_c99694b4">A ligar…</string>
     <string name="lab_c9a07f62"> · os controlos no ecrã</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">GL em threads (mesa_glthread)</string>
     <string name="lab_e6299d4d">Adicionar origem</string>
     <string name="lab_e63051f2">Tema, cor de destaque, tamanho e orientação.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">O jogo fecha e o Bannerlator guarda e sincroniza como habitualmente. O progresso que o próprio jogo não guardou perde-se.</string>
     <string name="lab_e6636b4a">Sem contentores</string>
     <string name="lab_e68afa09">O modo em que a TV é instruída a funcionar.</string>

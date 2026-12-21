@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Yalnızca bir oyun oturumun çözünürlüğünün altında işlendiğinde önemlidir.</string>
     <string name="lab_5482057e">Oyuncu yuvaları</string>
     <string name="lab_548c6bc1">XInput\'u kapatır, böylece oyunlar yalnızca gerçek fare ve klavyeyi görür.</string>
+    <string name="lab_5496f284">LSFG modeli</string>
     <string name="lab_54b6c441">Bu bileşenlerde ara</string>
     <string name="lab_54d36ea9">\"%1$s\" üzerindeki değişiklikler</string>
     <string name="lab_54ed9898">Oturum açık · 1 oyun</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Çıkışta Steam Cloud\'a otomatik yükle</string>
     <string name="lab_c961a1bf">%1$s (otomatik)</string>
     <string name="lab_c96b1a45">Başlatılıyor…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">İndirilenler</string>
     <string name="lab_c99694b4">Bağlanıyor…</string>
     <string name="lab_c9a07f62"> · ekran kontrolleri</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">İş parçacıklı GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Kaynak ekle</string>
     <string name="lab_e63051f2">Tema, vurgu rengi, boyut ve yön.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Oyun kapanır ve Bannerlator her zamanki gibi kaydeder ve eşitler. Oyunun kendisinin kaydetmediği ilerleme kaybolur.</string>
     <string name="lab_e6636b4a">Konteyner yok</string>
     <string name="lab_e68afa09">TV\'ye bildirilen çalışma modu.</string>

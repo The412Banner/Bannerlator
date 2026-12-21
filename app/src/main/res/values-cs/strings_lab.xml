@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Má význam, jen když hra vykresluje v nižším rozlišení, než má relace.</string>
     <string name="lab_5482057e">Sloty hráčů</string>
     <string name="lab_548c6bc1">Vypne XInput, takže hry vidí jen skutečnou myš a klávesnici.</string>
+    <string name="lab_5496f284">Model LSFG</string>
     <string name="lab_54b6c441">Hledat v těchto komponentách</string>
     <string name="lab_54d36ea9">Změny v „%1$s“</string>
     <string name="lab_54ed9898">Přihlášeno · 1 hra</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Automaticky nahrávat do Steam Cloud při ukončení</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Spouštění…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Stažené</string>
     <string name="lab_c99694b4">Připojování…</string>
     <string name="lab_c9a07f62"> · ovládání na obrazovce</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Vícevláknové GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Přidat zdroj</string>
     <string name="lab_e63051f2">Téma, barva zvýraznění, velikost a orientace.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Hra se zavře a Bannerlator uloží a synchronizuje jako obvykle. Postup, který hra sama neuložila, se ztratí.</string>
     <string name="lab_e6636b4a">Žádné kontejnery</string>
     <string name="lab_e68afa09">S jakým režimem má TV běžet.</string>

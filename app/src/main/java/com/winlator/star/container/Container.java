@@ -854,6 +854,27 @@ public class Container {
         putExtra("lsfgPerformanceMode", performanceMode ? "1" : "0");
     }
 
+    // LSFG Native model on the Rust Wayland compositor: "auto" (LSFG 4 when the shader cache has it,
+    // else 3.1), "4" or "3.1". Classic Wayland and X11 always run 3.1 and ignore it.
+    public static final String LSFG_MODEL_AUTO = "auto";
+    public static final String LSFG_MODEL_4 = "4";
+    public static final String LSFG_MODEL_3_1 = "3.1";
+
+    /** Any stored value other than "4" / "3.1" reads as "auto". */
+    public static String normalizeLsfgModel(String v) {
+        if (v == null) return LSFG_MODEL_AUTO;
+        String t = v.trim();
+        return (t.equals(LSFG_MODEL_4) || t.equals(LSFG_MODEL_3_1)) ? t : LSFG_MODEL_AUTO;
+    }
+
+    public String getLsfgModel() {
+        return normalizeLsfgModel(getExtra("lsfgModel", LSFG_MODEL_AUTO));
+    }
+
+    public void setLsfgModel(String model) {
+        putExtra("lsfgModel", normalizeLsfgModel(model));
+    }
+
     // lsfg-vk "auto-enable at launch": when ON, the container starts frame generation LIVE at its saved
     // multiplier from the first frame (GameNative-style) instead of the safe global default (layer loaded
     // but frame gen OFF, opt-in per session from the FG drawer). Per-container, default ON to match

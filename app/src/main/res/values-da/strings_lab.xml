@@ -1211,6 +1211,7 @@
     <string name="lab_545e8271">Har kun betydning, når et spil renderer under sessionens opløsning.</string>
     <string name="lab_5482057e">Spillerpladser</string>
     <string name="lab_548c6bc1">Slår XInput fra, så spil kun ser den rigtige mus og det rigtige tastatur.</string>
+    <string name="lab_5496f284">LSFG-model</string>
     <string name="lab_54b6c441">Søg i disse komponenter</string>
     <string name="lab_54d36ea9">Ændringer i »%1$s«</string>
     <string name="lab_54ed9898">Logget ind · 1 spil</string>
@@ -2888,6 +2889,7 @@
     <string name="lab_c94d19de">Upload automatisk til Steam Cloud ved afslutning</string>
     <string name="lab_c961a1bf">%1$s (auto)</string>
     <string name="lab_c96b1a45">Starter…</string>
+    <string name="lab_c971921c">LSFG 4</string>
     <string name="lab_c9822616">Download</string>
     <string name="lab_c99694b4">Forbinder…</string>
     <string name="lab_c9a07f62"> · kontrollerne på skærmen</string>
@@ -3298,6 +3300,7 @@
     <string name="lab_e6241b0e">Trådet GL (mesa_glthread)</string>
     <string name="lab_e6299d4d">Tilføj kilde</string>
     <string name="lab_e63051f2">Tema, accentfarve, størrelse og retning.</string>
+    <string name="lab_e6396b28">LSFG 3.1</string>
     <string name="lab_e65c2a0e">Spillet lukkes, og Bannerlator gemmer og synkroniserer som normalt. Fremskridt, som spillet ikke selv har gemt, går tabt.</string>
     <string name="lab_e6636b4a">Ingen containere</string>
     <string name="lab_e68afa09">Det, tv\'et får besked på at køre med.</string>

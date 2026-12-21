@@ -984,6 +984,14 @@ internal object SettingsRegistry {
             visible = { _, values -> values("performance.frameGen") == "bionic" },
         ),
         SettingDef(
+            id = "performance.lsfgModel", category = "performance", group = T("Frame generation"), level = ADVANCED,
+            label = T("LSFG model"),
+            control = { _, _ -> seg(Container.LSFG_MODEL_AUTO to T("Auto"), Container.LSFG_MODEL_4 to T("LSFG 4"), Container.LSFG_MODEL_3_1 to T("LSFG 3.1")) },
+            vm = vmString({ Container.normalizeLsfgModel(it.lsfgModel) }, { vm, v -> vm.lsfgModel = Container.normalizeLsfgModel(v) }),
+            game = key("lsfgModel") { Container.normalizeLsfgModel(it) },
+            visible = { _, values -> values("performance.frameGen") == "lsfg-native" },
+        ),
+        SettingDef(
             id = "performance.fgCapture", category = "performance", group = T("Frame generation"), level = EXPERT,
             label = T("Capture resolution"), hint = T("Height the frame-generation chain runs at; the width follows your screen. Lower is much cheaper, softer."), tech = "fgCaptureResolution",
             control = { env, _ ->

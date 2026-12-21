@@ -1,5 +1,30 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — Wayland in Rust: overnight build DONE, installed + tested on the Odin (feat/wayland-rust 65fb534f, 01:1x EST)
+- Final build: CI build-artifacts 50736956018 (headSha 65fb534f) GREEN x4, Rust step ran in all 4. Installed on the Odin 3
+  (pubg, sha 2e9a7953 == staged, data kept). Classic stays the default; Rust = "Wayland engine: Rust" (Lab Expert row
+  graphics.wl.engine / Classic adapter dialog Advanced) or env BANNER_WAYLAND_ENGINE=rust; Rust engine Adreno-only.
+- Since 0e1efb44: audit (docs/wayland-rust/parity-audit.md: compositor 1305 implemented / 63 partial / 9 missing; adapter
+  132/22/49); fixes 7e35d2df (Adreno-only gate, BANNER_WLRS_* reach the Rust compositor via Os.setenv, Rust adapter only
+  when the Rust compositor really started) + 65fb534f (FPS limit on zero-copy, cursor-shape off by default, rotation,
+  Vulkan errors to the session log, stubs removed, FG pacing fed from Choreographer).
+- Device results (all 0 FATAL):
+  - DiRT Showdown bench: 8 alternating runs over 2 builds -> same fps (Rust mean 181.1 vs Classic 176.4 avg; mins mixed);
+    final build Rust 180.9 / 135.0. Pacing: present interval p99 Rust 8.75-9.5 ms vs Classic 16.75-17 ms; on screen Rust
+    120 vs Classic 117-119; real commit->on-screen p50 ~16-18 / p99 ~22-23 ms (Rust only measures it).
+  - 60 fps cap: Rust 60.1 on screen / 60.1 game (p99 17-18 ms); Classic 52.6 / 54.1.
+  - GTA IV menu: 120.4 both-ish (Rust every frame shown); keyboard input works; "Start" does not load (Social Club).
+  - Horizon Zero Dawn menu (vkd3d, copy path): about the same as Classic (both settle ~117 on screen); one run hit a
+    Wine heap/critical-section deadlock before the swapchain (not repeated in 3 later runs).
+  - HUD fps/ms feed works (GTA IV 120.3 fps / 8.3 ms).
+- NOT device-tested: frame generation (only armable from the in-game menu, not from a shortcut), HDR routes,
+  effects/upscalers/scaling modes, desktop mode, clipboard/IME, touch, cursor shapes, Mesa-WSI drivers (bundled Wayland
+  Turnip / imported), yserver hosted, gamescope, Mali/System driver.
+- Device state: final build installed; new shortcuts in container 1: "Grand Theft Auto IV", "DiRT Showdown (Rust)",
+  "Grand Theft Auto IV (Rust)", "Horizon Zero Dawn (Rust)"; test files /sdcard/Download/wlrs-test/; stayon restored (0);
+  peer root-74 told "done".
+- Open / user word: merge to main (not merged), FG + HDR + effects test from the in-game menu, delete test shortcuts.
+
 ## 2026-12-20 — Wayland in Rust: first device results (feat/wayland-rust 19758b4f, 23:50 EST)
 - Built: Rust compositor (bwl_compositor, drop-in JNI 67 natives + WaylandEngineNative.nativeBind) 60a570d7 + fixes
   19758b4f; Rust adapter (bwl_adapter, Vulkan ICD) 28eade87 + review fixes 2b2e5808 + 10-bit only with HDR 19758b4f;

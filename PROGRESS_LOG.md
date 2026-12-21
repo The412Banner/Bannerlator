@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG 4 in LSFG Native on the Rust compositor (feat/lsfg4-native, CI green, NOT device-tested)
+
+- Why: user: "use the same methods for 4 as we use on LSFG Native currently; best performance possible and smooth fps; if there is a fast path, do it". Lossless Scaling 3.3's Lossless.dll carries the LSFG 4 model (32 DXBC resources 401-432).
+- Plan: same cache builder (user's own DLL, vendored DXVK dxbc) + SPIRV-Tools half precision at import (MAKO / LSFG4-Android method); Rust port of MAKO's LSFG 4 graph on the existing LSFG Native engine (pacer, input copy, history, bridge); "LSFG model" Auto / 4 / 3.1; Classic Wayland and X11 stay 3.1.
+- Built (branch off main 0bfa2ef6):
+  - 515975e0 cache v2: LSFG 4 fp32 (401-432, SPIR-V 1.5, validated) + half-precision copies (0x10000 + id, all but 401/404/432); C++ loader reads v1 + v2 and keeps the 25 3.1 modules; v1 caches are rebuilt; chainFingerprint includes LSFG 4 (LosslessStore now takes 3.3 over 3.2.x). liblsfg4fp16.so = SPIRV-Tools 33e02568 + SPIRV-Headers 2a611a97 (LSFG4-Android's pins), built by tools/lsfg4-fp16/build.sh, cached in _build.yml, dlopen'ed by the builder.
+  - 35355ee4 Rust chain4.rs (MAKO lsfg40 at 118f9a7 via LSFG4-Android e8129d8): model resolve + fallback reasons in the session log, shaderFloat16 enabled at device creation when offered, bindings checked against the table before pipelines, prepass recorded once into SIMULTANEOUS_USE secondaries and replayed, one barrier per batch, pipelines kept across rebuilds, per-slot constants, history-only prepass (401/402/features) on priming / left-out frames. nativeSetLsfgModel (Classic: no-op), stats [6] model 31/40, [7] half precision.
+  - 478ff84e + 2663eba5 UI: "LSFG model" row (Lab advanced, Classic editors, in-game menus on Rust only), extra/per-game key lsfgModel, community configs, drawer readout "LSFG 4 · …", Lab texts in 32 languages; env BANNER_LSFG_MODEL / BANNER_LSFG4_FP16 / BANNER_LSFG4_FP16_ONLY / BANNER_LSFG4_SECONDARY exported per session.
+  - af0827b2 TESTING.md device checklist; credits in THIRD-PARTY-LICENSES.md + NOTICE_SPIRV_TOOLS.txt (MAKO / Eugenio Segala and contributors, snoozeGG, FrankBarretta, PancakeTAS, Khronos).
+- Offline proof: 3.3 DLL (sha256 91bf76c2) → 32/32 translated, spirv-val ok both precisions, 28 converted (403 has no half math), bindings match the table; the APK's own liblsfg4fp16.so run on the Odin CPU (bionic, under PRoot) makes a byte-identical cache (sha256 6b85d897; conversion 7.8 s there vs 0.7 s glibc, PRoot syscall tracing). lavapipe end to end through the public API with sync validation: moving square interpolated at the right place for 2x/3x/4x, RGBA8 + RGBA16F, both recording paths, live 4 <-> 3.1 switch, LSFG 3.1 unchanged; 0 validation errors. Half-precision stage 431 crashes lavapipe (its half exp2; the same module with exp2 in fp32 runs).
+- CI: build-artifacts 50865249067 green x4 (headSha 2663eba5; converter built + export check ran; Rust pair step ran). pubg artifact Bannerlator-lsfg4-native-pubg (APK sha256 bae208e3). Later commits: hostcheck tool + this log only.
+- Device test: not done (no install). Checklist in docs/wayland-rust/TESTING.md "LSFG 4 in LSFG Native".
+- Open: on-device picture/pacing/GPU time of LSFG 4 on Turnip, half precision on Turnip (431 first), no FG model label in the HUD widgets themselves (only the drawer readout shows it), merge = user word.
+- Resume: worktree /root/src/bl-rsfix, branch feat/lsfg4-native; offline kit /root/work/lsfg4-build (hostcheck, caches, lavapipe test: `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json LSFG_TEST_CACHE=/root/work/lsfg4-build/out/shaders.cache cargo test -p bwl_framegen --test lsfg_host_vulkan -- --nocapture`).
+
 ## 2026-12-21 — AIO Graphics Test 2.3.2 baked into the container pattern (feat/bake-aio-2.3.2, MERGED to main)
 
 - Why: AIO 2.3.2 (released 12-21, tag 642d051e) fixes the Direct3D 8 test on DXVK 2.7.1+ / 3.x (windowed devices passed a full-screen present interval, which DXVK 3.x rejects like Windows). User: merge, release, and bake into Bannerlator.

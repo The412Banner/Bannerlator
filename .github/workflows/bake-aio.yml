@@ -5,7 +5,7 @@
 # attached to an AIO-Graphics-Test release and commits the re-baked template to a branch, so the
 # 84 MB upload happens on the runner instead of from a phone. Only the AIO entries change: every other
 # entry stays byte-identical, and new exes carry their siblings' owner and mode. with_cursortest adds
-# the release's CursorTest.exe next to them; drop_classic removes the old drive_c/AIO Graphics Test/
+# the release's CursorTest.exe next to them, with_ffx_standin its amd_fidelityfx_dx12.dll; drop_classic removes the old drive_c/AIO Graphics Test/
 # (v1) folder. The entry count must match what was added and removed. Existing containers get the new
 # files only when PATTERN_CONTENT_VERSION in XServerDisplayActivity is bumped.
 name: Bake AIO Graphics Test into the container template
@@ -21,6 +21,10 @@ on:
         required: true
       with_cursortest:
         description: 'Also add the release CursorTest.exe to drive_c/AIO Graphics Test v2/'
+        type: boolean
+        default: true
+      with_ffx_standin:
+        description: 'Also add the release amd_fidelityfx_dx12.dll (NPU Upscaler Test, AIO 2.4.0+)'
         type: boolean
         default: true
       drop_classic:
@@ -45,6 +49,7 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         TAG: ${{ inputs.aio_tag }}
         WITH_CURSORTEST: ${{ inputs.with_cursortest }}
+        WITH_FFX_STANDIN: ${{ inputs.with_ffx_standin }}
         DROP_CLASSIC: ${{ inputs.drop_classic }}
       run: |
         set -euo pipefail
@@ -53,12 +58,13 @@ jobs:
         C="home/xuser/.wine/drive_c/AIO Graphics Test"
         EXES="AIO-Graphics-Test-32bit.exe AIO-Graphics-Test-64bit.exe"
         [ "$WITH_CURSORTEST" = "true" ] && EXES="$EXES CursorTest.exe"
+        [ "$WITH_FFX_STANDIN" = "true" ] && EXES="$EXES amd_fidelityfx_dx12.dll"
         mkdir -p dl "stage/$D"
         for e in $EXES; do
           gh release download "$TAG" -R The412Banner/AIO-Graphics-Test -p "$e" -D dl
         done
         ls -l dl
-        sha256sum dl/*.exe
+        sha256sum dl/*
         MT=$(gh release view "$TAG" -R The412Banner/AIO-Graphics-Test --json publishedAt --jq .publishedAt)
         zstd -dc "$T" > pattern.tar
         before=$(tar tf pattern.tar | wc -l)
@@ -110,6 +116,7 @@ jobs:
         git add app/src/main/assets/container_pattern_common.tzst
         msg="Bake AIO Graphics Test ${TAG} into the container pattern (drive_c/AIO Graphics Test v2)"
         [ "${{ inputs.with_cursortest }}" = "true" ] && msg="$msg, add CursorTest"
+        [ "${{ inputs.with_ffx_standin }}" = "true" ] && msg="$msg, add amd_fidelityfx_dx12.dll"
         [ "${{ inputs.drop_classic }}" = "true" ] && msg="$msg, drop the v1 folder"
         git commit -m "$msg"
         git push origin "HEAD:${BRANCH}"

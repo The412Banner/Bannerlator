@@ -15,7 +15,7 @@ use crate::util::{self, fill_out};
 use crate::wl::{self, Conn, WlArgument, WlMessage, WlProxy};
 use ash::vk;
 use bwl_common::time::{join, now_ns, split};
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::ffi::{c_int, c_void};
 use std::os::fd::{AsRawFd, FromRawFd, IntoRawFd, OwnedFd};
 use std::sync::{Arc, Condvar, Mutex, Weak};
@@ -415,12 +415,32 @@ pub fn conn_lost(c: &Conn) {
     }
 }
 
+/// Handles of the swapchains alive right now. A handle that is not here (already destroyed, or never
+/// ours) is never dereferenced: winewayland swapchain rebuilds can hand in an oldSwapchain that is gone
+/// (TurnipOS 0006: Mesa read it unchecked and crashed).
+static CHAINS: Mutex<Option<HashSet<u64>>> = Mutex::new(None);
+
+fn chain_is_live(raw: u64) -> bool {
+    raw != 0 && CHAINS.lock().map(|g| g.as_ref().is_some_and(|s| s.contains(&raw))).unwrap_or(false)
+}
+
+fn chain_add(raw: u64) {
+    if let Ok(mut g) = CHAINS.lock() {
+        g.get_or_insert_with(HashSet::new).insert(raw);
+    }
+}
+
+/// Forget a handle; false when it was not live.
+fn chain_remove(raw: u64) -> bool {
+    CHAINS.lock().map(|mut g| g.as_mut().is_some_and(|s| s.remove(&raw))).unwrap_or(false)
+}
+
 unsafe fn swapchain<'a>(h: vk::SwapchainKHR) -> Option<&'a Swapchain> {
     let raw = vk::Handle::as_raw(h);
-    if raw == 0 {
+    if !chain_is_live(raw) {
         None
     } else {
-        // SAFETY: the handle is a Box<Swapchain> we leaked.
+        // SAFETY: a live handle is a Box<Swapchain> we leaked and have not freed yet.
         Some(unsafe { &*(raw as usize as *const Swapchain) })
     }
 }
@@ -619,6 +639,8 @@ pub unsafe extern "system" fn create_swapchain(
         }
         if let Some(old) = swapchain(ci.old_swapchain) {
             retire_old(old);
+        } else if ci.old_swapchain != vk::SwapchainKHR::null() {
+            once!(warning, "swapchain: oldSwapchain {:#x} is not a live swapchain: ignored", vk::Handle::as_raw(ci.old_swapchain));
         }
         if let Ok(l) = surf.live.lock() {
             if *l != 0 {
@@ -796,6 +818,7 @@ pub unsafe extern "system" fn create_swapchain(
         );
         let raw = Box::into_raw(sc);
         let handle = raw as usize as u64;
+        chain_add(handle);
         if let Ok(mut l) = surf.live.lock() {
             *l = handle;
         }
@@ -850,6 +873,10 @@ pub unsafe extern "system" fn destroy_swapchain(h: vk::Device, sc: vk::Swapchain
         let Some(dev) = device(h) else { return };
         let raw = vk::Handle::as_raw(sc);
         if raw == 0 {
+            return;
+        }
+        if !chain_remove(raw) {
+            once!(warning, "swapchain: vkDestroySwapchainKHR on {raw:#x}, which is not a live swapchain: ignored");
             return;
         }
         let b = Box::from_raw(raw as usize as *mut Swapchain);
@@ -1019,6 +1046,12 @@ unsafe fn acquire(dev: &Device, sc: &Swapchain, timeout: u64, sem: vk::Semaphore
         let now = now_ns();
         if now >= deadline {
             return vk::Result::TIMEOUT;
+        }
+        if now.saturating_sub(t0) > 2_000_000_000 {
+            let queued = s.imgs.iter().filter(|i| matches!(i, Img::Queued)).count();
+            let held = s.imgs.iter().filter(|i| matches!(i, Img::Acquired)).count();
+            once!(warning, "acquire: no free image for 2 s ({queued} of {} at the compositor, {held} held by the program, {} presents in flight)",
+                s.imgs.len(), s.inflight.len());
         }
         let wait = (deadline - now).min(100_000_000);
         s = match sc.sh.cond.wait_timeout(s, Duration::from_nanos(wait)) {
@@ -1220,7 +1253,8 @@ fn present_one(sc: &Swapchain, image: u32, app_id: u64, mode: Option<vk::Present
     let st = chain_status(sc, &mut s);
     if st != vk::Result::SUCCESS {
         if (image as usize) < s.imgs.len() {
-            s.imgs[image as usize] = Img::Free(None);
+            // The app's rendering into it may still run: whoever acquires it next waits for that.
+            s.imgs[image as usize] = Img::Free(fd.and_then(|f| bwl_common::fence::dup(f.as_raw_fd())));
         }
         return st;
     }
@@ -1230,6 +1264,11 @@ fn present_one(sc: &Swapchain, image: u32, app_id: u64, mode: Option<vk::Present
     let Some(dup) = fd.and_then(|f| bwl_common::fence::dup(f.as_raw_fd())) else {
         once!(warning, "present: no render-done fence to send; frame dropped");
         s.imgs[image as usize] = Img::Free(None);
+        // Never shown, but done: a vkWaitForPresentKHR on its id must not wait for an event that never comes.
+        s.max_app_id_sent = s.max_app_id_sent.max(app_id);
+        s.presented_app_id = s.presented_app_id.max(app_id);
+        drop(s);
+        sc.sh.cond.notify_all();
         return vk::Result::SUCCESS;
     };
     let mode = match mode {
@@ -1404,6 +1443,22 @@ mod tests {
         assert_eq!(u[8], 1000);
         assert_eq!(u[9], 50);
         assert_eq!((u[10], u[11]), (800, 400));
+    }
+
+    #[test]
+    fn dead_swapchain_handles_are_not_dereferenced() {
+        // A handle that was never ours (or is gone) must not be read: this one points nowhere.
+        let bogus = 0x0000_dead_beef_0000u64;
+        // SAFETY: swapchain() must reject the handle before touching it.
+        assert!(unsafe { swapchain(vk::Handle::from_raw(bogus)) }.is_none());
+        assert!(!chain_remove(bogus), "a second destroy of an unknown handle is refused");
+        let live = 0x0000_1234_5678_0000u64;
+        chain_add(live);
+        assert!(chain_is_live(live));
+        assert!(chain_remove(live));
+        assert!(!chain_is_live(live) && !chain_remove(live), "destroyed once only");
+        // SAFETY: as above.
+        assert!(unsafe { swapchain(vk::SwapchainKHR::null()) }.is_none());
     }
 
     #[test]

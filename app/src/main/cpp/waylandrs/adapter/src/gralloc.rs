@@ -291,7 +291,10 @@ unsafe fn make_image(
         if r != vk::Result::SUCCESS {
             return Err(format!("vkCreateImage {r:?}"));
         }
-        let fd = ahb_fd(ahb).ok_or("gralloc handle without a dma-buf")?;
+        let Some(fd) = ahb_fd(ahb) else {
+            destroy_attempt(dev, &at);
+            return Err("gralloc handle without a dma-buf".into());
+        };
         let r = match kind {
             ImportKind::DmaBuf => {
                 let Some(fdp) = dev.f.get_memory_fd_properties else { destroy_attempt(dev, &at); return Err("no fd properties".into()) };

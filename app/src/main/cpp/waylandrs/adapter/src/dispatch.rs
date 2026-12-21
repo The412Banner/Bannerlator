@@ -149,7 +149,10 @@ pub fn classify(name: &[u8]) -> Level {
     if s.starts_with("vkQueue") {
         return Level::Queue;
     }
+    // vkEnumeratePhysicalDevices / ...Groups(KHR) are instance commands (matched above); every other
+    // vkEnumeratePhysicalDevice* (e.g. ...QueueFamilyPerformanceQueryCountersKHR) takes a VkPhysicalDevice.
     if s.starts_with("vkGetPhysicalDevice")
+        || s.starts_with("vkEnumeratePhysicalDevice")
         || s.starts_with("vkGetDisplayModeProperties")
         || s.starts_with("vkGetDisplayPlane")
         || s.starts_with("vkCreateDisplayMode")
@@ -202,6 +205,9 @@ mod tests {
         assert_eq!(classify(b"vkCreateDebugUtilsMessengerEXT"), Level::Instance);
         assert_eq!(classify(b"vkEnumerateInstanceVersion"), Level::Global);
         assert_eq!(classify(b"vkAcquireProfilingLockKHR"), Level::Device);
+        assert_eq!(classify(b"vkEnumeratePhysicalDevices"), Level::Instance);
+        assert_eq!(classify(b"vkEnumeratePhysicalDeviceGroupsKHR"), Level::Instance);
+        assert_eq!(classify(b"vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR"), Level::PhysicalDevice);
     }
 
     #[test]

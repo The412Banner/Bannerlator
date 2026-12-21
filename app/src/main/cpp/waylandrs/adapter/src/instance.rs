@@ -889,6 +889,11 @@ fn intercepted(name: &[u8]) -> usize {
     use crate::{device as d, memory as m, wsi as w};
     let f: vk::PFN_vkVoidFunction = match name {
         b"vkGetInstanceProcAddr" => pfn!(crate::icd_get_instance_proc_addr as vk::PFN_vkGetInstanceProcAddr),
+        // Loader interface v7: these must also be reachable through vk_icdGetInstanceProcAddr.
+        b"vk_icdNegotiateLoaderICDInterfaceVersion" => {
+            pfn!(crate::vk_icdNegotiateLoaderICDInterfaceVersion as unsafe extern "system" fn(*mut u32) -> vk::Result)
+        }
+        b"vk_icdGetPhysicalDeviceProcAddr" => pfn!(crate::vk_icdGetPhysicalDeviceProcAddr as vk::PFN_vkGetInstanceProcAddr),
         b"vkCreateInstance" => pfn!(create_instance as vk::PFN_vkCreateInstance),
         b"vkEnumerateInstanceExtensionProperties" => {
             pfn!(enumerate_instance_extension_properties as vk::PFN_vkEnumerateInstanceExtensionProperties)
@@ -1063,6 +1068,14 @@ mod tests {
         assert!(!n.contains(&"VK_EXT_line_rasterization".to_string()));
         assert!(n.contains(&"VK_KHR_pipeline_library".to_string()));
         assert!(!n.contains(&"VK_KHR_present_wait".to_string()));
+    }
+
+    #[test]
+    fn icd_v7_names_through_gipa() {
+        assert!(get_instance_proc_addr(None, c"vk_icdNegotiateLoaderICDInterfaceVersion").is_some());
+        assert!(get_instance_proc_addr(None, c"vk_icdGetPhysicalDeviceProcAddr").is_some());
+        // Not a physical-device command: the loader must not take it for one.
+        assert!(get_physical_device_proc_addr(None, c"vk_icdGetPhysicalDeviceProcAddr").is_none());
     }
 
     #[test]

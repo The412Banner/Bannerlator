@@ -24,6 +24,13 @@
 - Device test: not done (no install). Checklist in docs/wayland-rust/TESTING.md "LSFG 4 in LSFG Native".
 - Open: on-device picture/pacing/GPU time of LSFG 4 on Turnip, half precision on Turnip (431 first), no FG model label in the HUD widgets themselves (only the drawer readout shows it), merge = user word.
 - Resume: worktree /root/src/bl-rsfix, branch feat/lsfg4-native; offline kit /root/work/lsfg4-build (hostcheck, caches, lavapipe test: `VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json LSFG_TEST_CACHE=/root/work/lsfg4-build/out/shaders.cache cargo test -p bwl_framegen --test lsfg_host_vulkan -- --nocapture`).
+## 2026-12-21 — Rust compositor: latch-ready starvation guard MERGED (fix/rust-latch-starvation d516817b)
+
+- Why: a D3D12 test with NeuralScale on (peer session, AIO NPU Upscaler Test) froze on the Rust engine: the adapter sent ~1630 presents per 10 s, the compositor discarded 1630 and showed 1. Classic worked; BANNER_WLRS_LATCH_READY=0 fixed it (1566 of 1573 shown) = mailbox + latch-ready starvation (each frame's GPU work outlasted the gap to the next present, so every waiting frame was replaced before its fence signalled).
+- Built: d516817b — bpresent.rs: when unready mailbox presents were replaced and more than one refresh passed without a latch, the newest waiting present is latched unsignalled (GPU-side acquire wait); slower games keep latch-when-ready. Logs once "banner_present: no ready frame for one refresh ...".
+- CI: build-artifacts 50879767931 green x4 (headSha d516817b).
+- Device test (Odin): peer t8 GPU mode + t9 NPU mode = picture moves, 0 crashes; DiRT benchmark (Rust, zero-copy) 132.0 avg / 92.6 min with the guard vs 128.7 / 95.9 with latch-ready off on the same build = no regression (both below this morning's ~181: thermal 3, warm battery).
+- Open: v1 shows a new frame only every second vsync when starved (438 game frames / 10 s on screen). v2 48ee220e on the branch latches at every refresh (CI 50883999307 green), not device-tested yet; goes into the LSFG 4 tuning test build.
 
 ## 2026-12-21 — AIO Graphics Test 2.3.2 baked into the container pattern (feat/bake-aio-2.3.2, MERGED to main)
 

@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — Wayland in Rust MERGED to main (user "merge into main", ~07:0x EST)
+- Fast-forward b1d2fc6f -> 9bad766a (feat/wayland-rust). Backup refs/backup/20261221/main-before-wayland-rust = b1d2fc6f.
+  Code on main == tested build 1d199bd2 (only PROGRESS_LOG + docs/wayland-rust/TESTING.md after it; checked with
+  git diff 1d199bd2..main -- app .github = empty). Tested build: CI 50789823515 green x4, installed on the Odin
+  (pubg da643bfb). Main CI 50794055313 started on 9bad766a.
+- What still needs testing: docs/wayland-rust/TESTING.md (frame generation, HDR, upscalers/effects, real Mali/Xclipse,
+  touch/pointer lock/IME/clipboard, desktop mode, cursors, Mesa-WSI drivers, yserver/gamescope on Rust, long sessions,
+  other devices). Not released. Branch feat/wayland-rust kept (delete = user word).
+
 ## 2026-12-21 — Wayland in Rust: non-Adreno parity + Rust default, INSTALLED (feat/wayland-rust 1d199bd2, 06:4x EST)
 - User 05:2x/06:0x EST: Rust must handle non-Adreno like Classic Wayland and X11; install when ready; Rust = default.
 - 4f58ef94: Rust is the default Wayland engine (Classic selectable; yserver-hosted + gamescope sessions keep Classic

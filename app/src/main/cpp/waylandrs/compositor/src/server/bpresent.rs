@@ -59,6 +59,12 @@ pub struct Chain {
     color: Option<Arc<BannerColor>>,
     /// The last configure (preferred size) sent.
     configured: Option<(u32, u32)>,
+    /// When a present of this swapchain was last latched (0 = never): the latch-ready starvation guard.
+    last_latch_ns: i64,
+    /// Waiting mailbox presents replaced by a newer one before their fence signalled, since the last latch.
+    replaced_unready: u32,
+    /// The starvation guard has latched an unsignalled mailbox present at least once (logged once).
+    starved_logged: bool,
 }
 
 #[derive(Default)]
@@ -188,6 +194,10 @@ fn latch(comp: &mut Comp, chain: u32, q: Queued) {
         discard_queued(comp, chain, q, false);
         return;
     };
+    if let Some(c) = comp.bp.chains.get_mut(&chain) {
+        c.last_latch_ns = bwl_common::time::now_ns() as i64;
+        c.replaced_unready = 0;
+    }
     let (counted, qcolor) = (q.counted, q.color.clone());
     if let Some(b) = comp.bufs.dmabufs.get_mut(&key) {
         b.acquire = q.fence;
@@ -256,6 +266,9 @@ fn present_mailbox(comp: &mut Comp, chain: u32, q: Queued) {
     let key = comp.bp.chains.get(&chain).and_then(|c| c.images.get(q.image as usize).copied()).unwrap_or(0);
     let prev = comp.bp.chains.get_mut(&chain).and_then(|c| c.waiting.take());
     if let Some(p) = prev {
+        if let Some(c) = comp.bp.chains.get_mut(&chain) {
+            c.replaced_unready = c.replaced_unready.saturating_add(1);
+        }
         unwatch(comp, chain, &p);
         discard_queued(comp, chain, p, true);
     }
@@ -301,6 +314,26 @@ pub fn on_vsync(comp: &mut Comp, v: &Vsync) {
         };
         if let Some(q) = take {
             latch(comp, k, q);
+        }
+        // Latch-ready starvation guard (mailbox): a game that presents faster than the refresh while
+        // each frame's GPU work outlasts the gap to its next present replaces every waiting frame
+        // before its fence signals, so nothing would ever be shown. When unready frames were replaced and
+        // a refresh passed without a latch, the newest waiting frame goes up unsignalled; the GPU-side
+        // acquire wait covers its rendering. Slower games (nothing replaced) keep latch-when-ready.
+        let starved = comp.bp.chains.get_mut(&k).and_then(|c| {
+            if c.mode == MODE_FIFO || c.waiting.is_none() || c.replaced_unready == 0 || now - c.last_latch_ns <= interval {
+                return None;
+            }
+            let first = !c.starved_logged;
+            c.starved_logged = true;
+            c.waiting.take().map(|w| (w, first))
+        });
+        if let Some((w, first)) = starved {
+            if first {
+                slog!("layer", "banner_present: no ready frame for one refresh (each frame's GPU work outlasts the gap to the next present); the newest frame is shown while its rendering finishes");
+            }
+            unwatch(comp, k, &w);
+            latch(comp, k, w);
         }
     }
 }
@@ -357,7 +390,7 @@ impl Dispatch<BannerPresentManagerV1, ()> for Comp {
                 }
             }
             comp.bp.chains.insert(key, Chain { res, sid, images: Vec::new(), pace: false, mode: MODE_FIFO, fifo: VecDeque::new(), waiting: None, logged: false,
-                                               color: None, configured: None });
+                                               color: None, configured: None, last_latch_ns: 0, replaced_unready: 0, starved_logged: false });
         }
     }
     fn destroyed(comp: &mut Comp, _c: ClientId, r: &BannerPresentManagerV1, _: &()) {

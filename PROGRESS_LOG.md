@@ -1,5 +1,24 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Wayland in Rust: compositor + adapter pair, overnight build (feat/wayland-rust, IN PROGRESS)
+- Why: user order 12-20 ~21:30 EST: full Rust rebuild of our Wayland compositor and the adapter "like 2 puzzle pieces",
+  using the current C code as the guide, with every improvement found (Ludashi DisplayX, Pipetto DisplayX ideas,
+  TurnipOS); one branch; build all, then test DiRT Showdown benchmark, GTA IV, Horizon Zero Dawn on the Odin 3.
+  Device + installs authorised for this job tonight.
+- Plan: docs/superpowers/specs/2026-12-20-wayland-rust-design.md (7f017362). Maps of the Classic code (the spec):
+  docs/wayland-rust/current-compositor-map.md (af428ded), current-adapter-map.md (1b1f9f3d). Research:
+  docs/wayland-rust/research-ludashi-displayx.md, research-turnipos.md.
+- Built so far: cargo workspace app/src/main/cpp/waylandrs (proto: banner_ahb_v1 v3, banner_desktop_v1 v2, NEW
+  banner_present_v1 pair protocol; common: time, dlsym, log, sync_file, AHardwareBuffer) 1b1f9f3d; fx + framegen
+  skeletons de9bba65; app side 98bd14b1: "Wayland engine" Default/Classic/Rust (key waylandEngine, env
+  BANNER_WAYLAND_ENGINE) in Lab + Classic adapter settings, WaylandEngine.select() (Rust lib loaded on demand,
+  RegisterNatives over WaylandCompositor; WaylandEngineNative.nativeBind(false) back to Classic), Rust adapter asset
+  wayland/adapter-rs/libvulkan_banner_rs.so installed like the Classic one and handed to the game where the
+  adapter would be; CI step builds both Rust libs (NOT compiled/CI-run yet).
+- In flight: 4 builders (adapter; compositor core + present; effects + HDR; frame generation).
+- Device: Odin BL = 97fed396 (main code). Peer root-74 hands-off until "done".
+- Proof level: nothing compiled into an APK, NOT device-tested.
+
 ## 2026-12-20 — Phone keyboard typing MERGED to main (user "merge", 20:4x EST)
 - Fast-forward of feat/phone-keyboard-typing (tested build 97fed396 + log commits only), backup
   refs/backup/20261220/main-before-phone-keyboard-typing = bac80cb5. CI on the code: build-artifacts 50703284807 green x4,

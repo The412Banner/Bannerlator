@@ -34,7 +34,9 @@ public final class WaylandEngine {
      *  value does not carry over. */
     private static final String[] RUST_LSFG_SWITCHES = {
         "BANNER_LSFG_MODEL", "BANNER_LSFG4_FP16", "BANNER_LSFG4_FP16_ONLY", "BANNER_LSFG4_SECONDARY",
-        "BANNER_LSFG4_REFINED", "BANNER_LSFG31_FP16", "BANNER_LSFG4_BARRIERS" };
+        "BANNER_LSFG4_REFINED", "BANNER_LSFG31_FP16", "BANNER_LSFG4_BARRIERS",
+        // Frame-generation test switches read per session: cleared too, so A/B runs do not inherit them.
+        "BANNER_WLRS_FG_FLOW", "BANNER_WLRS_FG_GPU_TIMES", "BANNER_WLRS_FG_GPU_WINDOW" };
 
     /** The Rust compositor's own switches (BANNER_WLRS_*, plus {@link #RUST_LSFG_SWITCHES}) are read from
      *  the app process environment: copy the ones the user typed for this game/container there before the

@@ -9314,7 +9314,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     //                (2026-11-24).
     //          "10" = Game Controller Tester 3.00 (POW Games) in drive_c/Game Controller Test, replacing
     //                 2.13: same file names plus ru.loc, so nothing is left to delete (2026-11-28).
-    private static final String PATTERN_CONTENT_VERSION = "10";
+    //          "11" = AIO Graphics Test 2.3.2 (+ its CursorTest.exe) in drive_c/AIO Graphics Test v2:
+    //                 the Direct3D 8 test runs on DXVK 2.7.1+ (2026-12-21).
+    private static final String PATTERN_CONTENT_VERSION = "11";
 
     private void setupWineSystemFiles() {
         String appVersion = String.valueOf(AppUtils.getVersionCode(this));

@@ -19,14 +19,17 @@ yserver-hosted and gamescope sessions use Classic unless Rust is picked explicit
 | HUD fps/ms feed | works |
 | Zero-copy (banner_present_v1) + copy path | both work |
 | BCn texture emulation forced on Adreno (`WRAPPER_EMULATE_BCN=2`) | textures correct, bench 177 fps, 0 crashes |
+| Frame generation LSFG Native (DiRT, after the cadence fix) | 60/2x = 120, 30/2x = 60, 30/3x = 90, 30/4x = 120 on screen; frame log: 0 late, 0 out of order, 8.31 ms spacing |
+| Frame generation WFG (DiRT) | no flicker, ~106-113 shown at 60 real |
+| Fusion HUD charging sign (right end of the header) | works (user screenshots) |
 
 ## Still to test
 
 Highest value first. Use the "(Rust)" shortcuts or any game (Rust is the default); compare with
 `BANNER_WAYLAND_ENGINE=classic`. Check `/sdcard/Download/Bannerlator/<game>/wayland/wayland-*.log` and logcat for FATAL.
 
-1. **Frame generation** (LSFG Native, Win-FG Native, WFG) — only armable from the in-game menu (a shortcut starts at
-   multiplier 0). Check 2x/3x/4x, the new pacing on vsync, and `BANNER_WLRS_FG_FIRST=1` (generate before upscaling).
+1. **Frame generation, rest** — LSFG Native and WFG done in DiRT; still: Win-FG Native, other games (D3D12/vkd3d,
+   D3D9), frame generation together with an upscaler, and `BANNER_WLRS_FG_FIRST=1` (generate before upscaling).
 2. **HDR** — HDR output on: zero-copy HDR, route 1 (whole-scene HDR on the layer), route 2 (HDR10 copy swapchain),
    Rust adapter `set_color` metadata (10-bit formats are only offered while the display allows HDR).
 3. **Upscalers / screen effects / scaling modes** (NIS, FSR, SGSR, CAS, deband, letterbox/stretch/integer).

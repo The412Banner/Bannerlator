@@ -829,7 +829,7 @@ internal object GraphicsRows {
         ),
         adapterRow(
             "graphics.wl.engine", WaylandAdapterSettings.KEY_ENGINE, L("Wayland engine"),
-            L("Classic: the C compositor and adapter. Rust: the new Rust compositor and adapter pair (test)."),
+            L("Rust (default): the Rust compositor and adapter pair. Classic: the older C compositor and adapter."),
             options = listOf("" to L("Default"), WaylandAdapterSettings.ENGINE_CLASSIC to L("Classic"), WaylandAdapterSettings.ENGINE_RUST to L("Rust")),
         ),
         adapterRow(

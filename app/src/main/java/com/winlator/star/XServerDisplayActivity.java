@@ -9653,8 +9653,17 @@ public class XServerDisplayActivity extends AppCompatActivity {
             String shortcutCfg = shortcut != null ? shortcut.getExtra("graphicsDriverConfig", "") : null;
             if (shortcutCfg != null && shortcutCfg.isEmpty()) shortcutCfg = null;
             EnvVars userEnv = effectiveUserEnv();
-            boolean rust = com.winlator.star.core.WaylandAdapterSettings.resolve(containerCfg, shortcutCfg,
-                    userEnv, null).engineRust;
+            com.winlator.star.core.WaylandAdapterSettings.Effective eng =
+                    com.winlator.star.core.WaylandAdapterSettings.resolve(containerCfg, shortcutCfg, userEnv, null);
+            boolean rust = eng.engineRust;
+            // Rust is the default for Wine games; yserver-hosted and gamescope (Linux) sessions are not
+            // device-tested on it yet, so they keep Classic unless Rust is picked explicitly.
+            boolean explicit = eng.sources.containsKey(com.winlator.star.core.WaylandAdapterSettings.KEY_ENGINE);
+            if (rust && !explicit && (yserverHosted || gamescopeMode)) {
+                Log.i("XServerDisplayActivity", "wayland: Classic engine for this " + (yserverHosted ? "yserver" : "gamescope")
+                        + " session (Rust only when picked)");
+                return false;
+            }
             if (rust && !com.winlator.star.core.WaylandEngine.supportedGpu()) {
                 Log.w("XServerDisplayActivity", "wayland: Rust engine is Adreno-only for now; Classic on this GPU");
                 return false;

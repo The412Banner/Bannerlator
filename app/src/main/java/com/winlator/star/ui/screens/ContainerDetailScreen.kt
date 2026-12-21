@@ -3497,7 +3497,7 @@ internal fun WaylandDriverSettingsDialog(
                     )
                     WaylandTriStateRow(
                         label = "Wayland engine",
-                        help = "Classic: the C compositor and adapter. Rust: the new Rust compositor and adapter pair (test).",
+                        help = "Rust (default): the Rust compositor and adapter pair. Classic: the older C compositor and adapter.",
                         options = listOf("" to defaultWord, "classic" to "Classic", "rust" to "Rust"),
                         value = adapter[com.winlator.star.core.WaylandAdapterSettings.KEY_ENGINE] ?: "",
                         onChange = { setKey(com.winlator.star.core.WaylandAdapterSettings.KEY_ENGINE, it) }

@@ -27,8 +27,9 @@ import java.util.Map;
  *   waylandModifiers    "" | 1 | 0                      → 0 = BANNER_WSI_NO_MODIFIERS=1
  *   waylandKgslShim     "" | 1 | 0                      → BANNER_KGSL_POLL_FIX
  *   waylandSubgroups    "" | auto | 0                   → 0 = BANNER_WRAPPER_NO_SUBGROUPS=1
- *   waylandEngine       "" | classic | rust             → rust = the Rust compositor + Rust adapter pair
- *                                                          (BANNER_WAYLAND_ENGINE=rust for the guest)
+ *   waylandEngine       "" | classic | rust             → "" / rust = the Rust compositor + Rust adapter pair
+ *                                                          (the default), classic = the C compositor + Mesa adapter
+ *                                                          (BANNER_WAYLAND_ENGINE=rust|classic for the guest)
  * </pre>
  * "" = Default = don't inject (the launch behaves as it did before this existed).
  *
@@ -50,7 +51,7 @@ public final class WaylandAdapterSettings {
     public static final String KEY_KGSL_SHIM = "waylandKgslShim";
     /** Auto (""/auto) = the adapter reports the driver's subgroup support on Mesa drivers; 0 = hide it. */
     public static final String KEY_SUBGROUPS = "waylandSubgroups";
-    /** "" / classic = the C compositor + Mesa adapter; rust = the Rust compositor + Rust adapter (one pair). */
+    /** "" / rust = the Rust compositor + Rust adapter (one pair, the default); classic = the C compositor + Mesa adapter. */
     public static final String KEY_ENGINE = "waylandEngine";
     public static final String ENGINE_CLASSIC = "classic";
     public static final String ENGINE_RUST = "rust";
@@ -125,7 +126,7 @@ public final class WaylandAdapterSettings {
         public String presentMode;             // "mailbox" | "fifo" | null
         public Boolean asyncCopy, zeroCopy, clientFence, ubwc, modifiers, kgslShim;
         public boolean subgroupsOff;          // Subgroups: Off (the adapter hides subgroup support)
-        public boolean engineRust;            // Wayland engine: Rust (compositor + adapter pair)
+        public boolean engineRust = true;     // Wayland engine: Rust (compositor + adapter pair), the default
         public final Map<String, Source> sources = new HashMap<>();
 
         private Source src(String key) { Source s = sources.get(key); return s == null ? Source.NONE : s; }
@@ -146,7 +147,7 @@ public final class WaylandAdapterSettings {
             if (modifiers != null) parts.add("modifiers " + (modifiers ? "on" : "off"));
             if (kgslShim != null) parts.add("KGSL shim " + (kgslShim ? "on" : "off"));
             if (subgroupsOff) parts.add("subgroups off");
-            if (engineRust) parts.add("Rust engine");
+            if (!engineRust) parts.add("Classic engine");
             if (parts.isEmpty()) return "nothing changed (compositor and driver defaults)";
             return String.join(" · ", parts);
         }
@@ -255,7 +256,7 @@ public final class WaylandAdapterSettings {
         if ((v = pick(s, c, KEY_KGSL_SHIM, e)) != null && parseFlag(v) != null) kgsl = parseFlag(v);
         // Subgroups: only Off (0) changes anything; Auto is the adapter's own driver check.
         if ((v = pick(s, c, KEY_SUBGROUPS, e)) != null) e.subgroupsOff = Boolean.FALSE.equals(parseFlag(v));
-        if ((v = pick(s, c, KEY_ENGINE, e)) != null) e.engineRust = ENGINE_RUST.equalsIgnoreCase(v);
+        if ((v = pick(s, c, KEY_ENGINE, e)) != null) e.engineRust = !ENGINE_CLASSIC.equalsIgnoreCase(v);
 
         // Env vars the user typed win; the compositor side reads the resolved value, so parse them here.
         if (userEnv != null) {
@@ -273,7 +274,7 @@ public final class WaylandAdapterSettings {
             if (userEnv.has(ENV_NO_SUBGROUPS)) { e.subgroupsOff = envOn(userEnv.get(ENV_NO_SUBGROUPS), false); e.sources.put(KEY_SUBGROUPS, Source.ENV); }
             if (userEnv.has(ENV_ENGINE)) {
                 String en = userEnv.get(ENV_ENGINE);
-                e.engineRust = en != null && ENGINE_RUST.equalsIgnoreCase(en.trim());
+                e.engineRust = en == null || !ENGINE_CLASSIC.equalsIgnoreCase(en.trim());
                 e.sources.put(KEY_ENGINE, Source.ENV);
             }
         }
@@ -320,10 +321,7 @@ public final class WaylandAdapterSettings {
         }
         putFlag(envVars, e, KEY_KGSL_SHIM, ENV_KGSL_SHIM, e.kgslShim);
         if (e.subgroupsOff && !e.fromEnv(KEY_SUBGROUPS)) envVars.put(ENV_NO_SUBGROUPS, "1");
-        if (!e.fromEnv(KEY_ENGINE)) {
-            if (e.engineRust) envVars.put(ENV_ENGINE, ENGINE_RUST);
-            else envVars.remove(ENV_ENGINE);
-        }
+        if (!e.fromEnv(KEY_ENGINE)) envVars.put(ENV_ENGINE, e.engineRust ? ENGINE_RUST : ENGINE_CLASSIC);
     }
 
     private static void putFlag(EnvVars envVars, Effective e, String key, String env, Boolean value) {

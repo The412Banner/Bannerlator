@@ -3,6 +3,7 @@ name = "bwl_compositor"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+build = "build.rs"
 
 [lib]
 name = "bannerwayland_rs"
@@ -18,3 +19,18 @@ wayland-protocols-wlr = { workspace = true }
 ash = { workspace = true }
 jni = { workspace = true }
 libc = { workspace = true }
+bwl_fx = { path = "../fx" }
+bwl_framegen = { path = "../framegen", optional = true }
+
+[features]
+default = ["framegen"]
+framegen = ["dep:bwl_framegen"]
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+wayland-client = { workspace = true }
+wayland-protocols = { workspace = true, features = ["client", "server", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "0.3", features = ["client", "server"] }
+bwl_proto = { workspace = true, features = ["server", "client"] }

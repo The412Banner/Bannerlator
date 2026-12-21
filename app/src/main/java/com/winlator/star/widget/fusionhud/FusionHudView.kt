@@ -40,6 +40,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** U+26A1 with the text-presentation selector, so the system draws it in the span's colour (not the emoji). */
+private const val BOLT = "\u26A1\uFE0E"
+
 /**
  * Fusion HUD — the 4th selectable in-game overlay. One color-coded visual language rendered at four
  * SIZE modes (Full / Tiles / Pill / Minimal), all driven by the shared [FpsCounter] (incl. the new
@@ -156,6 +159,7 @@ class FusionHudView(
     private val colDisp = 0xFF4DD0E1.toInt()   // display server (X11 / Wayland)
     private val colHdr = 0xFFFFD54F.toInt()    // HDR on screen
     private val colUps = 0xFF64FFDA.toInt()    // NeuralScale upscaler
+    private val colCharge = 0xFF5CE07A.toInt() // on a charger (shown instead of the watts)
 
     // ---- Paints -----------------------------------------------------------
     // Bold sans for every size (the neon look, user mockups 2026-12-15).
@@ -372,6 +376,15 @@ class FusionHudView(
         presentedFps > 0f && kotlin.math.abs(presentedFps - v) > maxOf(1f, v * 0.10f)
 
     private fun fmt1(v: Float): String = String.format(Locale.US, "%.1f", v)
+
+    /** The power figure: "4.8W", or "⚡ Charging" on a charger, where the battery's watts are the charge rate
+     *  and not what the game draws. null when power is hidden or unknown. */
+    private fun powerSpans(s: HudMetrics.Snapshot, px: Float, col: Int, word: String = " Charging"): List<Span>? = when {
+        !showPower -> null
+        s.battery.charging -> listOf(Span(BOLT, colCharge, px), Span(word, colCharge, px))
+        s.battery.watts > 0f -> listOf(Span("${fmt1(s.battery.watts)}W", col, px))
+        else -> null
+    }
     private fun lowText(v: Float): String? = if (v <= 0f) null else fmt1(v)
 
     // number (white, or "—" muted when null) + unit (muted, smaller)
@@ -694,9 +707,9 @@ class FusionHudView(
     private fun headerSpans(s: HudMetrics.Snapshot, px: Float, watts: Boolean = true, compact: Boolean = false): List<Span>? {
         val l = ArrayList<Span>()
         if (showGpuModel && gpuNameText().isNotBlank()) l += gpuModelSpans(px, colValue, compact)
-        if (watts && showPower && s.battery.watts > 0f) {
+        if (watts) powerSpans(s, px, colValue)?.let {
             if (l.isNotEmpty()) l += Span(" · ", colDim, px)
-            l += Span("${fmt1(s.battery.watts)}W", colValue, px)
+            l += it
         }
         return l.ifEmpty { null }
     }
@@ -988,7 +1001,7 @@ class FusionHudView(
         run {
             val bp = if (showBattery) s.battery.percent else null
             val bt = if (showBatteryTemp) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, subPx, subPx * 0.8f) else emptyList()
-            val bw = if (showPower && s.battery.watts > 0f) listOf(Span("${fmt1(s.battery.watts)}W", colDim, subPx)) else null
+            val bw = powerSpans(s, subPx, colDim, " charging")
             if (bp != null || bt.isNotEmpty() || bw != null)
                 tiles += TileSpec("BAT", colBat, numUnit(bp?.toString(), "%", valPx, valPx * 0.5f), dotJoin(listOfNotNull(bt.ifEmpty { null }, bw)))
         }
@@ -1258,7 +1271,7 @@ class FusionHudView(
                 if (it.isNotEmpty()) { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += it }
             }
             // The watts head the panel with the GPU name; with no header line they stay here.
-            if (header == null && showPower && s.battery.watts > 0f) { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += Span("${fmt1(s.battery.watts)}W", colValue, px) }
+            if (header == null) powerSpans(s, px, colValue)?.let { if (v.isNotEmpty()) v += Span(" · ", colDim, px); v += it }
             if (v.isNotEmpty()) rrows += HudRow(Span("BAT", colBat, px), v)
         }
         var ry = top; var rightR = rx
@@ -1362,7 +1375,7 @@ class FusionHudView(
             if (showBatteryTempPill) pillTemp(s.battery.tempC, HudMetrics.TempSensor.BATTERY, px, unitPx).let {
                 if (it.isNotEmpty()) { if (l.isNotEmpty()) l += Span(" · ", colDim, px); l += it }
             }
-            if (showPower && s.battery.watts > 0f) { if (l.isNotEmpty()) l += Span(" · ", colDim, px); l += Span("${fmt1(s.battery.watts)}W", colValue, px) }
+            powerSpans(s, px, colValue)?.let { if (l.isNotEmpty()) l += Span(" · ", colDim, px); l += it }
             if (l.isNotEmpty()) secs += listOf(Span("BAT ", colBat, px)) + l
         }
         if (hdrState != FusionHdr.NONE) secs += hdrLine(px)

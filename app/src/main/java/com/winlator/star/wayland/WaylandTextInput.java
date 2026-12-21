@@ -222,16 +222,27 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
     /** A tap on the session screen (a click in the guest). */
     public void onUserTap() {
         GuestText g = guestText;
-        if (g != null && guestCaret && !compositorTextMode()) g.tapped();
+        if (g != null && guestCaret && !compositorTextMode()) {
+            if (!keyboardShown()) sessionLog("tap, asking the guest whether it was on the text box");
+            g.tapped();
+        }
     }
 
     /** The user tapped the text box, or the text cursor moved to another one: the keyboard they
      *  closed comes back, as a tablet's does. */
     private void reopenKeyboard() {
-        if (hardwareKeyboardPresent() || keyboardShown()) return;
+        if (hardwareKeyboardPresent()) return;
+        boolean wasShown = keyboardShown();
         takeFocus();
-        if (imm != null && imm.showSoftInput(view, 0) && !userForced) autoShown = true;
-        Log.i(TAG, "keyboard shown again for the guest");
+        boolean shown = imm != null && imm.showSoftInput(view, 0); /* harmless when it is up */
+        if (shown && !userForced) autoShown = true;
+        if (!wasShown) sessionLog("shown again (text box tapped or a new one)" + (shown ? "" : ", refused by Android"));
+    }
+
+    /** A line in the session log (Share logs) and logcat. */
+    private static void sessionLog(String message) {
+        Log.i(TAG, "keyboard " + message);
+        try { WaylandCompositor.nativeLog("keyboard", message); } catch (Throwable ignored) {}
     }
 
     private boolean keyboardShown() {
@@ -242,10 +253,12 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
 
     private void textModeChanged(boolean wasTextMode, String program) {
         if (textMode() && !wasTextMode) {
+            if (autoShown && !keyboardShown()) autoShown = false; /* the user closed the one we opened */
             if (!autoShown && !userForced && !hardwareKeyboardPresent()) {
                 takeFocus();
-                if (imm != null && imm.showSoftInput(view, 0)) autoShown = true;
-                Log.i(TAG, "keyboard shown for " + program);
+                boolean shown = imm != null && imm.showSoftInput(view, 0);
+                if (shown) autoShown = true;
+                sessionLog("shown for " + program + (shown ? "" : " (refused by Android)"));
             } else if (userForced) {
                 takeFocus();                       /* the user's keyboard switches to text mode */
             }
@@ -254,7 +267,7 @@ public final class WaylandTextInput implements WaylandCompositor.TextInputListen
             if (autoShown) {
                 if (imm != null) imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
                 autoShown = false;
-                Log.i(TAG, "keyboard hidden");
+                sessionLog("hidden, no text box");
             }
             giveFocusBack();                       /* back to key mode for whoever had focus */
             if (imm != null) imm.restartInput(view);

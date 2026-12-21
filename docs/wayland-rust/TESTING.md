@@ -1,0 +1,60 @@
+# Wayland in Rust — test status
+
+The Rust Wayland compositor (`app/src/main/cpp/waylandrs/compositor`) and the Rust adapter
+(`app/src/main/cpp/waylandrs/adapter`) are the default Wayland engine. Classic (the C compositor + Mesa adapter)
+stays selectable: Wayland adapter settings → Wayland engine → Classic, or env `BANNER_WAYLAND_ENGINE=classic`.
+yserver-hosted and gamescope sessions use Classic unless Rust is picked explicitly.
+
+## Device-proven (AYN Odin 3 Portal, Adreno 830, Android 15, 2026-12-20/21)
+
+| What | Result |
+|---|---|
+| Engine switch per shortcut/container + Rust as default | works (original DiRT Showdown shortcut runs on Rust) |
+| DiRT Showdown (D3D11, 32-bit) built-in benchmark | same fps as Classic (8 alternating runs), picture correct, 0 crashes |
+| GTA IV (D3D9, 32-bit) menus | 120 fps, every frame shown, keyboard input works |
+| Horizon Zero Dawn (D3D12/vkd3d) menu | same steady fps as Classic, NPU upscaler (FSR 4.1 Lite) active |
+| Frame pacing | present interval p99 ~9 ms (every 120 Hz refresh) vs Classic ~16.75 ms |
+| FPS limiter on zero-copy | 60 cap = 60.1 on screen (Classic 52.6) |
+| Real game-to-screen lag (session log timing line) | measured, ~16-18 ms p50 in DiRT |
+| HUD fps/ms feed | works |
+| Zero-copy (banner_present_v1) + copy path | both work |
+| BCn texture emulation forced on Adreno (`WRAPPER_EMULATE_BCN=2`) | textures correct, bench 177 fps, 0 crashes |
+
+## Still to test
+
+Highest value first. Use the "(Rust)" shortcuts or any game (Rust is the default); compare with
+`BANNER_WAYLAND_ENGINE=classic`. Check `/sdcard/Download/Bannerlator/<game>/wayland/wayland-*.log` and logcat for FATAL.
+
+1. **Frame generation** (LSFG Native, Win-FG Native, WFG) — only armable from the in-game menu (a shortcut starts at
+   multiplier 0). Check 2x/3x/4x, the new pacing on vsync, and `BANNER_WLRS_FG_FIRST=1` (generate before upscaling).
+2. **HDR** — HDR output on: zero-copy HDR, route 1 (whole-scene HDR on the layer), route 2 (HDR10 copy swapchain),
+   Rust adapter `set_color` metadata (10-bit formats are only offered while the display allows HDR).
+3. **Upscalers / screen effects / scaling modes** (NIS, FSR, SGSR, CAS, deband, letterbox/stretch/integer).
+4. **Real Mali / Xclipse / PowerVR device** — BCn decode on a GPU without BCn, the 3 `BANNER_MALI_*` switches,
+   ARM-blob SPIR-V edits, PanVK, old-blob Vulkan 1.3 emulation with DXVK 2.x, pass-through command buffers on the Mali
+   blob. Needs a tester (e.g. Mali Retroid Pocket 4 Pro).
+5. **Input**: touch (touchpad + direct), pointer lock / relative mouse in a shooter, controller via BANNERIN,
+   on-screen keyboard / IME text input, clipboard both ways.
+6. **Desktop mode** (Wine desktop, several windows, occlusion skip), window moves/resizes, popups/menus.
+7. **Cursor**: Windows cursor images (cursor-shape is off by default; `BANNER_WLRS_CURSOR_SHAPE=1` = shape images).
+8. **Other drivers on the Rust compositor**: bundled Wayland Turnip / imported Mesa-WSI drivers (fifo-v1,
+   commit-timing, linux-dmabuf v5, xdg v6), Qualcomm System driver, older Qualcomm blobs.
+9. **yserver hosted and gamescope sessions** with `BANNER_WAYLAND_ENGINE=rust` (Classic by default there).
+10. **Long sessions** (heat, memory), alt-tab / app in background and back, rotating devices (Pocket FIT panel),
+    HDMI/external display, games that rebuild the swapchain often.
+11. **Other devices**: Red Magic 12 Pro (A850), Pocket FIT / Elite, Retroid Duo (A722).
+12. Copy-path presentation times via `VK_GOOGLE_display_timing` (only if the driver lists it).
+
+## Known gaps (not built yet)
+- Compositor/protocol: damage rectangles, SUBOPTIMAL returns, HDR fail/retry, plain dma-buf / wl_shm fallback for
+  the Rust adapter.
+- One Horizon Zero Dawn run hit an intermittent Wine heap/critical-section deadlock before its first frame (not
+  repeated in 3 later runs; Wine side, not the compositor).
+- GTA IV "Start" does not load the game here (Social Club / this copy; same on Classic).
+
+## Switches
+`BANNER_WAYLAND_ENGINE=rust|classic`; Rust compositor `BANNER_WLRS_*` (PRESENT, CHOREOGRAPHER, FRAME_TIMELINE,
+COMMIT_LATCH, BACK_PRESSURE, GPU_FENCES, PRESENT_TIME, LATCH_READY, FIFO, CAP_PERIODS, OCCLUSION, ADPF, REUSE_TX,
+STATS, DMABUF_V5, XDG_V6, COMPAT, FG_FIRST, FG_TIMELINE, CURSOR_SHAPE) set per game/container env (=0 turns a default
+off). Adapter: the Classic `WRAPPER_*` / `BANNER_*` env (see docs/wayland-rust/adapter-nonadreno-progress.md) plus
+`BANNER_VKRS_*`.

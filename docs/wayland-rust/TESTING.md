@@ -52,7 +52,7 @@ Highest value first. Use the "(Rust)" shortcuts or any game (Rust is the default
 11. **Other devices**: Red Magic 12 Pro (A850), Pocket FIT / Elite, Retroid Duo (A722).
 12. Copy-path presentation times via `VK_GOOGLE_display_timing` (only if the driver lists it).
 
-## LSFG 4 in LSFG Native (branch feat/lsfg4-native, not device-tested yet)
+## LSFG 4 in LSFG Native (device-tested on the Odin 3 Portal, DiRT, 12-21)
 
 Needs Lossless Scaling 3.3 or newer: its Lossless.dll carries the 32 LSFG 4 shaders (RCDATA 401-432). After the
 update the app rebuilds the shader cache by itself (cache version 2). Setting: **LSFG model** (Auto / LSFG 4 /

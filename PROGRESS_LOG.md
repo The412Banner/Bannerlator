@@ -1,5 +1,13 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG 4 merged into main (Rust Wayland LSFG Native), with the frame-waiting fix v2 (from feat/lsfg4-native db6d0a50)
+
+- Why: user go after the DiRT test ("felt better and gave proper fps").
+- Built: CI 50899245290 (db6d0a50) green x4; pubg APK installed on the Odin 16:2x EST (hash = staged). Rust/C++ code identical to e0835155, the build the user tested; the rest is main's AIO 2.4.0 bake.
+- Device test (user, Odin, DiRT Showdown 1280x720, effects off, 60 cap, 2x, flow 0.60): LSFG 4 High 119.8-120.4 fps shown, 3.25 / 4.06 ms GPU per real frame (p50 / p99), 73-142 late per 10 s; LSFG 3.1 120.3, 1.00 / 1.73 ms, 42-47 late; LSFG 4 Low 117.5-120.1, 3.10 ms. No freeze in play, no crash. One frame smears on a sudden car or camera snap (seen on 3.1 twice and LSFG 4 Low once).
+- Not tested on a device: the frame-waiting fix v2 (48ee220e) with the NeuralScale GPU and NPU tests (v1 was); LSFG 4 at 3x / 4x; flow 0.5 / 0.8; LSFG 3.1 half precision.
+- Next (user order): fewer waits between the LSFG 4 jobs (118 barriers per real frame, dependency floor 63, same picture), then frame generation before the screen effects, then an optional shorter display time for generated frames (idea: snoozeGG/LSFG4-Android dev12 "Cleaner motion").
+
 ## 2026-12-21 — LSFG tuning round: GPU time, precise barriers, motion detail, 3.1 half precision, autostart (feat/lsfg4-native, CI green, NOT device-tested)
 
 - Why: first device test (Odin, user 13:37-13:38 EST, DiRT, 60 cap, 2x, flow 0.80, Panel 1920x1080): LSFG 4 correct but too heavy (103-105 shown, game 56/s, 336-360 late per 10 s, scene CPU p99 18-19 ms, GPU 89-91 %); LSFG 3.1 same settings 119.3 shown. User: tuning round "sure can't hurt"; defaults unchanged, the parent measures on the device.

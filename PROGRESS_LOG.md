@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — Fusion HUD charging sign MERGED to main (feat/hud-charging 4d06f846, ~07:4x EST)
+- User: the HUD showed 35 W while charging (the battery watts are |V*I|, so on a charger they are the charge rate).
+  Built: FusionHudView.kt powerSpans(): on a charger (CHARGING or FULL) "⚡ Charging" (U+26A1 + U+FE0E, green) instead
+  of the watts in Full/Pill/Mega/Tiles/Bar; Minimal unchanged. Mockups /sdcard/Download/FusionHUD-charging-mockups.
+- CI build-artifacts 50799802930 green x4; installed on the Odin (pubg sha 453a98e4); DEVICE-PROVEN by user screenshots
+  (charging: "Adreno 830 · ⚡ Charging" green; unplugged: "Adreno 830 · 2.8W").
+- Merged: fast-forward 82499b2f -> 4d06f846 (backup refs/backup/20261221/main-before-hud-charging). Not released.
+- Follow-up (user): put "⚡ Charging" at the far right of the header -> branch fix/hud-charging-right (in progress).
+
 ## 2026-12-21 — Wayland in Rust MERGED to main (user "merge into main", ~07:0x EST)
 - Fast-forward b1d2fc6f -> 9bad766a (feat/wayland-rust). Backup refs/backup/20261221/main-before-wayland-rust = b1d2fc6f.
   Code on main == tested build 1d199bd2 (only PROGRESS_LOG + docs/wayland-rust/TESTING.md after it; checked with

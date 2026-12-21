@@ -1,5 +1,20 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — Wayland in Rust: non-Adreno parity + Rust default, INSTALLED (feat/wayland-rust 1d199bd2, 06:4x EST)
+- User 05:2x/06:0x EST: Rust must handle non-Adreno like Classic Wayland and X11; install when ready; Rust = default.
+- 4f58ef94: Rust is the default Wayland engine (Classic selectable; yserver-hosted + gamescope sessions keep Classic
+  unless Rust is picked: not device-tested there). 1d199bd2: adapter non-Adreno parity (BCn emulation with format props
+  v1/v2/v3, CPU decode with threads/cache/mark, ARM SPIR-V edits, 3 Mali switches, ARM-blob fakes/hides, forced
+  features, WRAPPER_VK_VERSION raise, ARM RGBA-first, non-QTI gralloc AHB import; bcdec ported to Rust, byte-exact on
+  ~245k blocks; fixes Classic's wrong BC4/BC5 SNORM decode on AArch64; 49 host tests) + Adreno-only gate removed.
+- CI build-artifacts 50789823515 (1d199bd2) GREEN x4 (pubg checked: Rust step success). Installed on the Odin (pubg sha
+  da643bfb == staged).
+- Device: original "DiRT Showdown" shortcut (no engine key) started on Rust by default, 60 cap held (59.8 on screen,
+  zero-copy). Forced BCn decode (WRAPPER_EMULATE_BCN=2): "16 of 16 BC formats decoded on the CPU", first BC1 image
+  decoded, race textures correct (screenshot wlrs-test/bcn1/run1-r-60s.png), bench 177.4 / 116.4, 0 FATAL.
+- Not device-tested: a real Mali/Xclipse GPU (needs a tester), FG/HDR/effects/desktop/clipboard/touch.
+- Open (compositor/protocol side): damage rects, SUBOPTIMAL, HDR retry, plain dma-buf / wl_shm fallback.
+
 ## 2026-12-21 — Wayland in Rust: overnight build DONE, installed + tested on the Odin (feat/wayland-rust 65fb534f, 01:1x EST)
 - Final build: CI build-artifacts 50736956018 (headSha 65fb534f) GREEN x4, Rust step ran in all 4. Installed on the Odin 3
   (pubg, sha 2e9a7953 == staged, data kept). Classic stays the default; Rust = "Wayland engine: Rust" (Lab Expert row

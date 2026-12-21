@@ -116,6 +116,8 @@ pub struct Presenter {
     pub(crate) perf: VkPerf,
     pub(crate) retired: Vec<(u64, i64)>,
     pub(crate) presented: Vec<(u64, i64, bool)>,
+    /// Copy-path frames with a real on-screen time (VK_GOOGLE_display_timing): (ring seq, ns).
+    pub(crate) copy_presented: Vec<(u64, i64)>,
     pub(crate) layers: layer::Layers,
     pub(crate) fx: Option<bwl_fx::Fx>,
     pub(crate) fx_serial: u64,
@@ -149,6 +151,7 @@ impl Presenter {
             perf: VkPerf::default(),
             retired: Vec::new(),
             presented: Vec::new(),
+            copy_presented: Vec::new(),
             layers: layer::Layers::new(),
             fx: None,
             fx_serial: 0,
@@ -221,6 +224,10 @@ impl Presenter {
         std::mem::take(&mut self.presented)
     }
 
+    pub fn take_copy_presented(&mut self) -> Vec<(u64, i64)> {
+        std::mem::take(&mut self.copy_presented)
+    }
+
     pub fn take_fence_watches(&mut self) -> Vec<(u64, i32)> {
         std::mem::take(&mut self.fence_watches)
     }
@@ -257,6 +264,11 @@ impl Presenter {
 
     pub fn layer_frames_take(&mut self) -> u32 {
         std::mem::take(&mut self.layers.stat_frames)
+    }
+
+    /// Pool-buffer layer frames so far in this 10 s window (not taken).
+    pub fn layer_frames_peek(&self) -> u32 {
+        self.layers.stat_frames
     }
 
     pub fn layer_drops_take(&mut self) -> u32 {

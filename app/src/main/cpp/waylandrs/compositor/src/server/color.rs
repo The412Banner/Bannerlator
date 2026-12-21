@@ -1024,6 +1024,8 @@ struct CmSurf {
 pub struct ColorState {
     surfs: HashMap<Sid, CmSurf>,
     last_named: Option<ClientId>,
+    /// banner_present_v1 swapchains: the description their latest shown present carries.
+    present: HashMap<Sid, Arc<BannerColor>>,
 }
 
 fn same_desc(a: &Option<Arc<CmDesc>>, b: &Option<Arc<CmDesc>>) -> bool {
@@ -1072,7 +1074,100 @@ pub fn color_of(comp: &Comp, sid: Sid) -> Option<Arc<BannerColor>> {
     if GATE.load(Relaxed) != 1 {
         return None;
     }
+    // A banner_present swapchain describes its own frames (set_color); wp_color_management otherwise.
+    if let Some(c) = comp.color.present.get(&sid) {
+        return Some(c.clone());
+    }
     comp.color.surfs.get(&sid).and_then(|cs| cs.current.as_ref()).map(|d| d.c.clone())
+}
+
+pub const VK_COLOR_SPACE_SRGB_NONLINEAR: u32 = 0;
+pub const VK_COLOR_SPACE_HDR10_ST2084: u32 = 1_000_104_008;
+pub const VK_COLOR_SPACE_HDR10_HLG: u32 = 1_000_104_010;
+pub const VK_COLOR_SPACE_PASS_THROUGH: u32 = 1_000_104_013;
+
+fn vk_color_space_name(cs: u32) -> String {
+    match cs {
+        VK_COLOR_SPACE_SRGB_NONLINEAR => "sRGB".into(),
+        VK_COLOR_SPACE_HDR10_ST2084 => "HDR10".into(),
+        VK_COLOR_SPACE_HDR10_HLG => "HLG".into(),
+        VK_COLOR_SPACE_PASS_THROUGH => "pass-through".into(),
+        1_000_104_002 => "extended-sRGB-linear".into(),
+        1_000_104_014 => "extended-sRGB".into(),
+        1_000_104_007 => "BT2020-linear".into(),
+        _ => format!("colour space {cs}"),
+    }
+}
+
+/// set_color values as the parametric creator's (wp_color_management units); None = nothing to tag.
+fn present_params(color_space: u32, md: &[u32; 12]) -> Option<Params> {
+    let (primaries, tf) = match color_space {
+        VK_COLOR_SPACE_HDR10_ST2084 => (PRIMARIES_BT2020, TF_ST2084_PQ),
+        VK_COLOR_SPACE_HDR10_HLG => (PRIMARIES_BT2020, TF_HLG),
+        _ => return None,
+    };
+    let mut mprim = [0i32; 8];
+    for (k, v) in md[..8].iter().enumerate() {
+        // 0.00002 units -> wp_color_management's 1/1,000,000
+        mprim[k] = (*v as i64 * 20).min(i32::MAX as i64) as i32;
+    }
+    Some(Params {
+        tf, primaries, has_mprim: md[..8].iter().any(|v| *v != 0), mprim,
+        has_mlum: md[8] > 0, mlum_min: md[9], mlum_max: md[8],
+        has_cll: md[10] > 0, cll: md[10], has_fall: md[11] > 0, fall: md[11],
+    })
+}
+
+/// The description of a banner_present_v1.set_color (colour space = VkColorSpaceKHR; `md` = VkHdrMetadataEXT
+/// in the protocol's units: primaries x/y in 0.00002, max luminance nits, min luminance 0.0001 nit, max
+/// CLL / FALL nits). None = nothing to tag (gate closed, or an SDR / pass-through colour space).
+pub fn desc_from_present(color_space: u32, md: &[u32; 12], who: &str) -> Option<Arc<BannerColor>> {
+    if GATE.load(Relaxed) != 1 {
+        return None;
+    }
+    let p = present_params(color_space, md)?;
+    let (c, dropped) = desc_from_params(&p, next_identity());
+    log(&format!("image description #{} from {} (banner_present_v1 swapchain, {}): {} (on a display layer: dataspace {})",
+                 c.identity, who, vk_color_space_name(color_space), c.text, dataspace_name(c.dataspace)));
+    if !dropped.is_empty() {
+        log(&format!("image description #{}: dropped HDR metadata that breaks the protocol's rules:{dropped} (Android gets the rest)", c.identity));
+    }
+    Some(Arc::new(c))
+}
+
+/// A banner_present_v1 image was latched: the description its present carried applies to the surface
+/// from now on (the swapchain's equivalent of wl_surface.commit).
+pub fn present_color(comp: &mut Comp, sid: Sid, c: Option<Arc<BannerColor>>) {
+    if GATE.load(Relaxed) != 1 {
+        return;
+    }
+    let same = match (comp.color.present.get(&sid), &c) {
+        (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+        (None, None) => true,
+        _ => false,
+    };
+    if same {
+        return;
+    }
+    let who = comp.describe(sid);
+    let old = match &c {
+        Some(d) => comp.color.present.insert(sid, d.clone()),
+        None => comp.color.present.remove(&sid),
+    };
+    if let Some(d) = c {
+        log(&format!("{}: image description #{} now applies to its frames ({}; from its swapchain)", who, d.identity, d.text));
+        if d.dataspace != 0 {
+            with(|s| {
+                s.hdr.applied += 1;
+                s.hdr.applied_who = clip(&who, 159);
+            });
+            if !comp.zero_copy {
+                log(&format!("{who}: zero-copy presentation is OFF, so its HDR frames are composed into the HDR picture (one extra pass per frame) - switch Zero-copy presentation on for the direct path"));
+            }
+        }
+    } else if let Some(o) = old {
+        log(&format!("{}: image description #{} removed - its frames are sRGB again", who, o.identity));
+    }
 }
 
 /// A program that presented HDR has left: say where the session stands now.
@@ -1089,6 +1184,7 @@ pub fn client_gone(_comp: &mut Comp, name: &str) {
 /// The wl_surface is gone: its colour-management object (if any) is inert from now on.
 pub fn surface_gone(comp: &mut Comp, sid: Sid) {
     comp.color.surfs.remove(&sid);
+    comp.color.present.remove(&sid);
 }
 
 // ---------------------------------------------------------------- the gate
@@ -1434,6 +1530,26 @@ impl Dispatch<WpImageDescriptionInfoV1, ()> for Comp {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn present_set_color_descriptions() {
+        // VkHdrMetadataEXT as the Rust adapter sends it: BT.2020 primaries x/y * 50000, 1000 nits, 0.005 nit, CLL 800, FALL 400
+        let md = [35400, 14600, 8500, 39850, 6550, 2300, 15635, 16450, 1000, 50, 800, 400];
+        let p = present_params(VK_COLOR_SPACE_HDR10_ST2084, &md).expect("HDR10 is tagged");
+        let (c, dropped) = desc_from_params(&p, 7);
+        assert!(dropped.is_empty(), "{dropped}");
+        assert_eq!(c.dataspace, ADATASPACE_BT2020_PQ);
+        assert!(c.has_st2086 && c.has_cta861);
+        assert!((c.red[0] - 0.708).abs() < 1e-6 && (c.white[1] - 0.329).abs() < 1e-6);
+        assert!((c.min_lum - 0.005).abs() < 1e-6 && c.max_lum == 1000.0 && c.max_cll == 800.0 && c.max_fall == 400.0);
+        // no metadata yet (the swapchain's first set_color): tagged, metadata-less
+        let (c, _) = desc_from_params(&present_params(VK_COLOR_SPACE_HDR10_ST2084, &[0; 12]).expect("tagged"), 8);
+        assert!(c.dataspace == ADATASPACE_BT2020_PQ && !c.has_st2086 && !c.has_cta861);
+        let (c, _) = desc_from_params(&present_params(VK_COLOR_SPACE_HDR10_HLG, &[0; 12]).expect("tagged"), 9);
+        assert_eq!(c.dataspace, ADATASPACE_BT2020_HLG);
+        assert!(present_params(VK_COLOR_SPACE_SRGB_NONLINEAR, &md).is_none());
+        assert!(present_params(VK_COLOR_SPACE_PASS_THROUGH, &md).is_none());
+    }
 
     fn req(mode: i32, source: &str, known: bool, hdr10: bool) -> Req {
         Req { mode, source: source.into(), display_known: known, hdr10, display_name: "Built-in Screen".into(), formats: "HDR10, HLG".into(),

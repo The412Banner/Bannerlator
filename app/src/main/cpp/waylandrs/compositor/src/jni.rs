@@ -276,7 +276,11 @@ pub mod up {
         with_str(Some(api), |a| call(|j| j.game_api, &[jvalue { l: a }]));
     }
 
+    /// onGameFrame upcalls so far (the HUD's frame count; read by the host tests).
+    pub static GAME_FRAMES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
     pub fn game_frame() {
+        GAME_FRAMES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         call(|j| j.game_frame, &[]);
     }
 

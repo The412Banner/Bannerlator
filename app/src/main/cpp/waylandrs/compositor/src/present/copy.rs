@@ -17,6 +17,117 @@ use crate::slog;
 pub const FRAME_SLOTS: usize = 2;
 const MAX_PRESENTS: usize = 4;
 const SCENE_FMT: vk::Format = vk::Format::R8G8B8A8_UNORM;
+/// The FP16 scene of frame generation on HDR frames (Classic FG_HDR_FMT).
+const FG_HDR_FMT: vk::Format = vk::Format::R16G16B16A16_SFLOAT;
+
+/// Per-slot device-local images of the compositor pass (Classic g_scene / g_mixed / g_hdrscene /
+/// g_fgscene; one per ring slot here, because frames are not waited for).
+pub(crate) const K_SCENE: usize = 0;
+pub(crate) const K_MIXED: usize = 1;
+pub(crate) const K_PICTURE: usize = 2;
+pub(crate) const K_FGSCENE: usize = 3;
+const KIND_WHAT: [&str; 4] = ["scene", "HDR composition (mixed)", "HDR composition (picture)", "HDR frame generation (scene)"];
+
+#[derive(Clone, Copy)]
+struct OwnedImg {
+    img: vk::Image,
+    mem: vk::DeviceMemory,
+    w: i32,
+    h: i32,
+    fmt: vk::Format,
+}
+
+/// What the compositor pass composes into: the slot image `kind` in `fmt`; `hdr` = compose the draws
+/// into one HDR encoding (bwl_fx HdrCompose) in that mode, else plain 1:1 blits.
+#[derive(Clone, Copy)]
+pub(crate) struct PassTarget<'a> {
+    pub kind: usize,
+    pub fmt: vk::Format,
+    pub hdr: Option<(&'a HdrFrame, bwl_fx::HdrMode)>,
+    /// Run the effects chain on the composed picture (false: FG-first, the chain runs per output frame).
+    pub effects: bool,
+}
+
+impl PassTarget<'static> {
+    pub(crate) const SDR: PassTarget<'static> = PassTarget { kind: K_SCENE, fmt: SCENE_FMT, hdr: None, effects: true };
+}
+
+pub(crate) fn fmt_short(f: vk::Format) -> String {
+    match f {
+        vk::Format::R8G8B8A8_UNORM => "RGBA8".into(),
+        vk::Format::R8G8B8A8_SRGB => "RGBA8_SRGB".into(),
+        vk::Format::B8G8R8A8_UNORM => "BGRA8".into(),
+        vk::Format::B8G8R8A8_SRGB => "BGRA8_SRGB".into(),
+        vk::Format::R5G6B5_UNORM_PACK16 => "RGB565".into(),
+        vk::Format::A2B10G10R10_UNORM_PACK32 => "A2B10G10R10".into(),
+        vk::Format::A2R10G10B10_UNORM_PACK32 => "A2R10G10B10".into(),
+        vk::Format::R16G16B16A16_SFLOAT => "RGBA16F".into(),
+        _ => format!("format{}", f.as_raw()),
+    }
+}
+
+fn fmt_bits(f: vk::Format) -> i32 {
+    match f {
+        vk::Format::A2B10G10R10_UNORM_PACK32 | vk::Format::A2R10G10B10_UNORM_PACK32 => 10,
+        vk::Format::R16G16B16A16_SFLOAT => 16,
+        _ => 8,
+    }
+}
+
+fn colorspace_short(c: vk::ColorSpaceKHR) -> Option<&'static str> {
+    Some(match c {
+        vk::ColorSpaceKHR::SRGB_NONLINEAR => "sRGB",
+        vk::ColorSpaceKHR::DISPLAY_P3_NONLINEAR_EXT => "P3",
+        vk::ColorSpaceKHR::EXTENDED_SRGB_LINEAR_EXT => "extended-sRGB-linear",
+        vk::ColorSpaceKHR::DISPLAY_P3_LINEAR_EXT => "P3-linear",
+        vk::ColorSpaceKHR::DCI_P3_NONLINEAR_EXT => "DCI-P3",
+        vk::ColorSpaceKHR::BT709_LINEAR_EXT => "BT709-linear",
+        vk::ColorSpaceKHR::BT709_NONLINEAR_EXT => "BT709",
+        vk::ColorSpaceKHR::BT2020_LINEAR_EXT => "BT2020-linear",
+        vk::ColorSpaceKHR::HDR10_ST2084_EXT => "HDR10",
+        vk::ColorSpaceKHR::DOLBYVISION_EXT => "DolbyVision",
+        vk::ColorSpaceKHR::HDR10_HLG_EXT => "HLG",
+        vk::ColorSpaceKHR::ADOBERGB_LINEAR_EXT => "AdobeRGB-linear",
+        vk::ColorSpaceKHR::ADOBERGB_NONLINEAR_EXT => "AdobeRGB",
+        vk::ColorSpaceKHR::PASS_THROUGH_EXT => "pass-through",
+        vk::ColorSpaceKHR::EXTENDED_SRGB_NONLINEAR_EXT => "extended-sRGB",
+        _ => return None,
+    })
+}
+
+fn hdr_capable_space(c: vk::ColorSpaceKHR) -> bool {
+    matches!(c, vk::ColorSpaceKHR::HDR10_ST2084_EXT | vk::ColorSpaceKHR::HDR10_HLG_EXT | vk::ColorSpaceKHR::EXTENDED_SRGB_LINEAR_EXT
+                | vk::ColorSpaceKHR::EXTENDED_SRGB_NONLINEAR_EXT)
+}
+
+/// Classic log_surface_formats: the total, colour spaces per format, every HDR-capable pair (deep first).
+fn log_surface_formats(f: &[vk::SurfaceFormatKHR]) {
+    let mut per = String::new();
+    for (i, x) in f.iter().enumerate() {
+        if f[..i].iter().any(|y| y.format == x.format) || per.len() >= 200 - 32 {
+            continue;
+        }
+        let cnt = f[i..].iter().filter(|y| y.format == x.format).count();
+        per.push_str(&format!("{}{} x{}", if per.is_empty() { "" } else { ", " }, fmt_short(x.format), cnt));
+    }
+    let (mut hdr, mut n, mut cut) = (String::new(), 0u32, 0u32);
+    for pass in 0..2 {
+        for x in f {
+            if !hdr_capable_space(x.color_space) || (fmt_bits(x.format) > 8) != (pass == 0) {
+                continue;
+            }
+            n += 1;
+            if hdr.len() < 256 - 48 {
+                let cs = colorspace_short(x.color_space).map(str::to_string).unwrap_or_else(|| format!("{}", x.color_space.as_raw()));
+                hdr.push_str(&format!("{}{}/{}", if hdr.is_empty() { "" } else { ", " }, fmt_short(x.format), cs));
+            } else {
+                cut += 1;
+            }
+        }
+    }
+    slog!("color", "screen surface lists {} format/colour-space pairs ({}); HDR-capable: {}{}", f.len(), per,
+          if n > 0 { hdr.as_str() } else { "none" }, if cut > 0 { " (+more)" } else { "" });
+}
 
 pub struct Swapchain {
     pub surface: vk::SurfaceKHR,
@@ -26,6 +137,10 @@ pub struct Swapchain {
     pub extent: vk::Extent2D,
     pub transform: vk::SurfaceTransformFlagsKHR,
     pub extra: u32,
+    /// Built as HDR10 (VK_COLOR_SPACE_HDR10_ST2084_EXT) for HDR frames with frame generation.
+    pub is_hdr: bool,
+    /// Image description identity whose metadata went to this swapchain (0 = none yet).
+    pub md_identity: u32,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -48,7 +163,7 @@ pub struct Slot {
     fx_serial: u64,
     submit_ns: i64,
     imgs: Vec<ImgId>,
-    scene: Option<(vk::Image, vk::DeviceMemory, i32, i32)>,
+    owned: [Option<OwnedImg>; 4],
 }
 
 #[derive(Default)]
@@ -58,6 +173,16 @@ pub struct Ring {
     seq: u64,
     slow_logged: bool,
     export_logged: bool,
+    /// HDR frames through the screen swapchain want it built as HDR10 (Classic g_swap_hdr_want).
+    hdr_want: bool,
+    /// The surface lists / accepts no HDR10 swapchain: until the next window change.
+    hdr_unavailable: bool,
+    formats_said: bool,
+    deep_said: Option<bool>,
+    md_none_said: bool,
+    md_nodesc_said: u32,
+    /// VK_GOOGLE_display_timing: present id -> (ring seq) of copy-path presents waiting for their time.
+    pub(crate) timing_pending: Vec<(u32, u64)>,
 }
 
 impl Ring {
@@ -178,7 +303,7 @@ impl Presenter {
             };
             slots.push(Slot {
                 cmds: c, acqs: [mk(), mk(), mk(), mk()], rnds: [mk(), mk(), mk(), mk()], wait_sem: if d.sem_fd.is_some() { mk() } else { vk::Semaphore::null() },
-                fence, busy: false, sync: Sync::Done, fd: None, seq: 0, fx_serial: 0, submit_ns: 0, imgs: Vec::new(), scene: None,
+                fence, busy: false, sync: Sync::Done, fd: None, seq: 0, fx_serial: 0, submit_ns: 0, imgs: Vec::new(), owned: [None; 4],
             });
         }
         self.ring.slots = slots;
@@ -257,6 +382,7 @@ impl Presenter {
 
     /// Retire what the GPU finished, oldest first; wait_all bounds each wait to 1 s.
     pub fn retire_frames(&mut self, wait_all: bool) -> usize {
+        self.poll_present_timing();
         let mut n = 0;
         loop {
             let Some(i) = (0..self.ring.slots.len()).filter(|i| self.ring.slots[*i].busy).min_by_key(|i| self.ring.slots[*i].seq) else { break };
@@ -386,6 +512,7 @@ impl Presenter {
         }
         self.swap_retry_at_ns = 0;
         self.swap_fail_logged = false;
+        self.ring.hdr_unavailable = false;
         slog!("gpu", "{}", if w.is_null() { "screen surface gone: presenting paused" } else { "screen surface attached" });
         true
     }
@@ -479,7 +606,36 @@ impl Presenter {
             cleanup(d);
             return None;
         }
-        let chosen = fmts[0];
+        let sdr_choice = fmts[0];
+        let mut chosen = fmts[0];
+        let (want_hdr, said) = (self.ring.hdr_want, self.ring.formats_said);
+        let mut log_formats = false;
+        if crate::server::color::requested() && (!said || want_hdr) {
+            log_formats = true;
+            log_surface_formats(&fmts);
+        }
+        // HDR10 for frame generation with an HDR game: the best format the surface lists with
+        // HDR10_ST2084 - 10-bit, then FP16, then 8-bit. None listed -> tone-mapped into the ordinary swapchain.
+        let mut is_hdr = false;
+        let mut hdr_unavailable = false;
+        if want_hdr {
+            let pref = [vk::Format::A2B10G10R10_UNORM_PACK32, vk::Format::A2R10G10B10_UNORM_PACK32, vk::Format::R16G16B16A16_SFLOAT,
+                        vk::Format::R8G8B8A8_UNORM, vk::Format::B8G8R8A8_UNORM];
+            let pick = pref.iter().find_map(|p| fmts.iter().find(|f| f.color_space == vk::ColorSpaceKHR::HDR10_ST2084_EXT && f.format == *p));
+            match pick {
+                Some(f) => {
+                    chosen = *f;
+                    is_hdr = true;
+                    slog!("color", "screen swapchain built as HDR10 (format {} {}, HDR10_ST2084): frame-generated HDR frames reach the display as PQ BT.2020{}",
+                          chosen.format.as_raw(), fmt_short(chosen.format),
+                          if fmt_bits(chosen.format) <= 8 { " - an 8-bit swapchain: banding possible in smooth gradients" } else { "" });
+                }
+                None => {
+                    hdr_unavailable = true;
+                    slog!("color", "the screen surface lists no HDR10 swapchain format among its {} format/colour-space pairs (see the line above): frames with frame generation are tone-mapped to SDR instead", fmts.len());
+                }
+            }
+        }
         let mut extent = caps.current_extent;
         if extent.width == u32::MAX {
             // SAFETY: live window reference.
@@ -495,7 +651,18 @@ impl Presenter {
             .image_usage(vk::ImageUsageFlags::TRANSFER_DST | vk::ImageUsageFlags::COLOR_ATTACHMENT).image_sharing_mode(vk::SharingMode::EXCLUSIVE)
             .pre_transform(pre).composite_alpha(vk::CompositeAlphaFlagsKHR::OPAQUE).present_mode(vk::PresentModeKHR::FIFO).clipped(true);
         // SAFETY: valid create info.
-        let chain = match unsafe { d.swapchain.create_swapchain(&ci, None) } {
+        let mut created = unsafe { d.swapchain.create_swapchain(&ci, None) };
+        if let (Err(e), true) = (created, is_hdr) {
+            // Listed but refused: never ask again for this surface; build the ordinary one now (tone-mapped).
+            slog!("color", "the driver refused the HDR10 swapchain ({}): frames with frame generation are tone-mapped to SDR instead", result_name(e));
+            is_hdr = false;
+            hdr_unavailable = true;
+            chosen = sdr_choice;
+            let ci2 = ci.image_format(sdr_choice.format).image_color_space(sdr_choice.color_space);
+            // SAFETY: valid create info.
+            created = unsafe { d.swapchain.create_swapchain(&ci2, None) };
+        }
+        let chain = match created {
             Ok(c) => c,
             Err(e) => {
                 slog::logcat_e(&format!("present: vkCreateSwapchainKHR failed ({})", e.as_raw()));
@@ -508,7 +675,13 @@ impl Presenter {
         slog!("gpu", "screen output {}x{}, {} buffers, vsync{}", extent.width, extent.height, images.len(),
               if extra > 0 { " (frame generation: several presents per frame)" } else { "" });
         self.surface_checked_ns = bwl_common::time::now_ns();
-        Some(Swapchain { surface, chain, images, fmt: chosen.format, extent, transform: caps.current_transform, extra })
+        if log_formats {
+            self.ring.formats_said = true;
+        }
+        if hdr_unavailable {
+            self.ring.hdr_unavailable = true;
+        }
+        Some(Swapchain { surface, chain, images, fmt: chosen.format, extent, transform: caps.current_transform, extra, is_hdr, md_identity: 0 })
     }
 
     /// Layer mode presents nothing on the base surface, so a resize/rotation would never surface as
@@ -707,27 +880,36 @@ impl Presenter {
         unsafe { dev.cmd_blit_image(cmd, src, layout, target, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[blit], filter) };
     }
 
-    fn ensure_slot_scene(&mut self, i: usize, w: i32, h: i32) -> Option<vk::Image> {
-        if let Some((img, _, sw, sh)) = self.ring.slots[i].scene {
-            if sw == w && sh == h {
-                return Some(img);
+    /// The slot's device-local image of `kind` at this size and format (recreated on a change; the slot's
+    /// previous frame has retired, so nothing reads the old one).
+    fn ensure_slot_img(&mut self, i: usize, kind: usize, w: i32, h: i32, fmt: vk::Format) -> Option<vk::Image> {
+        if let Some(o) = self.ring.slots[i].owned[kind] {
+            if o.w == w && o.h == h && o.fmt == fmt {
+                return Some(o.img);
             }
         }
-        let old = self.ring.slots[i].scene.take();
-        if let Some((img, mem, _, _)) = old {
+        if let Some(o) = self.ring.slots[i].owned[kind].take() {
             if let Some(fx) = self.fx.as_mut() {
-                fx.forget_image(img);
+                fx.forget_image(o.img);
             }
             if let Some(d) = self.dev() {
                 // SAFETY: the slot's previous frame retired (frame_take), so nothing reads it.
                 unsafe {
-                    d.device.destroy_image(img, None);
-                    d.device.free_memory(mem, None);
+                    d.device.destroy_image(o.img, None);
+                    d.device.free_memory(o.mem, None);
                 }
             }
         }
+        let what = KIND_WHAT[kind];
+        let fail = |why: String| {
+            if kind == K_SCENE {
+                slog!("error", "effects: scene image {}x{}: {}", w, h, why);
+            } else {
+                slog::logcat_e(&format!("color: {what} image {w}x{h}: {why}"));
+            }
+        };
         let d = self.dev()?;
-        let ici = vk::ImageCreateInfo::default().image_type(vk::ImageType::TYPE_2D).format(SCENE_FMT)
+        let ici = vk::ImageCreateInfo::default().image_type(vk::ImageType::TYPE_2D).format(fmt)
             .extent(vk::Extent3D { width: w as u32, height: h as u32, depth: 1 }).mip_levels(1).array_layers(1)
             .samples(vk::SampleCountFlags::TYPE_1).tiling(vk::ImageTiling::OPTIMAL)
             .usage(vk::ImageUsageFlags::TRANSFER_DST | vk::ImageUsageFlags::TRANSFER_SRC | vk::ImageUsageFlags::SAMPLED | vk::ImageUsageFlags::COLOR_ATTACHMENT)
@@ -736,7 +918,7 @@ impl Presenter {
         let img = match unsafe { d.device.create_image(&ici, None) } {
             Ok(i) => i,
             Err(e) => {
-                slog!("error", "effects: scene image {}x{}: vkCreateImage {}", w, h, result_name(e));
+                fail(format!("vkCreateImage {}", result_name(e)));
                 return None;
             }
         };
@@ -748,7 +930,7 @@ impl Presenter {
         let mem = match unsafe { d.device.allocate_memory(&vk::MemoryAllocateInfo::default().allocation_size(req.size).memory_type_index(mt), None) } {
             Ok(m) => m,
             Err(e) => {
-                slog!("error", "effects: scene image {}x{}: vkAllocateMemory {}", w, h, result_name(e));
+                fail(format!("vkAllocateMemory {}", result_name(e)));
                 // SAFETY: our image.
                 unsafe { d.device.destroy_image(img, None) };
                 return None;
@@ -763,38 +945,87 @@ impl Presenter {
             }
             return None;
         }
-        slog!("effects", "scene image {}x{} for the effect chain", w, h);
-        self.ring.slots[i].scene = Some((img, mem, w, h));
+        if kind == K_SCENE {
+            slog!("effects", "scene image {}x{} for the effect chain", w, h);
+        } else {
+            slog!("color", "{} image {}x{} ({})", what, w, h, fmt_short(fmt));
+        }
+        self.ring.slots[i].owned[kind] = Some(OwnedImg { img, mem, w, h, fmt });
         Some(img)
     }
 
-    /// Compose the scene 1:1 into the slot's scene image and run the effects chain on it. The result is
-    /// in TRANSFER_SRC_OPTIMAL (or the scene image when nothing ran). Returns (image, w, h, layout).
-    fn record_pass(&mut self, dev: &ash::Device, cmd: vk::CommandBuffer, i: usize, draws: &[Draw], scene_w: i32, scene_h: i32, mapped_w: i32, mapped_h: i32, qfam: u32)
-        -> Option<(vk::Image, i32, i32, vk::ImageLayout)> {
-        let scene = self.ensure_slot_scene(i, scene_w, scene_h)?;
+    /// Classic compose_hdr: clear the slot's mixed image, blit every draw into it 1:1 in its own encoding,
+    /// then encode it into `out` (left in TRANSFER_DST_OPTIMAL). The draws' images are already taken
+    /// (source barriers). Which rectangles are HDR comes from hf.is_hdr. False = nothing went into `out`.
+    #[allow(clippy::too_many_arguments)]
+    fn compose_hdr(&mut self, dev: &ash::Device, cmd: vk::CommandBuffer, i: usize, draws: &[Draw], hf: &HdrFrame, scene_w: i32, scene_h: i32,
+                   out: vk::Image, out_fmt: vk::Format, mode: bwl_fx::HdrMode) -> bool {
+        if hf.is_hdr.is_empty() || draws.is_empty() || self.fx.is_none() {
+            return false;
+        }
+        let Some(mixed) = self.ensure_slot_img(i, K_MIXED, scene_w, scene_h, bwl_fx::MIXED_FORMAT) else { return false };
+        let b = barrier(mixed, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::AccessFlags::SHADER_READ, vk::AccessFlags::TRANSFER_WRITE,
+                        vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
+        // SAFETY: recording into an open command buffer.
+        unsafe {
+            dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::FRAGMENT_SHADER, vk::PipelineStageFlags::TRANSFER, vk::DependencyFlags::empty(), &[], &[], &[b]);
+            dev.cmd_clear_color_image(cmd, mixed, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &vk::ClearColorValue { float32: [0.0, 0.0, 0.0, 1.0] }, &[range()]);
+            let mb = vk::MemoryBarrier::default().src_access_mask(vk::AccessFlags::TRANSFER_WRITE).dst_access_mask(vk::AccessFlags::TRANSFER_WRITE);
+            dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::TRANSFER, vk::DependencyFlags::empty(), &[mb], &[], &[]);
+        }
+        let mut stack = Vec::with_capacity(draws.len());
+        for (k, d) in draws.iter().enumerate() {
+            let Some(bl) = self.draw_to_scene_blit(d, scene_w, scene_h) else { continue };
+            // A blit converts UNORM to UNORM by value: 8-bit sRGB and 10-bit PQ both land unchanged.
+            self.record_draw(dev, cmd, d, bl, mixed, bwl_fx::MIXED_FORMAT, scene_w, scene_h, vk::Filter::LINEAR);
+            let o = bl.dst_offsets;
+            stack.push(bwl_fx::HdrDraw { rect: [o[0].x as f32, o[0].y as f32, o[1].x as f32, o[1].y as f32], is_hdr: hf.is_hdr.get(k).copied().unwrap_or(false) });
+        }
+        let peak = if hf.peak_nits > 0.0 { hf.peak_nits } else { 1000.0 };
+        let white = crate::server::color::sdr_white();
+        let Some(fx) = self.fx.as_mut() else { return false };
+        let p = fx.hdr.params_from_stack(mode, white, peak, &stack);
+        fx.hdr.encode(cmd, mixed, out, out_fmt, scene_w, scene_h, &p).is_ok()
+    }
+
+    /// Compose the scene 1:1 into the slot's `target` image (one HDR encoding when target.hdr) and run the
+    /// effects chain on it. The result is in TRANSFER_SRC_OPTIMAL (or the target image when nothing ran).
+    /// Returns (image, w, h, layout, composed as HDR).
+    #[allow(clippy::too_many_arguments)]
+    fn record_pass(&mut self, dev: &ash::Device, cmd: vk::CommandBuffer, i: usize, draws: &[Draw], scene_w: i32, scene_h: i32, mapped_w: i32, mapped_h: i32, qfam: u32,
+                   target: PassTarget<'_>) -> Option<(vk::Image, i32, i32, vk::ImageLayout, bool)> {
+        let scene = self.ensure_slot_img(i, target.kind, scene_w, scene_h, target.fmt)?;
         let ids: Vec<ImgId> = draws.iter().map(|d| d.img).collect();
         let dst = barrier(scene, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::AccessFlags::empty(),
                           vk::AccessFlags::TRANSFER_WRITE, vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
         self.source_barriers(dev, cmd, &ids, qfam, &[dst]);
-        let covered = draws.iter().rev().any(|d| !d.blend && d.dx <= 0 && d.dy <= 0 && d.dx + d.dw >= scene_w && d.dy + d.dh >= scene_h);
-        if !covered {
-            // SAFETY: recording into an open command buffer.
-            unsafe {
-                dev.cmd_clear_color_image(cmd, scene, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &vk::ClearColorValue { float32: [0.0, 0.0, 0.0, 1.0] }, &[range()]);
-                let mb = vk::MemoryBarrier::default().src_access_mask(vk::AccessFlags::TRANSFER_WRITE).dst_access_mask(vk::AccessFlags::TRANSFER_WRITE);
-                dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::TRANSFER, vk::DependencyFlags::empty(), &[mb], &[], &[]);
+        let hdr_done = match target.hdr {
+            Some((hf, mode)) => self.compose_hdr(dev, cmd, i, draws, hf, scene_w, scene_h, scene, target.fmt, mode),
+            None => false,
+        };
+        if !hdr_done {
+            let covered = draws.iter().rev().any(|d| !d.blend && d.dx <= 0 && d.dy <= 0 && d.dx + d.dw >= scene_w && d.dy + d.dh >= scene_h);
+            if !covered {
+                // SAFETY: recording into an open command buffer.
+                unsafe {
+                    dev.cmd_clear_color_image(cmd, scene, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &vk::ClearColorValue { float32: [0.0, 0.0, 0.0, 1.0] }, &[range()]);
+                    let mb = vk::MemoryBarrier::default().src_access_mask(vk::AccessFlags::TRANSFER_WRITE).dst_access_mask(vk::AccessFlags::TRANSFER_WRITE);
+                    dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::TRANSFER, vk::DependencyFlags::empty(), &[mb], &[], &[]);
+                }
+            }
+            for d in draws {
+                if let Some(b) = self.draw_to_scene_blit(d, scene_w, scene_h) {
+                    self.record_draw(dev, cmd, d, b, scene, target.fmt, scene_w, scene_h, vk::Filter::LINEAR);
+                }
             }
         }
-        for d in draws {
-            if let Some(b) = self.draw_to_scene_blit(d, scene_w, scene_h) {
-                self.record_draw(dev, cmd, d, b, scene, SCENE_FMT, scene_w, scene_h, vk::Filter::LINEAR);
-            }
+        if !target.effects {
+            return Some((scene, scene_w, scene_h, vk::ImageLayout::TRANSFER_DST_OPTIMAL, hdr_done));
         }
         let fx = self.fx.as_mut()?;
-        fx.effects.set_formats(SCENE_FMT, SCENE_FMT);
+        fx.effects.set_formats(target.fmt, target.fmt);
         let out = fx.effects.record(cmd, &bwl_fx::FxInput::after_composite(scene, scene_w, scene_h), mapped_w, mapped_h);
-        Some((out.image, out.width, out.height, out.layout))
+        Some((out.image, out.width, out.height, out.layout, hdr_done))
     }
 
     /// The final blit of a whole-scene picture onto the swapchain image, with letterbox bars.
@@ -884,9 +1115,66 @@ impl Presenter {
         }
     }
 
+    /// The HDR10 swapchain's metadata: the game's SMPTE 2086 / CTA-861.3 values via VK_EXT_hdr_metadata,
+    /// once per swapchain and description (Classic send_hdr_metadata). A game that gave none gets none.
+    fn send_hdr_metadata(&mut self, c: &crate::color_types::BannerColor) {
+        let chain = match self.swap.as_mut() {
+            Some(sw) => {
+                sw.md_identity = c.identity;
+                sw.chain
+            }
+            None => return,
+        };
+        let has_ext = self.dev().map(|d| d.hdr_metadata.is_some()).unwrap_or(false);
+        if !has_ext {
+            if !self.ring.md_none_said {
+                self.ring.md_none_said = true;
+                slog!("color", "HDR10 swapchain without the game's metadata: this device has no VK_EXT_hdr_metadata (the display uses its defaults)");
+            }
+            return;
+        }
+        if !c.has_st2086 && !c.has_cta861 {
+            if self.ring.md_nodesc_said != c.identity {
+                self.ring.md_nodesc_said = c.identity;
+                slog!("color", "HDR10 swapchain: image description #{} carries no HDR metadata (the game sent none), so none is set - the display uses its defaults", c.identity);
+            }
+            return;
+        }
+        let mut md = vk::HdrMetadataEXT::default();
+        if c.has_st2086 {
+            md.display_primary_red = vk::XYColorEXT { x: c.red[0], y: c.red[1] };
+            md.display_primary_green = vk::XYColorEXT { x: c.green[0], y: c.green[1] };
+            md.display_primary_blue = vk::XYColorEXT { x: c.blue[0], y: c.blue[1] };
+            md.white_point = vk::XYColorEXT { x: c.white[0], y: c.white[1] };
+            md.max_luminance = c.max_lum;
+            md.min_luminance = c.min_lum;
+        }
+        if c.has_cta861 {
+            md.max_content_light_level = c.max_cll;
+            md.max_frame_average_light_level = c.max_fall;
+        }
+        if let Some(h) = self.dev().and_then(|d| d.hdr_metadata.as_ref()) {
+            // SAFETY: our swapchain; one metadata struct.
+            unsafe { h.set_hdr_metadata(&[chain], &[md]) };
+        }
+        slog!("color", "HDR10 swapchain: the game's metadata set via VK_EXT_hdr_metadata (image description #{}: {})", c.identity, c.text);
+    }
+
+    /// FG-first order: the effects chain (upscaler) on one output frame of frame generation (GENERAL,
+    /// game size). Returns the picture the screen blit takes.
+    #[allow(clippy::too_many_arguments)]
+    fn fx_on_output(&mut self, cmd: vk::CommandBuffer, img: vk::Image, fmt: vk::Format, w: i32, h: i32, mw: i32, mh: i32) -> (vk::Image, vk::ImageLayout, i32, i32) {
+        let Some(fx) = self.fx.as_mut() else { return (img, vk::ImageLayout::GENERAL, w, h) };
+        fx.effects.set_formats(fmt, fmt);
+        let out = fx.effects.record(cmd, &bwl_fx::FxInput::general(img, fmt, w, h), mw, mh);
+        (out.image, out.layout, out.width, out.height)
+    }
+
     /// The copy path: compose the scene into the next swapchain image and present it. The frame stays
     /// in flight (async ring); its retirement answers presentation feedback and buffer releases.
-    pub fn render(&mut self, scene_w: i32, scene_h: i32, draws: &[Draw], _hdr: Option<&HdrFrame>) -> RenderResult {
+    /// `hdr` = the scene has HDR draws (route 2): they are composed into one encoding, PQ into an HDR10
+    /// swapchain where the surface offers one, else tone-mapped to SDR (Classic render_impl).
+    pub fn render(&mut self, scene_w: i32, scene_h: i32, draws: &[Draw], hdr: Option<&HdrFrame>) -> RenderResult {
         let none = RenderResult { presented: false, hdr_how: 0 };
         self.apply_window_request();
         if self.test_fake_output {
@@ -895,7 +1183,6 @@ impl Presenter {
         if self.device_lost_state() || !self.dev_init() || self.window.is_null() || scene_w <= 0 || scene_h <= 0 {
             return none;
         }
-        let Some(i) = self.frame_take() else { return none };
         let want_extra = self.fg_extra_images();
         if let Some(sw) = self.swap.as_ref() {
             if sw.extra != want_extra {
@@ -903,15 +1190,55 @@ impl Presenter {
                 self.destroy_swapchain();
             }
         }
+        // HDR frames presented here want an HDR10 swapchain - unless the drawer's HDR output switch is off
+        // (tone-mapped). A change rebuilds the swapchain (only in HDR sessions: colorspace_ext).
+        let colorspace_ext = self.dev().map(|d| d.colorspace_ext).unwrap_or(false);
+        let want_hdr = hdr.map(|h| !h.tonemap).unwrap_or(false) && colorspace_ext && !self.ring.hdr_unavailable;
+        if let Some(is_hdr) = self.swap.as_ref().map(|sw| sw.is_hdr) {
+            if want_hdr != is_hdr {
+                slog!("color", "{}", if want_hdr { "HDR frames with frame generation: rebuilding the screen swapchain as HDR10" }
+                      else if hdr.is_some() { "HDR output switched off: rebuilding the screen swapchain as SDR (frames tone-mapped)" }
+                      else { "no HDR frames through the screen swapchain any more: rebuilding it as SDR" });
+                self.destroy_swapchain();
+            }
+        }
+        self.ring.hdr_want = want_hdr;
+        let Some(i) = self.frame_take() else { return none };
         let Some(img_idx) = self.acquire(i, 0, true) else { return none };
         self.update_map(scene_w, scene_h);
         let Some(sw) = self.swap.as_ref() else { return none };
-        let (sw_img, sw_fmt, ext, chain) = (sw.images.get(img_idx as usize).copied().unwrap_or(vk::Image::null()), sw.fmt, sw.extent, sw.chain);
+        let (sw_img, sw_fmt, ext, chain, swap_hdr, md_id) =
+            (sw.images.get(img_idx as usize).copied().unwrap_or(vk::Image::null()), sw.fmt, sw.extent, sw.chain, sw.is_hdr, sw.md_identity);
+        // A new HDR10 swapchain, or a new image description on it: hand the game's metadata over.
+        if let Some(c) = hdr.and_then(|h| h.color.clone()) {
+            if swap_hdr && c.identity != md_id {
+                self.send_hdr_metadata(&c);
+            }
+        }
         let Some(d) = self.dev() else { return none };
         let (dev, queue, qfam) = (d.device.clone(), d.queue, d.qfam);
         let async_mode = d.async_mode;
+        let timing = d.display_timing.clone();
         let fx_on = !self.plain_frame && self.fx_active();
+        let fg_on = !self.plain_frame && self.fg_active();
         let filter = self.fx_blit_filter();
+        let hdr_draws = hdr.filter(|_| !draws.is_empty());
+        // HDR frames with frame generation through an HDR10 swapchain: the scene, effects and engine frames
+        // in FP16 where the engine takes it (more than 8 bits of PQ through interpolation), else 8-bit.
+        let deep = hdr_draws.map(|h| !h.tonemap).unwrap_or(false) && fg_on && swap_hdr && self.fg_format_ok(FG_HDR_FMT)
+            && self.ensure_slot_img(i, K_FGSCENE, scene_w, scene_h, FG_HDR_FMT).is_some();
+        if fg_on && hdr.is_some() && swap_hdr && self.ring.deep_said != Some(deep) {
+            self.ring.deep_said = Some(deep);
+            if deep {
+                slog!("color", "frame generation runs on the HDR picture in FP16 (RGBA16F): more than 8 bits of PQ through interpolation, into the HDR10 swapchain ({})", fmt_short(sw_fmt));
+            } else {
+                slog!("color", "frame generation runs on the HDR picture in 8 bits (the engine cannot take FP16 here), into the HDR10 swapchain ({}): banding possible in smooth gradients", fmt_short(sw_fmt));
+            }
+        }
+        let (scene_kind, scene_fmt) = if deep { (K_FGSCENE, FG_HDR_FMT) } else { (K_SCENE, SCENE_FMT) };
+        let mode = if swap_hdr { bwl_fx::HdrMode::Pq } else { bwl_fx::HdrMode::Sdr };
+        // Frame generation at game size before the effects chain (BANNER_WLRS_FG_FIRST, only matters with both on).
+        let fg_first = fg_on && fx_on && cfg::switches().fg_first;
         self.fx_serial += 1;
         let serial = self.fx_serial;
         let done = self.fx_done;
@@ -927,33 +1254,39 @@ impl Presenter {
                 return none;
             }
         }
-        let fg_on = !self.plain_frame && self.fg_active();
         let mut drawn = 0;
         let mut pass_done = false;
+        let mut hdr_how = 0;
+        let (mw, mh) = bwl_fx::mapped_size(scene_w, scene_h, self.map.kx, self.map.ky);
         // Presents of this frame: generated frames first, the real frame last (FIFO spaces them on
-        // consecutive vblanks: that is the pacing, no sleeps).
+        // consecutive vblanks: that is the pacing, no sleeps). FG-first: these are the engine's frames at
+        // game size, and each present runs the effects chain on its own frame.
         let mut srcs: Vec<(vk::Image, vk::ImageLayout, i32, i32)> = Vec::new();
-        if fx_on || fg_on {
-            let (mw, mh) = bwl_fx::mapped_size(scene_w, scene_h, self.map.kx, self.map.ky);
-            if let Some((res, rw, rh, layout)) = self.record_pass(&dev, cmd, i, draws, scene_w, scene_h, mw, mh, qfam) {
+        if fx_on || fg_on || hdr_draws.is_some() {
+            let target = PassTarget { kind: scene_kind, fmt: scene_fmt, hdr: hdr_draws.map(|h| (h, mode)), effects: !fg_first };
+            if let Some((res, rw, rh, layout, hdr_done)) = self.record_pass(&dev, cmd, i, draws, scene_w, scene_h, mw, mh, qfam, target) {
                 drawn = draws.len();
                 pass_done = true;
+                if hdr_done {
+                    hdr_how = if swap_hdr { 1 } else { 2 };
+                }
                 let mut res_layout = layout;
                 if fg_on {
                     let b = barrier(res, layout, vk::ImageLayout::GENERAL, vk::AccessFlags::MEMORY_WRITE, vk::AccessFlags::TRANSFER_READ | vk::AccessFlags::SHADER_READ,
                                     vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
                     // SAFETY: recording into an open command buffer.
                     unsafe {
-                        dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::ALL_COMMANDS, vk::PipelineStageFlags::TRANSFER | vk::PipelineStageFlags::COMPUTE_SHADER,
+                        dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::ALL_COMMANDS,
+                                                 vk::PipelineStageFlags::TRANSFER | vk::PipelineStageFlags::COMPUTE_SHADER | vk::PipelineStageFlags::FRAGMENT_SHADER,
                                                  vk::DependencyFlags::empty(), &[], &[], &[b]);
                     }
                     res_layout = vk::ImageLayout::GENERAL;
-                    for (g, gw, gh) in self.fg_run(cmd, res, rw, rh) {
+                    for (g, gw, gh) in self.fg_run(cmd, res, rw, rh, scene_fmt, fg_first) {
                         srcs.push((g, vk::ImageLayout::GENERAL, gw, gh));
                     }
                 }
                 srcs.push((res, res_layout, rw, rh));
-                let (s0, l0, w0, h0) = srcs[0];
+                let (s0, l0, w0, h0) = if fg_first { let s = srcs[0]; self.fx_on_output(cmd, s.0, scene_fmt, s.2, s.3, mw, mh) } else { srcs[0] };
                 self.record_screen_blit(&dev, cmd, s0, l0, w0, h0, scene_w, scene_h, sw_img, filter);
             }
         }
@@ -999,6 +1332,11 @@ impl Presenter {
         let mut presented_gen = 0u32;
         let mut pr: Result<bool, vk::Result> = Ok(false);
         let mut img_k = img_idx;
+        // VK_GOOGLE_display_timing: the real frame's present carries an id (the ring seq it gets) so its
+        // actual on-screen time can be read back.
+        let timed_seq = self.ring.seq + 1;
+        let present_id = (timed_seq as u32).max(1);
+        let mut timed = false;
         for k in 0..presents {
             if k > 0 {
                 let Some(idx) = self.acquire(i, k, false) else {
@@ -1009,7 +1347,6 @@ impl Presenter {
                 img_k = idx;
                 let Some(img) = self.swap.as_ref().and_then(|s| s.images.get(idx as usize).copied()) else { break };
                 let ck = self.ring.slots[i].cmds[k];
-                let (sk, lk, wk, hk) = srcs[k];
                 // SAFETY: recording a per-present command buffer of this slot.
                 let ok = unsafe {
                     dev.reset_command_buffer(ck, vk::CommandBufferResetFlags::empty()).is_ok()
@@ -1018,6 +1355,7 @@ impl Presenter {
                 if !ok {
                     break;
                 }
+                let (sk, lk, wk, hk) = if fg_first { let s = srcs[k]; self.fx_on_output(ck, s.0, scene_fmt, s.2, s.3, mw, mh) } else { srcs[k] };
                 self.record_screen_blit(&dev, ck, sk, lk, wk, hk, scene_w, scene_h, img, filter);
                 // SAFETY: ending it.
                 if unsafe { dev.end_command_buffer(ck) }.is_err() {
@@ -1053,7 +1391,13 @@ impl Presenter {
                 let swaps = [chain];
                 let idxs = [img_k];
                 let waits = [rnd];
-                let pi = vk::PresentInfoKHR::default().wait_semaphores(&waits).swapchains(&swaps).image_indices(&idxs);
+                let times = [vk::PresentTimeGOOGLE { present_id, desired_present_time: 0 }];
+                let mut pt = vk::PresentTimesInfoGOOGLE::default().times(&times);
+                let mut pi = vk::PresentInfoKHR::default().wait_semaphores(&waits).swapchains(&swaps).image_indices(&idxs);
+                if last && timing.is_some() {
+                    pi = pi.push_next(&mut pt);
+                    timed = true;
+                }
                 // SAFETY: presenting our acquired image.
                 unsafe { d.swapchain.queue_present(queue, &pi) }
             };
@@ -1088,6 +1432,12 @@ impl Presenter {
             self.fg_presented(presented_gen);
         }
         self.frame_submitted(i, waited, async_mode);
+        if timed && pr.is_ok() && self.ring.seq == timed_seq {
+            self.ring.timing_pending.push((present_id, timed_seq));
+            if self.ring.timing_pending.len() > 64 {
+                self.ring.timing_pending.remove(0);
+            }
+        }
         match pr {
             Ok(sub) => {
                 if sub {
@@ -1109,11 +1459,37 @@ impl Presenter {
                 return none;
             }
         }
-        self.base_black = self.plain_frame && draws.is_empty();
+        self.base_black = self.plain_frame && draws.is_empty() && hdr.is_none();
         if drawn > 0 {
             super::signal_first_frame();
         }
-        RenderResult { presented: true, hdr_how: 0 }
+        RenderResult { presented: true, hdr_how }
+    }
+
+    /// The copy path's frames that carried a VK_GOOGLE_display_timing id: their real on-screen times as far
+    /// as the presentation engine reports them (into `copy_presented`, ring seq -> CLOCK_MONOTONIC ns).
+    pub(crate) fn poll_present_timing(&mut self) {
+        if self.ring.timing_pending.is_empty() {
+            return;
+        }
+        let Some(chain) = self.swap.as_ref().map(|s| s.chain) else { return };
+        let Some(t) = self.dev().and_then(|d| d.display_timing.clone()) else { return };
+        // SAFETY: our swapchain; the wrapper sizes the array.
+        let Ok(past) = (unsafe { t.get_past_presentation_timing(chain) }) else { return };
+        for p in past {
+            if let Some(pos) = self.ring.timing_pending.iter().position(|(id, _)| *id == p.present_id) {
+                let (_, seq) = self.ring.timing_pending.remove(pos);
+                if p.actual_present_time > 0 {
+                    self.copy_presented.push((seq, p.actual_present_time as i64));
+                }
+            }
+        }
+    }
+
+    /// Whether this ring frame waits for a real present time (VK_GOOGLE_display_timing) before its
+    /// presentation feedback is answered.
+    pub fn copy_frame_timed(&self, seq: u64) -> bool {
+        self.ring.timing_pending.iter().any(|(_, s)| *s == seq) || self.copy_presented.iter().any(|(s, _)| *s == seq)
     }
 
     /// Host tests: behave like an async copy path whose frames retire at the next retire call.
@@ -1206,8 +1582,10 @@ impl Presenter {
         })
     }
 
-    /// The effects pass of the given draws, its result copied into a layer pool buffer.
-    pub(crate) fn layer_pass(&mut self, draws: &[Draw], scene_w: i32, scene_h: i32, rw_rh: &mut (i32, i32), dst_for: &mut dyn FnMut(&mut Presenter, i32, i32) -> Option<(ImgId, Option<OwnedFd>)>) -> Result<Option<OwnedFd>, ()> {
+    /// The compositor pass of the given draws (effects; or the HDR picture when target.hdr), its result
+    /// copied into a layer pool buffer. An HDR target whose composition is unavailable fails (Err).
+    pub(crate) fn layer_pass(&mut self, draws: &[Draw], scene_w: i32, scene_h: i32, target: PassTarget<'_>, rw_rh: &mut (i32, i32),
+                             dst_for: &mut dyn FnMut(&mut Presenter, i32, i32) -> Option<(ImgId, Option<OwnedFd>)>) -> Result<Option<OwnedFd>, ()> {
         if !self.update_map_for_layers(scene_w, scene_h) {
             return Err(());
         }
@@ -1230,7 +1608,8 @@ impl Presenter {
                 return Err(());
             }
         }
-        let Some((res, rw, rh, layout)) = self.record_pass(&dev, cmd, i, draws, scene_w, scene_h, mw, mh, qfam) else {
+        let rec = self.record_pass(&dev, cmd, i, draws, scene_w, scene_h, mw, mh, qfam, target);
+        let Some((res, rw, rh, layout, _)) = rec.filter(|r| target.hdr.is_none() || r.4) else {
             // SAFETY: ending an unsubmitted command buffer (it is reset before reuse).
             unsafe { let _ = dev.end_command_buffer(cmd); }
             return Err(());

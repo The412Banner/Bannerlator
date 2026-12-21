@@ -25,6 +25,8 @@ pub struct Dev {
     pub foreign_ext: bool,
     pub colorspace_ext: bool,
     pub hdr_metadata: Option<ash::ext::hdr_metadata::Device>,
+    /// VK_GOOGLE_display_timing on the screen swapchain: real on-screen times of copy-path presents.
+    pub display_timing: Option<ash::google::display_timing::Device>,
     pub surface_i: ash::khr::surface::Instance,
     pub android_surface: ash::khr::android_surface::Instance,
     pub swapchain: ash::khr::swapchain::Device,
@@ -249,6 +251,7 @@ impl Presenter {
             });
         }
         let hdr_md = hdr_session && have(ash::ext::hdr_metadata::NAME, &mut exts);
+        let timing_ext = cfg::switches().real_present_time && have(ash::google::display_timing::NAME, &mut exts);
         let sem_fd_ext = have(ash::khr::external_semaphore_fd::NAME, &mut exts);
         let fence_fd_ext = have(ash::khr::external_fence_fd::NAME, &mut exts);
         let gp = if has_ext(&dev_list, ash::khr::global_priority::NAME) {
@@ -362,6 +365,11 @@ impl Presenter {
         let swapchain = ash::khr::swapchain::Device::new(&instance, &device);
         let mem_fd = if dmabuf_mods { Some(ash::khr::external_memory_fd::Device::new(&instance, &device)) } else { None };
         let hdr_metadata = if hdr_md { Some(ash::ext::hdr_metadata::Device::new(&instance, &device)) } else { None };
+        let display_timing = if timing_ext { Some(ash::google::display_timing::Device::new(&instance, &device)) } else { None };
+        if cfg::switches().real_present_time {
+            slog!("perf", "copy path present times: {}", if timing_ext { "real, from VK_GOOGLE_display_timing (actual present time of each frame)" }
+                  else { "estimated (this driver has no VK_GOOGLE_display_timing: the frame's GPU completion stands in)" });
+        }
         #[cfg(feature = "framegen")]
         {
             bwl_framegen::set_session_log(|area, msg| crate::slog::log(area, msg));
@@ -369,7 +377,7 @@ impl Presenter {
         }
         Some(Dev {
             entry, instance, pd, device, queue, qfam, memprops, gpu_name, library, dmabuf_mods, ahb_ext, gralloc_import,
-            foreign_ext, colorspace_ext, hdr_metadata, surface_i, android_surface, swapchain, mem_fd, ahb, fence_fd, sem_fd,
+            foreign_ext, colorspace_ext, hdr_metadata, display_timing, surface_i, android_surface, swapchain, mem_fd, ahb, fence_fd, sem_fd,
             wait_sem, pool, async_mode, props2: true, black: None,
             #[cfg(feature = "framegen")]
             fg: Some(fg),
@@ -381,6 +389,10 @@ impl Presenter {
         let fxd = bwl_fx::FxDevice::new(&d.instance, &d.device, d.pd, d.qfam);
         bwl_fx::set_log_sink(|area, msg| crate::slog::log(area, msg));
         self.fx = Some(bwl_fx::Fx::new(fxd, bwl_fx::EffectsControl::global().clone()));
+        if cfg::switches().fg_first {
+            bwl_fx::EffectsControl::global().set_order(bwl_fx::FxOrder::FrameGenFirst);
+            slog!("framegen", "order: frame generation runs at game size first, the screen effects / upscaler on every frame after it (BANNER_WLRS_FG_FIRST)");
+        }
         if !self.ring_init() {
             slog::logcat_e("present: frame ring objects failed");
         }

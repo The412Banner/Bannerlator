@@ -424,6 +424,7 @@ pub fn render_scene(comp: &mut Comp) {
     let mut copy = false;
     surface::retire_frames(comp, false);
     comp.present.begin_scene();
+    let layer_frames_before = comp.present.layer_frames_peek();
     comp.dirty = false;
     comp.scene_state.hdr_unimported = None;
     for s in comp.surfaces.values_mut() {
@@ -619,7 +620,7 @@ pub fn render_scene(comp: &mut Comp) {
         let t = bwl_common::time::now_ns() as i64;
         comp.stat_frames += 1;
         comp.pi.note(t);
-        comp.stats.scene_presented(t, copy);
+        comp.stats.scene_presented(t, copy || comp.present.layer_frames_peek() != layer_frames_before);
         // Copy-path frames and layer copies are both ring frames: what they read stays held until the
         // newest of them retires (in-order queue).
         let seq = comp.present.last_frame_seq();

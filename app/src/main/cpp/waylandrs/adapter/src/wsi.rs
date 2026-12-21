@@ -211,7 +211,7 @@ pub fn hide_bgra(zero_copy: bool, engine: &str) -> bool {
 /// zero-copy is on (BGRA last or hidden), BGRA first otherwise.
 pub fn format_list(zero_copy: bool, hide_bgra: bool, hdr: bool, colorspace_ext: bool, supported: impl Fn(vk::Format) -> bool) -> Vec<vk::SurfaceFormatKHR> {
     let bgra = [vk::Format::B8G8R8A8_UNORM, vk::Format::B8G8R8A8_SRGB];
-    let rgba = [vk::Format::R8G8B8A8_UNORM, vk::Format::R8G8B8A8_SRGB, vk::Format::A2B10G10R10_UNORM_PACK32];
+    let rgba = [vk::Format::R8G8B8A8_UNORM, vk::Format::R8G8B8A8_SRGB];
     let mut formats: Vec<vk::Format> = Vec::new();
     if zero_copy {
         formats.extend(rgba);
@@ -221,6 +221,11 @@ pub fn format_list(zero_copy: bool, hide_bgra: bool, hdr: bool, colorspace_ext: 
     } else {
         formats.extend(bgra);
         formats.extend(rgba);
+    }
+    // 10-bit only while the display offers HDR (Classic: the HDR gate); otherwise DXVK/vkd3d pick it
+    // for SDR games and the compositor gets 10-bit buffers for 8-bit content.
+    if hdr {
+        formats.push(vk::Format::A2B10G10R10_UNORM_PACK32);
     }
     formats.retain(|f| supported(*f));
     let mut spaces = vec![vk::ColorSpaceKHR::SRGB_NONLINEAR];
@@ -1416,7 +1421,7 @@ mod tests {
     #[test]
     fn formats_order() {
         let l = format_list(true, true, false, false, |_| true);
-        assert_eq!(l.len(), 3);
+        assert_eq!(l.len(), 2);
         assert_eq!(l[0].format, vk::Format::R8G8B8A8_UNORM);
         let l = format_list(false, false, true, true, |f| f != vk::Format::A2B10G10R10_UNORM_PACK32);
         assert_eq!(l[0].format, vk::Format::B8G8R8A8_UNORM);

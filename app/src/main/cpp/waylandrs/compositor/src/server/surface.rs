@@ -247,6 +247,8 @@ pub struct Buffers {
     pub frames_in_flight: Vec<FrameWork>,
     /// Layer transactions whose presentation answers wait for their present fence.
     pub tx_feedback: HashMap<u64, (i64, Vec<Feedback>)>,
+    /// Copy-path frames (ring seq) whose answers wait for their VK_GOOGLE_display_timing present time.
+    pub copy_feedback: HashMap<u64, (i64, Vec<Feedback>)>,
 }
 
 impl Buffers {
@@ -633,6 +635,30 @@ pub fn hud_window_of(comp: &Comp, sid: Sid) -> Sid {
     hud_window(comp, sid)
 }
 
+/// The HUD's frame feed for frames that arrive without a wl_surface.commit (banner_present_v1): one
+/// onGameFrame per present of the HUD's window, as Classic counts one per commit. True = counted.
+pub fn hud_count_present(comp: &mut Comp, sid: Sid) -> bool {
+    let hw = hud_window(comp, sid);
+    if comp.hud_surface != Some(hw) {
+        return false;
+    }
+    crate::jni::up::game_frame();
+    true
+}
+
+/// After a banner_present image was latched (take_dmabuf marked the HUD window): count it now unless
+/// its present was counted already, and leave no mark for a later commit to count a second time.
+pub fn hud_latched(comp: &mut Comp, sid: Sid, counted: bool) {
+    let hw = hud_window(comp, sid);
+    if comp.hud_surface != Some(hw) {
+        return;
+    }
+    let marked = comp.surfaces.get_mut(&hw).map(|s| std::mem::replace(&mut s.hud_frame, false)).unwrap_or(false);
+    if marked && !counted {
+        crate::jni::up::game_frame();
+    }
+}
+
 fn fourcc(f: u32) -> String {
     let b = f.to_le_bytes();
     b.iter().map(|c| *c as char).collect()
@@ -895,8 +921,12 @@ pub fn apply_commit(comp: &mut Comp, sid: Sid) {
     let role = s.role;
     if attach {
         let fb: Vec<Feedback> = std::mem::take(&mut s.feedback);
+        let swapchain = s.present_chain.is_some();
         for f in fb {
             f.discard(comp);
+        }
+        if !swapchain {
+            color::present_color(comp, sid, None);
         }
         let kind = buffer.as_ref().and_then(|b| b.data::<BufData>().cloned());
         match role {
@@ -1133,8 +1163,13 @@ pub fn frame_retired(comp: &mut Comp, seq: u64, in_flight_ns: i64) {
     let Some(pos) = comp.bufs.frames_in_flight.iter().position(|f| f.seq == seq) else { return };
     let fw = comp.bufs.frames_in_flight.remove(pos);
     let t = bwl_common::time::now_ns() as i64;
-    for f in fw.feedback {
-        f.presented(comp, t, 2 | 8);
+    if comp.present.copy_frame_timed(seq) && !fw.feedback.is_empty() {
+        // The GPU is done; the screen time comes from the presentation engine (drain_presented).
+        comp.bufs.copy_feedback.entry(seq).or_insert_with(|| (t, Vec::new())).1.extend(fw.feedback);
+    } else {
+        for f in fw.feedback {
+            f.presented(comp, t, 2 | 8);
+        }
     }
     for key in fw.bufs {
         let zero = match comp.bufs.dmabufs.get_mut(&key) {
@@ -1184,6 +1219,22 @@ pub fn drain_presented(comp: &mut Comp) {
         if let Some((_, list)) = comp.bufs.tx_feedback.remove(&seq) {
             for f in list {
                 f.presented(comp, now, 8);
+            }
+        }
+    }
+    // Copy-path frames: the real on-screen time from VK_GOOGLE_display_timing, estimated after 250 ms.
+    for (seq, t) in comp.present.take_copy_presented() {
+        if let Some((_, list)) = comp.bufs.copy_feedback.remove(&seq) {
+            for f in list {
+                f.presented(comp, t, 2);
+            }
+        }
+    }
+    let stale: Vec<u64> = comp.bufs.copy_feedback.iter().filter(|(_, (t, _))| now - *t > 250_000_000).map(|(k, _)| *k).collect();
+    for seq in stale {
+        if let Some((_, list)) = comp.bufs.copy_feedback.remove(&seq) {
+            for f in list {
+                f.presented(comp, now, 2 | 8);
             }
         }
     }

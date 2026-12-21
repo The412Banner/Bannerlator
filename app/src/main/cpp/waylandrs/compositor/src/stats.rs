@@ -1,6 +1,12 @@
 //! The Rust engine's 10 s timing line (BANNER_WLRS_STATS), after Classic's stats/perf lines:
 //! present-to-present p50/p99/max, latch (tick -> SurfaceFlinger latch), late/held frames, zero-copy
 //! share, and lag = commit -> real on-screen time p50/p99 from present fences.
+//!
+//! Units of the zero-copy share: the display takes one new buffer per refresh, so "frames" are the
+//! refreshes that got a new frame (a new copy-path image, a new layer copy, or a new zero-copy buffer;
+//! several buffers sent within one refresh count once, as the newest), and "zero-copy" / "at commit"
+//! are those of them whose newest frame went up zero-copy / from the commit latch. Both sides of the
+//! share are the same unit, so it never passes 100 %.
 
 use std::collections::HashMap;
 
@@ -14,6 +20,8 @@ pub struct Stats {
     lags: Vec<i64>,
     latches: Vec<i64>,
     scene_cpu: Vec<i64>,
+    /// The newest new frame since the last refresh tick: (zero-copy, from the commit latch).
+    pending: Option<(bool, bool)>,
     frames: u32,
     zero_copy: u32,
     late: u32,
@@ -40,14 +48,23 @@ fn pct(v: &mut [i64], p: f64) -> f64 {
 impl Stats {
     pub fn tick(&mut self, now: i64, v: Vsync) {
         self.ticks += 1;
+        if let Some((zc, at_commit)) = self.pending.take() {
+            self.frames += 1;
+            self.zero_copy += zc as u32;
+            self.commit_latched += at_commit as u32;
+        }
         if self.last_tick > 0 {
             self.refresh = now - self.last_tick;
         }
         self.last_tick = now;
         let _ = v;
     }
-    pub fn scene_presented(&mut self, t: i64, _copy: bool) {
-        self.frames += 1;
+    /// A scene was presented; `new_frame` = it put a new image on screen that is not zero-copy (a
+    /// copy-path present or a new layer copy). Zero-copy buffers report themselves (zero_copy_frame).
+    pub fn scene_presented(&mut self, t: i64, new_frame: bool) {
+        if new_frame {
+            self.pending = Some((false, false));
+        }
         if self.last_present > 0 {
             let d = t - self.last_present;
             self.intervals.push(d);
@@ -63,11 +80,15 @@ impl Stats {
             crate::present::adpf::report(ns, if self.refresh > 0 { self.refresh } else { 16_666_667 });
         }
     }
+    /// A new zero-copy buffer went on the game layer.
     pub fn zero_copy_frame(&mut self) {
-        self.zero_copy += 1;
+        self.pending = Some((true, false));
     }
+    /// The zero-copy buffer just put up came from the commit latch (not from a scene).
     pub fn commit_latched(&mut self) {
-        self.commit_latched += 1;
+        if let Some(p) = self.pending.as_mut() {
+            p.1 = true;
+        }
     }
     pub fn held(&mut self) {
         self.held += 1;
@@ -106,7 +127,7 @@ impl Stats {
     }
 
     pub fn log_window(&mut self) {
-        if self.frames == 0 && self.ticks == 0 {
+        if self.frames == 0 && self.ticks == 0 && self.intervals.is_empty() {
             return;
         }
         let share = if self.frames > 0 { 100.0 * self.zero_copy as f64 / self.frames as f64 } else { 0.0 };
@@ -131,6 +152,26 @@ impl Stats {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn zero_copy_share_is_per_refresh() {
+        let mut s = super::Stats::default();
+        let v = crate::host::Vsync::default();
+        // three zero-copy buffers (two from the commit latch) inside one refresh, then a copy frame
+        s.zero_copy_frame();
+        s.zero_copy_frame();
+        s.commit_latched();
+        s.zero_copy_frame();
+        s.commit_latched();
+        s.tick(1_000_000, v);
+        s.scene_presented(2_000_000, true);
+        s.tick(9_000_000, v);
+        // a refresh with nothing new
+        s.scene_presented(10_000_000, false);
+        s.tick(17_000_000, v);
+        assert_eq!((s.frames, s.zero_copy, s.commit_latched), (2, 1, 1));
+        assert!(s.zero_copy <= s.frames && s.commit_latched <= s.frames);
+    }
+
     #[test]
     fn percentiles() {
         let mut v = vec![10_000_000, 20_000_000, 30_000_000];

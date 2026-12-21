@@ -4,11 +4,15 @@
 //!   copy.rs `record_pass` = Classic `vkp_effects_run` on the composed scene (the copy path and the
 //!   layer pass). Settings: JNI -> `bwl_fx::EffectsControl::global()`.
 //! - alpha blend: copy.rs `record_draw` -> `bwl_fx::BlendPass::draw` for translucent draws.
-//! - HDR compose/encode (`bwl_fx::HdrCompose`): HDR routes 1/2 are not wired yet (the HDR gate stays
-//!   closed until the colour-management module lands, so they are never taken).
+//! - HDR compose/encode (`bwl_fx::HdrCompose`): copy.rs `compose_hdr` (Classic compose_hdr) inside the
+//!   compositor pass; route 1 = layer.rs `layer_present_hdr_scene` (one 10-bit PQ picture on the game
+//!   layer), route 2 = copy.rs `render` with an HdrFrame (PQ into an HDR10 swapchain, else tone-mapped;
+//!   FP16 scene for frame generation where the engine takes it).
 //! - frame generation: settings -> `bwl_framegen::controls` (feature `framegen`, on by default); the
 //!   engine runs on the copy path in present/fg.rs + copy.rs `render` (Classic render_impl step 12-16):
-//!   generated frames first, the real frame last, one FIFO present each.
+//!   generated frames first, the real frame last, one FIFO present each. BANNER_WLRS_FG_FIRST=1 (default
+//!   off) swaps the order when effects are on too: frame generation at game size, then the effects chain
+//!   (upscaler) on every output frame (bwl_fx FxOrder::FrameGenFirst).
 
 pub fn blit_filter_without_fx() -> ash::vk::Filter {
     ash::vk::Filter::LINEAR

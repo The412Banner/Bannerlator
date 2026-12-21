@@ -87,6 +87,7 @@ pub struct Switches {
     pub stats: bool,             // BANNER_WLRS_STATS: 10 s timing line
     pub dmabuf_v5: bool,         // BANNER_WLRS_DMABUF_V5: zwp_linux_dmabuf_v1 version 5
     pub xdg_v6: bool,            // BANNER_WLRS_XDG_V6: xdg_wm_base version 6
+    pub fg_first: bool,          // BANNER_WLRS_FG_FIRST (default OFF): frame generation at game size, effects/upscaler after it
 }
 
 fn env_flag(name: &str, default: bool) -> bool {
@@ -125,6 +126,7 @@ pub fn switches() -> &'static Switches {
         stats: env_flag("BANNER_WLRS_STATS", true),
         dmabuf_v5: env_flag("BANNER_WLRS_DMABUF_V5", true),
         xdg_v6: env_flag("BANNER_WLRS_XDG_V6", true),
+        fg_first: env_flag("BANNER_WLRS_FG_FIRST", false),
     })
 }
 
@@ -138,6 +140,7 @@ pub fn switches_line() -> String {
         ("present-time", s.real_present_time), ("latch-ready", s.latch_ready), ("fifo", s.fifo_timing),
         ("cap-periods", s.cap_periods), ("occlusion", s.occlusion), ("adpf", s.adpf), ("reuse-tx", s.reuse_tx),
         ("compat", s.compat_globals), ("stats", s.stats), ("dmabuf-v5", s.dmabuf_v5), ("xdg-v6", s.xdg_v6),
+        ("fg-first", s.fg_first),
     ] {
         if v { on.push(n) } else { off.push(n) }
     }

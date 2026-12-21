@@ -195,6 +195,11 @@ pub struct Layers {
     hr_unavailable_logged: bool,
     /// Present fences of applied transactions (seq -> zero-copy) waiting to signal.
     fence_pending: Vec<(u64, OwnedFd, bool)>,
+    /// Pool format of the HDR picture (RGBA1010102 until gralloc refuses one; then RGBA8 for good).
+    hdr_pool_fmt: u32,
+    hdr_tm_said: Option<bool>,
+    /// The last take_free_slot failed because a buffer could not be made (not because all are held).
+    alloc_failed: bool,
 }
 
 /// Binder-thread context of one transaction's completion.
@@ -261,7 +266,7 @@ impl Layers {
             l: [Layer::new(c"banner_wayland_game", 1, 5, true), Layer::new(c"banner_wayland_overlay", 2, 3, false)],
             stat_frames: 0, pool_drops: 0, last_tx_seq: None, gpu_wait_failed_logged: false, blank: None, game_geo: None,
             overlay_declined: None, two_logged: false, tx: std::ptr::null_mut(), timeline_logged: false, hr_unavailable_logged: false,
-            fence_pending: Vec::new(),
+            fence_pending: Vec::new(), hdr_pool_fmt: bwl_common::ahb::FORMAT_R10G10B10A2_UNORM, hdr_tm_said: None, alloc_failed: false,
         }
     }
 }
@@ -936,6 +941,7 @@ impl Presenter {
             fd = None;
         }
         if self.layers.l[li].slots[i].img.is_none() && !self.alloc_slot(li, i, w, h, fmt) {
+            self.layers.alloc_failed = true;
             return None;
         }
         Some((i, fd))
@@ -1061,7 +1067,7 @@ impl Presenter {
             let chosen_ref = &mut chosen;
             let no_geo_ref = &mut no_geo;
             let dropped_ref = &mut dropped;
-            self.layer_pass(draws, scene_w, scene_h, &mut rwh, &mut |p: &mut Presenter, rw: i32, rh: i32| {
+            self.layer_pass(draws, scene_w, scene_h, super::copy::PassTarget::SDR, &mut rwh, &mut |p: &mut Presenter, rw: i32, rh: i32| {
                 let Some(r) = p.map_rect(rw, rh, scene_w, scene_h) else {
                     *no_geo_ref = true;
                     return None;
@@ -1095,10 +1101,91 @@ impl Presenter {
         0
     }
 
-    /// HDR route 1 (whole scene composed into one 10-bit PQ picture on the game layer): not built in this
-    /// engine yet; -1 sends the scene through the screen swapchain instead (Classic's fallback).
-    pub fn layer_present_hdr_scene(&mut self, _draws: &[Draw], _hf: &HdrFrame, _w: i32, _h: i32, _color: Option<&BannerColor>) -> i32 {
-        -1
+    /// HDR route 1 (Classic sc_layer_present_hdr_scene): the whole scene composed into ONE 10-bit PQ BT.2020
+    /// picture (SDR content at the SDR white, effects in 10-bit) on the game layer, tagged with the HDR
+    /// game's description; tone-mapped to sRGB and untagged while the HDR output switch is off. 0 = shown
+    /// (or dropped: no free buffer), -1 = no layer / the 10-bit pass is unavailable (-> the swapchain).
+    pub fn layer_present_hdr_scene(&mut self, draws: &[Draw], hf: &HdrFrame, scene_w: i32, scene_h: i32, color: Option<&BannerColor>) -> i32 {
+        self.layers.last_tx_seq = None;
+        if draws.is_empty() || !self.ensure_sc(GAME) {
+            return -1;
+        }
+        let tm = hf.tonemap;
+        let mode = if tm { bwl_fx::HdrMode::Sdr } else { bwl_fx::HdrMode::Pq };
+        let target = super::copy::PassTarget { kind: super::copy::K_PICTURE, fmt: bwl_fx::MIXED_FORMAT, hdr: Some((hf, mode)), effects: true };
+        let mut rwh = (0, 0);
+        let mut chosen: Option<(usize, [i32; 8], u32)> = None;
+        let mut no_geo = false;
+        let mut dropped = false;
+        let res = {
+            let chosen_ref = &mut chosen;
+            let no_geo_ref = &mut no_geo;
+            let dropped_ref = &mut dropped;
+            self.layer_pass(draws, scene_w, scene_h, target, &mut rwh, &mut |p: &mut Presenter, rw: i32, rh: i32| {
+                let Some(r) = p.map_rect(rw, rh, scene_w, scene_h) else {
+                    *no_geo_ref = true;
+                    return None;
+                };
+                let fmt = if tm { bwl_common::ahb::FORMAT_R8G8B8A8_UNORM } else { p.layers.hdr_pool_fmt };
+                p.layers.alloc_failed = false;
+                let mut got = p.take_free_slot(GAME, rw, rh, fmt).map(|x| (x, fmt));
+                if got.is_none() && p.layers.alloc_failed && fmt == bwl_common::ahb::FORMAT_R10G10B10A2_UNORM {
+                    p.layers.hdr_pool_fmt = bwl_common::ahb::FORMAT_R8G8B8A8_UNORM;
+                    slog!("color", "{}: this device will not make a 10-bit layer buffer (RGBA1010102): the HDR picture goes on 8-bit buffers instead (still tagged BT2020_PQ; less precision)",
+                          p.layers.l[GAME].label());
+                    got = p.take_free_slot(GAME, rw, rh, bwl_common::ahb::FORMAT_R8G8B8A8_UNORM).map(|x| (x, bwl_common::ahb::FORMAT_R8G8B8A8_UNORM));
+                }
+                let Some(((si, wait), fmt)) = got else {
+                    *dropped_ref = true;
+                    return None;
+                };
+                *chosen_ref = Some((si, r, fmt));
+                p.layers.l[GAME].slots[si].img.map(|img| (img, wait))
+            })
+        };
+        if no_geo {
+            self.layer_hide();
+            return 0;
+        }
+        if dropped {
+            self.log_drop(GAME);
+            return 0;
+        }
+        let Ok(acquire) = res else { return -1 };
+        let Some((si, r, fmt)) = chosen else { return -1 };
+        let vsync = crate::present::vsync::last_vsync_id();
+        // Tone-mapped = plain sRGB: no tag.
+        if !self.present_slot(GAME, si, r, if tm { None } else { color }, false, acquire, vsync) {
+            return -1;
+        }
+        if color.map(|c| c.dataspace != 0).unwrap_or(false) {
+            color::frame_shown(color, if tm { HdrPath::Tonemapped } else { HdrPath::Composed }, fmt);
+        }
+        if self.layers.hdr_tm_said != Some(tm) {
+            self.layers.hdr_tm_said = Some(tm);
+            let l = &self.layers.l[GAME];
+            let layout = if l.tier == 0 { "UBWC" } else { "linear" };
+            if tm {
+                slog!("color", "tone-mapped picture on the game's display layer: {}x{}, {} 8-bit buffers, untagged (sRGB) - HDR output is switched off", rwh.0, rwh.1, layout);
+            } else {
+                let (ow, oh) = self.output_size();
+                let cov = match l.geo {
+                    Some((_, dst)) if ow > 0 && oh > 0 => {
+                        let (dw, dh) = (dst.right - dst.left, dst.bottom - dst.top);
+                        format!(", covers {:.0}% of the screen ({}x{} of {}x{})", 100.0 * (dw as f64 * dh as f64) / (ow as f64 * oh as f64), dw, dh, ow, oh)
+                    }
+                    _ => String::new(),
+                };
+                slog!("color", "HDR picture on its own display layer: {}x{}, {} {} buffers, tagged {}{}", rwh.0, rwh.1, layout,
+                      if fmt == bwl_common::ahb::FORMAT_R10G10B10A2_UNORM { "10-bit" } else { "8-bit" },
+                      if color.map(|c| c.dataspace == crate::color_types::ADATASPACE_BT2020_PQ).unwrap_or(false) { "BT2020_PQ" } else { "HDR" }, cov);
+            }
+        }
+        if !self.layers.l[GAME].first_logged {
+            self.layers.l[GAME].first_logged = true;
+            super::signal_first_frame();
+        }
+        0
     }
 
     /// Unless the display rotates every layer AND the game layer is scaled (measured: a second layer

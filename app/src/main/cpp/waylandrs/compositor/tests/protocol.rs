@@ -15,6 +15,7 @@ use wayland_protocols::wp::commit_timing::v1::client::{wp_commit_timer_v1, wp_co
 use wayland_protocols::wp::fifo::v1::client::{wp_fifo_manager_v1, wp_fifo_v1};
 use wayland_protocols::wp::linux_dmabuf::zv1::client::{zwp_linux_dmabuf_feedback_v1, zwp_linux_dmabuf_v1};
 use wayland_protocols::wp::presentation_time::client::{wp_presentation, wp_presentation_feedback};
+use wayland_protocols::wp::viewporter::client::{wp_viewport, wp_viewporter};
 use wayland_protocols::xdg::shell::client::{xdg_surface, xdg_toplevel, xdg_wm_base};
 
 #[derive(Default)]
@@ -55,7 +56,7 @@ macro_rules! quiet {
 }
 quiet!(wl_compositor::WlCompositor, wl_shm_pool::WlShmPool, wp_fifo_manager_v1::WpFifoManagerV1, wp_fifo_v1::WpFifoV1,
        wp_commit_timing_manager_v1::WpCommitTimingManagerV1, wp_commit_timer_v1::WpCommitTimerV1, zwp_linux_dmabuf_v1::ZwpLinuxDmabufV1,
-       wl_surface::WlSurface, xdg_toplevel::XdgToplevel);
+       wl_surface::WlSurface, xdg_toplevel::XdgToplevel, wp_viewporter::WpViewporter, wp_viewport::WpViewport);
 
 impl Dispatch<wl_shm::WlShm, ()> for St {
     fn event(st: &mut St, _: &wl_shm::WlShm, ev: wl_shm::Event, _: &(), _: &Connection, _: &QueueHandle<St>) {
@@ -184,6 +185,7 @@ impl Dispatch<banner_present_swapchain_v1::BannerPresentSwapchainV1, ()> for St 
             }
             banner_present_swapchain_v1::Event::Vsync { interval_ns, .. } => st.log.push(format!("bp.vsync {interval_ns}")),
             banner_present_swapchain_v1::Event::Retired { .. } => st.log.push("bp.retired".into()),
+            banner_present_swapchain_v1::Event::Configure { width, height } => st.log.push(format!("bp.configure {width}x{height}")),
             _ => {}
         }
     }
@@ -384,8 +386,13 @@ fn compositor_end_to_end() {
     let s2 = comp.create_surface(&qh, ());
     let xs2 = wm.get_xdg_surface(&s2, &qh, ());
     let _tl2 = xs2.get_toplevel(&qh, 2u32);
+    // Shown at 1280x720 (the largest window = the scene) while its images are 640x360: configure asks for 1280x720.
+    let vpr: wp_viewporter::WpViewporter = reg.bind(st.name("wp_viewporter"), 1, &qh, ());
+    let vp = vpr.get_viewport(&s2, &qh, ());
+    vp.set_destination(1280, 720);
     s2.commit();
     let sc = bpm.get_swapchain(&s2, &qh, ());
+    let hud0 = bannerwayland_rs::jni::up::GAME_FRAMES.load(std::sync::atomic::Ordering::Relaxed);
     for _ in 0..3 {
         let sock = ahb_socket();
         sc.add_image(sock.as_fd(), 640, 360, 1, 0, 0x300);
@@ -414,7 +421,33 @@ fn compositor_end_to_end() {
     let order: Vec<u32> = st.log.iter().filter_map(|l| l.strip_prefix("bp.presented ")).filter_map(|r| r.split(' ').next()?.parse().ok()).collect();
     assert_eq!(order, vec![1, 2, 3, 4, 5], "presented order");
     assert_eq!(st.count("bp.presented 3 4 "), 1);
+    // The HUD counts every present of its window (no wl_surface.commit on this path): 5 presents, 5 frames.
+    let hud = bannerwayland_rs::jni::up::GAME_FRAMES.load(std::sync::atomic::Ordering::Relaxed) - hud0;
+    assert_eq!(hud, 5, "HUD game frames for 5 banner_present presents");
+    assert!(st.has("bp.configure 1280x720"), "{:?}", st.log);
+    assert_eq!(st.count("bp.configure "), 1, "configure once per change");
     sc.destroy();
+    q.roundtrip(&mut st).expect("roundtrip");
+
+    // ---- FIFO overflow: the dropped present is discarded and its image comes back WITH its acquire fence
+    let s3 = comp.create_surface(&qh, ());
+    let xs3 = wm.get_xdg_surface(&s3, &qh, ());
+    let _tl3 = xs3.get_toplevel(&qh, 3u32);
+    s3.commit();
+    let sc3 = bpm.get_swapchain(&s3, &qh, ());
+    for _ in 0..2 {
+        let sock = ahb_socket();
+        sc3.add_image(sock.as_fd(), 320, 200, 1, 0, 0x300);
+    }
+    q.roundtrip(&mut st).expect("roundtrip");
+    let before = st.log.len();
+    for (img, id) in [(0u32, 20u32), (1, 21), (0, 22)] {
+        let f = ready_fence();
+        sc3.present(img, 0, id, f.as_fd(), 0, 0, banner_present_swapchain_v1::Mode::Fifo);
+    }
+    assert!(pump(&conn, &mut q, &mut st, 2000, |s| s.has("bp.presented 20 4 ")), "{:?}", st.log);
+    assert!(st.log[before..].iter().any(|l| l == "bp.release 0 1"), "the dropped image is released with a fence: {:?}", &st.log[before..]);
+    sc3.destroy();
     q.roundtrip(&mut st).expect("roundtrip");
 
     // ---- a client that hits a protocol error is cut off; the server and other clients carry on
@@ -447,5 +480,5 @@ fn compositor_end_to_end() {
     assert!(text.contains("display   Wayland compositor listening on "));
     assert!(text.contains("program   connected over Wayland: "));
     assert!(text.contains("window    opened \"test window\""));
-    let _ = (tl, xs, xs2);
+    let _ = (tl, xs, xs2, xs3, vp);
 }

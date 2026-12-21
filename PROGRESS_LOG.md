@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — Rust Wayland: HDR + windowed vsync fps + present-mode fixes (fix/rust-hdr-window-fps, device-proven, NOT merged)
+
+- Why: user tests showed (1) no HDR on Rust with the AIO HDR card (Classic: real HDR, panel switched), (2) "teens fps" in the AIO shell on Rust, (3) the container's "mailbox" present mode ignored.
+- Causes (measured): (1) the Rust adapter listed PASS_THROUGH/HDR10 colour spaces only when the app enabled VK_EXT_swapchain_colorspace; DXVK under winevulkan never enables it (Classic lists them always). (2) Copy-path presentation feedback waited for the VK_GOOGLE_display_timing time, which never arrived in time; every frame got the 250 ms fallback and DXVK's present-wait held the game at ~11 fps (with BANNER_WLRS_PRESENT_TIME=0: 120 fps). (3) MESA_VK_WSI_PRESENT_MODE was applied at swapchain creation only; DXVK's per-present FIFO (swapchain_maintenance1) overrode it.
+- Built: bb52e07e — adapter colour spaces like Classic; copy-path feedback answered at retire (BANNER_WLRS_COPY_PRESENT_TIME=1 keeps the old wait); MESA_VK_WSI_PRESENT_MODE wins over per-present switches. Local Android build + host tests (49 + 40) OK.
+- CI: build-artifacts 50824998613 green x4 (headSha bb52e07e, Rust pair step ran).
+- Device test (Odin, installed 09:52 EST, sha 7fc2a0ba == build): HDR card window + full screen = HDR10 swapchain, panel `current dynamic_range: HDR`, 61 fps; AIO shell 120 fps on screen (game 1,900-3,600 fps, mailbox honoured); cube vk 1843 / dx11 3456 (single runs, inside the phone CPU-cap swing); 0 crashes.
+- Open: DXVK still reports its 1499-nit stand-in instead of the screen's 420 nits (same on Classic). Merge = user word.
+
 ## 2026-12-21 — AIO Classic vs Rust per API + cause of the fps halving (Odin, 09:00-09:08 EST)
 
 - Why: user asked for the same AIO run on Classic for comparison, and why fps sometimes drops to half.

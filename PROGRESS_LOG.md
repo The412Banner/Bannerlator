@@ -1,5 +1,15 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG tuning round: GPU time, precise barriers, motion detail, 3.1 half precision, autostart (feat/lsfg4-native, CI green, NOT device-tested)
+
+- Why: first device test (Odin, user 13:37-13:38 EST, DiRT, 60 cap, 2x, flow 0.80, Panel 1920x1080): LSFG 4 correct but too heavy (103-105 shown, game 56/s, 336-360 late per 10 s, scene CPU p99 18-19 ms, GPU 89-91 %); LSFG 3.1 same settings 119.3 shown. User: tuning round "sure can't hurt"; defaults unchanged, the parent measures on the device.
+- Scene CPU finding (from that session log): it is time inside vkQueuePresentKHR, not recording: present p50 6.09 ms (LSFG 4) vs 2.08 ms (3.1) per present, 2 presents per shown real frame = ~12 ms per scene, render_scene p50 9.86 ms over all scenes. Present blocks longer the more GPU work the frame carries (cause in the driver/platform present path not proven). FG recording itself: 0.003 ms per frame (release, prepass replayed).
+- Built: 7dd812aa GPU timestamps (10 s "GPU time" session line, p50/p99 per real frame: per-real-frame part / generated frames / frame command buffer / CPU recording; stats [5] = FG GPU ms → drawer "ms/frame GPU"), precise LSFG 4 barriers (BANNER_LSFG4_BARRIERS=global = old), motion detail native (refined levels 1..3, nativeSetLsfgModel(model, detail), BANNER_LSFG4_REFINED), cache v3 with LSFG 3.1 half-precision copies (23 of 25, BANNER_LSFG31_FP16=1, default off), no per-frame allocations in run(); ebc0d9cd BANNER_WLRS_FG_FLOW + labels; 24bd0205 Motion detail setting (Lab/Classic/in-game Rust, 32 languages) + BANNER_WLRS_FG_AUTOSTART=2..4 (session-only arm at launch); 5793de69 TESTING switch table + A/B env lines; d6c26263 per-session clearing of the WLRS FG test switches.
+- Offline: 3.3 DLL → 23/23 3.1 shaders converted, spirv-val ok, bindings same as full precision; lavapipe with validation + sync validation: LSFG 4 2x/3x/4x both precisions, motion detail 1/2/3, precise + global barriers, replayed + direct, 3.1 half precision RGBA8/RGBA16F → correct interpolation, 0 validation errors. Precise barriers remove little (1920x1080 @0.8: 131 batches, 1 without, 3 execution-only).
+- CI: build-artifacts 50877233867 green x4 (headSha d6c26263; converter cache hit, export check ran; Rust pair step ran). pubg artifact Bannerlator-lsfg4-tune-pubg (APK sha256 6dfadde4).
+- Device test: not done (parent runs the A/B lines in docs/wayland-rust/TESTING.md "LSFG tuning switches").
+- Open: present blocking root cause (driver/platform), half-precision 431 on Turnip, defaults (flow / capture / precision / barriers / detail) = user word after the A/B.
+
 ## 2026-12-21 — LSFG 4 in LSFG Native on the Rust compositor (feat/lsfg4-native, CI green, NOT device-tested)
 
 - Why: user: "use the same methods for 4 as we use on LSFG Native currently; best performance possible and smooth fps; if there is a fast path, do it". Lossless Scaling 3.3's Lossless.dll carries the LSFG 4 model (32 DXBC resources 401-432).

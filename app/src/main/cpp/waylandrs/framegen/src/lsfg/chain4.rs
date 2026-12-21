@@ -315,7 +315,12 @@ impl Graph {
     /// ("motion detail", 1..3). MAKO always asks for 3 and gets min(3, levels); fewer only drops
     /// the 411-415 refinement of the coarser of those levels, which then read the zero stand-in
     /// exactly like every level from 3 down does with the default.
-    pub fn new(source: vk::Extent2D, flow_scale: f32, refined: u32) -> Graph {
+    ///
+    /// MAKO runs each level's three pass groups (motion 405-410, refinement 411-415, blend
+    /// 422-426) one after another because they share scratch images. `overlap` gives refinement
+    /// and blend their own scratch and lets everything that does not depend on each other run
+    /// together ([`overlap_batches`]): the same dispatches on the same inputs, fewer barriers.
+    pub fn new(source: vk::Extent2D, flow_scale: f32, refined: u32, overlap: bool) -> Graph {
         let flow = flow_extent(source, flow_scale);
         let l_count = pyramid_levels(flow);
         let r_count = refined.clamp(1, REFINED_LEVELS).min(l_count);
@@ -367,6 +372,14 @@ impl Graph {
         let zero = make(helper, rgba8);
         let sink = make(helper, rgba8);
         let sink_b = make(helper, rgba8);
+        // [direction][level]: scratch of the refinement and blend groups when they overlap motion.
+        let mut own = |levels: u32, n: usize| -> [Vec<Vec<usize>>; 2] {
+            [0, 1].map(|_| {
+                (0..levels).map(|u| (0..if u == 0 || !overlap { 0 } else { n }).map(|_| make(lv(u + 1), rgba8)).collect()).collect()
+            })
+        };
+        let refine_scratch = own(r_count + 2, 8);
+        let blend_scratch = own(l_count + 2, 4);
 
         let at = |imgs: &[usize], level: usize| Ref::Img(if level < imgs.len() { imgs[level] } else { zero });
         let motion_groups = |level: u32| groups(lv(level), 8, 4);
@@ -448,7 +461,10 @@ impl Graph {
                         ps(432, range(down, 4, 4), range(up, 0, 4), None, g2),
                         ps(410, join(range(up, 0, 4), vec![at(motion, lvl + 1)]), vec![Ref::Img(motion[lvl])], None, g2),
                     ];
+                    let d = usize::from(!forward);
                     if lvl < r {
+                        let (up, down) =
+                            if overlap { (&refine_scratch[d][lvl + 1], &refine_scratch[d][lvl + 2]) } else { (up, down) };
                         out.push(ps(411, join(ordered.clone(), vec![at(refined, lvl + 1)]), range(up, 0, 4), None, g2));
                         out.push(ps(412, range(up, 0, 4), range(down, 0, 4), None, g3));
                         out.push(ps(413, range(down, 0, 4), range(down, 4, 4), None, g3));
@@ -456,6 +472,7 @@ impl Graph {
                         out.push(ps(432, range(down, 0, 4), range(up, 0, 4), None, g2));
                         out.push(ps(415, join(range(up, 0, 4), vec![at(refined, lvl + 1)]), vec![Ref::Img(refined[lvl])], None, g2));
                     }
+                    let (up, down) = if overlap { (&blend_scratch[d][lvl + 1], &blend_scratch[d][lvl + 2]) } else { (up, down) };
                     out.push(ps(422, join(ordered, vec![Ref::Img(motion[lvl]), at(refined, lvl)]), range(up, 0, 2), None, g2));
                     out.push(ps(423, range(up, 0, 2), range(down, 0, 2), None, g3));
                     out.push(ps(424, range(down, 0, 2), range(down, 2, 2), None, g3));
@@ -497,6 +514,9 @@ impl Graph {
                 None,
                 groups(source, 64, 64),
             ));
+            if overlap {
+                overlap_batches(passes, history[p], &[sink, sink_b]);
+            }
 
             // 404: synthesis, once per generated frame.
             output.push(ps(
@@ -553,6 +573,52 @@ impl Graph {
         }
         add(404, output_sets);
         (sets, n)
+    }
+}
+
+/// Reorder `passes[from..]` into the fewest batches that keep every dependency: a pass goes in the
+/// first batch after the last earlier pass it conflicts with (it reads what that one writes, writes
+/// what that one reads, or writes the same image). `sinks` are written by several passes and never
+/// read, so they order nothing.
+fn overlap_batches(passes: &mut Vec<PassSpec>, from: usize, sinks: &[usize]) {
+    use std::collections::HashMap;
+    let img = |r: &Ref| if let Ref::Img(i) = r { Some(*i) } else { None };
+    let tail = passes.split_off(from.min(passes.len()));
+    // Per image: the first batch after its last write, and after its last read.
+    let mut after_write: HashMap<usize, usize> = HashMap::new();
+    let mut after_read: HashMap<usize, usize> = HashMap::new();
+    let mut batches: Vec<Vec<PassSpec>> = Vec::new();
+    for pass in tail {
+        let reads: Vec<usize> = pass.sampled.iter().filter_map(img).collect();
+        let writes: Vec<usize> = pass.storage.iter().filter_map(img).filter(|w| !sinks.contains(w)).collect();
+        let at = |m: &HashMap<usize, usize>, i: &usize| m.get(i).copied().unwrap_or(0);
+        let b = reads
+            .iter()
+            .map(|i| at(&after_write, i))
+            .chain(writes.iter().map(|i| at(&after_write, i).max(at(&after_read, i))))
+            .max()
+            .unwrap_or(0);
+        for i in &reads {
+            let e = after_read.entry(*i).or_insert(0);
+            *e = (*e).max(b + 1);
+        }
+        for i in &writes {
+            after_write.insert(*i, b + 1);
+        }
+        if batches.len() <= b {
+            batches.resize_with(b + 1, Vec::new);
+        }
+        batches[b].push(pass);
+    }
+    for mut batch in batches {
+        let n = batch.len() as u32;
+        for x in batch.iter_mut() {
+            x.batch = 1;
+        }
+        if let Some(first) = batch.first_mut() {
+            first.batch = n;
+        }
+        passes.append(&mut batch);
     }
 }
 
@@ -735,6 +801,8 @@ pub struct Opts {
     pub secondary: bool,
     /// Per-batch barriers from [`plan_barriers`] (else one full memory barrier per batch).
     pub precise_barriers: bool,
+    /// Run independent pass groups together (see [`Graph::new`]); false = MAKO's order.
+    pub overlap: bool,
 }
 
 /// A batch's barrier with its image barriers made at build time (no per-frame allocation).
@@ -831,7 +899,7 @@ impl Chain4 {
     /// Build every image, descriptor set and recorded prepass for `source` at `flow_scale`;
     /// `format` is the input's. None when any object could not be made.
     pub fn new(ctx: Ctx, pipes: &Pipelines, source: vk::Extent2D, format: vk::Format, opts: Opts) -> Option<Chain4> {
-        let graph = Graph::new(source, opts.flow_scale, opts.refined);
+        let graph = Graph::new(source, opts.flow_scale, opts.refined, opts.overlap);
         if !graph.wiring_ok() {
             return None;
         }
@@ -1311,7 +1379,7 @@ mod tests {
     #[test]
     fn graph_counts_and_wiring() {
         for (src, scale) in [(e(1920, 1080), 0.8), (e(1280, 720), 0.5), (e(2560, 1440), 1.0), (e(800, 600), 0.25), (e(64, 48), 0.25)] {
-            let g = Graph::new(src, scale, REFINED_LEVELS);
+            let g = Graph::new(src, scale, REFINED_LEVELS, false);
             let l = g.levels as usize;
             let r = g.refined as usize;
             assert!(g.wiring_ok(), "{src:?} {scale}");
@@ -1350,7 +1418,12 @@ mod tests {
 
     #[test]
     fn independent_batches_share_no_written_image() {
-        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS);
+        for overlap in [false, true] {
+            independent_batches(Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS, overlap));
+        }
+    }
+
+    fn independent_batches(g: Graph) {
         for p in 0..2 {
             let mut i = 0;
             while i < g.prepass[p].len() {
@@ -1422,9 +1495,15 @@ mod tests {
     /// that read; and 404 reads nothing left unflushed.
     #[test]
     fn precise_barriers_cover_every_hazard() {
+        for overlap in [false, true] {
+            barriers_cover(overlap);
+        }
+    }
+
+    fn barriers_cover(overlap: bool) {
         for refined in 1..=REFINED_LEVELS {
             for (src, scale) in [(e(1920, 1080), 0.8), (e(1280, 720), 0.5), (e(256, 144), 0.8), (e(64, 48), 0.25)] {
-                let g = Graph::new(src, scale, refined);
+                let g = Graph::new(src, scale, refined, overlap);
                 for p in 0..2 {
                     let (plan, out) = plan_barriers(&g, p);
                     let passes = &g.prepass[p];
@@ -1475,7 +1554,7 @@ mod tests {
                 }
             }
         }
-        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS);
+        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS, overlap);
         let (plan, _) = plan_barriers(&g, 0);
         let mut i = 0;
         let (mut batches, mut none, mut exec) = (0, 0, 0);
@@ -1488,14 +1567,14 @@ mod tests {
             }
             i += g.prepass[0][i].batch.max(1) as usize;
         }
-        eprintln!("1920x1080 at 0.8: {batches} batches, {none} without a barrier, {exec} execution-only");
+        eprintln!("1920x1080 at 0.8, overlap {overlap}: {batches} batches, {none} without a barrier, {exec} execution-only");
     }
 
     #[test]
     fn fewer_refined_levels_drop_only_refinement() {
-        let full = Graph::new(e(1920, 1080), 0.8, 3);
+        let full = Graph::new(e(1920, 1080), 0.8, 3, false);
         for r in 1..3u32 {
-            let g = Graph::new(e(1920, 1080), 0.8, r);
+            let g = Graph::new(e(1920, 1080), 0.8, r, false);
             assert!(g.wiring_ok());
             assert_eq!(g.refined, r);
             assert_eq!(g.levels, full.levels);
@@ -1504,13 +1583,13 @@ mod tests {
             assert_eq!(g.images.len(), full.images.len() - 2 * (3 - r) as usize);
             assert_eq!(g.history, full.history);
         }
-        assert_eq!(Graph::new(e(1920, 1080), 0.8, 7).refined, 3);
-        assert_eq!(Graph::new(e(1920, 1080), 0.8, 0).refined, 1);
+        assert_eq!(Graph::new(e(1920, 1080), 0.8, 7, false).refined, 3);
+        assert_eq!(Graph::new(e(1920, 1080), 0.8, 0, false).refined, 1);
     }
 
     #[test]
     fn descriptor_counts_cover_every_set() {
-        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS);
+        let g = Graph::new(e(1920, 1080), 0.8, REFINED_LEVELS, false);
         let out = (2 * GENERATION_SLOTS * MAX_TARGETS) as u32;
         let (sets, n) = g.descriptor_counts(out);
         assert_eq!(sets as usize, g.prepass[0].len() + g.prepass[1].len() + out as usize);
@@ -1518,5 +1597,76 @@ mod tests {
         assert_eq!(n[0], 2 + out);
         let sampled: u32 = g.prepass.iter().flatten().map(|p| p.sampled.len() as u32).sum::<u32>() + 13 * out;
         assert_eq!(n[2], sampled);
+    }
+
+    /// Runs frames through a graph with every pass replaced by a hash of its stage, groups and the
+    /// values it reads; returns what 404 reads after each frame.
+    fn flow_values(g: &Graph, frames: u64) -> Vec<Vec<u64>> {
+        use std::collections::hash_map::DefaultHasher;
+        use std::hash::{Hash, Hasher};
+        let mut mem = vec![0u64; g.images.len()];
+        let mut out = Vec::new();
+        for f in 0..frames {
+            let p = (f % 2) as usize;
+            let val = |mem: &[u64], r: &Ref| match r {
+                Ref::Img(i) => mem[*i],
+                Ref::Input(_) => 1_000_000 + f,
+                Ref::Target => 0,
+            };
+            // Every third frame only feeds the history, as a frame without generated ones does.
+            let len = if f % 3 == 2 { g.history[p] } else { g.prepass[p].len() };
+            let mut i = 0;
+            while i < len {
+                let n = g.prepass[p][i].batch.max(1) as usize;
+                // A batch reads what was there before it.
+                let before = mem.clone();
+                for x in &g.prepass[p][i..i + n] {
+                    let mut h = DefaultHasher::new();
+                    (x.stage, x.groups).hash(&mut h);
+                    for r in &x.sampled {
+                        val(&before, r).hash(&mut h);
+                    }
+                    let h = h.finish();
+                    for (k, r) in x.storage.iter().enumerate() {
+                        if let Ref::Img(w) = r {
+                            if *w != g.zero + 1 && *w != g.zero + 2 {
+                                mem[*w] = h.wrapping_add(k as u64);
+                            }
+                        }
+                    }
+                }
+                i += n;
+            }
+            if len > g.history[p] {
+                out.push(g.output[p].sampled.iter().map(|r| val(&mem, r)).collect());
+            }
+        }
+        out
+    }
+
+    /// The overlapped order computes exactly what MAKO's order does, with far fewer batches.
+    #[test]
+    fn overlap_changes_no_result() {
+        let batches = |g: &Graph| {
+            let (mut i, mut n) = (0, 0);
+            while i < g.prepass[0].len() {
+                i += g.prepass[0][i].batch.max(1) as usize;
+                n += 1;
+            }
+            n
+        };
+        for refined in 1..=REFINED_LEVELS {
+            for (src, scale) in [(e(1920, 1080), 0.8), (e(1920, 1080), 0.6), (e(1280, 720), 0.6), (e(256, 144), 0.8), (e(64, 48), 0.25)] {
+                let old = Graph::new(src, scale, refined, false);
+                let new = Graph::new(src, scale, refined, true);
+                assert!(new.wiring_ok());
+                assert_eq!(old.history, new.history);
+                assert_eq!(old.prepass[0].len(), new.prepass[0].len());
+                assert_eq!(flow_values(&old, 12), flow_values(&new, 12), "{src:?} {scale} refined {refined}");
+                assert!(batches(&new) < batches(&old));
+                let px = |g: &Graph| g.images.iter().map(|i| i.extent.width as u64 * i.extent.height as u64 * 4).sum::<u64>() / 1024;
+                eprintln!("{}x{} at {scale}, detail {refined}: {} -> {} batches, images up to {} -> {} KiB", src.width, src.height, batches(&old), batches(&new), px(&old), px(&new));
+            }
+        }
     }
 }

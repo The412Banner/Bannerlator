@@ -109,8 +109,10 @@ pub(crate) struct Engine {
     /// LSFG 4 refined levels ("motion detail", 1..3) and barrier mode, read when configured.
     refined: u32,
     precise_barriers: bool,
+    overlap: bool,
     built_refined: u32,
     built_precise: bool,
+    built_overlap: bool,
     /// LSFG 3.1 runs its half-precision shaders (`BANNER_LSFG31_FP16=1`).
     v31_fp16: bool,
     built_model: Model,
@@ -256,8 +258,10 @@ impl Engine {
             fp16_env: controls::fp16_allowed(),
             refined: controls::lsfg4_refined(),
             precise_barriers: precise_barriers_on(),
+            overlap: overlap_on(),
             built_refined: 0,
             built_precise: true,
+            built_overlap: true,
             v31_fp16: v31_fp16,
             built_model: Model::V31,
             model_said: None,
@@ -297,6 +301,7 @@ impl Engine {
         self.fp16_env = controls::fp16_allowed();
         self.refined = controls::lsfg4_refined();
         self.precise_barriers = precise_barriers_on();
+        self.overlap = overlap_on();
         if model != self.want_model {
             self.want_model = model;
             self.model_said = None;
@@ -445,7 +450,7 @@ impl Engine {
             || self.built_format != fmt
             || self.built_flow_scale != self.effective_flow_scale(w)
             || self.built_model != model
-            || (model == Model::V4 && (self.built_refined != self.refined || self.built_precise != self.precise_barriers))
+            || (model == Model::V4 && (self.built_refined != self.refined || self.built_precise != self.precise_barriers || self.built_overlap != self.overlap))
             || (model == Model::V4 && self.pipes4.is_some() && self.pipes4_fp16 != self.lsfg4_fp16().0)
     }
 
@@ -481,7 +486,13 @@ impl Engine {
         if model == Model::V4 {
             if self.ensure_pipes4() {
                 if let Some(p) = self.pipes4.as_ref() {
-                    let opts = chain4::Opts { flow_scale: scale, refined: self.refined, secondary: secondary_on(), precise_barriers: self.precise_barriers };
+                    let opts = chain4::Opts {
+                        flow_scale: scale,
+                        refined: self.refined,
+                        secondary: secondary_on(),
+                        precise_barriers: self.precise_barriers,
+                        overlap: self.overlap,
+                    };
                     built = chain4::Chain4::new(self.ctx.clone(), p, extent, fmt, opts).map(Built::V4);
                 }
                 if built.is_none() {
@@ -511,7 +522,7 @@ impl Engine {
                 let g = c4.graph();
                 let (bars, global) = c4.barrier_counts();
                 format!(
-                    "motion {}x{}, {} pyramid levels ({} refined = motion detail), {} dispatches per real frame ({} for history only), {} barriers per real frame ({}), prepass {}",
+                    "motion {}x{}, {} pyramid levels ({} refined = motion detail), {} dispatches per real frame ({} for history only), {} barriers per real frame ({}, {}), prepass {}",
                     g.flow.width,
                     g.flow.height,
                     g.levels,
@@ -520,6 +531,7 @@ impl Engine {
                     g.history[0],
                     bars,
                     if self.precise_barriers { format!("precise, {global} full") } else { "full, BANNER_LSFG4_BARRIERS=global".to_owned() },
+                    if self.overlap { "independent passes together" } else { "BANNER_LSFG4_ORDER=chain" },
                     if c4.replayed() { "recorded once and replayed" } else { "recorded every frame" }
                 )
             }
@@ -529,6 +541,7 @@ impl Engine {
         self.built_model = model;
         self.built_refined = self.refined;
         self.built_precise = self.precise_barriers;
+        self.built_overlap = self.overlap;
         let fp16 = match model {
             Model::V4 => self.pipes4.as_ref().is_some_and(|p| p.half > 0),
             Model::V31 => self.v31_fp16,
@@ -734,10 +747,11 @@ impl Engine {
     pub fn label(&self) -> String {
         match &self.chain {
             Some(Built::V4(c)) => format!(
-                "LSFG 4 ({} precision, motion detail {}, {} barriers, flow {:.2}, {}x{})",
+                "LSFG 4 ({} precision, motion detail {}, {} barriers{}, flow {:.2}, {}x{})",
                 if self.pipes4.as_ref().is_some_and(|p| p.half > 0) { "half" } else { "full" },
                 c.graph().refined,
                 if self.built_precise { "precise" } else { "global" },
+                if self.built_overlap { ", overlapped" } else { "" },
                 self.built_flow_scale,
                 self.built_extent.width,
                 self.built_extent.height
@@ -765,6 +779,12 @@ impl Engine {
 /// `BANNER_LSFG4_SECONDARY=0`: record LSFG 4's prepass into every frame instead of replaying it.
 fn secondary_on() -> bool {
     std::env::var("BANNER_LSFG4_SECONDARY").map_or(true, |v| v.trim() != "0")
+}
+
+/// `BANNER_LSFG4_ORDER=chain`: LSFG 4's pass groups one after another (MAKO's order) instead of
+/// the independent ones together. The picture is the same.
+fn overlap_on() -> bool {
+    std::env::var("BANNER_LSFG4_ORDER").map_or(true, |v| v.trim() != "chain")
 }
 
 /// `BANNER_LSFG4_BARRIERS=global`: one full memory barrier per batch (the first round's way)

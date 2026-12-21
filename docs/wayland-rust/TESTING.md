@@ -100,6 +100,7 @@ The cache is version 3 now: the first launch rebuilds it once.
 | `BANNER_LSFG4_FP16=0` | LSFG 4 in full precision |
 | `BANNER_LSFG31_FP16=1` | LSFG 3.1 in half precision (23 of 25 shaders; default off) |
 | `BANNER_LSFG4_BARRIERS=global` | LSFG 4 with one full memory barrier per batch (the first round's way) instead of the precise ones |
+| `BANNER_LSFG4_ORDER=chain` | LSFG 4 runs its pass groups one after another (MAKO's order, 117 batches at 720p) instead of the independent ones together (63); same picture |
 | `BANNER_LSFG4_REFINED=1` (2, 3) | LSFG 4 motion detail = refined motion levels (default 3; = the Motion detail setting) |
 | `BANNER_LSFG4_SECONDARY=0` | LSFG 4 prepass recorded every frame instead of replayed |
 | `BANNER_LSFG4_FP16_ONLY=402,405,…` | half precision only on these LSFG 4 stages (bisecting a bad stage) |

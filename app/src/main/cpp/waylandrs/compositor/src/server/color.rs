@@ -1053,6 +1053,7 @@ pub fn commit(comp: &mut Comp, sid: Sid) {
         let old = std::mem::replace(&mut cs.current, cs.pending.clone());
         (cs.current.clone(), old)
     };
+    comp.note_content();
     let who = comp.describe(sid);
     if let Some(d) = newd {
         log(&format!("{}: image description #{} now applies to its frames ({}; perceptual intent)", who, d.c.identity, d.c.text));

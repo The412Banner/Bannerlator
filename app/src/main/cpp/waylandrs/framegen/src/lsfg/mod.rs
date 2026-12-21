@@ -339,14 +339,18 @@ impl Engine {
     }
 
     /// Take the composed frame as input (copied only when generating or priming) and run the
-    /// shared part of the chain when generating.
-    pub fn process(&mut self, cmd: vk::CommandBuffer, source: vk::Image, w: u32, h: u32, generations: u32) {
+    /// shared part of the chain when generating. `keep_history` = this frame was planned to
+    /// generate but pacing left its generated frames out: it is copied and runs the shared part
+    /// anyway, so the next frame's history (input ring and flow pyramid) is this frame and it can
+    /// generate at once instead of spending itself on priming.
+    pub fn process(&mut self, cmd: vk::CommandBuffer, source: vk::Image, w: u32, h: u32, generations: u32, keep_history: bool) {
         let Some(chain) = self.chain.as_mut() else { return };
         let count = self.frame_count;
         self.frame_count += 1;
         self.last_count = count;
         self.last_generations = generations as usize;
-        let need_history = generations > 0 || self.prime_history;
+        let keep = keep_history && self.generating;
+        let need_history = generations > 0 || self.prime_history || keep;
         if need_history {
             if let Some(dst) = chain.input(count).copied() {
                 let id = chain.input_id(count);
@@ -357,8 +361,9 @@ impl Engine {
             }
         }
         // The shared chain is 24 of the 25 shaders; running it while producing nothing would
-        // spend almost the whole cost of frame generation for no frames.
-        if self.warm && generations > 0 {
+        // spend almost the whole cost of frame generation for no frames - except on a frame pacing
+        // left out, whose pyramid the next frame's generation reads.
+        if self.warm && (generations > 0 || keep) {
             chain.dispatch_shared(cmd, count);
         }
     }

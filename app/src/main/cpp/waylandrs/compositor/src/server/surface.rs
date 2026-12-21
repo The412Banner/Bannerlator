@@ -949,6 +949,12 @@ pub fn apply_commit(comp: &mut Comp, sid: Sid) {
     let buffer = if attach { s.pending_buffer.take() } else { None };
     s.pending_attach = false;
     let role = s.role;
+    // New pixels for the scene (frame-generation key); cursor images are drawn by Android, and a
+    // surface without a role is not in the scene until it gets one (that changes the draw list).
+    if attach && !matches!(role, Role::Cursor | Role::None) {
+        comp.note_content();
+    }
+    let Some(s) = comp.surfaces.get_mut(&sid) else { return };
     if attach {
         let fb: Vec<Feedback> = std::mem::take(&mut s.feedback);
         let swapchain = s.present_chain.is_some();

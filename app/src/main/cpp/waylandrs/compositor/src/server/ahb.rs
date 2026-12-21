@@ -134,6 +134,7 @@ pub fn set_mode(comp: &mut Comp, on: bool, live: bool) {
               if on { "BANNER_WAYLAND_ZERO_COPY=1: games present their own gralloc buffers on the display layer" }
               else { "the drawer's Zero-copy presentation switch turns it on live" });
     }
+    comp.note_content();
     comp.schedule_render();
 }
 

@@ -6,6 +6,8 @@
 pub mod adpf;
 pub mod copy;
 pub mod fg;
+#[cfg(all(test, feature = "framegen"))]
+mod fg_sim;
 pub mod image;
 pub mod layer;
 pub mod vk;
@@ -55,6 +57,8 @@ pub struct RenderResult {
     pub presented: bool,
     /// 1 HDR10 swapchain, 2 tone-mapped, 0 HDR pass unavailable / not HDR.
     pub hdr_how: i32,
+    /// Swapchain presents of this scene: 1, or 1 + its generated frames with frame generation.
+    pub presents: u32,
 }
 
 /// Counters for the 10 s perf line (Classic struct vkp_perf).
@@ -142,6 +146,8 @@ pub struct Presenter {
     /// generation timeline (fg.rs).
     pub(crate) vsync: crate::host::Vsync,
     pub(crate) refresh_ns: i64,
+    /// BANNER_WLRS_FG_DEBUG lines (fg.rs).
+    pub(crate) fg_dbg: fg::FgDebug,
 }
 
 // SAFETY: the raw window pointer is only touched on the compositor thread that owns the Presenter.
@@ -179,6 +185,7 @@ impl Presenter {
             surface_transform: std::cell::Cell::new(None),
             vsync: crate::host::Vsync::default(),
             refresh_ns: 0,
+            fg_dbg: fg::FgDebug::default(),
         }
     }
 

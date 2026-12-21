@@ -147,7 +147,7 @@ mod winfg;
 
 pub use bridge::{Consumer, DeviceFeatureChain, FrameGen, RunInput, RunOutput};
 pub use log::set_session_log;
-pub use pacing::{PresentTarget, VsyncSlot, VsyncTimeline};
+pub use pacing::{PresentTarget, TimelinePacer, VsyncSlot, VsyncTimeline};
 
 /// Engine kinds, same values as Java `FG_ENGINE_LSFG / FG_ENGINE_WINFG / FG_ENGINE_WFG`.
 pub const ENGINE_LSFG: i32 = 0;

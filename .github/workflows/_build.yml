@@ -688,6 +688,63 @@ jobs:
         path: blsteam-out
         key: ${{ steps.blsteam-so.outputs.cache-primary-key }}
 
+    # --- Rust Wayland pair (feat/wayland-rust): libbannerwayland_rs.so (compositor, jniLibs) and
+    # libvulkan_banner_rs.so (the game's Vulkan adapter, an asset installed like the Classic adapter).
+    # Both ship next to the Classic C pair; "Wayland engine: Rust" picks them at launch.
+    - name: Restore cargo registry + waylandrs target
+      id: cache-waylandrs
+      uses: actions/cache/restore@v4
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          app/src/main/cpp/waylandrs/target
+        key: waylandrs-${{ steps.rust.outputs.rustc }}-${{ hashFiles('app/src/main/cpp/waylandrs/Cargo.lock') }}
+        restore-keys: |
+          waylandrs-${{ steps.rust.outputs.rustc }}-
+
+    - name: Build the Rust Wayland pair (cargo, aarch64-linux-android)
+      run: |
+        set -euo pipefail
+        NDK_BIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+        export PATH="$NDK_BIN:$PATH"
+        export CC_aarch64_linux_android="$NDK_BIN/aarch64-linux-android26-clang"
+        export CXX_aarch64_linux_android="$NDK_BIN/aarch64-linux-android26-clang++"
+        export AR_aarch64_linux_android="$NDK_BIN/llvm-ar"
+        export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_BIN/aarch64-linux-android26-clang"
+        cd app/src/main/cpp/waylandrs
+        cargo build --locked --release --target aarch64-linux-android -p bwl_compositor -p bwl_adapter
+        OUT=target/aarch64-linux-android/release
+        test -s "$OUT/libbannerwayland_rs.so"
+        test -s "$OUT/libvulkan_banner_rs.so"
+        "$NDK_BIN/llvm-nm" -D --defined-only "$OUT/libbannerwayland_rs.so" \
+          | grep -q ' Java_com_winlator_star_wayland_WaylandEngineNative_nativeBind$' \
+          || { echo "libbannerwayland_rs.so lacks WaylandEngineNative.nativeBind" >&2; exit 1; }
+        "$NDK_BIN/llvm-nm" -D --defined-only "$OUT/libvulkan_banner_rs.so" \
+          | grep -q ' vk_icdGetInstanceProcAddr$' \
+          || { echo "libvulkan_banner_rs.so lacks vk_icdGetInstanceProcAddr" >&2; exit 1; }
+        mkdir -p ../../jniLibs/arm64-v8a ../../assets/wayland/adapter-rs
+        cp "$OUT/libbannerwayland_rs.so" ../../jniLibs/arm64-v8a/libbannerwayland_rs.so
+        cp "$OUT/libvulkan_banner_rs.so" ../../assets/wayland/adapter-rs/libvulkan_banner_rs.so
+        ls -la ../../jniLibs/arm64-v8a/libbannerwayland_rs.so ../../assets/wayland/adapter-rs/libvulkan_banner_rs.so
+
+    - name: Rust Wayland pair host unit tests (informational, non-blocking)
+      continue-on-error: true
+      timeout-minutes: 15
+      run: |
+        cd app/src/main/cpp/waylandrs
+        cargo test --locked -p bwl_common -p bwl_compositor -p bwl_adapter -p bwl_fx -p bwl_framegen 2>&1 | tail -40
+
+    - name: Save cargo registry + waylandrs target (main only)
+      if: github.ref == 'refs/heads/main' && steps.cache-waylandrs.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v4
+      with:
+        path: |
+          ~/.cargo/registry/index
+          ~/.cargo/registry/cache
+          app/src/main/cpp/waylandrs/target
+        key: ${{ steps.cache-waylandrs.outputs.cache-primary-key }}
+
     - name: bl-steam-client host unit tests (informational, non-blocking)
       # Bounded: one pubg job sat in this step for 25+ minutes on 2026-09-21 while its siblings
       # finished it in 11 s, and with no limit it would have held the build to GitHub's six-hour

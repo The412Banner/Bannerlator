@@ -238,15 +238,31 @@ public final class WaylandGameDriver {
      */
     public static void applyToLaunchEnv(Context context, EnvVars envVars, Container container,
                                         Shortcut shortcut, boolean waylandMode, String graphicsDriverId) {
+        applyToLaunchEnv(context, envVars, container, shortcut, waylandMode, graphicsDriverId, false);
+    }
+
+    /** As above; {@code rustEngine} = "Wayland engine: Rust": where the adapter would be handed over, the
+     *  Rust adapter (the Rust compositor's pair) is used instead; the Classic one when the APK has none. */
+    public static void applyToLaunchEnv(Context context, EnvVars envVars, Container container,
+                                        Shortcut shortcut, boolean waylandMode, String graphicsDriverId,
+                                        boolean rustEngine) {
         if (!waylandMode) return;
         Resolution r = resolve(context, effectiveChoice(container, shortcut), graphicsDriverId);
+        String icdPath = r.icdPath;
+        boolean rustAdapter = false;
+        if (rustEngine && r.adapter) {
+            String rs = WaylandAdapter.ensureInstalledRust(context);
+            if (rs != null) { icdPath = rs; rustAdapter = true; }
+            else Log.w(TAG, "wayland game driver: Rust engine but no Rust adapter in this APK; Classic adapter");
+        }
         envVars.remove(ENV_VARIANT);
         envVars.remove(ENV_ICD);
-        if (r.icdPath != null) envVars.put(ENV_ICD, r.icdPath);
+        if (icdPath != null) envVars.put(ENV_ICD, icdPath);
         else if (!r.variant.isEmpty()) envVars.put(ENV_VARIANT, r.variant);
         Log.i(TAG, "wayland game driver: " + r.choice + " → variant=" + (r.variant.isEmpty() ? "plain" : r.variant)
-                + " icd=" + (r.icdPath != null ? r.icdPath : "none")
-                + (r.adapter ? " (adapter " + WaylandAdapter.version(context) + " on " + graphicsDriverId + ")" : "")
+                + " icd=" + (icdPath != null ? icdPath : "none")
+                + (rustAdapter ? " (Rust adapter on " + graphicsDriverId + ")"
+                    : r.adapter ? " (adapter " + WaylandAdapter.version(context) + " on " + graphicsDriverId + ")" : "")
                 + (r.icdPath != null && r.icdPath.contains("/" + WaylandAio.DIR_NAME + "/") ? " (bundled " + WaylandAio.version(context) + ")" : ""));
     }
 

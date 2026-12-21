@@ -3496,6 +3496,13 @@ internal fun WaylandDriverSettingsDialog(
                         onChange = { setKey(com.winlator.star.core.WaylandAdapterSettings.KEY_PRESENT, it) }
                     )
                     WaylandTriStateRow(
+                        label = "Wayland engine",
+                        help = "Classic: the C compositor and adapter. Rust: the new Rust compositor and adapter pair (test).",
+                        options = listOf("" to defaultWord, "classic" to "Classic", "rust" to "Rust"),
+                        value = adapter[com.winlator.star.core.WaylandAdapterSettings.KEY_ENGINE] ?: "",
+                        onChange = { setKey(com.winlator.star.core.WaylandAdapterSettings.KEY_ENGINE, it) }
+                    )
+                    WaylandTriStateRow(
                         label = "Asynchronous copy",
                         help = "The compositor keeps frames in flight instead of waiting for each screen blit. Turn off if " +
                             "frames arrive out of order or a game stutters only on Wayland.",

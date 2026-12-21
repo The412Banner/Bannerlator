@@ -43,8 +43,13 @@ public final class WaylandAdapter {
     public static final String DIR_NAME = "wayland_adapter";
     public static final String LIB_NAME = "libvulkan_wrapper.so";
     public static final String ICD_NAME = "icd.json";
+    /** The Rust adapter (pair of the Rust compositor, "Wayland engine: Rust"); same install scheme. */
+    public static final String ASSET_RS_LIB = "wayland/adapter-rs/libvulkan_banner_rs.so";
+    public static final String DIR_RS_NAME = "wayland_adapter_rs";
+    public static final String LIB_RS_NAME = "libvulkan_banner_rs.so";
 
     private static String cachedIcdPath;
+    private static String cachedRsIcdPath;
     private static String cachedVersion;
 
     /** The build's label from {@value #ASSET_META} ("" when the asset carries none). */
@@ -67,12 +72,24 @@ public final class WaylandAdapter {
      */
     public static synchronized String ensureInstalled(Context context) {
         if (cachedIcdPath != null && new File(cachedIcdPath).isFile()) return cachedIcdPath;
-        File root = new File(context.getFilesDir(), DIR_NAME);
+        cachedIcdPath = install(context, ASSET_LIB, DIR_NAME, LIB_NAME);
+        return cachedIcdPath;
+    }
+
+    /** {@link #ensureInstalled} for the Rust adapter; null when the APK carries none (caller keeps Classic). */
+    public static synchronized String ensureInstalledRust(Context context) {
+        if (cachedRsIcdPath != null && new File(cachedRsIcdPath).isFile()) return cachedRsIcdPath;
+        cachedRsIcdPath = install(context, ASSET_RS_LIB, DIR_RS_NAME, LIB_RS_NAME);
+        return cachedRsIcdPath;
+    }
+
+    private static String install(Context context, String assetLib, String dirName, String libName) {
+        File root = new File(context.getFilesDir(), dirName);
         try {
-            String id = assetId(context);
+            String id = assetId(context, assetLib);
             if (id == null) return null;
             File dir = new File(root, id);
-            File lib = new File(dir, LIB_NAME);
+            File lib = new File(dir, libName);
             File icd = new File(dir, ICD_NAME);
             if (!lib.isFile() || !icd.isFile()) {
                 if (!root.isDirectory() && !root.mkdirs()) throw new IOException("cannot create " + root);
@@ -80,8 +97,8 @@ public final class WaylandAdapter {
                 FileUtils.delete(tmp);
                 if (!tmp.mkdirs()) throw new IOException("cannot create " + tmp);
                 try {
-                    File tmpLib = new File(tmp, LIB_NAME);
-                    try (InputStream in = context.getAssets().open(ASSET_LIB);
+                    File tmpLib = new File(tmp, libName);
+                    try (InputStream in = context.getAssets().open(assetLib);
                          OutputStream out = new FileOutputStream(tmpLib)) {
                         byte[] buf = new byte[1 << 16];
                         int r;
@@ -96,7 +113,7 @@ public final class WaylandAdapter {
                 } finally {
                     FileUtils.delete(tmp);
                 }
-                Log.i(TAG, "installed the Wayland adapter " + version(context) + " (" + id + ") -> " + dir);
+                Log.i(TAG, "installed the Wayland adapter " + (ASSET_LIB.equals(assetLib) ? version(context) : assetLib) + " (" + id + ") -> " + dir);
             } else if (MaliPanvk.isMaliGpu()) {
                 // Mali only: an icd.json written escaped (an older build, same asset hash) is rewritten
                 // plain so winewayland can pin it. Elsewhere an existing icd.json is never touched.
@@ -112,10 +129,9 @@ public final class WaylandAdapter {
             // Only the current build is ever used; older folders are dead weight.
             File[] old = root.listFiles();
             if (old != null) for (File f : old) if (!f.getName().equals(id)) FileUtils.delete(f);
-            cachedIcdPath = icd.getAbsolutePath();
-            return cachedIcdPath;
+            return icd.getAbsolutePath();
         } catch (Exception e) {
-            Log.e(TAG, "could not install the Wayland adapter", e);
+            Log.e(TAG, "could not install the Wayland adapter " + assetLib, e);
             return null;
         }
     }
@@ -142,13 +158,17 @@ public final class WaylandAdapter {
 
     /** First 12 hex of the asset's sha256, or null when the APK has no adapter asset. */
     private static String assetId(Context context) throws Exception {
+        return assetId(context, ASSET_LIB);
+    }
+
+    private static String assetId(Context context, String assetLib) throws Exception {
         MessageDigest md = MessageDigest.getInstance("SHA-256");
-        try (InputStream in = context.getAssets().open(ASSET_LIB)) {
+        try (InputStream in = context.getAssets().open(assetLib)) {
             byte[] buf = new byte[1 << 16];
             int r;
             while ((r = in.read(buf)) > 0) md.update(buf, 0, r);
         } catch (IOException e) {
-            Log.w(TAG, "no bundled Wayland adapter (" + ASSET_LIB + ")");
+            Log.w(TAG, "no bundled Wayland adapter (" + assetLib + ")");
             return null;
         }
         StringBuilder sb = new StringBuilder();

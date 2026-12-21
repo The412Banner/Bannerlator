@@ -828,6 +828,11 @@ internal object GraphicsRows {
             options = listOf("" to L("Default"), "mailbox" to "mailbox", "fifo" to "fifo"),
         ),
         adapterRow(
+            "graphics.wl.engine", WaylandAdapterSettings.KEY_ENGINE, L("Wayland engine"),
+            L("Classic: the C compositor and adapter. Rust: the new Rust compositor and adapter pair (test)."),
+            options = listOf("" to L("Default"), WaylandAdapterSettings.ENGINE_CLASSIC to L("Classic"), WaylandAdapterSettings.ENGINE_RUST to L("Rust")),
+        ),
+        adapterRow(
             "graphics.wl.adapterAsyncCopy", WaylandAdapterSettings.KEY_ASYNC_COPY, L("Asynchronous copy"),
             L("The compositor keeps frames in flight instead of waiting for each screen blit. Turn off if frames arrive out of order or a game stutters only on Wayland."),
         ),

@@ -50,6 +50,8 @@ static STAT_GENERATED: AtomicU32 = AtomicU32::new(0);
 /// LSFG model that runs (0 none, 31 LSFG 3.1, 40 LSFG 4) and whether LSFG 4 runs in half precision.
 static RUNNING_MODEL: AtomicU32 = AtomicU32::new(0);
 static RUNNING_FP16: AtomicBool = AtomicBool::new(false);
+/// LSFG 4 was asked for (or Auto) and LSFG 3.1 runs instead.
+static LSFG4_REFUSED: AtomicBool = AtomicBool::new(false);
 /// Frame generation GPU ms per real frame, p50 of the last 10 s (f32 bits; -1 = not measured).
 static GPU_MS: AtomicU32 = AtomicU32::new(0xbf80_0000);
 
@@ -260,6 +262,13 @@ pub fn stats() -> [f32; 8] {
     ]
 }
 
+/// `Some(generated frames per real frame)` when the selected engine runs LSFG 4 (or will, before its
+/// first frame); None for LSFG 3.1, Win-FG and WFG.
+pub fn lsfg4_generations() -> Option<u32> {
+    let v4 = kind() == ENGINE_LSFG && lsfg_model() != LSFG_MODEL_3_1 && !LSFG4_REFUSED.load(Ordering::SeqCst);
+    v4.then(|| (mult() - 1).max(0) as u32)
+}
+
 /// Generated frames presented since the last call (the 10 s stats line).
 pub fn stats_take() -> u32 {
     STAT_GENERATED.swap(0, Ordering::SeqCst)
@@ -345,6 +354,7 @@ pub(crate) fn publish_rates(source: f32, presented: f32) {
 /// `model`: 0 none, 31 LSFG 3.1, 40 LSFG 4.
 pub(crate) fn publish_running_model(model: u32, fp16: bool) {
     RUNNING_MODEL.store(model, Ordering::SeqCst);
+    LSFG4_REFUSED.store(model == 31 && lsfg_model() != LSFG_MODEL_3_1, Ordering::SeqCst);
     RUNNING_FP16.store(fp16, Ordering::SeqCst);
 }
 pub(crate) fn publish_gpu_ms(ms: f32) {
@@ -427,6 +437,23 @@ mod tests {
         publish_rates(40.0, 120.0);
         publish_running_model(40, true);
         assert_eq!(stats(), [2.0, 2.0, 40.0, 120.0, -1.0, -1.0, 40.0, 1.0]);
+        if std::env::var("BANNER_LSFG_MODEL").is_err() {
+            set_engine(ENGINE_LSFG);
+            set_lsfg_model(LSFG_MODEL_AUTO, 3);
+            assert_eq!(lsfg4_generations(), Some((mult() - 1) as u32), "expected before the first frame");
+            publish_running_model(31, false);
+            assert_eq!(lsfg4_generations(), None, "Auto fell back to 3.1");
+            publish_running_model(40, true);
+            assert!(lsfg4_generations().is_some());
+            set_lsfg_model(LSFG_MODEL_3_1, 3);
+            assert_eq!(lsfg4_generations(), None);
+            publish_running_model(31, false);
+            set_lsfg_model(LSFG_MODEL_AUTO, 3);
+            assert!(lsfg4_generations().is_some(), "3.1 by choice is not a refusal");
+            set_engine(ENGINE_WFG);
+            assert_eq!(lsfg4_generations(), None);
+            set_engine(ENGINE_LSFG);
+        }
         publish_running_model(0, false);
         let _ = take_cfg_dirty();
         set_lsfg_model(LSFG_MODEL_4, 3);

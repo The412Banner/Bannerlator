@@ -87,7 +87,7 @@ pub struct Switches {
     pub stats: bool,             // BANNER_WLRS_STATS: 10 s timing line
     pub dmabuf_v5: bool,         // BANNER_WLRS_DMABUF_V5: zwp_linux_dmabuf_v1 version 5
     pub xdg_v6: bool,            // BANNER_WLRS_XDG_V6: xdg_wm_base version 6
-    pub fg_first: bool,          // BANNER_WLRS_FG_FIRST (default OFF): frame generation at game size, effects/upscaler after it
+    pub fg_first: Option<bool>,  // BANNER_WLRS_FG_FIRST: frame generation at game size, effects/upscaler after it (1 always, 0 never; unset = when it costs less, present/fg.rs fg_before_effects)
     pub fg_timeline: bool,       // BANNER_WLRS_FG_TIMELINE: frame generation paced on Choreographer frame timelines
     pub cursor_shape: bool,      // BANNER_WLRS_CURSOR_SHAPE (default OFF): wp_cursor_shape_v1 (Wine then sends shapes, not cursor images)
     pub fg_debug: bool,          // BANNER_WLRS_FG_DEBUG (default OFF): per-present frame-generation pacing lines (present/fg.rs FgDebug)
@@ -130,7 +130,7 @@ pub fn switches() -> &'static Switches {
         stats: env_flag("BANNER_WLRS_STATS", true),
         dmabuf_v5: env_flag("BANNER_WLRS_DMABUF_V5", true),
         xdg_v6: env_flag("BANNER_WLRS_XDG_V6", true),
-        fg_first: env_flag("BANNER_WLRS_FG_FIRST", false),
+        fg_first: std::env::var_os("BANNER_WLRS_FG_FIRST").map(|_| env_flag("BANNER_WLRS_FG_FIRST", false)),
         fg_timeline: env_flag("BANNER_WLRS_FG_TIMELINE", true),
         cursor_shape: env_flag("BANNER_WLRS_CURSOR_SHAPE", false),
         fg_debug: env_flag("BANNER_WLRS_FG_DEBUG", false),
@@ -148,7 +148,7 @@ pub fn switches_line() -> String {
         ("present-time", s.real_present_time), ("latch-ready", s.latch_ready), ("fifo", s.fifo_timing),
         ("cap-periods", s.cap_periods), ("occlusion", s.occlusion), ("adpf", s.adpf), ("reuse-tx", s.reuse_tx),
         ("compat", s.compat_globals), ("stats", s.stats), ("dmabuf-v5", s.dmabuf_v5), ("xdg-v6", s.xdg_v6),
-        ("fg-first", s.fg_first), ("fg-timeline", s.fg_timeline), ("cursor-shape", s.cursor_shape), ("fg-debug", s.fg_debug),
+        (match s.fg_first { None => "fg-first (auto)", Some(_) => "fg-first" }, s.fg_first != Some(false)), ("fg-timeline", s.fg_timeline), ("cursor-shape", s.cursor_shape), ("fg-debug", s.fg_debug),
         ("copy-present-time", s.copy_present_time),
     ] {
         if v { on.push(n) } else { off.push(n) }

@@ -179,6 +179,7 @@ pub struct Ring {
     hdr_unavailable: bool,
     formats_said: bool,
     deep_said: Option<bool>,
+    fg_first_said: Option<bool>,
     md_none_said: bool,
     md_nodesc_said: u32,
     /// VK_GOOGLE_display_timing: present id -> (ring seq) of copy-path presents waiting for their time.
@@ -1262,8 +1263,14 @@ impl Presenter {
         }
         let (scene_kind, scene_fmt) = if deep { (K_FGSCENE, FG_HDR_FMT) } else { (K_SCENE, SCENE_FMT) };
         let mode = if swap_hdr { bwl_fx::HdrMode::Pq } else { bwl_fx::HdrMode::Sdr };
-        // Frame generation at game size before the effects chain (BANNER_WLRS_FG_FIRST, only matters with both on).
-        let fg_first = fg_on && fx_on && cfg::switches().fg_first;
+        // Frame generation at game size before the effects chain, or after it (only matters with both on).
+        let out_size = bwl_fx::mapped_size(scene_w, scene_h, self.map.kx, self.map.ky);
+        let fg_first = fg_on && fx_on && self.fg_goes_first((scene_w, scene_h), out_size, hdr_draws.is_some());
+        if fg_on && fx_on && self.ring.fg_first_said != Some(fg_first) {
+            self.ring.fg_first_said = Some(fg_first);
+            slog!("framegen", "order: {}", if fg_first { "frame generation at the game's size, then the screen effects on every shown frame" }
+                  else { "screen effects, then frame generation on the finished picture" });
+        }
         self.fx_serial += 1;
         let serial = self.fx_serial;
         let done = self.fx_done;
@@ -1317,6 +1324,7 @@ impl Presenter {
                     }
                     res_layout = vk::ImageLayout::GENERAL;
                     let f = self.fg_run(cmd, res, rw, rh, scene_fmt, fg_first);
+                    self.fg_forget_dropped();
                     for (g, gw, gh) in f.gen.iter().copied() {
                         srcs.push((g, vk::ImageLayout::GENERAL, gw, gh));
                     }

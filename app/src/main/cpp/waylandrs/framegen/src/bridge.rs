@@ -640,6 +640,12 @@ impl FrameGen {
         }
     }
 
+    /// Generated-frame images destroyed since the last call. A caller that keeps views of them (the
+    /// effects chain) must drop those before it uses an image again: a new one can get an old handle.
+    pub fn take_dropped(&mut self) -> Vec<vk::Image> {
+        std::mem::take(&mut self.ring.dropped)
+    }
+
     /// Generations planned for the current source frame.
     pub fn planned(&self) -> u32 {
         self.planned

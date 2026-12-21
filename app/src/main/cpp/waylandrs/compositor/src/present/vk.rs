@@ -389,7 +389,7 @@ impl Presenter {
         let fxd = bwl_fx::FxDevice::new(&d.instance, &d.device, d.pd, d.qfam);
         bwl_fx::set_log_sink(|area, msg| crate::slog::log(area, msg));
         self.fx = Some(bwl_fx::Fx::new(fxd, bwl_fx::EffectsControl::global().clone()));
-        if cfg::switches().fg_first {
+        if cfg::switches().fg_first == Some(true) {
             bwl_fx::EffectsControl::global().set_order(bwl_fx::FxOrder::FrameGenFirst);
             slog!("framegen", "order: frame generation runs at game size first, the screen effects / upscaler on every frame after it (BANNER_WLRS_FG_FIRST)");
         }

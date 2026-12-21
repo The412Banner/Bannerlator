@@ -25,6 +25,36 @@ impl Presenter {
         }
     }
 
+    /// The order for this frame (frame generation and effects both on): `None` switch = LSFG 4 goes
+    /// first when that costs less; other engines and HDR output keep effects first (not measured).
+    pub(crate) fn fg_goes_first(&mut self, scene: (i32, i32), out: (i32, i32), hdr: bool) -> bool {
+        if let Some(v) = crate::cfg::switches().fg_first {
+            return v;
+        }
+        #[cfg(feature = "framegen")]
+        if !hdr {
+            if let (Some(g), Some(fx)) = (bwl_framegen::controls::lsfg4_generations(), self.fx.as_ref()) {
+                let plan = bwl_fx::plan_chain(fx.effects.settings(), scene.0, scene.1, out.0, out.1);
+                return plan.runs && fg_before_effects(g, scene, (plan.width, plan.height), plan.passes);
+            }
+        }
+        let _ = (scene, out, hdr);
+        false
+    }
+
+    /// Generated-frame images were destroyed: the effects chain drops its views of them.
+    pub(crate) fn fg_forget_dropped(&mut self) {
+        #[cfg(feature = "framegen")]
+        {
+            let gone = self.fg_mut().map(|f| f.take_dropped()).unwrap_or_default();
+            if let Some(fx) = self.fx.as_mut() {
+                for img in gone {
+                    fx.forget_image(img);
+                }
+            }
+        }
+    }
+
     pub(crate) fn fg_extra_images(&mut self) -> u32 {
         #[cfg(feature = "framegen")]
         {
@@ -155,6 +185,17 @@ impl Presenter {
         let (period, slot) = timeline_from_vsync(&self.vsync, self.refresh_ns)?;
         Some((period, bwl_framegen::VsyncSlot { vsync_id: slot.0, expected_present_ns: slot.1, deadline_ns: slot.2 }))
     }
+}
+
+/// LSFG 4 before the screen effects (at game size, the effects then run on every shown frame) instead
+/// of after them (at output size)? True when the pixels LSFG saves outweigh the repeated effect passes.
+/// Weights = GPU time per pixel relative to one effect pass, Adreno 830, DiRT 1280x720 -> 1920x1080,
+/// 12-21: effect pass 0.18 ms/Mpix, LSFG 4 1.67 ms/Mpix per real frame + 0.28 per generated frame.
+pub(crate) fn fg_before_effects(generations: u32, scene: (i32, i32), out: (i32, i32), passes: i32) -> bool {
+    let px = |(w, h): (i32, i32)| f64::from(w.max(0)) * f64::from(h.max(0));
+    let g = f64::from(generations);
+    let saved = (px(out) - px(scene)) * (9.0 + 1.5 * g);
+    generations > 0 && saved > px(out) * f64::from(passes.max(0)) * g
 }
 
 /// One composed frame through frame generation (Presenter::fg_run).
@@ -441,6 +482,21 @@ mod tests {
     use crate::host::Vsync;
 
     const P: i64 = 8_333_333;
+
+    #[test]
+    fn lsfg4_goes_before_the_effects_when_cheaper() {
+        use super::fg_before_effects as first;
+        let (hd, fhd) = ((1280, 720), (1920, 1080));
+        for g in 1..=3 {
+            assert!(first(g, hd, fhd, 1), "upscaler only, x{}", g + 1);
+            assert!(first(g, hd, fhd, 2), "upscaler + one effect, x{}", g + 1);
+            assert!(!first(g, fhd, fhd, 1), "nothing to save at the same size");
+            assert!(!first(g, fhd, hd, 1), "game larger than the output");
+        }
+        assert!(!first(3, hd, fhd, 4), "many effects on 3 generated frames cost more than LSFG saves");
+        assert!(!first(1, (1800, 1012), fhd, 2), "small size gap");
+        assert!(!first(0, hd, fhd, 1), "nothing generated");
+    }
 
     #[test]
     fn timeline_comes_from_the_choreographer_tick() {

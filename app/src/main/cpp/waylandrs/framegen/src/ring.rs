@@ -27,6 +27,8 @@ pub(crate) struct Ring {
     pub w: u32,
     pub h: u32,
     pub fmt: vk::Format,
+    /// Destroyed images the caller has not been told about yet (`FrameGen::take_dropped`).
+    pub dropped: Vec<vk::Image>,
 }
 
 impl Ring {
@@ -62,6 +64,7 @@ impl Ring {
         for r in &self.imgs {
             Self::free_one(dev, r);
         }
+        self.dropped.extend(self.imgs.iter().map(|r| r.img));
         self.imgs.clear();
         true
     }

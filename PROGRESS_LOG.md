@@ -1,5 +1,19 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — LSFG 4 before the screen effects: measured, clear gain (BANNER_WLRS_FG_FIRST=1, still off by default)
+
+- Test: DiRT Showdown benchmark, 1280x720 to 1920x1080, 60 fps cap x2, LSFG 4 High, flow 0.60, build d66286f4, 6 runs (results wlrs-test/fgf1; GPU clock 1100 MHz throughout).
+
+| Effects | Order | LSFG ms per real frame p50 / p99 | GPU busy | Late per 10 s |
+|---|---|---|---|---|
+| SGSR 75 % | effects first (today) | 5.36 / 6.06, 5.35 / 6.05 | 75.7 %, 78.6 % | 37-222 |
+| SGSR 75 % | frame generation first | 3.12 / 3.25, 3.12 / 3.26 | 64.9 %, 66.2 % | 25-108 |
+| SGSR + HDR look | effects first (today) | 5.36 / 6.13 | 80.7 % | 141-154 |
+| SGSR + HDR look | frame generation first | 3.12 / 3.24 | 69.3 % | 42-96 |
+
+- Same fps on screen (~119) and same game fps. No errors or crash lines. One still per run looked normal; motion quality NOT checked by eye yet.
+- Untested: NeuralScale upscaler, WFG / Win-FG, 3x and 4x, heavy effect stacks (CRT/NTSC + others), real HDR output, switching effects during play.
+
 ## 2026-12-21 — LSFG 4: independent passes together, device result: no gain (feat/lsfg4-fewer-waits, NOT merged)
 
 - Why: 117 one-after-another batches per real frame at 720p, longest true chain 63; expected ~20 % less GPU time from fewer waits (an estimate, never measured before this run).

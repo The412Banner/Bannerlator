@@ -1,5 +1,27 @@
 # Star-Compose — Progress Log
 
+## 2026-12-20 — Wayland in Rust: first device results (feat/wayland-rust 19758b4f, 23:50 EST)
+- Built: Rust compositor (bwl_compositor, drop-in JNI 67 natives + WaylandEngineNative.nativeBind) 60a570d7 + fixes
+  19758b4f; Rust adapter (bwl_adapter, Vulkan ICD) 28eade87 + review fixes 2b2e5808 + 10-bit only with HDR 19758b4f;
+  effects/HDR (bwl_fx) ea51bd25; frame generation (bwl_framegen) dfd0fde4. Host tests pass (compositor 25 + e2e, adapter 25,
+  fx 38 + lavapipe, framegen 42).
+- CI: build-artifacts 50725176626 (60a570d7) GREEN x4, Rust step ran; 50729872007 (19758b4f) running.
+- Device (Odin 3, CI 60a570d7 pubg installed 23:19 EST sha 9485662a, data kept; fixed .so files root-swapped into the
+  Rust slots 23:4x): engine switch per shortcut (BANNER_WAYLAND_ENGINE=rust|classic) DEVICE-PROVEN.
+  - DiRT Showdown bench, alternating (thermal 2-3): Classic 163.6/112.3 and 178.9/123.9, Rust 179.1/117.6 and
+    182.4/123.9 (avg/min fps). Pacing: present interval p99 Classic 16.75 ms (skips refreshes), Rust 8.75-9.0 ms
+    (every 120 Hz refresh); on screen Classic 117-119, Rust 120; Rust real commit->on-screen p50 ~18 / p99 ~23 ms.
+  - Horizon Zero Dawn menu (vkd3d, copy path): on screen Classic 70.8/70.0, Rust 79.7/70.3 fps = about even.
+  - GTA IV menu (D3D9): Classic 119.6, Rust 120.4 fps on screen, Rust every frame shown, zero-copy 100 %.
+  - Pictures correct in all three (screenshots /sdcard/Download/wlrs-test/), 0 FATAL in every run.
+  - HUD fps feed fixed (shows 120.3 fps / 8.3 ms in GTA IV).
+- Mistakes: first runs had the screen OFF (device asleep) -> 0 frames on screen, not a bug; test script now wakes the
+  screen. One HZD run cut short because my previous GTA run was still going (script now has a lock).
+- Not device-tested yet: HDR routes, effects/upscalers, frame generation, desktop mode, clipboard/IME, cursor shapes,
+  Classic adapter on the Rust compositor, yserver hosted, gamescope sessions, Mali/System driver.
+- Device state: CI 60a570d7 installed + Rust slots swapped (backups /sdcard/Download/wlrs-test/backup60a/); Classic slots
+  untouched; GTA IV shortcut added; `svc power stayon true` (restore at the end). Peer root-74 waiting for "done".
+
 ## 2026-12-20 — Wayland in Rust: compositor + adapter pair, overnight build (feat/wayland-rust, IN PROGRESS)
 - Why: user order 12-20 ~21:30 EST: full Rust rebuild of our Wayland compositor and the adapter "like 2 puzzle pieces",
   using the current C code as the guide, with every improvement found (Ludashi DisplayX, Pipetto DisplayX ideas,

@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — AIO Classic vs Rust per API + cause of the fps halving (Odin, 09:00-09:08 EST)
+
+- Why: user asked for the same AIO run on Classic for comparison, and why fps sometimes drops to half.
+- How: `ENGINES="c r" sh aio.sh aiocr1` (order flips every API) with a 4 Hz recorder (CPU cluster clocks + limits, GPU clock/floor/busy, which cores the AIO threads run on). 16 runs, 0 crashes.
+- Cause of the halving (measured): the phone changes the speed limit of the 6 main CPU cores (0-5) at random moments during every run: down to 384-960 MHz for several seconds, then pinned at 2918 MHz, while the 2 prime cores (6-7) are pushed to 4204 MHz. The container only lets the game use cores 0-5, so the prime boost is wasted. FPS follows the main-core clock within half a second. Same on Classic and Rust. The AYN service writes the CPU/GPU minimums (logcat); who writes the low maximums is not proven (AYN game assistant or the Qualcomm game power engine).
+- Raw averages (not fair, the caps hit each run at different times): Classic vk 1849, gl 4463, dx12 5255, dx11 4745, dx10 4515, dx9 4188, dx8 4173, dx7 4506; Rust 1861, 4474, 4869, 3876, 4275, 4529, 3870, 4287.
+- Same-clock comparison (median of 0.5 s windows): roughly equal or Rust slightly ahead for vk, gl, dx12, dx10, dx9, dx7; Rust lower for dx11 (5062 vs 5930) and dx8 (few windows) - needs a locked-clock rerun.
+- Next (user word): lock the CPU clocks with root for a fair rerun, and/or find and stop the capper.
+
 ## 2026-12-21 — AIO Graphics Test per API on the Rust engine (Odin, ~08:49 EST, main 5faa41cc code)
 
 - Why: user asked for each API once on the new Rust engine.

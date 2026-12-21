@@ -318,10 +318,11 @@ pub fn on_vsync(comp: &mut Comp, v: &Vsync) {
         // Latch-ready starvation guard (mailbox): a game that presents faster than the refresh while
         // each frame's GPU work outlasts the gap to its next present replaces every waiting frame
         // before its fence signals, so nothing would ever be shown. When unready frames were replaced and
-        // a refresh passed without a latch, the newest waiting frame goes up unsignalled; the GPU-side
-        // acquire wait covers its rendering. Slower games (nothing replaced) keep latch-when-ready.
+        // nothing was latched since the previous vsync, the newest waiting frame goes up unsignalled (so a
+        // starved game still gets a new frame every refresh); the GPU-side acquire wait covers its
+        // rendering. Slower games (nothing replaced) keep latch-when-ready.
         let starved = comp.bp.chains.get_mut(&k).and_then(|c| {
-            if c.mode == MODE_FIFO || c.waiting.is_none() || c.replaced_unready == 0 || now - c.last_latch_ns <= interval {
+            if c.mode == MODE_FIFO || c.waiting.is_none() || c.replaced_unready == 0 || now - c.last_latch_ns <= interval / 2 {
                 return None;
             }
             let first = !c.starved_logged;
@@ -330,7 +331,7 @@ pub fn on_vsync(comp: &mut Comp, v: &Vsync) {
         });
         if let Some((w, first)) = starved {
             if first {
-                slog!("layer", "banner_present: no ready frame for one refresh (each frame's GPU work outlasts the gap to the next present); the newest frame is shown while its rendering finishes");
+                slog!("layer", "banner_present: no ready frame at a refresh (each frame's GPU work outlasts the gap to the next present); the newest frame is shown while its rendering finishes");
             }
             unwatch(comp, k, &w);
             latch(comp, k, w);

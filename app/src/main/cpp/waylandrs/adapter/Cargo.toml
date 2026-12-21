@@ -3,6 +3,7 @@ name = "bwl_adapter"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+build = "build.rs"
 
 [lib]
 name = "vulkan_banner_rs"
@@ -10,8 +11,5 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 bwl_common = { workspace = true }
-bwl_proto = { workspace = true, features = ["client"] }
-wayland-backend = { workspace = true, features = ["client_system", "dlopen"] }
-wayland-client = { workspace = true }
 ash = { workspace = true }
 libc = { workspace = true }

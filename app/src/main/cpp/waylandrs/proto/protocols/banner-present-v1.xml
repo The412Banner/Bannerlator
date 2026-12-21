@@ -170,8 +170,9 @@
     <event name="release">
       <description summary="the image may be rendered into again">
         release_fence is a sync_file the client must wait on before writing
-        the image, or no fd is sent and has_fence = 0 when the image is idle
-        already.
+        the image. An fd is always sent (the wire format needs one): when
+        has_fence = 0 the image is idle already and the fd is a placeholder
+        the client just closes.
       </description>
       <arg name="image" type="uint"/>
       <arg name="has_fence" type="uint"/>

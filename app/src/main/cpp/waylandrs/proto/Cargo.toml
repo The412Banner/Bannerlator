@@ -1,0 +1,16 @@
+[package]
+name = "bwl_proto"
+version.workspace = true
+edition.workspace = true
+license = "MIT"
+
+[features]
+server = ["dep:wayland-server"]
+client = ["dep:wayland-client"]
+
+[dependencies]
+wayland-backend = { workspace = true }
+wayland-scanner = { workspace = true }
+bitflags = "2"
+wayland-server = { workspace = true, optional = true }
+wayland-client = { workspace = true, optional = true }

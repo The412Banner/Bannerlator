@@ -1,0 +1,20 @@
+[package]
+name = "bwl_compositor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "bannerwayland_rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bwl_common = { workspace = true }
+bwl_proto = { workspace = true, features = ["server"] }
+wayland-backend = { workspace = true }
+wayland-server = { workspace = true }
+wayland-protocols = { workspace = true }
+wayland-protocols-wlr = { workspace = true }
+ash = { workspace = true }
+jni = { workspace = true }
+libc = { workspace = true }

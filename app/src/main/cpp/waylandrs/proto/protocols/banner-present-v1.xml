@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="banner_present_v1">
+  <copyright>
+    Copyright 2026 The412Banner
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the "Software"),
+    to deal in the Software without restriction, including without limitation
+    the rights to use, copy, modify, merge, publish, distribute, sublicense,
+    and/or sell copies of the Software, and to permit persons to whom the
+    Software is furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice (including the next
+    paragraph) shall be included in all copies or substantial portions of the
+    Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+    FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+    DEALINGS IN THE SOFTWARE.
+  </copyright>
+
+  <description summary="direct swapchain presentation between Bannerlator's Rust adapter and compositor">
+    A private pair protocol. Bannerlator's Rust Vulkan adapter (the game's ICD)
+    presents swapchain images that are Android AHardwareBuffers straight to
+    Bannerlator's Rust compositor, without wl_buffer or linux-dmabuf. Every
+    synchronisation point is a sync_file: the client hands over a render-complete
+    fence with each present, the compositor hands back a release fence with each
+    released image. Nobody waits on the CPU. The compositor reports the real
+    on-screen time of each present and, on request, the coming vsync times so the
+    client can pace FIFO swapchains to the display instead of to frame callbacks.
+
+    All 64-bit values are split into hi/lo 32-bit halves. Times are
+    CLOCK_MONOTONIC nanoseconds.
+  </description>
+
+  <interface name="banner_present_manager_v1" version="1">
+    <description summary="creates direct-present swapchains">
+      Advertised by the compositor when it can import AHardwareBuffers. Right
+      after bind the compositor sends display, then zero_copy.
+    </description>
+
+    <request name="destroy" type="destructor"/>
+
+    <request name="get_swapchain">
+      <description summary="create a direct-present swapchain for a surface">
+        At most one live swapchain per wl_surface. The surface must not get
+        buffers attached through wl_surface.attach while the swapchain lives;
+        the compositor shows the swapchain's presents as the surface content.
+      </description>
+      <arg name="id" type="new_id" interface="banner_present_swapchain_v1"/>
+      <arg name="surface" type="object" interface="wl_surface"/>
+    </request>
+
+    <event name="display">
+      <description summary="the output the surfaces are shown on">
+        refresh_ns is the current vsync interval. flags: bit 0 = the display
+        accepts HDR10 / extended colour spaces, bit 1 = the compositor can put a
+        full-screen buffer straight on a display layer (zero copy possible).
+        Sent on bind and when any value changes.
+      </description>
+      <arg name="width" type="uint"/>
+      <arg name="height" type="uint"/>
+      <arg name="refresh_ns" type="uint"/>
+      <arg name="flags" type="uint"/>
+    </event>
+
+    <event name="zero_copy">
+      <description summary="whether display-layer-ready buffers are wanted">
+        enabled = 1: swapchains created from now on should allocate images the
+        display hardware can scan out (gralloc usage COMPOSER_OVERLAY); 0: GPU
+        sampled usage is enough. A live swapchain built for the other value gets
+        retired(reason_mode).
+      </description>
+      <arg name="enabled" type="uint"/>
+    </event>
+  </interface>
+
+  <interface name="banner_present_swapchain_v1" version="1">
+    <enum name="mode">
+      <entry name="fifo" value="0" summary="one present per vsync, queued in order"/>
+      <entry name="mailbox" value="1" summary="newest ready present wins at each vsync"/>
+      <entry name="immediate" value="2" summary="show as soon as ready"/>
+    </enum>
+
+    <enum name="presented_flags" bitfield="true">
+      <entry name="zero_copy" value="1" summary="shown on a display layer without a copy"/>
+      <entry name="composited" value="2" summary="copied/composited by the compositor"/>
+      <entry name="discarded" value="4" summary="replaced before it reached the screen"/>
+      <entry name="estimated" value="8" summary="time is a prediction, the display gave none"/>
+    </enum>
+
+    <enum name="retire_reason">
+      <entry name="reason_mode" value="0" summary="zero-copy mode changed"/>
+      <entry name="reason_size" value="1" summary="the surface wants a different size"/>
+      <entry name="reason_lost" value="2" summary="the compositor lost its display or device"/>
+    </enum>
+
+    <request name="destroy" type="destructor">
+      <description summary="destroy the swapchain">
+        Images still on screen stay there until the surface gets new content.
+      </description>
+    </request>
+
+    <request name="add_image">
+      <description summary="add one swapchain image">
+        The AHardwareBuffer is read from socket (the client wrote it with
+        AHardwareBuffer_sendHandleToUnixSocket; the compositor reads it with
+        AHardwareBuffer_recvHandleFromUnixSocket and closes the socket). Images
+        are numbered 0, 1, 2 ... in the order they are added. format is the
+        AHardwareBuffer format, usage the gralloc usage it was allocated with.
+        All images must be added before the first present.
+      </description>
+      <arg name="socket" type="fd"/>
+      <arg name="width" type="uint"/>
+      <arg name="height" type="uint"/>
+      <arg name="format" type="uint"/>
+      <arg name="usage_hi" type="uint"/>
+      <arg name="usage_lo" type="uint"/>
+    </request>
+
+    <request name="set_color">
+      <description summary="colour space and HDR metadata for following presents">
+        color_space is the VkColorSpaceKHR value of the swapchain. The
+        metadata fields follow VkHdrMetadataEXT: primaries and white point in
+        units of 0.00002, luminance in units of 0.0001 nit (min) and 1 nit
+        (max, max_cll, max_fall). All zero = no metadata.
+      </description>
+      <arg name="color_space" type="uint"/>
+      <arg name="red_x" type="uint"/>
+      <arg name="red_y" type="uint"/>
+      <arg name="green_x" type="uint"/>
+      <arg name="green_y" type="uint"/>
+      <arg name="blue_x" type="uint"/>
+      <arg name="blue_y" type="uint"/>
+      <arg name="white_x" type="uint"/>
+      <arg name="white_y" type="uint"/>
+      <arg name="max_luminance" type="uint"/>
+      <arg name="min_luminance" type="uint"/>
+      <arg name="max_cll" type="uint"/>
+      <arg name="max_fall" type="uint"/>
+    </request>
+
+    <request name="present">
+      <description summary="show an image">
+        acquire_fence is a sync_file that signals when the client's rendering
+        into the image is complete (the compositor owns the fd). desired_ns = 0
+        means as soon as the mode allows; otherwise not before that time. The
+        image belongs to the compositor until release(image).
+      </description>
+      <arg name="image" type="uint"/>
+      <arg name="present_id_hi" type="uint"/>
+      <arg name="present_id_lo" type="uint"/>
+      <arg name="acquire_fence" type="fd"/>
+      <arg name="desired_ns_hi" type="uint"/>
+      <arg name="desired_ns_lo" type="uint"/>
+      <arg name="mode" type="uint" enum="mode"/>
+    </request>
+
+    <request name="pace">
+      <description summary="ask for vsync events">
+        enabled = 1: send vsync before every display refresh while enabled.
+      </description>
+      <arg name="enabled" type="uint"/>
+    </request>
+
+    <event name="release">
+      <description summary="the image may be rendered into again">
+        release_fence is a sync_file the client must wait on before writing
+        the image, or no fd is sent and has_fence = 0 when the image is idle
+        already.
+      </description>
+      <arg name="image" type="uint"/>
+      <arg name="has_fence" type="uint"/>
+      <arg name="release_fence" type="fd"/>
+    </event>
+
+    <event name="presented">
+      <description summary="when a present reached the screen">
+        Sent once per present, in present order. time is when the image
+        started to be shown (from the display's present fence when available,
+        flag estimated otherwise); a discarded present carries the time it was
+        dropped.
+      </description>
+      <arg name="present_id_hi" type="uint"/>
+      <arg name="present_id_lo" type="uint"/>
+      <arg name="time_ns_hi" type="uint"/>
+      <arg name="time_ns_lo" type="uint"/>
+      <arg name="refresh_ns" type="uint"/>
+      <arg name="flags" type="uint" enum="presented_flags"/>
+    </event>
+
+    <event name="vsync">
+      <description summary="the next display refresh">
+        next is the expected present time of the next refresh the client can
+        still make; deadline is the latest time a present (with its acquire
+        fence signalled) can arrive and still make it.
+      </description>
+      <arg name="next_ns_hi" type="uint"/>
+      <arg name="next_ns_lo" type="uint"/>
+      <arg name="deadline_ns_hi" type="uint"/>
+      <arg name="deadline_ns_lo" type="uint"/>
+      <arg name="interval_ns" type="uint"/>
+    </event>
+
+    <event name="configure">
+      <description summary="preferred image size">
+        The size the compositor would like; a client may keep its size (it is
+        scaled), or retire and rebuild.
+      </description>
+      <arg name="width" type="uint"/>
+      <arg name="height" type="uint"/>
+    </event>
+
+    <event name="retired">
+      <description summary="rebuild the swapchain">
+        The client should return VK_ERROR_OUT_OF_DATE_KHR so the program
+        rebuilds its swapchain. Presents still work until then.
+      </description>
+      <arg name="reason" type="uint" enum="retire_reason"/>
+    </event>
+  </interface>
+</protocol>

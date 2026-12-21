@@ -1,0 +1,33 @@
+[workspace]
+resolver = "2"
+members = ["proto", "common", "compositor", "adapter"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+authors = ["The412Banner"]
+
+[workspace.dependencies]
+wayland-backend = "0.3"
+wayland-server = "0.31"
+wayland-client = "0.31"
+wayland-scanner = "0.31"
+wayland-protocols = { version = "0.32", features = ["server", "client", "staging", "unstable"] }
+wayland-protocols-wlr = { version = "0.3", features = ["server"] }
+ash = "0.38"
+jni = "0.21"
+libc = "0.2"
+bwl_proto = { path = "proto" }
+bwl_common = { path = "common" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+panic = "abort"
+debug = "line-tables-only"
+strip = "debuginfo"
+
+[profile.dev]
+panic = "abort"

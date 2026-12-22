@@ -1,13 +1,16 @@
 # Star-Compose — Progress Log
 
-## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, NOT device-tested)
+## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, CI 51078679007 green x4, device-tested Odin)
 
 - Why: Balatro (OpenGL, vsync off, full screen) made ~920 fps on Classic and ~360 on Rust (Odin 3 Portal, menu, one run each, 120 on screen in every run).
 - Cause (proven with BANNER_WLRS_COMMIT_LATCH=0, which gave ~905 fps): the engine sent every frame to SurfaceFlinger at commit. Each buffer came back after ~11 ms, five were tied up, and the game waited for a free one. Switching that off costs one refresh of latency (24.5 ms instead of 14).
 - Fix (server/latch.rs): after three refreshes with two or more frames each, only the newest frame of a refresh goes up, about 2 ms before SurfaceFlinger's next deadline; replaced frames go back at once. It carries the frame timeline of that deadline, not the later one of the last vsync, which would have held it for one more refresh. Games at or below the refresh rate are unchanged. Below Android 13 (no timelines) the vsync scene sends the newest frame.
 - Switch: BANNER_WLRS_NEWEST_FRAME=0 = as before.
 - Tests: 6 new host tests, all engine tests pass.
-- Next: CI, install on the user's yes, Balatro Classic / Rust again (fps and commit to screen time), then a vsync-on game, DiRT Showdown and frame generation.
+- Device test (Odin 3 Portal, 2026-12-22 09:24-09:31 EST, one run each, 0 crash lines): Balatro menu Classic ~818 fps, Rust ~827, Rust with the switch off ~361; commit to screen 12.1 ms (14.3 before); 120 on screen. DiRT Showdown benchmark without a limit ~100 fps in the race with and without the rule. LSFG 4 at 60 x2 steady 120.
+- The Wayland log of these runs has the setup and adapter lines (feat/xbox-outage-wayland-log).
+- Found on the way: the Scene app's FAS switch slowed the Odin's CPU while Bannerlator was in front (384-3533 MHz). With it off the AIO OpenGL test went from 3639-4280 to 6227-6843 fps, Classic and Rust level. Earlier Odin fps numbers in this log were taken with it on.
+- Next: merge on the user's go.
 
 ## 2026-12-22 — "Xbox sign-in is down" question + Wayland log switch, adapter lines and settings summary (feat/xbox-outage-wayland-log, not device-tested)
 

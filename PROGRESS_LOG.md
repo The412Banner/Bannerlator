@@ -5,6 +5,8 @@
 - Why: the VRAM row never showed on Snapdragon. HudMetrics only looked under `/sys/class/kgsl/kgsl-3d0/`; the driver keeps its memory totals under `/sys/class/kgsl/kgsl/`. Checked on the Odin 3 Portal, Red Magic 12 Pro and Retroid Duo: none has the old files, all three have `kgsl/kgsl/page_alloc`.
 - Change: `page_alloc` from the right folder is tried first. The number is GPU memory of all apps together, not the game alone, and excludes imported buffers.
 - Limit: a phone whose security policy blocks the file for apps keeps the row hidden, as before.
+- Pill (user picked layout A from drawings, 2026-12-21): new third section with RAM and VRAM level with the GPU and CPU rows and the FPS graph below them. RAM had left the Pill on 2026-12-15 and the graph was never drawn there, but both switches were still offered. With RAM, VRAM and FPS graph off the Pill is unchanged. VRAM no longer hangs on the frame time line.
+- Not changed: Tiles also offers an FPS graph switch without drawing one.
 
 ## 2026-12-21 — LSFG 3.1 before the effects too, and every frame of a GPU-bound mailbox game on screen (feat/fg-before-effects 14c8742da, CI 50927071544 green, device-tested by scripts)
 

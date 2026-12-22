@@ -200,6 +200,7 @@ private fun labLogSections(onOpen: ((String) -> Unit)?, flat: Boolean): List<Men
     var keepLast by remember { mutableStateOf(prefs.getInt(LogLocation.PREF_KEEP_LAST, LogLocation.DEFAULT_KEEP_LAST)) }
     var wineDebug by remember { mutableStateOf(prefs.getBoolean("enable_wine_debug", false)) }
     var box64Logs by remember { mutableStateOf(prefs.getBoolean("enable_box64_logs", false)) }
+    var waylandLog by remember { mutableStateOf(prefs.getBoolean(com.winlator.star.core.WaylandLogSummary.PREF, true)) }
     var dxvkLogs by remember { mutableStateOf(prefs.getBoolean("enable_dxvk_logs", true)) }
     var controllerLogs by remember { mutableStateOf(prefs.getBoolean(ControllerLog.PREF_KEY, false)) }
     var steamLite by remember { mutableStateOf(prefs.getBoolean("enable_steamlite_logs", false)) }
@@ -325,6 +326,9 @@ private fun labLogSections(onOpen: ((String) -> Unit)?, flat: Boolean): List<Men
         }
         toggle("dxvk", L("DXVK & VKD3D"), L("Safe to leave on — mostly written at startup"), dxvkLogs, L("DXVK & VKD3D") to LogCopy.DXVK) {
             dxvkLogs = !dxvkLogs; putBool("enable_dxvk_logs", dxvkLogs)
+        }
+        toggle("wayland", L("Wayland"), null, waylandLog, L("Wayland") to LogCopy.WAYLAND) {
+            waylandLog = !waylandLog; putBool(com.winlator.star.core.WaylandLogSummary.PREF, waylandLog)
         }
         toggle("controller", L("Controller input"), L("For controls that don't work — written when the game exits"), controllerLogs, L("Controller input") to LogCopy.CONTROLLER) {
             controllerLogs = !controllerLogs; putBool(ControllerLog.PREF_KEY, controllerLogs)

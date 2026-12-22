@@ -60,16 +60,19 @@
  * One readable, time-stamped file per Wayland session, also mirrored to logcat: which programs
  * connect, the desktop, windows opening and closing, Vulkan frames arriving, a frame-rate summary
  * every 10 seconds, and errors. It goes to the folder the app sets (the game's log folder's
- * wayland/, banner_set_session_log_dir), else to Download/Wayland-logs. */
+ * wayland/, banner_set_session_log_dir), else to Download/Wayland-logs. The app may name the exact
+ * file instead (a value ending in ".log"), or "-" for no file (logcat only). */
 
 #define SESSION_LOG_DIR "/storage/emulated/0/Download/Wayland-logs"
 
 static char g_session_log_dir[PATH_MAX];
+static volatile int g_log_off;
 static pthread_mutex_t g_log_lock_dir = PTHREAD_MUTEX_INITIALIZER;
 
 void banner_set_session_log_dir(const char *dir) {
     pthread_mutex_lock(&g_log_lock_dir);
     snprintf(g_session_log_dir, sizeof(g_session_log_dir), "%s", dir ? dir : "");
+    g_log_off = !strcmp(g_session_log_dir, "-");
     pthread_mutex_unlock(&g_log_lock_dir);
 }
 
@@ -79,7 +82,7 @@ static FILE *g_log;
  * moment it opens — the compositor runs on its own thread, so anything the app reports as that
  * thread starts (the display's HDR capability, for one) would otherwise only reach logcat. The
  * lock also serialises the file writes, which now come from the app's threads too. */
-#define PRELOG_MAX 32
+#define PRELOG_MAX 64
 static pthread_mutex_t g_log_lock = PTHREAD_MUTEX_INITIALIZER;
 static char *g_prelog[PRELOG_MAX];
 static int g_prelog_n;
@@ -100,7 +103,7 @@ void banner_log(const char *tag, const char *fmt, ...) {
              ts.tv_nsec / 1000000, tag, msg);
     pthread_mutex_lock(&g_log_lock);
     if (g_log) fputs(line, g_log);
-    else if (g_prelog_n < PRELOG_MAX) g_prelog[g_prelog_n++] = strdup(line);
+    else if (!g_log_off && g_prelog_n < PRELOG_MAX) g_prelog[g_prelog_n++] = strdup(line);
     pthread_mutex_unlock(&g_log_lock);
 }
 
@@ -115,9 +118,20 @@ static void open_session_log(void) {
     pthread_mutex_lock(&g_log_lock_dir);
     snprintf(dir, sizeof(dir), "%s", g_session_log_dir);
     pthread_mutex_unlock(&g_log_lock_dir);
+    if (!strcmp(dir, "-")) {
+        pthread_mutex_lock(&g_log_lock);
+        for (int i = 0; i < g_prelog_n; i++) { free(g_prelog[i]); g_prelog[i] = NULL; }
+        g_prelog_n = 0;
+        if (g_log) { fclose(g_log); g_log = NULL; }
+        pthread_mutex_unlock(&g_log_lock);
+        WLOGI("session log: off");
+        return;
+    }
     /* The game's own folder first (the app created it); the old shared folder if that fails. */
     if (dir[0]) {
-        snprintf(path, sizeof(path), "%s/wayland-%s.log", dir, stamp);
+        size_t n = strlen(dir);
+        if (n > 4 && !strcmp(dir + n - 4, ".log")) snprintf(path, sizeof(path), "%s", dir);
+        else snprintf(path, sizeof(path), "%s/wayland-%s.log", dir, stamp);
         if (!(f = fopen(path, "w"))) WLOGE("can't open session log %s: %s", path, strerror(errno));
     }
     if (!f) {

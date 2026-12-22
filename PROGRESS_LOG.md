@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-22 — "Xbox sign-in is down" question + Wayland log switch, adapter lines and settings summary (feat/xbox-outage-wayland-log, not device-tested)
+
+- Why: the Xbox copy of Balatro stays black while Microsoft's sign-in is down (incident 4667, from 05:30 EST) with nothing on screen saying so. The Wayland log had no switch, no adapter lines unless Wine debug was on, and no settings.
+- Xbox: store/xbox/XboxServiceStatus asks title.mgt + device.auth.xboxlive.com while the launch prepares. Only when one does not answer (9 s at most) AND Microsoft's status feed lists Sign-in as impacted, the loading card says "Xbox sign-in is down" with Launch anyway / Close. No internet, a blocked host or a slow answer never shows it.
+- Wayland log: "Wayland" switch in both Log Managers (enable_wayland_log, default on); the app names the file, both engines open it ("-" = no file) and the Rust adapter appends its driver / device / swapchain lines ("adapter") through BANNER_VKRS_LOG_FILE, with Wine debug off too. "setup" lines: app, device, game, container, graphics, play settings, translator presets, adapter settings, graphics environment (known families only, no credential-like names, redacted).
+- Classic engine: the switch and the summary work; its Mesa adapter has no log of its own to add.
+- Host tests: waylandrs workspace all pass (new: named file shared with a second writer, off).
+- Next: CI, stage, install = ask, device test (Balatro Xbox while the outage lasts; a Wayland game with the switch on and off), merge = user word.
+
 ## 2026-12-22 — Rust Wayland engine: OpenGL games with vsync on freeze after one frame (fix/rust-gl-vsync-freeze 0c816cd85, CI 51069835840 green x4, device-proven Odin, merged)
 
 - Why: Balatro (PC copy, LÖVE 11.5, OpenGL) shows a black screen on the Rust engine unless "OpenGL vsync off" is on. On Classic it works both ways (user, Odin 3 Portal). A stack dump of the frozen game showed its main thread in eglSwapBuffers, waiting for the wl_surface.frame callback.

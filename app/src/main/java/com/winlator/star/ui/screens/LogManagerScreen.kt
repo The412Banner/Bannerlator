@@ -114,6 +114,7 @@ fun LogManagerScreen(onClose: () -> Unit, showOptions: Boolean = true, inDeckToo
     }
     var wineDebug by remember { mutableStateOf(prefs.getBoolean("enable_wine_debug", false)) }
     var box64Logs by remember { mutableStateOf(prefs.getBoolean("enable_box64_logs", false)) }
+    var waylandLog by remember { mutableStateOf(prefs.getBoolean(com.winlator.star.core.WaylandLogSummary.PREF, true)) }
     var dxvkLogs by remember { mutableStateOf(prefs.getBoolean("enable_dxvk_logs", true)) }
     var controllerLogs by remember {
         mutableStateOf(prefs.getBoolean(com.winlator.star.core.ControllerLog.PREF_KEY, false))
@@ -303,6 +304,10 @@ fun LogManagerScreen(onClose: () -> Unit, showOptions: Boolean = true, inDeckToo
                     hint = "Safe to leave on — mostly written at startup",
                     onInfo = { info = "DXVK & VKD3D" to LogCopy.DXVK }) {
                     dxvkLogs = it; putBool("enable_dxvk_logs", it)
+                }
+                LogToggle("Wayland", waylandLog,
+                    onInfo = { info = "Wayland" to LogCopy.WAYLAND }) {
+                    waylandLog = it; putBool(com.winlator.star.core.WaylandLogSummary.PREF, it)
                 }
                 LogToggle("Controller input", controllerLogs,
                     hint = "For controls that don't work — written when the game exits",
@@ -1383,6 +1388,13 @@ internal object LogCopy {
         "This is the log to check for black screens, missing textures or a game that refuses a " +
         "graphics feature. Safe to leave on."
 
+    const val WAYLAND =
+        "Little to no performance cost.\n\n" +
+        "Records a Wayland session: the settings the game launched with, the graphics driver, which windows " +
+        "opened, how frames reached the screen, and a frame-rate summary every 10 seconds.\n\n" +
+        "Each run is one file in the \"wayland\" folder next to that game's other logs. This is the log to " +
+        "send for a black screen, stutter or flicker on Wayland. Sign-in keys are left out."
+
     const val CONTROLLER =
         "Little to no performance cost.\n\n" +
         "Records how the controller reached the game, for when the controls don't work. It covers " +
@@ -1496,6 +1508,7 @@ internal object LogCopy {
         append("• Box64 / FEXCore\n$BOX64\n\n")
         append("\nSafe to leave on\n\n")
         append("• DXVK & VKD3D\n$DXVK\n\n")
+        append("• Wayland\n$WAYLAND\n\n")
         append("• SteamLite (Steam client)\n$STEAMLITE\n\n")
         append("• Headless Steam (app session host)\n$HEADLESS_STEAM\n\n")
         append("• Android logcat\n$LOGCAT\n\n")

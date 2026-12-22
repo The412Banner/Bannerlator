@@ -1,5 +1,6 @@
 //! Log lines go to logcat (tag BannerVkRs) and, unless BANNER_VKRS_STDERR=0, to stderr, which
-//! Bannerlator keeps in the game's Wine log. BANNER_VKRS_LOG_FILE=<path> adds a file.
+//! Bannerlator keeps in the game's Wine log. BANNER_VKRS_LOG_FILE=<path> adds a file: Bannerlator names the
+//! Wayland session log there, so the adapter's lines are in it whatever the Wine debug switch says.
 
 use std::sync::Once;
 
@@ -10,7 +11,9 @@ fn init() {
     ONCE.call_once(|| {
         if let Ok(p) = std::env::var("BANNER_VKRS_LOG_FILE") {
             if !p.is_empty() {
-                bwl_common::log::set_file(Some(&p));
+                bwl_common::log::set_file(Some(&p), "adapter");
+                let comm = std::fs::read_to_string("/proc/self/comm").unwrap_or_default();
+                bwl_common::log::write(bwl_common::log::INFO, TAG, &format!("loaded in {} (pid {})", comm.trim(), std::process::id()));
             }
         }
     });

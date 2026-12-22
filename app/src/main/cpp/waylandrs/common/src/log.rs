@@ -1,6 +1,6 @@
 //! Logging: Android logcat (liblog) plus an optional session log file. The compositor sets the file
 //! (same paths and line formats as the Classic compositor); the adapter logs to logcat and, when
-//! BANNER_WAYLAND_LOG_DIR / its env names it, a file.
+//! its env names it, a file (the session log of the compositor, shared with it).
 
 use std::fs::File;
 use std::io::Write;
@@ -18,11 +18,11 @@ extern "C" {
     fn __android_log_write(prio: i32, tag: *const libc::c_char, text: *const libc::c_char) -> i32;
 }
 
-static FILE: Mutex<Option<File>> = Mutex::new(None);
+static FILE: Mutex<Option<(File, String)>> = Mutex::new(None);
 
-/// Route log lines to `path` as well (appends). None stops file logging.
-pub fn set_file(path: Option<&str>) {
-    let f = path.and_then(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).ok());
+/// Route log lines to `path` as well (appends), in the session log's line format under `area`. None stops file logging.
+pub fn set_file(path: Option<&str>, area: &str) {
+    let f = path.and_then(|p| std::fs::OpenOptions::new().create(true).append(true).open(p).ok()).map(|f| (f, area.to_string()));
     if let Ok(mut g) = FILE.lock() {
         *g = f;
     }
@@ -55,8 +55,9 @@ pub fn write(prio: i32, tag: &str, msg: &str) {
         eprintln!("[{tag}] {msg}");
     }
     if let Ok(mut g) = FILE.lock() {
-        if let Some(f) = g.as_mut() {
-            let _ = writeln!(f, "{} [{}] {}", stamp(), tag, msg);
+        if let Some((f, area)) = g.as_mut() {
+            // One write per line: other processes append to the same file.
+            let _ = f.write_all(format!("{}  {:<9} {}\n", stamp(), area, msg.replace('\n', " ")).as_bytes());
         }
     }
 }

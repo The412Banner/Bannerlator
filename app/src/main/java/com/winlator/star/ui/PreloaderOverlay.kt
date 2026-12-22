@@ -810,6 +810,7 @@ private fun MetacriticPill(score: Int) {
 private fun actionHelp(label: String): String = when (label) {
     "Retry" -> "runs the Steam checks again and relaunches the game through SteamLite."
     "Launch with Goldberg" -> "relaunches offline with the stand-in Steam — no online play, no VAC."
+    "Launch anyway" -> "starts the game now; it may stay on a black screen until the service is back."
     "Keep going" -> "ignores this and keeps waiting for the game; online features may not work."
     else -> "does what it says; the log folder has the details if it doesn't help."
 }
@@ -923,6 +924,13 @@ private fun FailureCard(failure: Failure?) {
                         Text("Open log folder")
                     }
                     Spacer(Modifier.width(8.dp))
+                    Button(onClick = { PreloaderState.close() }) {
+                        Text("Close")
+                    }
+                }
+            } else if (failure.loggingEnabled) {
+                // No log belongs to this card (a question, not a crash).
+                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     Button(onClick = { PreloaderState.close() }) {
                         Text("Close")
                     }

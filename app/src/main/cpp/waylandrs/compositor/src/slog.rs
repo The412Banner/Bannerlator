@@ -1,6 +1,6 @@
 //! The session log: one readable, time-stamped file per Wayland session (same name pattern, header and
 //! line format as the Classic compositor, which LogRotation/LogInventory rely on), mirrored to logcat as
-//! `I/BannerWayland: [<area>] <message>`. Lines logged before the file opens are kept (32 at most) and
+//! `I/BannerWayland: [<area>] <message>`. Lines logged before the file opens are kept (64 at most) and
 //! written right after the header.
 
 use std::fs::File;
@@ -9,16 +9,18 @@ use std::sync::Mutex;
 
 pub const TAG: &str = "BannerWayland";
 const FALLBACK_DIR: &str = "/storage/emulated/0/Download/Wayland-logs";
-const PRELOG_MAX: usize = 32;
+const LOG_OFF: &str = "-";
+const PRELOG_MAX: usize = 64;
 const MSG_MAX: usize = 1023;
 
 struct Log {
     file: Option<File>,
     pre: Vec<String>,
     dir: String,
+    off: bool,
 }
 
-static LOG: Mutex<Log> = Mutex::new(Log { file: None, pre: Vec::new(), dir: String::new() });
+static LOG: Mutex<Log> = Mutex::new(Log { file: None, pre: Vec::new(), dir: String::new(), off: false });
 
 fn local_tm(secs: libc::time_t) -> libc::tm {
     // SAFETY: zeroed tm is a valid out struct for localtime_r.
@@ -35,9 +37,12 @@ fn wall_now() -> (libc::time_t, i64) {
     (ts.tv_sec, ts.tv_nsec as i64)
 }
 
+/// Where the next session's log goes: a folder (the file gets its usual stamped name), an exact file (a value ending
+/// in ".log", when the app also hands that path to the adapter), or "-" for no file (logcat only).
 pub fn set_dir(dir: Option<&str>) {
     if let Ok(mut l) = LOG.lock() {
         l.dir = dir.unwrap_or("").to_string();
+        l.off = l.dir == LOG_OFF;
     }
 }
 
@@ -77,7 +82,7 @@ fn log_prio(prio: i32, area: &str, msg: &str) {
     if let Ok(mut l) = LOG.lock() {
         if let Some(f) = l.file.as_mut() {
             let _ = f.write_all(line.as_bytes());
-        } else if l.pre.len() < PRELOG_MAX {
+        } else if !l.off && l.pre.len() < PRELOG_MAX {
             l.pre.push(line);
         }
     }
@@ -121,6 +126,11 @@ fn mkdir(p: &str) -> std::io::Result<()> {
     std::fs::DirBuilder::new().mode(0o775).create(p)
 }
 
+/// Append mode: the game's adapter adds its lines to the same file from its own process.
+fn create(path: &str) -> std::io::Result<File> {
+    std::fs::OpenOptions::new().create(true).append(true).open(path)
+}
+
 /// open_session_log(): opened once at compositor-thread start.
 pub fn open_session() {
     let (sec, _) = wall_now();
@@ -129,9 +139,17 @@ pub fn open_session() {
     let dir = LOG.lock().map(|l| l.dir.clone()).unwrap_or_default();
     let mut file = None;
     let mut path = String::new();
+    if dir == LOG_OFF {
+        if let Ok(mut l) = LOG.lock() {
+            l.file = None;
+            l.pre.clear();
+        }
+        logcat_i("session log: off");
+        return;
+    }
     if !dir.is_empty() {
-        path = format!("{dir}/wayland-{stamp}.log");
-        match File::create(&path) {
+        path = if dir.ends_with(".log") { dir } else { format!("{dir}/wayland-{stamp}.log") };
+        match create(&path) {
             Ok(f) => file = Some(f),
             Err(e) => logcat_e(&format!("can't open session log {path}: {e}")),
         }
@@ -144,7 +162,7 @@ pub fn open_session() {
             }
         }
         path = format!("{FALLBACK_DIR}/wayland-{stamp}.log");
-        match File::create(&path) {
+        match create(&path) {
             Ok(f) => file = Some(f),
             Err(e) => {
                 logcat_e(&format!("can't open session log {path}: {e}"));
@@ -202,5 +220,29 @@ mod tests {
         let s = "é".repeat(600);
         let t = super::truncate(&s, 1023);
         assert!(t.len() <= 1023 && t.is_char_boundary(t.len()));
+    }
+    #[test]
+    fn named_file_shared_and_off() {
+        use std::io::Write;
+        let path = std::env::temp_dir().join(format!("bwl-slog-{}.log", std::process::id()));
+        let p = path.to_str().unwrap();
+        super::log("setup", "before the file");
+        super::set_dir(Some(p));
+        super::open_session();
+        super::log("gpu", "one");
+        // The adapter's own handle, from another process in real use.
+        let mut other = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
+        other.write_all(b"adapter line\n").unwrap();
+        super::log("gpu", "two");
+        let text = std::fs::read_to_string(&path).unwrap();
+        let at = |t: &str| text.find(t).unwrap_or_else(|| panic!("{t} missing in {text}"));
+        assert!(text.starts_with("Bannerlator Wayland session\n"));
+        assert!(at("before the file") < at("gpu       one") && at("gpu       one") < at("adapter line") && at("adapter line") < at("gpu       two"));
+        super::set_dir(Some("-"));
+        super::open_session();
+        super::log("gpu", "three");
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), text, "off writes nothing");
+        super::set_dir(None);
+        let _ = std::fs::remove_file(&path);
     }
 }

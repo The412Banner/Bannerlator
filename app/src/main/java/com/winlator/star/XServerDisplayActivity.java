@@ -3848,6 +3848,8 @@ public class XServerDisplayActivity extends AppCompatActivity {
                     }
                     stage[0] = "Building environment";
                     setupXEnvironment();
+                } catch (LaunchClosedException e) {
+                    Log.i("XServerDisplayActivity", "Launch closed by the user at stage: " + stage[0]);
                 } catch (Exception e) {
                     Log.e("XServerDisplayActivity", "Launch setup failed at stage: " + stage[0], e);
                     final String stageName = stage[0];
@@ -13571,6 +13573,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
         // Prepare shaders replays with the driver setup of this launch: its Vulkan / driver env, saved next to the recordings.
         writeGameCachePrepareEnv(envVars);
+        logWaylandSetup(envVars);
         // Pass final envVars to the launcher
         guestProgramLauncherComponent.setEnvVars(envVars);
         // Direct XInput's mode/flags for BANNERIN's control block (the launcher writes it with the slots'
@@ -17853,18 +17856,83 @@ return true;
      */
     /**
      * The Wayland session log goes into this game's log folder, wayland/ (one file per run, the same
-     * keep-last as previous/). Written whatever the Wine debug switch says, as before; if the folder
-     * can't be made the compositor keeps Download/Wayland-logs.
+     * keep-last as previous/). Its own Log Manager switch (default on), whatever the Wine debug switch says; if
+     * the folder can't be made the compositor keeps Download/Wayland-logs.
      */
     private void setWaylandSessionLogDir() {
         try {
-            java.io.File dir = com.winlator.star.core.LogLocation.resolveWaylandLogDir(this, currentLogGameName());
-            if (dir != null) com.winlator.star.core.LogRotation.pruneWaylandLogs(
-                    dir, com.winlator.star.core.LogLocation.keepLastRuns(this));
-            com.winlator.star.wayland.WaylandCompositor.nativeSetSessionLogDir(dir != null ? dir.getAbsolutePath() : null);
-            Log.i("XServerDisplayActivity", "wayland: session log folder " + (dir != null ? dir : "Download/Wayland-logs"));
+            String target = waylandLogTarget();
+            com.winlator.star.wayland.WaylandCompositor.nativeSetSessionLogDir(target);
+            Log.i("XServerDisplayActivity", "wayland: session log " + (target == null ? "Download/Wayland-logs" : WAYLAND_LOG_OFF.equals(target) ? "off" : target));
         } catch (Throwable t) {
             Log.w("XServerDisplayActivity", "wayland: session log folder not set", t);
+        }
+    }
+
+    private static final String WAYLAND_LOG_OFF = "-";
+    private String waylandLogTarget;
+    private boolean waylandLogResolved;
+
+    /** This session's Wayland log file, resolved once (the compositor opens it, the game's adapter adds its
+     *  lines to it), {@link #WAYLAND_LOG_OFF} with the Log Manager's switch off, null when the game's folder
+     *  can't be made. */
+    private synchronized String waylandLogTarget() {
+        if (waylandLogResolved) return waylandLogTarget;
+        waylandLogResolved = true;
+        if (!preferences.getBoolean(com.winlator.star.core.WaylandLogSummary.PREF, true)) return waylandLogTarget = WAYLAND_LOG_OFF;
+        java.io.File dir = com.winlator.star.core.LogLocation.resolveWaylandLogDir(this, currentLogGameName());
+        if (dir == null) return null;
+        com.winlator.star.core.LogRotation.pruneWaylandLogs(dir, com.winlator.star.core.LogLocation.keepLastRuns(this));
+        return waylandLogTarget = new File(dir, "wayland-"
+                + new java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", java.util.Locale.US).format(new java.util.Date()) + ".log").getAbsolutePath();
+    }
+
+    /** A Wayland launch, once its environment is final: the settings summary in the session log, and the log's
+     *  path for the game's adapter, which adds its driver / device / swapchain lines there. Never throws. */
+    private void logWaylandSetup(EnvVars envVars) {
+        if (!waylandMode) return;
+        try {
+            String target = waylandLogTarget();
+            if (WAYLAND_LOG_OFF.equals(target)) return;
+            if (target != null && guestWayland() && !envVars.has("BANNER_VKRS_LOG_FILE")) envVars.put("BANNER_VKRS_LOG_FILE", target);
+            java.util.List<String> lines = new ArrayList<>();
+            boolean rust = com.winlator.star.core.WaylandEngine.isRust();
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("app", "Bannerlator " + com.winlator.star.BuildConfig.VERSION_NAME
+                    + " (" + com.winlator.star.BuildConfig.VERSION_CODE + ")", getPackageName(), rust ? "Rust Wayland engine" : "Classic Wayland engine",
+                    yserverHosted ? "yserver" : null));
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("device", android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL,
+                    com.winlator.star.deviceinfo.CpuCores.chipLabel(), com.winlator.star.deviceinfo.GpuInfo.Companion.detect().getName(),
+                    "Android " + android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ", patch "
+                            + android.os.Build.VERSION.SECURITY_PATCH + ")"));
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("game", currentLogGameName(), shortcutExeBasename(),
+                    shortcut != null && !shortcut.getExtra("storeSource").isEmpty() ? "store " + shortcut.getExtra("storeSource") : null,
+                    shortcut != null && !shortcut.getExtra("launchMode").isEmpty() ? "launch mode " + shortcut.getExtra("launchMode") : null));
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("container", container.getName() + " (id " + container.id + ")",
+                    container.getWineVersion(), "screen " + xServer.screenInfo, "startup services " + startupSelection));
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("graphics", "driver " + (graphicsDriverConfig != null
+                            && graphicsDriverConfig.get("version") != null ? graphicsDriverConfig.get("version") : graphicsDriver),
+                    dxwrapperConfig != null && dxwrapper != null && dxwrapper.contains("dxvk")
+                            ? "DXVK " + dxwrapperConfig.get("version") + ", VKD3D " + dxwrapperConfig.get("vkd3dVersion")
+                              + ", DirectDraw " + dxwrapperConfig.get("ddrawrapper") : dxwrapper));
+            String fg = resolvedFrameGenEngine();
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("play", "frame generation " + fg
+                            + ("off".equals(fg) ? "" : " x" + resolvedFrameGenMultiplier()),
+                    "FPS limit " + (resolvedFpsLimiterEnabled() ? String.valueOf(resolvedFpsLimiterValue()) : "off"),
+                    "match refresh rate " + (resolvedMatchRefreshRate() ? "on" : "off")));
+            String box = shortcut != null ? shortcut.getExtra("box64Preset", container.getBox64Preset()) : container.getBox64Preset();
+            String fex = shortcut != null ? shortcut.getExtra("fexcorePreset", container.getFEXCorePreset()) : container.getFEXCorePreset();
+            lines.add(com.winlator.star.core.WaylandLogSummary.line("translator presets", "FEXCore " + fex, "Box64 " + box));
+            com.winlator.star.core.WaylandAdapterSettings.Effective adapterCfg = waylandAdapterEffective();
+            if (adapterCfg != null) lines.add(com.winlator.star.core.WaylandLogSummary.line("adapter settings",
+                    adapterCfg.summary(null), adapterCfg.describe()));
+            java.util.Map<String, String> env = new java.util.HashMap<>();
+            for (String name : envVars) env.put(name, envVars.get(name));
+            lines.addAll(com.winlator.star.core.WaylandLogSummary.environment(env));
+            for (String line : lines) {
+                if (line != null) logSessionLine("setup", com.winlator.star.core.LogcatCapture.redact(line));
+            }
+        } catch (Throwable t) {
+            Log.w("XServerDisplayActivity", "wayland: settings summary not written", t);
         }
     }
 
@@ -19184,6 +19252,8 @@ return true;
         }
         String id = shortcut.getExtra("xboxProductId");
         if (id == null || id.isEmpty()) throw new IllegalStateException("This Xbox shortcut has no product id; add the game again from the Xbox store.");
+        com.winlator.star.store.xbox.XboxServiceStatus.Check status =
+                com.winlator.star.store.xbox.XboxServiceStatus.INSTANCE.begin(getApplicationContext());
         // Windows Runtime classes only the 32-bit registry view has (PropertySet: Xbox sign-in), added to the 64-bit view.
         com.winlator.star.store.xbox.XboxWinRt.ensure(getApplicationContext(), new File(imageFs.wineprefix));
         // What the game's MicrosoftGame.config declares (VC14), installed offline when this container lacks it.
@@ -19191,12 +19261,38 @@ return true;
             preloaderDialog.step(2, label);
             return kotlin.Unit.INSTANCE;
         });
+        preloaderDialog.step(2, "Checking Xbox sign-in…");
+        if (status.signInDown()) askXboxSignInDown();
         preloaderDialog.step(2, "Checking the Xbox license…");
         xboxLaunch = com.winlator.star.store.xbox.XboxRuntime.INSTANCE.prepare(getApplicationContext(), id,
                 java.util.UUID.randomUUID().toString(), imageFs.getRootDir(),
                 system32,
                 com.winlator.star.store.xbox.XboxMainActivity.Companion.cloudSaves(this),
                 !"0".equals(shortcut.getExtra(com.winlator.star.store.xbox.XboxRuntime.NEXUS_RUNTIME_EXTRA)));
+    }
+
+    /** The user closed the launch from a question on the loading card: end the setup without a failure card. */
+    private static final class LaunchClosedException extends Exception {}
+
+    /** Xbox sign-in is down at Microsoft (the game would wait on a black screen): says so on the loading card and
+     *  holds the launch worker until "Launch anyway". Close ends the launch. */
+    private void askXboxSignInDown() throws LaunchClosedException, InterruptedException {
+        final CountDownLatch go = new CountDownLatch(1);
+        runOnUiThread(() -> {
+            if (exiting || preloaderDialog == null) return;
+            cancelLaunchTimers();
+            java.util.List<com.winlator.star.core.FailureAction> actions = new ArrayList<>();
+            actions.add(new com.winlator.star.core.FailureAction("Launch anyway", false, () -> {
+                startLaunchTimers();
+                go.countDown();
+            }));
+            preloaderDialog.fail("Xbox sign-in", "Xbox sign-in is down",
+                    "Microsoft reports a problem with its sign-in servers. The game may stay on a black screen until it is fixed.",
+                    null, true, actions);
+        });
+        while (!go.await(500, TimeUnit.MILLISECONDS)) {
+            if (exiting || isFinishing() || isDestroyed()) throw new LaunchClosedException();
+        }
     }
 
     private void provisionEpicOverlay() {

@@ -79,7 +79,7 @@ Before any **stable release** is published, all changes are **manually debugged 
 |---|---|
 | **App label** | `Bannerlator Bionic` (standard) · `Bannerlator Bionic PuBG` (pubg) · `Bannerlator Bionic Ludashi` (ludashi) · `Bannerlator Bionic AnTuTu` (antutu) |
 | **Packages** | `com.winlator.banner` (standard) · `com.tencent.ig` (pubg) · `com.ludashi.benchmark` (ludashi) · `com.antutu.ABenchMark` (antutu) |
-| **Version** | Bannerlator **V 3.5.0-pre1** — built from Star **marcescence** (`versionName 3.5.0-pre1`, `versionCode 115`) |
+| **Version** | Bannerlator **V 3.5.0-pre2** — built from Star **marcescence** (`versionName 3.5.0-pre2`, `versionCode 116`) |
 | **Android SDK** | `compileSdk 34` · `targetSdk 28` · `minSdk 26` (Android 8.0+) |
 | **Lineage** | Winlator → cmod → Bionic Nightly → Star Bionic → **marcescence** → **Bannerlator** |
 
@@ -111,6 +111,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🤖 AI Disclaimer](#-ai-disclaimer)
 - [ℹ️ Information](#ℹ️-information)
 - [🐛 Report a Mali GPU Issue](#-report-a-mali-gpu-game-issue)
+- [🔧 Fixes for the new Wayland engine, S25 Ultra & Android 10 (3.5.0-pre2)](#-fixes-for-the-new-wayland-engine-s25-ultra--android-10-350-pre2)
 - [🦀 A new Wayland engine in Rust, LSFG 4 & a Storage page (3.5.0-pre1)](#-a-new-wayland-engine-in-rust-lsfg-4--a-storage-page-350-pre1)
 - [🎮 Controller fix and a correct HUD API label (3.4.1)](#-controller-fix-and-a-correct-hud-api-label-341)
 - [🎮 Steam screen, NPU on more chips, tidier settings & a neon HUD (3.4.0)](#-steam-screen-npu-on-more-chips-tidier-settings--a-neon-hud-340)
@@ -147,6 +148,18 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [📄 License](#-license)
 
 ---
+
+## 🔧 Fixes for the new Wayland engine, S25 Ultra & Android 10 (3.5.0-pre2)
+
+**[3.5.0-pre2](https://github.com/The412Banner/Bannerlator/releases/tag/3.5.0-pre2) is 3.5.0-pre1 plus fixes:**
+
+- OpenGL games with vsync on no longer stop at a black screen on the new Wayland engine.
+- Games faster than the screen run at full speed again (Balatro: about 360 → about 830 fps on the AYN Odin 3 Portal).
+- The NPU upscaler loads on the Galaxy S25 Ultra.
+- Android 10: the app provides the system functions games and drivers miss there.
+- Install Mono and Install Gecko open on the ARM64EC Proton versions.
+- Xbox store games say when Microsoft's sign-in is down or there is no internet.
+- One Wayland log per game with its settings in it, and a switch for it.
 
 ## 🦀 A new Wayland engine in Rust, LSFG 4 & a Storage page (3.5.0-pre1)
 

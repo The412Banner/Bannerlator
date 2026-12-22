@@ -337,7 +337,54 @@ public:
     // win-fg only: interpolation model (3/4) and performance preset (0..2).
     void setWinFgTuning(int model, int perfPreset);
 
+    // --- On-screen controls inside the frame (VulkanRendererControls.cpp) ---
+    struct ControlsRect { int l, t, r, b; };
+    void controlsUpdate(const uint8_t* src, size_t stride, int w, int h, ControlsRect changed,
+                        int x, int y, int surfW, int surfH);
+    void controlsShow(bool on);
+    void controlsNudge();
+    int  controlsCapableMs() const;
+
 private:
+    struct ControlsPicture {
+        int w = 0, h = 0;
+        std::vector<uint8_t> px;             // premultiplied RGBA8
+        bool dirty = false;                  // `area` has not reached the texture yet
+        ControlsRect area{};
+        std::vector<uint8_t> cells;          // 32x32 cells holding anything visible
+        std::vector<ControlsRect> tiles;     // the places to blend, made from them
+        int x = 0, y = 0, surfW = 0, surfH = 0;
+    };
+    struct ControlsStaging {
+        VkBuffer buf = VK_NULL_HANDLE; VkDeviceMemory mem = VK_NULL_HANDLE; void* ptr = nullptr; VkDeviceSize size = 0;
+    };
+    std::mutex            controlsMutex_;    // guards controlsPic_ (UI thread writes, render thread uploads)
+    ControlsPicture       controlsPic_;
+    std::atomic<bool>     controlsShown_{false}, controlsWaiting_{false};
+    std::atomic<int64_t>  controlsLastFrameNs_{0}, controlsCapableNs_{0};
+    // Render thread only.
+    bool            controlsFailed_ = false;
+    int             controlsW_ = 0, controlsH_ = 0;
+    int             controlsX_ = 0, controlsY_ = 0, controlsSurfW_ = 1, controlsSurfH_ = 1;
+    std::vector<ControlsRect> controlsTiles_;   // this frame's; empty = nothing to draw
+    VkImage         controlsImg_      = VK_NULL_HANDLE;
+    VkDeviceMemory  controlsMem_      = VK_NULL_HANDLE;
+    VkImageView     controlsView_     = VK_NULL_HANDLE;
+    VkDescriptorSet controlsDS_       = VK_NULL_HANDLE;
+    VkPipeline      controlsPipeline_ = VK_NULL_HANDLE;
+    ControlsStaging controlsStg_[MAX_FRAMES_IN_FLIGHT];
+    void controlsRedraw();
+    void controlsNoteFrame(bool capable);
+    void controlsBegin(VkCommandBuffer cb);
+    void controlsDraw(VkCommandBuffer cb);
+    void controlsCreateTexture(int w, int h);
+    void controlsDestroyTexture();
+    void controlsDestroy();
+    // The per-present overlay pass has something to draw (cursor and/or controls).
+    bool overlayPassNeeded() const {
+        return cursorDrawnPerPresent() && ((cursorOverlay_.draw && cursorDS != VK_NULL_HANDLE) || !controlsTiles_.empty());
+    }
+
     struct WinTex {
         VkImage              img            = VK_NULL_HANDLE;
         VkDeviceMemory       mem            = VK_NULL_HANDLE;
@@ -866,7 +913,7 @@ private:
     void createSwapchain();
     void createRenderPass();
     void createDSLayout();
-    void createPipeline(bool blend, VkPipeline& out);
+    void createPipeline(bool blend, VkPipeline& out, bool premultiplied = false);
     void createFramebuffers();
     void createCmdPool();
     void createSampler();

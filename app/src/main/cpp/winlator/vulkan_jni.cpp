@@ -1,5 +1,6 @@
 #include <jni.h>
 #include <android/native_window_jni.h>
+#include <android/bitmap.h>
 #include <dlfcn.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -195,6 +196,44 @@ Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeScanoutSetDst(
 {
     auto* r = reinterpret_cast<VulkanRendererContext*>(handle);
     if (r) r->scanoutSetDst(x, y, w, h);
+}
+
+// On-screen controls inside the frame (VulkanRendererControls.cpp).
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeControlsUpdate(
+    JNIEnv* env, jobject, jlong handle, jobject bitmap, jint l, jint t, jint r, jint b,
+    jint x, jint y, jint surfW, jint surfH)
+{
+    auto* ctx = reinterpret_cast<VulkanRendererContext*>(handle);
+    AndroidBitmapInfo info{};
+    void* px = nullptr;
+    if (!ctx || !bitmap || AndroidBitmap_getInfo(env, bitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS ||
+        info.format != ANDROID_BITMAP_FORMAT_RGBA_8888 ||
+        AndroidBitmap_lockPixels(env, bitmap, &px) != ANDROID_BITMAP_RESULT_SUCCESS) return JNI_FALSE;
+    ctx->controlsUpdate((const uint8_t*)px, info.stride, (int)info.width, (int)info.height, {l, t, r, b}, x, y, surfW, surfH);
+    AndroidBitmap_unlockPixels(env, bitmap);
+    return JNI_TRUE;
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeControlsShow(JNIEnv*, jobject, jlong handle, jboolean on)
+{
+    auto* ctx = reinterpret_cast<VulkanRendererContext*>(handle);
+    if (ctx) ctx->controlsShow(on == JNI_TRUE);
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeControlsNudge(JNIEnv*, jobject, jlong handle)
+{
+    auto* ctx = reinterpret_cast<VulkanRendererContext*>(handle);
+    if (ctx) ctx->controlsNudge();
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_winlator_star_renderer_vulkan_VulkanRenderer_nativeControlsCapableMs(JNIEnv*, jobject, jlong handle)
+{
+    auto* ctx = reinterpret_cast<VulkanRendererContext*>(handle);
+    return ctx ? ctx->controlsCapableMs() : -1;
 }
 
 // #413: compositor clip rect (surface px) used as the swapchain scissor in recordCmdBuf so FILL/STRETCH

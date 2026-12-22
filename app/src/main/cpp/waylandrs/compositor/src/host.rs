@@ -37,6 +37,8 @@ pub enum Msg {
     TextDelete(i32, i32),
     ZeroCopy { on: bool, live: bool },
     HdrOutput(bool),
+    /// The on-screen controls changed and no game frame is on its way (present::osc).
+    Controls,
     /// A layer transaction completed (binder thread): the replaced buffer's release fence (pool slot or
     /// zero-copy token), the SurfaceControl to release, the present fence (real on-screen time) and latch.
     LayerDone {

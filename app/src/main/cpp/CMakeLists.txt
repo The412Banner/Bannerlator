@@ -159,6 +159,7 @@ add_library(vulkan_renderer SHARED
         winlator/stream_jni.cpp
         winlator/VulkanRendererContext.cpp
         winlator/VulkanRendererScanout.cpp
+        winlator/VulkanRendererControls.cpp
         winlator/lsfg/lsfg_probe.cpp
         winlator/lsfg/lsfg_dll.cpp
         winlator/lsfg/lsfg_dxbc.cpp
@@ -239,6 +240,7 @@ target_compile_options(vulkan_renderer PRIVATE
 target_link_libraries(vulkan_renderer
         log
         android
+        jnigraphics
         nativewindow
         vulkan
         adrenotools

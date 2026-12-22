@@ -1056,7 +1056,7 @@ impl Presenter {
 
     /// The final blit of a whole-scene picture onto the swapchain image, with letterbox bars.
     #[allow(clippy::too_many_arguments)]
-    fn record_screen_blit(&self, dev: &ash::Device, cmd: vk::CommandBuffer, src: vk::Image, src_layout: vk::ImageLayout, src_w: i32, src_h: i32, scene_w: i32, scene_h: i32, img: vk::Image, filter: vk::Filter) {
+    fn record_screen_blit(&mut self, dev: &ash::Device, cmd: vk::CommandBuffer, src: vk::Image, src_layout: vk::ImageLayout, src_w: i32, src_h: i32, scene_w: i32, scene_h: i32, img: vk::Image, filter: vk::Filter) {
         let b1 = barrier(img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::AccessFlags::empty(), vk::AccessFlags::TRANSFER_WRITE,
                          vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
         let mb = vk::MemoryBarrier::default().src_access_mask(vk::AccessFlags::MEMORY_WRITE).dst_access_mask(vk::AccessFlags::TRANSFER_READ);
@@ -1078,6 +1078,10 @@ impl Presenter {
             if let Some(b) = blit {
                 dev.cmd_blit_image(cmd, src, src_layout, img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[b], filter);
             }
+        }
+        self.osc_draw(cmd, img);
+        // SAFETY: as above.
+        unsafe {
             let b2 = barrier(img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::ImageLayout::PRESENT_SRC_KHR, vk::AccessFlags::TRANSFER_WRITE, vk::AccessFlags::empty(),
                              vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
             dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::BOTTOM_OF_PIPE, vk::DependencyFlags::empty(), &[], &[], &[b2]);
@@ -1286,6 +1290,7 @@ impl Presenter {
                 return none;
             }
         }
+        self.osc_begin(cmd, i, !swap_hdr && !self.plain_frame);
         if fg_on {
             self.fg_scene_begin(cmd);
         }
@@ -1361,6 +1366,7 @@ impl Presenter {
                     drawn += 1;
                 }
             }
+            self.osc_draw(cmd, sw_img);
             let b2 = barrier(sw_img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::ImageLayout::PRESENT_SRC_KHR, vk::AccessFlags::TRANSFER_WRITE, vk::AccessFlags::empty(),
                              vk::QUEUE_FAMILY_IGNORED, vk::QUEUE_FAMILY_IGNORED);
             // SAFETY: recording into an open command buffer.

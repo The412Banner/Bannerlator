@@ -78,6 +78,7 @@ internal fun LabControlsPanel(state: XServerDrawerState, kind: InGameSessionKind
     val initTimeout by XServerDialogState.timeoutEnabled.collectAsState()
     val initHaptics by XServerDialogState.hapticsEnabled.collectAsState()
     val initOverlayOpacity by state.overlayOpacity.collectAsState()
+    val oscInFrame by state.oscInFrame.collectAsState()
     val controlsFollowTheme by state.controlsFollowTheme.collectAsState()
     val initControlsAccent by state.controlsAccentColor.collectAsState()
     val pad by XServerDialogState.pad.collectAsState()
@@ -157,6 +158,17 @@ internal fun LabControlsPanel(state: XServerDrawerState, kind: InGameSessionKind
                     onFinished = {},
                     scopes = listOf(SaveScope.ALL),
                 )
+                IgDivider()
+                // Always also pauses zero-copy while the controls are on screen.
+                IgPickRow(
+                    title = L("Controls in the game picture"),
+                    options = listOf(L("Off"), L("Auto"), L("Always")),
+                    selected = oscInFrame.coerceIn(0, 2),
+                    scopes = listOf(SaveScope.ALL),
+                ) { idx ->
+                    state.setOscInFrame(idx)
+                    state.onOscInFrameChange?.run()
+                }
             }
 
             // Per-profile accent: follow the app theme (default) or a custom accent for the active profile.

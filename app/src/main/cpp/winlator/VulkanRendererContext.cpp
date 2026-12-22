@@ -126,7 +126,7 @@ VulkanRendererContext::~VulkanRendererContext() {
         if (wt.stg  != VK_NULL_HANDLE) { vk_.DestroyBuffer(device, wt.stg, nullptr); vk_.FreeMemory(device, wt.stgMem, nullptr); }
     }
     deleteQueue.clear();
-    cleanupSwapchain(); cleanupCursorTex();
+    cleanupSwapchain(); cleanupCursorTex(); controlsDestroy();
 
     // upscaler resources (DS freed back to winTexPool while it is still alive)
     destroyColorTarget(offscreenImg, offscreenMem, offscreenView, offscreenFB, offscreenDS);
@@ -612,7 +612,7 @@ VkShaderModule VulkanRendererContext::makeShader(const uint32_t* code, size_t sz
     return m;
 }
 
-void VulkanRendererContext::createPipeline(bool blend, VkPipeline& out) {
+void VulkanRendererContext::createPipeline(bool blend, VkPipeline& out, bool premultiplied) {
     if (pipeLayout==VK_NULL_HANDLE) {
         VkPushConstantRange pc{}; pc.stageFlags=VK_SHADER_STAGE_VERTEX_BIT|VK_SHADER_STAGE_FRAGMENT_BIT;
         pc.size=sizeof(WindowPushConstants);
@@ -634,6 +634,7 @@ void VulkanRendererContext::createPipeline(bool blend, VkPipeline& out) {
     VkPipelineMultisampleStateCreateInfo ms{}; ms.sType=VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO; ms.rasterizationSamples=VK_SAMPLE_COUNT_1_BIT;
     VkPipelineColorBlendAttachmentState ba{}; ba.colorWriteMask=0xF; ba.blendEnable=blend?VK_TRUE:VK_FALSE;
     if (blend){ba.srcColorBlendFactor=VK_BLEND_FACTOR_SRC_ALPHA;ba.dstColorBlendFactor=VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA;ba.colorBlendOp=VK_BLEND_OP_ADD;ba.srcAlphaBlendFactor=VK_BLEND_FACTOR_ONE;ba.dstAlphaBlendFactor=VK_BLEND_FACTOR_ZERO;ba.alphaBlendOp=VK_BLEND_OP_ADD;}
+    if (premultiplied){ba.srcColorBlendFactor=VK_BLEND_FACTOR_ONE;ba.colorWriteMask=VK_COLOR_COMPONENT_R_BIT|VK_COLOR_COMPONENT_G_BIT|VK_COLOR_COMPONENT_B_BIT;}
     VkPipelineColorBlendStateCreateInfo cb{}; cb.sType=VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO; cb.attachmentCount=1; cb.pAttachments=&ba;
     VkGraphicsPipelineCreateInfo pi{}; pi.sType=VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
     pi.stageCount=2; pi.pStages=stages; pi.pVertexInputState=&vi; pi.pInputAssemblyState=&ia;
@@ -1328,7 +1329,7 @@ void VulkanRendererContext::recordFrameGenGeneration(VkCommandBuffer cb, uint32_
         post[1].image=dst.img; post[1].subresourceRange={VK_IMAGE_ASPECT_COLOR_BIT,0,1,0,1};
         post[1].srcAccessMask=VK_ACCESS_TRANSFER_READ_BIT; post[1].dstAccessMask=VK_ACCESS_SHADER_WRITE_BIT;
 
-        if (cursorDrawnPerPresent() && cursorOverlay_.draw) {
+        if (overlayPassNeeded()) {
             // Only the generation target goes back to GENERAL here; the
             // overlay pass takes the swapchain image to PRESENT_SRC.
             vk_.CmdPipelineBarrier(cb, VK_PIPELINE_STAGE_TRANSFER_BIT,
@@ -1472,9 +1473,8 @@ bool VulkanRendererContext::createCursorOverlayRenderPass() {
 }
 
 void VulkanRendererContext::recordCursorOverlay(VkCommandBuffer cb, uint32_t imgIdx) {
-    if (!cursorDrawnPerPresent()) return;
+    if (!overlayPassNeeded() || imgIdx >= swapchainFBs.size()) return;
     const CursorOverlay& c = cursorOverlay_;
-    if (!c.draw || cursorDS == VK_NULL_HANDLE || imgIdx >= swapchainFBs.size()) return;
 
     // The copy left the image in TRANSFER_DST; the render pass wants
     // COLOR_ATTACHMENT_OPTIMAL and hands it on as PRESENT_SRC itself.
@@ -1501,6 +1501,7 @@ void VulkanRendererContext::recordCursorOverlay(VkCommandBuffer cb, uint32_t img
     VkRect2D   sc{{0,0},swapchainExt};
     vk_.CmdSetViewport(cb,0,1,&vp);
     vk_.CmdSetScissor(cb,0,1,&sc);
+    if (c.draw && cursorDS != VK_NULL_HANDLE) {
     // `pipeline` is the alpha-blended window pipeline, built against renderPass;
     // format compatibility is what makes it usable with the overlay pass too.
     vk_.CmdBindPipeline(cb,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeline);
@@ -1516,6 +1517,8 @@ void VulkanRendererContext::recordCursorOverlay(VkCommandBuffer cb, uint32_t img
     vk_.CmdPushConstants(cb,pipeLayout,VK_SHADER_STAGE_VERTEX_BIT|VK_SHADER_STAGE_FRAGMENT_BIT,
                          0,sizeof(pc),&pc);
     vk_.CmdDraw(cb,4,1,0,0);
+    }
+    controlsDraw(cb);
     vk_.CmdEndRenderPass(cb);
 }
 
@@ -1687,7 +1690,7 @@ void VulkanRendererContext::copyCompositeToSwapchain(VkCommandBuffer cb, uint32_
 
     // The cursor overlay, when it runs, takes the image from TRANSFER_DST to
     // PRESENT_SRC itself; only do it here when there is no overlay.
-    if (cursorDrawnPerPresent() && cursorOverlay_.draw) {
+    if (overlayPassNeeded()) {
         recordCursorOverlay(cb, imgIdx);
         return;
     }
@@ -2106,6 +2109,8 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
 
 
 
+    controlsBegin(cb);
+
     ahbTransitions.clear(); preUpload.clear(); postUpload.clear();
 
     for (auto& d : draws) {
@@ -2259,6 +2264,7 @@ void VulkanRendererContext::recordCmdBuf(VkCommandBuffer cb, uint32_t imgIdx,
         vk_.CmdPushConstants(cb, pipeLayout, VK_SHADER_STAGE_VERTEX_BIT|VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof(cpc), &cpc);
         vk_.CmdDraw(cb, 4, 1, 0, 0);
     }
+    if (!compositeActive()) controlsDraw(cb);
     vk_.CmdEndRenderPass(cb);
     } // end !upFrame.active
 
@@ -2380,6 +2386,7 @@ void VulkanRendererContext::recordUpscalePasses(VkCommandBuffer cb, uint32_t img
         vk_.CmdDraw(cb,4,1,0,0);
         if (toSwapchain) {
             if (cursorDrawn) drawCursorOut();
+            if (!compositeActive()) controlsDraw(cb);
             // Keep the final pass for cursor-only frames (not on the frame-gen ring:
             // every composite there feeds the engine).
             if (!compositeActive() && pcsz <= sizeof(upReuse_.pc)) {
@@ -2782,6 +2789,7 @@ void VulkanRendererContext::renderFrame() {
     if (surfaceDetached.load(std::memory_order_acquire)) return;
     if (scanoutActive.load()) {
         upReuse_.valid = false;
+        controlsNoteFrame(false);
         applyScanoutBuffer();
 
         if (!scanoutBlackFrameDone.load()) {

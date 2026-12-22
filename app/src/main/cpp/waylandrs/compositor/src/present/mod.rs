@@ -10,6 +10,7 @@ pub mod fg;
 mod fg_sim;
 pub mod image;
 pub mod layer;
+pub mod osc;
 pub mod vk;
 pub mod vsync;
 
@@ -124,6 +125,7 @@ pub struct Presenter {
     pub(crate) copy_presented: Vec<(u64, i64)>,
     pub(crate) layers: layer::Layers,
     pub(crate) fx: Option<bwl_fx::Fx>,
+    pub(crate) osc: osc::OscGpu,
     pub(crate) fx_serial: u64,
     pub(crate) fx_done: u64,
     pub(crate) base_black: bool,
@@ -169,6 +171,7 @@ impl Presenter {
             copy_presented: Vec::new(),
             layers: layer::Layers::new(),
             fx: None,
+            osc: osc::OscGpu::default(),
             fx_serial: 0,
             fx_done: 0,
             base_black: false,

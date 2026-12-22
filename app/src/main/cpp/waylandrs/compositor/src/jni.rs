@@ -13,6 +13,7 @@ use jni::sys::{jboolean, jbyteArray, jclass, jfloat, jfloatArray, jint, jintArra
 
 use crate::cfg;
 use crate::host::{self, Msg};
+use crate::present::osc;
 use crate::slog;
 
 const CLASS: &str = "com/winlator/star/wayland/WaylandCompositor";
@@ -165,6 +166,60 @@ pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_native
         slog!("display", "wayland: natives bound to {} ({} methods)", which, n);
     }
     (n == table().len()) as jboolean
+}
+
+// ------------------------------------------------------------------ on-screen controls (present::osc)
+// On WaylandEngineNative, not in the table: the Classic compositor has no counterpart.
+
+#[repr(C)]
+#[derive(Default)]
+struct BitmapInfo {
+    width: u32,
+    height: u32,
+    stride: u32,
+    format: i32,
+    flags: u32,
+}
+const BITMAP_RGBA_8888: i32 = 1;
+bwl_common::ndk_fn!(fn bitmap_info(*mut JNIEnv, jobject, *mut BitmapInfo) -> i32; "libjnigraphics.so", "AndroidBitmap_getInfo");
+bwl_common::ndk_fn!(fn bitmap_lock(*mut JNIEnv, jobject, *mut *mut c_void) -> i32; "libjnigraphics.so", "AndroidBitmap_lockPixels");
+bwl_common::ndk_fn!(fn bitmap_unlock(*mut JNIEnv, jobject) -> i32; "libjnigraphics.so", "AndroidBitmap_unlockPixels");
+
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_nativeControlsUpdate(env: *mut JNIEnv, _c: jclass, bitmap: jobject, l: jint, t: jint, r: jint, b: jint,
+                                                                                              x: jint, y: jint, surf_w: jint, surf_h: jint) -> jboolean {
+    let (Some(info), Some(lock), Some(unlock)) = (bitmap_info(), bitmap_lock(), bitmap_unlock()) else { return 0 };
+    let mut i = BitmapInfo::default();
+    let mut px: *mut c_void = std::ptr::null_mut();
+    // SAFETY: valid env and Bitmap reference from the VM; the pixels stay locked for the copy.
+    unsafe {
+        if bitmap.is_null() || info(env, bitmap, &mut i) != 0 || i.format != BITMAP_RGBA_8888 || lock(env, bitmap, &mut px) != 0 {
+            return 0;
+        }
+        osc::update(px as *const u8, i.stride as usize, i.width as i32, i.height as i32, [l, t, r, b], [x, y, surf_w, surf_h]);
+        unlock(env, bitmap);
+    }
+    1
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_nativeControlsShow(_e: *mut JNIEnv, _c: jclass, on: jboolean) {
+    osc::show(on != 0);
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_nativeControlsForce(_e: *mut JNIEnv, _c: jclass, on: jboolean) {
+    osc::force(on != 0);
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_nativeControlsNudge(_e: *mut JNIEnv, _c: jclass) {
+    osc::nudge();
+}
+
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_nativeControlsCapableMs(_e: *mut JNIEnv, _c: jclass) -> jint {
+    osc::capable_ms()
 }
 
 // ------------------------------------------------------------------ helpers

@@ -140,6 +140,32 @@ public class VulkanRenderer implements WindowManager.OnWindowModificationListene
     private native float[] nativeFrameGenStats(long handle);
     private native void nativeSetFrameGenEngine(long handle, int kind);
     private native void nativeSetWinFgTuning(long handle, int model, int perfPreset);
+    private native boolean nativeControlsUpdate(long handle, android.graphics.Bitmap bitmap, int l, int t, int r, int b,
+                                                int x, int y, int surfW, int surfH);
+    private native void nativeControlsShow(long handle, boolean on);
+    private native void nativeControlsNudge(long handle);
+    private native int nativeControlsCapableMs(long handle);
+
+    /** The on-screen controls in this renderer's frame (VulkanRendererControls.cpp). */
+    public com.winlator.star.widget.ControlsOverlay.Target controlsTarget() {
+        return new com.winlator.star.widget.ControlsOverlay.Target() {
+            @Override public boolean update(android.graphics.Bitmap bitmap, int l, int t, int r, int b, int x, int y, int surfW, int surfH) {
+                synchronized (lock) {
+                    return nativeHandle != 0 && nativeControlsUpdate(nativeHandle, bitmap, l, t, r, b, x, y, surfW, surfH);
+                }
+            }
+            @Override public void show(boolean on) {
+                synchronized (lock) { if (nativeHandle != 0) nativeControlsShow(nativeHandle, on); }
+            }
+            @Override public void force(boolean on) {} // native rendering stays the user's choice
+            @Override public void nudge() {
+                synchronized (lock) { if (nativeHandle != 0) nativeControlsNudge(nativeHandle); }
+            }
+            @Override public int capableMs() {
+                synchronized (lock) { return nativeHandle != 0 ? nativeControlsCapableMs(nativeHandle) : -1; }
+            }
+        };
+    }
 
     /** Native frame-gen engine kinds (mirror VulkanRendererContext). */
     public static final int FG_ENGINE_LSFG  = 0;

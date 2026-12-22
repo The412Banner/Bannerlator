@@ -4174,6 +4174,7 @@ internal fun ControlsContent(
     val isWaylandSession by state.isWaylandMode.collectAsState()
     val isMouseDisabled by state.isMouseDisabled.collectAsState()
     val initOverlayOpacity by state.overlayOpacity.collectAsState()
+    val oscInFrame by state.oscInFrame.collectAsState()
     val controlsFollowTheme by state.controlsFollowTheme.collectAsState()
     val initControlsAccent by state.controlsAccentColor.collectAsState()
 
@@ -4271,6 +4272,16 @@ internal fun ControlsContent(
                 },
                 format = { "${(it * 100).toInt()}%" },
             )
+
+            // Always also pauses zero-copy while the controls are on screen.
+            HudChipRow(
+                label = "Controls in the game picture",
+                options = listOf("Off", "Auto", "Always"),
+                selected = oscInFrame.coerceIn(0, 2),
+            ) { idx ->
+                state.setOscInFrame(idx)
+                state.onOscInFrameChange?.run()
+            }
 
             // On-screen controls accent — per-profile override. Follow the app theme (default) or pick a
             // custom accent for the active profile; idle controls stay white, pressed auto-brightens.

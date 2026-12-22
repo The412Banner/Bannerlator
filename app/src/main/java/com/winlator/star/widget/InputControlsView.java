@@ -127,6 +127,8 @@ public class InputControlsView extends View {
     private ControlElement expandedElement;
     private final SparseBooleanArray swallowedExpandablePointers = new SparseBooleanArray();
     private final SparseBooleanArray touchpadPointers = new SparseBooleanArray();
+    // Draws the controls into the game's picture while the renderer can; null = this view always draws them.
+    private ControlsOverlay overlay;
     // Stage 2: live per-category swipe gates, mirrored to the drawer's Swipe tab + prefs.
     // Buttons default ON; D-pad and Sticks (slide-to-engage) default OFF.
     private boolean swipeButtonsEnabled = true;
@@ -276,6 +278,77 @@ public class InputControlsView extends View {
         invalidate();
     }
 
+    public void setOverlay(ControlsOverlay overlay) {
+        if (this.overlay != null) this.overlay.release();
+        this.overlay = overlay;
+        updateOverlay();
+    }
+
+    public ControlsOverlay getOverlay() {
+        return overlay;
+    }
+
+    void updateOverlay() {
+        if (overlay != null) {
+            overlay.setWanted(getVisibility() == VISIBLE && !editMode && profile != null && showTouchscreenControls);
+        }
+    }
+
+    @Override
+    public void setVisibility(int visibility) {
+        super.setVisibility(visibility);
+        updateOverlay();
+    }
+
+    /** Everything may have changed. */
+    @Override
+    public void invalidate() {
+        if (overlay != null) {
+            updateOverlay();
+            if (overlay.isActive()) {
+                overlay.request(null);
+                return;
+            }
+        }
+        super.invalidate();
+    }
+
+    boolean isReadyToDraw() {
+        return readyToDraw && getWidth() > 0 && getHeight() > 0;
+    }
+
+    void invalidateView() {
+        super.invalidate();
+    }
+
+    /** Only this control changed. */
+    public void invalidateElement(ControlElement element) {
+        if (overlay == null || !overlay.isActive() || element.isExpanded() || element == expandedElement) {
+            invalidate();
+            return;
+        }
+        switch (element.getType()) {
+            case BUTTON:
+            case D_PAD:
+            case STICK:
+            case BUTTON_GRID:
+                overlay.requestElement(element, element.getThumbExtent());
+                break;
+            default:
+                invalidate();
+        }
+    }
+
+    /** A held stick's thumb moved. */
+    public void invalidateThumb(ControlElement element) {
+        if (overlay == null || !overlay.isActive()) {
+            invalidate();
+            return;
+        }
+        PointF at = element.getCurrentPosition();
+        overlay.requestThumb(element, at.x, at.y, element.getThumbExtent());
+    }
+
     public int getSnappingSize() {
         return snappingSize;
     }
@@ -316,6 +389,15 @@ public class InputControlsView extends View {
 
         snappingSize = Math.max(1, width / 100);
         readyToDraw = true;
+        if (overlay != null && overlay.isActive()) return;   // the renderer shows them
+        drawControls(canvas);
+        super.onDraw(canvas);
+    }
+
+    /** Draws everything the view shows, on its own canvas or on the overlay's. */
+    synchronized void drawControls(Canvas canvas) {
+        if (!isReadyToDraw()) return;
+        snappingSize = Math.max(1, getWidth() / 100);
 
         if (editMode) {
             if (editorBackgroundVisible) {
@@ -333,6 +415,7 @@ public class InputControlsView extends View {
             }
             for (ControlElement element : profile.getElements()) {
                 if (isElementHiddenByGroup(element)) continue;
+                if (skipOutsideClip(canvas, element)) continue;
                 element.draw(canvas);
             }
             if (expandedElement != null && isElementHiddenByGroup(expandedElement)) {
@@ -352,8 +435,17 @@ public class InputControlsView extends View {
             drawEditorLongPressPreview(canvas);
             postInvalidateOnAnimation();
         }
+    }
 
-        super.onDraw(canvas);
+    // A partial redraw of the overlay's bitmap only needs the controls that reach into it.
+    private final Rect clipRect = new Rect();
+    private boolean skipOutsideClip(Canvas canvas, ControlElement element) {
+        if (canvas.isHardwareAccelerated() || !canvas.getClipBounds(clipRect)) return false;
+        if (element.getType() == ControlElement.Type.DYNAMIC_STICK) return false;
+        Rect box = element.getBoundingBox();
+        int pad = Math.max(element.getThumbExtent(), (int)(Math.max(box.width(), box.height()) * 0.35f) + 8);
+        return box.right + pad <= clipRect.left || box.left - pad >= clipRect.right
+                || box.bottom + pad <= clipRect.top || box.top - pad >= clipRect.bottom;
     }
 
     private void drawGrid(Canvas canvas) {
@@ -786,6 +878,7 @@ public class InputControlsView extends View {
 
     @Override
     protected void onDetachedFromWindow() {
+        if (overlay != null) overlay.release();
         cancelEditorLongPress();
         releaseAllInputs();
         stopMouseMoveTimer();

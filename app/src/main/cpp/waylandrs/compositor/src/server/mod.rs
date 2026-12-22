@@ -312,6 +312,10 @@ impl Comp {
             Msg::TextPreedit(t, b, e) => text_input::host_preedit(self, &t, b, e),
             Msg::TextDelete(b, a) => text_input::host_delete(self, b, a),
             Msg::ZeroCopy { on, live } => ahb::set_mode(self, on, live),
+            Msg::Controls => {
+                self.note_content();
+                self.schedule_render();
+            }
             Msg::HdrOutput(on) => {
                 color::set_output(on);
                 self.note_content();

@@ -2537,6 +2537,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
         state.onScreenEffects          = () -> showScreenEffectsDialog();
         state.onGraphicEngine          = () -> { XServerDrawerState.INSTANCE.selectTab(com.winlator.star.ui.TabType.GRAPHICS); runOnUiThread(() -> drawerLayout.openDrawer(GravityCompat.START)); };
         state.onVibration              = () -> showVibrationDialog();
+        state.onOscInFrameChange       = () -> {
+            int m = XServerDrawerState.INSTANCE.getOscInFrameValue();
+            preferences.edit().putInt(com.winlator.star.widget.ControlsOverlay.PREF_MODE, m).apply();
+            if (inputControlsView != null && inputControlsView.getOverlay() != null) inputControlsView.getOverlay().setMode(m);
+        };
         state.onOverlayOpacityChange   = () -> {
             float v = XServerDrawerState.INSTANCE.getOverlayOpacityValue();
             if (inputControlsView != null) inputControlsView.setOverlayOpacity(v); // setter invalidates → live redraw
@@ -14281,6 +14286,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         com.winlator.star.netdrive.NetStreamTag.attach(this, rootView);
 
         inputControlsView.setVisualStyle(VisualStyle.GAMEHUB);
+        setupControlsOverlay();
 
         // Wayland mode: touchpadView and inputControlsView stay above the compositor surface, exactly
         // like on X11. Their input goes to the X server, whose input sink forwards it to the compositor,
@@ -17934,6 +17940,37 @@ return true;
         } catch (Throwable t) {
             Log.w("XServerDisplayActivity", "wayland: settings summary not written", t);
         }
+    }
+
+    /** On-screen controls inside the game's picture, where this session's renderer can draw them. */
+    private void setupControlsOverlay() {
+        int mode = preferences.getInt(com.winlator.star.widget.ControlsOverlay.PREF_MODE,
+                com.winlator.star.widget.ControlsOverlay.MODE_AUTO);
+        XServerDrawerState.INSTANCE.setOscInFrame(mode);
+        android.view.View surface = null;
+        com.winlator.star.widget.ControlsOverlay.Target target = null;
+        if (waylandMode) {
+            if (waylandSurfaceView != null && com.winlator.star.core.WaylandEngine.isRust()) {
+                surface = waylandSurfaceView;
+                target = new com.winlator.star.widget.ControlsOverlay.Target() {
+                    @Override public boolean update(android.graphics.Bitmap bitmap, int l, int t, int r, int b, int x, int y, int surfW, int surfH) {
+                        return com.winlator.star.wayland.WaylandEngineNative.nativeControlsUpdate(bitmap, l, t, r, b, x, y, surfW, surfH);
+                    }
+                    @Override public void show(boolean on) { com.winlator.star.wayland.WaylandEngineNative.nativeControlsShow(on); }
+                    @Override public void force(boolean on) { com.winlator.star.wayland.WaylandEngineNative.nativeControlsForce(on); }
+                    @Override public void nudge() { com.winlator.star.wayland.WaylandEngineNative.nativeControlsNudge(); }
+                    @Override public int capableMs() { return com.winlator.star.wayland.WaylandEngineNative.nativeControlsCapableMs(); }
+                };
+            }
+        } else if (xServerView != null && xServerView.getRenderer() instanceof com.winlator.star.renderer.vulkan.VulkanRenderer) {
+            surface = xServerView;
+            target = ((com.winlator.star.renderer.vulkan.VulkanRenderer) xServerView.getRenderer()).controlsTarget();
+        }
+        if (target == null) return;
+        com.winlator.star.widget.ControlsOverlay overlay =
+                new com.winlator.star.widget.ControlsOverlay(inputControlsView, surface, target);
+        overlay.setMode(mode);
+        inputControlsView.setOverlay(overlay);
     }
 
     private String currentLogGameName() {

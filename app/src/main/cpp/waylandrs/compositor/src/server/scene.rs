@@ -9,6 +9,7 @@ use super::{ahb, color, xdg, Comp, INPUT_SPACE_H, INPUT_SPACE_W};
 use crate::cfg;
 use crate::color_types::{BannerColor, HdrPath};
 use crate::present::fg::fg_scene_key;
+use crate::present::osc;
 use crate::present::{Draw, HdrFrame, RenderResult};
 use crate::reactor::Tmr;
 use crate::slog;
@@ -550,6 +551,7 @@ pub fn render_scene(comp: &mut Comp) {
         comp.present.apply_window_request();
         comp.present.layer_hide_overlay();
         if comp.present.layer_present_hdr_scene(&dl, &hs.hf, w, h, hs.color.as_deref()) == 0 {
+            osc::note_frame(false);
             rendered = comp.present.base_black(w, h);
             if comp.scene_state.hdr_fell_back {
                 comp.scene_state.hdr_fell_back = false;
@@ -585,7 +587,8 @@ pub fn render_scene(comp: &mut Comp) {
     }
     let route = hdr_route;
     if hdr_route == 0 || hdr_route == 3 {
-        let mut li = if comp.zero_copy && !framegen { layer_candidate(comp, &dl, w, h) } else { None };
+        let osc_pass = osc::forced();
+        let mut li = if comp.zero_copy && !framegen && !osc_pass { layer_candidate(comp, &dl, w, h) } else { None };
         let mut over = li.map(|i| dl.len() - 1 - i).unwrap_or(0);
         let fx_blocks = li.is_some() && fx_on && over > 0;
         if fx_blocks {
@@ -597,12 +600,13 @@ pub fn render_scene(comp: &mut Comp) {
             li = None;
             over = 0;
         }
-        let blocked = if framegen { 1 } else if fx_blocks { 2 } else if ov_blocks { 3 } else { 0 };
+        let blocked = if framegen { 1 } else if osc_pass { 4 } else if fx_blocks { 2 } else if ov_blocks { 3 } else { 0 };
         if comp.zero_copy && blocked != comp.zero_copy_paused {
             comp.zero_copy_paused = blocked;
             match blocked {
                 1 => slog!("framegen", "zero-copy paused: frame generation needs the compositor pass"),
                 2 => slog!("effects", "zero-copy paused: a window above the game needs the compositor pass for the whole scene"),
+                4 => slog!("controls", "zero-copy paused: the on-screen controls are drawn into the game's picture (Controls in the game's picture: Always)"),
                 3 => slog!("layer", "zero-copy paused: a window above the game would need a second display layer, which this display cannot compose in hardware - whole scene on the copy path"),
                 _ => slog!("effects", "zero-copy resumed: the game is back on its own display layer"),
             }
@@ -666,6 +670,7 @@ pub fn render_scene(comp: &mut Comp) {
                         ov = if comp.present.layer_present_overlay(dl[i + 1].img, geo, dl[i + 1].blend) == 0 { 1 } else { -1 };
                     }
                 }
+                osc::note_frame(false);
                 if ov <= 0 {
                     comp.present.layer_hide_overlay();
                 }

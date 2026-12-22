@@ -79,7 +79,7 @@ Before any **stable release** is published, all changes are **manually debugged 
 |---|---|
 | **App label** | `Bannerlator Bionic` (standard) · `Bannerlator Bionic PuBG` (pubg) · `Bannerlator Bionic Ludashi` (ludashi) · `Bannerlator Bionic AnTuTu` (antutu) |
 | **Packages** | `com.winlator.banner` (standard) · `com.tencent.ig` (pubg) · `com.ludashi.benchmark` (ludashi) · `com.antutu.ABenchMark` (antutu) |
-| **Version** | Bannerlator **V 3.4.1** — built from Star **marcescence** (`versionName 3.4.1`, `versionCode 114`) |
+| **Version** | Bannerlator **V 3.5.0-pre1** — built from Star **marcescence** (`versionName 3.5.0-pre1`, `versionCode 115`) |
 | **Android SDK** | `compileSdk 34` · `targetSdk 28` · `minSdk 26` (Android 8.0+) |
 | **Lineage** | Winlator → cmod → Bionic Nightly → Star Bionic → **marcescence** → **Bannerlator** |
 
@@ -111,6 +111,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🤖 AI Disclaimer](#-ai-disclaimer)
 - [ℹ️ Information](#ℹ️-information)
 - [🐛 Report a Mali GPU Issue](#-report-a-mali-gpu-game-issue)
+- [🦀 A new Wayland engine in Rust, LSFG 4 & a Storage page (3.5.0-pre1)](#-a-new-wayland-engine-in-rust-lsfg-4--a-storage-page-350-pre1)
 - [🎮 Controller fix and a correct HUD API label (3.4.1)](#-controller-fix-and-a-correct-hud-api-label-341)
 - [🎮 Steam screen, NPU on more chips, tidier settings & a neon HUD (3.4.0)](#-steam-screen-npu-on-more-chips-tidier-settings--a-neon-hud-340)
 - [🔍 FSR 4 on the NPU, DirectInput controllers, a cache for each game & HDR on Wayland (3.3.2)](#-fsr-4-on-the-npu-directinput-controllers-a-cache-for-each-game--hdr-on-wayland-332)
@@ -144,6 +145,20 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - [🙏 Credits](#-credits)
 - [⚖️ Disclaimer](#️-disclaimer)
 - [📄 License](#-license)
+
+---
+
+## 🦀 A new Wayland engine in Rust, LSFG 4 & a Storage page (3.5.0-pre1)
+
+**[3.5.0-pre1](https://github.com/The412Banner/Bannerlator/releases/tag/3.5.0-pre1) is a test build of everything since 3.4.1:**
+
+- **New Wayland engine** — the compositor and the graphics adapter rewritten from scratch in Rust as one pair, on by default: steadier frames, an exact FPS limit, HDR, effects, upscalers and frame generation built in. *Wayland adapter settings › Wayland engine › Classic* goes back.
+- **LSFG 4** — LSFG Native runs the LSFG 4 model from your own Lossless Scaling 3.3 or newer (*LSFG model*: Auto, LSFG 4, LSFG 3.1; *Motion detail*).
+- **Frame generation with an upscaler** — LSFG runs before the upscaler when that is cheaper (LSFG 4 at 60 fps ×2: about 77 % → 65 % GPU load in DiRT Showdown).
+- **Lossless.dll by itself** — taken from the app's Steam store download.
+- **Storage page** — *Files & tools › Storage*: what uses your space, by part and by game, and what can be freed.
+- **HUD** — the graphics API named with any Wine version; a charging sign on a charger.
+- **Also** — zero-copy by default on Adreno 8xx, the phone keyboard in yserver sessions, AIO Graphics Test 2.4.0 in every container.
 
 ---
 

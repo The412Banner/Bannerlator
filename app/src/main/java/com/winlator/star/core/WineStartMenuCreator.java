@@ -66,7 +66,13 @@ public abstract class WineStartMenuCreator {
             File containerStartMenuFile = new File(container.getRootDir(), ".startmenu");
             removeOldMenu(containerStartMenuFile, startMenuDir);
 
-            JSONArray data = new JSONArray(FileUtils.readString(context, "wine_startmenu.json"));
+            String menu = FileUtils.readString(context, "wine_startmenu.json");
+            // An arm64ec layer's 64-bit control.exe runs as native ARM64, where appwiz.cpl knows no
+            // Mono/Gecko package and closes without a window. The 32-bit one offers the x86 packages.
+            String wineVersion = container.getWineVersion();
+            if (wineVersion != null && wineVersion.contains("arm64ec"))
+                menu = menu.replace("C:/windows/system32/control.exe", "C:/windows/syswow64/control.exe");
+            JSONArray data = new JSONArray(menu);
             FileUtils.writeString(containerStartMenuFile, data.toString());
             for (int i = 0; i < data.length(); i++) createMenuEntry(data.getJSONObject(i), startMenuDir);
         }

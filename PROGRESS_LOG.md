@@ -11,7 +11,7 @@
 - Report: Babizi Games (realme RMX3636, MT6789, Mali-G57 MC2, Android 15, FristOneRR PanVK build), Rust Wayland engine, Hitman Absolution and Modern Warfare 3: grey picture with dots and dashes. Their video and two logs: only while zero-copy is on (they switched it on; it is off by default on Mali). Right with zero-copy off or with frame generation on (the compositor copies then).
 - Likely cause (inferred): PanVK draws plain rows into the compressed buffer gralloc picks for the display, and the display unpacks them.
 - Change (adapter gralloc.rs): zero-copy with a Mesa driver (PanVK, RADV) on a phone without QTI gralloc asks for a buffer with CPU access first, which gralloc hands out as plain rows. Adreno, the makers' own drivers and the copy path are unchanged. BANNER_WSI_AHB_LINEAR=0 keeps the old layout.
-- Tests: adapter tests pass. Babizi Games, 2026-12-22 15:37 EST: "it fixed". Whether that was the test build or the BANNER_WSI_AHB_LINEAR=1 setting (same effect) is not confirmed yet; fps and a log are asked for.
+- Tests: adapter tests pass. Babizi Games, 2026-12-22 15:37 EST: "it fixed", with the test build. The log agrees: "Cpu request (zero-copy: this driver cannot read the display's own layout)", BANNER_WSI_AHB_LINEAR not set, every frame zero-copy, Modern Warfare 3 at 59 fps in the easy parts and about 48-52 later (60 limit). No like-for-like run with zero-copy off.
 
 ## 2026-12-22 — "Xbox sign-in is down" card: Warning tag, buttons in one row (fix/xbox-notice-card, NOT device-tested)
 

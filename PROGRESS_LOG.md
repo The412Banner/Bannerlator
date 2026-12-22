@@ -1,13 +1,14 @@
 # Star-Compose — Progress Log
 
-## 2026-12-22 — Rust Wayland engine: OpenGL games with vsync on freeze after one frame (fix/rust-gl-vsync-freeze, build running, NOT device-tested)
+## 2026-12-22 — Rust Wayland engine: OpenGL games with vsync on freeze after one frame (fix/rust-gl-vsync-freeze 0c816cd85, CI 51069835840 green x4, device-proven Odin, merged)
 
 - Why: Balatro (PC copy, LÖVE 11.5, OpenGL) shows a black screen on the Rust engine unless "OpenGL vsync off" is on. On Classic it works both ways (user, Odin 3 Portal). A stack dump of the frozen game showed its main thread in eglSwapBuffers, waiting for the wl_surface.frame callback.
 - Cause: only wl_surface.commit moved the callbacks to the scene, and the Rust adapter presents through banner_present_v1 with no commit. The AIO OpenGL test missed it because it runs with vsync off.
 - Fix: each banner_present present carries the callbacks asked for before it; they are answered with the scene after it is latched, or dropped, or when its swapchain is replaced (a resize with presents queued would have hung too).
 - Test: new section in compositor/tests/protocol.rs (mailbox, FIFO, dropped present, replaced swapchain). Fails without the fix, passes with it.
 - The Xbox copy of Balatro is a second, separate case: it waits for Xbox sign-in, which Microsoft had down on 2026-12-22 from 05:30 EST (incident 4667).
-- Next: CI build, then on the Odin with the user's yes: Balatro PC copy with vsync on and off, AIO OpenGL and one DirectX game for no change in speed.
+- Device test (Odin 3 Portal, 2026-12-22 08:41 EST, user): Balatro PC copy on the Rust engine works with "OpenGL vsync off" both off and on. Logs: Rust engine and adapter in both runs, 595-1197 of 626-1197 frames zero-copy per 10 s, clean exits, 0 crash lines.
+- Not run: a speed comparison of the AIO OpenGL and DirectX tests, a window resize with vsync on (host test only), the Xbox copy (sign-in outage).
 
 ## 2026-12-21 — 3.5.0-pre1 pre-release (release/3.5.0-pre1, cut saved BEFORE the release build)
 

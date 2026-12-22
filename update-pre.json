@@ -1,267 +1,279 @@
 {
-  "versionCode": 114,
-  "versionName": "3.4.1",
-  "notes": "Bannerlator 3.4.1: fixes the pad disappearing in games that load XInput but read DirectInput, and the HUD showing the wrong graphics API.",
+  "versionCode": 115,
+  "versionName": "3.5.0-pre1",
+  "notes": "Bannerlator 3.5.0-pre1 (test build): a new Wayland engine written in Rust and used by default, LSFG 4 frame generation, lighter frame generation with an upscaler on, a Storage page, zero-copy by default on Adreno 8xx, and a HUD that names the graphics API with any Wine version and shows VRAM on Snapdragon.",
   "highlights": [
     {
-      "title": "Direct controller",
-      "text": "Games that load XInput but read DirectInput keep the pad in DirectInput's device list, so the pad works in both APIs."
+      "title": "New Wayland engine",
+      "text": "Written from scratch in Rust and on by default: steadier frame pacing and a more exact FPS limit. Classic is one setting away."
     },
     {
-      "title": "HUD API label",
-      "text": "The HUD shows the graphics API the game is really drawing with, live, and no longer freezes on an old answer."
+      "title": "LSFG 4",
+      "text": "LSFG Native runs the new LSFG 4 model from your own Lossless Scaling 3.3; choose Auto, LSFG 4 or LSFG 3.1."
+    },
+    {
+      "title": "Lighter with an upscaler",
+      "text": "LSFG now runs before the upscaler when that is cheaper, so both together cost the GPU much less."
+    },
+    {
+      "title": "Storage page",
+      "text": "Files & tools > Storage shows what uses your space, by part and by game, and what can be freed."
+    },
+    {
+      "title": "HUD",
+      "text": "The graphics API is named with any Wine version, and the Pill size adds RAM, VRAM and the FPS graph."
     }
   ],
-  "publishedAt": "2026-12-17",
+  "publishedAt": "2026-12-22",
   "minSupported": 1,
   "apk": {
-    "com.winlator.banner": "Bannerlator-3.4.1-standard.apk",
-    "com.ludashi.benchmark": "Bannerlator-3.4.1-ludashi.apk",
-    "com.tencent.ig": "Bannerlator-3.4.1-pubg.apk",
-    "com.antutu.ABenchMark": "Bannerlator-3.4.1-antutu.apk"
+    "com.winlator.banner": "Bannerlator-3.5.0-pre1-standard.apk",
+    "com.ludashi.benchmark": "Bannerlator-3.5.0-pre1-ludashi.apk",
+    "com.tencent.ig": "Bannerlator-3.5.0-pre1-pubg.apk",
+    "com.antutu.ABenchMark": "Bannerlator-3.5.0-pre1-antutu.apk"
   },
   "apkUrl": {
-    "com.winlator.banner": "https://github.com/The412Banner/Bannerlator/releases/download/3.4.1/Bannerlator-3.4.1-standard.apk",
-    "com.ludashi.benchmark": "https://github.com/The412Banner/Bannerlator/releases/download/3.4.1/Bannerlator-3.4.1-ludashi.apk",
-    "com.tencent.ig": "https://github.com/The412Banner/Bannerlator/releases/download/3.4.1/Bannerlator-3.4.1-pubg.apk",
-    "com.antutu.ABenchMark": "https://github.com/The412Banner/Bannerlator/releases/download/3.4.1/Bannerlator-3.4.1-antutu.apk"
+    "com.winlator.banner": "https://github.com/The412Banner/Bannerlator/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard.apk",
+    "com.ludashi.benchmark": "https://github.com/The412Banner/Bannerlator/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi.apk",
+    "com.tencent.ig": "https://github.com/The412Banner/Bannerlator/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg.apk",
+    "com.antutu.ABenchMark": "https://github.com/The412Banner/Bannerlator/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu.apk"
   },
   "size": {
-    "com.winlator.banner": 608248418,
-    "com.ludashi.benchmark": 608248418,
-    "com.tencent.ig": 608248418,
-    "com.antutu.ABenchMark": 608248418
+    "com.winlator.banner": 611103663,
+    "com.ludashi.benchmark": 611103663,
+    "com.tencent.ig": 611103663,
+    "com.antutu.ABenchMark": 611103663
   },
   "apkSha256": {
-    "com.winlator.banner": "4478b475b67674e4dbff6f6628ca426f658f4e6c9226486cfd3509bbdaee98da",
-    "com.ludashi.benchmark": "d442be3bf627b22bb82020bad7a0b71c2aa9354c58cdff558082aca62d92f1ef",
-    "com.tencent.ig": "9e651854e2dd52026dcf01e836bac510917bebe2c5c7ba73775420db63d85820",
-    "com.antutu.ABenchMark": "65487c555b4ef9fa96bb4fe35849a66d5a7fefe7c1706b9cfaf6d61f537fc3aa"
+    "com.winlator.banner": "4909e4f2e2300c077b6848f4b1fa6927674bcc0d586446e1128761bef76dd390",
+    "com.ludashi.benchmark": "3e1eb8c2ab7825c40250b4b0874ae68a2d8b84ff9ae1ba6ce4da8f395668ebaf",
+    "com.tencent.ig": "5a657068768cb5baae9a77f607d6d00211781c570d2ce5ea0bc8625bdaacec91",
+    "com.antutu.ABenchMark": "3107319af638e79ac23dca0aa80ee73375d9c135b3e93462fb7cea22f30f9356"
   },
   "patches": {
+    "65487c555b4ef9fa96bb4fe35849a66d5a7fefe7c1706b9cfaf6d61f537fc3aa": {
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.4.1.bldp",
+      "from": "3.4.1",
+      "size": 120372081,
+      "sha256": "e641648075c85b1fd0d8a2e41ddced6badf6c3f08de10e5229b506deb8e40645",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.4.1.bldp"
+    },
     "e604db84b69d6e145fd92416c04ce68485e946275f3b6916ef7eb3c72fc63155": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.4.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.4.0.bldp",
       "from": "3.4.0",
-      "size": 16776011,
-      "sha256": "256d388b11d4968307a246b8ea5a60a0f12498c865e8d7c26928934894f161ee",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.4.0.bldp"
+      "size": 120372081,
+      "sha256": "3cf023be176aa76c3d0cd925d0db5168de159c6be10723a06dbbc0654bde06f7",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.4.0.bldp"
     },
     "4fccfd32b04f8f9632b4bc62ed79de15dce2eae053f6bf3f39e50c0d763cdc3b": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.3.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.3.2.bldp",
       "from": "3.3.2",
-      "size": 35128219,
-      "sha256": "64ce8a8eefc8046dfed9d3ea63f001e090c1b9ad76713192f0f6bd20cd70fe59",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.3.2.bldp"
+      "size": 122401355,
+      "sha256": "51b70e55f44894f2871ffc658852636eaae7ce0d7239ac7c99f23ad3bf811b8f",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.3.2.bldp"
     },
     "5c64ebc28f50e23fc78f3a31eba9ea23418d43a723e09b7518c9fbe6f556bc45": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.3.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.3.1.bldp",
       "from": "3.3.1",
-      "size": 128008231,
-      "sha256": "2f3ef3642a87cfba1054c39e79459307999547e66f254d983b59e251ecb2087c",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.3.1.bldp"
+      "size": 131439899,
+      "sha256": "c6c0fcdcdd979363c1baa40de851a6aebf41dd53fae1c04f3729088b9fc78cac",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.3.1.bldp"
     },
     "338eb34096ea798562657eb50256654f7334f58d3bfa0bc69d49a23b38a9ad14": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.3.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.3.0.bldp",
       "from": "3.3.0",
-      "size": 128034621,
-      "sha256": "555d8f9cffa2bc8330a06f6c3e839eaf2cce9aa56a578809305ea6a1bb4c9e0a",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.3.0.bldp"
+      "size": 131490767,
+      "sha256": "996b4c7415a2217d027df181e788c06e4feaddb1def663a214103f44a520d40c",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.3.0.bldp"
     },
     "e541ce2abcff546d5fd823f350e31b604314f714e8b01c8aacd7b80b40918f98": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.2.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.2.2.bldp",
       "from": "3.2.2",
-      "size": 133438429,
-      "sha256": "aad066cbf8514352ac96f53bcd274ec39c9fa4cb6532ae6a1a8d03efccbfa02f",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.2.2.bldp"
+      "size": 136881091,
+      "sha256": "91caf376bf1382011cc930f50178cd9c3a629918e2268b1d6b292b903036f571",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.2.2.bldp"
     },
     "44cae189a58bd52a85cbbc713b7f67240e8479db14dcd666dc631d224fb04f52": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.2.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.2.1.bldp",
       "from": "3.2.1",
-      "size": 136472793,
-      "sha256": "57cca68e07b355924dc2f4b19a4a50a4cb54d6b516091dc08c827cafc02173d9",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.2.1.bldp"
+      "size": 139236985,
+      "sha256": "1385ee94f28b66713698be30c90ee659148286e0c83587d062c75fb6a8bc3ca4",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.2.1.bldp"
     },
     "3a8082d8e43c644391f5febcc281c79b8deaa6601ffdea412059e93030559aa4": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.2.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-antutu-from-3.2.0.bldp",
       "from": "3.2.0",
-      "size": 136476043,
-      "sha256": "286c2cfd1d130e6914654bcf19cf5184debef5ff34e899b4fd8ca251f4c41286",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.2.0.bldp"
+      "size": 139261235,
+      "sha256": "8228ca2fa4793194c8ab40c087f74e26712cdd4eb4ef033898a083900b17bd7a",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-antutu-from-3.2.0.bldp"
     },
-    "6be689928a2d471d9199ebd279768349533086d74398ed37fa873c1180581a06": {
-      "file": "Bannerlator-3.4.1-antutu-from-3.1.9-pre2.bldp",
-      "from": "3.1.9-pre2",
-      "size": 152785585,
-      "sha256": "64818cb65daf939756ec27d7ce01ea868e00951f811fd0f8314a53467905128f",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-antutu-from-3.1.9-pre2.bldp"
+    "d442be3bf627b22bb82020bad7a0b71c2aa9354c58cdff558082aca62d92f1ef": {
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.4.1.bldp",
+      "from": "3.4.1",
+      "size": 120380041,
+      "sha256": "fec9522d40b84fae2d5dc746d78ce9d2705db429c1baad8deb0041eab5f1308d",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.4.1.bldp"
     },
     "8ba5ba4eb4548547b68f41dbc303408d3e3e3cc10c23dfb5ce901af1abbd87cb": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.4.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.4.0.bldp",
       "from": "3.4.0",
-      "size": 16778423,
-      "sha256": "74421dea42144528c7187d37ff2ade8666be994ebe4ed18b53054cad13b13499",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.4.0.bldp"
+      "size": 120380041,
+      "sha256": "be8c9fae677dcef921b7bc7b64f531f8095e725238ca924f21628c7869079f33",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.4.0.bldp"
     },
     "98c2ac0121739c3b1f48ca4709e4afddcd424abc6990fac46f70521d3265dae1": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.3.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.3.2.bldp",
       "from": "3.3.2",
-      "size": 35122515,
-      "sha256": "13e5774c7e4d30b5845c86fee39ec271b3e249679699518a31da570520a7884f",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.3.2.bldp"
+      "size": 122399739,
+      "sha256": "bd53ff695cc5ca4dae8d0addba0917c2b7cdfbe9491c3057e5dde94da342a8a3",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.3.2.bldp"
     },
     "4ee88d804bea870a2664a3c91c19f93414bf82501a018f756d4fd3645098d6e5": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.3.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.3.1.bldp",
       "from": "3.3.1",
-      "size": 128000915,
-      "sha256": "2046cd8ff2e72f158374246ddc170a3b4abba5cccd09d3f13a2f22e50f7cd602",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.3.1.bldp"
+      "size": 131446487,
+      "sha256": "e010b0dd6411de7275eaef641b5a93c166098ce0d004dab66330802b1f4735b3",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.3.1.bldp"
     },
     "c2ee4586868466b15d6fab29ded5a56caa42c9dead17c6441f5a2a646cf7bd92": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.3.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.3.0.bldp",
       "from": "3.3.0",
-      "size": 128046233,
-      "sha256": "0498ce788119bec8feb807bc557c3e234273d2e49fb340ccd0ade1f66ef704ac",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.3.0.bldp"
+      "size": 131482151,
+      "sha256": "4b44f83742f83d15dd4cf9e231e252256c06900f3b6e63a04089266909f843f9",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.3.0.bldp"
     },
     "fdc3acdcff453dbee60686c73a05ed31429eae8ba4150e146710a51b466acb50": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.2.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.2.2.bldp",
       "from": "3.2.2",
-      "size": 133426301,
-      "sha256": "ebb5ee87f633476edc22e6f7914650fcff4faf85ec46632fc934c0b89d27ae6e",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.2.2.bldp"
+      "size": 136878607,
+      "sha256": "cbaa9a42641c0469889e9e7dd6bc4318e98b5bea2899cb35a528db02a0b7c0f7",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.2.2.bldp"
     },
     "74ec84b15c14f982f9574b62da9cf3be2903eb9bf8bc6ad7496eded7454e885c": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.2.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.2.1.bldp",
       "from": "3.2.1",
-      "size": 136461753,
-      "sha256": "cee51b5e6f270c3d513133279a0777b501bcfd89568fdf228198277ca446fbc5",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.2.1.bldp"
+      "size": 139239093,
+      "sha256": "310d284b569057222da3592fd1ee82e5c651f2c448e0749ab39e76ace946ef5c",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.2.1.bldp"
     },
     "955affa47d9c3fb7dab3dd8ca7e5c60db6924771a02eb44497dfe21c4b77dfd4": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.2.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-ludashi-from-3.2.0.bldp",
       "from": "3.2.0",
-      "size": 136462487,
-      "sha256": "05184c83dcb089f2c19cdfc6b6a0548709a8e5e96a4b72c0120ede08d7d013c7",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.2.0.bldp"
+      "size": 139282655,
+      "sha256": "0add42182ac9081ac522aa47285bb614347fd5634bbabf1d3df0675759eed3b6",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-ludashi-from-3.2.0.bldp"
     },
-    "b2d246b7b7a6ac3dc6f24cdce97f2a38f264217518608273999f8143abdd56af": {
-      "file": "Bannerlator-3.4.1-ludashi-from-3.1.9-pre2.bldp",
-      "from": "3.1.9-pre2",
-      "size": 152805809,
-      "sha256": "d6cae1e1e1df2119903bb1c2e21f3fa275fd32da8792531fb0ea64bb6eb0d3da",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-ludashi-from-3.1.9-pre2.bldp"
+    "9e651854e2dd52026dcf01e836bac510917bebe2c5c7ba73775420db63d85820": {
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.4.1.bldp",
+      "from": "3.4.1",
+      "size": 120382617,
+      "sha256": "f1322824bb85f96b599f8451e098c9ab938a4e5cb84857e6554dcad428fd19e4",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.4.1.bldp"
     },
     "72b66b83e10c8b3b44b0de102592189ec78e7e6ea895199b9d75b6dcb4787af0": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.4.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.4.0.bldp",
       "from": "3.4.0",
-      "size": 16777323,
-      "sha256": "7a29fa2a572b0bc713d19b08f6816a1776dc9a86900cbda437d5d4b17580e5d5",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.4.0.bldp"
+      "size": 120382617,
+      "sha256": "92ab6ee229b18ccbf6ecfcf50b042e9e0683778ecb6475cc3b8dd755c65ea318",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.4.0.bldp"
     },
     "2e65faa35eea561a81ff81c700b07f7345ab5270c11e0763a26993088ef73e86": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.3.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.3.2.bldp",
       "from": "3.3.2",
-      "size": 35127783,
-      "sha256": "54b427e9335aca77ab12aeb331ef77c1eb9ffc8026cd7d48f2ddde80ebcbf555",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.3.2.bldp"
+      "size": 122398867,
+      "sha256": "5be920d3c6174a319ab7870e565ee0bf203a8df24ad07af643d5bc788ac1acce",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.3.2.bldp"
     },
     "2e655a7ec637359ca9191ae399d3d4c4434459a538f2bd0c26a9bbc7c201b93c": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.3.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.3.1.bldp",
       "from": "3.3.1",
-      "size": 127991235,
-      "sha256": "b7d8bd98e204cd5e0558408f02963386fd83a3e1b13c488293ba117952e466e4",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.3.1.bldp"
+      "size": 131448199,
+      "sha256": "30f120d1ba9a0e322db5c8b61eec5fa48c183f1a37915ddd41b1e18a7b66912d",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.3.1.bldp"
     },
     "368413bda8889fa1bf49aed7a7b09f99dd42dfc0d5a1d53a6c3e50c2b24198b5": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.3.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.3.0.bldp",
       "from": "3.3.0",
-      "size": 128048637,
-      "sha256": "7dafe8b13ab76c3ba3305ceed68d6f6d4ba59bd6010ce0983b9a179751055a20",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.3.0.bldp"
+      "size": 131493135,
+      "sha256": "8ebe1cd8d08789ec2ba44d6f02d197706f37d8d7979e5eb91d4dd49a72762a27",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.3.0.bldp"
     },
     "6320166d97855fe525b2508e74d77b5318fafb1ee4fc67edc28c11fe77e961b7": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.2.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.2.2.bldp",
       "from": "3.2.2",
-      "size": 133426685,
-      "sha256": "ccf0cee649fa530ebd8083b7445bb4464b18691b435535407476c8046a378ad1",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.2.2.bldp"
+      "size": 136875547,
+      "sha256": "045b6fc61d207808a4c9f218795583dcb0301b8e7c3edac2164bda3403d0d5e9",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.2.2.bldp"
     },
     "0a03b993f1425c851b02d7996f6bccad3cb44772d49ef4b6afcca2971f73fe0b": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.2.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.2.1.bldp",
       "from": "3.2.1",
-      "size": 136463417,
-      "sha256": "c734d207b3beb57b3f7c2258bd193eb8515a6142ebb1e0aae97d57fdcc26c486",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.2.1.bldp"
+      "size": 139251501,
+      "sha256": "9f789c47680e7f8eca58e00a97fc32590794bb8a5856e1c6e51ab263b70e2915",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.2.1.bldp"
     },
     "c87050aaa352c4cbc374373c2bdb3235d7edb47b1729e771ec620eff59b8515e": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.2.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-pubg-from-3.2.0.bldp",
       "from": "3.2.0",
-      "size": 136476151,
-      "sha256": "db40a227bc7b9123c8517d5a05cf468510fbbc01bea9b98f66b364c6f0e0b666",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.2.0.bldp"
+      "size": 139251927,
+      "sha256": "80d00e9a3c6d6f66b610d8905096905ca446d41d67a4042e620ac00d96b036d3",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-pubg-from-3.2.0.bldp"
     },
-    "22c8ebb24c5cf45e1a60fb29f7f23f4556b35df98d7d4e8e2d7de461f58b207b": {
-      "file": "Bannerlator-3.4.1-pubg-from-3.1.9-pre2.bldp",
-      "from": "3.1.9-pre2",
-      "size": 152796113,
-      "sha256": "fc93820e91db33bbbdd7220e578967fcd1492caed7a5e8401cda37d4f93fb1e2",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-pubg-from-3.1.9-pre2.bldp"
+    "4478b475b67674e4dbff6f6628ca426f658f4e6c9226486cfd3509bbdaee98da": {
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.4.1.bldp",
+      "from": "3.4.1",
+      "size": 120376157,
+      "sha256": "d88125db54c21b65ee4e9be33723fd0e6183697da8178b81f02aa99c0e9183e9",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.4.1.bldp"
     },
     "bf6c82ced9c1afdfc7dcbdbb42aeffbeb76c4d4ed8675fc8be6fe9c096e23528": {
-      "file": "Bannerlator-3.4.1-standard-from-3.4.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.4.0.bldp",
       "from": "3.4.0",
-      "size": 16777899,
-      "sha256": "b6fe1229e0390331393485d287af58a5e632a42d983cdf8bdfa035289b89cc42",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.4.0.bldp"
+      "size": 120376157,
+      "sha256": "08e7fb24f84b1e2b71f52ff74e7ce7e9ed3c07fe9db170a7715420c32ba4af86",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.4.0.bldp"
     },
     "2ae35fe907a4e0fa1d5e5bffebecb5a9d9f0914a9c55c0c82babcb57c940f1e9": {
-      "file": "Bannerlator-3.4.1-standard-from-3.3.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.3.2.bldp",
       "from": "3.3.2",
-      "size": 35123019,
-      "sha256": "209415ce45203196224a0c661329c330fc7ea0834b0c582b683f5a198c523435",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.3.2.bldp"
+      "size": 122392887,
+      "sha256": "f8f850e6c8460f6c8dc47761de3bd7ed71ce002e5cf294e485342b475dc77020",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.3.2.bldp"
     },
     "84b80d6d0dfff808004d99a0b759527edb17d2944b2ae707d1acf72421b901f8": {
-      "file": "Bannerlator-3.4.1-standard-from-3.3.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.3.1.bldp",
       "from": "3.3.1",
-      "size": 127995487,
-      "sha256": "c6f816095101f6b3a3e93b144b4f3e4500f5fb75f2f0c7a88886440ba0f8c73b",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.3.1.bldp"
+      "size": 131452055,
+      "sha256": "7e555991d54d55158c527d001fdf2e012ea7364c096e33647991b390205fb658",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.3.1.bldp"
     },
     "7a8c5ee1da0e1ada7046183e09ba77794c70968982da80ecf0dd528b2a5f64e9": {
-      "file": "Bannerlator-3.4.1-standard-from-3.3.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.3.0.bldp",
       "from": "3.3.0",
-      "size": 128043145,
-      "sha256": "54426c7c6409a006552ee37ab26246a39e207aeebe480b7454eb8fd9cf1d0e93",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.3.0.bldp"
+      "size": 131484927,
+      "sha256": "60fc57a87c8e1ecc63828fcbf33e821c14b2380f975152f7e412dfa3ac573426",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.3.0.bldp"
     },
     "5d2008b47d9823ada7050691fdee4c6811fdf91c7bbe775368da7f154ef76e5c": {
-      "file": "Bannerlator-3.4.1-standard-from-3.2.2.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.2.2.bldp",
       "from": "3.2.2",
-      "size": 133459569,
-      "sha256": "961495b32c904d883d22ce47cda8283421276b7bef06116298bd86d3a4dbb17a",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.2.2.bldp"
+      "size": 136874355,
+      "sha256": "f784994308003a0cea71e563dfab69f13f3c638de3b522a0b9a5722b86aed0f6",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.2.2.bldp"
     },
     "107acc3e3a4348511853e15c6cf33f812be3b254b0a99f6a183080127e77a305": {
-      "file": "Bannerlator-3.4.1-standard-from-3.2.1.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.2.1.bldp",
       "from": "3.2.1",
-      "size": 136452033,
-      "sha256": "2991502e4197dd085c2bc510096493524fb897415262345056c45c88682790d4",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.2.1.bldp"
+      "size": 139239533,
+      "sha256": "2a1a094f701347d7c3cb816fb328fa313c7610c413ffbc45396655144780ebe6",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.2.1.bldp"
     },
     "31f5ddcdaf9de1ec4699259a703e76d9661b5fea95f180b6ab808989544a1eef": {
-      "file": "Bannerlator-3.4.1-standard-from-3.2.0.bldp",
+      "file": "Bannerlator-3.5.0-pre1-standard-from-3.2.0.bldp",
       "from": "3.2.0",
-      "size": 136463735,
-      "sha256": "2b6cad804a299ed4ef642ad0d5bd6264d9b102d753bbe8ceea1bf2cf95e0f313",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.2.0.bldp"
-    },
-    "ddb9a6568c19ac1e7f907b54e098d30cfe60795d4de415de17a7594013722e43": {
-      "file": "Bannerlator-3.4.1-standard-from-3.1.9-pre2.bldp",
-      "from": "3.1.9-pre2",
-      "size": 152789317,
-      "sha256": "a243de85da3621a500347b859146accde06f4b231128c0d74252411132646539",
-      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.4.1/Bannerlator-3.4.1-standard-from-3.1.9-pre2.bldp"
+      "size": 139252111,
+      "sha256": "ec3d12ab83ba6ce333b787faca817f4d1aab097eb1a3707be945edfb320568c8",
+      "url": "https://github.com/The412Banner/Bannerlator-updates/releases/download/3.5.0-pre1/Bannerlator-3.5.0-pre1-standard-from-3.2.0.bldp"
     }
   }
 }

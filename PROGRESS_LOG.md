@@ -1,5 +1,18 @@
 # Star-Compose — Progress Log
 
+## 2026-12-22 — On-screen controls drawn inside the game's picture, Orion's method (feat/osc-in-frame, building)
+
+- Why: a moving on-screen stick costs games up to ~25 % fps (Rio's A825 video 12-02; Orion measured a quarter on a Mali). As an Android view over the game every move makes HWUI and the display composition do a frame of their own on the same GPU. User 12-22: build Orion's method directly on a new branch instead of finishing feat/osc-no-lag (that branch is untouched).
+- Source: Orion by Guna Charan Teja (GPL-3.0), widget/ControlsOverlay.java + renderer/egl.cpp, v1.0.0-beta.3-hotfix2 (f91019c). Rewritten for our two Vulkan renderers; credited in the file headers. Release notes must credit it.
+- How: the CPU draws the controls into one bitmap, at most 60 times a second, only the part that changed (a stick = its thumb's old + new place); the renderer keeps it as a texture and blends it over the finished frame, only the places where something is visible (32x32 cells joined into at most 8 tiles). Every presented image gets it, generated frames too, after effects/upscaling/frame generation (not warped).
+  - Java: widget/ControlsOverlay.java; InputControlsView.invalidateElement / invalidateThumb.
+  - Wayland, Rust engine: present/osc.rs, drawn in the copy path (record_screen_blit and the plain path).
+  - X11, Vulkan renderer: VulkanRendererControls.cpp, drawn in the final pass, or in the per-present cursor pass with frame generation.
+- Limits: a frame that goes straight to the display (zero-copy, native rendering) or an HDR swapchain has no pass to draw in. The view then draws the controls as before (switches by itself, checked every 100 ms). Classic Wayland engine, GL and SurfaceFlinger renderers: always the view.
+- Setting: in-game menu, Controls: "Controls in the game picture" Off / Auto (default: whenever there is a pass anyway) / Always (Wayland Rust: zero-copy pauses while controls are on screen; X11: same as Auto).
+- Checked: 6 new host tests + all engine tests pass, engine cross-builds for Android, X11 C++ syntax-checked. The app itself is only compiled by CI. NOT device-tested.
+- Open: device A/B Off vs Always vs a controller (fan max, same scene, fps + GPU busy + power); translations of the new label; whether Always is worth losing zero-copy.
+
 ## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, CI 51078679007 green x4, device-tested Odin)
 
 - Why: Balatro (OpenGL, vsync off, full screen) made ~920 fps on Classic and ~360 on Rust (Odin 3 Portal, menu, one run each, 120 on screen in every run).

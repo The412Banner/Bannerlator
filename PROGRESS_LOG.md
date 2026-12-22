@@ -48,6 +48,17 @@
 - Device test (Odin 3 Portal, 2026-12-22 08:41 EST, user): Balatro PC copy on the Rust engine works with "OpenGL vsync off" both off and on. Logs: Rust engine and adapter in both runs, 595-1197 of 626-1197 frames zero-copy per 10 s, clean exits, 0 crash lines.
 - Not run: a speed comparison of the AIO OpenGL and DirectX tests, a window resize with vsync on (host test only), the Xbox copy (sign-in outage).
 
+## 2026-12-21 — Android 10 and older: API 30 libc functions via LD_PRELOAD (fix/android10-compat, CI running, NOT device-tested on Android 10)
+
+- Why: BannerHub user xxydbc (vivo, Snapdragon 710 / Adreno 616, Android 10) gets a black screen in Gensou no Idea: imagefs libxshmfence imports memfd_create@LIBC_R, so libGL/libEGL fail ("OpenGL support is disabled") on both Fast OpenGL routes. After his own memfd shim, Zink failed on the Qualcomm driver ("requires the nullDescriptor feature of KHR/EXT robustness2"; Mesa main zink_screen.c:3884 still requires it). Banners-AIO Turnip has the feature but imports 14 C11 thread functions @LIBC_R (its meta.json says minApi 28). User 12-21: build it on a branch, share a test link.
+- Scan (12-21): pristine imagefs base-assets-v1: 38 files need API 30 (memfd_create x34, _Unwind_Resume x9 in non-game libs, thrd_exit x2 gnutls/unistring, statx x1 libgio); x11_egl Fast GL libs (Mesa 26.3) need none; app jniLibs: only lib7zz.so (memfd_create + _Unwind_Resume, not on the game path).
+- Built: 2a4471b6 — app/src/main/cpp/winlator/android10_compat.c (memfd_create via syscall + unlinked-tempfile fallback; call_once, mtx_*, cnd_*, thrd_*, tss_*; statx filled from fstatat because the statx syscall is not in the Android 10 app seccomp allowlist; memfd_create is allowed on 8.1/9/10, checked in AOSP bionic) + CMake target + GuestProgramLauncherComponent.applyAndroid10Compat: below API 30 copy into imagefs + append to LD_PRELOAD after the env merge (a container LD_PRELOAD keeps it); BANNER_ANDROID10_COMPAT=1 forces on, =0 off; session-log line "Bannerlator android 10 compat: ...".
+- Checked on the Odin 3 (Android 15, Termux clang, API 26 target): direct function test 13/13 pass; Banners-AIO 20261216-r2 Turnip with the library preloaded: HMI open + vkCreateInstance + enumerate (Turnip Adreno 830) + destroy OK; instrumented copy proved Turnip's mtx_lock@LIBC_R binds to the preloaded definition.
+- CI: build-artifacts 50879241876 GREEN x4 (headSha 2a4471b6); pubg APK checked: libandroid10_compat.so packaged (27 exports, no API 30 imports), launcher code in classes6.dex.
+- 12-21 ~14:35 EST download link + steps posted to xxydbc in BannerHub (pubg artifact 17472192351). Waiting for his wine_debug.log.
+- Open: Android 10 device test = xxydbc; Wayland mode still loads the container driver inside the app process (no preload there) -> X11 only; lib7zz.so untouched.
+- Result (tester xxydbc, Android 10, Adreno 616, 2026-12-22 13:57 EST): "It did successfully resolve the issues related to Android 10"; some of their old games still have problems of their own. Merged on the user's go.
+
 ## 2026-12-21 — 3.5.0-pre1 pre-release (release/3.5.0-pre1, cut saved BEFORE the release build)
 
 - User: "prep a pre release", then "cut it". Everything since 3.4.1, vc 115: Rust Wayland engine (default), LSFG 4, LSFG before the effects, Lossless.dll pickup, Storage page, HUD graphics tag / VRAM / Pill section, phone keyboard in yserver sessions, AIO 2.4.0.

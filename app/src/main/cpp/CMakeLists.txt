@@ -130,6 +130,14 @@ target_link_libraries(locale_fix
         dl
 )
 
+# Android 10 and older: libc functions added in API 30 (memfd_create, C11 threads, thrd_exit, statx) that
+# the imagefs libraries and the Turnip drivers import. Loaded via LD_PRELOAD only below API 30 (see android10_compat.c).
+add_library(android10_compat SHARED
+        winlator/android10_compat.c
+)
+
+target_compile_options(android10_compat PRIVATE -Wall -Wextra -fvisibility=hidden)
+
 # Hostname fix: Android's hostname is "localhost", so Epic Online Services found its own address as
 # 127.0.0.1 and online play had nothing to offer a peer. Loaded via LD_PRELOAD for every game (see hostname_fix.c).
 add_library(hostname_fix SHARED

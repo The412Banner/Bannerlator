@@ -236,6 +236,50 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         }
     }
 
+    static final String ANDROID10_COMPAT_LIB = "libandroid10_compat.so";
+    static final String ANDROID10_COMPAT_ENV = "BANNER_ANDROID10_COMPAT";
+
+    /** Below API 30 (or with BANNER_ANDROID10_COMPAT=1): copy libandroid10_compat.so into imagefs and add
+     *  it to LD_PRELOAD, after the user's env vars are merged. BANNER_ANDROID10_COMPAT=0 turns it off. */
+    private void applyAndroid10Compat(EnvVars envVars, ImageFs imageFs, String nativeLibDir) {
+        String mode = envVars.has(ANDROID10_COMPAT_ENV) ? envVars.get(ANDROID10_COMPAT_ENV) : "";
+        boolean old = android.os.Build.VERSION.SDK_INT < 30;
+        boolean on = mode.equals("1") || (old && !mode.equals("0"));
+        if (!on) {
+            if (old) logAndroid10Compat("off (" + ANDROID10_COMPAT_ENV + "=0)");
+            return;
+        }
+        File dest = new File(imageFs.getLibDir(), ANDROID10_COMPAT_LIB);
+        File src = new File(nativeLibDir, ANDROID10_COMPAT_LIB);
+        try {
+            if (src.exists()) FileUtils.copy(src, dest);
+            else if (!dest.exists()) Log.e("GuestLauncher", ANDROID10_COMPAT_LIB + " NOT FOUND in APK: " + src.getAbsolutePath());
+        } catch (Exception e) {
+            Log.e("GuestLauncher", "Failed to copy " + ANDROID10_COMPAT_LIB + ": " + e.getMessage());
+        }
+        if (!dest.exists()) {
+            logAndroid10Compat("missing " + ANDROID10_COMPAT_LIB + " (Android " + android.os.Build.VERSION.RELEASE + ")");
+            return;
+        }
+        String preload = envVars.has("LD_PRELOAD") ? envVars.get("LD_PRELOAD") : "";
+        if (!preload.contains(ANDROID10_COMPAT_LIB)) {
+            preload = preload.isEmpty() ? dest.getAbsolutePath() : preload + ":" + dest.getAbsolutePath();
+            envVars.put("LD_PRELOAD", preload);
+        }
+        logAndroid10Compat("on (Android " + android.os.Build.VERSION.RELEASE + ", API " + android.os.Build.VERSION.SDK_INT
+                + (mode.equals("1") ? ", forced by " + ANDROID10_COMPAT_ENV + "=1" : "") + "): " + ANDROID10_COMPAT_LIB + " in LD_PRELOAD");
+    }
+
+    private void logAndroid10Compat(String line) {
+        if (sessionLog == null) {
+            Log.i("GuestProgramLauncherComponent", "android 10 compat: " + line);
+            return;
+        }
+        try { sessionLog.accept("android 10 compat", line); } catch (Throwable t) {
+            Log.w("GuestProgramLauncherComponent", "android 10 compat line not logged", t);
+        }
+    }
+
     /**
      * The x86-64 translator on an arm64ec layer. Wine's ntdll loads whichever DLL the
      * {@code HKLM\Software\Microsoft\Wow64\amd64} default value names (libarm64ecfex.dll unless
@@ -876,6 +920,11 @@ public class GuestProgramLauncherComponent extends EnvironmentComponent {
         if (this.envVars != null) {
             envVars.putAll(this.envVars);
         }
+        // Android 10 and older: the imagefs libraries and the Turnip drivers import libc functions from
+        // API 30 (memfd_create, C11 threads, statx). libandroid10_compat.so provides them; added after the
+        // merge so a container's own LD_PRELOAD keeps it. BANNER_ANDROID10_COMPAT=1 forces it on, =0 off.
+        applyAndroid10Compat(envVars, imageFs, nativeLibDir);
+
         // NeuralScale upscaler with the NPU pack: its QNN library folder onto LD_LIBRARY_PATH (no-op otherwise).
         com.winlator.star.core.neuralscale.NeuralScaleManager.appendQnnLibraryPath(envVars);
 

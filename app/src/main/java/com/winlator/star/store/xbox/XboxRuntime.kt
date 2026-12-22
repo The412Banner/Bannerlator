@@ -1,6 +1,8 @@
 package com.winlator.star.store.xbox
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.SystemClock
 import org.json.JSONObject
 import java.io.Closeable
@@ -64,6 +66,11 @@ object XboxRuntime {
     @Volatile private var session: String? = null
 
     fun isActive(id: String): Boolean = launches.active(id)
+    private fun online(app: Context): Boolean {
+        val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
+        return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }
+
     private fun released(token: String) { runCatching { launches.release(token)?.close() } }
 
     /**
@@ -106,7 +113,8 @@ object XboxRuntime {
             }
             Thread(result, "xbox-launch-view").start()
             val view = try { result.get(150, TimeUnit.SECONDS) } catch (e: Exception) {
-                error("The Xbox game could not be prepared (license or files). Check your sign-in and try again.")
+                error(if (online(app)) "The Xbox game could not be prepared (license or files). Check your sign-in and try again."
+                    else "No internet connection. Xbox games need it to check your license. Connect and try again.")
             }
             check(launches.renew(token, id, account, sessionId) && synchronized(state) { generation == current }) { "Xbox launch was cancelled" }
             val exe = File(view.getString("exe"))

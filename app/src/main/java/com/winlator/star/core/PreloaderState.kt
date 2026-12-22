@@ -21,6 +21,8 @@ data class Failure(
     val loggingEnabled: Boolean,
     /** Optional extra actions rendered before the standard Close / Open-log buttons. */
     val actions: List<FailureAction> = emptyList(),
+    /** Nothing failed yet: the card warns and asks (no log line, Close beside the actions). */
+    val warning: Boolean = false,
 )
 
 /**
@@ -200,6 +202,12 @@ object PreloaderState {
                         actions: List<FailureAction>) {
         val cur = _ui.value ?: PreloaderUi(title = "")
         _ui.value = cur.copy(phase = Phase.FAILED, failure = Failure(stage, what, detail, logDir, loggingEnabled, actions))
+    }
+
+    /** A question before the game starts (Xbox sign-in is down): the failure card's layout, tagged "Warning". */
+    @JvmStatic fun warn(stage: String, what: String, detail: String?, actions: List<FailureAction>) {
+        val cur = _ui.value ?: PreloaderUi(title = "")
+        _ui.value = cur.copy(phase = Phase.FAILED, failure = Failure(stage, what, detail, null, true, actions, warning = true))
     }
 
     @JvmStatic fun hide() { _ui.value = null }

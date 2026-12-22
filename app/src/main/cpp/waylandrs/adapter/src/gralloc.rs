@@ -403,6 +403,11 @@ unsafe fn make_image(
     Ok(at)
 }
 
+/// Mesa's drivers for GPUs without QTI gralloc. The makers' own drivers know their gralloc's layouts.
+fn mesa_driver(id: vk::DriverId) -> bool {
+    matches!(id, vk::DriverId::MESA_PANVK | vk::DriverId::MESA_RADV)
+}
+
 fn desc(spec: &ImageSpec, ahb_fmt: u32, req: Req) -> AHardwareBufferDesc {
     let mut usage = ahbc::USAGE_GPU_SAMPLED_IMAGE | ahbc::USAGE_GPU_FRAMEBUFFER;
     if spec.zero_copy {
@@ -457,9 +462,21 @@ pub unsafe fn build(dev: &Device, spec: &ImageSpec, count: u32) -> Result<Built,
     if !cfg.ubwc {
         why.push("BANNER_WAYLAND_UBWC=0".into());
     }
+    // A Mesa driver on a phone without QTI gralloc (PanVK on Mali) cannot read the compressed layout the
+    // phone's gralloc picks for the display: it draws plain rows into it, the display unpacks them, and the
+    // picture is scrambled (Mali-G57 + PanVK). With CPU access asked for, gralloc hands out plain rows.
+    let plain_for_display = spec.zero_copy
+        && kind == ImportKind::Ahb
+        && !dev.phys().is_adreno()
+        && mesa_driver(dev.phys().driver_id)
+        && !cfg.keep_native_layout;
+    if plain_for_display && !cfg.force_linear {
+        why.push("zero-copy: this driver cannot read the display's own layout".into());
+    }
     let mut order = Vec::new();
     if !cfg.force_linear && !storage {
         let ubwc_ok = cfg.ubwc
+            && !plain_for_display
             && match kind {
                 ImportKind::DmaBuf => true,
                 // VENDOR_0 means UBWC only to QTI gralloc: ask only when a plain buffer reads as QTI's.
@@ -470,7 +487,11 @@ pub unsafe fn build(dev: &Device, spec: &ImageSpec, count: u32) -> Result<Built,
         }
         order.push(Req::Plain);
     }
-    order.push(Req::Cpu);
+    if plain_for_display {
+        order.insert(0, Req::Cpu);
+    } else {
+        order.push(Req::Cpu);
+    }
 
     for req in order {
         let Some((ahb, d)) = allocate(&desc(spec, ahb_fmt, req)) else {
@@ -591,6 +612,15 @@ mod tests {
         assert_eq!(sniff_ints(1, &[7, magic, QTI_FLAG_UBWC_PI as i32]), None);
         assert_eq!(sniff_ints(1, &[7, 0x1234, 0]), None);
         assert_eq!(sniff_ints(2, &[7, 8]), None);
+    }
+
+    #[test]
+    fn mesa_drivers_get_plain_rows_for_the_display() {
+        assert!(mesa_driver(vk::DriverId::MESA_PANVK) && mesa_driver(vk::DriverId::MESA_RADV));
+        for id in [vk::DriverId::ARM_PROPRIETARY, vk::DriverId::SAMSUNG_PROPRIETARY, vk::DriverId::IMAGINATION_PROPRIETARY,
+                   vk::DriverId::QUALCOMM_PROPRIETARY, vk::DriverId::MESA_TURNIP] {
+            assert!(!mesa_driver(id), "{id:?}");
+        }
     }
 
     #[test]

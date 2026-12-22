@@ -47,6 +47,8 @@ pub struct Config {
     pub zero_copy_env: Option<bool>,
     pub extra_images: u32,
     pub force_linear: bool,
+    /// BANNER_WSI_AHB_LINEAR=0: zero-copy keeps gralloc's own layout even on a Mesa driver without QTI gralloc.
+    pub keep_native_layout: bool,
     pub bgra: Option<bool>,
     pub no_modifiers: bool,
     pub ubwc: bool,
@@ -202,6 +204,7 @@ fn load() -> Config {
         zero_copy_env: var("BANNER_WSI_AHB").and_then(|s| truthy(&s)),
         extra_images: int("BANNER_WSI_AHB_EXTRA_IMAGES").map(|v| v.clamp(0, 4) as u32).unwrap_or(2),
         force_linear: flag("BANNER_WSI_AHB_LINEAR", false) || wsi_linear || wsi_sw,
+        keep_native_layout: var("BANNER_WSI_AHB_LINEAR").and_then(|s| truthy(&s)) == Some(false),
         bgra: var("BANNER_WSI_AHB_BGRA").and_then(|s| truthy(&s)),
         no_modifiers: flag("BANNER_WSI_NO_MODIFIERS", false),
         ubwc: flag("BANNER_WAYLAND_UBWC", true),

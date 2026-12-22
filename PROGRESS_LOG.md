@@ -4,6 +4,8 @@
 
 - Seen on the Odin (user screenshot 10:23 EST, real outage): the card came up as planned, but its tag said "Failed" and the two buttons sat on two rows.
 - PreloaderState.warn: same card, amber "Warning" tag, "Launch anyway" and "Close" side by side. The failure cards are unchanged.
+- An Xbox launch that fails without an internet connection now says so. Before, the card asked to check the sign-in (seen 14:04 EST with Wi-Fi off).
+- The outage ended (Balatro's Xbox copy reached its menu at 14:04 EST), so the new card cannot be looked at live.
 
 ## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, CI 51078679007 green x4, device-tested Odin)
 

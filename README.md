@@ -157,7 +157,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - **Frame generation with an upscaler** — LSFG runs before the upscaler when that is cheaper (LSFG 4 at 60 fps ×2: about 77 % → 65 % GPU load in DiRT Showdown).
 - **Lossless.dll by itself** — taken from the app's Steam store download.
 - **Storage page** — *Files & tools › Storage*: what uses your space, by part and by game, and what can be freed.
-- **HUD** — the graphics API named with any Wine version; a charging sign on a charger.
+- **HUD** — the graphics API named with any Wine version; graphics memory on Snapdragon; RAM, VRAM and the FPS graph on the Pill; a charging sign on a charger.
 - **Also** — zero-copy by default on Adreno 8xx, the phone keyboard in yserver sessions, AIO Graphics Test 2.4.0 in every container.
 
 ---

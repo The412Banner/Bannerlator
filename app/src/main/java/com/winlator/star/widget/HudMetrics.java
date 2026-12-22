@@ -962,6 +962,7 @@ public class HudMetrics {
     // proxy), not the game's per-process VRAM. Devices with no readable node return null → HUD hides VRAM.
     private List<String> vramUsedPathsCache = null;
     private static final String[] VRAM_USED_PATHS = {
+        "/sys/class/kgsl/kgsl/page_alloc",               // KGSL driver totals (msm-kgsl), all processes, bytes
         "/sys/class/kgsl/kgsl-3d0/gpumem_mapped",        // bytes currently mapped to the GPU
         "/sys/class/kgsl/kgsl-3d0/page_alloc",           // bytes allocated to the KGSL page pool
         "/sys/class/kgsl/kgsl-3d0/mapped",               // alt name on some kernels

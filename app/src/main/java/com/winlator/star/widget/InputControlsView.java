@@ -278,13 +278,13 @@ public class InputControlsView extends View {
         invalidate();
     }
 
-    public void setOverlay(ControlsOverlay overlay) {
+    public void setControlsOverlay(ControlsOverlay overlay) {
         if (this.overlay != null) this.overlay.release();
         this.overlay = overlay;
         updateOverlay();
     }
 
-    public ControlsOverlay getOverlay() {
+    public ControlsOverlay getControlsOverlay() {
         return overlay;
     }
 

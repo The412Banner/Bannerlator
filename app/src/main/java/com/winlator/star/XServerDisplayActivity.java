@@ -2540,7 +2540,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         state.onOscInFrameChange       = () -> {
             int m = XServerDrawerState.INSTANCE.getOscInFrameValue();
             preferences.edit().putInt(com.winlator.star.widget.ControlsOverlay.PREF_MODE, m).apply();
-            if (inputControlsView != null && inputControlsView.getOverlay() != null) inputControlsView.getOverlay().setMode(m);
+            if (inputControlsView != null && inputControlsView.getControlsOverlay() != null) inputControlsView.getControlsOverlay().setMode(m);
         };
         state.onOverlayOpacityChange   = () -> {
             float v = XServerDrawerState.INSTANCE.getOverlayOpacityValue();
@@ -17970,7 +17970,7 @@ return true;
         com.winlator.star.widget.ControlsOverlay overlay =
                 new com.winlator.star.widget.ControlsOverlay(inputControlsView, surface, target);
         overlay.setMode(mode);
-        inputControlsView.setOverlay(overlay);
+        inputControlsView.setControlsOverlay(overlay);
     }
 
     private String currentLogGameName() {

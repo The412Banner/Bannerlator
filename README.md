@@ -161,6 +161,8 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - Xbox store games say when Microsoft's sign-in is down or there is no internet.
 - One Wayland log per game with its settings in it, and a switch for it.
 
+---
+
 ## 🦀 A new Wayland engine in Rust, LSFG 4 & a Storage page (3.5.0-pre1)
 
 **[3.5.0-pre1](https://github.com/The412Banner/Bannerlator/releases/tag/3.5.0-pre1) is a test build of everything since 3.4.1:**

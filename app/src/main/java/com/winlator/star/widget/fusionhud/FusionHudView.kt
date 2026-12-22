@@ -1106,8 +1106,13 @@ class FusionHudView(
     // as aligned columns (name, %, ·, temperature), then display server · frame time, the optional HDR
     // line and the upscaler's two lines.
     // Row order (user, 2026-12-15): GPU name · watts / GPU % · GPU temp / CPU % · CPU temp /
-    // battery % · battery temp / display server · frame time. RAM stays in the other sizes. GPU and
-    // battery temperature show here unless switched off (showGpuTempPill / showBatteryTempPill).
+    // battery % · battery temp / display server · frame time. GPU and battery temperature show here
+    // unless switched off (showGpuTempPill / showBatteryTempPill).
+    // Third section (user, 2026-12-21), only while one of its switches is on: RAM and VRAM level with
+    // the GPU and CPU rows, the FPS graph below them.
+    /** "6.3GiB" as "6.3G", the unit small. */
+    private fun memSpans(text: String, px: Float): List<Span> = valueUnit(text.replace("iB", ""), px, px * 0.7f)
+
     private class PillCell(val label: Span, val value: Span?, val temp: List<Span>)
 
     private fun buildPill(s: HudMetrics.Snapshot) {
@@ -1158,7 +1163,6 @@ class FusionHudView(
         tail += ArrayList<Span>().apply {
             if (displayServer.isNotBlank()) { add(Span(displayServer, colDisp, stkPx)); add(Span(" · ", colDim, stkPx)) }
             addAll(msSpans(stkPx))
-            if (showVram && s.vramText() != null) { add(Span(" · ", colDim, stkPx)); add(Span("${s.vramText()} vram", colDim, stkPx)) }
         }
         if (hdrState != FusionHdr.NONE) tail += hdrLine(stkPx)
         if (upscaler != null) tail.addAll(upscalerPillLines(stkPx))
@@ -1183,13 +1187,36 @@ class FusionHudView(
         // 6900 XT spoof") would stretch the panel around empty space: it gets a line across the top.
         val nameOnTop = hasHeader && headerW > statsW * 1.25f
         val headerInColumn = hasHeader && !nameOnTop
-        val rightW = if (headerInColumn) max(statsW, headerW) else statsW
+        val mainW = if (headerInColumn) max(statsW, headerW) else statsW
         val rows = grid.size + tail.size + (if (headerInColumn) 1 else 0)
         var rightH = rows * stkH + (rows - 1).coerceAtLeast(0) * rowGap
         if (headerInColumn) rightH += underGap
+
+        // ---- third section: RAM / VRAM, then the FPS graph ----
+        val mem = ArrayList<Pair<Span, List<Span>>>()
+        if (showRAM) mem += Span("RAM", colRam, stkPx) to memSpans(s.ramUsedText(), stkPx)
+        if (showVram) s.vramText()?.let { mem += Span("VRAM", colVram, stkPx) to memSpans(it, stkPx) }
+        val hasGraph = showFPS && showGraph
+        val hasMem = mem.isNotEmpty()
+        val memW = if (!hasMem) 0f else mem.maxOf { measure(it.first.text, stkPx) } + cellGap +
+            max(mem.maxOf { runWidth(it.second) }, runWidth(memSpans("88.8GiB", stkPx)))
+        val extraW = if (hasMem) memW else if (hasGraph) sp(60f) else 0f
+        // Row tops of the middle column, counted from its top (its header line is not a row here).
+        val rowPitch = stkH + rowGap
+        val rowTop0 = if (headerInColumn) stkH + underGap + rowGap else 0f
+        val graphRow = mem.size
+        val graphEndRow = (grid.size + tail.size - 1).coerceIn(graphRow + 1, graphRow + 2)
+        val graphInset = if (hasMem) sp(3f) else 0f
+        val extraH = when {
+            hasGraph -> rowTop0 + graphEndRow * rowPitch + stkH
+            hasMem -> rowTop0 + (mem.size - 1) * rowPitch + stkH
+            else -> 0f
+        }
+        val rightW = if (extraW > 0f) mainW + colGap + extraW else mainW
+        val blockH = max(rightH, extraH)
         val topLineH = if (nameOnTop) stkH + underGap + rowGap else 0f
 
-        val innerH = max(leftH, rightH)
+        val innerH = max(leftH, blockH)
         val h = padY + topLineH + innerH + padY
         val chamfer = neonChamfer(h)
         val leftX = padX
@@ -1220,7 +1247,8 @@ class FusionHudView(
             }
             topUnderY = padY + stkH + underGap * 0.5f
         }
-        var ry = padY + topLineH + (innerH - rightH) / 2f
+        val blockY = padY + topLineH + (innerH - blockH) / 2f
+        var ry = blockY
         if (headerInColumn) {
             val base = ry - stkAsc
             val end = header?.let { placeRun(rightX, base, it) } ?: rightX
@@ -1243,6 +1271,19 @@ class FusionHudView(
         }
         for (l in tail) { placeRun(rightX, ry - stkAsc, l); ry += stkH + rowGap }
 
+        if (extraW > 0f) {
+            val ex = rightX + mainW + colGap
+            mem.forEachIndexed { i, (label, value) ->
+                val base = blockY + rowTop0 + i * rowPitch - stkAsc
+                placeRun(ex, base, listOf(label))
+                placeRun(ex + extraW - runWidth(value), base, value)
+            }
+            if (hasGraph) d.graph = RectF(ex, blockY + rowTop0 + graphRow * rowPitch + graphInset,
+                ex + extraW, blockY + rowTop0 + graphEndRow * rowPitch + stkH - graphInset)
+            val gapX = ex - colGap / 2f
+            d.dividers += NSeg(gapX, topLineH + padY * 0.9f, gapX, h - padY * 0.9f)
+        }
+
         d.dividers += NSeg(dividerX, topLineH + padY * 0.6f, dividerX, h - padY * 0.6f)
         d.stripes += StripeAt(true, STRIPE_AT, dividerX - sp(8f) - stripesWidth())
         d.stripes += StripeAt(false, STRIPE_LEFT)
@@ -1250,7 +1291,8 @@ class FusionHudView(
         if (topUnderY >= 0f) d.underlines += NSeg(padX + shift, topUnderY, wFit - padX, topUnderY)
         if (chargeAt >= 0 && charge != null) {
             val cx = pushRight(chargeAt, charge, chargeX, shift,
-                rightEdge(wFit, h, chamfer, chargeBase - capH(stkPx) - sp(2f), chargeBase + sp(3f), padX))
+                if (extraW > 0f && !nameOnTop) rightX + shift + mainW
+                else rightEdge(wFit, h, chamfer, chargeBase - capH(stkPx) - sp(2f), chargeBase + sp(3f), padX))
             if (chargeUnderY >= 0f) d.underlines += NSeg(rightX + shift, chargeUnderY, cx + runWidth(charge), chargeUnderY)
         }
         publishNeon(d, wFit, h, chamfer)

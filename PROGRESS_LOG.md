@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — FusionHUD VRAM line on Adreno (fix/hud-vram-path, built, not device-tested)
+
+- Why: the VRAM row never showed on Snapdragon. HudMetrics only looked under `/sys/class/kgsl/kgsl-3d0/`; the driver keeps its memory totals under `/sys/class/kgsl/kgsl/`. Checked on the Odin 3 Portal, Red Magic 12 Pro and Retroid Duo: none has the old files, all three have `kgsl/kgsl/page_alloc`.
+- Change: `page_alloc` from the right folder is tried first. The number is GPU memory of all apps together, not the game alone, and excludes imported buffers.
+- Limit: a phone whose security policy blocks the file for apps keeps the row hidden, as before.
+
 ## 2026-12-21 — LSFG 3.1 before the effects too, and every frame of a GPU-bound mailbox game on screen (feat/fg-before-effects 14c8742da, CI 50927071544 green, device-tested by scripts)
 
 - Device test of 17ea448c (Odin, DiRT Showdown benchmark, 1280x720 to 1920x1080, SGSR, flow 0.60, one run each, charging, 0 crashes): LSFG 4 takes the new order by itself.

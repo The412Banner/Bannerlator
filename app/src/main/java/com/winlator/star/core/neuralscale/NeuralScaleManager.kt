@@ -168,7 +168,7 @@ object NeuralScaleManager {
             val missing = NeuralScaleCache.GRAPHS.filter { it !== starts && NeuralScaleCache.cached(context, cacheKey, it) == null }
             if (missing.isNotEmpty()) NeuralScaleCache.prepare(context, missing.map { it.id })
         }
-        writeManifest(context, imageFs, layer)
+        writeManifest(context, imageFs, stageLayer(imageFs, layer))
         val dlls = File(core, "dll")
         val builtin = writeBuiltins(imageFs, dlls)
 
@@ -281,11 +281,30 @@ object NeuralScaleManager {
         for (f in listOf(File(data, "adsp"), File(data, "jni/arm64-v8a"))) if (isLink(f)) f.delete()
     }
 
+    /**
+     * The APK's layer library copied to imagefs usr/lib, next to the other Vulkan layers (as
+     * ImageFsInstaller.installGfxTagLayer does); again after an app update. The APK's own copy when that fails.
+     */
+    private fun stageLayer(imageFs: ImageFs, src: File): File {
+        val dst = File(imageFs.libDir, LAYER_SO)
+        val stamp = File(imageFs.libDir, ".neuralscale-layer-stamp")
+        val want = "${src.length()}:${src.lastModified()}"
+        if (dst.isFile && dst.length() == src.length() && runCatching { stamp.readText().trim() }.getOrNull() == want) return dst
+        val tmp = File(imageFs.libDir, "$LAYER_SO.staging")
+        if (!FileUtils.copy(src, tmp) || !tmp.renameTo(dst)) {
+            tmp.delete()
+            Log.w(TAG, "$LAYER_SO not staged in imagefs, using the APK's copy")
+            return src
+        }
+        FileUtils.writeString(stamp, want)
+        return dst
+    }
+
     private fun manifestFile(imageFs: ImageFs) = File(imageFs.shareDir, "vulkan/implicit_layer.d/$LAYER_JSON")
 
     /**
      * The layer's implicit manifest in imagefs (found through XDG_DATA_DIRS like the other bundled layers), pointing
-     * at the APK's own copy of the library. The APK's manifest when it has one, else NeuralScale v6's; either way
+     * at the copy of the library [stageLayer] made. The APK's manifest when it has one, else NeuralScale v6's; either way
      * gated by [ENV_ENABLE] so a session without the upscaler never loads it.
      */
     private fun writeManifest(context: Context, imageFs: ImageFs, library: File) {

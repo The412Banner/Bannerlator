@@ -21,6 +21,16 @@
 - Host tests: waylandrs workspace all pass (new: named file shared with a second writer, off).
 - Next: CI, stage, install = ask, device test (Balatro Xbox while the outage lasts; a Wayland game with the switch on and off), merge = user word.
 
+## 2026-12-22 — NeuralScale upscaler layer not loading on a Galaxy S25 Ultra (fix/neuralscale-load-samsung, tester-proven on the S25 Ultra)
+
+- Why: a tester's Cyberpunk logs (X11 and Wayland, 3.4.1 and 3.5.0-pre1) show the upscaler layer never loads (vkd3d lists VK_EXT_descriptor_buffer, DXVK shows driver 26.99.99), while the graphics tag layer does load in the same session. HUD stays "idle".
+- Likely cause, unproven: the layer linked libandroid, which loads about 250 system libraries (measured on the Red Magic) through the game's LD_LIBRARY_PATH; imagefs has its own libcrypto, libexpat, libjpeg, libpng, libvulkan, libxml2, libz. Only three AHardwareBuffer calls needed it.
+- Change: link libnativewindow; ADPF still finds libandroid at run time and stays off when it cannot. The layer is copied to imagefs usr/lib like the graphics tag layer.
+- Also: NeuralScale's SIGUSR1 fix by K1r0h (a7f33821), which was missing here: with the NPU on, FastRPC took over Wine's signal, so controllers could freeze and online logins hang.
+- Test build only: testbuild/upscaler-load-samsung leaves out the Galaxy Performance SDK, so it matches release builds. Do not merge that commit.
+- Result: test build CI 51046763301 green x4. The tester reports FSR 4 and DLSS both working in Cyberpunk; screenshots (X11) show FSR 4.1 Lite on the NPU, 480p to 720p, NPU 5.4-5.8 ms, about 42 fps. Not separated which of the two loading changes did it. Not confirmed in Wayland; not run on our own devices.
+- User: add it to main, check for conflicts first. Only this log conflicted with main 4fd4e201; no code file is touched by both.
+
 ## 2026-12-22 — Rust Wayland engine: OpenGL games with vsync on freeze after one frame (fix/rust-gl-vsync-freeze 0c816cd85, CI 51069835840 green x4, device-proven Odin, merged)
 
 - Why: Balatro (PC copy, LÖVE 11.5, OpenGL) shows a black screen on the Rust engine unless "OpenGL vsync off" is on. On Classic it works both ways (user, Odin 3 Portal). A stack dump of the frozen game showed its main thread in eglSwapBuffers, waiting for the wl_surface.frame callback.

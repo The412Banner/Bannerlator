@@ -1,5 +1,10 @@
 # Star-Compose — Progress Log
 
+## 2026-12-22 — "Xbox sign-in is down" card: Warning tag, buttons in one row (fix/xbox-notice-card, NOT device-tested)
+
+- Seen on the Odin (user screenshot 10:23 EST, real outage): the card came up as planned, but its tag said "Failed" and the two buttons sat on two rows.
+- PreloaderState.warn: same card, amber "Warning" tag, "Launch anyway" and "Close" side by side. The failure cards are unchanged.
+
 ## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, CI 51078679007 green x4, device-tested Odin)
 
 - Why: Balatro (OpenGL, vsync off, full screen) made ~920 fps on Classic and ~360 on Rust (Odin 3 Portal, menu, one run each, 120 on screen in every run).

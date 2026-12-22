@@ -81,6 +81,11 @@ public class PreloaderDialog {
         PreloaderState.fail(stage, what, detail, logDir, loggingEnabled, actions);
     }
 
+    // A question before the game starts: the same card, tagged "Warning".
+    public synchronized void warn(String stage, String what, String detail, java.util.List<FailureAction> actions) {
+        PreloaderState.warn(stage, what, detail, actions);
+    }
+
     public synchronized void close() {
         PreloaderState.hide();
     }

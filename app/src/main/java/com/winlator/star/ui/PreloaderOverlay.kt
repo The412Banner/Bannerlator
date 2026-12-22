@@ -836,6 +836,9 @@ private fun ActionHelpDot(highlighted: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** Dark amber: white text on it stays readable in every theme. */
+private val WarningTag = Color(0xFF8A5A00)
+
 @Composable
 private fun FailureCard(failure: Failure?) {
     failure ?: return
@@ -848,13 +851,13 @@ private fun FailureCard(failure: Failure?) {
     ) {
         Column(modifier = Modifier.padding(18.dp)) {
             Surface(
-                color = MaterialTheme.colorScheme.errorContainer,
+                color = if (failure.warning) WarningTag else MaterialTheme.colorScheme.errorContainer,
                 shape = RoundedCornerShape(999.dp),
             ) {
                 Text(
-                    text = "Failed · ${failure.stage}",
+                    text = "${if (failure.warning) "Warning" else "Failed"} · ${failure.stage}",
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = if (failure.warning) Color.White else MaterialTheme.colorScheme.onErrorContainer,
                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                 )
             }
@@ -892,6 +895,10 @@ private fun FailureCard(failure: Failure?) {
                         if (a.primary) Button(onClick = { a.run.run() }) { Text(a.label) }
                         else OutlinedButton(onClick = { a.run.run() }) { Text(a.label) }
                     }
+                    if (failure.warning) {
+                        Spacer(Modifier.width(8.dp))
+                        Button(onClick = { PreloaderState.close() }) { Text("Close") }
+                    }
                 }
                 if (showActionHelp) {
                     Spacer(Modifier.height(8.dp))
@@ -910,8 +917,9 @@ private fun FailureCard(failure: Failure?) {
                         )
                     }
                 }
-                Spacer(Modifier.height(10.dp))
+                if (!failure.warning) Spacer(Modifier.height(10.dp))
             }
+            if (failure.warning) return@Column
             if (failure.loggingEnabled && !failure.logDir.isNullOrEmpty()) {
                 Text(
                     text = "Log saved to ${failure.logDir}",
@@ -929,7 +937,7 @@ private fun FailureCard(failure: Failure?) {
                     }
                 }
             } else if (failure.loggingEnabled) {
-                // No log belongs to this card (a question, not a crash).
+                // No log belongs to this card.
                 Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
                     Button(onClick = { PreloaderState.close() }) {
                         Text("Close")

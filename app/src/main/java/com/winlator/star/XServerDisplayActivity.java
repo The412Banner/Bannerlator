@@ -19286,9 +19286,9 @@ return true;
                 startLaunchTimers();
                 go.countDown();
             }));
-            preloaderDialog.fail("Xbox sign-in", "Xbox sign-in is down",
+            preloaderDialog.warn("Xbox sign-in", "Xbox sign-in is down",
                     "Microsoft reports a problem with its sign-in servers. The game may stay on a black screen until it is fixed.",
-                    null, true, actions);
+                    actions);
         });
         while (!go.await(500, TimeUnit.MILLISECONDS)) {
             if (exiting || isFinishing() || isDestroyed()) throw new LaunchClosedException();

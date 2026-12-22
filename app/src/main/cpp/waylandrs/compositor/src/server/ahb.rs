@@ -151,6 +151,11 @@ pub fn has_ahb(comp: &Comp, key: BufKey) -> bool {
     comp.bufs.dmabufs.get(&key).map(|b| b.ahb.is_some()).unwrap_or(false)
 }
 
+/// The buffer is on the game layer already (or on its way there).
+pub fn on_layer(comp: &Comp, key: BufKey) -> bool {
+    comp.bufs.dmabufs.get(&key).and_then(|b| b.ahb.as_ref()).map(|a| a.on_layer).unwrap_or(false)
+}
+
 /// Attach a zero-copy record to a buffer (banner_ahb_v1.attach, banner_present add_image).
 pub fn attach_record(comp: &mut Comp, key: BufKey, ahb: Ahb, w: u32, h: u32, stride: u32, image_count: u32, format: u32, modifier: u64, client: Option<ClientId>) -> u64 {
     comp.ahb.next_id += 1;
@@ -186,7 +191,7 @@ fn import_sync_file(dmabuf_fd: i32, fence: &OwnedFd) -> Result<(), std::io::Erro
 }
 
 /// Put the buffer's frame on the game layer as is. 0 done (also when nothing of it is on screen), -1 unavailable.
-pub fn present(comp: &mut Comp, key: BufKey, sid: Option<Sid>, scene_w: i32, scene_h: i32) -> i32 {
+pub fn present(comp: &mut Comp, key: BufKey, sid: Option<Sid>, scene_w: i32, scene_h: i32, vsync_id: i64) -> i32 {
     let Some(b) = comp.bufs.dmabufs.get_mut(&key) else { return -1 };
     let fd0 = b.fd0();
     let present_acquire = b.acquire.take();
@@ -216,7 +221,7 @@ pub fn present(comp: &mut Comp, key: BufKey, sid: Option<Sid>, scene_w: i32, sce
     let (ahb, w, h, id, fmt, on_layer) = (ahb_clone(&rec.ahb), rec.w, rec.h, rec.id, rec.format, rec.on_layer);
     let color = sid.and_then(|s| color::color_of(comp, s));
     let back_pressure = sid.map(|s| super::bpresent::wants_back_pressure(comp, s)).unwrap_or(false);
-    let r = comp.present.layer_present_ahb(&ahb, w as i32, h as i32, acquire, id, scene_w, scene_h, color.as_deref(), fmt, back_pressure, comp.last_vsync.vsync_id);
+    let r = comp.present.layer_present_ahb(&ahb, w as i32, h as i32, acquire, id, scene_w, scene_h, color.as_deref(), fmt, back_pressure, vsync_id);
     if r < 0 {
         return -1;
     }

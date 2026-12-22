@@ -33,6 +33,8 @@ pub enum Tmr {
     Clip(u64),
     /// wp_commit_timing / wp_fifo barriers re-checked at a target time.
     Timing,
+    /// The newest frame of a fast game goes up (latch.rs).
+    Latch,
 }
 
 pub struct Reactor {

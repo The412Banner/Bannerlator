@@ -9,6 +9,7 @@ pub mod color;
 pub mod compat;
 pub mod desktop;
 pub mod dmabuf;
+pub mod latch;
 pub mod output;
 pub mod scene;
 pub mod seat;
@@ -169,6 +170,7 @@ pub struct Comp {
     pub color: color::ColorState,
     pub timing: timing::TimingState,
     pub scene_state: scene::SceneState,
+    pub latch: latch::Latch,
     pub stats: crate::stats::Stats,
     /// Bumped whenever pixels can change without the draw list changing: a buffer latched on a surface, a
     /// colour description applied, an effect setting, the screen window, HDR output, the zero-copy mode.
@@ -266,6 +268,9 @@ impl Comp {
         if self.present.fx_sync() {
             self.dirty = true;
             self.note_content();
+        }
+        if let Some(at) = self.latch.on_vsync(v, self.refresh_ns, now) {
+            self.reactor.set_timer(Tmr::Latch, at as u64);
         }
         bpresent::on_vsync(self, &v);
         timing::on_vsync(self, &v);
@@ -509,6 +514,7 @@ pub fn run(test_ready: Option<std::sync::mpsc::Sender<()>>) -> i32 {
         color: color::ColorState::default(),
         timing: timing::TimingState::default(),
         scene_state: scene::SceneState::default(),
+        latch: latch::Latch::default(),
         stats: crate::stats::Stats::default(),
         content_serial: 0,
         fg_gate: crate::present::fg::FgSourceGate::default(),
@@ -610,6 +616,7 @@ pub fn run(test_ready: Option<std::sync::mpsc::Sender<()>>) -> i32 {
                 Tmr::AutoActivate => seat::on_auto_activate_timer(&mut comp),
                 Tmr::Clip(id) => clipboard::on_timer(&mut comp, id),
                 Tmr::Timing => timing::on_timer(&mut comp),
+                Tmr::Latch => scene::latch_due(&mut comp),
             }
         }
         comp.drain_present_events();

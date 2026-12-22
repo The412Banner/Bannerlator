@@ -74,6 +74,7 @@ pub struct Switches {
     pub choreographer: bool,     // BANNER_WLRS_CHOREOGRAPHER: own AChoreographer vsync thread
     pub frame_timeline: bool,    // BANNER_WLRS_FRAME_TIMELINE: tag transactions with the vsync id
     pub commit_latch: bool,      // BANNER_WLRS_COMMIT_LATCH: zero-copy frames go up at commit
+    pub newest_frame: bool,      // BANNER_WLRS_NEWEST_FRAME: a game faster than the screen sends one frame per refresh, the newest (server/latch.rs)
     pub back_pressure: bool,     // BANNER_WLRS_BACK_PRESSURE: setEnableBackPressure for FIFO presents
     pub gpu_fences: bool,        // BANNER_WLRS_GPU_FENCES: acquire fences to SurfaceFlinger, no CPU waits
     pub real_present_time: bool, // BANNER_WLRS_PRESENT_TIME: present fence signal time as "presented"
@@ -117,6 +118,7 @@ pub fn switches() -> &'static Switches {
         choreographer: env_flag("BANNER_WLRS_CHOREOGRAPHER", true),
         frame_timeline: env_flag("BANNER_WLRS_FRAME_TIMELINE", true),
         commit_latch: env_flag("BANNER_WLRS_COMMIT_LATCH", true),
+        newest_frame: env_flag("BANNER_WLRS_NEWEST_FRAME", true),
         back_pressure: env_flag("BANNER_WLRS_BACK_PRESSURE", true),
         gpu_fences: env_flag("BANNER_WLRS_GPU_FENCES", true),
         real_present_time: env_flag("BANNER_WLRS_PRESENT_TIME", true),
@@ -144,7 +146,7 @@ pub fn switches_line() -> String {
     let mut off = Vec::new();
     for (n, v) in [
         ("present", s.present_protocol), ("choreographer", s.choreographer), ("frame-timeline", s.frame_timeline),
-        ("commit-latch", s.commit_latch), ("back-pressure", s.back_pressure), ("gpu-fences", s.gpu_fences),
+        ("commit-latch", s.commit_latch), ("newest-frame", s.newest_frame), ("back-pressure", s.back_pressure), ("gpu-fences", s.gpu_fences),
         ("present-time", s.real_present_time), ("latch-ready", s.latch_ready), ("fifo", s.fifo_timing),
         ("cap-periods", s.cap_periods), ("occlusion", s.occlusion), ("adpf", s.adpf), ("reuse-tx", s.reuse_tx),
         ("compat", s.compat_globals), ("stats", s.stats), ("dmabuf-v5", s.dmabuf_v5), ("xdg-v6", s.xdg_v6),

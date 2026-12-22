@@ -1,5 +1,14 @@
 # Star-Compose — Progress Log
 
+## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, NOT device-tested)
+
+- Why: Balatro (OpenGL, vsync off, full screen) made ~920 fps on Classic and ~360 on Rust (Odin 3 Portal, menu, one run each, 120 on screen in every run).
+- Cause (proven with BANNER_WLRS_COMMIT_LATCH=0, which gave ~905 fps): the engine sent every frame to SurfaceFlinger at commit. Each buffer came back after ~11 ms, five were tied up, and the game waited for a free one. Switching that off costs one refresh of latency (24.5 ms instead of 14).
+- Fix (server/latch.rs): after three refreshes with two or more frames each, only the newest frame of a refresh goes up, about 2 ms before SurfaceFlinger's next deadline; replaced frames go back at once. It carries the frame timeline of that deadline, not the later one of the last vsync, which would have held it for one more refresh. Games at or below the refresh rate are unchanged. Below Android 13 (no timelines) the vsync scene sends the newest frame.
+- Switch: BANNER_WLRS_NEWEST_FRAME=0 = as before.
+- Tests: 6 new host tests, all engine tests pass.
+- Next: CI, install on the user's yes, Balatro Classic / Rust again (fps and commit to screen time), then a vsync-on game, DiRT Showdown and frame generation.
+
 ## 2026-12-22 — "Xbox sign-in is down" question + Wayland log switch, adapter lines and settings summary (feat/xbox-outage-wayland-log, not device-tested)
 
 - Why: the Xbox copy of Balatro stays black while Microsoft's sign-in is down (incident 4667, from 05:30 EST) with nothing on screen saying so. The Wayland log had no switch, no adapter lines unless Wine debug was on, and no settings.

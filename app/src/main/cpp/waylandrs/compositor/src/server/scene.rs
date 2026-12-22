@@ -401,16 +401,54 @@ pub fn idle_vsync(_comp: &mut Comp) {}
 /// Zero-copy at commit (BANNER_WLRS_COMMIT_LATCH): the game's surface that the last scene put on its own
 /// layer goes up right away with its new buffer instead of waiting for the next tick. Frame callbacks
 /// and the rest of the scene still follow the tick.
+///
+/// A game that makes more frames than the screen shows sends only the newest of each refresh (latch.rs).
 pub fn commit_latch(comp: &mut Comp, sid: Sid) {
+    let Some(key) = latch_buffer(comp, sid) else { return };
+    let mut id = comp.last_vsync.vsync_id;
+    if cfg::switches().newest_frame {
+        if !comp.latch.on_commit(sid) {
+            return;
+        }
+        if comp.latch.fast() {
+            id = comp.latch.target_id(bwl_common::time::now_ns() as i64);
+        }
+    }
+    latch_now(comp, sid, key, id);
+}
+
+/// The deadline of a fast game's refresh: its newest frame goes up.
+pub fn latch_due(comp: &mut Comp) {
+    let Some(sid) = comp.scene_state.zc_surface else { return };
+    let Some(key) = latch_buffer(comp, sid) else { return };
+    if ahb::on_layer(comp, key) {
+        comp.latch.nothing_new();
+        return;
+    }
+    if !comp.latch.said {
+        comp.latch.said = true;
+        let name = comp.describe(sid);
+        slog!("layer", "{} makes more frames than the screen shows: the newest of each refresh goes up, the others go straight back to it", name);
+    }
+    let id = comp.latch.target_id(bwl_common::time::now_ns() as i64);
+    latch_now(comp, sid, key, id);
+}
+
+/// The buffer of `sid` when it may go straight to the game layer.
+fn latch_buffer(comp: &mut Comp, sid: Sid) -> Option<surface::BufKey> {
     if !cfg::switches().commit_latch || !comp.zero_copy || comp.scene_state.zc_surface != Some(sid) {
-        return;
+        return None;
     }
-    let Some(key) = comp.surfaces.get(&sid).and_then(|s| s.dmabuf) else { return };
+    let key = comp.surfaces.get(&sid).and_then(|s| s.dmabuf)?;
     if !ahb::has_ahb(comp, key) || comp.present.fx_active() || comp.present.fg_active() {
-        return;
+        return None;
     }
+    Some(key)
+}
+
+fn latch_now(comp: &mut Comp, sid: Sid, key: surface::BufKey, vsync_id: i64) {
     let (w, h) = (comp.scene_w, comp.scene_h);
-    if ahb::present(comp, key, Some(sid), w, h) == 0 {
+    if ahb::present(comp, key, Some(sid), w, h, vsync_id) == 0 {
         if let Some(s) = comp.surfaces.get_mut(&sid) {
             s.dmabuf_shown = true;
             s.drawn = true;
@@ -506,7 +544,8 @@ pub fn render_scene(comp: &mut Comp) {
         fx_on = false;
         framegen = false;
     }
-    comp.scene_state.zc_surface = None;
+    let zc_was = comp.scene_state.zc_surface.take();
+    let mut waits: Option<Sid> = None;
     if hdr_route == 1 {
         comp.present.apply_window_request();
         comp.present.layer_hide_overlay();
@@ -586,7 +625,15 @@ pub fn render_scene(comp: &mut Comp) {
             let ls_key = ls.and_then(|s| comp.surfaces.get(&s)).and_then(|s| s.dmabuf);
             if !(fx_on && li.is_some()) {
                 if let Some(k) = ls_key.filter(|k| ahb::has_ahb(comp, *k)) {
-                    r = ahb::present(comp, k, ls, w, h);
+                    // A fast game's newest frame waits for the deadline of this refresh (latch_due); the
+                    // frame before it stays on the layer until then.
+                    if zc_was == ls && comp.reactor.armed(Tmr::Latch) && !ahb::on_layer(comp, k) && !fx_on && !framegen {
+                        waits = ls;
+                        r = 0;
+                    } else {
+                        let id = comp.last_vsync.vsync_id;
+                        r = ahb::present(comp, k, ls, w, h, id);
+                    }
                     if r == 0 {
                         comp.scene_state.zc_surface = ls;
                     }
@@ -684,6 +731,9 @@ pub fn render_scene(comp: &mut Comp) {
         }
         let order = comp.surf_order.clone();
         for sid in order {
+            if waits == Some(sid) {
+                continue; // not on screen yet: its answers go with its transaction, or it is replaced
+            }
             let (drawn, fb) = match comp.surfaces.get_mut(&sid) {
                 Some(s) => {
                     if s.drawn {

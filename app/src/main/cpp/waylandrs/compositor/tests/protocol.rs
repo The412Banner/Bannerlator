@@ -457,6 +457,55 @@ fn compositor_end_to_end() {
     sc3.destroy();
     q.roundtrip(&mut st).expect("roundtrip");
 
+    // ---- wl_surface.frame on banner_present: Mesa's EGL (OpenGL with vsync on) asks for a frame callback before
+    // each present and waits for it before the next one. A present commits the surface, so it answers the
+    // callback; nobody sends wl_surface.commit here.
+    let s6 = comp.create_surface(&qh, ());
+    let xs6 = wm.get_xdg_surface(&s6, &qh, ());
+    let _tl6 = xs6.get_toplevel(&qh, 6u32);
+    s6.commit();
+    let sc6 = bpm.get_swapchain(&s6, &qh, ());
+    for _ in 0..2 {
+        let sock = ahb_socket();
+        sc6.add_image(sock.as_fd(), 320, 200, 1, 0, 0x300);
+    }
+    q.roundtrip(&mut st).expect("roundtrip");
+    let _c = s6.frame(&qh, 60u32);
+    let f = ready_fence();
+    sc6.present(0, 0, 60, f.as_fd(), 0, 0, banner_present_swapchain_v1::Mode::Mailbox);
+    q.roundtrip(&mut st).expect("roundtrip");
+    vsync();
+    assert!(pump(&conn, &mut q, &mut st, 2000, |s| s.has("frame.done 60")), "mailbox present answers its frame callback: {:?}", st.log);
+    // FIFO: answered when the present goes up at a refresh, not before.
+    let _c = s6.frame(&qh, 61u32);
+    let f = ready_fence();
+    sc6.present(1, 0, 61, f.as_fd(), 0, 0, banner_present_swapchain_v1::Mode::Fifo);
+    pump(&conn, &mut q, &mut st, 60, |s| s.has("frame.done 61"));
+    assert!(!st.has("frame.done 61"), "a queued FIFO present is not on screen yet");
+    vsync();
+    assert!(pump(&conn, &mut q, &mut st, 2000, |s| s.has("frame.done 61")), "FIFO present answers its frame callback: {:?}", st.log);
+    // Presents dropped from an overfull FIFO queue still answer theirs.
+    for (img, id) in [(0u32, 62u32), (1, 63), (0, 64)] {
+        let _c = s6.frame(&qh, id);
+        let f = ready_fence();
+        sc6.present(img, 0, id, f.as_fd(), 0, 0, banner_present_swapchain_v1::Mode::Fifo);
+    }
+    q.roundtrip(&mut st).expect("roundtrip");
+    vsync();
+    assert!(pump(&conn, &mut q, &mut st, 2000, |s| s.has("frame.done 62")), "a dropped present answers its frame callback: {:?}", st.log);
+    // The swapchain is rebuilt (resize) while presents are queued: their callbacks are answered, or the client
+    // would wait for them before its first present on the new swapchain.
+    let sc7 = bpm.get_swapchain(&s6, &qh, ());
+    sc6.destroy();
+    q.roundtrip(&mut st).expect("roundtrip");
+    vsync();
+    assert!(pump(&conn, &mut q, &mut st, 2000, |s| s.has("frame.done 63") && s.has("frame.done 64")), "queued presents of a replaced swapchain answer theirs: {:?}", st.log);
+    for id in 60..=64 {
+        assert_eq!(st.count(&format!("frame.done {id}")), 1, "callback {id} fires once");
+    }
+    sc7.destroy();
+    q.roundtrip(&mut st).expect("roundtrip");
+
     // ---- FPS limit on banner_present: every release goes out on the limiter's cadence, fence kept
     bannerwayland_rs::cfg::FPS_LIMIT.store(30, std::sync::atomic::Ordering::Relaxed);
     let s4 = comp.create_surface(&qh, ());

@@ -29,7 +29,9 @@ target_compile_options(VkLayer_winlator_fsr4_npu PRIVATE
 )
 
 target_link_libraries(VkLayer_winlator_fsr4_npu
-    android
+    # not libandroid: it pulls ~250 system libraries through the game's LD_LIBRARY_PATH, where imagefs has
+    # its own libcrypto, libz, libxml2, ... A failed load there makes the Vulkan loader skip the layer.
+    nativewindow
     log
     dl
     m

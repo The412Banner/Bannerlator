@@ -13,6 +13,7 @@
 #include <errno.h>
 #include <pthread.h>
 #include <sched.h>
+#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -797,6 +798,55 @@ static void rt_teardown_locked(void) {
     memset(rt, 0, sizeof *rt);
 }
 
+/* libcdsprpc's FastRPC listener installs its own SIGUSR1 handler (sigaction(SIGUSR1), flags 0) and only uses
+ * it to interrupt its own threads via pthread_kill. Under Wine, SIGUSR1 is how wineserver delivers system APCs
+ * (async I/O completion: sockets, HID reads) to a thread. With FastRPC's handler in place those APCs never
+ * run, so async I/O in the game freezes: controller input stops after the first press, online logins hang.
+ * Fix: chain. pthread_kill from inside this process (SI_TKILL, si_pid == getpid()) goes to FastRPC's
+ * handler, everything else (tgkill from wineserver) goes to Wine's original handler. */
+static struct sigaction g_wine_usr1, g_frpc_usr1;
+static int g_wine_usr1_saved, g_usr1_checks;
+
+static void usr1_chain(int sig, siginfo_t *si, void *uc) {
+    if (si && si->si_code == SI_TKILL && si->si_pid == getpid()) {
+        struct sigaction *f = &g_frpc_usr1;
+        if (f->sa_flags & SA_SIGINFO) { if (f->sa_sigaction) f->sa_sigaction(sig, si, uc); }
+        else if (f->sa_handler != SIG_DFL && f->sa_handler != SIG_IGN && f->sa_handler) f->sa_handler(sig);
+        return;
+    }
+    struct sigaction *w = &g_wine_usr1;
+    if (w->sa_flags & SA_SIGINFO) { if (w->sa_sigaction) w->sa_sigaction(sig, si, uc); }
+    else if (w->sa_handler != SIG_DFL && w->sa_handler != SIG_IGN && w->sa_handler) w->sa_handler(sig);
+}
+
+static void usr1_save_wine(void) {
+    if (g_wine_usr1_saved) return;
+    if (sigaction(SIGUSR1, NULL, &g_wine_usr1) == 0) g_wine_usr1_saved = 1;
+}
+
+/* Cheap (one rt_sigaction); called after init and after the first executes, since FastRPC may set its
+ * handler lazily when its listener starts. */
+static void usr1_guard(void) {
+    if (!g_wine_usr1_saved) return;
+    struct sigaction cur;
+    if (sigaction(SIGUSR1, NULL, &cur) != 0) return;
+    if ((cur.sa_flags & SA_SIGINFO) && cur.sa_sigaction == usr1_chain) return;
+    if ((cur.sa_flags & SA_SIGINFO) == (g_wine_usr1.sa_flags & SA_SIGINFO) &&
+        (void *)cur.sa_handler == (void *)g_wine_usr1.sa_handler) return;
+    g_frpc_usr1 = cur;
+    struct sigaction ch = g_wine_usr1;
+    ch.sa_flags |= SA_SIGINFO;
+    ch.sa_sigaction = usr1_chain;
+    sigaction(SIGUSR1, &ch, NULL);
+    F4_LOGI("SIGUSR1: chained FastRPC handler %p behind Wine handler %p",
+            (void *)cur.sa_handler, (void *)g_wine_usr1.sa_handler);
+}
+
+static void usr1_guard_exec(void) {
+    if (g_usr1_checks < 600 || (g_usr1_checks % 600) == 0) usr1_guard();
+    g_usr1_checks++;
+}
+
 static int rt_acquire_locked(const char *fsr4_dir, const char *power_mode) {
     if (g_rt.refs > 0) {
         g_rt.refs++;
@@ -809,6 +859,7 @@ static int rt_acquire_locked(const char *fsr4_dir, const char *power_mode) {
     ensure_adsp_path(fsr4_dir);
     F4_LOGI("HTP %s: %s QNN libraries", htp_arch() ? htp_arch() : "arch unknown",
             use_staged_qnn(fsr4_dir) ? "staged" : "this phone's own");
+    usr1_save_wine();
     request_unsigned_pd(&g_rt);
 
     g_rt.lib_sys = dlopen_qnn_lib(fsr4_dir, "libQnnSystem.so");
@@ -1190,7 +1241,9 @@ wl_fsr4_qnn *wl_fsr4_qnn_init(const char *fsr4_dir, int preset, const char *powe
     }
 
     pthread_mutex_lock(&g_rt_mu);
-    if (!rt_acquire_locked(fsr4_dir, power_mode)) {
+    int acq_ok = rt_acquire_locked(fsr4_dir, power_mode);
+    usr1_guard();
+    if (!acq_ok) {
         pthread_mutex_unlock(&g_rt_mu);
         wl_fsr4_qnn_free(q);
         return NULL;
@@ -1234,6 +1287,7 @@ int wl_fsr4_qnn_exec(wl_fsr4_qnn *q, int preset, int slot, double *out_ms) {
     double t0 = mono_ms();
     g_rt.last_exec_ms = t0;
     Qnn_ErrorHandle_t qe = g_rt.Q->graphExecute(p->graph, &p->in_t[slot], 1, &p->out_t[slot], 1, NULL, NULL);
+    usr1_guard_exec();
     double t1 = mono_ms();
     g_rt.last_exec_ms = t1;
     double dt = t1 - t0;
@@ -1769,7 +1823,9 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_layout(const char *fsr4_dir, const char *wpa
     }
 
     pthread_mutex_lock(&g_rt_mu);
-    if (!rt_acquire_locked(fsr4_dir, power_mode)) {
+    int acq_ok = rt_acquire_locked(fsr4_dir, power_mode);
+    usr1_guard();
+    if (!acq_ok) {
         pthread_mutex_unlock(&g_rt_mu);
         free(wpk);
         wl_fsr4_qnn_free(q);
@@ -1829,6 +1885,7 @@ int wl_fsr4_qnn_exec_offsets_zc(wl_fsr4_qnn *q, int slot,
     double t0 = mono_ms();
     g_rt.last_exec_ms = t0;
     Qnn_ErrorHandle_t qe = g_rt.Q->graphExecute(p->graph, &p->in_t[slot], 1, &p->out_t[slot], 1, NULL, NULL);
+    usr1_guard_exec();
     double t1 = mono_ms();
     g_rt.last_exec_ms = t1;
     double dt = t1 - t0;
@@ -1901,7 +1958,9 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_builtin(const char *fsr4_dir, const char *power_mo
                              2u * (uint64_t)WL_FSR4_BUILTIN_IN_BYTES + (uint64_t)WL_FSR4_BUILTIN_OUT_BYTES };
 
     pthread_mutex_lock(&g_rt_mu);
-    if (!rt_acquire_locked(fsr4_dir, power_mode)) {
+    int acq_ok = rt_acquire_locked(fsr4_dir, power_mode);
+    usr1_guard();
+    if (!acq_ok) {
         pthread_mutex_unlock(&g_rt_mu);
         free(wpk);
         wl_fsr4_qnn_free(q);
@@ -1943,6 +2002,7 @@ int wl_fsr4_qnn_exec_builtin(wl_fsr4_qnn *q, int slot, double *out_ms) {
     double t0 = mono_ms();
     g_rt.last_exec_ms = t0;
     Qnn_ErrorHandle_t qe = g_rt.Q->graphExecute(p->graph, &p->in_t[slot], 1, &p->out_t[slot], 1, NULL, NULL);
+    usr1_guard_exec();
     double t1 = mono_ms();
     g_rt.last_exec_ms = t1;
     double dt = t1 - t0;

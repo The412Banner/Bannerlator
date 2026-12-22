@@ -14,6 +14,7 @@ use bwl_proto::server::banner_present::{
     banner_present_swapchain_v1::{self, BannerPresentSwapchainV1},
 };
 use wayland_server::backend::ClientId;
+use wayland_server::protocol::wl_callback::WlCallback;
 use wayland_server::{Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, Resource};
 
 use super::surface::{self, BufKey, DmaBuf, Feedback, Owner, Sid, SurfRef};
@@ -40,6 +41,10 @@ struct Queued {
     counted: bool,
     /// The swapchain's set_color when this present was made (applies from its latch on).
     color: Option<Arc<BannerColor>>,
+    /// The wl_surface.frame callbacks asked for before this present, and their surface. A present commits
+    /// the surface without a wl_surface.commit, so they belong to it (Mesa's EGL waits for its callback
+    /// before the next eglSwapBuffers when vsync is on).
+    frames: Option<(Sid, Vec<WlCallback>)>,
 }
 
 /// Reactor key of a banner_present acquire-fence watch (high bit = banner_present, see surface.rs).
@@ -187,9 +192,19 @@ fn unwatch(comp: &mut Comp, chain: u32, q: &Queued) {
     }
 }
 
+/// The present is latched or dropped: its frame callbacks are answered with the surface's next scene.
+fn hand_over_frames(comp: &mut Comp, q: &mut Queued) {
+    let Some((sid, frames)) = q.frames.take() else { return };
+    if let Some(s) = comp.surfaces.get_mut(&sid) {
+        s.frames.extend(frames);
+        comp.schedule_render();
+    }
+}
+
 /// Put a present's image on the surface now (it becomes the surface content and is shown at once on
 /// the layer when the scene allows it, else on the next scene).
-fn latch(comp: &mut Comp, chain: u32, q: Queued) {
+fn latch(comp: &mut Comp, chain: u32, mut q: Queued) {
+    hand_over_frames(comp, &mut q);
     let target = comp.bp.chains.get(&chain).and_then(|c| Some((c.sid?, c.images.get(q.image as usize).copied()?)));
     let Some((sid, key)) = target.filter(|(s, _)| comp.surfaces.contains_key(s)) else {
         // Nothing to show it on any more: it goes back at once, with its own fence.
@@ -240,7 +255,8 @@ fn fence_ready(f: &Option<OwnedFd>) -> bool {
 /// `replaced` = a newer present of a live surface took its place: the image goes back on the FPS
 /// limiter's cadence, exactly like a replaced, never-shown wl_buffer in Classic (so a mailbox game is
 /// throttled before it renders, not after); otherwise (no surface any more) at once.
-fn discard_queued(comp: &mut Comp, chain: u32, q: Queued, replaced: bool) {
+fn discard_queued(comp: &mut Comp, chain: u32, mut q: Queued, replaced: bool) {
+    hand_over_frames(comp, &mut q);
     send_presented(comp, chain, q.id, bwl_common::time::now_ns() as i64, FLAG_DISCARDED);
     let sid = comp.bp.chains.get(&chain).and_then(|c| c.sid).filter(|s| comp.surfaces.contains_key(s));
     match sid {
@@ -468,7 +484,7 @@ impl Dispatch<BannerPresentSwapchainV1, u32> for Comp {
                 };
                 let target = comp.bp.chains.get(&chain).filter(|c| (image as usize) < c.images.len()).and_then(|c| c.sid);
                 let color = comp.bp.chains.get(&chain).and_then(|c| c.color.clone());
-                let mut q = Queued { image, id, fence: Some(acquire_fence), desired_ns, counted: false, color };
+                let mut q = Queued { image, id, fence: Some(acquire_fence), desired_ns, counted: false, color, frames: None };
                 let Some(sid) = target else {
                     discard_queued(comp, chain, q, false);
                     return;
@@ -476,6 +492,7 @@ impl Dispatch<BannerPresentSwapchainV1, u32> for Comp {
                 // The HUD's game frames: every present of its window is one, shown or not (Classic counts
                 // every commit; a mailbox game that out-runs the display still renders all its frames).
                 q.counted = surface::hud_count_present(comp, sid);
+                q.frames = comp.surfaces.get_mut(&sid).map(|s| std::mem::take(&mut s.pending_frames)).filter(|f| !f.is_empty()).map(|f| (sid, f));
                 comp.stats.note_commit(id, chain);
                 if let Some(c) = comp.bp.chains.get_mut(&chain) {
                     c.mode = mode;
@@ -515,10 +532,15 @@ impl Dispatch<BannerPresentSwapchainV1, u32> for Comp {
     }
 
     fn destroyed(comp: &mut Comp, _c: ClientId, _r: &BannerPresentSwapchainV1, key: &u32) {
-        if let Some(w) = comp.bp.chains.get_mut(key).and_then(|c| c.waiting.take()) {
+        if let Some(mut w) = comp.bp.chains.get_mut(key).and_then(|c| c.waiting.take()) {
             unwatch(comp, *key, &w);
+            hand_over_frames(comp, &mut w);
         }
-        let Some(c) = comp.bp.chains.remove(key) else { return };
+        let Some(mut c) = comp.bp.chains.remove(key) else { return };
+        // The client may present on its next swapchain only after these are answered.
+        for mut q in std::mem::take(&mut c.fifo) {
+            hand_over_frames(comp, &mut q);
+        }
         // Releases still queued on the limiter's cadence have no swapchain to go to.
         let chain = *key;
         surface::forget_pending_releases(comp, |o| matches!(o, Owner::Present { chain: ch, .. } if *ch == chain));

@@ -156,6 +156,7 @@ Every report gets its own **public discussion thread**. You can reply as the ori
 - OpenGL games with vsync on no longer stop at a black screen on the new Wayland engine.
 - Games faster than the screen run at full speed again (Balatro: about 360 → about 830 fps on the AYN Odin 3 Portal).
 - The NPU upscaler loads on the Galaxy S25 Ultra.
+- Zero-copy shows the right picture on Mali phones with a PanVK driver.
 - Android 10: the app provides the system functions games and drivers miss there.
 - Install Mono and Install Gecko open on the ARM64EC Proton versions.
 - Xbox store games say when Microsoft's sign-in is down or there is no internet.

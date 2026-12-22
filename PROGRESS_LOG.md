@@ -1,11 +1,17 @@
 # Star-Compose — Progress Log
 
-## 2026-12-22 — Zero-copy scrambled on Mali with PanVK (fix/mali-zero-copy, NOT device-tested)
+## 2026-12-22 — 3.5.0-pre2 pre-release (release/3.5.0-pre2, prepared, NOT cut)
+
+- Everything on main since 3.5.0-pre1 plus fix/mali-zero-copy (user), vc 116. Left out by the user: on-screen controls in the frame, the Xbox (Nexus) update.
+- Known risk told to the user: the NeuralScale load fix was only run on a tester's Galaxy S25 Ultra; the user skipped the Cyberpunk check on the Odin.
+- Next: build green, the user says "cut it", merge to main (backup ref first), release.yml with make_prerelease true, then check tag, 4 APKs, update-pre.json, not Latest.
+
+## 2026-12-22 — Zero-copy scrambled on Mali with PanVK (fix/mali-zero-copy cc28aac90, CI 51154335455 green x4, tester says fixed)
 
 - Report: Babizi Games (realme RMX3636, MT6789, Mali-G57 MC2, Android 15, FristOneRR PanVK build), Rust Wayland engine, Hitman Absolution and Modern Warfare 3: grey picture with dots and dashes. Their video and two logs: only while zero-copy is on (they switched it on; it is off by default on Mali). Right with zero-copy off or with frame generation on (the compositor copies then).
 - Likely cause (inferred): PanVK draws plain rows into the compressed buffer gralloc picks for the display, and the display unpacks them.
 - Change (adapter gralloc.rs): zero-copy with a Mesa driver (PanVK, RADV) on a phone without QTI gralloc asks for a buffer with CPU access first, which gralloc hands out as plain rows. Adreno, the makers' own drivers and the copy path are unchanged. BANNER_WSI_AHB_LINEAR=0 keeps the old layout.
-- Tests: adapter tests pass. No Mali phone here: the tester's run decides.
+- Tests: adapter tests pass. Babizi Games, 2026-12-22 15:37 EST: "it fixed". Whether that was the test build or the BANNER_WSI_AHB_LINEAR=1 setting (same effect) is not confirmed yet; fps and a log are asked for.
 
 ## 2026-12-22 — "Xbox sign-in is down" card: Warning tag, buttons in one row (fix/xbox-notice-card, NOT device-tested)
 

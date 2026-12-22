@@ -1,6 +1,6 @@
 # Star-Compose — Progress Log
 
-## 2026-12-22 — On-screen controls drawn inside the game's picture, Orion's method (feat/osc-in-frame, building)
+## 2026-12-22 — On-screen controls drawn inside the game's picture, Orion's method (feat/osc-in-frame, CI 51099630532 green x4, works on the Odin, NO fps gain there)
 
 - Why: a moving on-screen stick costs games up to ~25 % fps (Rio's A825 video 12-02; Orion measured a quarter on a Mali). As an Android view over the game every move makes HWUI and the display composition do a frame of their own on the same GPU. User 12-22: build Orion's method directly on a new branch instead of finishing feat/osc-no-lag (that branch is untouched).
 - Source: Orion by Guna Charan Teja (GPL-3.0), widget/ControlsOverlay.java + renderer/egl.cpp, v1.0.0-beta.3-hotfix2 (f91019c). Rewritten for our two Vulkan renderers; credited in the file headers. Release notes must credit it.
@@ -11,7 +11,11 @@
 - Limits: a frame that goes straight to the display (zero-copy, native rendering) or an HDR swapchain has no pass to draw in. The view then draws the controls as before (switches by itself, checked every 100 ms). Classic Wayland engine, GL and SurfaceFlinger renderers: always the view.
 - Setting: in-game menu, Controls: "Controls in the game picture" Off / Auto (default: whenever there is a pass anyway) / Always (Wayland Rust: zero-copy pauses while controls are on screen; X11: same as Auto).
 - Checked: 6 new host tests + all engine tests pass, engine cross-builds for Android, X11 C++ syntax-checked. The app itself is only compiled by CI. NOT device-tested.
-- Open: device A/B Off vs Always vs a controller (fan max, same scene, fps + GPU busy + power); translations of the new label; whether Always is worth losing zero-copy.
+- First CI run 51097494310 failed (accessor named getOverlay clashed with View.getOverlay); fixed in 633254f1.
+- Device test (Odin 3 Portal, 2026-12-22 11:06-11:12 EST, user driving DiRT Showdown (Rust) in a race, fan max, Scene FAS off, 0 crashes): works, live switching Off <-> Always both ways in ~0.2 s, controls look right and sharp in the user's video. On-screen fps, mean of the 10 s windows with 8+ s of touching: Off 93.2 (8 windows, 84-101), Always 89.8 (8 windows, 82-100); real sticks 100.9 (5 windows, 98-103). GPU busy 85.5 % Off, 77.8 % Always.
+  - Reading: no gain on this device, if anything slightly slower (inside the spread between windows). The game was CPU-limited: cores 0-5 at ~97 % (2.4 GHz limit), the two prime cores idle (container CPU list 0-5), GPU not full. So the overlay's GPU cost is not what holds it back; Always adds a copy and CPU drawing.
+  - Weak points: the screen was being recorded the whole time (extra composition in every phase), different stretches of road, one race. Real sticks vs touch is not a clean comparison for the same reason.
+- Open: A/B on a GPU-limited game and without screen recording; Auto with frame generation; X11; a weaker phone (A825 / Mali); the prime cores for this container. Older note: device A/B Off vs Always vs a controller (fan max, same scene, fps + GPU busy + power); translations of the new label; whether Always is worth losing zero-copy.
 
 ## 2026-12-22 — Rust Wayland engine: games faster than the screen lost frame rate (fix/rust-newest-frame, on top of feat/xbox-outage-wayland-log, CI 51078679007 green x4, device-tested Odin)
 

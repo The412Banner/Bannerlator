@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-21 — 3.5.0-pre1 pre-release (release/3.5.0-pre1, cut saved BEFORE the release build)
+
+- User: "prep a pre release", then "cut it". Everything since 3.4.1, vc 115: Rust Wayland engine (default), LSFG 4, LSFG before the effects, Lossless.dll pickup, Storage page, HUD graphics tag / VRAM / Pill section, phone keyboard in yserver sessions, AIO 2.4.0.
+- Known risks told to the user: the Rust engine was only run on the Odin 3 Portal (Adreno 830); Storage page texts are English only; rare DiRT Showdown black screen at start.
+- Storage page: the user has used it, "seems to work fine".
+- Next: release.yml on main (make_prerelease true), then check tag, 4 APKs, update.json, update-pre.json, not Latest.
+
 ## 2026-12-21 — FusionHUD VRAM line on Adreno + Pill third section (fix/hud-vram-path d28be2bb3, CI 50937290276 green x4, device-proven Odin, merged)
 
 - Why: the VRAM row never showed on Snapdragon. HudMetrics only looked under `/sys/class/kgsl/kgsl-3d0/`; the driver keeps its memory totals under `/sys/class/kgsl/kgsl/`. Checked on the Odin 3 Portal, Red Magic 12 Pro and Retroid Duo: none has the old files, all three have `kgsl/kgsl/page_alloc`.

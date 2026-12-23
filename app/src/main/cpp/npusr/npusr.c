@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
+#include <utime.h>
 #include <unistd.h>
 
 #include "../neuralscale/layer/fsr4_qnn.h"
@@ -77,7 +79,7 @@ static int set_size(uint8_t *b, size_t n, int w, int h) {
     return 1;
 }
 
-/* Compiled graphs of other models or runtimes are of no use any more. */
+/* Compiled graphs not used for two weeks (older models or runtimes) go. */
 static void drop_old(const char *dir, const char *key) {
     DIR *d = opendir(dir);
     if (!d) return;
@@ -86,7 +88,8 @@ static void drop_old(const char *dir, const char *key) {
         if (e->d_name[0] == '.' || strstr(e->d_name, key)) continue;
         char p[1024];
         snprintf(p, sizeof p, "%s/%s", dir, e->d_name);
-        unlink(p);
+        struct stat st;
+        if (stat(p, &st) == 0 && time(NULL) - st.st_mtime > 14 * 24 * 3600) unlink(p);
     }
     closedir(d);
 }
@@ -113,6 +116,8 @@ EXPORT npusr *npusr_open(const char *data_dir, const char *model, const char *ta
     drop_old(dir, keys);
     snprintf(wpk, sizeof wpk, "npusr/%s-%dx%d.wpk", keys, w, h);
     snprintf(bin, sizeof bin, "npusr/%s-%dx%d.bin", keys, w, h);
+    snprintf(path, sizeof path, "%s/%s", data_dir, bin);
+    utime(path, NULL); /* in use */
     snprintf(path, sizeof path, "%s/%s", data_dir, wpk);
     int ok = set_size(b, n, w, h) && write_all(path, b, n);
     free(b);

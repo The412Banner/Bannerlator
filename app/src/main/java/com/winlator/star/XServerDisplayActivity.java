@@ -14438,7 +14438,7 @@ public class XServerDisplayActivity extends AppCompatActivity {
         }
     }
 
-    // Scaling/upscaler mode (0-9: None/Linear/Nearest/SGSR/FSR/FSR-Fit/Sharpen/NIS/SGSR HQ/NPU) persistence.
+    // Scaling/upscaler mode (0-10: None/Linear/Nearest/SGSR/FSR/FSR-Fit/Sharpen/NIS/SGSR HQ/NPU Smooth/NPU Crisp) persistence.
     // In-game picks are remembered PER GAME (shortcut override, else container) so the drawer's
     // "Scaling mode" picker is sticky across relaunch — matching the fullscreen-mode behavior.
     private void persistScalingMode(int mode) {
@@ -14464,9 +14464,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
         if (sm != null && !sm.isEmpty()) {
             try {
                 int m = Integer.parseInt(sm);
-                // 9 = NPU: Rust Wayland engine with a usable NPU, SGSR HQ elsewhere.
-                if (m == 9 && !npuUpscalerUsable()) return 8;
-                if (m >= 0 && m <= 9) return m;
+                // 9 and 10 = NPU: Rust Wayland engine with a usable NPU, SGSR HQ elsewhere.
+                if ((m == 9 || m == 10) && !npuUpscalerUsable()) return 8;
+                if (m >= 0 && m <= 10) return m;
             } catch (NumberFormatException ignored) {}
         }
         return container != null && container.getRendererFilterMode() == 2 ? 2 : 1;
@@ -14474,11 +14474,11 @@ public class XServerDisplayActivity extends AppCompatActivity {
 
     // Texture sharpness "Auto" (dxwrapperConfig lodBias=auto): the mip LOD bias that matches the scaling
     // mode this game starts with. Only the spatial upscalers count (3 SGSR, 4 FSR, 5 FSR-Fit, 7 NIS,
-    // 8 SGSR HQ, 9 NPU); Sharpen/Linear/Nearest/None give 0. DXVK reads it once at device creation, so a
+    // 8 SGSR HQ, 9 NPU Smooth, 10 NPU Crisp); Sharpen/Linear/Nearest/None give 0. DXVK reads it once at device creation, so a
     // scaling mode changed later in the drawer applies from the next launch.
     private float autoTextureLodBias() {
         int mode = resolveScalingMode();
-        boolean spatial = mode == 3 || mode == 4 || mode == 5 || mode == 7 || mode == 8 || mode == 9;
+        boolean spatial = mode == 3 || mode == 4 || mode == 5 || mode == 7 || mode == 8 || mode == 9 || mode == 10;
         if (!spatial || xServer == null) return 0f;
         android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
         getWindowManager().getDefaultDisplay().getRealMetrics(dm);

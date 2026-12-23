@@ -447,7 +447,7 @@ private fun LabFxVkBlock(vkEnabled: Boolean, waylandFxBlocked: Boolean, game: Sa
             XServerDialogState.onUpscalerApply?.invoke(it)
         }
         // The real upscaler sharpness (RCAS / SGSR EdgeSharpness / NIS), for the sharpening modes.
-        if (upscalerMode in 3..9) {
+        if (upscalerMode in 3..10) {
             val initUpscaleSharpness by XServerDialogState.upscaleSharpness.collectAsState()
             var upscaleSharpness by remember(initUpscaleSharpness) { mutableIntStateOf(initUpscaleSharpness) }
             IgDivider()
@@ -571,7 +571,7 @@ private fun LabFxScalingRow(
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f, fill = false)) {
-                IgChips((if (npu) LABFX_SCALING_MODES + (9 to "NPU") else LABFX_SCALING_MODES).map { (mode, label) -> mode to L(label) }, selected, enabled = enabled, onSelect = onSelect)
+                IgChips((if (npu) LABFX_SCALING_MODES + listOf(9 to "NPU Smooth", 10 to "NPU Crisp") else LABFX_SCALING_MODES).map { (mode, label) -> mode to L(label) }, selected, enabled = enabled, onSelect = onSelect)
             }
             IgHelpButton(L("Scaling mode"), helpText)
         }

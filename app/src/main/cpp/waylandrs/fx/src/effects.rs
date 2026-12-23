@@ -44,7 +44,7 @@ pub struct ChainPlan {
     /// Chain resolution (the mapped size, or the input size when none is given; 1..=4096).
     pub width: i32,
     pub height: i32,
-    /// The scaling mode that runs as a spatial pass (3..9), or 0. Spatial upscalers only run when the
+    /// The scaling mode that runs as a spatial pass (3..10), or 0. Spatial upscalers only run when the
     /// picture is shown larger; Sharpen (6) at any size (E6-7).
     pub spatial: i32,
     /// Effect passes after scaling.
@@ -63,7 +63,7 @@ impl ChainPlan {
     }
     /// FSR / FSR Fit: the EASU output. NPU: the upscaled picture before sharpening.
     pub fn needs_mid(&self) -> bool {
-        matches!(self.spatial, 4 | 5 | 9)
+        matches!(self.spatial, 4 | 5 | 9 | 10)
     }
     /// NIS on the half set with its coefficient buffer: the luma prepass target (input size).
     pub fn needs_nis_luma(&self, nis_fast: bool) -> bool {
@@ -589,7 +589,7 @@ impl EffectsChain {
                 self.cur = s;
                 self.cur_valid = true;
                 fx_log("effects", &self.cur.log_line());
-                if self.cur.scaling != 9 {
+                if self.cur.npu_variant().is_none() {
                     if let Some(n) = self.npu.as_mut() {
                         n.release();
                     }
@@ -813,8 +813,9 @@ impl EffectsChain {
         let mut plan = plan_chain(&self.cur, input.width, input.height, out_w, out_h);
         if plan.runs && self.objects_ensure().is_ok() {
             let mut input = *input;
-            let npu = if plan.spatial == 9 { self.npu_step(cmd, &mut input) } else { None };
-            if plan.spatial == 9 && npu.is_none() {
+            let is_npu = plan.spatial >= 9;
+            let npu = if is_npu { self.npu_step(cmd, &mut input) } else { None };
+            if is_npu && npu.is_none() {
                 plan.spatial = 8;
             }
             let input = &input;
@@ -833,7 +834,7 @@ impl EffectsChain {
         self.pass_through(cmd, input)
     }
 
-    /// Scaling mode 9: the input goes to the network (npu.rs), the newest finished picture comes back. Leaves the
+    /// Scaling modes 9 and 10: the input goes to the network (npu.rs), the newest finished picture comes back. Leaves the
     /// input readable by transfer in the layout `input` then says. None = nothing to draw yet, or not an 8-bit picture.
     fn npu_step(&mut self, cmd: vk::CommandBuffer, input: &mut FxInput) -> Option<NpuDraw> {
         let fmt = if input.format == vk::Format::UNDEFINED { self.scene_fmt } else { input.format };
@@ -864,14 +865,14 @@ impl EffectsChain {
         let (t, r) = (vk::PipelineStageFlags::TRANSFER, vk::AccessFlags::TRANSFER_READ);
         gpu::barrier(&self.fxd.device, cmd, input.image, input.layout, layout, input.src_stage, input.src_access, t, r);
         (input.layout, input.src_stage, input.src_access) = (layout, t, r);
-        n.step(cmd, input.image, layout, input.width, input.height, &self.clock)
+        n.step(cmd, input.image, layout, (input.width, input.height, self.cur.npu_variant().unwrap_or(0)), &self.clock)
     }
 
-    /// Scaling mode 9: the network got ready, or a finished picture waits, and the scene has nothing new.
+    /// Scaling modes 9 and 10: the network got ready, or a finished picture waits, and the scene has nothing new.
     /// True = redraw now.
     pub fn redraw_for_npu(&mut self) -> bool {
         let Some(n) = self.npu.as_mut() else { return false };
-        if self.cur.scaling != 9 {
+        if self.cur.npu_variant().is_none() {
             return false;
         }
         if n.opened() {
@@ -992,7 +993,7 @@ impl EffectsChain {
                     let pc = push::rcas_con(sharp01, in_w as f32, in_h as f32);
                     pass(dev, cmd, o, P::Rcas, &mut set.t[d], input_ds, bytes_of(&pc), frame);
                 }
-                9 => {
+                9 | 10 => {
                     // The network's detail on the bilinear picture -> mid, then RCAS with the slider -> dst.
                     let (Some((pl, pipe)), Some(n)) = (o.npu, npu) else { return Err(FxError::Unavailable) };
                     let pc = PcNpu {

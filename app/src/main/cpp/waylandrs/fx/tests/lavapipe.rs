@@ -751,7 +751,7 @@ fn npu_upscaler() {
     }
     let seen = std::sync::Arc::new(Mutex::new(Vec::new()));
     let s2 = seen.clone();
-    set_npu_open(Some(std::sync::Arc::new(move |w, h| Ok(Box::new(FakeNpu { w: w as usize, h: h as usize, seen: s2.clone() }) as Box<dyn NpuEngine>))));
+    set_npu_open(Some(std::sync::Arc::new(move |(w, h, _)| Ok(Box::new(FakeNpu { w: w as usize, h: h as usize, seen: s2.clone() }) as Box<dyn NpuEngine>))));
     let ctl = EffectsControl::new();
     ctl.set_scaling(9);
     ctl.set_upscale_sharpness(0);

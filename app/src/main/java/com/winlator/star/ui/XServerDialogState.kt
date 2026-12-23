@@ -164,7 +164,7 @@ object XServerDialogState {
 
     // Terminal debanding / dither. strength 0..200 -> strength/100 LSBs (100 = 1 LSB,
     // the default). Drawer-only / session-live, same lifecycle as CAS/HDR.
-    // Scaling mode 9 (our own network on the NPU): Rust Wayland engine on a phone with a usable NPU.
+    // Scaling modes 9 and 10 (our own networks on the NPU): Rust Wayland engine on a phone with a usable NPU.
     private val _npuUpscalerAvailable = MutableStateFlow(false)
     val npuUpscalerAvailable: StateFlow<Boolean> = _npuUpscalerAvailable
     fun setNpuUpscalerAvailable(v: Boolean) { _npuUpscalerAvailable.value = v }

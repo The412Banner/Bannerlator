@@ -1342,7 +1342,7 @@ internal fun GraphicsEffectsSection(state: XServerDrawerState) {
 
         // "Sharpness" controls the REAL upscaler sharpness (RCAS stops / SGSR EdgeSharpness /
         // NIS sharpness) and only applies to the sharpening scaling modes (SGSR/FSR/FSR-Fit/Sharpen/NIS/SGSR HQ).
-        if (upscalerMode in 3..9) {
+        if (upscalerMode in 3..10) {
             val initUpscaleSharpness by XServerDialogState.upscaleSharpness.collectAsState()
             var upscaleSharpness by remember(initUpscaleSharpness) { mutableIntStateOf(initUpscaleSharpness) }
             Spacer(Modifier.height(4.dp))
@@ -3209,7 +3209,7 @@ private fun UpscalerModeButtons(selected: Int, enabled: Boolean, npu: Boolean = 
         0 to "None", 1 to "Linear", 2 to "Nearest",
         3 to "SGSR", 8 to "SGSR HQ", 4 to "FSR",
         5 to "FSR (Fit)", 6 to "Sharpen", 7 to "NIS"
-    ) + if (npu) listOf(9 to "NPU") else emptyList()
+    ) + if (npu) listOf(9 to "NPU Smooth", 10 to "NPU Crisp") else emptyList()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         options.chunked(3).forEach { row ->
             Row(

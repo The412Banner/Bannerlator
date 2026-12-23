@@ -143,7 +143,7 @@
 //! ### Threading
 //! `EffectsControl` is `Send + Sync` (setters from JNI threads). The pass structs are `Send`, used
 //! from one thread (the one recording `cmd`). No call waits on the GPU or the CPU
-//! (scaling mode 9 runs the NPU on a thread of its own, npu.rs).
+//! (scaling modes 9 and 10 run the NPU on a thread of its own, npu.rs).
 
 pub mod color;
 

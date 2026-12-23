@@ -1,4 +1,4 @@
-//! Own NPU upscaler (scaling mode 9): the picture goes through a small network on the Hexagon NPU
+//! Own NPU upscaler (scaling modes 9 and 10: the smooth and the crisp network): the picture goes through a small network on the Hexagon NPU
 //! (npusr/npusr.c, `libbanner_npusr.so`), npu_x2.frag puts the result together.
 //!
 //! The frame being recorded hands its picture over: a copy into memory the GPU and the NPU share, one copy to
@@ -41,8 +41,11 @@ pub trait NpuEngine: Send {
     fn run(&mut self, slot: usize, host: Option<&mut [u8]>) -> Result<f64, String>;
 }
 
+/// Picture width and height, and which network (0 = smooth, 1 = crisp).
+pub type NpuSize = (i32, i32, i32);
+
 /// Opens the network for a picture size (any thread).
-pub type NpuOpen = Arc<dyn Fn(i32, i32) -> Result<Box<dyn NpuEngine>, String> + Send + Sync>;
+pub type NpuOpen = Arc<dyn Fn(NpuSize) -> Result<Box<dyn NpuEngine>, String> + Send + Sync>;
 
 static OPEN: Mutex<Option<NpuOpen>> = Mutex::new(None);
 /// Goes up with every `set_npu_open`: a size that could not run is tried again.
@@ -110,7 +113,7 @@ struct Answer {
 struct Ready {
     info: NpuInfo,
     shared: Shared,
-    size: (i32, i32),
+    size: NpuSize,
     jobs: Option<Sender<Job>>,
     answers: Receiver<Answer>,
     worker: Option<std::thread::JoinHandle<()>>,
@@ -125,10 +128,10 @@ struct Ready {
 enum State {
     Idle,
     /// The flag goes up when the answer is there.
-    Opening((i32, i32), Receiver<Result<Box<dyn NpuEngine>, String>>, Arc<AtomicBool>),
+    Opening(NpuSize, Receiver<Result<Box<dyn NpuEngine>, String>>, Arc<AtomicBool>),
     Ready(Box<Ready>),
     /// This size cannot run (with the opener of that serial).
-    Failed((i32, i32), u32),
+    Failed(NpuSize, u32),
 }
 
 #[derive(Default)]
@@ -178,10 +181,11 @@ impl NpuPass {
     }
 
     /// The network is ready for this size (starts preparing it when not).
-    fn ready(&mut self, w: i32, h: i32) -> bool {
+    fn ready(&mut self, want: NpuSize) -> bool {
+        let (w, h, _) = want;
         match &self.state {
-            State::Ready(r) if r.size == (w, h) => return true,
-            State::Failed(s, n) if *s == (w, h) && *n == OPEN_SERIAL.load(Ordering::Acquire) => return false,
+            State::Ready(r) if r.size == want => return true,
+            State::Failed(s, n) if *s == want && *n == OPEN_SERIAL.load(Ordering::Acquire) => return false,
             State::Opening(size, rx, _) => {
                 let size = *size;
                 let r = match rx.try_recv() {
@@ -199,7 +203,7 @@ impl NpuPass {
                         State::Failed(size, OPEN_SERIAL.load(Ordering::Acquire))
                     }
                 };
-                return matches!(&self.state, State::Ready(r) if r.size == (w, h));
+                return matches!(&self.state, State::Ready(r) if r.size == want);
             }
             _ => {}
         }
@@ -209,7 +213,7 @@ impl NpuPass {
         self.state = match open {
             None => {
                 fx_log("effects", "NPU upscaler: the NPU is not set up (yet): SGSR HQ");
-                State::Failed((w, h), serial)
+                State::Failed(want, serial)
             }
             Some(open) => {
                 let (tx, rx) = channel();
@@ -217,11 +221,11 @@ impl NpuPass {
                 let up = there.clone();
                 fx_log("effects", &format!("NPU upscaler: preparing {w}x{h}; SGSR HQ until it is ready"));
                 match std::thread::Builder::new().name("npusr-open".into()).spawn(move || {
-                    let _ = tx.send(open(w, h));
+                    let _ = tx.send(open(want));
                     up.store(true, Ordering::Release);
                 }) {
-                    Ok(_) => State::Opening((w, h), rx, there),
-                    Err(_) => State::Failed((w, h), serial),
+                    Ok(_) => State::Opening(want, rx, there),
+                    Err(_) => State::Failed(want, serial),
                 }
             }
         };
@@ -245,9 +249,10 @@ impl NpuPass {
 
     /// `img` (RGBA8, `w` x `h`, in `layout`: TRANSFER_SRC_OPTIMAL or GENERAL, readable by transfer) goes to the network;
     /// returns the newest picture that is ready (None = none yet).
-    pub fn step(&mut self, cmd: vk::CommandBuffer, img: vk::Image, layout: vk::ImageLayout, w: i32, h: i32, clock: &Clock) -> Option<NpuDraw> {
+    pub fn step(&mut self, cmd: vk::CommandBuffer, img: vk::Image, layout: vk::ImageLayout, size: NpuSize, clock: &Clock) -> Option<NpuDraw> {
+        let (w, h, _) = size;
         let redraw = std::mem::take(&mut self.redraw);
-        if !self.ready(w, h) {
+        if !self.ready(size) {
             return None;
         }
         self.collect(clock);
@@ -329,9 +334,9 @@ impl NpuPass {
         }
     }
 
-    fn finish(&self, engine: Box<dyn NpuEngine>, size: (i32, i32)) -> Result<Ready, String> {
+    fn finish(&self, engine: Box<dyn NpuEngine>, size: NpuSize) -> Result<Ready, String> {
         let info = engine.info();
-        let shared = share(&self.fxd, self.dsl, self.sampler, &info, size).map_err(|e| format!("shared GPU/NPU memory: {e}"))?;
+        let shared = share(&self.fxd, self.dsl, self.sampler, &info, (size.0, size.1)).map_err(|e| format!("shared GPU/NPU memory: {e}"))?;
         let (jobs, job_rx) = channel();
         let (answer_tx, answers) = channel();
         let quit = Arc::new(AtomicBool::new(false));
@@ -697,10 +702,16 @@ mod lib {
         }
     }
 
-    /// Networks from the library: `data_dir` = the NeuralScale data folder, `model` = the .wpk file.
-    pub fn open_library(data_dir: String, model: String, tag: String, power: String) -> NpuOpen {
-        Arc::new(move |w, h| {
+    /// The small smooth network from this picture size on: the large one takes the NPU ~7 ms at 1280x720.
+    const LARGE_PICTURE: i32 = 640_000;
+
+    /// Networks from the library: `data_dir` = the NeuralScale data folder, `models` = the .wpk files
+    /// "smooth|smooth for large pictures|crisp".
+    pub fn open_library(data_dir: String, models: String, tag: String, power: String) -> NpuOpen {
+        Arc::new(move |(w, h, variant)| {
             let f = load()?;
+            let which = if variant == 1 { 2 } else { usize::from(w * h >= LARGE_PICTURE) };
+            let model = models.split('|').nth(which).ok_or("no such network")?.to_string();
             let c = |s: &str| CString::new(s).map_err(|_| "bad path".to_string());
             let (d, m, t, p) = (c(&data_dir)?, c(&model)?, c(&tag)?, c(&power)?);
             // SAFETY: NUL-terminated strings, live for the call.

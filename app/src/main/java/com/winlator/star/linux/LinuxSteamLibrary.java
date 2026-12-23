@@ -312,7 +312,11 @@ public final class LinuxSteamLibrary {
             if (manifests == null) continue;
             for (File manifest : manifests) {
                 String installDir = installDirOfManifest(manifest);
-                if (installDir != null && hasFiles(new File(steamapps, "common/" + installDir))) continue;
+                // Saves the client fetched from Steam Cloud into the missing folder are not the game: only a
+                // folder holding most of it counts, and those files stay where they are either way.
+                File there = installDir != null ? new File(steamapps, "common/" + installDir) : null;
+                if (there != null && hasFiles(there)
+                        && folderSize(there) > sizeOnDisk(FileUtils.readString(manifest)) / 2) continue;
                 if (manifest.delete()) Log.i(TAG, "dropped " + manifest.getName() + ": " + library.getName() + " is not there");
             }
         }

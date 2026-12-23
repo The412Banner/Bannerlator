@@ -714,7 +714,7 @@ fn detail_byte(rgba: &[u8], at: usize, c: usize, sub: usize) -> u8 {
 impl NpuEngine for FakeNpu {
     fn info(&self) -> NpuInfo {
         let n = (self.w * self.h) as u64;
-        NpuInfo { ahb: std::ptr::null_mut(), in_off: 0, in_bytes: n * 4, out_off: 65536, out_bytes: n * 12, slot_bytes: 131072, slots: 4, detail_scale: DETAIL }
+        NpuInfo { ahb: std::ptr::null_mut(), in_off: 0, in_bytes: n * 4, out_off: 65536, out_bytes: n * 12, slot_bytes: 131072, slots: 6, detail_scale: DETAIL }
     }
     fn run(&mut self, _slot: usize, host: Option<&mut [u8]>) -> Result<f64, String> {
         let host = host.ok_or("no host memory")?;
@@ -790,7 +790,7 @@ fn npu_upscaler() {
     }
     assert!(seen.lock().is_ok_and(|s| *s == px), "the network got the picture unchanged");
     settle(&mut one);
-    let x2 = |x: i32, y: i32, c: usize| -> f32 {
+    let parts = |x: i32, y: i32, c: usize| -> (f32, f32) {
         let (x, y) = (x.clamp(0, 2 * w as i32 - 1), y.clamp(0, 2 * h as i32 - 1));
         let at = |ix: i32, iy: i32| px[(iy.clamp(0, h as i32 - 1) as usize * w + ix.clamp(0, w as i32 - 1) as usize) * 4 + c] as f32 / 255.0;
         let (fx, fy) = ((x as f32 + 0.5) / 2.0 - 0.5, (y as f32 + 0.5) / 2.0 - 0.5);
@@ -798,8 +798,9 @@ fn npu_upscaler() {
         let (tx, ty, ix, iy) = (fx - ix, fy - iy, ix as i32, iy as i32);
         let base = (at(ix, iy) * (1.0 - tx) + at(ix + 1, iy) * tx) * (1.0 - ty) + (at(ix, iy + 1) * (1.0 - tx) + at(ix + 1, iy + 1) * tx) * ty;
         let d = detail_byte(&px, (y / 2) as usize * w + (x / 2) as usize, c, ((y & 1) * 2 + (x & 1)) as usize);
-        (base + (d as f32 - 128.0) * DETAIL).clamp(0.0, 1.0)
+        (base, (d as f32 - 128.0) * DETAIL)
     };
+    let x2 = |x: i32, y: i32, c: usize| { let p = parts(x, y, c); (p.0 + p.1).clamp(0.0, 1.0) };
     let mut worst = 0.0f32;
     for (i, p) in one(80, 48).iter().enumerate() {
         for (c, v) in p.iter().take(3).enumerate() {
@@ -814,7 +815,13 @@ fn npu_upscaler() {
         let (ix, iy) = (ax.floor() as i32, ay.floor() as i32);
         let (tx, ty) = (ax - ix as f32, ay - iy as f32);
         for (c, v) in p.iter().take(3).enumerate() {
-            let e = (x2(ix, iy, c) * (1.0 - tx) + x2(ix + 1, iy, c) * tx) * (1.0 - ty) + (x2(ix, iy + 1, c) * (1.0 - tx) + x2(ix + 1, iy + 1, c) * tx) * ty;
+            let mix = |f: &dyn Fn(i32, i32) -> f32| (f(ix, iy) * (1.0 - tx) + f(ix + 1, iy) * tx) * (1.0 - ty) + (f(ix, iy + 1) * (1.0 - tx) + f(ix + 1, iy + 1) * tx) * ty;
+            let (sx, sy) = (((i % ow) as f32 + 0.5) * w as f32 / ow as f32 - 0.5, ((i / ow) as f32 + 0.5) * h as f32 / oh as f32 - 0.5);
+            let (bx, by) = (sx.floor(), sy.floor());
+            let at = |ix: f32, iy: f32| px[(iy.clamp(0.0, h as f32 - 1.0) as usize * w + ix.clamp(0.0, w as f32 - 1.0) as usize) * 4 + c] as f32 / 255.0;
+            let (fx, fy) = (sx - bx, sy - by);
+            let base = (at(bx, by) * (1.0 - fx) + at(bx + 1.0, by) * fx) * (1.0 - fy) + (at(bx, by + 1.0) * (1.0 - fx) + at(bx + 1.0, by + 1.0) * fx) * fy;
+            let e = (base + mix(&|x, y| parts(x, y, c).1)).clamp(0.0, 1.0);
             worst = worst.max((e * 255.0 - *v as f32).abs());
         }
     }

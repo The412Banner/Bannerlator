@@ -56,7 +56,7 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_wpack(const char *fsr4_dir, const char *wpack_rel,
                                     const char *cache_rel, const char *graph_name,
                                     const char *power_mode,
                                     uint32_t in_bytes, uint32_t out_bytes);
-// Bannerlator (npusr): the same with 1..4 frame slots.
+// Bannerlator (npusr): the same with 1..6 frame slots.
 wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_slots(const char *fsr4_dir, const char *wpack_rel,
                                           const char *cache_rel, const char *graph_name,
                                           const char *power_mode, size_t total_ahb_bytes,

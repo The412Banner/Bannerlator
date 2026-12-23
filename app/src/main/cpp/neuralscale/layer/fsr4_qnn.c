@@ -88,7 +88,7 @@ typedef struct {
     size_t bytes;
 } qnn_ahb;
 
-#define QNN_MAX_SLOTS 4
+#define QNN_MAX_SLOTS 6
 
 typedef struct {
     int ready;

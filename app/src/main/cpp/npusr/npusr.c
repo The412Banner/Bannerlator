@@ -14,7 +14,7 @@
 #define HEADER_BYTES 64
 #define TENSOR_BYTES 44
 #define OUT_CH 12
-#define SLOTS 4 /* one shown, one on the NPU, two on their way through the GPU */
+#define SLOTS 6 /* one shown, one on the NPU, the rest on their way through the GPU before and after it */
 
 struct npusr {
     wl_fsr4_qnn *q;

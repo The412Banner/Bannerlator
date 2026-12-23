@@ -14,6 +14,7 @@ pub struct FxDevice {
     queue_family: u32,
     pub(crate) memprops: vk::PhysicalDeviceMemoryProperties,
     gpu_name: String,
+    pub(crate) max_texel_elements: u32,
     /// VK_ANDROID_external_memory_android_hardware_buffer, when the device was created with it.
     pub(crate) ahb: Option<ash::android::external_memory_android_hardware_buffer::Device>,
 }
@@ -41,7 +42,7 @@ impl FxDevice {
         // SAFETY: querying a device-level entry point by name.
         let has_ahb = unsafe { instance.get_device_proc_addr(device.handle(), c"vkGetAndroidHardwareBufferPropertiesANDROID".as_ptr()) }.is_some();
         let ahb = has_ahb.then(|| ash::android::external_memory_android_hardware_buffer::Device::new(instance, device));
-        Arc::new(FxDevice { device: device.clone(), physical, queue_family, memprops, gpu_name, ahb })
+        Arc::new(FxDevice { device: device.clone(), physical, queue_family, memprops, gpu_name, max_texel_elements: props.limits.max_texel_buffer_elements, ahb })
     }
 
     /// `VkPhysicalDeviceProperties::deviceName` (Classic `vkp_gpu_name()`).

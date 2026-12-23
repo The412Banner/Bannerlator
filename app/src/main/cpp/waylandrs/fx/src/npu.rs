@@ -73,6 +73,7 @@ enum Use {
 struct Slot {
     in_buf: vk::Buffer,
     out_buf: vk::Buffer,
+    out_view: vk::BufferView,
     img: vk::Image,
     img_mem: vk::DeviceMemory,
     view: vk::ImageView,
@@ -162,7 +163,7 @@ impl NpuPass {
         let bind = |n: u32, t: vk::DescriptorType| {
             vk::DescriptorSetLayoutBinding::default().binding(n).descriptor_type(t).descriptor_count(1).stage_flags(vk::ShaderStageFlags::FRAGMENT)
         };
-        let b = [bind(0, vk::DescriptorType::COMBINED_IMAGE_SAMPLER), bind(1, vk::DescriptorType::STORAGE_BUFFER)];
+        let b = [bind(0, vk::DescriptorType::COMBINED_IMAGE_SAMPLER), bind(1, vk::DescriptorType::UNIFORM_TEXEL_BUFFER)];
         // SAFETY: valid create infos on a live device.
         let dsl = unsafe { fxd.device.create_descriptor_set_layout(&vk::DescriptorSetLayoutCreateInfo::default().bindings(&b), None)? };
         match gpu::sampler(&fxd.device, vk::Filter::LINEAR) {
@@ -461,6 +462,7 @@ impl Shared {
                 dev.destroy_image_view(s.view, None);
                 dev.destroy_image(s.img, None);
                 dev.free_memory(s.img_mem, None);
+                dev.destroy_buffer_view(s.out_view, None);
                 dev.destroy_buffer(s.in_buf, None);
                 dev.destroy_buffer(s.out_buf, None);
             }
@@ -473,6 +475,9 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, inf
     let dev = &fxd.device;
     let mut s = Shared { mem: vk::DeviceMemory::null(), host: None, pool: vk::DescriptorPool::null(), slots: Vec::new() };
     let r = (|| -> Result<(), FxError> {
+        if info.out_bytes / 4 > u64::from(fxd.max_texel_elements) {
+            return Err(FxError::Unavailable);
+        }
         let ahb = !info.ahb.is_null();
         let buffer = |bytes: u64, usage: vk::BufferUsageFlags| -> Result<vk::Buffer, FxError> {
             let mut ext = vk::ExternalMemoryBufferCreateInfo::default()
@@ -486,7 +491,7 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, inf
         };
         for _ in 0..info.slots {
             s.slots.push(Slot {
-                in_buf: vk::Buffer::null(), out_buf: vk::Buffer::null(), img: vk::Image::null(), img_mem: vk::DeviceMemory::null(),
+                in_buf: vk::Buffer::null(), out_buf: vk::Buffer::null(), out_view: vk::BufferView::null(), img: vk::Image::null(), img_mem: vk::DeviceMemory::null(),
                 view: vk::ImageView::null(), ds: vk::DescriptorSet::null(), event: vk::Event::null(), used: Use::Free,
             });
         }
@@ -494,7 +499,7 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, inf
         let mut need = 0;
         for (k, sl) in s.slots.iter_mut().enumerate() {
             sl.in_buf = buffer(info.in_bytes, vk::BufferUsageFlags::TRANSFER_DST)?;
-            sl.out_buf = buffer(info.out_bytes, vk::BufferUsageFlags::STORAGE_BUFFER)?;
+            sl.out_buf = buffer(info.out_bytes, vk::BufferUsageFlags::UNIFORM_TEXEL_BUFFER)?;
             // SAFETY: live buffers.
             let (ri, ro) = unsafe { (dev.get_buffer_memory_requirements(sl.in_buf), dev.get_buffer_memory_requirements(sl.out_buf)) };
             let at = k as u64 * info.slot_bytes;
@@ -533,7 +538,7 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, inf
         let n = info.slots as u32;
         let sizes = [
             vk::DescriptorPoolSize { ty: vk::DescriptorType::COMBINED_IMAGE_SAMPLER, descriptor_count: n },
-            vk::DescriptorPoolSize { ty: vk::DescriptorType::STORAGE_BUFFER, descriptor_count: n },
+            vk::DescriptorPoolSize { ty: vk::DescriptorType::UNIFORM_TEXEL_BUFFER, descriptor_count: n },
         ];
         // SAFETY: valid create info.
         s.pool = unsafe { dev.create_descriptor_pool(&vk::DescriptorPoolCreateInfo::default().max_sets(n).pool_sizes(&sizes), None) }?;
@@ -548,6 +553,7 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, inf
             unsafe {
                 dev.bind_buffer_memory(sl.in_buf, mem, at + info.in_off)?;
                 dev.bind_buffer_memory(sl.out_buf, mem, at + info.out_off)?;
+                sl.out_view = dev.create_buffer_view(&vk::BufferViewCreateInfo::default().buffer(sl.out_buf).format(vk::Format::R8G8B8A8_UNORM).range(info.out_bytes), None)?;
                 sl.event = dev.create_event(&vk::EventCreateInfo::default(), None)?;
                 sl.ds = dev
                     .allocate_descriptor_sets(&vk::DescriptorSetAllocateInfo::default().descriptor_pool(pool).set_layouts(&layouts))?
@@ -555,11 +561,11 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, inf
                     .next()
                     .ok_or(FxError::Unavailable)?;
                 let ii = [vk::DescriptorImageInfo { sampler, image_view: sl.view, image_layout: vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL }];
-                let bi = [vk::DescriptorBufferInfo { buffer: sl.out_buf, offset: 0, range: vk::WHOLE_SIZE }];
+                let bi = [sl.out_view];
                 let wr = |b: u32, t: vk::DescriptorType| vk::WriteDescriptorSet::default().dst_set(sl.ds).dst_binding(b).descriptor_type(t);
                 dev.update_descriptor_sets(&[
                     wr(0, vk::DescriptorType::COMBINED_IMAGE_SAMPLER).image_info(&ii),
-                    wr(1, vk::DescriptorType::STORAGE_BUFFER).buffer_info(&bi),
+                    wr(1, vk::DescriptorType::UNIFORM_TEXEL_BUFFER).texel_buffer_view(&bi),
                 ], &[]);
             }
         }

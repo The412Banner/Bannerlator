@@ -14,6 +14,9 @@ pub struct FxDevice {
     queue_family: u32,
     pub(crate) memprops: vk::PhysicalDeviceMemoryProperties,
     gpu_name: String,
+    pub(crate) max_texel_elements: u32,
+    /// VK_ANDROID_external_memory_android_hardware_buffer, when the device was created with it.
+    pub(crate) ahb: Option<ash::android::external_memory_android_hardware_buffer::Device>,
 }
 
 impl FxDevice {
@@ -36,7 +39,10 @@ impl FxDevice {
             .device_name_as_c_str()
             .map(|c| c.to_string_lossy().into_owned())
             .unwrap_or_default();
-        Arc::new(FxDevice { device: device.clone(), physical, queue_family, memprops, gpu_name })
+        // SAFETY: querying a device-level entry point by name.
+        let has_ahb = unsafe { instance.get_device_proc_addr(device.handle(), c"vkGetAndroidHardwareBufferPropertiesANDROID".as_ptr()) }.is_some();
+        let ahb = has_ahb.then(|| ash::android::external_memory_android_hardware_buffer::Device::new(instance, device));
+        Arc::new(FxDevice { device: device.clone(), physical, queue_family, memprops, gpu_name, max_texel_elements: props.limits.max_texel_buffer_elements, ahb })
     }
 
     /// `VkPhysicalDeviceProperties::deviceName` (Classic `vkp_gpu_name()`).
@@ -50,6 +56,12 @@ impl FxDevice {
 
     pub fn queue_family(&self) -> u32 {
         self.queue_family
+    }
+
+    /// Queue 0 of the family: the queue the caller submits its command buffers to.
+    pub(crate) fn queue(&self) -> vk::Queue {
+        // SAFETY: the compositor created the device with queue 0 of this family.
+        unsafe { self.device.get_device_queue(self.queue_family, 0) }
     }
 
     pub(crate) fn memtype(&self, bits: u32, want: vk::MemoryPropertyFlags) -> Option<u32> {

@@ -225,6 +225,7 @@ impl Comp {
 
     pub fn schedule_render(&mut self) {
         self.dirty = true;
+        self.present.fx_new_content();
         if !cfg::DISPLAY_UP.load(Relaxed) {
             return;
         }
@@ -266,6 +267,10 @@ impl Comp {
             self.note_content();
         }
         if self.present.fx_sync() {
+            self.dirty = true;
+            self.note_content();
+        }
+        if !self.dirty && self.present.fx_redraw_for_npu() {
             self.dirty = true;
             self.note_content();
         }

@@ -14,7 +14,8 @@
 
 use crate::gpu::{self, Clock, Destroy, FxDevice, FxError, Graveyard, COLOR_LAYERS};
 use crate::log::fx_log;
-use crate::push::{self, bytes_of, PcColor, PcRes, PcSgsr, FULL_NDC, PC_MAX_SIZE, PC_NDC_SIZE};
+use crate::npu::{self, NpuDraw, NpuPass};
+use crate::push::{self, bytes_of, PcColor, PcNpu, PcRes, PcSgsr, FULL_NDC, PC_MAX_SIZE, PC_NDC_SIZE};
 use crate::settings::{EffectsControl, FxOrder, FxSettings};
 use crate::shaders as spv;
 use ash::vk;
@@ -43,7 +44,7 @@ pub struct ChainPlan {
     /// Chain resolution (the mapped size, or the input size when none is given; 1..=4096).
     pub width: i32,
     pub height: i32,
-    /// The scaling mode that runs as a spatial pass (3..8), or 0. Spatial upscalers only run when the
+    /// The scaling mode that runs as a spatial pass (3..10), or 0. Spatial upscalers only run when the
     /// picture is shown larger; Sharpen (6) at any size (E6-7).
     pub spatial: i32,
     /// Effect passes after scaling.
@@ -60,9 +61,9 @@ impl ChainPlan {
     pub fn needs_second_target(&self) -> bool {
         self.passes >= 2
     }
-    /// FSR / FSR Fit: the EASU output.
+    /// FSR / FSR Fit: the EASU output. NPU: the upscaled picture before sharpening.
     pub fn needs_mid(&self) -> bool {
-        self.spatial == 4 || self.spatial == 5
+        matches!(self.spatial, 4 | 5 | 9 | 10)
     }
     /// NIS on the half set with its coefficient buffer: the luma prepass target (input size).
     pub fn needs_nis_luma(&self, nis_fast: bool) -> bool {
@@ -194,6 +195,8 @@ struct Objects {
     /// Some = NIS uses nis_luma + nis3 (the half set with its coefficient buffer).
     coef: Option<Coef>,
     half: bool,
+    /// The NPU result pass (built on first use).
+    npu: Option<(vk::PipelineLayout, vk::Pipeline)>,
 }
 
 impl Objects {
@@ -208,6 +211,7 @@ impl Objects {
             pipes: [vk::Pipeline::null(); P_COUNT],
             coef: None,
             half: true,
+            npu: None,
         }
     }
 
@@ -216,6 +220,10 @@ impl Objects {
         unsafe {
             for p in self.pipes {
                 dev.destroy_pipeline(p, None);
+            }
+            if let Some((pl, p)) = self.npu {
+                dev.destroy_pipeline(p, None);
+                dev.destroy_pipeline_layout(pl, None);
             }
             dev.destroy_descriptor_pool(self.pool, None);
             dev.destroy_pipeline_layout(self.pl, None);
@@ -538,6 +546,8 @@ pub struct EffectsChain {
     noslot_said: bool,
     clock: Clock,
     graveyard: Graveyard,
+    npu: Option<NpuPass>,
+    npu_format_said: bool,
 }
 
 impl EffectsChain {
@@ -560,6 +570,8 @@ impl EffectsChain {
             noslot_said: false,
             clock: Clock::new(),
             graveyard: Graveyard::new(),
+            npu: None,
+            npu_format_said: false,
         }
     }
 
@@ -577,6 +589,11 @@ impl EffectsChain {
                 self.cur = s;
                 self.cur_valid = true;
                 fx_log("effects", &self.cur.log_line());
+                if self.cur.npu_variant().is_none() {
+                    if let Some(n) = self.npu.as_mut() {
+                        n.release();
+                    }
+                }
                 true
             }
             None => false,
@@ -793,9 +810,16 @@ impl EffectsChain {
                 input_layout: input.layout,
             };
         }
-        let plan = plan_chain(&self.cur, input.width, input.height, out_w, out_h);
+        let mut plan = plan_chain(&self.cur, input.width, input.height, out_w, out_h);
         if plan.runs && self.objects_ensure().is_ok() {
-            match self.record_chain(cmd, input, &plan) {
+            let mut input = *input;
+            let is_npu = plan.spatial >= 9;
+            let npu = if is_npu { self.npu_step(cmd, &mut input) } else { None };
+            if is_npu && npu.is_none() {
+                plan.spatial = 8;
+            }
+            let input = &input;
+            match self.record_chain(cmd, input, &plan, npu) {
                 Ok(out) => return out,
                 Err(FxError::NoSlot) if !self.noslot_said => {
                     self.noslot_said = true;
@@ -808,6 +832,65 @@ impl EffectsChain {
             }
         }
         self.pass_through(cmd, input)
+    }
+
+    /// Scaling modes 9 and 10: the input goes to the network (npu.rs), the newest finished picture comes back. Leaves the
+    /// input readable by transfer in the layout `input` then says. None = nothing to draw yet, or not an 8-bit picture.
+    fn npu_step(&mut self, cmd: vk::CommandBuffer, input: &mut FxInput) -> Option<NpuDraw> {
+        let fmt = if input.format == vk::Format::UNDEFINED { self.scene_fmt } else { input.format };
+        if fmt != vk::Format::R8G8B8A8_UNORM || self.fx_fmt != FX_FORMAT {
+            if !self.npu_format_said {
+                self.npu_format_said = true;
+                fx_log("effects", "NPU upscaler: HDR pictures use SGSR HQ");
+            }
+            return None;
+        }
+        if self.npu.is_none() {
+            self.npu = NpuPass::new(self.fxd.clone()).ok();
+        }
+        let (Some(n), Some(o)) = (self.npu.as_mut(), self.objects.as_mut()) else { return None };
+        if o.npu.is_none() {
+            let dev = &self.fxd.device;
+            o.npu = gpu::shader(dev, &spv::UPSCALE_VERT)
+                .and_then(|v| {
+                    let r = npu::pipeline(dev, v, n.dsl, o.rp, PC_MAX_SIZE);
+                    // SAFETY: the module is only needed while the pipeline is built.
+                    unsafe { dev.destroy_shader_module(v, None) };
+                    r
+                })
+                .ok();
+            o.npu?;
+        }
+        let layout = if input.layout == vk::ImageLayout::GENERAL { vk::ImageLayout::GENERAL } else { vk::ImageLayout::TRANSFER_SRC_OPTIMAL };
+        let (t, r) = (vk::PipelineStageFlags::TRANSFER, vk::AccessFlags::TRANSFER_READ);
+        gpu::barrier(&self.fxd.device, cmd, input.image, input.layout, layout, input.src_stage, input.src_access, t, r);
+        (input.layout, input.src_stage, input.src_access) = (layout, t, r);
+        n.step(cmd, input.image, layout, (input.width, input.height, self.cur.npu_variant().unwrap_or(0)), &self.clock)
+    }
+
+    /// Scaling modes 9 and 10: the network got ready, or a finished picture waits, and the scene has nothing new.
+    /// True = redraw now.
+    pub fn redraw_for_npu(&mut self) -> bool {
+        let Some(n) = self.npu.as_mut() else { return false };
+        if self.cur.npu_variant().is_none() {
+            return false;
+        }
+        if n.opened() {
+            n.redraw_only(false);
+            return true;
+        }
+        if !n.news() {
+            return false;
+        }
+        n.redraw_only(true);
+        true
+    }
+
+    /// The scene changed: the next frame is not only a redraw.
+    pub fn new_content(&mut self) {
+        if let Some(n) = self.npu.as_mut() {
+            n.redraw_only(false);
+        }
     }
 
     /// Nothing to do / unavailable: present the input as it is (TRANSFER_SRC, GENERAL stays GENERAL).
@@ -831,7 +914,7 @@ impl EffectsChain {
         FxOutput { image: input.image, width: input.width, height: input.height, layout, is_input: true, input_layout: layout }
     }
 
-    fn record_chain(&mut self, cmd: vk::CommandBuffer, input: &FxInput, plan: &ChainPlan) -> Result<FxOutput, FxError> {
+    fn record_chain(&mut self, cmd: vk::CommandBuffer, input: &FxInput, plan: &ChainPlan, npu: Option<NpuDraw>) -> Result<FxOutput, FxError> {
         let (in_w, in_h, cw, ch) = (input.width, input.height, plan.width, plan.height);
         let nis_fast = self.objects.as_ref().is_some_and(Objects::nis_fast);
         let general = input.layout == vk::ImageLayout::GENERAL;
@@ -909,6 +992,33 @@ impl EffectsChain {
                     // covers the chain target = nearest scale + sharpen, as X11 does (E6-8).
                     let pc = push::rcas_con(sharp01, in_w as f32, in_h as f32);
                     pass(dev, cmd, o, P::Rcas, &mut set.t[d], input_ds, bytes_of(&pc), frame);
+                }
+                9 | 10 => {
+                    // The network's detail on the bilinear picture -> mid, then RCAS with the slider -> dst.
+                    let (Some((pl, pipe)), Some(n)) = (o.npu, npu) else { return Err(FxError::Unavailable) };
+                    let pc = PcNpu {
+                        ndc: FULL_NDC,
+                        in_size: [in_w as f32, in_h as f32],
+                        detail_scale: n.detail_scale,
+                        exact: if cw == in_w * 2 && ch == in_h * 2 { 1.0 } else { 0.0 },
+                    };
+                    let sharpen = s.sharp_pct > 0;
+                    let dst = if sharpen { &mut set.mid } else { &mut set.t[d] };
+                    gpu::begin_full_pass(dev, cmd, o.rp, dst.fb, dst.w as u32, dst.h as u32);
+                    // SAFETY: inside the render pass on `cmd`; pipeline, layout and sets are live and compatible.
+                    unsafe {
+                        dev.cmd_bind_pipeline(cmd, vk::PipelineBindPoint::GRAPHICS, pipe);
+                        dev.cmd_bind_descriptor_sets(cmd, vk::PipelineBindPoint::GRAPHICS, pl, 0, &[n.ds], &[]);
+                        dev.cmd_push_constants(cmd, pl, vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT, 0, bytes_of(&pc));
+                        dev.cmd_draw(cmd, 4, 1, 0, 0);
+                        dev.cmd_end_render_pass(cmd);
+                    }
+                    dst.last_use = frame;
+                    if sharpen {
+                        let r = push::rcas_con(sharp01, cw as f32, ch as f32);
+                        let mid_ds = set.mid.ds;
+                        pass(dev, cmd, o, P::Rcas, &mut set.t[d], mid_ds, bytes_of(&r), frame);
+                    }
                 }
                 _ => {
                     // FSR (4) / FSR Fit (5): EASU input -> mid, RCAS mid -> dst, both at chain res.
@@ -1121,6 +1231,9 @@ impl Drop for EffectsChain {
         }
         if let Some(o) = &self.objects {
             o.destroy(dev);
+        }
+        if let Some(n) = &mut self.npu {
+            n.destroy();
         }
     }
 }

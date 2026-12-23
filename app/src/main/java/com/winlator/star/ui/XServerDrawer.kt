@@ -1332,7 +1332,8 @@ internal fun GraphicsEffectsSection(state: XServerDrawerState) {
         ScalingModeHeader("Scaling mode", vkHeaderColor)
         if (waylandFxBlocked) WaylandNotYetNote()
         Spacer(Modifier.height(2.dp))
-        UpscalerModeButtons(upscalerMode, vkEnabled) {
+        val npuUpscaler by XServerDialogState.npuUpscalerAvailable.collectAsState()
+        UpscalerModeButtons(upscalerMode, vkEnabled, npuUpscaler) {
             upscalerMode = it
             XServerDialogState.setUpscalerMode(it)
             lookTouchedScaling()
@@ -1341,7 +1342,7 @@ internal fun GraphicsEffectsSection(state: XServerDrawerState) {
 
         // "Sharpness" controls the REAL upscaler sharpness (RCAS stops / SGSR EdgeSharpness /
         // NIS sharpness) and only applies to the sharpening scaling modes (SGSR/FSR/FSR-Fit/Sharpen/NIS/SGSR HQ).
-        if (upscalerMode in 3..8) {
+        if (upscalerMode in 3..10) {
             val initUpscaleSharpness by XServerDialogState.upscaleSharpness.collectAsState()
             var upscaleSharpness by remember(initUpscaleSharpness) { mutableIntStateOf(initUpscaleSharpness) }
             Spacer(Modifier.height(4.dp))
@@ -3201,14 +3202,14 @@ private fun ScalingModeHeader(title: String, color: Color, modifier: Modifier = 
 }
 
 @Composable
-private fun UpscalerModeButtons(selected: Int, enabled: Boolean, onSelect: (Int) -> Unit) {
+private fun UpscalerModeButtons(selected: Int, enabled: Boolean, npu: Boolean = false, onSelect: (Int) -> Unit) {
     val accent = MaterialTheme.colorScheme.primary
     val accentDim = LocalAccentDim.current
     val options = listOf(
         0 to "None", 1 to "Linear", 2 to "Nearest",
         3 to "SGSR", 8 to "SGSR HQ", 4 to "FSR",
         5 to "FSR (Fit)", 6 to "Sharpen", 7 to "NIS"
-    )
+    ) + if (npu) listOf(9 to "NPU Smooth", 10 to "NPU Crisp") else emptyList()
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         options.chunked(3).forEach { row ->
             Row(

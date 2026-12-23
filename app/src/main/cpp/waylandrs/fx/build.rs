@@ -32,6 +32,7 @@ const SPIRV: &[(&str, char, &str, &str)] = &[
     ("FSR_EASU_HALF_FRAG", 'W', "fsr_easu_half_frag.h", "fsr_easu_half_code"),
     ("FSR_RCAS_HALF_FRAG", 'W', "fsr_rcas_half_frag.h", "fsr_rcas_half_code"),
     ("CAS_FFX_HALF_FRAG", 'W', "cas_ffx_half_frag.h", "cas_ffx_half_code"),
+    ("NPU_X2_FRAG", 'W', "npu_x2_frag.h", "npu_x2_code"),
     ("HDR_ENCODE_FRAG", 'C', "hdr_encode_frag.h", "hdr_encode_code"),
     ("BLEND_VERT", 'C', "blend_vert.h", "blend_vert_code"),
     ("BLEND_FRAG", 'C', "blend_frag.h", "blend_frag_code"),

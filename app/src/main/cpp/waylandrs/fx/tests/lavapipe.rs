@@ -755,7 +755,7 @@ fn npu_upscaler() {
     let ctl = EffectsControl::new();
     ctl.set_scaling(9);
     ctl.set_upscale_sharpness(0);
-    let mut fx = EffectsChain::new(fxd, ctl);
+    let mut fx = EffectsChain::new(fxd, ctl.clone());
     let mut frame = 0;
     let mut one = |out_w: i32, out_h: i32| {
         frame += 1;
@@ -842,6 +842,35 @@ fn npu_upscaler() {
         }
     }
     assert_eq!(redraws, 1, "one redraw for the last picture");
+    // Paused game: the mode is picked again and no new frame ever comes. The network's picture still gets on screen.
+    ctl.set_scaling(1);
+    fx.sync();
+    ctl.set_scaling(9);
+    if let Ok(mut s) = seen.lock() {
+        s.clear();
+    }
+    let mut last = Vec::new();
+    for tick in 0..200 {
+        if fx.sync() | fx.redraw_for_npu() {
+            frame += 1;
+            fx.begin_frame(frame, frame - 1);
+            let mut o = None;
+            g.run(|cmd| {
+                g.barrier(cmd, img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+                // SAFETY: recording a copy between live objects.
+                unsafe { g.dev.cmd_copy_buffer_to_image(cmd, buf, img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[Gpu::region(w as u32, h as u32)]) };
+                o = Some(fx.record(cmd, &FxInput::after_composite(img, w as i32, h as i32), 80, 48));
+            });
+            let o = o.unwrap_or_else(|| panic!("nothing recorded"));
+            last = g.read(o.image, o.layout, 80, 48);
+        }
+        if tick > 60 && !fx.redraw_for_npu() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(3));
+    }
+    let worst = last.iter().enumerate().flat_map(|(i, p)| (0..3).map(move |c| (i, c, p[c]))).map(|(i, c, v)| (x2((i % 80) as i32, (i / 80) as i32, c) * 255.0 - v as f32).abs()).fold(0.0f32, f32::max);
+    assert!(!last.is_empty() && worst <= 2.0, "a paused game still gets the network's picture: off by {worst}");
     drop(fx);
     // SAFETY: GPU idle.
     unsafe {

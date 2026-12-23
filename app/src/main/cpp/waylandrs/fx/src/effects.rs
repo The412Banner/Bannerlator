@@ -867,10 +867,18 @@ impl EffectsChain {
         n.step(cmd, input.image, layout, input.width, input.height, &self.clock)
     }
 
-    /// Scaling mode 9: a finished picture waits and the scene has nothing new. True = redraw now.
+    /// Scaling mode 9: the network got ready, or a finished picture waits, and the scene has nothing new.
+    /// True = redraw now.
     pub fn redraw_for_npu(&mut self) -> bool {
         let Some(n) = self.npu.as_mut() else { return false };
-        if self.cur.scaling != 9 || !n.news() {
+        if self.cur.scaling != 9 {
+            return false;
+        }
+        if n.opened() {
+            n.redraw_only(false);
+            return true;
+        }
+        if !n.news() {
             return false;
         }
         n.redraw_only(true);

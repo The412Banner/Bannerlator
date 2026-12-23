@@ -124,7 +124,8 @@ struct Ready {
 
 enum State {
     Idle,
-    Opening((i32, i32), Receiver<Result<Box<dyn NpuEngine>, String>>),
+    /// The flag goes up when the answer is there.
+    Opening((i32, i32), Receiver<Result<Box<dyn NpuEngine>, String>>, Arc<AtomicBool>),
     Ready(Box<Ready>),
     /// This size cannot run (with the opener of that serial).
     Failed((i32, i32), u32),
@@ -181,7 +182,7 @@ impl NpuPass {
         match &self.state {
             State::Ready(r) if r.size == (w, h) => return true,
             State::Failed(s, n) if *s == (w, h) && *n == OPEN_SERIAL.load(Ordering::Acquire) => return false,
-            State::Opening(size, rx) => {
+            State::Opening(size, rx, _) => {
                 let size = *size;
                 let r = match rx.try_recv() {
                     Err(TryRecvError::Empty) => return false,
@@ -212,11 +213,14 @@ impl NpuPass {
             }
             Some(open) => {
                 let (tx, rx) = channel();
+                let there = Arc::new(AtomicBool::new(false));
+                let up = there.clone();
                 fx_log("effects", &format!("NPU upscaler: preparing {w}x{h}; SGSR HQ until it is ready"));
                 match std::thread::Builder::new().name("npusr-open".into()).spawn(move || {
                     let _ = tx.send(open(w, h));
+                    up.store(true, Ordering::Release);
                 }) {
-                    Ok(_) => State::Opening((w, h), rx),
+                    Ok(_) => State::Opening((w, h), rx, there),
                     Err(_) => State::Failed((w, h), serial),
                 }
             }
@@ -227,6 +231,11 @@ impl NpuPass {
     /// A result newer than the picture on screen is ready.
     pub fn news(&self) -> bool {
         matches!(&self.state, State::Ready(r) if r.newest.load(Ordering::Acquire) > r.shown.map_or(0, |s| s.1))
+    }
+
+    /// The network just got ready (or cannot run): a still picture has to be drawn again to use it.
+    pub fn opened(&self) -> bool {
+        matches!(&self.state, State::Opening(_, _, there) if there.load(Ordering::Acquire))
     }
 
     /// The next frame only redraws (nothing new in the scene), or not after all.

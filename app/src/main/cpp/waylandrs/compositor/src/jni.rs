@@ -167,6 +167,17 @@ pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_native
     (n == table().len()) as jboolean
 }
 
+/// Scaling mode 9 (NPU): which network and NPU runtime; null dir = none.
+#[no_mangle]
+pub extern "system" fn Java_com_winlator_star_wayland_WaylandEngineNative_nativeSetNpuUpscaler(env: *mut JNIEnv, _c: jclass, dir: jstring, model: jstring, tag: jstring, power: jstring) {
+    let open = match (jstr(env, dir), jstr(env, model), jstr(env, tag), jstr(env, power)) {
+        #[cfg(target_os = "android")]
+        (Some(d), Some(m), Some(t), Some(p)) => Some(bwl_fx::open_npu_library(d, m, t, p)),
+        _ => None,
+    };
+    bwl_fx::set_npu_open(open);
+}
+
 // ------------------------------------------------------------------ helpers
 
 fn jstr(env: *mut JNIEnv, s: jstring) -> Option<String> {

@@ -48,6 +48,7 @@ mod tests {
         ("FSR_EASU_HALF_FRAG", 9132, 0x22caee955ec774bc),
         ("FSR_RCAS_HALF_FRAG", 4687, 0xbe3cd136ab6f4d14),
         ("CAS_FFX_HALF_FRAG", 1677, 0x05866b3ab7413acf),
+        ("NPU_X2_FRAG", 1169, 0x147e5a8ef3aafbc3),
         ("HDR_ENCODE_FRAG", 2217, 0xadda4b7ceb876b49),
         ("BLEND_VERT", 402, 0x8e9804c90039e7a6),
         ("BLEND_FRAG", 138, 0x1944650a168e1f10),

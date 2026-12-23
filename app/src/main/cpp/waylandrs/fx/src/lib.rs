@@ -142,7 +142,8 @@
 //!
 //! ### Threading
 //! `EffectsControl` is `Send + Sync` (setters from JNI threads). The pass structs are `Send`, used
-//! from one thread (the one recording `cmd`). No call waits on the GPU or the CPU.
+//! from one thread (the one recording `cmd`). No call waits on the GPU or the CPU, except scaling mode 9
+//! (NPU), which submits what `cmd` holds so far and waits for it and the NPU (npu.rs).
 
 pub mod color;
 
@@ -151,6 +152,7 @@ mod effects;
 mod gpu;
 mod hdr;
 mod log;
+mod npu;
 mod push;
 mod settings;
 mod shaders;
@@ -162,6 +164,9 @@ pub use effects::{
 pub use gpu::{FxDevice, FxError};
 pub use hdr::{HdrCompose, HdrDraw, HdrMode, HdrParams, HDRC_MAX_RECTS, MIXED_FORMAT};
 pub use log::set_log_sink;
+#[cfg(target_os = "android")]
+pub use npu::open_library as open_npu_library;
+pub use npu::{set_npu_open, NpuEngine, NpuInfo, NpuOpen};
 pub use settings::{EffectsControl, FxOrder, FxSettings, Scaling};
 
 use ash::vk;

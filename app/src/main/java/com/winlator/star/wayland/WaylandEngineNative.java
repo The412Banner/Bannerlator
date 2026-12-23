@@ -9,4 +9,8 @@ public final class WaylandEngineNative {
     private WaylandEngineNative() {}
 
     public static native boolean nativeBind(boolean rust);
+
+    /** Scaling mode 9: {@code dataDir} = the NeuralScale data folder (NPU libraries), {@code model} = the network's
+     *  file, {@code tag} = NPU generation + runtime version, {@code power} = NPU power profile. Null dataDir = no NPU. */
+    public static native void nativeSetNpuUpscaler(String dataDir, String model, String tag, String power);
 }

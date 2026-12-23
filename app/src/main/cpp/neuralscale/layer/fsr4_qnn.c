@@ -1317,6 +1317,9 @@ enum {
     WPK_TK_APP_READ_S8  = 6,
     WPK_TK_NATIVE_S8    = 7,
     WPK_TK_STATIC_S8    = 8,
+    // Bannerlator (npusr): one scale per output channel. The float scales follow the data, 4-byte aligned.
+    WPK_TK_STATIC_S8_AXIS  = 9,  // weights HWIO, axis 3
+    WPK_TK_STATIC_S32_AXIS = 10, // bias, axis 0
 
     WPK_OP_CONV2D         = 1,
     WPK_OP_RELU           = 2,
@@ -1327,6 +1330,7 @@ enum {
     WPK_OP_CONVERT        = 7,
     WPK_OP_SLICE_HW       = 8,
     WPK_OP_PAD_HW         = 9,
+    WPK_OP_PRELU          = 10, // Bannerlator (npusr): in_ids[1] = alpha
 };
 
 typedef struct __attribute__((packed)) {
@@ -1459,9 +1463,10 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
     Qnn_Tensor_t *qt = (Qnn_Tensor_t *)calloc(hdr.num_tensors, sizeof(Qnn_Tensor_t));
     uint32_t (*qdims)[4] = (uint32_t (*)[4])calloc(hdr.num_tensors, sizeof(uint32_t[4]));
     char (*qnames)[32] = (char (*)[32])calloc(hdr.num_tensors, sizeof(char[32]));
-    if (!qt || !qdims || !qnames) {
+    Qnn_ScaleOffset_t **qaxis = (Qnn_ScaleOffset_t **)calloc(hdr.num_tensors, sizeof *qaxis);
+    if (!qt || !qdims || !qnames || !qaxis) {
         set_qnn_err("qnn_oom");
-        free(qt); free(qdims); free(qnames);
+        free(qt); free(qdims); free(qnames); free(qaxis);
         g_rt.Q->contextFree(ctx, NULL);
         return 0;
     }
@@ -1515,6 +1520,25 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
         } else if (td.kind == WPK_TK_STATIC_S8) {
             t->v1.type = QNN_TENSOR_TYPE_STATIC;
             t->v1.dataType = QNN_DATATYPE_SFIXED_POINT_8;
+            t->v1.clientBuf.data = payload + td.data_offset;
+            t->v1.clientBuf.dataSize = td.data_size;
+        } else if (td.kind == WPK_TK_STATIC_S8_AXIS || td.kind == WPK_TK_STATIC_S32_AXIS) {
+            const int w8 = td.kind == WPK_TK_STATIC_S8_AXIS;
+            const uint32_t n = td.dims[w8 ? 3 : 0];
+            const size_t so = (size_t)td.data_offset + ((td.data_size + 3u) & ~3u);
+            qaxis[i] = (Qnn_ScaleOffset_t *)calloc(n ? n : 1u, sizeof(Qnn_ScaleOffset_t));
+            if (!qaxis[i] || !n || so + (size_t)n * 4u > hdr.payload_bytes) {
+                set_qnn_err("qnn_t%u_axis", i);
+                ok = 0;
+                break;
+            }
+            for (uint32_t k = 0; k < n; k++) memcpy(&qaxis[i][k].scale, payload + so + k * 4u, 4);
+            t->v1.type = QNN_TENSOR_TYPE_STATIC;
+            t->v1.dataType = w8 ? QNN_DATATYPE_SFIXED_POINT_8 : QNN_DATATYPE_SFIXED_POINT_32;
+            t->v1.quantizeParams.quantizationEncoding = QNN_QUANT_ENC_AXIS_SCALE_OFFSET;
+            t->v1.quantizeParams.axisScaleOffsetEncoding.axis = w8 ? 3 : 0;
+            t->v1.quantizeParams.axisScaleOffsetEncoding.numScaleOffsets = n;
+            t->v1.quantizeParams.axisScaleOffsetEncoding.scaleOffset = qaxis[i];
             t->v1.clientBuf.data = payload + td.data_offset;
             t->v1.clientBuf.dataSize = td.data_size;
         } else {
@@ -1573,6 +1597,8 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
             nparams++;
         } else if (od.op_type == WPK_OP_RELU) {
             type_name = "Relu";
+        } else if (od.op_type == WPK_OP_PRELU) {
+            type_name = "Prelu";
         } else if (od.op_type == WPK_OP_ADD) {
             type_name = "ElementWiseAdd";
         } else if (od.op_type == WPK_OP_CONCAT) {
@@ -1676,6 +1702,8 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
     }
 
     free(qt); free(qdims); free(qnames);
+    for (uint32_t i = 0; i < hdr.num_tensors; i++) free(qaxis[i]);
+    free(qaxis);
 
     if (ok) {
         double t0 = mono_ms();

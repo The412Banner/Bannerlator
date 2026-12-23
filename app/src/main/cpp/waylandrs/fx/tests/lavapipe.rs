@@ -697,3 +697,127 @@ fn lavapipe_end_to_end() {
         g.instance.destroy_instance(None);
     }
 }
+
+/// Stands in for the network: keeps what the GPU handed over and answers with a detail made from it.
+struct FakeNpu {
+    w: usize,
+    h: usize,
+    seen: std::sync::Arc<Mutex<Vec<u8>>>,
+}
+
+const DETAIL: f32 = 0.004;
+
+fn detail_byte(rgba: &[u8], at: usize, c: usize, sub: usize) -> u8 {
+    ((rgba[at * 4 + c] as usize * 7 + sub * 31 + at * 13) % 200 + 28) as u8
+}
+
+impl NpuEngine for FakeNpu {
+    fn info(&self) -> NpuInfo {
+        let n = (self.w * self.h) as u64;
+        NpuInfo { ahb: std::ptr::null_mut(), in_off: 0, in_bytes: n * 4, out_off: 65536, out_bytes: n * 12, detail_scale: DETAIL }
+    }
+    fn run(&mut self, host: Option<&mut [u8]>) -> Result<f64, String> {
+        let host = host.ok_or("no host memory")?;
+        let (input, out) = host.split_at_mut(65536);
+        for at in 0..self.w * self.h {
+            for c in 0..3 {
+                for sub in 0..4 {
+                    out[at * 12 + c * 4 + sub] = detail_byte(input, at, c, sub);
+                }
+            }
+        }
+        if let Ok(mut s) = self.seen.lock() {
+            *s = input[..self.w * self.h * 4].to_vec();
+        }
+        Ok(1.0)
+    }
+}
+
+/// Scaling mode 9: the picture reaches the network byte for byte, its answer lands on the right pixels (exact 2x and
+/// another size), and frames use SGSR HQ until it is ready.
+#[test]
+fn npu_upscaler() {
+    let Some(g) = gpu() else { return };
+    let fxd = FxDevice::new(&g.instance, &g.dev, g.pd, g.qfam);
+    let (w, h) = (40usize, 24usize);
+    let px: Vec<u8> = (0..w * h * 4).map(|i| if i % 4 == 3 { 255 } else { ((i * 37 + i / 7) % 256) as u8 }).collect();
+    let (img, img_mem) = g.image(FX_FORMAT, w as u32, h as u32);
+    let (buf, buf_mem) = g.buffer((w * h * 4) as u64);
+    // SAFETY: host-visible test buffer of this size.
+    unsafe {
+        let p = g.dev.map_memory(buf_mem, 0, vk::WHOLE_SIZE, vk::MemoryMapFlags::empty()).unwrap_or_else(|e| panic!("{e}"));
+        std::ptr::copy_nonoverlapping(px.as_ptr(), p.cast(), px.len());
+        g.dev.unmap_memory(buf_mem);
+    }
+    let seen = std::sync::Arc::new(Mutex::new(Vec::new()));
+    let s2 = seen.clone();
+    set_npu_open(Some(std::sync::Arc::new(move |w, h| Ok(Box::new(FakeNpu { w: w as usize, h: h as usize, seen: s2.clone() }) as Box<dyn NpuEngine>))));
+    let ctl = EffectsControl::new();
+    ctl.set_scaling(9);
+    ctl.set_upscale_sharpness(0);
+    let mut fx = EffectsChain::new(fxd, ctl);
+    let mut frame = 0;
+    let mut one = |out_w: i32, out_h: i32| {
+        frame += 1;
+        fx.begin_frame(frame, frame - 1);
+        let mut o = None;
+        g.run(|cmd| {
+            g.barrier(cmd, img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+            // SAFETY: recording a copy between live objects.
+            unsafe { g.dev.cmd_copy_buffer_to_image(cmd, buf, img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[Gpu::region(w as u32, h as u32)]) };
+            o = Some(fx.record(cmd, &FxInput::after_composite(img, w as i32, h as i32), out_w, out_h));
+        });
+        let o = o.unwrap_or_else(|| panic!("nothing recorded"));
+        assert_eq!((o.width, o.height, o.is_input), (out_w, out_h, false));
+        g.read(o.image, o.layout, out_w as u32, out_h as u32)
+    };
+    // The first frame has no network yet; it is there soon after.
+    one(80, 48);
+    assert!(seen.lock().is_ok_and(|s| s.is_empty()));
+    for _ in 0..200 {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        one(80, 48);
+        if seen.lock().is_ok_and(|s| !s.is_empty()) {
+            break;
+        }
+    }
+    assert!(seen.lock().is_ok_and(|s| *s == px), "the network got the picture unchanged");
+    let x2 = |x: i32, y: i32, c: usize| -> f32 {
+        let (x, y) = (x.clamp(0, 2 * w as i32 - 1), y.clamp(0, 2 * h as i32 - 1));
+        let at = |ix: i32, iy: i32| px[(iy.clamp(0, h as i32 - 1) as usize * w + ix.clamp(0, w as i32 - 1) as usize) * 4 + c] as f32 / 255.0;
+        let (fx, fy) = ((x as f32 + 0.5) / 2.0 - 0.5, (y as f32 + 0.5) / 2.0 - 0.5);
+        let (ix, iy) = (fx.floor(), fy.floor());
+        let (tx, ty, ix, iy) = (fx - ix, fy - iy, ix as i32, iy as i32);
+        let base = (at(ix, iy) * (1.0 - tx) + at(ix + 1, iy) * tx) * (1.0 - ty) + (at(ix, iy + 1) * (1.0 - tx) + at(ix + 1, iy + 1) * tx) * ty;
+        let d = detail_byte(&px, (y / 2) as usize * w + (x / 2) as usize, c, ((y & 1) * 2 + (x & 1)) as usize);
+        (base + (d as f32 - 128.0) * DETAIL).clamp(0.0, 1.0)
+    };
+    let mut worst = 0.0f32;
+    for (i, p) in one(80, 48).iter().enumerate() {
+        for (c, v) in p.iter().take(3).enumerate() {
+            worst = worst.max((x2((i % 80) as i32, (i / 80) as i32, c) * 255.0 - *v as f32).abs());
+        }
+    }
+    assert!(worst <= 2.0, "exact 2x: off by {worst}");
+    let (ow, oh) = (60usize, 36usize);
+    let mut worst = 0.0f32;
+    for (i, p) in one(ow as i32, oh as i32).iter().enumerate() {
+        let (ax, ay) = (((i % ow) as f32 + 0.5) * 80.0 / ow as f32 - 0.5, ((i / ow) as f32 + 0.5) * 48.0 / oh as f32 - 0.5);
+        let (ix, iy) = (ax.floor() as i32, ay.floor() as i32);
+        let (tx, ty) = (ax - ix as f32, ay - iy as f32);
+        for (c, v) in p.iter().take(3).enumerate() {
+            let e = (x2(ix, iy, c) * (1.0 - tx) + x2(ix + 1, iy, c) * tx) * (1.0 - ty) + (x2(ix, iy + 1, c) * (1.0 - tx) + x2(ix + 1, iy + 1, c) * tx) * ty;
+            worst = worst.max((e * 255.0 - *v as f32).abs());
+        }
+    }
+    assert!(worst <= 2.5, "1.5x: off by {worst}");
+    drop(one);
+    drop(fx);
+    // SAFETY: GPU idle.
+    unsafe {
+        g.dev.destroy_image(img, None);
+        g.dev.free_memory(img_mem, None);
+        g.dev.destroy_buffer(buf, None);
+        g.dev.free_memory(buf_mem, None);
+    }
+}

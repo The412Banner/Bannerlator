@@ -164,6 +164,11 @@ object XServerDialogState {
 
     // Terminal debanding / dither. strength 0..200 -> strength/100 LSBs (100 = 1 LSB,
     // the default). Drawer-only / session-live, same lifecycle as CAS/HDR.
+    // Scaling mode 9 (our own network on the NPU): Rust Wayland engine on a phone with a usable NPU.
+    private val _npuUpscalerAvailable = MutableStateFlow(false)
+    val npuUpscalerAvailable: StateFlow<Boolean> = _npuUpscalerAvailable
+    fun setNpuUpscalerAvailable(v: Boolean) { _npuUpscalerAvailable.value = v }
+
     private val _debandEnabled = MutableStateFlow(false)
     val debandEnabled: StateFlow<Boolean> = _debandEnabled
     fun setDebandEnabled(v: Boolean) { _debandEnabled.value = v }
@@ -1033,6 +1038,7 @@ object XServerDialogState {
         _hdrVkEnabled.value    = false
         _upscaleSharpness.value = 75
         _debandEnabled.value   = false
+        _npuUpscalerAvailable.value = false
         _debandStrength.value  = 100
         _vkBrightness.value    = 0f
         _vkContrast.value      = 0f

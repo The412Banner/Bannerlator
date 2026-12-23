@@ -708,7 +708,8 @@ object SteamGameUpdater {
      * [recordKnownBuild], or null when there is no readable stamp. Used to write the game's
      * `appmanifest_<appid>.acf` ([SteamAppManifest]) with the build that is really on disk.
      */
-    internal fun readInstalledStamp(installDir: File): Pair<String, Long>? {
+    @JvmStatic
+    fun readInstalledStamp(installDir: File): Pair<String, Long>? {
         return try {
             val f = File(installDir, BUILD_MARKER_REL)
             if (!f.isFile) return null

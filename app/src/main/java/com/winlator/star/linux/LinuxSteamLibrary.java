@@ -217,7 +217,7 @@ public final class LinuxSteamLibrary {
         // Games the database records in this root.
         for (java.util.Map.Entry<Integer, File> e : recorded.entrySet()) {
             File dir = e.getValue();
-            if (!dir.isDirectory() || !isUnder(dir, root)) continue;
+            if (!hasFiles(dir) || !isUnder(dir, root)) continue;
             if (writeManifest(String.valueOf(e.getKey()), names.get(e.getKey()), dir, steamapps, kept, prefixManifests,
                     depots.get(e.getKey()), sizes.get(e.getKey()))) count++;
         }
@@ -227,7 +227,10 @@ public final class LinuxSteamLibrary {
             for (File dir : dirs) {
                 try {
                     String appId = appIdOfFolder(dir, depotToApp);
-                    if (appId == null || recorded.containsKey(Integer.parseInt(appId))) continue;
+                    if (appId == null) continue;
+                    // A row naming an empty folder is no record of this game (see adoptClientInstalls).
+                    File known = recorded.get(Integer.parseInt(appId));
+                    if (known != null && hasFiles(known)) continue;
                     Log.i(TAG, dir.getName() + " identifies itself as " + appId + " without a database row");
                     if (writeManifest(appId, dir.getName(), dir, steamapps, kept, prefixManifests,
                             depots.get(Integer.parseInt(appId)), sizes.get(Integer.parseInt(appId)))) count++;
@@ -352,6 +355,11 @@ public final class LinuxSteamLibrary {
         String installDir = dir.getName();
         File runtimeManifest = new File(steamapps, manifestName);
         File prefixManifest = prefixManifests.get(manifestName);
+        // The prefix may show the game under Steam's name for it, through a link to a folder called
+        // something else here. A manifest with that name, or one that lists no depots, sends the client
+        // looking for a game that is not there, and it downloads the whole of it again.
+        if (prefixManifest != null && (lacksDepots(prefixManifest)
+                || !installDir.equals(installDirOfManifest(prefixManifest)))) prefixManifest = null;
         if (prefixManifest != null) {
             long runtimeBuild = buildId(runtimeManifest), appBuild = buildId(prefixManifest);
             if (runtimeBuild > appBuild) {
@@ -359,7 +367,8 @@ public final class LinuxSteamLibrary {
             } else if (runtimeBuild == 0L || appBuild > runtimeBuild) {
                 if (!FileUtils.copy(prefixManifest, runtimeManifest)) return false;
             }
-        } else if (!runtimeManifest.isFile() || lacksDepots(runtimeManifest)) {
+        } else if (!runtimeManifest.isFile() || lacksDepots(runtimeManifest)
+                || namesNoFiles(runtimeManifest, dir)) {
             // A manifest that names no depots tells the client the game is installed without saying
             // which files are there or which build they came from, and the only safe reading of that
             // is "verify everything, then fetch what is missing" - Left 4 Dead 2 sat re-verifying
@@ -367,8 +376,11 @@ public final class LinuxSteamLibrary {
             // beside 177 MB of its own files. The app knows better: it recorded every depot it
             // installed and the manifest it installed them from. So write that.
             if (!writeManifestWithDepots(runtimeManifest, appId, name != null ? name : installDir,
-                    installDir, depots, sizeBytes)) {
-                if (runtimeManifest.isFile()) return true;   // leave what is already there
+                    dir, depots, sizeBytes)) {
+                if (runtimeManifest.isFile() && !namesNoFiles(runtimeManifest, dir)) {
+                    kept.add(manifestName);
+                    return true;   // leave what is already there
+                }
                 com.winlator.star.store.RealSteamLauncher.writeAppManifest(
                         runtimeManifest, Integer.parseInt(appId), name != null ? name : installDir, installDir, 0L);
             }
@@ -417,12 +429,12 @@ public final class LinuxSteamLibrary {
                         String n = nmCheck.group(1);
                         if (n.startsWith("Proton") || n.startsWith("Steam Linux Runtime") || n.startsWith("Steamworks") || n.equals("FEX")) continue;
                     }
-                    if (!isInstalled(text)) continue;   // not on disk yet
+                    if (!isInstalled(text) || filesMissing(text)) continue;   // not on disk yet
                     Matcher dir = INSTALLDIR.matcher(text);
                     Matcher nm = NAME.matcher(text);
                     if (!dir.find()) continue;
                     File folder = new File(lib[1], dir.group(1));
-                    if (!folder.isDirectory()) continue;
+                    if (!hasFiles(folder)) continue;
                     com.winlator.star.store.SteamDatabase.GameRow row = db.getGame(appId);
                     // The build stamp is kept in step with the manifest on every pass, before the
                     // row is considered. A game adopted by an earlier run needs nothing recorded
@@ -497,7 +509,27 @@ public final class LinuxSteamLibrary {
      * all is treated as installed, which is how the app's own manifests read before the client
      * has touched them; one that is being removed (2048) is not.
      */
-    private static boolean isInstalled(String manifest) {
+    /** The client calls a game installed (4) while it is still looking for its files (32). */
+    static boolean filesMissing(String manifest) {
+        Matcher st = STATE.matcher(manifest);
+        try {
+            return st.find() && (Integer.parseInt(st.group(1)) & 32) != 0;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    static boolean hasFiles(File dir) {
+        return dir.isDirectory() && !isEmptyShell(dir);
+    }
+
+    /** Whether a manifest points at a folder with nothing in it while the game is in {@code dir}, beside it. */
+    static boolean namesNoFiles(File manifest, File dir) {
+        String named = installDirOfManifest(manifest);
+        return named != null && !named.equals(dir.getName()) && !hasFiles(new File(dir.getParentFile(), named));
+    }
+
+    static boolean isInstalled(String manifest) {
         if (manifest == null) return false;
         Matcher st = STATE.matcher(manifest);
         if (!st.find()) return true;
@@ -626,7 +658,7 @@ public final class LinuxSteamLibrary {
      * the depots there is nothing worth writing, so this reports failure and the caller keeps
      * whatever was there.
      */
-    private static boolean writeManifestWithDepots(File acf, String appId, String name, String installDir,
+    private static boolean writeManifestWithDepots(File acf, String appId, String name, File dir,
                                                    java.util.List<com.winlator.star.store.SteamDatabase.DepotManifestRow> depots,
                                                    Long sizeBytes) {
         if (depots == null || depots.isEmpty()) return false;
@@ -646,12 +678,16 @@ public final class LinuxSteamLibrary {
         // downloader, matches its single depot to the byte - so prefer that over the store's
         // catalogue estimate, which is a different number for the same game.
         long onDisk = total > 0 ? total : (sizeBytes != null ? sizeBytes : 0L);
+        // The build the app stamped on the folder when it installed or updated the game.
+        kotlin.Pair<String, Long> build = com.winlator.star.store.SteamGameUpdater.readInstalledStamp(dir);
+        if (build != null && !"public".equals(build.getFirst())) build = null;
         String text = "\"AppState\"\n{\n"
                 + "\t\"appid\"\t\t\"" + appId + "\"\n"
                 + "\t\"universe\"\t\t\"1\"\n"
                 + "\t\"name\"\t\t\"" + vdf(name) + "\"\n"
                 + "\t\"StateFlags\"\t\t\"4\"\n"
-                + "\t\"installdir\"\t\t\"" + vdf(installDir) + "\"\n"
+                + "\t\"installdir\"\t\t\"" + vdf(dir.getName()) + "\"\n"
+                + (build != null ? "\t\"buildid\"\t\t\"" + build.getSecond() + "\"\n" : "")
                 + "\t\"SizeOnDisk\"\t\t\"" + onDisk + "\"\n"
                 + "\t\"LastOwner\"\t\t\"0\"\n"
                 + "\t\"InstalledDepots\"\n\t{\n" + sb + "\t}\n"

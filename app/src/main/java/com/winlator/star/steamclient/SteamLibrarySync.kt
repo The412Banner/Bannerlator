@@ -45,7 +45,9 @@ object SteamLibrarySync {
             binds = LinuxSteamLibrary.prepare(ctx, manager.containers, root)
             LinuxSteamLibrary.adoptClientInstalls(ctx, root)
             registerCardLibrary(steam, binds)
-            registerStoreLibraries(steam, binds, LinuxSteamLibrary.extraLibraries(ctx))
+            val extra = LinuxSteamLibrary.extraLibraries(ctx)
+            forgetGoneLibraries(root, steam, extra.map { it[0] })
+            registerStoreLibraries(steam, binds, extra)
             nameLibraries(steam, libraryNames(ctx, SteamClientContainers.default(manager)))
         } catch (t: Throwable) {
             Log.w(TAG, "steam library", t); log("library: Steam games not presented (${t.message})")
@@ -212,6 +214,32 @@ object SteamLibrarySync {
         val tmp = File(cfg.path + ".bl-tmp")
         tmp.writeText(out)
         if (!tmp.renameTo(cfg)) tmp.delete()
+    }
+
+    /** Takes store libraries whose folder is not there off the client's lists (see [LinuxSteamLibrary]'s side of it). */
+    private fun forgetGoneLibraries(root: File, steam: File, present: List<String>) {
+        for (f in listOf(File(steam, "steamapps/libraryfolders.vdf"), File(steam, "config/libraryfolders.vdf"))) {
+            if (!f.isFile) continue
+            val text = f.readText()
+            val out = withoutLibraries(text) { path ->
+                path.startsWith(LinuxSteamLibrary.GUEST_LIBRARY_PREFIX) && path != LinuxSteamLibrary.GUEST_ROOT_SD &&
+                    path !in present && !LinuxSteamLibrary.keepsGames(root, path)
+            }
+            if (out != text) f.writeText(out)
+        }
+    }
+
+    /** [text] (a libraryfolders.vdf) without the libraries whose path is [gone], the rest numbered in order. */
+    internal fun withoutLibraries(text: String, gone: (String) -> Boolean): String {
+        val heads = Regex("(?m)^\\t\"\\d+\"\\s*\\n\\t\\{\\s*\\n").findAll(text).toList()
+        if (heads.isEmpty()) return text
+        val end = Regex("(?m)^\\t\\}[ \\t]*\\r?\\n?")
+        val blocks = heads.map { h -> text.substring(h.range.first, (end.find(text, h.range.last + 1) ?: return text).range.last + 1) }
+        val kept = blocks.filterNot { b -> Regex("\"path\"\\s+\"([^\"]*)\"").find(b)?.let { gone(it.groupValues[1]) } ?: false }
+        if (kept.size == blocks.size) return text
+        val first = heads.first().range.first
+        val rest = text.substring(text.indexOf(blocks.last(), first) + blocks.last().length)
+        return text.substring(0, first) + kept.mapIndexed { i, b -> b.replaceFirst(Regex("\"\\d+\""), "\"$i\"") }.joinToString("") + rest
     }
 
     /**

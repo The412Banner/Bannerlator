@@ -147,6 +147,7 @@ public final class LinuxSteamLibrary {
         // The store's own library folders (Steam store > Library locations): one library each, so the
         // games the store put there show as installed and the client offers them as install locations.
         List<String[]> extra = extraLibraries(context);
+        retireGoneLibraries(rootfs, extra);
         for (String[] lib : extra) {
             File base = new File(lib[1]);
             total += presentRoot(base, lib[0], rootfs, recorded, names, sizes, depots, depotToApp, prefixManifests, binds);
@@ -290,6 +291,39 @@ public final class LinuxSteamLibrary {
      * the main library, where the client now looks for them, and the rest - manifests this app
      * wrote and an empty mount point - is removed.
      */
+    /**
+     * A store library whose folder is gone (deleted, or its card pulled) is not shown to the client this
+     * time, but the manifests kept for it stay behind, and the client then holds its games to that library:
+     * it offers no other place to install them. They go; the ones still wanted are written again from the
+     * database when the folder is back. Files the client may have put there itself are left, with their manifest.
+     */
+    private static void retireGoneLibraries(File rootfs, List<String[]> present) {
+        Set<String> names = new HashSet<>();
+        for (String[] lib : present) names.add(new File(lib[0]).getName());
+        names.add(new File(GUEST_ROOT_SD).getName());   // the card's own library, not one of these
+        String prefix = new File(GUEST_LIBRARY_PREFIX + "x").getName();
+        prefix = prefix.substring(0, prefix.length() - 1);
+        File[] libraries = new File(rootfs, "mnt").listFiles(File::isDirectory);
+        if (libraries == null) return;
+        for (File library : libraries) {
+            if (!library.getName().startsWith(prefix) || names.contains(library.getName())) continue;
+            File steamapps = new File(library, "steamapps");
+            File[] manifests = steamapps.listFiles((d, name) -> MANIFEST.matcher(name).matches());
+            if (manifests == null) continue;
+            for (File manifest : manifests) {
+                String installDir = installDirOfManifest(manifest);
+                if (installDir != null && hasFiles(new File(steamapps, "common/" + installDir))) continue;
+                if (manifest.delete()) Log.i(TAG, "dropped " + manifest.getName() + ": " + library.getName() + " is not there");
+            }
+        }
+    }
+
+    /** Whether the client still has games in store library {@code guest} although its folder is not shown. */
+    public static boolean keepsGames(File rootfs, String guest) {
+        File[] left = new File(rootfs, guest.substring(1) + "/steamapps").listFiles((d, name) -> MANIFEST.matcher(name).matches());
+        return left != null && left.length > 0;
+    }
+
     private static void retireOldLibrary(File rootfs) {
         File old = new File(rootfs, "mnt/bannerlator/steamapps");
         if (!old.isDirectory()) return;
@@ -576,6 +610,13 @@ public final class LinuxSteamLibrary {
         return true;
     }
 
+    /** The phone's own storage is always there, so a folder missing from it is gone - if it can be read at all. */
+    private static boolean onReadablePhoneStorage(File dir) {
+        File phone = android.os.Environment.getExternalStorageDirectory();
+        String[] names = phone.list();
+        return names != null && names.length > 0 && isUnder(dir, phone);
+    }
+
     private static void releaseClientUninstalls(android.content.Context context) {
         try {
             com.winlator.star.store.SteamDatabase db = com.winlator.star.store.SteamDatabase.getInstance(context);
@@ -594,7 +635,8 @@ public final class LinuxSteamLibrary {
                 boolean gone = !dir.isDirectory();
                 boolean shell = !gone && isEmptyShell(dir);
                 if (!gone && !shell) continue;
-                boolean visible = isUnder(dir, internalRoot) || (cardRoot != null && isUnder(dir, cardRoot));
+                boolean visible = isUnder(dir, internalRoot) || (cardRoot != null && isUnder(dir, cardRoot))
+                        || (gone && onReadablePhoneStorage(dir));
                 if (!visible) continue;
                 db.markUninstalled(row.appId);
                 if (shell) com.winlator.star.core.FileUtils.delete(dir);

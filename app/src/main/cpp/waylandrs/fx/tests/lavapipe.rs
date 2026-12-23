@@ -714,9 +714,9 @@ fn detail_byte(rgba: &[u8], at: usize, c: usize, sub: usize) -> u8 {
 impl NpuEngine for FakeNpu {
     fn info(&self) -> NpuInfo {
         let n = (self.w * self.h) as u64;
-        NpuInfo { ahb: std::ptr::null_mut(), in_off: 0, in_bytes: n * 4, out_off: 65536, out_bytes: n * 12, detail_scale: DETAIL }
+        NpuInfo { ahb: std::ptr::null_mut(), in_off: 0, in_bytes: n * 4, out_off: 65536, out_bytes: n * 12, slot_bytes: 131072, slots: 4, detail_scale: DETAIL }
     }
-    fn run(&mut self, host: Option<&mut [u8]>) -> Result<f64, String> {
+    fn run(&mut self, _slot: usize, host: Option<&mut [u8]>) -> Result<f64, String> {
         let host = host.ok_or("no host memory")?;
         let (input, out) = host.split_at_mut(65536);
         for at in 0..self.w * self.h {
@@ -734,7 +734,7 @@ impl NpuEngine for FakeNpu {
 }
 
 /// Scaling mode 9: the picture reaches the network byte for byte, its answer lands on the right pixels (exact 2x and
-/// another size), and frames use SGSR HQ until it is ready.
+/// another size), frames use SGSR HQ until it is ready, and a finished picture asks for one redraw only.
 #[test]
 fn npu_upscaler() {
     let Some(g) = gpu() else { return };
@@ -771,6 +771,13 @@ fn npu_upscaler() {
         assert_eq!((o.width, o.height, o.is_input), (out_w, out_h, false));
         g.read(o.image, o.layout, out_w as u32, out_h as u32)
     };
+    // Frames until the network's picture is on screen (the scene never changes, so any finished one is right).
+    let settle = |one: &mut dyn FnMut(i32, i32) -> Vec<[u8; 4]>| {
+        for _ in 0..4 {
+            one(80, 48);
+            std::thread::sleep(std::time::Duration::from_millis(8));
+        }
+    };
     // The first frame has no network yet; it is there soon after.
     one(80, 48);
     assert!(seen.lock().is_ok_and(|s| s.is_empty()));
@@ -782,6 +789,7 @@ fn npu_upscaler() {
         }
     }
     assert!(seen.lock().is_ok_and(|s| *s == px), "the network got the picture unchanged");
+    settle(&mut one);
     let x2 = |x: i32, y: i32, c: usize| -> f32 {
         let (x, y) = (x.clamp(0, 2 * w as i32 - 1), y.clamp(0, 2 * h as i32 - 1));
         let at = |ix: i32, iy: i32| px[(iy.clamp(0, h as i32 - 1) as usize * w + ix.clamp(0, w as i32 - 1) as usize) * 4 + c] as f32 / 255.0;
@@ -811,7 +819,22 @@ fn npu_upscaler() {
         }
     }
     assert!(worst <= 2.5, "1.5x: off by {worst}");
-    drop(one);
+    // One more frame, then nothing new: exactly one redraw once its picture is ready.
+    one(80, 48);
+    let mut redraws = 0;
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(3));
+        if fx.redraw_for_npu() {
+            redraws += 1;
+            frame += 1;
+            fx.begin_frame(frame, frame - 1);
+            g.run(|cmd| {
+                g.barrier(cmd, img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+                fx.record(cmd, &FxInput::after_composite(img, w as i32, h as i32), 80, 48);
+            });
+        }
+    }
+    assert_eq!(redraws, 1, "one redraw for the last picture");
     drop(fx);
     // SAFETY: GPU idle.
     unsafe {

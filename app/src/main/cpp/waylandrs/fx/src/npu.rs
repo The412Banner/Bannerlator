@@ -1,39 +1,44 @@
 //! Own NPU upscaler (scaling mode 9): the picture goes through a small network on the Hexagon NPU
 //! (npusr/npusr.c, `libbanner_npusr.so`), npu_x2.frag puts the result together.
 //!
-//! The NPU works between two GPU steps, so `run()` ends and submits the caller's command buffer, waits for
-//! it, runs the network and starts the same command buffer again (its frame has not been submitted yet and
-//! its first part is done, so the caller records on as if nothing happened). GPU and NPU share one buffer.
+//! The frame being recorded hands its picture over: a copy into memory the GPU and the NPU share, one copy to
+//! draw from later, then a GPU event. A worker thread waits for that event and runs the network. The frame
+//! itself shows the newest picture that is ready, so nothing here waits for the GPU or the NPU; what is shown
+//! is one refresh behind. When a result is ready and no new frame comes, `news()` asks for a redraw.
 //!
 //! Preparing a size (a second or so the first time) happens on a thread of its own; frames use SGSR HQ
-//! until it is ready, and for the rest of the session when it failed.
+//! until the first result, and for the rest of the session when it failed.
 
-use crate::gpu::{self, FxDevice, FxError, COLOR_LAYERS};
+use crate::gpu::{self, Clock, FxDevice, FxError, COLOR_LAYERS};
 use crate::log::fx_log;
 use crate::shaders as spv;
 use ash::vk;
-use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::mpsc::{channel, Receiver, TryRecvError};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
+use std::sync::mpsc::{channel, Receiver, Sender, TryRecvError};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 /// What the network shares with the GPU.
 #[derive(Clone, Copy, Debug)]
 pub struct NpuInfo {
-    /// AHardwareBuffer* (null = host memory given by the engine's `host_memory`, tests only).
+    /// AHardwareBuffer* (null = host memory, tests only).
     pub ahb: *mut std::ffi::c_void,
+    /// Slot 0; slot k is k * slot_bytes further.
     pub in_off: u64,
     pub in_bytes: u64,
     pub out_off: u64,
     pub out_bytes: u64,
+    pub slot_bytes: u64,
+    pub slots: usize,
     pub detail_scale: f32,
 }
 
 /// One prepared size of the network.
 pub trait NpuEngine: Send {
     fn info(&self) -> NpuInfo;
-    /// Input is in the buffer; the result is there on return. Milliseconds on the NPU.
-    fn run(&mut self, host: Option<&mut [u8]>) -> Result<f64, String>;
+    /// The slot's input is in the buffer; its result is there on return. Milliseconds on the NPU.
+    /// `host` = the slot's memory (tests only).
+    fn run(&mut self, slot: usize, host: Option<&mut [u8]>) -> Result<f64, String>;
 }
 
 /// Opens the network for a picture size (any thread).
@@ -51,21 +56,69 @@ pub fn set_npu_open(open: Option<NpuOpen>) {
     }
 }
 
-struct Shared {
-    mem: vk::DeviceMemory,
+/// A frame's picture that never reached the GPU (its command buffer was dropped) is given up after this.
+const LOST_MS: u64 = 500;
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Use {
+    Free,
+    /// On its way: recorded in this frame, then on the GPU and the NPU.
+    Busy,
+    /// The result of picture `serial`.
+    Done(u64),
+    /// Last drawn in this frame; free once the GPU is past it.
+    Retiring(u64),
+}
+
+struct Slot {
     in_buf: vk::Buffer,
     out_buf: vk::Buffer,
-    /// Host pointer of the whole memory (tests only).
-    host: Option<(*mut u8, usize)>,
-    pool: vk::DescriptorPool,
+    img: vk::Image,
+    img_mem: vk::DeviceMemory,
+    view: vk::ImageView,
     ds: vk::DescriptorSet,
+    event: vk::Event,
+    used: Use,
+}
+
+struct Shared {
+    mem: vk::DeviceMemory,
+    host: Option<HostMem>,
+    pool: vk::DescriptorPool,
+    slots: Vec<Slot>,
+}
+
+/// The mapped memory (tests only).
+#[derive(Clone, Copy)]
+struct HostMem(*mut u8);
+// SAFETY: a plain mapping; each slot is touched by one side at a time (GPU event / channel order).
+unsafe impl Send for HostMem {}
+
+struct Job {
+    slot: usize,
+    serial: u64,
+    event: vk::Event,
+}
+struct Answer {
+    slot: usize,
+    serial: u64,
+    /// (NPU ms, ms from recording until the NPU started).
+    res: Result<(f64, f64), String>,
 }
 
 struct Ready {
-    engine: Box<dyn NpuEngine>,
     info: NpuInfo,
     shared: Shared,
     size: (i32, i32),
+    jobs: Option<Sender<Job>>,
+    answers: Receiver<Answer>,
+    worker: Option<std::thread::JoinHandle<()>>,
+    quit: Arc<AtomicBool>,
+    /// Serial of the newest finished picture (worker -> `news`).
+    newest: Arc<AtomicU64>,
+    serial: u64,
+    /// The slot on screen.
+    shown: Option<(usize, u64)>,
 }
 
 enum State {
@@ -79,47 +132,51 @@ enum State {
 #[derive(Default)]
 struct Stats {
     frames: u32,
+    skipped: u32,
     npu_ms: f64,
     npu_max: f64,
-    gpu_ms: f64,
-    gpu_max: f64,
+    wait_ms: f64,
+    wait_max: f64,
 }
 
 pub(crate) struct NpuPass {
     fxd: Arc<FxDevice>,
     pub dsl: vk::DescriptorSetLayout,
-    fence: vk::Fence,
+    sampler: vk::Sampler,
     state: State,
     stats: Stats,
     failed_runs: u32,
+    /// The next `step` only redraws: its picture was handed over before.
+    redraw: bool,
 }
 
-// SAFETY: raw pointers are the shared buffer's own (AHB / mapped memory); used from the one recording thread.
-unsafe impl Send for NpuPass {}
+/// What to draw: set 0 = the picture and the network's answer, both of the same moment.
+#[derive(Clone, Copy)]
+pub(crate) struct NpuDraw {
+    pub ds: vk::DescriptorSet,
+    pub detail_scale: f32,
+}
 
 impl NpuPass {
     pub fn new(fxd: Arc<FxDevice>) -> Result<Self, FxError> {
-        let b = [vk::DescriptorSetLayoutBinding::default()
-            .binding(0)
-            .descriptor_type(vk::DescriptorType::STORAGE_BUFFER)
-            .descriptor_count(1)
-            .stage_flags(vk::ShaderStageFlags::FRAGMENT)];
+        let bind = |n: u32, t: vk::DescriptorType| {
+            vk::DescriptorSetLayoutBinding::default().binding(n).descriptor_type(t).descriptor_count(1).stage_flags(vk::ShaderStageFlags::FRAGMENT)
+        };
+        let b = [bind(0, vk::DescriptorType::COMBINED_IMAGE_SAMPLER), bind(1, vk::DescriptorType::STORAGE_BUFFER)];
         // SAFETY: valid create infos on a live device.
-        unsafe {
-            let dsl = fxd.device.create_descriptor_set_layout(&vk::DescriptorSetLayoutCreateInfo::default().bindings(&b), None)?;
-            let fence = match fxd.device.create_fence(&vk::FenceCreateInfo::default(), None) {
-                Ok(f) => f,
-                Err(e) => {
-                    fxd.device.destroy_descriptor_set_layout(dsl, None);
-                    return Err(e.into());
-                }
-            };
-            Ok(NpuPass { fxd, dsl, fence, state: State::Idle, stats: Stats::default(), failed_runs: 0 })
+        let dsl = unsafe { fxd.device.create_descriptor_set_layout(&vk::DescriptorSetLayoutCreateInfo::default().bindings(&b), None)? };
+        match gpu::sampler(&fxd.device, vk::Filter::LINEAR) {
+            Ok(sampler) => Ok(NpuPass { fxd, dsl, sampler, state: State::Idle, stats: Stats::default(), failed_runs: 0, redraw: false }),
+            Err(e) => {
+                // SAFETY: never used.
+                unsafe { fxd.device.destroy_descriptor_set_layout(dsl, None) };
+                Err(e)
+            }
         }
     }
 
     /// The network is ready for this size (starts preparing it when not).
-    pub fn ready(&mut self, w: i32, h: i32) -> bool {
+    fn ready(&mut self, w: i32, h: i32) -> bool {
         match &self.state {
             State::Ready(r) if r.size == (w, h) => return true,
             State::Failed(s, n) if *s == (w, h) && *n == OPEN_SERIAL.load(Ordering::Acquire) => return false,
@@ -166,107 +223,129 @@ impl NpuPass {
         false
     }
 
-    pub fn detail_scale(&self) -> f32 {
-        if let State::Ready(r) = &self.state { r.info.detail_scale } else { 0.0 }
+    /// A result newer than the picture on screen is ready.
+    pub fn news(&self) -> bool {
+        matches!(&self.state, State::Ready(r) if r.newest.load(Ordering::Acquire) > r.shown.map_or(0, |s| s.1))
     }
 
-    pub fn ds(&self) -> vk::DescriptorSet {
-        if let State::Ready(r) = &self.state { r.shared.ds } else { vk::DescriptorSet::null() }
+    /// The next frame only redraws (nothing new in the scene), or not after all.
+    pub fn redraw_only(&mut self, on: bool) {
+        self.redraw = on;
     }
 
-    /// `img` (RGBA8, `w` x `h`, in `layout`, TRANSFER_SRC_OPTIMAL or GENERAL, readable by transfer) through the
-    /// network. See the module docs for what happens to `cmd`. False = no result, but `cmd` records on.
-    /// Err = `cmd` is unusable.
-    pub fn run(&mut self, cmd: vk::CommandBuffer, img: vk::Image, layout: vk::ImageLayout, w: i32, h: i32) -> Result<bool, FxError> {
-        let State::Ready(r) = &mut self.state else { return Ok(false) };
-        let dev = &self.fxd.device;
-        let t0 = Instant::now();
-        // SAFETY: `cmd` records outside a render pass; image, buffers and fence are live. The command buffer is only
-        // reset after its fence signalled.
-        unsafe {
-            let copy = vk::BufferImageCopy {
-                buffer_offset: 0,
-                buffer_row_length: 0,
-                buffer_image_height: 0,
-                image_subresource: COLOR_LAYERS,
-                image_offset: vk::Offset3D::default(),
-                image_extent: vk::Extent3D { width: w as u32, height: h as u32, depth: 1 },
-            };
-            dev.cmd_copy_image_to_buffer(cmd, img, layout, r.shared.in_buf, &[copy]);
-            let b = vk::BufferMemoryBarrier::default()
-                .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
-                .dst_access_mask(vk::AccessFlags::HOST_READ)
-                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
-                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
-                .buffer(r.shared.in_buf)
-                .size(vk::WHOLE_SIZE);
-            dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::HOST, vk::DependencyFlags::empty(), &[], &[b], &[]);
-            dev.end_command_buffer(cmd)?;
-            dev.reset_fences(&[self.fence])?;
-            let cmds = [cmd];
-            dev.queue_submit(self.fxd.queue(), &[vk::SubmitInfo::default().command_buffers(&cmds)], self.fence)?;
-            dev.wait_for_fences(&[self.fence], true, 2_000_000_000)?;
+    /// `img` (RGBA8, `w` x `h`, in `layout`: TRANSFER_SRC_OPTIMAL or GENERAL, readable by transfer) goes to the network;
+    /// returns the newest picture that is ready (None = none yet).
+    pub fn step(&mut self, cmd: vk::CommandBuffer, img: vk::Image, layout: vk::ImageLayout, w: i32, h: i32, clock: &Clock) -> Option<NpuDraw> {
+        let redraw = std::mem::take(&mut self.redraw);
+        if !self.ready(w, h) {
+            return None;
         }
-        let gpu_ms = t0.elapsed().as_secs_f64() * 1000.0;
-        let host = r.shared.host.map(|(p, n)| {
-            // SAFETY: the mapping of the whole shared memory; the GPU is done with it.
-            unsafe { std::slice::from_raw_parts_mut(p, n) }
-        });
-        let res = r.engine.run(host);
-        // SAFETY: the command buffer finished (fence above).
-        unsafe {
-            dev.reset_command_buffer(cmd, vk::CommandBufferResetFlags::empty())?;
-            dev.begin_command_buffer(cmd, &vk::CommandBufferBeginInfo::default().flags(vk::CommandBufferUsageFlags::ONE_TIME_SUBMIT))?;
-            let b = vk::BufferMemoryBarrier::default()
-                .src_access_mask(vk::AccessFlags::HOST_WRITE)
-                .dst_access_mask(vk::AccessFlags::SHADER_READ)
-                .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
-                .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
-                .buffer(r.shared.out_buf)
-                .size(vk::WHOLE_SIZE);
-            dev.cmd_pipeline_barrier(cmd, vk::PipelineStageFlags::HOST, vk::PipelineStageFlags::FRAGMENT_SHADER, vk::DependencyFlags::empty(), &[], &[b], &[]);
-        }
-        match res {
-            Ok(ms) => {
-                self.failed_runs = 0;
-                let s = &mut self.stats;
-                s.frames += 1;
-                s.npu_ms += ms;
-                s.npu_max = s.npu_max.max(ms);
-                s.gpu_ms += gpu_ms;
-                s.gpu_max = s.gpu_max.max(gpu_ms);
-                if s.frames == 60 || s.frames >= 1200 {
-                    let n = f64::from(s.frames);
-                    fx_log("effects", &format!(
-                        "NPU upscaler {w}x{h}: NPU {:.2} ms (max {:.2}), waiting for the GPU {:.2} ms (max {:.2}), {} frames",
-                        s.npu_ms / n, s.npu_max, s.gpu_ms / n, s.gpu_max, s.frames));
-                    if s.frames >= 1200 {
-                        *s = Stats::default();
+        self.collect(clock);
+        let State::Ready(r) = &mut self.state else { return None };
+        if !redraw {
+            self.stats.frames += 1;
+            match r.shared.slots.iter().position(|s| s.used == Use::Free) {
+                None => self.stats.skipped += 1,
+                Some(i) => {
+                    r.serial += 1;
+                    hand_over(&self.fxd.device, cmd, &r.shared.slots[i], img, layout, w, h);
+                    let job = Job { slot: i, serial: r.serial, event: r.shared.slots[i].event };
+                    if r.jobs.as_ref().is_some_and(|t| t.send(job).is_ok()) {
+                        r.shared.slots[i].used = Use::Busy;
                     }
                 }
-                Ok(true)
             }
-            Err(e) => {
-                self.failed_runs += 1;
-                if self.failed_runs >= 3 {
-                    fx_log("error", &format!("NPU upscaler stopped ({e}): SGSR HQ instead"));
-                    self.drop_ready();
-                    self.state = State::Failed((w, h), OPEN_SERIAL.load(Ordering::Acquire));
+        }
+        r.shown.map(|(i, _)| NpuDraw { ds: r.shared.slots[i].ds, detail_scale: r.info.detail_scale })
+    }
+
+    /// Takes the worker's answers: the newest result becomes the shown one, slots the GPU is done with become free.
+    fn collect(&mut self, clock: &Clock) {
+        let State::Ready(r) = &mut self.state else { return };
+        let mut stop = None;
+        while let Ok(a) = r.answers.try_recv() {
+            match a.res {
+                Ok((ms, wait)) => {
+                    self.failed_runs = 0;
+                    r.shared.slots[a.slot].used = Use::Done(a.serial);
+                    let s = &mut self.stats;
+                    s.npu_ms += ms;
+                    s.npu_max = s.npu_max.max(ms);
+                    s.wait_ms += wait;
+                    s.wait_max = s.wait_max.max(wait);
                 }
-                Ok(false)
+                Err(e) => {
+                    r.shared.slots[a.slot].used = Use::Retiring(clock.frame);
+                    self.failed_runs += 1;
+                    if self.failed_runs >= 5 {
+                        stop = Some(e);
+                    }
+                }
             }
+        }
+        let best = r.shared.slots.iter().enumerate().filter_map(|(i, s)| if let Use::Done(n) = s.used { Some((i, n)) } else { None }).max_by_key(|b| b.1);
+        if let Some(best) = best {
+            if r.shown.is_none_or(|s| best.1 > s.1) {
+                r.shown = Some(best);
+            }
+        }
+        let shown = r.shown.map(|s| s.0);
+        for (i, s) in r.shared.slots.iter_mut().enumerate() {
+            match s.used {
+                // Drawn in the frame before this one at the latest.
+                Use::Done(_) if Some(i) != shown => s.used = Use::Retiring(clock.frame.saturating_sub(1)),
+                Use::Retiring(f) if clock.idle(f) => s.used = Use::Free,
+                _ => {}
+            }
+        }
+        let n = self.stats.frames;
+        if n == 60 || n >= 1200 {
+            let s = &mut self.stats;
+            let k = f64::from((n - s.skipped).max(1));
+            fx_log("effects", &format!(
+                "NPU upscaler {}x{}: NPU {:.2} ms (max {:.2}), {:.2} ms until the picture is there (max {:.2}), {} frames, {} left out",
+                r.size.0, r.size.1, s.npu_ms / k, s.npu_max, s.wait_ms / k, s.wait_max, n, s.skipped));
+            if n >= 1200 {
+                *s = Stats::default();
+            } else {
+                s.frames += 1; // said once
+            }
+        }
+        if let Some(e) = stop {
+            fx_log("error", &format!("NPU upscaler stopped ({e}): SGSR HQ instead"));
+            let size = r.size;
+            self.drop_ready();
+            self.state = State::Failed(size, OPEN_SERIAL.load(Ordering::Acquire));
         }
     }
 
     fn finish(&self, engine: Box<dyn NpuEngine>, size: (i32, i32)) -> Result<Ready, String> {
         let info = engine.info();
-        let shared = share(&self.fxd, self.dsl, &info).map_err(|e| format!("shared GPU/NPU memory: {e}"))?;
-        Ok(Ready { engine, info, shared, size })
+        let shared = share(&self.fxd, self.dsl, self.sampler, &info, size).map_err(|e| format!("shared GPU/NPU memory: {e}"))?;
+        let (jobs, job_rx) = channel();
+        let (answer_tx, answers) = channel();
+        let quit = Arc::new(AtomicBool::new(false));
+        let newest = Arc::new(AtomicU64::new(0));
+        let w = Worker { dev: self.fxd.device.clone(), engine, host: shared.host, slot_bytes: info.slot_bytes as usize, quit: quit.clone(), newest: newest.clone() };
+        let worker = std::thread::Builder::new().name("npusr".into()).spawn(move || w.run(&job_rx, &answer_tx));
+        let worker = match worker {
+            Ok(t) => t,
+            Err(e) => {
+                shared.destroy(&self.fxd.device);
+                return Err(e.to_string());
+            }
+        };
+        Ok(Ready { info, shared, size, jobs: Some(jobs), answers, worker: Some(worker), quit, newest, serial: 0, shown: None })
     }
 
-    /// The queue is idle on the shared buffer after a wait: the last frame's draw may still read it.
+    /// Ends the worker, then waits for the queue: the last frames may still use the slots.
     fn drop_ready(&mut self) {
-        if let State::Ready(r) = std::mem::replace(&mut self.state, State::Idle) {
+        if let State::Ready(mut r) = std::mem::replace(&mut self.state, State::Idle) {
+            r.quit.store(true, Ordering::Release);
+            r.jobs = None;
+            if let Some(t) = r.worker.take() {
+                let _ = t.join();
+            }
             // SAFETY: our queue, used from this thread.
             unsafe {
                 let _ = self.fxd.device.queue_wait_idle(self.fxd.queue());
@@ -281,15 +360,94 @@ impl NpuPass {
         self.state = State::Idle;
         self.stats = Stats::default();
         self.failed_runs = 0;
+        self.redraw = false;
     }
 
     pub fn destroy(&mut self) {
         self.drop_ready();
         // SAFETY: teardown, nothing pending.
         unsafe {
-            self.fxd.device.destroy_fence(self.fence, None);
+            self.fxd.device.destroy_sampler(self.sampler, None);
             self.fxd.device.destroy_descriptor_set_layout(self.dsl, None);
         }
+    }
+}
+
+struct Worker {
+    dev: ash::Device,
+    engine: Box<dyn NpuEngine>,
+    host: Option<HostMem>,
+    slot_bytes: usize,
+    quit: Arc<AtomicBool>,
+    newest: Arc<AtomicU64>,
+}
+
+impl Worker {
+    fn run(mut self, jobs: &Receiver<Job>, answers: &Sender<Answer>) {
+        while let Ok(j) = jobs.recv() {
+            let t0 = Instant::now();
+            let res = self.wait(j.event, t0).and_then(|()| {
+                let waited = t0.elapsed().as_secs_f64() * 1000.0;
+                let host = self.host.map(|m| {
+                    // SAFETY: this slot's part of the mapping; the GPU is done with it (event) and the recording thread leaves
+                    // it alone until the answer.
+                    unsafe { std::slice::from_raw_parts_mut(m.0.add(j.slot * self.slot_bytes), self.slot_bytes) }
+                });
+                self.engine.run(j.slot, host).map(|ms| (ms, waited))
+            });
+            if self.quit.load(Ordering::Acquire) {
+                return;
+            }
+            let ok = res.is_ok();
+            if answers.send(Answer { slot: j.slot, serial: j.serial, res }).is_err() {
+                return;
+            }
+            if ok {
+                self.newest.store(j.serial, Ordering::Release);
+            }
+        }
+    }
+
+    /// Until the GPU has copied the picture. Vulkan has no blocking wait for an event: short sleeps.
+    fn wait(&self, event: vk::Event, t0: Instant) -> Result<(), String> {
+        loop {
+            // SAFETY: a live event of our own.
+            match unsafe { self.dev.get_event_status(event) } {
+                Ok(true) => return Ok(()),
+                Ok(false) => {}
+                Err(e) => return Err(format!("GPU event: {e}")),
+            }
+            if self.quit.load(Ordering::Acquire) || t0.elapsed() > Duration::from_millis(LOST_MS) {
+                return Err("the picture never came".into());
+            }
+            std::thread::sleep(Duration::from_micros(300));
+        }
+    }
+}
+
+/// Records the copy of `img` into the slot (NPU input + the picture to draw from) and the event that says so.
+fn hand_over(dev: &ash::Device, cmd: vk::CommandBuffer, s: &Slot, img: vk::Image, layout: vk::ImageLayout, w: i32, h: i32) {
+    let extent = vk::Extent3D { width: w as u32, height: h as u32, depth: 1 };
+    let (t, f) = (vk::PipelineStageFlags::TRANSFER, vk::PipelineStageFlags::FRAGMENT_SHADER);
+    // SAFETY: `cmd` records outside a render pass; the slot is free (no GPU or NPU use), all handles are live. Nobody waits for
+    // the event on the GPU, so the host may reset it.
+    unsafe {
+        let _ = dev.reset_event(s.event);
+        gpu::barrier(dev, cmd, s.img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL, f, vk::AccessFlags::empty(), t, vk::AccessFlags::TRANSFER_WRITE);
+        let ic = vk::ImageCopy { src_subresource: COLOR_LAYERS, dst_subresource: COLOR_LAYERS, extent, ..Default::default() };
+        dev.cmd_copy_image(cmd, img, layout, s.img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[ic]);
+        let bc = vk::BufferImageCopy { image_subresource: COLOR_LAYERS, image_extent: extent, ..Default::default() };
+        dev.cmd_copy_image_to_buffer(cmd, img, layout, s.in_buf, &[bc]);
+        gpu::barrier(dev, cmd, s.img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL, t, vk::AccessFlags::TRANSFER_WRITE, f, vk::AccessFlags::SHADER_READ);
+        let b = vk::BufferMemoryBarrier::default()
+            .src_access_mask(vk::AccessFlags::TRANSFER_WRITE)
+            .dst_access_mask(vk::AccessFlags::HOST_READ)
+            .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+            .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+            .buffer(s.in_buf)
+            .size(vk::WHOLE_SIZE);
+        dev.cmd_pipeline_barrier(cmd, t, vk::PipelineStageFlags::HOST, vk::DependencyFlags::empty(), &[], &[b], &[]);
+        dev.cmd_set_event(cmd, s.event, t);
     }
 }
 
@@ -298,23 +456,22 @@ impl Shared {
         // SAFETY: no pending use (caller); null handles are ignored. Freeing the memory unmaps it.
         unsafe {
             dev.destroy_descriptor_pool(self.pool, None);
-            dev.destroy_buffer(self.in_buf, None);
-            dev.destroy_buffer(self.out_buf, None);
+            for s in &self.slots {
+                dev.destroy_event(s.event, None);
+                dev.destroy_image_view(s.view, None);
+                dev.destroy_image(s.img, None);
+                dev.free_memory(s.img_mem, None);
+                dev.destroy_buffer(s.in_buf, None);
+                dev.destroy_buffer(s.out_buf, None);
+            }
             dev.free_memory(self.mem, None);
         }
     }
 }
 
-fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, info: &NpuInfo) -> Result<Shared, FxError> {
+fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, sampler: vk::Sampler, info: &NpuInfo, size: (i32, i32)) -> Result<Shared, FxError> {
     let dev = &fxd.device;
-    let mut s = Shared {
-        mem: vk::DeviceMemory::null(),
-        in_buf: vk::Buffer::null(),
-        out_buf: vk::Buffer::null(),
-        host: None,
-        pool: vk::DescriptorPool::null(),
-        ds: vk::DescriptorSet::null(),
-    };
+    let mut s = Shared { mem: vk::DeviceMemory::null(), host: None, pool: vk::DescriptorPool::null(), slots: Vec::new() };
     let r = (|| -> Result<(), FxError> {
         let ahb = !info.ahb.is_null();
         let buffer = |bytes: u64, usage: vk::BufferUsageFlags| -> Result<vk::Buffer, FxError> {
@@ -327,15 +484,26 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, info: &NpuInfo) -> Result
             // SAFETY: valid create info.
             Ok(unsafe { dev.create_buffer(&ci, None) }?)
         };
-        s.in_buf = buffer(info.in_bytes, vk::BufferUsageFlags::TRANSFER_DST)?;
-        s.out_buf = buffer(info.out_bytes, vk::BufferUsageFlags::STORAGE_BUFFER)?;
-        // SAFETY: live buffers.
-        let (ri, ro) = unsafe { (dev.get_buffer_memory_requirements(s.in_buf), dev.get_buffer_memory_requirements(s.out_buf)) };
-        if !info.in_off.is_multiple_of(ri.alignment.max(1)) || !info.out_off.is_multiple_of(ro.alignment.max(1)) {
-            return Err(FxError::Unavailable);
+        for _ in 0..info.slots {
+            s.slots.push(Slot {
+                in_buf: vk::Buffer::null(), out_buf: vk::Buffer::null(), img: vk::Image::null(), img_mem: vk::DeviceMemory::null(),
+                view: vk::ImageView::null(), ds: vk::DescriptorSet::null(), event: vk::Event::null(), used: Use::Free,
+            });
         }
-        let need = (info.in_off + ri.size).max(info.out_off + ro.size);
-        let bits = ri.memory_type_bits & ro.memory_type_bits;
+        let mut bits = u32::MAX;
+        let mut need = 0;
+        for (k, sl) in s.slots.iter_mut().enumerate() {
+            sl.in_buf = buffer(info.in_bytes, vk::BufferUsageFlags::TRANSFER_DST)?;
+            sl.out_buf = buffer(info.out_bytes, vk::BufferUsageFlags::STORAGE_BUFFER)?;
+            // SAFETY: live buffers.
+            let (ri, ro) = unsafe { (dev.get_buffer_memory_requirements(sl.in_buf), dev.get_buffer_memory_requirements(sl.out_buf)) };
+            let at = k as u64 * info.slot_bytes;
+            if !(at + info.in_off).is_multiple_of(ri.alignment.max(1)) || !(at + info.out_off).is_multiple_of(ro.alignment.max(1)) {
+                return Err(FxError::Unavailable);
+            }
+            need = need.max(at + info.in_off + ri.size).max(at + info.out_off + ro.size);
+            bits &= ri.memory_type_bits & ro.memory_type_bits;
+        }
         if ahb {
             let ext = fxd.ahb.as_ref().ok_or(FxError::Unavailable)?;
             let mut p = vk::AndroidHardwareBufferPropertiesANDROID::default();
@@ -359,30 +527,41 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, info: &NpuInfo) -> Result
             // SAFETY: valid allocate info; mapped once, unmapped by freeing.
             unsafe {
                 s.mem = dev.allocate_memory(&vk::MemoryAllocateInfo::default().allocation_size(need).memory_type_index(idx), None)?;
-                s.host = Some((dev.map_memory(s.mem, 0, need, vk::MemoryMapFlags::empty())?.cast(), need as usize));
+                s.host = Some(HostMem(dev.map_memory(s.mem, 0, vk::WHOLE_SIZE, vk::MemoryMapFlags::empty())?.cast()));
             }
         }
-        // SAFETY: fresh buffers, offsets checked above.
-        unsafe {
-            dev.bind_buffer_memory(s.in_buf, s.mem, info.in_off)?;
-            dev.bind_buffer_memory(s.out_buf, s.mem, info.out_off)?;
-        }
-        s.pool = gpu::descriptor_pool(dev, vk::DescriptorType::STORAGE_BUFFER, 1, false)?;
-        let layouts = [dsl];
-        // SAFETY: valid infos; fresh set.
-        unsafe {
-            s.ds = dev
-                .allocate_descriptor_sets(&vk::DescriptorSetAllocateInfo::default().descriptor_pool(s.pool).set_layouts(&layouts))?
-                .into_iter()
-                .next()
-                .ok_or(FxError::Unavailable)?;
-            let bi = [vk::DescriptorBufferInfo { buffer: s.out_buf, offset: 0, range: vk::WHOLE_SIZE }];
-            let wr = [vk::WriteDescriptorSet::default()
-                .dst_set(s.ds)
-                .dst_binding(0)
-                .descriptor_type(vk::DescriptorType::STORAGE_BUFFER)
-                .buffer_info(&bi)];
-            dev.update_descriptor_sets(&wr, &[]);
+        let n = info.slots as u32;
+        let sizes = [
+            vk::DescriptorPoolSize { ty: vk::DescriptorType::COMBINED_IMAGE_SAMPLER, descriptor_count: n },
+            vk::DescriptorPoolSize { ty: vk::DescriptorType::STORAGE_BUFFER, descriptor_count: n },
+        ];
+        // SAFETY: valid create info.
+        s.pool = unsafe { dev.create_descriptor_pool(&vk::DescriptorPoolCreateInfo::default().max_sets(n).pool_sizes(&sizes), None) }?;
+        let (mem, pool) = (s.mem, s.pool);
+        for (k, sl) in s.slots.iter_mut().enumerate() {
+            let at = k as u64 * info.slot_bytes;
+            let usage = vk::ImageUsageFlags::TRANSFER_DST | vk::ImageUsageFlags::SAMPLED;
+            (sl.img, sl.img_mem) = gpu::create_image(fxd, vk::Format::R8G8B8A8_UNORM, size.0 as u32, size.1 as u32, usage, "NPU picture")?;
+            sl.view = gpu::make_view(dev, sl.img, vk::Format::R8G8B8A8_UNORM)?;
+            let layouts = [dsl];
+            // SAFETY: fresh buffers (offsets checked above), valid infos, a fresh set.
+            unsafe {
+                dev.bind_buffer_memory(sl.in_buf, mem, at + info.in_off)?;
+                dev.bind_buffer_memory(sl.out_buf, mem, at + info.out_off)?;
+                sl.event = dev.create_event(&vk::EventCreateInfo::default(), None)?;
+                sl.ds = dev
+                    .allocate_descriptor_sets(&vk::DescriptorSetAllocateInfo::default().descriptor_pool(pool).set_layouts(&layouts))?
+                    .into_iter()
+                    .next()
+                    .ok_or(FxError::Unavailable)?;
+                let ii = [vk::DescriptorImageInfo { sampler, image_view: sl.view, image_layout: vk::ImageLayout::SHADER_READ_ONLY_OPTIMAL }];
+                let bi = [vk::DescriptorBufferInfo { buffer: sl.out_buf, offset: 0, range: vk::WHOLE_SIZE }];
+                let wr = |b: u32, t: vk::DescriptorType| vk::WriteDescriptorSet::default().dst_set(sl.ds).dst_binding(b).descriptor_type(t);
+                dev.update_descriptor_sets(&[
+                    wr(0, vk::DescriptorType::COMBINED_IMAGE_SAMPLER).image_info(&ii),
+                    wr(1, vk::DescriptorType::STORAGE_BUFFER).buffer_info(&bi),
+                ], &[]);
+            }
         }
         Ok(())
     })();
@@ -395,16 +574,15 @@ fn share(fxd: &FxDevice, dsl: vk::DescriptorSetLayout, info: &NpuInfo) -> Result
     }
 }
 
-/// The pipeline that puts the result on the bilinear picture (set 0 = the image, set 1 = the buffer).
+/// The pipeline that puts the result on the bilinear picture (set 0: 0 = the image, 1 = the buffer).
 pub(crate) fn pipeline(
     dev: &ash::Device,
     vert: vk::ShaderModule,
-    dsl_image: vk::DescriptorSetLayout,
-    dsl_buffer: vk::DescriptorSetLayout,
+    dsl: vk::DescriptorSetLayout,
     rp: vk::RenderPass,
     pc_size: u32,
 ) -> Result<(vk::PipelineLayout, vk::Pipeline), FxError> {
-    let pl = gpu::pipeline_layout(dev, &[dsl_image, dsl_buffer], vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT, pc_size)?;
+    let pl = gpu::pipeline_layout(dev, &[dsl], vk::ShaderStageFlags::VERTEX | vk::ShaderStageFlags::FRAGMENT, pc_size)?;
     let r = gpu::shader(dev, &spv::NPU_X2_FRAG).and_then(|frag| {
         let p = gpu::quad_pipeline(dev, vert, frag, pl, rp, None);
         // SAFETY: the module is only needed while the pipeline is built.
@@ -439,11 +617,13 @@ mod lib {
         in_bytes: u64,
         out_off: u64,
         out_bytes: u64,
+        slot_bytes: u64,
+        slots: c_int,
         detail_scale: f32,
     }
     type Open = unsafe extern "C" fn(*const c_char, *const c_char, *const c_char, c_int, c_int, *const c_char) -> *mut c_void;
     type GetInfo = unsafe extern "C" fn(*const c_void, *mut Info);
-    type Run = unsafe extern "C" fn(*mut c_void, c_int, *mut f64) -> c_int;
+    type Run = unsafe extern "C" fn(*mut c_void, c_int, c_int, *mut f64) -> c_int;
     type Close = unsafe extern "C" fn(*mut c_void);
     type Error = unsafe extern "C" fn() -> *const c_char;
 
@@ -468,10 +648,10 @@ mod lib {
         fn info(&self) -> NpuInfo {
             self.info
         }
-        fn run(&mut self, _host: Option<&mut [u8]>) -> Result<f64, String> {
+        fn run(&mut self, slot: usize, _host: Option<&mut [u8]>) -> Result<f64, String> {
             let mut ms = 0.0;
             // SAFETY: live handle.
-            if unsafe { (self.f.run)(self.h, 1, &mut ms) } == 1 { Ok(ms) } else { Err("the NPU run failed".into()) }
+            if unsafe { (self.f.run)(self.h, slot as c_int, 1, &mut ms) } == 1 { Ok(ms) } else { Err("the NPU run failed".into()) }
         }
     }
     impl Drop for Engine {
@@ -514,10 +694,10 @@ mod lib {
                 // SAFETY: a static NUL-terminated buffer of the library.
                 return Err(unsafe { CStr::from_ptr((f.error)()) }.to_string_lossy().into_owned());
             }
-            let mut i = Info { ahb: std::ptr::null_mut(), ahb_bytes: 0, in_off: 0, in_bytes: 0, out_off: 0, out_bytes: 0, detail_scale: 0.0 };
+            let mut i = Info { ahb: std::ptr::null_mut(), ahb_bytes: 0, in_off: 0, in_bytes: 0, out_off: 0, out_bytes: 0, slot_bytes: 0, slots: 0, detail_scale: 0.0 };
             // SAFETY: live handle, matching struct.
             unsafe { (f.info)(h_, &mut i) };
-            let e = Engine { f, h: h_, info: NpuInfo { ahb: i.ahb, in_off: i.in_off, in_bytes: i.in_bytes, out_off: i.out_off, out_bytes: i.out_bytes, detail_scale: i.detail_scale } };
+            let e = Engine { f, h: h_, info: NpuInfo { ahb: i.ahb, in_off: i.in_off, in_bytes: i.in_bytes, out_off: i.out_off, out_bytes: i.out_bytes, slot_bytes: i.slot_bytes, slots: i.slots.max(0) as usize, detail_scale: i.detail_scale } };
             if i.ahb.is_null() {
                 return Err("no memory the GPU and the NPU can share".into());
             }

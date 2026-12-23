@@ -14,6 +14,7 @@
 #define HEADER_BYTES 64
 #define TENSOR_BYTES 44
 #define OUT_CH 12
+#define SLOTS 4 /* one shown, one on the NPU, two on their way through the GPU */
 
 struct npusr {
     wl_fsr4_qnn *q;
@@ -121,18 +122,23 @@ EXPORT npusr *npusr_open(const char *data_dir, const char *model, const char *ta
     }
     npusr *s = calloc(1, sizeof *s);
     if (!s) return NULL;
-    /* The loader wants two frame slots; slot 0 is used. 64 KB aligned parts for the GPU. */
+    /* 64 KB aligned parts for the GPU. */
     uint64_t in = (uint64_t)w * (uint64_t)h * 4u, out = (uint64_t)w * (uint64_t)h * OUT_CH;
-    uint64_t oo = (in + 0xFFFFu) & ~0xFFFFull, one = oo + ((out + 0xFFFFu) & ~0xFFFFull), total = 2 * one;
-    uint64_t ins[2] = {0, one}, outs[2] = {oo, one + oo};
-    s->q = wl_fsr4_qnn_init_wpack_layout(data_dir, wpk, bin, "npusr", power && *power ? power : "balanced", (size_t)total, ins, outs);
+    uint64_t oo = (in + 0xFFFFu) & ~0xFFFFull, one = oo + ((out + 0xFFFFu) & ~0xFFFFull), total = SLOTS * one;
+    uint64_t ins[SLOTS], outs[SLOTS];
+    for (int k = 0; k < SLOTS; k++) {
+        ins[k] = (uint64_t)k * one;
+        outs[k] = (uint64_t)k * one + oo;
+    }
+    s->q = wl_fsr4_qnn_init_wpack_slots(data_dir, wpk, bin, "npusr", power && *power ? power : "balanced", (size_t)total,
+                                        SLOTS, ins, outs);
     if (!s->q) {
         snprintf(g_err, sizeof g_err, "%s", wl_fsr4_qnn_last_error());
         free(s);
         return NULL;
     }
     s->info = (npusr_info){.ahb = wl_fsr4_qnn_ahb(s->q), .ahb_bytes = total, .in_off = 0, .in_bytes = in, .out_off = oo,
-                           .out_bytes = out, .detail_scale = detail};
+                           .out_bytes = out, .slot_bytes = one, .slots = SLOTS, .detail_scale = detail};
     if (wl_fsr4_qnn_dmabuf_fd(s->q) < 0) s->info.ahb = NULL;
     return s;
 }
@@ -140,8 +146,10 @@ EXPORT npusr *npusr_open(const char *data_dir, const char *model, const char *ta
 EXPORT void npusr_get_info(const npusr *n, npusr_info *out) { *out = n->info; }
 EXPORT void *npusr_mapped(const npusr *n) { return wl_fsr4_qnn_mapped(n->q); }
 
-EXPORT int npusr_run(npusr *n, int gpu, double *ms) {
-    return wl_fsr4_qnn_exec_offsets_zc(n->q, 0, n->info.in_off, (uint32_t)n->info.in_bytes, n->info.out_off,
+EXPORT int npusr_run(npusr *n, int slot, int gpu, double *ms) {
+    if (slot < 0 || slot >= n->info.slots) return 0;
+    const uint64_t at = (uint64_t)slot * n->info.slot_bytes;
+    return wl_fsr4_qnn_exec_offsets_zc(n->q, slot, at + n->info.in_off, (uint32_t)n->info.in_bytes, at + n->info.out_off,
                                        (uint32_t)n->info.out_bytes, gpu, ms);
 }
 

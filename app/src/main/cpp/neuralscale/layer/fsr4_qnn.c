@@ -88,17 +88,19 @@ typedef struct {
     size_t bytes;
 } qnn_ahb;
 
+#define QNN_MAX_SLOTS 4
+
 typedef struct {
     int ready;
     int nslots;
     Qnn_ContextHandle_t ctx;
     Qnn_GraphHandle_t graph;
-    Qnn_Tensor_t in_t[2], out_t[2];
-    Qnn_MemHandle_t in_mh[2], out_mh[2];
-    char *names[4];
-    uint32_t *dims[4];
-    uint8_t *dyns[4];
-    void *qextra[4];
+    Qnn_Tensor_t in_t[QNN_MAX_SLOTS], out_t[QNN_MAX_SLOTS];
+    Qnn_MemHandle_t in_mh[QNN_MAX_SLOTS], out_mh[QNN_MAX_SLOTS];
+    char *names[2 * QNN_MAX_SLOTS];
+    uint32_t *dims[2 * QNN_MAX_SLOTS];
+    uint8_t *dyns[2 * QNN_MAX_SLOTS];
+    void *qextra[2 * QNN_MAX_SLOTS];
 } qnn_graph;
 
 struct wl_fsr4_qnn {
@@ -1036,12 +1038,12 @@ static int clone_tensor(const Qnn_Tensor_t *src, Qnn_Tensor_t *dst, char **name_
 }
 
 static void graph_unload_locked(qnn_graph *g) {
-    for (int s = 0; s < 2; s++) {
+    for (int s = 0; s < QNN_MAX_SLOTS; s++) {
         if (g->in_mh[s]) { if (g_rt.Q && g_rt.Q->memDeRegister) g_rt.Q->memDeRegister(&g->in_mh[s], 1); g->in_mh[s] = NULL; }
         if (g->out_mh[s]) { if (g_rt.Q && g_rt.Q->memDeRegister) g_rt.Q->memDeRegister(&g->out_mh[s], 1); g->out_mh[s] = NULL; }
     }
     if (g->ctx) { if (g_rt.Q && g_rt.Q->contextFree) g_rt.Q->contextFree(g->ctx, NULL); g->ctx = NULL; }
-    for (int k = 0; k < 4; k++) {
+    for (int k = 0; k < 2 * QNN_MAX_SLOTS; k++) {
         free(g->names[k]); g->names[k] = NULL;
         free(g->dims[k]); g->dims[k] = NULL;
         free(g->dyns[k]); g->dyns[k] = NULL;
@@ -1055,7 +1057,7 @@ static void graph_unload_locked(qnn_graph *g) {
 static int graph_load_locked(qnn_graph *g, const char *dir, const char *file, const qnn_ahb *buf,
                              int nslots, const uint64_t *in_offs, const uint64_t *out_offs) {
     if (g->ready) return 1;
-    if (nslots < 1 || nslots > 2) return 0;
+    if (nslots < 1 || nslots > QNN_MAX_SLOTS) return 0;
 
     char path[600];
     snprintf(path, sizeof path, "%s/%s", dir, file);
@@ -1123,7 +1125,7 @@ static int graph_load_locked(qnn_graph *g, const char *dir, const char *file, co
 
     for (int s = 0; s < nslots; s++) {
         if (!clone_tensor(&gin[0], &g->in_t[s], &g->names[s], &g->dims[s], &g->dyns[s], &g->qextra[s]) ||
-            !clone_tensor(&gout[0], &g->out_t[s], &g->names[2 + s], &g->dims[2 + s], &g->dyns[2 + s], &g->qextra[2 + s])) {
+            !clone_tensor(&gout[0], &g->out_t[s], &g->names[QNN_MAX_SLOTS + s], &g->dims[QNN_MAX_SLOTS + s], &g->dyns[QNN_MAX_SLOTS + s], &g->qextra[QNN_MAX_SLOTS + s])) {
             set_qnn_err("qnn_clone");
             g_rt.S->systemContextFree(sys_ctx);
             free(bin);
@@ -1816,6 +1818,14 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_layout(const char *fsr4_dir, const char *wpa
                                            const char *power_mode,
                                            size_t total_ahb_bytes,
                                            const uint64_t in_offs[2], const uint64_t out_offs[2]) {
+    return wl_fsr4_qnn_init_wpack_slots(fsr4_dir, wpack_rel, cache_rel, graph_name, power_mode, total_ahb_bytes,
+                                        2, in_offs, out_offs);
+}
+
+wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_slots(const char *fsr4_dir, const char *wpack_rel,
+                                          const char *cache_rel, const char *graph_name,
+                                          const char *power_mode, size_t total_ahb_bytes,
+                                          int nslots, const uint64_t *in_offs, const uint64_t *out_offs) {
     set_qnn_err("none");
     if (!fsr4_dir || !*fsr4_dir || !wpack_rel || !cache_rel || !in_offs || !out_offs || total_ahb_bytes == 0u) {
         set_qnn_err("qnn_nodir");
@@ -1861,10 +1871,10 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_layout(const char *fsr4_dir, const char *wpa
     }
     q->has_rt = 1;
 
-    int ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, 2, in_offs, out_offs);
+    int ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, nslots, in_offs, out_offs);
     if (!ok) {
         if (compile_wpack_to_cache_locked(q->dir, wpk, wpk_sz, cache_rel, graph_name)) {
-            ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, 2, in_offs, out_offs);
+            ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, nslots, in_offs, out_offs);
         }
     }
     pthread_mutex_unlock(&g_rt_mu);
@@ -1896,7 +1906,7 @@ int wl_fsr4_qnn_exec_offsets_zc(wl_fsr4_qnn *q, int slot,
                                 uint64_t in_off, uint32_t in_bytes,
                                 uint64_t out_off, uint32_t out_bytes,
                                 int zero_copy, double *out_ms) {
-    if (!q || (slot != 0 && slot != 1)) return 0;
+    if (!q || slot < 0 || slot >= q->presets[0].nslots) return 0;
     // Only clean/invalidate CPU cache when CPU actually touched the buffer (staging memcpy mode).
     // In true GPU<->AHB<->Hexagon zero-copy mode, CPU never reads/writes mapped memory after init,
     // so skipping 16.7 MB of dc civac saves ~0.3-0.6 ms off Sync GPU wait + CPU cycles!

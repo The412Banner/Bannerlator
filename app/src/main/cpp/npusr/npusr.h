@@ -11,7 +11,9 @@ typedef struct npusr npusr;
 typedef struct {
     void *ahb;            /* AHardwareBuffer*, BLOB; NULL = not shareable with the GPU */
     uint64_t ahb_bytes;
-    uint64_t in_off, in_bytes, out_off, out_bytes;
+    uint64_t in_off, in_bytes, out_off, out_bytes; /* slot 0; slot k is k * slot_bytes further */
+    uint64_t slot_bytes;
+    int slots;
     float detail_scale;
 } npusr_info;
 
@@ -21,8 +23,8 @@ typedef struct {
 npusr *npusr_open(const char *data_dir, const char *model, const char *tag, int w, int h, const char *power);
 void npusr_get_info(const npusr *n, npusr_info *out);
 void *npusr_mapped(const npusr *n);
-/* gpu = 1: only the GPU touches the buffer (no CPU cache maintenance). 1 on success. */
-int npusr_run(npusr *n, int gpu, double *ms);
+/* One slot through the network. gpu = 1: only the GPU touches the buffer (no CPU cache maintenance). 1 on success. */
+int npusr_run(npusr *n, int slot, int gpu, double *ms);
 void npusr_close(npusr *n);
 const char *npusr_error(void);
 #endif

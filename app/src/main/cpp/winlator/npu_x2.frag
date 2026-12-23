@@ -6,7 +6,7 @@
 // pixels, bilinear.
 
 layout(set = 0, binding = 0) uniform sampler2D src;
-layout(set = 1, binding = 0, std430) readonly buffer Detail { uint word[]; } detail;
+layout(set = 0, binding = 1, std430) readonly buffer Detail { uint word[]; } detail;
 
 layout(push_constant) uniform PC {
     vec4 ndc;          // consumed by upscale.vert

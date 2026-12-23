@@ -241,8 +241,9 @@ object SteamRuntime {
     }
 
     private fun startDirect(context: Context, root: File, guest: List<String>, binds: List<String>): Process {
-        // The library maps these itself: standard files are the kernel's, and /dev/shm is tmp/shm in the base.
-        val own = setOf("/dev/random", "/dev/fd", "/dev/stdin", "/dev/stdout", "/dev/stderr", "/dev/shm")
+        // The library leaves Android's /dev, /proc and /sys alone by itself and puts /dev/shm in the base's
+        // tmp/shm. Naming /dev here would send /dev/shm to Android, which has none.
+        val own = setOf("/dev", "/proc", "/sys", "/dev/random", "/dev/fd", "/dev/stdin", "/dev/stdout", "/dev/stderr", "/dev/shm")
         val mounts = binds.filter { it.substringAfter(':') !in own }
         val split = guest.indexOf("/bin/bash")
         val program = listOf("/usr/bin/bash") + guest.drop(split + 1)

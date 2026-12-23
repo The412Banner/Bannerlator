@@ -12,8 +12,9 @@ bridge=/usr/local/lib/libblsteamhook.so
 libs=
 if [ -n "$DDNATV_ROOT" ]; then
   # Without proot nothing reads /etc/ld.so.preload, and the loader finds no RUNPATH folders. The bridge
-  # comes first: its answer for the thread lock list has to win.
-  bridge=$bridge:/usr/local/lib/libblsession.so
+  # comes first: its answers (the thread lock list, who connects to Steam's web sockets) have to win.
+  # The no-proot library puts itself in front unless it is named here.
+  bridge=$bridge:/usr/local/lib/libblsession.so:/usr/lib/libddnatv-hook.so
   libs=:/usr/lib/pulseaudio
 fi
 # The bridge library is preloaded here too: it turns the lock file's hard link, which Android app

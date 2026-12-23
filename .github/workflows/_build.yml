@@ -416,7 +416,7 @@ jobs:
       uses: actions/cache/restore@v4
       with:
         path: app/src/main/assets/linuxfs
-        key: linuxfs-assets-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('app/src/main/cpp/winlator/fakeinput_steam.cpp', 'app/src/main/cpp/bannerin/**/*.rs', 'app/src/main/cpp/bannerin/**/Cargo.toml', 'app/src/main/cpp/bannerin/Cargo.lock', 'app/src/main/cpp/bannerin/include/**', 'app/src/main/cpp/bannerin/ci/**', '!app/src/main/cpp/bannerin/**/target/**', 'tools/linuxfs/preload/**', 'native/steamclient/hook/**', 'tools/linuxfs/prebuilt/xvfb/**', 'tools/linuxfs/overlay/**', 'tools/gamescope/release.env', 'tools/mangoapp/**', '.github/workflows/_build.yml') }}
+        key: linuxfs-assets-${{ env.RUST_TOOLCHAIN }}-${{ hashFiles('app/src/main/cpp/winlator/fakeinput_steam.cpp', 'app/src/main/cpp/bannerin/**/*.rs', 'app/src/main/cpp/bannerin/**/Cargo.toml', 'app/src/main/cpp/bannerin/Cargo.lock', 'app/src/main/cpp/bannerin/include/**', 'app/src/main/cpp/bannerin/ci/**', '!app/src/main/cpp/bannerin/**/target/**', 'tools/linuxfs/preload/**', 'native/steamclient/hook/**', 'native/steamclient/noproot/**', 'tools/linuxfs/prebuilt/xvfb/**', 'tools/linuxfs/overlay/**', 'tools/gamescope/release.env', 'tools/mangoapp/**', '.github/workflows/_build.yml') }}
 
     - name: Check the cached Linux runtime assets
       if: steps.linuxfs-assets.outputs.cache-hit == 'true'
@@ -493,6 +493,15 @@ jobs:
           -o "$D/libblsteamhook.so" native/steamclient/hook/blsteamhook.c -ldl
         aarch64-linux-gnu-strip --strip-unneeded "$D/libblsteamhook.so"
         ls -l "$D/libblsteamhook.so"
+        # Runs that Linux base without proot (native/steamclient/noproot).
+        sh native/steamclient/noproot/build.sh aarch64-linux-gnu-gcc "$D/libddnatv-hook.so"
+        aarch64-linux-gnu-strip --strip-unneeded "$D/libddnatv-hook.so"
+        NPSYMS=$(aarch64-linux-gnu-nm -D --defined-only "$D/libddnatv-hook.so" | awk '{print $NF}')
+        for sym in open execve connect getaddrinfo sem_open sigaction; do
+          grep -qx "$sym" <<<"$NPSYMS" \
+            || { echo "::error::libddnatv-hook.so does not export $sym"; exit 1; }
+        done
+        ls -l "$D/libddnatv-hook.so"
         # The OpenGL stand-in for Steam's hidden window on that screen (native/steamclient/glstub).
         sh native/steamclient/glstub/build.sh aarch64-linux-gnu-gcc "$D/libGL.so.1"
         aarch64-linux-gnu-strip --strip-unneeded "$D/libGL.so.1"

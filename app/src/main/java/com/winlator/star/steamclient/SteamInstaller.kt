@@ -1,7 +1,6 @@
 package com.winlator.star.steamclient
 
 import android.content.Context
-import android.system.Os
 import com.winlator.star.contents.Downloader
 import com.winlator.star.linux.LinuxRuntimeInstaller
 import org.json.JSONArray
@@ -212,19 +211,12 @@ object SteamInstaller {
         File(root, "steam.cfg").writeText("BootStrapperInhibitAll=enable\nBootStrapperForceSelfUpdate=disable\n")
         File(root, "steamrtarm64").walkTopDown().maxDepth(1).forEach { if (it.isFile) it.setExecutable(true, false) }
         val guest = "/root/.local/share/Steam"
+        fun link(target: String, at: File) = try { SteamNoProot.link(guestRoot, target, at) } catch (e: Exception) { }
         link("$guest/steamrtarm64", File(root, "steamrtarm32"))
         val dot = File(guestRoot, "root/.steam").apply { mkdirs() }
         link(guest, File(dot, "root")); link(guest, File(dot, "steam"))
         link("$guest/steamrtarm64", File(dot, "bin64")); link("$guest/steamrtarm64", File(dot, "binarm64"))
         link("$guest/linuxarm64", File(dot, "sdk64")); link("$guest/linuxarm64", File(dot, "sdkarm64"))
-    }
-
-    private fun link(target: String, at: File) {
-        try {
-            if (try { Os.readlink(at.path) == target } catch (e: Exception) { false }) return
-            at.delete()
-            Os.symlink(target, at.path)
-        } catch (e: Exception) { }
     }
 
     /** Downloads one package as a plain zip at [zip]: Valve's smaller packed form when offered, else the zip itself. */

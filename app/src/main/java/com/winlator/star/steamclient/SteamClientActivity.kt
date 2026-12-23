@@ -54,6 +54,7 @@ class SteamClientActivity : ComponentActivity() {
     private var port = DEFAULT_PORT
     private var external = false
     private var linkUp = false
+    private var linkedOnce = false
     @Volatile private var steam: Process? = null
 
     private var mainHandle = 0
@@ -175,10 +176,25 @@ class SteamClientActivity : ComponentActivity() {
     private fun pollStatus() {
         if (isFinishing || isDestroyed || glueReady) return
         val p = steam
+        if (p != null && !p.isAlive && !linkedOnce && SteamRuntime.noProot) { retryWithProot(); return }
         if (p != null && !p.isAlive) { hideSetup(); status.text = "Steam stopped (" + (SteamRuntime.lastStep(this) ?: "no details") + ")."; failedStart(); return }
         if (p != null && startedAt > 0 && System.currentTimeMillis() - startedAt > START_WAIT_MS) failedStart()
         if (!linkUp) SteamRuntime.lastStep(this)?.let { status.text = it.replaceFirstChar { c -> c.uppercase() } + "…"; if (setupStep >= 3) setupStatus(status.text.toString()) }
         root.postDelayed({ pollStatus() }, 1000)
+    }
+
+    /** A start without proot that ended before Steam was reached is done again with it. */
+    private fun retryWithProot() {
+        log("Steam ended before it was reached (" + SteamRuntime.lastStep(this) + "): starting it through proot")
+        steam = null
+        Thread({
+            SteamRuntime.keepToProot(this)
+            try { steam = SteamRuntime.start(this, port) { t -> log(t) } } catch (e: Exception) {
+                runOnUiThread { hideSetup(); status.text = "Steam could not be started: ${e.message}"; log("start failed: $e") }
+                return@Thread
+            }
+            runOnUiThread { startedAt = System.currentTimeMillis(); pollStatus() }
+        }, "blsteam-retry").start()
     }
 
     private fun log(m: String) {
@@ -189,6 +205,7 @@ class SteamClientActivity : ComponentActivity() {
     private fun onLinkState(st: String) {
         log("link $st")
         linkUp = st == "connected"
+        if (linkUp) linkedOnce = true
         if (st == "connected") { status.text = "Steam is starting…"; if (setupShowing) com.winlator.star.core.PreloaderState.enterGuest("Steam is starting…") }
         // A game start closes Steam itself (and this screen carries the launch): only Steam's own exit leaves.
         if (st == "lost" && !gameStarted) {
@@ -806,7 +823,7 @@ class SteamClientActivity : ComponentActivity() {
         val app = applicationContext
         val own = !external
         Thread {
-            try { p?.destroy(); if (own) SteamRuntime.stopAll(); if (p != null && p.isAlive) p.destroyForcibly() } catch (_: Exception) {}
+            try { p?.destroy(); if (own) SteamRuntime.stopAll(app); if (p != null && p.isAlive) p.destroyForcibly() } catch (_: Exception) {}
             if (own) SteamLibrarySync.afterSession(app, SteamRuntime.guestRoot(app))
         }.start()
         (popups.values + views.values + listOfNotNull(mainWeb)).forEach { w ->

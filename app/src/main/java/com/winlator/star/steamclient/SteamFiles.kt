@@ -20,7 +20,8 @@ class SteamFiles(private val hostRoot: File?, private val filePort: Int) {
     fun open(guestPath: String): Opened? {
         if (guestPath.contains("/../")) return null
         if (hostRoot != null) {
-            val f = File(hostRoot, guestPath.trimStart('/'))
+            // Without proot, Steam sometimes names a file by its place in the app's storage.
+            val f = File(hostRoot, guestPath.removePrefix(hostRoot.path).trimStart('/'))
             return if (f.isFile) Opened(FileInputStream(f), f.length()) else null
         }
         return try {

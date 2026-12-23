@@ -8,19 +8,27 @@ exec >>"${BLSTEAM_SESSION_LOG:-/root/steamclient-session.log}" 2>&1
 echo "== STEP $(date -u +%H:%M:%S) steam client session starting"
 rm -f /tmp/.X77-lock /tmp/.X11-unix/X77
 mkdir -p /tmp/.X11-unix
+bridge=/usr/local/lib/libblsteamhook.so
+libs=
+if [ -n "$DDNATV_ROOT" ]; then
+  # Without proot nothing reads /etc/ld.so.preload, and the loader finds no RUNPATH folders. The bridge
+  # comes first: its answer for the thread lock list has to win.
+  bridge=$bridge:/usr/local/lib/libblsession.so
+  libs=:/usr/lib/pulseaudio
+fi
 # The bridge library is preloaded here too: it turns the lock file's hard link, which Android app
 # storage refuses, into a rename.
-LD_PRELOAD=/usr/local/lib/libblsteamhook.so Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac &
+LD_PRELOAD=$bridge Xvfb :77 -screen 0 1280x800x24 -nolisten tcp -ac &
 for _ in $(seq 100); do [ -S /tmp/.X11-unix/X77 ] && break; sleep 0.1; done
 [ -S /tmp/.X11-unix/X77 ] || echo "== WARN display did not come up"
 export DISPLAY=:77 STEAM_RUNTIME=1 STEAM_STEAMRT_RECURSION_GUARD=1
-export LD_LIBRARY_PATH=$steam_root/steamrtarm64:$steam_root/steamrtarm64/panorama
+export LD_LIBRARY_PATH=$steam_root/steamrtarm64:$steam_root/steamrtarm64/panorama$libs
 cd "$steam_root" || exit 4
 tries=0
 while :; do
   echo "== STEP $(date -u +%H:%M:%S) starting Steam"
   began=$(date +%s)
-  LD_PRELOAD=/usr/local/lib/libblsteamhook.so "$steam_root/steamrtarm64/steam" \
+  LD_PRELOAD=$bridge "$steam_root/steamrtarm64/steam" \
     -gamepadui -clientbeta publicbeta -no-cef-sandbox "$@"
   rc=$?
   echo "== STEP $(date -u +%H:%M:%S) Steam exited ($rc)"

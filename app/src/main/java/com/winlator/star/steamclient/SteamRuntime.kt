@@ -5,6 +5,7 @@ import android.os.Environment
 import com.winlator.star.contents.Downloader
 import com.winlator.star.linux.LinuxRuntimeInstaller
 import org.json.JSONObject
+import android.util.Log
 import java.io.File
 
 /**
@@ -12,7 +13,7 @@ import java.io.File
  *
  * Steam runs in a small Linux base of its own (files/steamfs: glibc, the hidden X display's
  * libraries and the few dozen other libraries Steam opens, about 40 MB to download), started
- * through proot. It is not the app's full Linux runtime: that one is a desktop system twenty times
+ * directly ([SteamNoProot]), or through proot where that does not work. It is not the app's full Linux runtime: that one is a desktop system twenty times
  * the size, and this screen opens under a tenth of it. The base comes from the app's catalog and
  * Steam itself from Valve's servers ([SteamInstaller]), both on first use. The bridge library, the
  * OpenGL stand-in, the hidden display and the start script ride in the apk (assets/linuxfs) and are
@@ -25,11 +26,16 @@ object SteamRuntime {
     private const val CHECKED_FILE = ".checked"
     private const val HOST = "opt/android-host"
     const val CATALOG_URL = "https://raw.githubusercontent.com/The412Banner/winlator-contents/main/steamfs.json"
+    /** Starts Steam through proot while this file is there (for comparing the two). */
+    private const val USE_PROOT = "Bannerlator/steamclient-proot"
+    /** Written when a start without proot failed: this version of the app keeps to proot from then on. */
+    private const val PROOT_ONLY = ".proot-only"
     /** A base archive placed here is installed instead of the catalog's (for trying a new base before it is published). */
     private const val DEV_ARCHIVE = "Bannerlator/steamfs-dev.tar.zst"
     private val STAGED = listOf(
         Triple("linuxfs/libblsteamhook.so", "usr/local/lib/libblsteamhook.so", false),
         Triple("linuxfs/libblsession.so", "usr/local/lib/libblsession.so", false),
+        Triple("linuxfs/libddnatv-hook.so", SteamNoProot.HOOK, false),
         Triple("linuxfs/libGL.so.1", "usr/lib/libGL.so.1", false),
         Triple("linuxfs/usr/bin/Xvfb", "usr/bin/Xvfb", true),
         Triple("linuxfs/usr/local/bin/bannerlator-steamclient", "usr/local/bin/bannerlator-steamclient", true),
@@ -69,11 +75,36 @@ object SteamRuntime {
             File(context.cacheDir, "shm").apply { deleteRecursively(); mkdirs() }
             for (d in listOf("tmp", "root", "proc", "sys", "dev", "run", "var/lib/xkb", "etc/bannerlator/empty", "etc/bannerlator/proc")) File(root, d).mkdirs()
             SteamInstaller.ensure(context, root, status)?.let { return it }
+            if (wantsNoProot(context, root)) try {
+                SteamNoProot.prepare(root, File(root, VERSION_FILE).readText())
+            } catch (e: Exception) {
+                Log.w("BLSteam", "no-proot preparation failed", e)
+                keepToProot(context)
+            }
             sessionLog(context).delete()
             return null
         } catch (e: Exception) {
             return "Setting up Steam failed: ${e.message}"
         }
+    }
+
+    /** Whether the running session was started without proot. */
+    @Volatile var noProot = false
+        private set
+
+    private fun wantsNoProot(context: Context, root: File): Boolean {
+        val downloads = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+        if (!SteamNoProot.available(root) || File(downloads, USE_PROOT).exists()) return false
+        return try { File(root, PROOT_ONLY).readText() != appVersion(context) } catch (e: Exception) { true }
+    }
+
+    /** Another app version may carry a fix, so it tries again. */
+    private fun appVersion(context: Context) = try {
+        context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime.toString()
+    } catch (e: Exception) { "" }
+
+    fun keepToProot(context: Context) {
+        try { File(guestRoot(context), PROOT_ONLY).writeText(appVersion(context)) } catch (e: Exception) { }
     }
 
     /**
@@ -98,7 +129,7 @@ object SteamRuntime {
             if (installed) try { checked.writeText("") ; checked.setLastModified(System.currentTimeMillis()) } catch (e: Exception) { }
         }
         if (installed && have == version) return null
-        stopAll()
+        stopAll(context)
         val archive = if (url == null) dev else File(context.cacheDir, "steamfs.tar.zst")
         try {
             if (url != null) {
@@ -131,14 +162,17 @@ object SteamRuntime {
      * under the app's own user, so they are found by command line and ended directly; ending only the
      * starter would leave them running in the background.
      */
-    fun stopAll() {
+    fun stopAll(context: Context) {
+        SteamNames.stop()
+        val root = guestRoot(context)
         val found = ArrayList<Int>()
         File("/proc").listFiles()?.forEach { d ->
             val pid = d.name.toIntOrNull() ?: return@forEach
             if (pid == android.os.Process.myPid()) return@forEach
             try {
                 val cmd = File(d, "cmdline").readBytes().toString(Charsets.UTF_8).replace('\u0000', ' ')
-                if (cmd.startsWith("Xvfb :77 ") || cmd.contains("/Steam/steamrtarm64/") || cmd.contains("bannerlator-steamclient")) found.add(pid)
+                if (cmd.startsWith("Xvfb :77 ") || cmd.contains("/Steam/steamrtarm64/") || cmd.contains("bannerlator-steamclient") ||
+                    SteamNoProot.owns(root, pid)) found.add(pid)
             } catch (_: Exception) {}
         }
         found.forEach { try { android.os.Process.sendSignal(it, 15) } catch (_: Exception) {} }
@@ -155,7 +189,7 @@ object SteamRuntime {
     @Volatile var library: SteamLibrarySync.Result? = null
 
     fun start(context: Context, port: Int, log: (String) -> Unit = {}): Process {
-        stopAll()
+        stopAll(context)
         val root = guestRoot(context)
         val lib = SteamLibrarySync.sync(context, root, log)
         library = lib
@@ -168,11 +202,14 @@ object SteamRuntime {
             "BLSTEAM_PORT=$port", "BLSTEAM_LOG=/root/steamclient-bridge.log", "BLSTEAM_CRASHLOG=1",
             "/bin/bash", "/usr/local/bin/bannerlator-steamclient",
         )
+        noProot = wantsNoProot(context, root)
+        log(if (noProot) "starting without proot" else "starting through proot")
         val host = File(root, HOST)
         val uid = android.os.Process.myUid()
         val cmd = ArrayList<String>()
         cmd += listOf(File(host, "proot").path, "--kill-on-exit", "-i", "$uid:$uid", "-r", root.path, "-w", "/root")
-        fun bind(spec: String) { cmd += "-b"; cmd += spec }
+        val binds = ArrayList<String>()
+        fun bind(spec: String) { cmd += "-b"; cmd += spec; binds += spec }
         bind("/dev"); bind("/proc"); bind("/sys")
         bind("/dev/urandom:/dev/random"); bind("/proc/self/fd:/dev/fd")
         bind("/proc/self/fd/0:/dev/stdin"); bind("/proc/self/fd/1:/dev/stdout"); bind("/proc/self/fd/2:/dev/stderr")
@@ -191,12 +228,30 @@ object SteamRuntime {
             if (fake.isFile && !File(path).canRead()) bind(fake.path + ":" + path)
         }
         lib.binds.forEach { bind(it) }
+        if (noProot) return startDirect(context, root, guest, binds)
         cmd += guest
         val pb = ProcessBuilder(cmd).directory(root).redirectErrorStream(true)
         pb.environment().apply {
             put("PROOT_LOADER", File(host, "loader").path)
             put("PROOT_TMP_DIR", context.cacheDir.path)
             put("LD_LIBRARY_PATH", host.path)
+        }
+        pb.redirectOutput(File(context.cacheDir, "steamclient-proot.log"))
+        return pb.start()
+    }
+
+    private fun startDirect(context: Context, root: File, guest: List<String>, binds: List<String>): Process {
+        // The library maps these itself: standard files are the kernel's, and /dev/shm is tmp/shm in the base.
+        val own = setOf("/dev/random", "/dev/fd", "/dev/stdin", "/dev/stdout", "/dev/stderr", "/dev/shm")
+        val mounts = binds.filter { it.substringAfter(':') !in own }
+        val split = guest.indexOf("/bin/bash")
+        val program = listOf("/usr/bin/bash") + guest.drop(split + 1)
+        SteamNames.start(root)
+        val pb = ProcessBuilder(SteamNoProot.command(root, program)).directory(File(root, "root")).redirectErrorStream(true)
+        pb.environment().apply {
+            clear()
+            guest.subList(2, split).forEach { put(it.substringBefore('='), it.substringAfter('=')) }
+            putAll(SteamNoProot.environment(root, program.first(), mounts))
         }
         pb.redirectOutput(File(context.cacheDir, "steamclient-proot.log"))
         return pb.start()

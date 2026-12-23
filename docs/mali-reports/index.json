@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-23T09-27-24-9bf496",
+    "created": "2026-12-23T09:27:24.562Z",
+    "reporter": "Krar",
+    "device": "Xiaomi 13T Pro",
+    "gpu": "Immortalis-G715 MC11",
+    "game": "Battlefield 3",
+    "symptom": "شاشة سوداء (بدون صورة)",
+    "logs": 5
+  },
+  {
     "id": "2026-12-20T13-24-13-b68128",
     "created": "2026-12-20T13:24:13.133Z",
     "reporter": "Guilherme",

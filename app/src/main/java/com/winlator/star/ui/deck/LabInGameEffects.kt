@@ -76,7 +76,7 @@ import kotlin.math.roundToInt
 /** The Looks chip that stands for "Custom" (a state you arrive at; picking it does nothing, as in Classic). */
 private const val LABFX_CUSTOM = -1
 
-/** The nine scaling modes in the Classic picker's order (mode ints are persisted per game: never renumber). */
+/** The nine scaling modes every renderer has, in the Classic picker's order (mode ints are persisted per game: never renumber). */
 private val LABFX_SCALING_MODES = listOf(
     0 to "None", 1 to "Linear", 2 to "Nearest",
     3 to "SGSR", 8 to "SGSR HQ", 4 to "FSR",
@@ -439,14 +439,15 @@ private fun LabFxVkBlock(vkEnabled: Boolean, waylandFxBlocked: Boolean, game: Sa
     }
 
     IgCard {
-        LabFxScalingRow(upscalerMode, vkEnabled, waylandFxBlocked, gameScopes) {
+        val npuUpscaler by XServerDialogState.npuUpscalerAvailable.collectAsState()
+        LabFxScalingRow(upscalerMode, vkEnabled, waylandFxBlocked, gameScopes, npuUpscaler) {
             upscalerMode = it
             XServerDialogState.setUpscalerMode(it)
             lookTouchedScaling()
             XServerDialogState.onUpscalerApply?.invoke(it)
         }
         // The real upscaler sharpness (RCAS / SGSR EdgeSharpness / NIS), for the sharpening modes.
-        if (upscalerMode in 3..8) {
+        if (upscalerMode in 3..10) {
             val initUpscaleSharpness by XServerDialogState.upscaleSharpness.collectAsState()
             var upscaleSharpness by remember(initUpscaleSharpness) { mutableIntStateOf(initUpscaleSharpness) }
             IgDivider()
@@ -553,6 +554,7 @@ private fun LabFxScalingRow(
     enabled: Boolean,
     waylandFxBlocked: Boolean,
     scopes: List<SaveScope>,
+    npu: Boolean = false,
     onSelect: (Int) -> Unit,
 ) {
     // The help string is HTML (<b>, <br />); the Lab sheet shows plain text.
@@ -569,7 +571,7 @@ private fun LabFxScalingRow(
     ) {
         Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f, fill = false)) {
-                IgChips(LABFX_SCALING_MODES.map { (mode, label) -> mode to L(label) }, selected, enabled = enabled, onSelect = onSelect)
+                IgChips((if (npu) LABFX_SCALING_MODES + listOf(9 to "NPU Smooth", 10 to "NPU Crisp") else LABFX_SCALING_MODES).map { (mode, label) -> mode to L(label) }, selected, enabled = enabled, onSelect = onSelect)
             }
             IgHelpButton(L("Scaling mode"), helpText)
         }

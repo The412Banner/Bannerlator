@@ -738,6 +738,7 @@
         <b>SGSR HQ</b> — SGSR with cleaner diagonal and curved edges, for about the same cost.<br />
         <b>FSR / FSR (Fit)</b> — AMD upscaler, a little heavier. FSR fills the whole screen (may stretch); FSR (Fit) keeps the shape and adds black bars.<br />
         <b>NIS</b> — NVIDIA upscaler, similar to FSR.<br />
+        <b>NPU Smooth / NPU Crisp</b> — our own AI upscaler on the phone\'s NPU. Both clean up stair-step edges; Crisp also sharpens lines and lettering, Smooth looks softer. Best at half your screen resolution (960x540 on a 1080p screen). Wayland only, on phones with a supported NPU.<br />
         <b>Sharpen</b> — no upscaling, only sharpens. Works at any resolution.<br /><br />
         <b>Examples:</b> a heavy game at 720p on a 1080p screen → SGSR HQ. A pixel-art or retro game → Nearest. A game already at your screen resolution → None, or Sharpen for extra crispness.<br /><br />
         <b>Sharpness</b> sets how strong the sharpening is. Your choice is remembered for this game.

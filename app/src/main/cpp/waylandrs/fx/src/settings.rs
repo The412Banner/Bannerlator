@@ -17,6 +17,9 @@ pub enum Scaling {
     Sharpen = 6,
     Nis = 7,
     SgsrHq = 8,
+    /// Our own network on the NPU (npu.rs), the smooth and the crisp one; SGSR HQ where it cannot run.
+    NpuSmooth = 9,
+    NpuCrisp = 10,
 }
 
 impl Scaling {
@@ -31,13 +34,15 @@ impl Scaling {
             6 => Scaling::Sharpen,
             7 => Scaling::Nis,
             8 => Scaling::SgsrHq,
+            9 => Scaling::NpuSmooth,
+            10 => Scaling::NpuCrisp,
             _ => return None,
         })
     }
 
     /// Classic `scaling_name` ("?" out of range).
     pub fn name_of(m: i32) -> &'static str {
-        const N: [&str; 9] = ["None", "Linear", "Nearest", "SGSR", "FSR", "FSR Fit", "Sharpen", "NIS", "SGSR HQ"];
+        const N: [&str; 11] = ["None", "Linear", "Nearest", "SGSR", "FSR", "FSR Fit", "Sharpen", "NIS", "SGSR HQ", "NPU Smooth", "NPU Crisp"];
         usize::try_from(m).ok().and_then(|i| N.get(i)).copied().unwrap_or("?")
     }
 }
@@ -55,7 +60,7 @@ pub enum FxOrder {
 /// One snapshot of the settings (Classic `struct fx_settings`).
 #[derive(Clone, Debug, PartialEq)]
 pub struct FxSettings {
-    /// 0..8 (see [`Scaling`]).
+    /// 0..10 (see [`Scaling`]).
     pub scaling: i32,
     /// 0..100, the upscaler's own slider.
     pub sharp_pct: i32,
@@ -116,9 +121,14 @@ impl Default for FxSettings {
 }
 
 impl FxSettings {
-    /// Modes 3..8 (SGSR, FSR, FSR Fit, Sharpen, NIS, SGSR HQ).
+    /// Modes 3..10 (SGSR, FSR, FSR Fit, Sharpen, NIS, SGSR HQ, NPU Smooth, NPU Crisp).
     pub fn spatial_mode(&self) -> bool {
-        (3..=8).contains(&self.scaling)
+        (3..=10).contains(&self.scaling)
+    }
+
+    /// Which network of the NPU modes: 0 = smooth, 1 = crisp.
+    pub fn npu_variant(&self) -> Option<i32> {
+        (9..=10).contains(&self.scaling).then_some(self.scaling - 9)
     }
 
     pub fn cas_active(&self) -> bool {
@@ -238,9 +248,9 @@ impl EffectsControl {
         self.0.changed.store(true, Ordering::Release);
     }
 
-    /// 0=None 1=Linear 2=Nearest 3=SGSR 4=FSR 5=FSR Fit 6=Sharpen 7=NIS 8=SGSR HQ; out of range -> 0.
+    /// 0=None 1=Linear 2=Nearest 3=SGSR 4=FSR 5=FSR Fit 6=Sharpen 7=NIS 8=SGSR HQ 9=NPU Smooth 10=NPU Crisp; out of range -> 0.
     pub fn set_scaling(&self, mode: i32) {
-        let m = if (0..=8).contains(&mode) { mode } else { 0 };
+        let m = if (0..=10).contains(&mode) { mode } else { 0 };
         self.edit(|s| s.scaling = m);
     }
 
@@ -342,7 +352,7 @@ mod tests {
     #[test]
     fn setter_clamps() {
         let c = EffectsControl::new();
-        c.set_scaling(9);
+        c.set_scaling(11);
         assert_eq!(c.snapshot().scaling, 0);
         c.set_scaling(-1);
         assert_eq!(c.snapshot().scaling, 0);

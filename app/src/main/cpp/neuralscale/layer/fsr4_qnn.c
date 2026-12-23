@@ -88,17 +88,19 @@ typedef struct {
     size_t bytes;
 } qnn_ahb;
 
+#define QNN_MAX_SLOTS 6
+
 typedef struct {
     int ready;
     int nslots;
     Qnn_ContextHandle_t ctx;
     Qnn_GraphHandle_t graph;
-    Qnn_Tensor_t in_t[2], out_t[2];
-    Qnn_MemHandle_t in_mh[2], out_mh[2];
-    char *names[4];
-    uint32_t *dims[4];
-    uint8_t *dyns[4];
-    void *qextra[4];
+    Qnn_Tensor_t in_t[QNN_MAX_SLOTS], out_t[QNN_MAX_SLOTS];
+    Qnn_MemHandle_t in_mh[QNN_MAX_SLOTS], out_mh[QNN_MAX_SLOTS];
+    char *names[2 * QNN_MAX_SLOTS];
+    uint32_t *dims[2 * QNN_MAX_SLOTS];
+    uint8_t *dyns[2 * QNN_MAX_SLOTS];
+    void *qextra[2 * QNN_MAX_SLOTS];
 } qnn_graph;
 
 struct wl_fsr4_qnn {
@@ -1036,12 +1038,12 @@ static int clone_tensor(const Qnn_Tensor_t *src, Qnn_Tensor_t *dst, char **name_
 }
 
 static void graph_unload_locked(qnn_graph *g) {
-    for (int s = 0; s < 2; s++) {
+    for (int s = 0; s < QNN_MAX_SLOTS; s++) {
         if (g->in_mh[s]) { if (g_rt.Q && g_rt.Q->memDeRegister) g_rt.Q->memDeRegister(&g->in_mh[s], 1); g->in_mh[s] = NULL; }
         if (g->out_mh[s]) { if (g_rt.Q && g_rt.Q->memDeRegister) g_rt.Q->memDeRegister(&g->out_mh[s], 1); g->out_mh[s] = NULL; }
     }
     if (g->ctx) { if (g_rt.Q && g_rt.Q->contextFree) g_rt.Q->contextFree(g->ctx, NULL); g->ctx = NULL; }
-    for (int k = 0; k < 4; k++) {
+    for (int k = 0; k < 2 * QNN_MAX_SLOTS; k++) {
         free(g->names[k]); g->names[k] = NULL;
         free(g->dims[k]); g->dims[k] = NULL;
         free(g->dyns[k]); g->dyns[k] = NULL;
@@ -1055,7 +1057,7 @@ static void graph_unload_locked(qnn_graph *g) {
 static int graph_load_locked(qnn_graph *g, const char *dir, const char *file, const qnn_ahb *buf,
                              int nslots, const uint64_t *in_offs, const uint64_t *out_offs) {
     if (g->ready) return 1;
-    if (nslots < 1 || nslots > 2) return 0;
+    if (nslots < 1 || nslots > QNN_MAX_SLOTS) return 0;
 
     char path[600];
     snprintf(path, sizeof path, "%s/%s", dir, file);
@@ -1123,7 +1125,7 @@ static int graph_load_locked(qnn_graph *g, const char *dir, const char *file, co
 
     for (int s = 0; s < nslots; s++) {
         if (!clone_tensor(&gin[0], &g->in_t[s], &g->names[s], &g->dims[s], &g->dyns[s], &g->qextra[s]) ||
-            !clone_tensor(&gout[0], &g->out_t[s], &g->names[2 + s], &g->dims[2 + s], &g->dyns[2 + s], &g->qextra[2 + s])) {
+            !clone_tensor(&gout[0], &g->out_t[s], &g->names[QNN_MAX_SLOTS + s], &g->dims[QNN_MAX_SLOTS + s], &g->dyns[QNN_MAX_SLOTS + s], &g->qextra[QNN_MAX_SLOTS + s])) {
             set_qnn_err("qnn_clone");
             g_rt.S->systemContextFree(sys_ctx);
             free(bin);
@@ -1317,6 +1319,9 @@ enum {
     WPK_TK_APP_READ_S8  = 6,
     WPK_TK_NATIVE_S8    = 7,
     WPK_TK_STATIC_S8    = 8,
+    // Bannerlator (npusr): one scale per output channel. The float scales follow the data, 4-byte aligned.
+    WPK_TK_STATIC_S8_AXIS  = 9,  // weights HWIO, axis 3
+    WPK_TK_STATIC_S32_AXIS = 10, // bias, axis 0
 
     WPK_OP_CONV2D         = 1,
     WPK_OP_RELU           = 2,
@@ -1327,6 +1332,7 @@ enum {
     WPK_OP_CONVERT        = 7,
     WPK_OP_SLICE_HW       = 8,
     WPK_OP_PAD_HW         = 9,
+    WPK_OP_PRELU          = 10, // Bannerlator (npusr): in_ids[1] = alpha
 };
 
 typedef struct __attribute__((packed)) {
@@ -1459,9 +1465,10 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
     Qnn_Tensor_t *qt = (Qnn_Tensor_t *)calloc(hdr.num_tensors, sizeof(Qnn_Tensor_t));
     uint32_t (*qdims)[4] = (uint32_t (*)[4])calloc(hdr.num_tensors, sizeof(uint32_t[4]));
     char (*qnames)[32] = (char (*)[32])calloc(hdr.num_tensors, sizeof(char[32]));
-    if (!qt || !qdims || !qnames) {
+    Qnn_ScaleOffset_t **qaxis = (Qnn_ScaleOffset_t **)calloc(hdr.num_tensors, sizeof *qaxis);
+    if (!qt || !qdims || !qnames || !qaxis) {
         set_qnn_err("qnn_oom");
-        free(qt); free(qdims); free(qnames);
+        free(qt); free(qdims); free(qnames); free(qaxis);
         g_rt.Q->contextFree(ctx, NULL);
         return 0;
     }
@@ -1515,6 +1522,25 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
         } else if (td.kind == WPK_TK_STATIC_S8) {
             t->v1.type = QNN_TENSOR_TYPE_STATIC;
             t->v1.dataType = QNN_DATATYPE_SFIXED_POINT_8;
+            t->v1.clientBuf.data = payload + td.data_offset;
+            t->v1.clientBuf.dataSize = td.data_size;
+        } else if (td.kind == WPK_TK_STATIC_S8_AXIS || td.kind == WPK_TK_STATIC_S32_AXIS) {
+            const int w8 = td.kind == WPK_TK_STATIC_S8_AXIS;
+            const uint32_t n = td.dims[w8 ? 3 : 0];
+            const size_t so = (size_t)td.data_offset + ((td.data_size + 3u) & ~3u);
+            qaxis[i] = (Qnn_ScaleOffset_t *)calloc(n ? n : 1u, sizeof(Qnn_ScaleOffset_t));
+            if (!qaxis[i] || !n || so + (size_t)n * 4u > hdr.payload_bytes) {
+                set_qnn_err("qnn_t%u_axis", i);
+                ok = 0;
+                break;
+            }
+            for (uint32_t k = 0; k < n; k++) memcpy(&qaxis[i][k].scale, payload + so + k * 4u, 4);
+            t->v1.type = QNN_TENSOR_TYPE_STATIC;
+            t->v1.dataType = w8 ? QNN_DATATYPE_SFIXED_POINT_8 : QNN_DATATYPE_SFIXED_POINT_32;
+            t->v1.quantizeParams.quantizationEncoding = QNN_QUANT_ENC_AXIS_SCALE_OFFSET;
+            t->v1.quantizeParams.axisScaleOffsetEncoding.axis = w8 ? 3 : 0;
+            t->v1.quantizeParams.axisScaleOffsetEncoding.numScaleOffsets = n;
+            t->v1.quantizeParams.axisScaleOffsetEncoding.scaleOffset = qaxis[i];
             t->v1.clientBuf.data = payload + td.data_offset;
             t->v1.clientBuf.dataSize = td.data_size;
         } else {
@@ -1573,6 +1599,8 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
             nparams++;
         } else if (od.op_type == WPK_OP_RELU) {
             type_name = "Relu";
+        } else if (od.op_type == WPK_OP_PRELU) {
+            type_name = "Prelu";
         } else if (od.op_type == WPK_OP_ADD) {
             type_name = "ElementWiseAdd";
         } else if (od.op_type == WPK_OP_CONCAT) {
@@ -1676,6 +1704,8 @@ static int compile_wpack_attempt_locked(const char *fsr4_dir, const uint8_t *wpk
     }
 
     free(qt); free(qdims); free(qnames);
+    for (uint32_t i = 0; i < hdr.num_tensors; i++) free(qaxis[i]);
+    free(qaxis);
 
     if (ok) {
         double t0 = mono_ms();
@@ -1788,6 +1818,14 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_layout(const char *fsr4_dir, const char *wpa
                                            const char *power_mode,
                                            size_t total_ahb_bytes,
                                            const uint64_t in_offs[2], const uint64_t out_offs[2]) {
+    return wl_fsr4_qnn_init_wpack_slots(fsr4_dir, wpack_rel, cache_rel, graph_name, power_mode, total_ahb_bytes,
+                                        2, in_offs, out_offs);
+}
+
+wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_slots(const char *fsr4_dir, const char *wpack_rel,
+                                          const char *cache_rel, const char *graph_name,
+                                          const char *power_mode, size_t total_ahb_bytes,
+                                          int nslots, const uint64_t *in_offs, const uint64_t *out_offs) {
     set_qnn_err("none");
     if (!fsr4_dir || !*fsr4_dir || !wpack_rel || !cache_rel || !in_offs || !out_offs || total_ahb_bytes == 0u) {
         set_qnn_err("qnn_nodir");
@@ -1833,10 +1871,10 @@ wl_fsr4_qnn *wl_fsr4_qnn_init_wpack_layout(const char *fsr4_dir, const char *wpa
     }
     q->has_rt = 1;
 
-    int ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, 2, in_offs, out_offs);
+    int ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, nslots, in_offs, out_offs);
     if (!ok) {
         if (compile_wpack_to_cache_locked(q->dir, wpk, wpk_sz, cache_rel, graph_name)) {
-            ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, 2, in_offs, out_offs);
+            ok = graph_load_locked(&q->presets[0], q->dir, cache_rel, &q->buf, nslots, in_offs, out_offs);
         }
     }
     pthread_mutex_unlock(&g_rt_mu);
@@ -1868,7 +1906,7 @@ int wl_fsr4_qnn_exec_offsets_zc(wl_fsr4_qnn *q, int slot,
                                 uint64_t in_off, uint32_t in_bytes,
                                 uint64_t out_off, uint32_t out_bytes,
                                 int zero_copy, double *out_ms) {
-    if (!q || (slot != 0 && slot != 1)) return 0;
+    if (!q || slot < 0 || slot >= q->presets[0].nslots) return 0;
     // Only clean/invalidate CPU cache when CPU actually touched the buffer (staging memcpy mode).
     // In true GPU<->AHB<->Hexagon zero-copy mode, CPU never reads/writes mapped memory after init,
     // so skipping 16.7 MB of dc civac saves ~0.3-0.6 ms off Sync GPU wait + CPU cycles!

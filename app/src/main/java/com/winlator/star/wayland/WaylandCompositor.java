@@ -461,7 +461,8 @@ public final class WaylandCompositor {
     // one `effects` line to the session log per change. While any effect is on, a zero-copy
     // (layer-mode) game is presented through the compositor pass instead.
 
-    /** Scaling mode: 0=None 1=Linear 2=Nearest 3=SGSR 4=FSR 5=FSR Fit 6=Sharpen 7=NIS 8=SGSR HQ.
+    /** Scaling mode: 0=None 1=Linear 2=Nearest 3=SGSR 4=FSR 5=FSR Fit 6=Sharpen 7=NIS 8=SGSR HQ,
+     *  Rust compositor only: 9=NPU Smooth 10=NPU Crisp ({@link WaylandEngineNative#nativeSetNpuUpscaler}).
      *  Resizes the scene to its mapped output size (there is no render scale on Wayland). */
     public static native void nativeSetUpscaler(int mode);
 

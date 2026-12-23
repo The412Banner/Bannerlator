@@ -307,6 +307,18 @@ impl Presenter {
         }
     }
 
+    /// Scaling mode NPU: a finished picture waits while the scene has nothing new.
+    pub fn fx_redraw_for_npu(&mut self) -> bool {
+        self.fx.as_mut().is_some_and(|fx| fx.effects.redraw_for_npu())
+    }
+
+    /// A window has a new frame.
+    pub fn fx_new_content(&mut self) {
+        if let Some(fx) = self.fx.as_mut() {
+            fx.effects.new_content();
+        }
+    }
+
     pub fn fx_active(&mut self) -> bool {
         match self.fx.as_mut() {
             Some(fx) => fx.effects.active(),

@@ -25,6 +25,16 @@ pub(crate) struct PcSgsr {
     pub edge: f32,
 }
 
+/// npu_x2.frag: 32 bytes.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub(crate) struct PcNpu {
+    pub ndc: [f32; 4],
+    pub in_size: [f32; 2],
+    pub detail_scale: f32,
+    pub exact: f32,
+}
+
 /// FSR EASU: 88 bytes (the largest block = the push range).
 #[repr(C)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -90,6 +100,8 @@ pub(crate) struct PcBlend {
 // SAFETY: #[repr(C)], f32 fields only, size == field sum (asserted below): no padding.
 unsafe impl Pod for PcSgsr {}
 // SAFETY: #[repr(C)], f32/u32 fields only, size == field sum (asserted below): no padding.
+unsafe impl Pod for PcNpu {}
+// SAFETY: as above.
 unsafe impl Pod for PcEasu {}
 // SAFETY: #[repr(C)], f32/u32 fields only, size == field sum (asserted below): no padding.
 unsafe impl Pod for PcRcas {}
@@ -103,6 +115,7 @@ unsafe impl Pod for PcEncode {}
 unsafe impl Pod for PcBlend {}
 
 const _: () = assert!(std::mem::size_of::<PcSgsr>() == 36);
+const _: () = assert!(std::mem::size_of::<PcNpu>() == 32);
 const _: () = assert!(std::mem::size_of::<PcEasu>() == 88);
 const _: () = assert!(std::mem::size_of::<PcRcas>() == 40);
 const _: () = assert!(std::mem::size_of::<PcRes>() == 32);

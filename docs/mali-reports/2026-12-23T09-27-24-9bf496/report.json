@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-23T09-27-24-9bf496",
+  "created": "2026-12-23T09:27:24.562Z",
+  "ip_hash": "DHHs9CyUcx",
+  "fields": {
+    "reporter_name": "Krar",
+    "device_model": "Xiaomi 13T Pro",
+    "soc": "Dimensity 9200 Plus",
+    "gpu": "Immortalis-G715 MC11",
+    "android": "Android 16 / HyperOS 3.0.302.0",
+    "ram": "12",
+    "app_version": "3.4.1",
+    "install_source": "مُحدِّث داخل التطبيق",
+    "game_name": "Battlefield 3",
+    "steam_appid": "1238820",
+    "store": "أخرى",
+    "exe": "bf3.exe",
+    "symptom": "شاشة سوداء (بدون صورة)",
+    "when": "فشل عند ظهور شعار الناشر/التحميل",
+    "graphics_driver": "PanVK-faux123-universal-v2.1.0-beta-13",
+    "dx_wrapper": "DXVK",
+    "dxvk": "dxvk-sarek-v1.14.0-d3d10fix",
+    "proton": "proton-10.0-4-arm64ec",
+    "box64": "Box64-0.4.5-415416f2b-Bionic / FEXCore-2612-PPA",
+    "resolution": "1280×720 (16:9)",
+    "framegen": "No (Disabled)",
+    "repro": "Black screen with audio cutting out after the game intro appears.",
+    "tried": "I used the PanVK-faux123-universal-v2.1.0-beta-13 driver."
+  },
+  "logs": [
+    {
+      "name": "bf3_d3d11.log"
+    },
+    {
+      "name": "750573978-8468f881-313b-4278-8fe7-358b22d6fda3.jpg"
+    },
+    {
+      "name": "Screenshot_____-__-__-__-__-__-____com.ludashi.benchmark.jpg"
+    },
+    {
+      "name": "Screenshot_____-__-__-__-__-__-____com.ludashi.benchmark.jpg"
+    },
+    {
+      "name": "750573980-80bec1fb-dd5c-43b9-808b-5485c7064ef6.jpg"
+    }
+  ]
+}

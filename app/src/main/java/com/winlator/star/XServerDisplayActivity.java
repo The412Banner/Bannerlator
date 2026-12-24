@@ -9401,7 +9401,9 @@ public class XServerDisplayActivity extends AppCompatActivity {
     //                 the Direct3D 8 test runs on DXVK 2.7.1+ (2026-12-21).
     //          "12" = AIO Graphics Test 2.4.0 (+ its CursorTest.exe and amd_fidelityfx_dx12.dll) in
     //                drive_c/AIO Graphics Test v2: NPU Upscaler Test.
-    private static final String PATTERN_CONTENT_VERSION = "12";
+    //          "13" = AIO Graphics Test 2.5.0 (+ its CursorTest.exe and amd_fidelityfx_dx12.dll) in
+    //                drive_c/AIO Graphics Test v2: real GPU and driver names, error codes (2026-12-24).
+    private static final String PATTERN_CONTENT_VERSION = "13";
 
     private void setupWineSystemFiles() {
         String appVersion = String.valueOf(AppUtils.getVersionCode(this));

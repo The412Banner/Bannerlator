@@ -697,3 +697,186 @@ fn lavapipe_end_to_end() {
         g.instance.destroy_instance(None);
     }
 }
+
+/// Stands in for the network: keeps what the GPU handed over and answers with a detail made from it.
+struct FakeNpu {
+    w: usize,
+    h: usize,
+    seen: std::sync::Arc<Mutex<Vec<u8>>>,
+}
+
+const DETAIL: f32 = 0.004;
+
+fn detail_byte(rgba: &[u8], at: usize, c: usize, sub: usize) -> u8 {
+    ((rgba[at * 4 + c] as usize * 7 + sub * 31 + at * 13) % 200 + 28) as u8
+}
+
+impl NpuEngine for FakeNpu {
+    fn info(&self) -> NpuInfo {
+        let n = (self.w * self.h) as u64;
+        NpuInfo { ahb: std::ptr::null_mut(), in_off: 0, in_bytes: n * 4, out_off: 65536, out_bytes: n * 12, slot_bytes: 131072, slots: 6, detail_scale: DETAIL }
+    }
+    fn run(&mut self, _slot: usize, host: Option<&mut [u8]>) -> Result<f64, String> {
+        let host = host.ok_or("no host memory")?;
+        let (input, out) = host.split_at_mut(65536);
+        for at in 0..self.w * self.h {
+            for c in 0..3 {
+                for sub in 0..4 {
+                    out[at * 12 + c * 4 + sub] = detail_byte(input, at, c, sub);
+                }
+            }
+        }
+        if let Ok(mut s) = self.seen.lock() {
+            *s = input[..self.w * self.h * 4].to_vec();
+        }
+        Ok(1.0)
+    }
+}
+
+/// Scaling mode 9: the picture reaches the network byte for byte, its answer lands on the right pixels (exact 2x and
+/// another size), frames use SGSR HQ until it is ready, and a finished picture asks for one redraw only.
+#[test]
+fn npu_upscaler() {
+    let Some(g) = gpu() else { return };
+    let fxd = FxDevice::new(&g.instance, &g.dev, g.pd, g.qfam);
+    let (w, h) = (40usize, 24usize);
+    let px: Vec<u8> = (0..w * h * 4).map(|i| if i % 4 == 3 { 255 } else { ((i * 37 + i / 7) % 256) as u8 }).collect();
+    let (img, img_mem) = g.image(FX_FORMAT, w as u32, h as u32);
+    let (buf, buf_mem) = g.buffer((w * h * 4) as u64);
+    // SAFETY: host-visible test buffer of this size.
+    unsafe {
+        let p = g.dev.map_memory(buf_mem, 0, vk::WHOLE_SIZE, vk::MemoryMapFlags::empty()).unwrap_or_else(|e| panic!("{e}"));
+        std::ptr::copy_nonoverlapping(px.as_ptr(), p.cast(), px.len());
+        g.dev.unmap_memory(buf_mem);
+    }
+    let seen = std::sync::Arc::new(Mutex::new(Vec::new()));
+    let s2 = seen.clone();
+    set_npu_open(Some(std::sync::Arc::new(move |(w, h, _)| Ok(Box::new(FakeNpu { w: w as usize, h: h as usize, seen: s2.clone() }) as Box<dyn NpuEngine>))));
+    let ctl = EffectsControl::new();
+    ctl.set_scaling(9);
+    ctl.set_upscale_sharpness(0);
+    let mut fx = EffectsChain::new(fxd, ctl.clone());
+    let mut frame = 0;
+    let mut one = |out_w: i32, out_h: i32| {
+        frame += 1;
+        fx.begin_frame(frame, frame - 1);
+        let mut o = None;
+        g.run(|cmd| {
+            g.barrier(cmd, img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+            // SAFETY: recording a copy between live objects.
+            unsafe { g.dev.cmd_copy_buffer_to_image(cmd, buf, img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[Gpu::region(w as u32, h as u32)]) };
+            o = Some(fx.record(cmd, &FxInput::after_composite(img, w as i32, h as i32), out_w, out_h));
+        });
+        let o = o.unwrap_or_else(|| panic!("nothing recorded"));
+        assert_eq!((o.width, o.height, o.is_input), (out_w, out_h, false));
+        g.read(o.image, o.layout, out_w as u32, out_h as u32)
+    };
+    // Frames until the network's picture is on screen (the scene never changes, so any finished one is right).
+    let settle = |one: &mut dyn FnMut(i32, i32) -> Vec<[u8; 4]>| {
+        for _ in 0..4 {
+            one(80, 48);
+            std::thread::sleep(std::time::Duration::from_millis(8));
+        }
+    };
+    // The first frame has no network yet; it is there soon after.
+    one(80, 48);
+    assert!(seen.lock().is_ok_and(|s| s.is_empty()));
+    for _ in 0..200 {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+        one(80, 48);
+        if seen.lock().is_ok_and(|s| !s.is_empty()) {
+            break;
+        }
+    }
+    assert!(seen.lock().is_ok_and(|s| *s == px), "the network got the picture unchanged");
+    settle(&mut one);
+    let parts = |x: i32, y: i32, c: usize| -> (f32, f32) {
+        let (x, y) = (x.clamp(0, 2 * w as i32 - 1), y.clamp(0, 2 * h as i32 - 1));
+        let at = |ix: i32, iy: i32| px[(iy.clamp(0, h as i32 - 1) as usize * w + ix.clamp(0, w as i32 - 1) as usize) * 4 + c] as f32 / 255.0;
+        let (fx, fy) = ((x as f32 + 0.5) / 2.0 - 0.5, (y as f32 + 0.5) / 2.0 - 0.5);
+        let (ix, iy) = (fx.floor(), fy.floor());
+        let (tx, ty, ix, iy) = (fx - ix, fy - iy, ix as i32, iy as i32);
+        let base = (at(ix, iy) * (1.0 - tx) + at(ix + 1, iy) * tx) * (1.0 - ty) + (at(ix, iy + 1) * (1.0 - tx) + at(ix + 1, iy + 1) * tx) * ty;
+        let d = detail_byte(&px, (y / 2) as usize * w + (x / 2) as usize, c, ((y & 1) * 2 + (x & 1)) as usize);
+        (base, (d as f32 - 128.0) * DETAIL)
+    };
+    let x2 = |x: i32, y: i32, c: usize| { let p = parts(x, y, c); (p.0 + p.1).clamp(0.0, 1.0) };
+    let mut worst = 0.0f32;
+    for (i, p) in one(80, 48).iter().enumerate() {
+        for (c, v) in p.iter().take(3).enumerate() {
+            worst = worst.max((x2((i % 80) as i32, (i / 80) as i32, c) * 255.0 - *v as f32).abs());
+        }
+    }
+    assert!(worst <= 2.0, "exact 2x: off by {worst}");
+    let (ow, oh) = (60usize, 36usize);
+    let mut worst = 0.0f32;
+    for (i, p) in one(ow as i32, oh as i32).iter().enumerate() {
+        let (ax, ay) = (((i % ow) as f32 + 0.5) * 80.0 / ow as f32 - 0.5, ((i / ow) as f32 + 0.5) * 48.0 / oh as f32 - 0.5);
+        let (ix, iy) = (ax.floor() as i32, ay.floor() as i32);
+        let (tx, ty) = (ax - ix as f32, ay - iy as f32);
+        for (c, v) in p.iter().take(3).enumerate() {
+            let mix = |f: &dyn Fn(i32, i32) -> f32| (f(ix, iy) * (1.0 - tx) + f(ix + 1, iy) * tx) * (1.0 - ty) + (f(ix, iy + 1) * (1.0 - tx) + f(ix + 1, iy + 1) * tx) * ty;
+            let (sx, sy) = (((i % ow) as f32 + 0.5) * w as f32 / ow as f32 - 0.5, ((i / ow) as f32 + 0.5) * h as f32 / oh as f32 - 0.5);
+            let (bx, by) = (sx.floor(), sy.floor());
+            let at = |ix: f32, iy: f32| px[(iy.clamp(0.0, h as f32 - 1.0) as usize * w + ix.clamp(0.0, w as f32 - 1.0) as usize) * 4 + c] as f32 / 255.0;
+            let (fx, fy) = (sx - bx, sy - by);
+            let base = (at(bx, by) * (1.0 - fx) + at(bx + 1.0, by) * fx) * (1.0 - fy) + (at(bx, by + 1.0) * (1.0 - fx) + at(bx + 1.0, by + 1.0) * fx) * fy;
+            let e = (base + mix(&|x, y| parts(x, y, c).1)).clamp(0.0, 1.0);
+            worst = worst.max((e * 255.0 - *v as f32).abs());
+        }
+    }
+    assert!(worst <= 2.5, "1.5x: off by {worst}");
+    // One more frame, then nothing new: exactly one redraw once its picture is ready.
+    one(80, 48);
+    let mut redraws = 0;
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(3));
+        if fx.redraw_for_npu() {
+            redraws += 1;
+            frame += 1;
+            fx.begin_frame(frame, frame - 1);
+            g.run(|cmd| {
+                g.barrier(cmd, img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+                fx.record(cmd, &FxInput::after_composite(img, w as i32, h as i32), 80, 48);
+            });
+        }
+    }
+    assert_eq!(redraws, 1, "one redraw for the last picture");
+    // Paused game: the mode is picked again and no new frame ever comes. The network's picture still gets on screen.
+    ctl.set_scaling(1);
+    fx.sync();
+    ctl.set_scaling(9);
+    if let Ok(mut s) = seen.lock() {
+        s.clear();
+    }
+    let mut last = Vec::new();
+    for tick in 0..200 {
+        if fx.sync() | fx.redraw_for_npu() {
+            frame += 1;
+            fx.begin_frame(frame, frame - 1);
+            let mut o = None;
+            g.run(|cmd| {
+                g.barrier(cmd, img, vk::ImageLayout::UNDEFINED, vk::ImageLayout::TRANSFER_DST_OPTIMAL);
+                // SAFETY: recording a copy between live objects.
+                unsafe { g.dev.cmd_copy_buffer_to_image(cmd, buf, img, vk::ImageLayout::TRANSFER_DST_OPTIMAL, &[Gpu::region(w as u32, h as u32)]) };
+                o = Some(fx.record(cmd, &FxInput::after_composite(img, w as i32, h as i32), 80, 48));
+            });
+            let o = o.unwrap_or_else(|| panic!("nothing recorded"));
+            last = g.read(o.image, o.layout, 80, 48);
+        }
+        if tick > 60 && !fx.redraw_for_npu() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(3));
+    }
+    let worst = last.iter().enumerate().flat_map(|(i, p)| (0..3).map(move |c| (i, c, p[c]))).map(|(i, c, v)| (x2((i % 80) as i32, (i / 80) as i32, c) * 255.0 - v as f32).abs()).fold(0.0f32, f32::max);
+    assert!(!last.is_empty() && worst <= 2.0, "a paused game still gets the network's picture: off by {worst}");
+    drop(fx);
+    // SAFETY: GPU idle.
+    unsafe {
+        g.dev.destroy_image(img, None);
+        g.dev.free_memory(img_mem, None);
+        g.dev.destroy_buffer(buf, None);
+        g.dev.free_memory(buf_mem, None);
+    }
+}

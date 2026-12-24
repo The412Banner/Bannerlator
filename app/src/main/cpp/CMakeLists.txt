@@ -373,5 +373,10 @@ add_subdirectory(waylandcomp)
 add_subdirectory(neuralscale/layer)
 target_link_options(VkLayer_winlator_fsr4_npu PRIVATE -Wl,-Bsymbolic)
 
+# Own NPU upscaler for the finished picture (scaling mode NPU, Rust Wayland compositor): dlopened by bwl_fx (npu.rs).
+add_library(banner_npusr SHARED npusr/npusr.c neuralscale/layer/fsr4_qnn.c)
+target_compile_options(banner_npusr PRIVATE -O2 -fvisibility=hidden -Wno-unused-function)
+target_link_libraries(banner_npusr nativewindow log dl m)
+
 # proot is not built here: the Linux runtime carries its own (tools/linuxfs/prebuilt/proot/README.md);
 # the old tree in proot/ could not exec on current Android.

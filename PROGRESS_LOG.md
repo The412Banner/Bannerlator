@@ -1,11 +1,12 @@
 # Star-Compose — Progress Log
 
-## 2026-12-24 — AIO Graphics Test 2.5.0 in the container template (feat/bake-aio-2.5.0, NOT merged)
+## 2026-12-24 — AIO Graphics Test 2.5.0 in the container template (feat/bake-aio-2.5.0, merged to main)
 
 - Why: AIO 2.5.0 was released today (real GPU and driver names, error codes, Cancel in the disk test); the user wants it in Bannerlator.
 - Built: 425f54b4a pattern version 12 -> 13, then bake-aio.yml run 51668548187 -> 6f3081ca8. The four files in the template match the release (64-bit 3bd7a83d, 32-bit 71fb157f, CursorTest 006696ec, stand-in 78699144); 220 entries, none added or removed.
 - Device: the same AIO code ran on the Odin in Bannerlator today (started by hand, not from the template). The container update itself is not device-tested. The Odin runs a feat/steam-no-proot test build, which installing this branch would replace.
-- Next: build green, then merge on the user's word (backup ref first).
+- Build 51668794043 green x4; the template inside the standard APK has the four release files.
+- Merged on the user's word without an Odin install; backup refs/backup/20261224/main-before-bake-aio-2.5.0. Not released.
 
 ## 2026-12-22 — 3.5.0-pre2 pre-release (release/3.5.0-pre2, prepared, NOT cut)
 

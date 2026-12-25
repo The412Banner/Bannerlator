@@ -1,5 +1,12 @@
 # Star-Compose — Progress Log
 
+## 2026-12-25 — AIO Graphics Test 2.5.1 in the container template (feat/bake-aio-2.5.1, merged to main)
+
+- Why: AIO 2.5.1 counts every frame in its benchmark; 2.5.0 and older reported averages for DirectX 8 to 12 up to a quarter too low.
+- 3a7e946ef pattern version 14, so existing containers get the new files at their next start; b06300d98 the template, made by bake-aio.yml run 51830207281 (220 entries, +0 -0).
+- Build 51830406979 (b06300d98) green for all four apps. The four AIO files in the pubg APK's template equal the 2.5.1 release (64-bit 71734e11, 32-bit c4d018fa, CursorTest 200fc948, amd_fidelityfx_dx12.dll 78699144).
+- Backup: refs/backup/20261225/main-before-bake-aio-2.5.1. Not released. NOT device-tested: the update of an existing container to pattern 14.
+
 ## 2026-12-24 — AIO Graphics Test 2.5.0 in the container template (feat/bake-aio-2.5.0, merged to main)
 
 - Why: AIO 2.5.0 was released today (real GPU and driver names, error codes, Cancel in the disk test); the user wants it in Bannerlator.

@@ -1,5 +1,6 @@
 package com.winlator.star.ui.screens
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DesktopWindows
 import androidx.compose.material.icons.filled.Folder
@@ -420,35 +422,40 @@ internal fun XmbExePickerDialog(
 }
 
 /**
- * "Add Android game": search and Games / All apps on one row, the apps as check cards with their icon, Add N / Cancel. [loading]
- * while the installed apps are read; [adding] swaps the list for a progress card. [subtitle] is the count line.
+ * "Add Android game": search and the three tabs (Games, All apps, Shortcuts) on one row, the rows as check cards (an app's
+ * shortcuts and the create-shortcut screen open a list instead, with Back in the footer). [loading] while the installed apps
+ * are read; [adding] swaps the list for a progress card. [subtitle] is the count line; [opened] is the app whose shortcuts are
+ * listed, if any.
  */
 @Composable
 internal fun XmbAndroidGamePickerDialog(
     loading: Boolean,
     subtitle: String,
-    shown: List<AndroidGames.InstalledApp>,
+    tab: AndroidPickerTab,
+    onTabChange: (AndroidPickerTab) -> Unit,
+    opened: AndroidGames.ShortcutApp?,
+    onBack: () -> Unit,
     query: String,
     onQueryChange: (String) -> Unit,
-    gamesOnly: Boolean,
-    onGamesOnlyChange: (Boolean) -> Unit,
-    selected: Set<String>,
-    alreadyAdded: Set<String>,
+    rows: List<PickerItem>,
+    isChecked: (PickerItem) -> Boolean,
+    isAdded: (PickerItem) -> Boolean,
+    onItemClick: (PickerItem) -> Unit,
     adding: Boolean,
     chosenCount: Int,
-    onToggle: (AndroidGames.InstalledApp) -> Unit,
     onAdd: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     XmbDialogFrame(
-        title = "Add Android game",
+        title = opened?.label ?: "Add Android game",
         subtitle = if (loading) "Reading installed apps…" else subtitle,
         onDismiss = onDismiss,
         wide = true,
         dismissible = !adding,
         scrollBody = false,
         footer = {
-            XmbDialogButton("Cancel", onDismiss, enabled = !adding)
+            if (opened != null) XmbDialogButton("Back", onBack, enabled = !adding)
+            else XmbDialogButton("Cancel", onDismiss, enabled = !adding)
             XmbDialogButton(
                 text = xmbAddLabel(chosenCount, adding),
                 onClick = onAdd,
@@ -472,14 +479,22 @@ internal fun XmbAndroidGamePickerDialog(
                     keyboardActions = xmbDoneActions(stopEditing),
                 )
             }
-            XmbChoiceChip("Games", selected = gamesOnly, onClick = { onGamesOnlyChange(true) }, enabled = !adding)
-            XmbChoiceChip("All apps", selected = !gamesOnly, onClick = { onGamesOnlyChange(false) }, enabled = !adding)
+            XmbChoiceChip("Games", selected = tab == AndroidPickerTab.GAMES, onClick = { onTabChange(AndroidPickerTab.GAMES) }, enabled = !adding)
+            XmbChoiceChip("All apps", selected = tab == AndroidPickerTab.ALL, onClick = { onTabChange(AndroidPickerTab.ALL) }, enabled = !adding)
+            XmbChoiceChip("Shortcuts", selected = tab == AndroidPickerTab.SHORTCUTS, onClick = { onTabChange(AndroidPickerTab.SHORTCUTS) }, enabled = !adding)
         }
         when {
             loading -> XmbProgressCard("Reading installed apps…")
             adding -> XmbProgressCard(title = "Adding ${xmbCountLabel(chosenCount, "game")}…", detail = "Writing the shortcuts")
             else -> {
-                if (shown.isEmpty() && gamesOnly && query.isBlank()) {
+                if (tab == AndroidPickerTab.SHORTCUTS && opened == null) {
+                    XmbDialogText(
+                        "Shortcuts that apps make for single games on the home screen can't be listed by Android.",
+                        muted = true,
+                        small = true,
+                    )
+                }
+                if (tab == AndroidPickerTab.GAMES && rows.isEmpty() && query.isBlank()) {
                     XmbDialogText(
                         "Some games don't tell Android they are games: try All apps.",
                         muted = true,
@@ -491,16 +506,41 @@ internal fun XmbAndroidGamePickerDialog(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     contentPadding = PaddingValues(vertical = 2.dp),
                 ) {
-                    items(shown, key = { it.packageName }) { app ->
-                        val added = app.packageName in alreadyAdded
-                        XmbCheckRow(
-                            title = app.label,
-                            checked = added || app.packageName in selected,
-                            onToggle = { onToggle(app) },
-                            enabled = !added,
-                            subtitle = if (added) "Already added" else app.packageName,
-                            leading = { XmbAppIcon(app) },
-                        )
+                    items(rows, key = { it.key }) { item ->
+                        val added = isAdded(item)
+                        when (item) {
+                            is PickerItem.App -> XmbCheckRow(
+                                title = item.app.label,
+                                checked = added || isChecked(item),
+                                onToggle = { onItemClick(item) },
+                                enabled = !added,
+                                subtitle = if (added) "Already added" else item.app.packageName,
+                                leading = { XmbPickIcon(item) },
+                            )
+                            is PickerItem.ShortcutApp -> XmbNavRow(
+                                title = item.app.label,
+                                subtitle = listOfNotNull(
+                                    item.app.shortcuts.takeIf { it.isNotEmpty() }?.let { xmbCountLabel(it.size, "shortcut") },
+                                    item.app.createActivities.takeIf { it.isNotEmpty() }?.let { "has a create-shortcut screen" },
+                                ).joinToString(" · "),
+                                leading = { XmbPickIcon(item) },
+                                onClick = { onItemClick(item) },
+                            )
+                            is PickerItem.Pick -> XmbCheckRow(
+                                title = item.pick.label,
+                                checked = added || isChecked(item),
+                                onToggle = { onItemClick(item) },
+                                enabled = !added,
+                                subtitle = if (added) "Already added" else "Shortcut",
+                                leading = { XmbPickIcon(item) },
+                            )
+                            is PickerItem.Create -> XmbNavRow(
+                                title = item.ownLabel ?: "Create a shortcut…",
+                                subtitle = "Opens the app's own shortcut screen",
+                                leading = { XmbPickIcon(item) },
+                                onClick = { onItemClick(item) },
+                            )
+                        }
                     }
                 }
             }
@@ -508,14 +548,27 @@ internal fun XmbAndroidGamePickerDialog(
     }
 }
 
-/** An installed app's icon (rasterised off the main thread, then cached), its first letter until it is there. */
+/** A row that opens a list or a screen (an app's shortcuts, the create-shortcut screen): a card with a chevron, no tick. */
 @Composable
-private fun XmbAppIcon(app: AndroidGames.InstalledApp) {
+private fun XmbNavRow(title: String, subtitle: String, leading: @Composable () -> Unit, onClick: () -> Unit) {
+    XmbRowCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        leading()
+        Column(Modifier.weight(1f)) {
+            XmbRowTitle(title)
+            XmbRowSubtitle(subtitle, maxLines = 1)
+        }
+        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+    }
+}
+
+/** An item's icon (rasterised off the main thread, then cached), its first letter until it is there. */
+@Composable
+private fun XmbPickIcon(item: PickerItem) {
     val context = LocalContext.current
     val cs = MaterialTheme.colorScheme
     val iconPx = with(LocalDensity.current) { 40.dp.roundToPx() }
-    val icon by produceState<android.graphics.Bitmap?>(null, app.packageName) {
-        value = withContext(Dispatchers.IO) { AndroidGames.iconBitmap(context.applicationContext, app.packageName, iconPx) }
+    val icon by produceState<Bitmap?>(null, item.key) {
+        value = withContext(Dispatchers.IO) { item.loadIcon(context.applicationContext, iconPx) }
     }
     Box(
         modifier = Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)),
@@ -526,7 +579,7 @@ private fun XmbAppIcon(app: AndroidGames.InstalledApp) {
             Image(bitmap = bmp.asImageBitmap(), contentDescription = null, modifier = Modifier.fillMaxSize())
         } else {
             Box(Modifier.fillMaxSize().background(cs.onSurface.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-                Text(app.label.take(1).uppercase(), color = cs.onSurfaceVariant, fontFamily = NunitoSansFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(item.displayName().take(1).uppercase(), color = cs.onSurfaceVariant, fontFamily = NunitoSansFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
             }
         }
     }

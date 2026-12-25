@@ -220,7 +220,7 @@ internal fun DeckToolsPage(
  * tab rail ([compactTabs] = icon rail), so the content gets the whole area.
  */
 @Composable
-private fun DeckHostedPage(
+internal fun DeckHostedPage(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     description: String,

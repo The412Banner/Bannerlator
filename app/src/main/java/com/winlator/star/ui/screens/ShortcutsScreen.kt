@@ -10207,11 +10207,17 @@ internal fun addToHomeScreen(context: Context, shortcut: Shortcut) {
         val sm = ContextCompat.getSystemService(context, ShortcutManager::class.java)
         if (sm != null && sm.isRequestPinShortcutSupported) {
             // An Android game's pin opens the app itself, exactly like its own launcher icon.
-            val intent = if (AndroidGames.isAndroidEntry(shortcut)) {
-                AndroidGames.launchIntent(context, shortcut) ?: run {
-                    Toast.makeText(context, "${shortcut.name} isn't installed anymore", Toast.LENGTH_SHORT).show()
+            val pkg = AndroidGames.packageOf(shortcut)
+            val intent = if (pkg != null) {
+                val launch = AndroidGames.launchIntent(context, shortcut) ?: run {
+                    val why = if (AndroidGames.isInstalled(context, pkg)) AndroidGames.LaunchResult.FAILED
+                    else AndroidGames.LaunchResult.NOT_INSTALLED
+                    AndroidGames.failureMessage(shortcut, why)?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
                     return
                 }
+                // A pin must name an action. ACTION_VIEW is what Android reads a stored intent without one as.
+                if (launch.action == null) launch.action = Intent.ACTION_VIEW
+                launch
             } else MoveGameToContainer.pinIntent(context, shortcut) // shared with the move, which re-points pins
             val bmp: Bitmap = shortcut.icon
                 ?: BitmapFactory.decodeResource(context.resources, com.winlator.star.R.drawable.icon_wine)
@@ -10223,7 +10229,11 @@ internal fun addToHomeScreen(context: Context, shortcut: Shortcut) {
                 .build()
             sm.requestPinShortcut(info, null)
         }
-    } catch (_: Exception) {}
+    } catch (e: Exception) {
+        // E.g. an intent with a float extra: Android can't keep it in a pinned shortcut.
+        android.util.Log.w("ShortcutsScreen", "could not pin ${shortcut.name}", e)
+        Toast.makeText(context, "Couldn't add ${shortcut.name} to the home screen", Toast.LENGTH_SHORT).show()
+    }
 }
 
 internal fun exportShortcut(context: Context, shortcut: Shortcut) {

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
@@ -104,6 +105,8 @@ private val DESTINATIONS = listOf(
     SearchDestination("Components", "Wine, Proton, DXVK, VKD3D, Box64, FEX, drivers", Icons.Filled.Extension, "components contents dxvk vkd3d proton wine box64 fex fexcore wowbox64 d7vk wcp driver turnip install", route = DeckRoutes.COMPONENTS),
     SearchDestination("Controls", "On-screen profiles, bindings, controller test", Icons.Filled.SportsEsports, "controls input controller gamepad bindings on-screen touch profile test", route = DeckRoutes.CONTROLS),
     SearchDestination("Tools", "Files, saves, logs", Icons.Filled.Build, "tools", route = DeckRoutes.TOOLS),
+    // XMB only (searchPlaces leaves it out of the plain Deck).
+    SearchDestination("NPU", "The phone's NPU and each game's upscaler", Icons.Filled.DeveloperBoard, "npu neuralscale upscale upscaler dlss fsr xess hexagon neural", route = DeckRoutes.NPU),
     SearchDestination("File Manager", "Tools › Files", Icons.Filled.FolderOpen, "files folders browse unpack archive 7z zip", route = Screen.FileManager.route),
     SearchDestination("Save Manager", "Tools › Saves", Icons.Filled.Save, "saves backup restore cloud sync", route = Screen.SaveManager.route),
     SearchDestination("Wrappers", "Components › Wrappers", Icons.Filled.Layers, "wrapper vulkan graphics", route = Screen.Wrappers.route),
@@ -140,7 +143,11 @@ internal fun searchGames(q: String, shortcuts: List<Shortcut>, stats: Map<String
 /** The screens and tools the search lists for [q] (trimmed, lower case): those whose title or keywords hold every word of it. */
 internal fun searchPlaces(q: String): List<SearchDestination> =
     if (q.isEmpty()) emptyList()
-    else DESTINATIONS.filter { d -> q.split(' ').filter { it.isNotBlank() }.all { w -> d.title.lowercase().contains(w) || d.keywords.contains(w) } }
+    else DESTINATIONS.filter { d ->
+        // The NPU page exists in the XMB interface only.
+        (d.route != DeckRoutes.NPU || com.winlator.star.ui.theme.AppThemeState.deckXmbHome.value) &&
+            q.split(' ').filter { it.isNotBlank() }.all { w -> d.title.lowercase().contains(w) || d.keywords.contains(w) }
+    }
 
 @Composable
 private fun DeckSearchPanel(

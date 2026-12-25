@@ -42,6 +42,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.BatteryAlert
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.DeveloperBoard
 import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Home
@@ -172,7 +173,10 @@ internal const val HINT_BOTTOM_GAP = 3f
 /** Below this width (dp) only the selected tab keeps its label in the top strip. */
 private const val DECK_WIDE_TABS_DP = 1100
 
-/** The seven Deck destinations, in L1/R1 order. [root] is the route the tab lands on. */
+/**
+ * The Deck destinations, in L1/R1 order. [root] is the route the tab lands on. NPU is the XMB tab only (the plain Deck
+ * leaves it out of its tab lists); STORES is the plain Deck's only (the XMB keeps the stores on the Home tabs page).
+ */
 internal enum class DeckTab(val label: String, val icon: ImageVector, val root: String) {
     HOME("Home", Icons.Filled.Home, DeckRoutes.HOME),
     STORES("Stores", Icons.Filled.Storefront, DeckRoutes.STORES),
@@ -180,6 +184,7 @@ internal enum class DeckTab(val label: String, val icon: ImageVector, val root: 
     COMPONENTS("Components", Icons.Filled.Extension, DeckRoutes.COMPONENTS),
     CONTROLS("Controls", Icons.Filled.SportsEsports, DeckRoutes.CONTROLS),
     TOOLS("Tools", Icons.Filled.Build, DeckRoutes.TOOLS),
+    NPU("NPU", Icons.Filled.DeveloperBoard, DeckRoutes.NPU),
     SETTINGS("Settings", Icons.Filled.Settings, DeckSettingsRoutes.APP),
 }
 
@@ -198,6 +203,7 @@ internal fun deckTabOf(route: String?): DeckTab = when {
     route == DeckRoutes.CONTROLS || route == Screen.InputControls.route -> DeckTab.CONTROLS
     route == DeckRoutes.TOOLS || route == Screen.FileManager.route || route == Screen.SaveManager.route ||
         route == Screen.Saves.route -> DeckTab.TOOLS
+    route == DeckRoutes.NPU -> DeckTab.NPU
     route == DeckSettingsRoutes.APP || route == Screen.Settings.route || route == Screen.Appearance.route -> DeckTab.SETTINGS
     else -> DeckTab.HOME
 }
@@ -302,7 +308,8 @@ private fun DeckShellContent(
 
     val nav = remember(navController) { DeckNav(navController) }
     // XMB mode: no Stores tab; the stores live on the Home tabs page (Down from the games row). Its route stays for search and the other modes.
-    val tabs = remember(xmbHome) { if (xmbHome) DeckTab.entries - DeckTab.STORES else DeckTab.entries }
+    // The plain Deck has no NPU tab (the NPU page is the XMB's; its route is still registered for search).
+    val tabs = remember(xmbHome) { if (xmbHome) DeckTab.entries - DeckTab.STORES else DeckTab.entries - DeckTab.NPU }
     SideEffect { nav.tabs = tabs }
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -713,6 +720,7 @@ private fun DeckShellContent(
                                 DeckSideRail(
                                     cutoutStart = cutoutStart,
                                     current = tab,
+                                    tabs = tabs,
                                     tabRequesters = tabRequesters,
                                     avatarUrl = account?.displayAvatarUrl,
                                     onTab = { nav.goTab(it) },
@@ -744,6 +752,7 @@ private fun DeckShellContent(
                             } else if (!rails) {
                                 DeckTopBar(
                                     current = tab,
+                                    tabs = tabs,
                                     wide = cfg.screenWidthDp >= DECK_WIDE_TABS_DP,
                                     tabRequesters = tabRequesters,
                                     avatarUrl = account?.displayAvatarUrl,
@@ -840,6 +849,9 @@ private fun DeckShellContent(
                                             }
                                             composable(DeckRoutes.COMPONENTS) { DeckComponentsPage() }
                                             composable(DeckRoutes.CONTROLS) { DeckControlsPage() }
+                                            composable(DeckRoutes.NPU) {
+                                                DeckNpuPage(onOpenGame = { path -> nav.push(DeckSettingsRoutes.game(path)) })
+                                            }
                                             deckSettingsRoutes(navController, onAbout, onMyAccount = onAccount)
                                             simpleRoutes(
                                                 open = { route -> nav.open(route) },
@@ -1055,8 +1067,13 @@ private class DeckNav(private val navController: NavHostController) {
         }
     }
 
-    /** The tabs L1/R1 move through (the XMB mode has no Stores tab: its stores are the Home tabs page's first tab). */
-    var tabs: List<DeckTab> = DeckTab.entries
+    /** The tabs L1/R1 move through: the shell sets this from its tab list on every composition (see DeckShellContent). */
+    var tabs: List<DeckTab> = DeckTab.entries - DeckTab.NPU
+
+    /** Opens [route] over the current page and keeps that page's tab (the NPU page's game settings come back to it). */
+    fun push(route: String) {
+        if (currentRoute() != route) navController.navigate(route) { launchSingleTop = true }
+    }
 
     /**
      * Move one tab along ([delta] is 1 or -1), wrapping; returns the tab now shown. Steps through the full tab order and
@@ -1129,6 +1146,7 @@ private fun deckPageTitle(context: Context, route: String, id: Int): String = wh
 @Composable
 private fun DeckTopBar(
     current: DeckTab,
+    tabs: List<DeckTab>,
     wide: Boolean,
     tabRequesters: Map<DeckTab, FocusRequester>,
     avatarUrl: String?,
@@ -1171,7 +1189,7 @@ private fun DeckTopBar(
                     .horizontalScroll(rememberScrollState())
                     .padding(vertical = 4.dp),
             ) {
-                DeckTab.entries.forEach { t ->
+                tabs.forEach { t ->
                     DeckTabButton(
                         t,
                         selected = t == current,
@@ -1582,6 +1600,7 @@ private val DECK_RAIL_WIDTH = 68.dp
 private fun DeckSideRail(
     cutoutStart: Dp,
     current: DeckTab,
+    tabs: List<DeckTab>,
     tabRequesters: Map<DeckTab, FocusRequester>,
     avatarUrl: String?,
     onTab: (DeckTab) -> Unit,
@@ -1608,7 +1627,7 @@ private fun DeckSideRail(
         ) {
             // What the tab list has left after the foot below; on a short screen the tabs are sized from it.
             BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                val tabHeight = if (short) ((maxHeight - 12.dp) / DeckTab.entries.size).coerceIn(40.dp, 46.dp) else Dp.Unspecified
+                val tabHeight = if (short) ((maxHeight - 12.dp) / tabs.size).coerceIn(40.dp, 46.dp) else Dp.Unspecified
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1628,7 +1647,7 @@ private fun DeckSideRail(
                                 if (e.key == Key.DirectionRight && e.type == KeyEventType.KeyDown) { onEnterContent(); true } else false
                             },
                     ) {
-                        DeckTab.entries.forEach { t ->
+                        tabs.forEach { t ->
                             DeckRailButton(
                                 t,
                                 selected = t == current,

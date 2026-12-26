@@ -23,3 +23,9 @@ IClientEngine, IClientUser, IClientAppManager, IClientApps, IClientUtils and ICl
 uses did not move; IClientControllerSerialized moved LoadConfigFromVDFString 38->34, ActivateConfig 40->37 and
 EnumerateControllers 102->101, so steam_input.h now picks the slots by the pinned vftable's build; and
 IClientUserStats::RequestCurrentStats takes a trailing bool in 11157027, passed as false.
+
+Agent p13 (2026-12-26): Steam's own offline mode. With WN_STEAM_OFFLINE=1 the agent calls IClientUtils::SetOfflineMode
+(slot 16), IClientUser::CanLogonOffline (slot 214) and LogOnOffline (slot 215) of client build 11157027 and starts the
+game with what the client kept from an earlier online start of that game; no server is used. Another client build is
+refused by its link time. Nothing kept: event login_failed "OfflineNotReady", exit code 8. Without the variable the
+agent works as p12 and turns a kept offline mode off again.

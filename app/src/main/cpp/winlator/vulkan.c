@@ -414,6 +414,14 @@ Java_com_winlator_star_core_GPUInformation_getRenderer(JNIEnv *env, jclass obj, 
     return (*env)->NewStringUTF(env, "Unknown");
 }
 
+static jobjectArray new_empty_string_array(JNIEnv *env) {
+    jclass stringClass = (*env)->FindClass(env, "java/lang/String");
+    if (!stringClass) return NULL;
+    jobjectArray arr = (*env)->NewObjectArray(env, 0, stringClass, NULL);
+    (*env)->DeleteLocalRef(env, stringClass);
+    return arr;
+}
+
 JNIEXPORT jobjectArray JNICALL
 Java_com_winlator_star_core_GPUInformation_enumerateExtensions(JNIEnv *env, jclass obj, jstring driverName, jobject context) {
     install_probe_signal_guard();
@@ -427,14 +435,14 @@ Java_com_winlator_star_core_GPUInformation_enumerateExtensions(JNIEnv *env, jcla
             printf("Failed to create instance");
             restore_probe_signal_guard();
             cleanup_vulkan();
-            return (*env)->NewObjectArray(env, 0, (*env)->FindClass(env, "java/lang/String"), NULL);
+            return new_empty_string_array(env);
         }
 
         if (enumerate_physical_devices() != VK_SUCCESS) {
             printf("Failed to query physical devices");
             restore_probe_signal_guard();
             cleanup_vulkan();
-            return (*env)->NewObjectArray(env, 0, (*env)->FindClass(env, "java/lang/String"), NULL);
+            return new_empty_string_array(env);
         }
 
         result = enumerateDeviceExtensionProperties(physicalDevice, NULL, &extensionCount, NULL);
@@ -443,30 +451,46 @@ Java_com_winlator_star_core_GPUInformation_enumerateExtensions(JNIEnv *env, jcla
             printf("Failed to query extension count");
             restore_probe_signal_guard();
             cleanup_vulkan();
-            return (*env)->NewObjectArray(env, 0, (*env)->FindClass(env, "java/lang/String"), NULL);
+            return new_empty_string_array(env);
         }
 
         VkExtensionProperties *extensionProperties = malloc(sizeof(VkExtensionProperties) * extensionCount);
-        enumerateDeviceExtensionProperties(physicalDevice, NULL, &extensionCount,
-                                           extensionProperties);
-
-        if (result != VK_SUCCESS) {
-            printf("Failed to query extensions");
+        if (!extensionProperties) {
+            printf("Failed to allocate extension properties");
+            destroyInstance(instance, NULL);
             restore_probe_signal_guard();
             cleanup_vulkan();
-            if (extensionProperties) free(extensionProperties);
-            return (*env)->NewObjectArray(env, 0, (*env)->FindClass(env, "java/lang/String"), NULL);
+            return new_empty_string_array(env);
         }
 
-        extensions = (jobjectArray) (*env)->NewObjectArray(env, extensionCount,
-                                                           (*env)->FindClass(env, "java/lang/String"),
-                                                           NULL);
-        for (int i = 0; i < extensionCount; i++) {
-            (*env)->SetObjectArrayElement(env, extensions, i,
-                                          (*env)->NewStringUTF(env, extensionProperties[i].extensionName));
+        result = enumerateDeviceExtensionProperties(physicalDevice, NULL, &extensionCount,
+                                                    extensionProperties);
+
+        if (result != VK_SUCCESS && result != VK_INCOMPLETE) {
+            printf("Failed to query extensions");
+            free(extensionProperties);
+            destroyInstance(instance, NULL);
+            restore_probe_signal_guard();
+            cleanup_vulkan();
+            return new_empty_string_array(env);
         }
 
-        if (extensionProperties) free(extensionProperties);
+        jclass stringClass = (*env)->FindClass(env, "java/lang/String");
+        extensions = stringClass
+            ? (*env)->NewObjectArray(env, (jsize)extensionCount, stringClass, NULL)
+            : NULL;
+        if (stringClass) (*env)->DeleteLocalRef(env, stringClass);
+
+        if (extensions) {
+            for (uint32_t i = 0; i < extensionCount; i++) {
+                jstring extName = (*env)->NewStringUTF(env, extensionProperties[i].extensionName);
+                if (!extName) break;
+                (*env)->SetObjectArrayElement(env, extensions, (jsize)i, extName);
+                (*env)->DeleteLocalRef(env, extName);
+            }
+        }
+
+        free(extensionProperties);
         destroyInstance(instance, NULL);
 
         restore_probe_signal_guard();
@@ -481,5 +505,5 @@ Java_com_winlator_star_core_GPUInformation_enumerateExtensions(JNIEnv *env, jcla
     last_driver_fell_back = 1;
     restore_probe_signal_guard();
     cleanup_vulkan();
-    return (*env)->NewObjectArray(env, 0, (*env)->FindClass(env, "java/lang/String"), NULL);
+    return new_empty_string_array(env);
 }

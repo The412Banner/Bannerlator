@@ -1,0 +1,31 @@
+{
+  "id": "2026-12-28T16-54-14-ecc7e6",
+  "created": "2026-12-28T16:54:14.382Z",
+  "ip_hash": "utsrD7h1U0",
+  "fields": {
+    "reporter_name": "Max",
+    "device_model": "Na",
+    "soc": "",
+    "gpu": "Na",
+    "android": "",
+    "ram": "",
+    "app_version": "Na",
+    "install_source": "",
+    "game_name": "Na",
+    "steam_appid": "",
+    "store": "",
+    "exe": "",
+    "symptom": "Crashes / closes to home",
+    "when": "",
+    "graphics_driver": "Votex+Virgl add please",
+    "dx_wrapper": "WineD3D",
+    "dxvk": "",
+    "proton": "",
+    "box64": "",
+    "resolution": "",
+    "framegen": "",
+    "repro": "",
+    "tried": ""
+  },
+  "logs": []
+}

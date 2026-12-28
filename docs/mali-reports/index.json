@@ -1,5 +1,15 @@
 [
   {
+    "id": "2026-12-28T16-54-14-ecc7e6",
+    "created": "2026-12-28T16:54:14.382Z",
+    "reporter": "Max",
+    "device": "Na",
+    "gpu": "Na",
+    "game": "Na",
+    "symptom": "Crashes / closes to home",
+    "logs": 0
+  },
+  {
     "id": "2026-12-23T09-27-24-9bf496",
     "created": "2026-12-23T09:27:24.562Z",
     "reporter": "Krar",

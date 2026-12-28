@@ -34,6 +34,8 @@ public class ExternalController {
     private final ArrayList<ExternalControllerBinding> controllerBindings = new ArrayList<>();
     public final GamepadState state = new GamepadState();
     public final GamepadState remappedState = new GamepadState();
+    private boolean digitalTriggerL = false;
+    private boolean digitalTriggerR = false;
     public String getName() {
         return name;
     }
@@ -163,13 +165,49 @@ public class ExternalController {
 
 
 
+    private static boolean hasAnalogTriggerAxis(@Nullable InputDevice device, int primaryAxis, int fallbackAxis) {
+        if (device == null) return false;
+        InputDevice.MotionRange primary = device.getMotionRange(primaryAxis);
+        if (primary != null && primary.getRange() > 0f) return true;
+        InputDevice.MotionRange fallback = device.getMotionRange(fallbackAxis);
+        return fallback != null && fallback.getRange() > 0f;
+    }
+
+    void applyAnalogTriggers(float l, float r, boolean deviceHasAnalogL, boolean deviceHasAnalogR) {
+        if (deviceHasAnalogL || l > 0f || !(digitalTriggerL && state.triggerL == 1.0f)) {
+            digitalTriggerL = false;
+            state.triggerL = l;
+            state.setPressed(IDX_BUTTON_L2, l == 1.0f);
+        }
+        if (deviceHasAnalogR || r > 0f || !(digitalTriggerR && state.triggerR == 1.0f)) {
+            digitalTriggerR = false;
+            state.triggerR = r;
+            state.setPressed(IDX_BUTTON_R2, r == 1.0f);
+        }
+    }
+
+    void applyDigitalTrigger(boolean left, boolean pressed, boolean deviceHasAnalog) {
+        if (deviceHasAnalog) return;
+        if (left) {
+            digitalTriggerL = pressed;
+            state.triggerL = pressed ? 1.0f : 0f;
+            state.setPressed(IDX_BUTTON_L2, pressed);
+        } else {
+            digitalTriggerR = pressed;
+            state.triggerR = pressed ? 1.0f : 0f;
+            state.setPressed(IDX_BUTTON_R2, pressed);
+        }
+    }
+
     private void processTriggerButton(MotionEvent event) {
         float l = event.getAxisValue(MotionEvent.AXIS_LTRIGGER) == 0f ? event.getAxisValue(MotionEvent.AXIS_BRAKE) : event.getAxisValue(MotionEvent.AXIS_LTRIGGER);
         float r = event.getAxisValue(MotionEvent.AXIS_RTRIGGER) == 0f ? event.getAxisValue(MotionEvent.AXIS_GAS) : event.getAxisValue(MotionEvent.AXIS_RTRIGGER);
-        state.triggerL = l;
-        state.triggerR = r;
-        state.setPressed(IDX_BUTTON_L2, l == 1.0f);
-        state.setPressed(IDX_BUTTON_R2, r == 1.0f);
+        InputDevice device = event.getDevice();
+        applyAnalogTriggers(
+                l,
+                r,
+                hasAnalogTriggerAxis(device, MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE),
+                hasAnalogTriggerAxis(device, MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS));
     }
 
     public boolean updateStateFromMotionEvent(MotionEvent event) {
@@ -190,8 +228,12 @@ public class ExternalController {
         int buttonIdx = getButtonIdxByKeyCode(keyCode);
         if (buttonIdx != -1) {
             if (buttonIdx == IDX_BUTTON_L2) {
+                applyDigitalTrigger(true, pressed,
+                        hasAnalogTriggerAxis(event.getDevice(), MotionEvent.AXIS_LTRIGGER, MotionEvent.AXIS_BRAKE));
                 return true;
             } else if (buttonIdx == IDX_BUTTON_R2) {
+                applyDigitalTrigger(false, pressed,
+                        hasAnalogTriggerAxis(event.getDevice(), MotionEvent.AXIS_RTRIGGER, MotionEvent.AXIS_GAS));
                 return true;
             } else
                 state.setPressed(buttonIdx, pressed);

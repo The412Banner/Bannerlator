@@ -29,6 +29,11 @@ on:
         description: 'Label for APK file names'
         required: true
         type: string
+      version_code:
+        description: 'Another versionCode than the one in app/build.gradle (test builds that a release must be able to replace)'
+        required: false
+        type: string
+        default: ''
     secrets:
       # Samsung Galaxy Performance SDK jar (base64), optional. Supplied only by callers that
       # opt in (test builds). When absent the build proceeds without it and the Galaxy
@@ -74,6 +79,14 @@ jobs:
       with:
         submodules: recursive
         fetch-depth: 1          # was 20 — the version step only needs HEAD
+
+    - name: Another versionCode
+      if: inputs.version_code != ''
+      env: { CODE: '${{ inputs.version_code }}' }
+      run: |
+        [[ $CODE =~ ^[0-9]{1,6}$ ]]
+        sed -i -E "s/^( *versionCode )[0-9]+$/\1$CODE/" app/build.gradle
+        grep -E "^ *versionCode $CODE$" app/build.gradle
 
     - name: Set up JDK 17 (preinstalled toolchain, no apt)
       uses: actions/setup-java@v4

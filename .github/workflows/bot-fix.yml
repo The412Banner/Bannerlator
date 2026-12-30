@@ -1,0 +1,112 @@
+name: Bot fix
+
+# A fix BannerBot wrote because Banner asked for it in Discord: it pushes a branch bot/..., this opens a draft pull
+# request and builds test APKs, signed like a release, so they install over one and a release installs over them.
+# Nothing here merges or publishes. The key is only in the last job, which runs none of the branch's code.
+on:
+  push:
+    branches: ['bot/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      label: ${{ steps.what.outputs.label }}
+      code: ${{ steps.what.outputs.code }}
+    steps:
+    - uses: actions/checkout@v4
+      with: { fetch-depth: 0, filter: 'blob:none', persist-credentials: false }
+    - name: Only the app's own source
+      run: |
+        git show origin/main:.github/bot-fix-check.sh > "$RUNNER_TEMP/check.sh"
+        bash "$RUNNER_TEMP/check.sh" origin/main HEAD
+    - name: Label and versionCode
+      id: what
+      run: |
+        L="${GITHUB_REF_NAME#bot/}"; [[ $L =~ ^[a-z0-9-]{3,40}$ ]]
+        C="$(git log -1 --format='%(trailers:key=Test-Version-Code,valueonly)' | tr -d '[:space:]')"; [[ $C =~ ^[0-9]{0,6}$ ]]
+        echo "label=$L" >> "$GITHUB_OUTPUT"; echo "code=$C" >> "$GITHUB_OUTPUT"
+
+  pull-request:
+    needs: check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: { contents: read, pull-requests: write }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+    - uses: actions/checkout@v4
+      with: { fetch-depth: 0, filter: 'blob:none', persist-credentials: false }
+    - name: Open it as a draft, once
+      run: |
+        [ -z "$(gh pr list --head "$GITHUB_REF_NAME" --state open --json number --jq '.[].number')" ] || exit 0
+        first="$(git rev-list --reverse origin/main..HEAD | head -1)"
+        git log -1 --format=%b "$first" | sed '/^Test-Version-Code:/d' > "$RUNNER_TEMP/body.md"
+        printf '\n---\nMade by BannerBot because The412Banner asked for it in Discord. Test APKs: %s/%s/actions/runs/%s\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$RUNNER_TEMP/body.md"
+        gh pr create --draft --base main --head "$GITHUB_REF_NAME" --title "$(git log -1 --format=%s "$first")" --body-file "$RUNNER_TEMP/body.md"
+
+  build:
+    needs: check
+    uses: ./.github/workflows/_build.yml
+    with:
+      release_number: ${{ needs.check.outputs.label }}-unsigned
+      version_code: ${{ needs.check.outputs.code }}
+
+  sign:
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: read, actions: write }
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - { id: standard, package: com.winlator.banner }
+        - { id: ludashi, package: com.ludashi.benchmark }
+        - { id: pubg, package: com.tencent.ig }
+        - { id: antutu, package: com.antutu.ABenchMark }
+    env: { LABEL: '${{ needs.check.outputs.label }}', CODE: '${{ needs.check.outputs.code }}', ID: '${{ matrix.id }}' }
+    steps:
+    - uses: actions/checkout@v4
+      with: { ref: main, sparse-checkout: keystore, persist-credentials: false }
+    - uses: actions/download-artifact@v4
+      with: { name: '${{ format(''Bannerlator-{0}-unsigned-{1}'', needs.check.outputs.label, matrix.id) }}', path: in }
+    - name: Sign with the Bannerlator key, as _build.yml does
+      env:
+        KS_B64: ${{ secrets.BANNERLATOR_KEYSTORE_B64 }}
+        KS_PASS: ${{ secrets.BANNERLATOR_KEYSTORE_PASSWORD }}
+      run: |
+        set -euo pipefail
+        BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; mkdir out
+        APK="in/Bannerlator-$LABEL-unsigned-$ID.apk"; OUT="out/Bannerlator-$LABEL-$ID.apk"
+        "$BT/aapt2" dump badging "$APK" > badging.txt; head -1 badging.txt
+        grep -q "^package: name='${{ matrix.package }}' versionCode='${CODE:-[0-9]*}'" badging.txt
+        ALIGNED_BEFORE=0; "$BT/zipalign" -c -P 16 4 "$APK" >/dev/null 2>&1 && ALIGNED_BEFORE=1
+        test -n "$KS_B64"; (umask 077; printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/bl.p12")
+        "$BT/apksigner" sign \
+          --ks keystore/testkey.p12 --ks-key-alias testkey --ks-pass pass:android \
+          --next-signer --ks "$RUNNER_TEMP/bl.p12" --ks-key-alias bannerlator --ks-pass env:KS_PASS \
+          --lineage keystore/bannerlator.lineage --rotation-min-sdk-version 28 \
+          --in "$APK" --out "$OUT"
+        rm -f "$RUNNER_TEMP/bl.p12"
+        if [ "$ALIGNED_BEFORE" = 1 ]; then "$BT/zipalign" -c -P 16 4 "$OUT" >/dev/null; fi
+        "$BT/zipalign" -c 4 "$OUT" >/dev/null
+        V="$("$BT/apksigner" verify -v --print-certs "$OUT")"
+        grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' <<<"$V"
+        grep -qi 'V3.0 Signer: certificate SHA-256 digest: 163f18d19a9d747b81f2de64a28c6362e1bae7e7f3ec0c58cb2d9d01eea67d30' <<<"$V"
+        ls -l "$OUT"; sha256sum "$OUT"
+    - uses: actions/upload-artifact@v4
+      with: { name: 'Bannerlator-${{ needs.check.outputs.label }}-${{ matrix.id }}', path: out, if-no-files-found: error, retention-days: 14, compression-level: 0 }
+    - name: Take the one without the key away
+      continue-on-error: true
+      env: { GH_TOKEN: '${{ github.token }}' }
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq ".artifacts[] | select(.name == \"Bannerlator-$LABEL-unsigned-$ID\") | .id" | while read -r a; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$a"; done

@@ -1,5 +1,11 @@
 # Star-Compose — Progress Log
 
+## 2026-12-30 12:35 PM EST — Fixes by BannerBot (feat/bot-fix, merged to main)
+
+- Why: the user wants to tell BannerBot in Discord to write a fix and hand the person a test build, only on his own word. It pushes bot/..., bot-fix.yml opens a draft PR and builds.
+- .github/bot-fix-check.sh (taken from main): only plain source under app/src/main/{java,res,cpp}; build files, scripts, workflows, keys and binaries stop the run. Signing is a job of its own, without any code of the branch.
+- _build.yml: optional version_code, so a test build carries the number of the release that has to go back over it. Other builds are unchanged.
+
 ## 2026-12-25 — AIO Graphics Test 2.5.1 in the container template (feat/bake-aio-2.5.1, merged to main)
 
 - Why: AIO 2.5.1 counts every frame in its benchmark; 2.5.0 and older reported averages for DirectX 8 to 12 up to a quarter too low.

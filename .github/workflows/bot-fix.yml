@@ -102,7 +102,7 @@ jobs:
         V="$("$BT/apksigner" verify -v --print-certs "$OUT")"
         grep -q 'Verified using v3 scheme (APK Signature Scheme v3): true' <<<"$V"
         grep -qi 'V3.0 Signer: certificate SHA-256 digest: 163f18d19a9d747b81f2de64a28c6362e1bae7e7f3ec0c58cb2d9d01eea67d30' <<<"$V"
-        ls -l "$OUT"; sha256sum "$OUT"
+        rm -f "$OUT.idsig"; ls -l out; sha256sum "$OUT"
     - uses: actions/upload-artifact@v4
       with: { name: 'Bannerlator-${{ needs.check.outputs.label }}-${{ matrix.id }}', path: out, if-no-files-found: error, retention-days: 14, compression-level: 0 }
     - name: Take the one without the key away

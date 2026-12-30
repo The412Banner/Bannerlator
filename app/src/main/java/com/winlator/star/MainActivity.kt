@@ -1118,3 +1118,4 @@ private fun AboutRow(name: String, description: String) {
         Text(text = description, fontSize = 12.sp, color = com.winlator.star.ui.theme.OnSurfaceVariant)
     }
 }
+// BannerBot build test

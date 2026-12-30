@@ -197,6 +197,13 @@ static void start_browser(void) {
     if (GetFileAttributesA(exe) == INVALID_FILE_ATTRIBUTES) { log_line("[wn-launcher] browser: no helper in bin\\cef, games get none"); return; }
     CreateDirectoryA("C:\\Program Files (x86)\\Steam\\htmlcache", NULL);
     CreateDirectoryA("C:\\Program Files (x86)\\Steam\\logs", NULL);
+    // The browser draws on nothing, as the game asks for it, so a page without its design yet is see-through. Halo Infinite
+    // looks at a few points of the picture and gives up after five empty ones. One rule: pages have a background from the start.
+    CreateDirectoryA("C:\\Program Files (x86)\\Steam\\solid", NULL);
+    static const char* kSolid[2][2] = {
+        { "C:\\Program Files (x86)\\Steam\\solid\\manifest.json", "{ \"manifest_version\": 3, \"name\": \"Solid pages\", \"version\": \"1\", \"content_scripts\": [ { \"matches\": [\"<all_urls>\"], \"css\": [\"solid.css\"], \"run_at\": \"document_start\" } ] }\n" },
+        { "C:\\Program Files (x86)\\Steam\\solid\\solid.css", ":where(html) { background-color: #fff; }\n" } };
+    for (const auto& f : kSolid) if (FILE* o = fopen(f[0], "w")) { fputs(f[1], o); fclose(o); }
     const char* extra = getenv("WN_STEAM_BROWSER_ARGS");
     snprintf(cmd, sizeof(cmd),
              "\"%s\" -nocrashdialog -lang=en_US \"-cachedir=C:\\Program Files (x86)\\Steam\\htmlcache\" -steampid=%lu -buildid=0"
@@ -207,6 +214,8 @@ static void start_browser(void) {
              // Fewer processes, more patience and no profiler (it stops the main thread all the time): under translation
              // each of these is the difference between a page and none.
              " --in-process-gpu --enable-features=NetworkServiceInProcess2 --ipc-connection-timeout=120 --disable-stack-profiler --disable-background-networking"
+             // Security keys cannot be reached from here, and Microsoft would ask for one first.
+             " --disable-blink-features=WebAuth \"--load-extension=C:\\Program Files (x86)\\Steam\\solid\""
              " \"--log-file=C:\\Program Files (x86)\\Steam\\logs\\cef_log.txt\" %s",
              exe, (unsigned long) GetCurrentProcessId(), extra ? extra : "");
     STARTUPINFOA si = {}; si.cb = sizeof(si);

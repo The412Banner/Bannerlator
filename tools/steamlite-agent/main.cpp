@@ -188,7 +188,7 @@ static void log_token_claims(const char* token) {
 // ActiveProcess\\pid and talks to the steamwebhelper that was started for that process, so all it takes is Valve's bin/cef
 // beside the client and the helper started with our pid. Only when asked for with WN_STEAM_BROWSER=1.
 static HANDLE g_browserJob = NULL;
-static void start_browser(uint64_t steamId) {
+static void start_browser(void) {
     const char* on = getenv("WN_STEAM_BROWSER");
     if (!on || *on != '1') return;
     static const char kDir[] = "C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64";
@@ -200,11 +200,11 @@ static void start_browser(uint64_t steamId) {
     const char* extra = getenv("WN_STEAM_BROWSER_ARGS");
     snprintf(cmd, sizeof(cmd),
              "\"%s\" -nocrashdialog -lang=en_US \"-cachedir=C:\\Program Files (x86)\\Steam\\htmlcache\" -steampid=%lu -buildid=0"
-             " -steamid=%llu \"-logdir=C:\\Program Files (x86)\\Steam\\logs\" -uimode=0 -startcount=0 -steamuniverse=Public -realm=Global"
+             " -steamid=0 \"-logdir=C:\\Program Files (x86)\\Steam\\logs\" -uimode=0 -startcount=0 -steamuniverse=Public -realm=Global"
              " \"-clientui=C:\\Program Files (x86)\\Steam\\clientui\" \"-steampath=C:\\Program Files (x86)\\Steam\\steam.exe\" -launcher=0"
              " --no-sandbox --disable-gpu --disable-gpu-compositing --disable-breakpad --disable-component-update"
              " \"--log-file=C:\\Program Files (x86)\\Steam\\logs\\cef_log.txt\" %s",
-             exe, (unsigned long) GetCurrentProcessId(), (unsigned long long) steamId, extra ? extra : "");
+             exe, (unsigned long) GetCurrentProcessId(), extra ? extra : "");
     STARTUPINFOA si = {}; si.cb = sizeof(si);
     PROCESS_INFORMATION pi = {};
     if (!CreateProcessA(exe, cmd, NULL, NULL, FALSE, CREATE_SUSPENDED, NULL, kDir, &si, &pi)) {
@@ -1809,7 +1809,7 @@ static int agent_main(int argc, char** argv) {
         return 5;
     }
 
-    start_browser(steamId);
+    start_browser();
 
     uint64_t effectiveSid = steamId;  // SteamID actually used for LogOn (masked in events)
     if (user && *user && token && *token && steamId != 0) {

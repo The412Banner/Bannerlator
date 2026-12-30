@@ -203,6 +203,9 @@ static void start_browser(void) {
              " -steamid=0 \"-logdir=C:\\Program Files (x86)\\Steam\\logs\" -uimode=0 -startcount=0 -steamuniverse=Public -realm=Global"
              " \"-clientui=C:\\Program Files (x86)\\Steam\\clientui\" \"-steampath=C:\\Program Files (x86)\\Steam\\steam.exe\" -launcher=0"
              " --no-sandbox --disable-gpu --disable-gpu-compositing --disable-breakpad --disable-component-update"
+             // Fewer processes, more patience and no profiler (it stops the main thread all the time): under translation
+             // each of these is the difference between a page and none.
+             " --in-process-gpu --enable-features=NetworkServiceInProcess2 --ipc-connection-timeout=120 --disable-stack-profiler --disable-background-networking"
              " \"--log-file=C:\\Program Files (x86)\\Steam\\logs\\cef_log.txt\" %s",
              exe, (unsigned long) GetCurrentProcessId(), extra ? extra : "");
     STARTUPINFOA si = {}; si.cb = sizeof(si);

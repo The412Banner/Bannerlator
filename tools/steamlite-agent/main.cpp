@@ -184,6 +184,46 @@ static void log_token_claims(const char* token) {
     log_line("[wn-launcher] token JWT payload: %s", out);
 }
 
+// Steam's own browser for games (ISteamHTMLSurface; Halo Infinite shows its Microsoft sign-in in it). A game looks up
+// ActiveProcess\\pid and talks to the steamwebhelper that was started for that process, so all it takes is Valve's bin/cef
+// beside the client and the helper started with our pid. Only when asked for with WN_STEAM_BROWSER=1.
+static HANDLE g_browserJob = NULL;
+static void start_browser(uint64_t steamId) {
+    const char* on = getenv("WN_STEAM_BROWSER");
+    if (!on || *on != '1') return;
+    static const char kDir[] = "C:\\Program Files (x86)\\Steam\\bin\\cef\\cef.win64";
+    char exe[MAX_PATH], cmd[2048];
+    snprintf(exe, sizeof(exe), "%s\\steamwebhelper.exe", kDir);
+    if (GetFileAttributesA(exe) == INVALID_FILE_ATTRIBUTES) { log_line("[wn-launcher] browser: no helper in bin\\cef, games get none"); return; }
+    CreateDirectoryA("C:\\Program Files (x86)\\Steam\\htmlcache", NULL);
+    CreateDirectoryA("C:\\Program Files (x86)\\Steam\\logs", NULL);
+    const char* extra = getenv("WN_STEAM_BROWSER_ARGS");
+    snprintf(cmd, sizeof(cmd),
+             "\"%s\" -nocrashdialog -lang=en_US \"-cachedir=C:\\Program Files (x86)\\Steam\\htmlcache\" -steampid=%lu -buildid=0"
+             " -steamid=%llu \"-logdir=C:\\Program Files (x86)\\Steam\\logs\" -uimode=0 -startcount=0 -steamuniverse=Public -realm=Global"
+             " \"-clientui=C:\\Program Files (x86)\\Steam\\clientui\" \"-steampath=C:\\Program Files (x86)\\Steam\\steam.exe\" -launcher=0"
+             " --no-sandbox --disable-gpu --disable-gpu-compositing --disable-breakpad --disable-component-update"
+             " \"--log-file=C:\\Program Files (x86)\\Steam\\logs\\cef_log.txt\" %s",
+             exe, (unsigned long) GetCurrentProcessId(), (unsigned long long) steamId, extra ? extra : "");
+    STARTUPINFOA si = {}; si.cb = sizeof(si);
+    PROCESS_INFORMATION pi = {};
+    if (!CreateProcessA(exe, cmd, NULL, NULL, FALSE, CREATE_SUSPENDED, NULL, kDir, &si, &pi)) {
+        log_line("[wn-launcher] browser: could not start the helper, error %lu", GetLastError());
+        return;
+    }
+    // The helper and its own children end with us, however we end.
+    g_browserJob = CreateJobObjectA(NULL, NULL);
+    JOBOBJECT_EXTENDED_LIMIT_INFORMATION li = {};
+    li.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+    if (g_browserJob) {
+        SetInformationJobObject(g_browserJob, JobObjectExtendedLimitInformation, &li, sizeof(li));
+        AssignProcessToJobObject(g_browserJob, pi.hProcess);
+    }
+    ResumeThread(pi.hThread);
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    log_line("[wn-launcher] browser: helper started, pid %lu", pi.dwProcessId);
+}
+
 static void seed_active_process_registry(uint32_t our_pid, uint32_t steam_account_id) {
     HKEY h = NULL;
     LONG rc = RegCreateKeyExA(HKEY_CURRENT_USER,
@@ -1768,6 +1808,8 @@ static int agent_main(int argc, char** argv) {
         ac::set_shutdown_reason("invalid-pipe-user");
         return 5;
     }
+
+    start_browser(steamId);
 
     uint64_t effectiveSid = steamId;  // SteamID actually used for LogOn (masked in events)
     if (user && *user && token && *token && steamId != 0) {

@@ -54,7 +54,7 @@ struct CtrlSlots {
     uintptr_t   implRva;         // CSteamControllerSerialized vftable
     int         enableDeviceCallbacks;      // (appid, 0)
     int         getNumConnectedControllers; // ()
-    int         loadConfigFromVDFString;    // (0, appid, vdf, 0, 0)
+    int         loadConfigFromVDFString;    // (0, appid, vdf, 0, 0, 0)
     int         activateConfig;             // (0, appid, true)
     int         enumerateControllers;       // (0, 0)
     const char* build;
@@ -170,8 +170,10 @@ static void load_and_activate(const char* why) {
     void** vt = *(void***) g_ctrl;
     if (!g_vdf.empty()) {
         typedef uint64_t (SI_THISCALL *LoadFn)(void* self, uint32_t zero, uint32_t appId,
-                                               const char* vdf, uint64_t a, uint64_t b);
-        ((LoadFn) vt[g_slots->loadConfigFromVDFString])(g_ctrl, 0, g_appId, g_vdf.c_str(), 0, 0);
+                                               const char* vdf, uint64_t a, uint64_t b, uint64_t c);
+        // Three numbers follow the text. With only two given the client took whatever lay on the stack for
+        // the third, and broke down in some games (Counter-Strike: Global Offensive, Patapon 1+2 Replay).
+        ((LoadFn) vt[g_slots->loadConfigFromVDFString])(g_ctrl, 0, g_appId, g_vdf.c_str(), 0, 0, 0);
         logf("LoadConfigFromVDFString(0, %u, %u bytes) done (%s)", g_appId, (unsigned) g_vdf.size(), why);
     }
     typedef uint64_t (SI_THISCALL *ActivateFn)(void* self, uint32_t zero, uint32_t appId, bool b);

@@ -54,7 +54,7 @@ struct CtrlSlots {
     uintptr_t   implRva;         // CSteamControllerSerialized vftable
     int         enableDeviceCallbacks;      // (appid, 0)
     int         getNumConnectedControllers; // ()
-    int         loadConfigFromVDFString;    // (0, appid, vdf, 0, 0, 0)
+    int         loadConfigFromVDFString;    // (0, appid, vdf, path, tag, &LoadOptions)
     int         activateConfig;             // (0, appid, true)
     int         enumerateControllers;       // (0, 0)
     const char* build;
@@ -165,15 +165,20 @@ static int num_controllers() {
     return ((NumFn) vt[g_slots->getNumConnectedControllers])(g_ctrl);
 }
 
+// What LoadConfigFromVDFString wants last. The client copies these 28 bytes into the entry it makes for the layout:
+// without them it loads nothing, and given something else it breaks down (Counter-Strike: Global Offensive).
+// The values are those the client starts a new entry with (build 11157027, steamclient64+0x60bb89).
+struct LoadOptions { int32_t a; uint8_t b; int32_t c; uint16_t d; int32_t e; uint8_t f; int32_t g; };
+static_assert(sizeof(LoadOptions) == 28, "as the client copies it");
+static const LoadOptions kLoadOptions = { 1, 0, -1, 0, -1, 0, 1 };
+
 static void load_and_activate(const char* why) {
     if (!g_ctrl) return;
     void** vt = *(void***) g_ctrl;
     if (!g_vdf.empty()) {
-        typedef uint64_t (SI_THISCALL *LoadFn)(void* self, uint32_t zero, uint32_t appId,
-                                               const char* vdf, uint64_t a, uint64_t b, uint64_t c);
-        // Three numbers follow the text. With only two given the client took whatever lay on the stack for
-        // the third, and broke down in some games (Counter-Strike: Global Offensive, Patapon 1+2 Replay).
-        ((LoadFn) vt[g_slots->loadConfigFromVDFString])(g_ctrl, 0, g_appId, g_vdf.c_str(), 0, 0, 0);
+        typedef uint64_t (SI_THISCALL *LoadFn)(void* self, uint32_t controller, uint32_t appId, const char* vdf,
+                                               const char* path, uint64_t tag, const LoadOptions* options);
+        ((LoadFn) vt[g_slots->loadConfigFromVDFString])(g_ctrl, 0, g_appId, g_vdf.c_str(), NULL, 0, &kLoadOptions);
         logf("LoadConfigFromVDFString(0, %u, %u bytes) done (%s)", g_appId, (unsigned) g_vdf.size(), why);
     }
     typedef uint64_t (SI_THISCALL *ActivateFn)(void* self, uint32_t zero, uint32_t appId, bool b);

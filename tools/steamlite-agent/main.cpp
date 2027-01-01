@@ -1161,9 +1161,18 @@ static std::string redist_silent_args(const std::filesystem::path& installer) {
     return " /quiet /norestart";
 }
 
-static RedistInstallResult run_redist_installer(const std::filesystem::path& installer,
-                                                DWORD* outExitCode) {
-    std::string cmd = "\"" + installer.string() + "\"" + redist_silent_args(installer);
+// directx_*_redist.exe is a Microsoft self-extracting package: it knows only /Q, /T: and /C, answers
+// anything else with an error box, and by itself it unpacks without installing.
+static bool is_packed_directx(const std::filesystem::path& installer) {
+    std::string name = installer.filename().string();
+    for (char& c : name) c = (char) std::tolower((unsigned char) c);
+    return name.rfind("directx", 0) == 0 && name.find("redist") != std::string::npos &&
+           name.size() > 4 && name.compare(name.size() - 4, 4, ".exe") == 0;
+}
+
+static RedistInstallResult run_redist_command(const std::filesystem::path& installer,
+                                              const std::string& args, DWORD* outExitCode) {
+    std::string cmd = "\"" + installer.string() + "\"" + args;
     std::vector<char> cmdVec(cmd.begin(), cmd.end());
     cmdVec.push_back('\0');
 
@@ -1211,6 +1220,31 @@ static RedistInstallResult run_redist_installer(const std::filesystem::path& ins
                                                : RedistInstallResult::FAILED;
 }
 
+static RedistInstallResult run_redist_installer(const std::filesystem::path& installer,
+                                                DWORD* outExitCode) {
+    if (!is_packed_directx(installer))
+        return run_redist_command(installer, redist_silent_args(installer), outExitCode);
+    std::error_code ec;
+    // Unpacked beside it already: the dxsetup.exe there is the same DirectX and has its own turn.
+    if (std::filesystem::is_regular_file(installer.parent_path() / "dxsetup.exe", ec)) {
+        log_line("[wn-launcher] redist install: %s is unpacked beside it, dxsetup.exe does it",
+                 installer.filename().string().c_str());
+        if (outExitCode) *outExitCode = 0;
+        return RedistInstallResult::SKIPPED;
+    }
+    const std::filesystem::path to = "C:\\windows\\temp\\wn-directx";
+    std::filesystem::create_directories(to, ec);
+    RedistInstallResult rc = run_redist_command(installer, " /Q /C /T:" + to.string(), outExitCode);
+    if (rc == RedistInstallResult::INSTALLED)
+        rc = run_redist_command(to / "DXSETUP.exe", " /silent", outExitCode);
+    for (const auto& e : std::filesystem::directory_iterator(to, ec)) {
+        std::error_code gone;
+        if (e.is_regular_file(gone)) std::filesystem::remove(e.path(), gone);
+    }
+    std::filesystem::remove(to, ec);
+    return rc;
+}
+
 static void scan_and_install_redists(const char* gameExe) {
     if (!gameExe || !*gameExe) return;
     std::filesystem::path gamePath(gameExe);
@@ -1233,7 +1267,7 @@ static void scan_and_install_redists(const char* gameExe) {
         DWORD exitCode = 0;
         log_line("[wn-launcher] redist install: %s%s",
                  installer.filename().string().c_str(),
-                 redist_silent_args(installer).c_str());
+                 is_packed_directx(installer) ? "" : redist_silent_args(installer).c_str());
         RedistInstallResult rc = run_redist_installer(installer, &exitCode);
         if (rc == RedistInstallResult::INSTALLED) {
             marker.push_back(abs);
@@ -1241,6 +1275,9 @@ static void scan_and_install_redists(const char* gameExe) {
             log_line("[wn-launcher] redist install: %s OK exit=%lu",
                      installer.filename().string().c_str(),
                      (unsigned long) exitCode);
+        } else if (rc == RedistInstallResult::SKIPPED) {
+            marker.push_back(abs);
+            skipped++;
         } else if (rc == RedistInstallResult::TIMED_OUT) {
             marker.push_back(abs);
             timedOut++;
@@ -1260,8 +1297,9 @@ static void scan_and_install_redists(const char* gameExe) {
                          (unsigned long) exitCode);
             }
         }
+        // After each one: a game closed in between does not begin with the first again.
+        save_installed_redists(marker);
     }
-    save_installed_redists(marker);
     log_line("[wn-launcher] redist scan done: installed %d, skipped %d, "
              "failed-marked %d, timed-out-unmarked %d (of %zu total)",
              installed, skipped, failedMarked, timedOut, installers.size());

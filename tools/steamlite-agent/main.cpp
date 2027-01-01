@@ -43,6 +43,14 @@ static const int kVtUser_GetSteamID         = 0x50;  // slot 10: CSteamID& GetSt
 static const int kVtUser_BHasCachedCreds    = 0x188; // slot 49: bool BHasCachedCredentials(const char*)
 static const int kVtUser_SetLoginToken      = 0x1C0; // slot 56: EResult SetLoginToken(const char* token, const char* account)
 
+// Steam's own offline mode (agent p13). Client build 11157027; the slots are the ones its IClientUser and
+// IClientUtils maps call for the methods of these names.
+static const DWORD kOfflineClientStamp      = 0x6ad92aa7u;
+static const int kVtUser_CanLogonOffline    = 0x6B0; // slot 214: EResult CanLogonOffline()
+static const int kVtUser_LogOnOffline       = 0x6B8; // slot 215: EResult LogOnOffline(bool)
+static const int kVtUtils_SetOfflineMode    = 0x80;  // slot 16: void SetOfflineMode(bool)
+static const int kVtUtils_GetOfflineMode    = 0x88;  // slot 17: bool GetOfflineMode()
+
 static const int kVtEngine_GetIClientAppManager = 0x158; // IClientEngine slot 43
 static const int kVtAppMgr_LaunchApp            = 0x10;  // IClientAppManager slot 2
 static const int kVtAppMgr_RefreshAppInfo       = 0x298; // void RefreshAppInfo()
@@ -1593,8 +1601,8 @@ static int agent_main(int argc, char** argv) {
         log_line("[wn-launcher] steam:// launch without %s - not starting",
                  (!token || !*token) ? "Steam sign-in in this session" : "a spec for the app");
         MessageBoxA(NULL, (!token || !*token)
-                        ? "Steam is not signed in for this session. Start the game from Bannerlator."
-                        : "This game has no Steam launch info in this container yet. Start it once from Bannerlator.",
+                        ? "This game wants the real Steam. Start it with SteamLite."
+                        : "This game has no Steam launch info here yet. Start it once with SteamLite.",
                     "SteamLite", MB_OK | MB_ICONWARNING);
         return 3;
     }
@@ -1769,6 +1777,10 @@ static int agent_main(int argc, char** argv) {
         return 5;
     }
 
+    // WN_STEAM_OFFLINE=1: Steam's offline mode, with what the client has kept from an earlier start of this game.
+    const char* offlineEnv = getenv("WN_STEAM_OFFLINE");
+    const bool offline = offlineEnv && *offlineEnv == '1';
+    int offlineRc = 0;  // 1 = signed in offline
     uint64_t effectiveSid = steamId;  // SteamID actually used for LogOn (masked in events)
     if (user && *user && token && *token && steamId != 0) {
         void** engine_vt = *(void***) engine;
@@ -1777,6 +1789,19 @@ static int agent_main(int argc, char** argv) {
             engine_vt[kVtEngine_GetIClientUser / 8];
         void* iuser = getIClientUser(engine, hUser, pipe, "CLIENTUSER_INTERFACE_VERSION001");
         log_line("[wn-launcher] IClientEngine.GetIClientUser -> %p", iuser);
+        // The client keeps this between starts, so it is also switched back.
+        typedef void* (WN_THISCALL *GetIClientUtilsFn)(void* self, int hPipe);
+        void* iutils = ((GetIClientUtilsFn) engine_vt[kVtEngine_GetIClientUtils / 8])(engine, pipe);
+        if (iutils) {
+            void** ut = *(void***) iutils;
+            if (is_exec_ptr(ut[kVtUtils_SetOfflineMode / 8]) && is_exec_ptr(ut[kVtUtils_GetOfflineMode / 8])) {
+                typedef void (WN_THISCALL *SetOfflineFn)(void* self, bool on);
+                typedef bool (WN_THISCALL *GetOfflineFn)(void* self);
+                bool was = ((GetOfflineFn) ut[kVtUtils_GetOfflineMode / 8])(iutils);
+                if (was != offline) ((SetOfflineFn) ut[kVtUtils_SetOfflineMode / 8])(iutils, offline);
+                if (was || offline) log_line("[wn-launcher] offline mode: %d -> %d", was ? 1 : 0, offline ? 1 : 0);
+            }
+        }
         if (iuser) {
             void** iuser_vt = *(void***) iuser;
             if (is_exec_ptr(iuser_vt[kVtUser_BHasCachedCreds / 8])) {
@@ -1813,6 +1838,21 @@ static int agent_main(int argc, char** argv) {
                 }
 
                 effectiveSid = logonSid;
+                if (offline) {
+                    typedef int (WN_THISCALL *CanOfflineFn)(void* self);
+                    typedef int (WN_THISCALL *LogOnOfflineFn)(void* self, bool);
+                    // Another client build may have other methods at these slots.
+                    const IMAGE_NT_HEADERS* nt = (const IMAGE_NT_HEADERS*) ((const char*) lsc + ((const IMAGE_DOS_HEADER*) lsc)->e_lfanew);
+                    const bool known = nt->FileHeader.TimeDateStamp == kOfflineClientStamp;
+                    if (!known) log_line("[wn-launcher] offline: unknown client build %lx", (unsigned long) nt->FileHeader.TimeDateStamp);
+                    if (known && is_exec_ptr(iuser_vt[kVtUser_CanLogonOffline / 8]) && is_exec_ptr(iuser_vt[kVtUser_LogOnOffline / 8])) {
+                        int can = ((CanOfflineFn) iuser_vt[kVtUser_CanLogonOffline / 8])(iuser);
+                        log_line("[wn-launcher] CanLogonOffline -> EResult=%d", can);
+                        offlineRc = ((LogOnOfflineFn) iuser_vt[kVtUser_LogOnOffline / 8])(iuser, true);
+                        log_line("[wn-launcher] LogOnOffline -> EResult=%d", offlineRc);
+                        if (offlineRc == 1 && can != 1) log_line("[wn-launcher] offline although the client said %d", can);
+                    }
+                } else {
                 typedef int (WN_THISCALL *LogOnFn)(void* self, uint64_t steamID);
                 LogOnFn logOn = (LogOnFn) iuser_vt[kVtUser_LogOn / 8];
                 int logonRc = logOn(iuser, logonSid);
@@ -1822,6 +1862,7 @@ static int agent_main(int argc, char** argv) {
                 if (logonRc == 15) {
                     log_line("[wn-launcher] WARNING: LogOn returned AccessDenied "
                              "synchronously — credentials rejected pre-network");
+                }
                 }
             }
         }
@@ -1835,7 +1876,27 @@ static int agent_main(int argc, char** argv) {
     bool sawConnected = false, sawConnFail = false;
     int  connFailEResult = 0;
     int  polls = 0;
-    if (bLoggedOn) {
+    if (offline) {
+        if (offlineRc != 1) {
+            log_line("[wn-launcher] no offline sign-in kept (EResult=%d) - not starting", offlineRc);
+            ac::emit_login_failed(offlineRc, "OfflineNotReady");
+            ac::set_shutdown_reason("offline-not-ready");
+            return 8;
+        }
+        // The client reads its library now; nothing comes from Steam's servers.
+        char cb[64];
+        bool on = false;
+        for (int i = 0; i < 30; ++i) {
+            if (bGetCallback && freeLastCallback) while (bGetCallback(pipe, cb)) { log_line("[wn-launcher] offline callback id=%d", *(int*)(cb + 4)); freeLastCallback(pipe); }
+            if (bLoggedOn && bLoggedOn(pipe, hUser)) on = true;
+            Sleep(100);
+        }
+        log_line("[wn-launcher] offline: ready, Steam_BLoggedOn=%d", on ? 1 : 0);
+        loggedOn = true;
+        ac::emit_logged_in(effectiveSid);
+        wn_launcher_arm_clean_shutdown(lsc, pipe, hUser, "C:\\wn-launcher.log");
+        cleanShutdownArmed = true;
+    } else if (bLoggedOn) {
         const int kMaxPolls = 600;  // 600 * 100ms = 60s
         char cbBuf[64] = {0};
         for (; polls < kMaxPolls; ++polls) {
@@ -1971,7 +2032,7 @@ static int agent_main(int argc, char** argv) {
     // appinfo update never completes and strict version-check games read build 0. This
     // is a no-op for VAC games that already own+subscribe cleanly (BIsSubscribedApp
     // returns true immediately).
-    if (loggedOn && engine && appId != 0) {
+    if (loggedOn && !offline && engine && appId != 0) {
         wn_ownership_sync(engine, hUser, pipe, appId, bGetCallback, freeLastCallback);
     }
 
@@ -1983,7 +2044,7 @@ static int agent_main(int argc, char** argv) {
     // GameHub's own launch config sets skipAppInfoRefresh=true for exactly this reason.
     // WN_STEAM_SKIP_APPINFO=1 makes us trust the seeded appcache and skip the refresh.
     const char* skipAiEnv = getenv("WN_STEAM_SKIP_APPINFO");
-    bool skipAppInfo = (skipAiEnv && (*skipAiEnv == '1' || *skipAiEnv == 't' || *skipAiEnv == 'T'));
+    bool skipAppInfo = offline || (skipAiEnv && (*skipAiEnv == '1' || *skipAiEnv == 't' || *skipAiEnv == 'T'));
     if (skipAppInfo) {
         log_line("[wn-launcher] WN_STEAM_SKIP_APPINFO set — trusting seeded appcache, "
                  "NOT calling in-Wine RequestAppInfoUpdate (GameHub skipAppInfoRefresh parity)");
@@ -2102,7 +2163,7 @@ static int agent_main(int argc, char** argv) {
 
     // Pull cloud saves + set the teardown cloud context now, so the exit upload
     // has a baseline to diff.
-    if (loggedOn && engine && appId != 0) {
+    if (loggedOn && !offline && engine && appId != 0) {
         wn_launcher_set_cloud_context(engine, hUser, pipe, appId);
         wn_launcher_cloud_sync(engine, hUser, pipe, appId, 1, 0, 15000);
     }
@@ -2525,7 +2586,7 @@ static int agent_main(int argc, char** argv) {
             }
             if (ac::alive()) {
                 // Cheap per-tick session check for the app; only when the channel is up.
-                if (acSessionUp && bLoggedOn && !bLoggedOn(pipe, hUser)) {
+                if (acSessionUp && !offline && bLoggedOn && !bLoggedOn(pipe, hUser)) {
                     acSessionUp = false;
                     ac::emit_session_lost();
                 }
